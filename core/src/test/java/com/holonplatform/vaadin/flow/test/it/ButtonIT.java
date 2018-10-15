@@ -15,12 +15,23 @@
  */
 package com.holonplatform.vaadin.flow.test.it;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.Test;
 
-public class ButtonIT {
+import com.vaadin.flow.component.button.testbench.ButtonElement;
+import com.vaadin.flow.component.html.testbench.DivElement;
+
+public class ButtonIT extends AbstractIntegrationTest {
 
 	@Test
 	public void testButton() {
+
+		assertEquals("TEST", $(ButtonElement.class).id(IntegrationTestView.BUTTON1).getText());
+
+		$(ButtonElement.class).id(IntegrationTestView.BUTTON1).click();
+
+		assertEquals(IntegrationTestView.BUTTON1, $(DivElement.class).id(IntegrationTestView.LABEL1).getText());
 
 	}
 
