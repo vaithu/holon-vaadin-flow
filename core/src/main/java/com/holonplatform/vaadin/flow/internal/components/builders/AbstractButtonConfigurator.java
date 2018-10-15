@@ -128,6 +128,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator#iconConfigurator(com.vaadin.flow.component.
 	 * icon.Icon)
 	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
 	public IconConfigurator<C> iconConfigurator(Icon icon) {
 		return new DefaultIconConfigurator(this, icon);
@@ -139,6 +140,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator#iconConfigurator(com.vaadin.flow.component.
 	 * icon.IronIcon)
 	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
 	public IconConfigurator<C> iconConfigurator(IronIcon icon) {
 		return new DefaultIronIconConfigurator(this, icon);
