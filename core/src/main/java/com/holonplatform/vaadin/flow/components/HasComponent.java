@@ -27,7 +27,7 @@ public interface HasComponent {
 
 	/**
 	 * Get the UI {@link Component} which represents this object.
-	 * @return the UI component
+	 * @return the UI component (not null)
 	 */
 	Component getComponent();
 
