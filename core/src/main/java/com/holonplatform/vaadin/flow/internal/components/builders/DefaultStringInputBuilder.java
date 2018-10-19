@@ -108,7 +108,9 @@ public class DefaultStringInputBuilder extends AbstractLocalizableComponentConfi
 	 */
 	@Override
 	public Input<String> build() {
-		final HasValueStringInput<?> input = new HasValueStringInput<>(getComponent());
+		final TextField component = getComponent();
+		final HasValueStringInput<?> input = new HasValueStringInput<>(component, () -> component.isRequired(),
+				required -> component.setRequired(required));
 		input.setEmptyValuesAsNull(emptyValuesAsNull);
 		input.setBlankValuesAsNull(blankValuesAsNull);
 		valueChangeListeners.forEach(l -> input.addValueChangeListener(l));
