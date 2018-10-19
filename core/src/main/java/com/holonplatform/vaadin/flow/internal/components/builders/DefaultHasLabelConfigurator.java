@@ -15,41 +15,46 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import java.util.function.Consumer;
+
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.Logger;
 import com.holonplatform.core.internal.utils.ObjectUtils;
-import com.holonplatform.vaadin.flow.components.HasLabel;
 import com.holonplatform.vaadin.flow.components.builders.HasDeferrableLocalization;
 import com.holonplatform.vaadin.flow.components.builders.HasLabelConfigurator;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
+import com.vaadin.flow.component.HasElement;
 
 /**
  * Default {@link HasLabelConfigurator} implementation.
  *
  * @since 5.2.0
  */
-public class DefaultHasLabelConfigurator extends AbstractLocalizationSupportConfigurator<HasLabel>
-		implements HasLabelConfigurator<DefaultHasLabelConfigurator> {
+public class DefaultHasLabelConfigurator<C extends HasElement> extends AbstractLocalizationSupportConfigurator<C>
+		implements HasLabelConfigurator<DefaultHasLabelConfigurator<C>> {
 
 	private static final Logger LOGGER = VaadinLogger.create();
 
-	private final HasLabel component;
+	private final C component;
 
 	/**
 	 * Constructor.
-	 * @param component Component to configure (not null)
+	 * @param component The component to configure (not null)
+	 * @param setLabelOperation Actual operation to set the label (not null)
 	 */
-	public DefaultHasLabelConfigurator(HasLabel component) {
-		this(component, null);
+	public DefaultHasLabelConfigurator(C component, Consumer<String> setLabelOperation) {
+		this(component, setLabelOperation, null);
 	}
 
 	/**
 	 * Constructor.
-	 * @param component Component to configure (not null)
+	 * @param component The component to configure (not null)
+	 * @param setLabelOperation Actual operation to set the label (not null)
 	 * @param deferrableLocalization Optional {@link HasDeferrableLocalization} reference
 	 */
-	public DefaultHasLabelConfigurator(HasLabel component, HasDeferrableLocalization deferrableLocalization) {
-		super(text -> component.setLabel(text), deferrableLocalization);
+	public DefaultHasLabelConfigurator(C component, Consumer<String> setLabelOperation,
+			HasDeferrableLocalization deferrableLocalization) {
+		super(text -> setLabelOperation.accept(text), deferrableLocalization);
 		ObjectUtils.argumentNotNull(component, "The component to configure must be not null");
 		this.component = component;
 	}
@@ -60,7 +65,7 @@ public class DefaultHasLabelConfigurator extends AbstractLocalizationSupportConf
 	 * Localizable)
 	 */
 	@Override
-	public DefaultHasLabelConfigurator label(Localizable label) {
+	public DefaultHasLabelConfigurator<C> label(Localizable label) {
 		if (localize(component, label)) {
 			LOGGER.debug(() -> "Component [" + component + "] label localization was deferred");
 		}
