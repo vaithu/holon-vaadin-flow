@@ -17,8 +17,6 @@ package com.holonplatform.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.ValidatableInput;
-import com.vaadin.flow.component.HasValue;
-import com.vaadin.flow.component.HasValue.ValueChangeEvent;
 
 /**
  * Builder to create {@link Input} instances.
@@ -30,7 +28,7 @@ import com.vaadin.flow.component.HasValue.ValueChangeEvent;
  * @since 5.2.0
  */
 public interface InputBuilder<T, C extends Input<T>, B extends InputBuilder<T, C, B>>
-		extends InputConfigurator<T, B>, DeferrableLocalizationConfigurator<B> {
+		extends InputConfigurator<T, B> {
 
 	/**
 	 * Build and returns the {@link Input} instance.
@@ -43,11 +41,5 @@ public interface InputBuilder<T, C extends Input<T>, B extends InputBuilder<T, C
 	 * @return A {@link ValidatableInput} builder
 	 */
 	ValidatableInputBuilder<T, ValidatableInput<T>> validatable();
-
-	/**
-	 * Build the input component as a {@link HasValue} component.
-	 * @return the {@link HasValue} component instance
-	 */
-	HasValue<? extends ValueChangeEvent<T>, T> asField();
 
 }

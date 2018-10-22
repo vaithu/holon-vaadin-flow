@@ -15,14 +15,17 @@
  */
 package com.holonplatform.vaadin.flow.components;
 
-import com.vaadin.flow.component.HasElement;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import com.holonplatform.vaadin.flow.internal.components.CallbackHasLabel;
 
 /**
  * Represents a component which supports a label.
  *
  * @since 5.2.0
  */
-public interface HasLabel extends HasElement {
+public interface HasLabel {
 
 	/**
 	 * Get the component label.
@@ -35,5 +38,14 @@ public interface HasLabel extends HasElement {
 	 * @param label The label text to set
 	 */
 	void setLabel(String label);
+
+	/**
+	 * Create a new {@link HasLabel} using given callback functions to get and set the label text.
+	 * @param getter label text getter (not null)
+	 * @param setter label text setter (not null)
+	 */
+	static HasLabel create(Supplier<String> getter, Consumer<String> setter) {
+		return new CallbackHasLabel(getter, setter);
+	}
 
 }
