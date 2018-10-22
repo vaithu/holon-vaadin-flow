@@ -29,8 +29,6 @@ import org.junit.jupiter.api.Test;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.builders.PasswordInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.StringAreaBuilder;
 import com.holonplatform.vaadin.flow.components.builders.StringInputBuilder;
 import com.holonplatform.vaadin.flow.components.support.Unit;
 import com.holonplatform.vaadin.flow.test.util.ComponentTestUtils;
@@ -54,54 +52,19 @@ public class TestStringInput {
 	@Test
 	public void testBuilders() {
 
-		StringInputBuilder builder1 = StringInputBuilder.create();
-		assertNotNull(builder1);
-		Input<String> input = builder1.build();
+		StringInputBuilder builder = StringInputBuilder.create();
+		assertNotNull(builder);
+		Input<String> input = builder.build();
 		assertNotNull(input);
 
-		builder1 = Input.string();
-		assertNotNull(builder1);
-		input = builder1.build();
+		builder = Input.string();
+		assertNotNull(builder);
+		input = builder.build();
 		assertNotNull(input);
 
-		builder1 = Components.input.string();
-		assertNotNull(builder1);
-		input = builder1.build();
-		assertNotNull(input);
-
-		StringAreaBuilder builder2 = StringAreaBuilder.create();
-		assertNotNull(builder2);
-		input = builder2.build();
-		assertNotNull(input);
-
-		builder2 = Input.stringArea();
-		assertNotNull(builder2);
-		input = builder2.build();
-		assertNotNull(input);
-
-		builder2 = Components.input.stringArea();
-		assertNotNull(builder2);
-		input = builder2.build();
-		assertNotNull(input);
-
-		PasswordInputBuilder builder3 = PasswordInputBuilder.create();
-		assertNotNull(builder3);
-		input = builder3.build();
-		assertNotNull(input);
-
-		builder3 = Input.password();
-		assertNotNull(builder3);
-		input = builder3.build();
-		assertNotNull(input);
-
-		builder3 = Components.input.password();
-		assertNotNull(builder3);
-		input = builder3.build();
-		assertNotNull(input);
-
-		builder3 = Components.input.secretString();
-		assertNotNull(builder3);
-		input = builder3.build();
+		builder = Components.input.string();
+		assertNotNull(builder);
+		input = builder.build();
 		assertNotNull(input);
 
 	}
@@ -521,6 +484,8 @@ public class TestStringInput {
 	public void testHasValue() {
 		
 		Input<String> input = Input.string().build();
+		assertEquals("", input.getEmptyValue());
+		
 		assertNull(input.getValue());
 		assertFalse(input.getValueIfPresent().isPresent());
 		assertTrue(input.isEmpty());
