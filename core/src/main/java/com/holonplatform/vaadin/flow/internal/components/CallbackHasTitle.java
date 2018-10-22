@@ -22,7 +22,7 @@ import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasTitle;
 
 /**
- * {@link HasTitle implementation using callback functions to get and set the title text.
+ * {@link HasTitle} implementation using callback functions to get and set the title text.
  *
  * @since 5.2.0
  */
