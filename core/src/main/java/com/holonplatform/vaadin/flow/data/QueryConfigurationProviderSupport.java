@@ -21,7 +21,7 @@ import com.vaadin.flow.shared.Registration;
 /**
  * Declares the support for {@link QueryConfigurationProvider} registration.
  *
- * @since 5.1.0
+ * @since 5.2.0
  */
 public interface QueryConfigurationProviderSupport {
 
