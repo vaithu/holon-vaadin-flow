@@ -29,6 +29,6 @@ import com.holonplatform.vaadin.flow.data.ItemDataProvider;
  * @since 5.2.0
  */
 public interface SelectableDataSourceInputConfigurator<T, ITEM, CONTEXT, C extends SelectableDataSourceInputConfigurator<T, ITEM, CONTEXT, C>>
-		extends SelectableInputConfigurator<T, C>, HasDataSourceConfigurator<ITEM, C> {
+		extends SelectableInputConfigurator<T, C>, HasItemsConfigurator<ITEM, C> {
 
 }
