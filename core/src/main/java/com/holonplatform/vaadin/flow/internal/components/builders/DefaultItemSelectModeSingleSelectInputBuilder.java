@@ -57,7 +57,6 @@ import com.vaadin.flow.function.SerializableFunction;
  *
  * @param <T> Value type
  * @param <ITEM> Item type
- * @param <B> Concrete builder type
  *
  * @since 5.2.0
  */
