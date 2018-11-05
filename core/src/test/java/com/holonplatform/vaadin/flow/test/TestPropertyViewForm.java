@@ -37,6 +37,7 @@ import com.holonplatform.core.property.PropertyRendererRegistry.NoSuitableRender
 import com.holonplatform.core.property.PropertySet;
 import com.holonplatform.core.property.StringProperty;
 import com.holonplatform.core.property.VirtualProperty;
+import com.holonplatform.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.PropertyViewForm;
 import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.holonplatform.vaadin.flow.test.util.ComponentTestUtils;
@@ -63,6 +64,9 @@ public class TestPropertyViewForm {
 		assertNotNull(form);
 
 		assertEquals(layout, form.getComponent());
+
+		form = Components.view.form(layout, SET).build();
+		assertNotNull(form);
 
 		final VerticalLayout layout2 = new VerticalLayout();
 		layout2.add(form.getComponent());
