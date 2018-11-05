@@ -128,7 +128,7 @@ public class TestPropertyViewGroup {
 
 		group.setValue(PropertyBox.create(SET));
 		assertNotNull(group.getValue());
-		assertTrue(group.isEmpty());
+		assertFalse(group.isEmpty());
 
 		group.setValue(PropertyBox.builder(SET).set(ID, 1L).set(NAME, "test").build());
 		assertNotNull(group.getValue());
