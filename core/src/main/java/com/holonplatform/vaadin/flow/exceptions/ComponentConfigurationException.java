@@ -24,14 +24,27 @@ public class ComponentConfigurationException extends RuntimeException {
 
 	private static final long serialVersionUID = 49903885276507258L;
 
+	/**
+	 * Constructor with error message.
+	 * @param message the error message
+	 */
 	public ComponentConfigurationException(String message) {
 		super(message);
 	}
 
+	/**
+	 * Constructor with cause.
+	 * @param cause The cause
+	 */
 	public ComponentConfigurationException(Throwable cause) {
 		super(cause);
 	}
 
+	/**
+	 * Constructor with error message and cause.
+	 * @param message the error message
+	 * @param cause The cause
+	 */
 	public ComponentConfigurationException(String message, Throwable cause) {
 		super(message, cause);
 	}
