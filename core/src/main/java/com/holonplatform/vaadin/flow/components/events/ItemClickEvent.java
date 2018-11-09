@@ -23,12 +23,6 @@ package com.holonplatform.vaadin.flow.components.events;
  *
  * @since 5.2.0
  */
-public interface ItemClickEvent<S, T> extends ClickEvent<S> {
-
-	/**
-	 * Gets the clicked item.
-	 * @return the clicked item
-	 */
-	T getItem();
+public interface ItemClickEvent<S, T> extends ItemEvent<S, T>, ClickEvent<S> {
 
 }

@@ -47,7 +47,7 @@ public class DefaultItemListingClickEvent<S, T, P> extends DefaultItemClickEvent
 	public DefaultItemListingClickEvent(S source, boolean fromClient, ItemListing<T, P> itemListing,
 			Supplier<T> itemSupplier) {
 		super(source, fromClient, itemSupplier);
-		ObjectUtils.argumentNotNull(itemListing, "ItemListinge must be not null");
+		ObjectUtils.argumentNotNull(itemListing, "ItemListing must be not null");
 		this.itemListing = itemListing;
 	}
 
