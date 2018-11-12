@@ -15,8 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.components;
 
-import java.io.Serializable;
-
 /**
  * Implemented by components which support an item set as data source.
  * 
@@ -25,43 +23,8 @@ import java.io.Serializable;
 public interface ItemSet {
 
 	/**
-	 * Refresh items set.
-	 * <p>
-	 * If a item data loader is not supported by concrete implementation, this method has no effect.
-	 * </p>
+	 * Refresh the items set.
 	 */
 	void refresh();
-
-	/**
-	 * Item caption generator.
-	 * @param <ITEM> Item type
-	 */
-	@FunctionalInterface
-	public interface ItemCaptionGenerator<ITEM> extends Serializable {
-
-		/**
-		 * Get the caption for given <code>item</code>.
-		 * @param item the item for which to get the caption
-		 * @return Item caption (not null)
-		 */
-		String getItemCaption(ITEM item);
-
-	}
-
-	/**
-	 * Item description generator.
-	 * @param <ITEM> Item type
-	 */
-	@FunctionalInterface
-	public interface ItemDescriptionGenerator<ITEM> extends Serializable {
-
-		/**
-		 * Get the description for given <code>item</code>.
-		 * @param item the item for which to get the description
-		 * @return Item description
-		 */
-		String getItemDescription(ITEM item);
-
-	}
 
 }
