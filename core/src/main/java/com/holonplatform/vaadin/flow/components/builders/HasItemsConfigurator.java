@@ -29,15 +29,15 @@ import java.util.Collections;
 public interface HasItemsConfigurator<ITEM, C extends HasItemsConfigurator<ITEM, C>> {
 
 	/**
-	 * Sets the data items of this component.
-	 * @param items The items to set
+	 * Set the items which acts as in-memory items data source.
+	 * @param items The data items to set
 	 * @return this
 	 */
 	C items(Iterable<ITEM> items);
 
 	/**
-	 * Sets the data items of this component.
-	 * @param items The items to set
+	 * Set the items which acts as in-memory items data source.
+	 * @param items The data items to set
 	 * @return this
 	 */
 	@SuppressWarnings("unchecked")
@@ -46,8 +46,8 @@ public interface HasItemsConfigurator<ITEM, C extends HasItemsConfigurator<ITEM,
 	}
 
 	/**
-	 * Add given <code>item</code> to the data items of this component.
-	 * @param item The item to add (not null)
+	 * Add given <code>item</code> to the item set which acts as in-memory items data source.
+	 * @param item The data item to add (not null)
 	 * @return this
 	 */
 	C addItem(ITEM item);
