@@ -24,22 +24,16 @@ public enum DefaultNavigationParameterSerializer implements NavigationParameterS
 
 	INSTANCE;
 
-	/* (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.navigator.internal.NavigationParameterSerializer#serialize(java.lang.Class, java.lang.Object)
-	 */
 	@Override
-	public <T> String serialize(Class<T> type, T value) {
-		// TODO 
+	public String serialize(Object value) {
+		// TODO
 		return null;
 	}
 
-	/* (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.navigator.internal.NavigationParameterSerializer#deserialize(java.lang.Class, java.lang.String)
-	 */
 	@Override
 	public <T> T deserialize(Class<T> type, String value) {
-		// TODO 
+		// TODO
 		return null;
 	}
-	
+
 }
