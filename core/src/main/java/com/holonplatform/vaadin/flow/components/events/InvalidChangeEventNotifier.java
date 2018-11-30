@@ -15,7 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.components.events;
 
-import com.vaadin.flow.shared.Registration;
+import com.holonplatform.core.Registration;
 
 /**
  * {@link InvalidChangeEvent} notifier.
