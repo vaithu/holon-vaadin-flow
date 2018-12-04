@@ -22,4 +22,9 @@ import com.vaadin.flow.router.Route;
 @Route("1")
 public class NavigationTarget1 extends Div {
 
+	public NavigationTarget1() {
+		super();
+		addClassName("nav1");
+	}
+
 }
