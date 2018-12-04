@@ -136,7 +136,7 @@ public abstract class AbstractVaadinSpringTest {
 	 */
 	protected Properties getDeploymentProperties() {
 		Properties properties = new Properties();
-		properties.put(Constants.SERVLET_PARAMETER_PRODUCTION_MODE, !isVaadinDebugMode());
+		properties.put(Constants.SERVLET_PARAMETER_PRODUCTION_MODE, String.valueOf(!isVaadinDebugMode()));
 		return properties;
 	}
 

@@ -16,8 +16,10 @@
 package com.holonplatform.vaadin.flow.navigator.test.data;
 
 import com.holonplatform.vaadin.flow.navigator.annotations.OnShow;
+import com.vaadin.flow.component.html.Div;
 
-public abstract class AbstractNavigationTarget {
+@SuppressWarnings("serial")
+public abstract class AbstractNavigationTarget extends Div {
 
 	@OnShow
 	public void parentShow() {
