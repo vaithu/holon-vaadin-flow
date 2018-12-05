@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.navigator.test.data;
 
+import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameter;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
@@ -24,12 +25,10 @@ import com.vaadin.flow.router.Route;
 @Route("9")
 public class NavigationTarget9 extends Div implements HasUrlParameter<String> {
 
-	private String parameter;
+	@QueryParameter
+	private String param1;
 
-	public NavigationTarget9() {
-		super();
-		addClassName("nav9");
-	}
+	private String parameter;
 
 	public String getParameter() {
 		return parameter;
@@ -38,6 +37,14 @@ public class NavigationTarget9 extends Div implements HasUrlParameter<String> {
 	@Override
 	public void setParameter(BeforeEvent event, String parameter) {
 		this.parameter = parameter;
+	}
+
+	public String getParam1() {
+		return param1;
+	}
+
+	public void setParam1(String param1) {
+		this.param1 = param1;
 	}
 
 }
