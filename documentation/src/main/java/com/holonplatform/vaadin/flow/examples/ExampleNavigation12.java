@@ -15,11 +15,26 @@
  */
 package com.holonplatform.vaadin.flow.examples;
 
-import com.holonplatform.vaadin.flow.navigator.Navigator;
-import com.vaadin.flow.component.UI;
+import java.util.Collections;
 
-@SuppressWarnings("unused")
+import com.holonplatform.vaadin.flow.navigator.Navigator;
+import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameter;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.router.Route;
+
+@SuppressWarnings({ "unused", "serial" })
 public class ExampleNavigation12 {
+
+	// tag::target[]
+	@Route("some/path")
+	public class View extends Div {
+
+		@QueryParameter("myparam")
+		private Integer parameter; // <1>
+
+	}
+	// end::target[]
 
 	public void navigator1() {
 		// tag::navigator1[]
@@ -32,6 +47,20 @@ public class ExampleNavigation12 {
 		// tag::navigator2[]
 		Navigator navigator = Navigator.create(myUI); // <1>
 		// end::navigator2[]
+	}
+
+	public void navigator3() {
+		// tag::navigator3[]
+		Navigator navigator = Navigator.get(); // <1>
+
+		navigator.navigateTo("some/path"); // <2>
+		navigator.navigateTo("some/path", Collections.singletonMap("myparam", new Integer(1))); // <3>
+
+		navigator.navigateTo(View.class); // <4>
+		navigator.navigateTo(View.class, Collections.singletonMap("myparam", new Integer(1))); // <5>
+
+		navigator.navigateToLocation("some/path?myparam=1"); // <6>
+		// end::navigator3[]
 	}
 
 }
