@@ -253,7 +253,6 @@ public class DefaultListSingleSelectInputBuilder<T, ITEM>
 	@Override
 	public ListSingleSelectInputBuilder<T, ITEM> itemCaptionGenerator(ItemCaptionGenerator<ITEM> itemCaptionGenerator) {
 		ObjectUtils.argumentNotNull(itemCaptionGenerator, "ItemCaptionGenerator must be not null");
-		getComponent().setRenderer(new TextRenderer<>(item -> itemCaptionGenerator.getItemCaption(item)));
 		this.customItemCaptionGenerator = true;
 		getComponent().setRenderer(new TextRenderer<>(item -> itemCaptionGenerator.getItemCaption(item)));
 		return getConfigurator();
