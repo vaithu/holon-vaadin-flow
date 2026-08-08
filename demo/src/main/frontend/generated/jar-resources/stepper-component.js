@@ -140,6 +140,7 @@ class FlowStepper extends HTMLElement {
 
   _render() {
     const isVertical = this._orientation === 'vertical';
+    const stepperClass = isVertical ? 'stepper vertical' : 'stepper horizontal';
 
     const stepsHtml = this._steps.map((label, i) => {
       const state = this._stepState(i);
@@ -193,20 +194,23 @@ class FlowStepper extends HTMLElement {
       <style>
         :host {
           display: block;
-          font-family: 'Segoe UI', system-ui, sans-serif;
+          font-family: inherit;
           /* connector / label palette */
           --color-border:    #e2e8f0;
           --color-text:      #111827;
           --color-text-sub:  #94a3b8;
-          /* tinted badge palette — mirrors icon-badge / avatar--badge variants */
-          --color-pending-bg:  #f1f5f9;
-          --color-pending-fg:  #64748b;
-          --color-active-bg:   #dbeafe;
-          --color-active:      #1e40af;
-          --color-done-bg:     #d1fae5;
-          --color-done:        #065f46;
+          /* tinted badge palette for the new mockups */
+          --color-pending-bg:  #f8f8f6;
+          --color-pending-fg:  #9e9e9a;
+          --color-active-bg:   #378add;
+          --color-active-fg:   #ffffff;
+          --color-active-label: #185fa5;
+          --color-done-bg:     #eaf3de;
+          --color-done-fg:     #3b6d11;
+          --color-done-label:  #3b6d11;
           --color-error-bg:    #fee2e2;
-          --color-error:       #991b1b;
+          --color-error-fg:    #a32d2d;
+          --color-error-label: #a32d2d;
           --color-error-con:   #fca5a5;
           --radius:          50%;
           --node-size:       2.4rem;
@@ -218,18 +222,34 @@ class FlowStepper extends HTMLElement {
 
         .stepper {
           display: flex;
-          flex-direction: ${isVertical ? 'column' : 'row'};
-          align-items: ${isVertical ? 'flex-start' : 'center'};
-          gap: 0;
           width: 100%;
-          padding: ${isVertical ? '0.5rem 0' : '1.25rem 0'};
+          gap: 0;
         }
 
         .step-wrapper {
           display: flex;
-          flex-direction: ${isVertical ? 'column' : 'row'};
-          align-items: ${isVertical ? 'flex-start' : 'center'};
           flex: 1;
+        }
+
+        .stepper.horizontal {
+          align-items: center;
+          padding: 1rem 0;
+        }
+
+        .stepper.vertical {
+          align-items: flex-start;
+          flex-direction: column;
+          padding: 0.5rem 0;
+        }
+
+        .stepper.horizontal .step-wrapper {
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .stepper.vertical .step-wrapper {
+          flex-direction: column;
+          align-items: flex-start;
         }
 
         /* Connector */
@@ -237,22 +257,30 @@ class FlowStepper extends HTMLElement {
           flex: 1;
           display: flex;
           align-items: center;
-          justify-content: ${isVertical ? 'flex-start' : 'center'};
-          padding: ${isVertical ? '0 0 0 calc(var(--node-size) / 2 - var(--conn-thickness) / 2)' : '0 0.5rem'};
-          min-height: ${isVertical ? '2rem' : 'auto'};
-          min-width: ${isVertical ? 'auto' : '2rem'};
+          justify-content: center;
+          padding: 0 0.5rem;
+          min-width: 2rem;
           position: relative;
+        }
+        .stepper.vertical .connector {
+          justify-content: flex-start;
+          padding: 0 0 0 calc(var(--node-size) / 2 - var(--conn-thickness) / 2);
+          min-height: 2rem;
+          min-width: auto;
         }
         .connector-line {
           background: var(--color-border);
           transition: background var(--transition);
-          ${isVertical
-            ? `width: var(--conn-thickness); height: 100%; min-height: 2rem;`
-            : `height: var(--conn-thickness); width: 100%;`
-          }
+          height: var(--conn-thickness);
+          width: 100%;
+        }
+        .stepper.vertical .connector-line {
+          width: var(--conn-thickness);
+          height: 100%;
+          min-height: 2rem;
         }
         .connector.filled .connector-line {
-          background: var(--color-done);
+          background: var(--color-done-fg);
         }
         .connector.errored .connector-line {
           background: var(--color-error-con);
@@ -261,14 +289,13 @@ class FlowStepper extends HTMLElement {
         /* Step Item — base: not interactive */
         .step-item {
           display: flex;
-          flex-direction: ${isVertical ? 'row' : 'column'};
           align-items: center;
-          gap: ${isVertical ? '0.75rem' : '0.5rem'};
+          gap: 0.65rem;
           cursor: default;
-          padding: 0.25rem;
+          padding: 0.15rem 0.2rem;
           border-radius: 0.5rem;
           outline: none;
-          transition: background var(--transition);
+          transition: background var(--transition), color var(--transition), box-shadow var(--transition);
         }
 
         /* Only clickable steps get pointer cursor, focus ring and hover scale */
@@ -276,13 +303,13 @@ class FlowStepper extends HTMLElement {
           cursor: pointer;
         }
         .step-item.clickable:focus-visible {
-          box-shadow: 0 0 0 3px var(--color-active);
+          box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.18);
         }
         .step-item.clickable:hover .step-node {
           transform: scale(1.08);
         }
 
-        /* Node — tinted badge style: filled background, no visible border */
+        /* Node — tinted badge style: filled background with a subtle border */
         .step-node {
           width: var(--node-size);
           height: var(--node-size);
@@ -291,7 +318,7 @@ class FlowStepper extends HTMLElement {
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          border: 2px solid transparent;
+          border: 1px solid var(--border-medium);
           background: var(--color-pending-bg);
           color: var(--color-pending-fg);
           font-weight: 600;
@@ -314,31 +341,36 @@ class FlowStepper extends HTMLElement {
           border-radius: 50%;
         }
 
-        /* States — tinted fill, no border, strong icon colour */
+        .stepper.horizontal .step-index-label {
+          display: none;
+        }
+
+        /* States — accent colors for active/completed/error steps */
         .step-item.active .step-node {
           background: var(--color-active-bg);
-          color: var(--color-active);
-          border-color: transparent;
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-active) 20%, transparent);
+          color: var(--color-active-fg);
+          border-color: var(--color-active-bg);
+          box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.14);
         }
         .step-item.completed .step-node {
           background: var(--color-done-bg);
-          color: var(--color-done);
+          color: var(--color-done-fg);
           border-color: transparent;
         }
         .step-item.error .step-node {
           background: var(--color-error-bg);
-          color: var(--color-error);
+          color: var(--color-error-fg);
           border-color: transparent;
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 20%, transparent);
+          box-shadow: 0 0 0 3px rgba(163, 45, 45, 0.10);
         }
 
         /* Labels */
         .step-label-group {
           display: flex;
           flex-direction: column;
-          align-items: ${isVertical ? 'flex-start' : 'center'};
+          align-items: flex-start;
           gap: 0.05rem;
+          min-width: 0;
         }
         .step-index-label {
           font-size: 0.68rem;
@@ -354,24 +386,179 @@ class FlowStepper extends HTMLElement {
           color: var(--color-text-sub);
           transition: color var(--transition);
           white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         .step-item.active .step-label {
-          color: var(--color-active);
+          color: var(--color-active-label);
           font-weight: 600;
-        }
-        .step-item.active .step-index-label {
-          color: var(--color-active);
         }
         .step-item.completed .step-label,
         .step-item.completed .step-index-label {
-          color: var(--color-done);
+          color: var(--color-done-label);
         }
         .step-item.error .step-label,
         .step-item.error .step-index-label {
-          color: var(--color-error);
+          color: var(--color-error-label);
+        }
+
+        @media (max-width: 720px) {
+          .stepper.horizontal {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            scroll-snap-type: x proximity;
+            padding: 0.25rem 0 0.5rem;
+            align-items: flex-start;
+          }
+          .stepper.horizontal::-webkit-scrollbar {
+            display: none;
+          }
+          .stepper.horizontal .step-wrapper {
+            flex: 0 0 auto;
+            align-items: center;
+          }
+          .stepper.horizontal .connector {
+            display: none;
+          }
+          .stepper.horizontal .step-item {
+            flex: 0 0 auto;
+            gap: 0.5rem;
+            padding: 0.55rem 0.8rem;
+            border-radius: 999px;
+            border: 0.5px solid var(--border-light);
+            background: var(--bg-primary);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            scroll-snap-align: start;
+          }
+          .stepper.horizontal .step-item.pending {
+            background: var(--bg-primary);
+          }
+          .stepper.horizontal .step-item.pending .step-node {
+            background: var(--bg-secondary);
+            color: var(--text-tertiary);
+          }
+          .stepper.horizontal .step-item.active {
+            background: var(--color-active-bg);
+            border-color: var(--color-active-bg);
+          }
+          .stepper.horizontal .step-item.active .step-node {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            box-shadow: none;
+          }
+          .stepper.horizontal .step-item.active .step-label {
+            color: #ffffff;
+          }
+          .stepper.horizontal .step-item.completed {
+            background: var(--color-done-bg);
+            border-color: transparent;
+          }
+          .stepper.horizontal .step-item.completed .step-node {
+            background: rgba(59, 109, 17, 0.12);
+            color: var(--color-done-fg);
+          }
+          .stepper.horizontal .step-item.completed .step-label {
+            color: var(--color-done-fg);
+          }
+          .stepper.horizontal .step-item.error {
+            background: var(--color-error-bg);
+            border-color: var(--color-error-con);
+          }
+          .stepper.horizontal .step-item.error .step-node {
+            background: rgba(163, 45, 45, 0.12);
+            color: var(--color-error-fg);
+          }
+          .stepper.horizontal .step-item.error .step-label {
+            color: var(--color-error-fg);
+          }
+          .stepper.horizontal .step-index-label {
+            display: none;
+          }
+        }
+
+        /* ── Phone (≤480px): dot-rail pattern ─────────────────────────────────
+         *  Non-active steps collapse to icon-only nodes connected by thin lines.
+         *  Active step shows its label centred beneath the node.
+         *  No horizontal scroll needed — everything fits naturally in one row.  */
+        @media (max-width: 480px) {
+          /* Reset the pill / horizontal-scroll behaviour from 720px block */
+          .stepper.horizontal {
+            overflow-x: visible;
+            scroll-snap-type: none;
+            padding: 0.5rem 0 0.6rem;
+            align-items: flex-start;
+            justify-content: stretch;
+          }
+          /* Each step-wrapper gets equal flex space: contains [node + connector] */
+          .stepper.horizontal .step-wrapper {
+            flex: 1;
+            flex-direction: row;
+            align-items: center;
+            min-width: 0;
+          }
+          /* Re-show connector lines between nodes */
+          .stepper.horizontal .connector {
+            display: flex !important;
+            flex: 1;
+            padding: 0;
+            min-width: 0;
+          }
+          /* All step items: bare node only — no pill chrome.
+           * Fixed width = node size so labels don't steal connector space. */
+          .stepper.horizontal .step-item {
+            flex: 0 0 var(--node-size);
+            width: var(--node-size);
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            padding: 0;
+            border-radius: 0;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            scroll-snap-align: none;
+            position: relative;
+            overflow: visible;
+          }
+          /* Hide labels on all non-active steps */
+          .stepper.horizontal .step-item .step-label-group {
+            display: none;
+          }
+          /* Active step: label sits absolutely centred below the node —
+           * does not affect the flex item width or shrink the connector. */
+          .stepper.horizontal .step-item.active .step-label-group {
+            display: flex;
+            align-items: center;
+            position: absolute;
+            top: calc(var(--node-size) + 0.2rem);
+            left: 50%;
+            transform: translateX(-50%);
+          }
+          .stepper.horizontal .step-item.active .step-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--color-active-label);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 5rem;
+            text-align: center;
+          }
+          /* Restore active node appearance — 720px pill block overrides it to
+             rgba(255,255,255,0.2) which is invisible on a white background.  */
+          .stepper.horizontal .step-item.active .step-node {
+            background: var(--color-active-bg);
+            color: var(--color-active-fg);
+            border-color: var(--color-active-bg);
+            box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.14);
+          }
+          .stepper.horizontal .step-index-label {
+            display: none;
+          }
         }
       </style>
-      <div class="stepper" role="list" aria-label="Progress steps">
+      <div class="${stepperClass}" role="list" aria-label="Progress steps">
         ${stepsHtml}
       </div>`;
 
