@@ -7,6 +7,9 @@
 .idea/
 *.iml
 *.iws
+*.png
+*.err
+*.html
 .vscode
 .copilot
 .claude
@@ -37,6 +40,7 @@ dep-list-*.txt
 *-versions.txt
 *.txt
 copilot-*
+*.ps1
 
 # Build output text files (captured stdout/stderr)
 core-err.txt
@@ -60,12 +64,14 @@ playwright-report/
 
 # Vaadin
 node_modules/
-fronend/
+frontend/
 package.json
 webpack.config.js
 webpack.generated.js
 package-lock.json
-src/main/frontend/
-demo/src/main/frontend/
+
+
+**/src/main/frontend/
+**/src/main/bundles/
 
 

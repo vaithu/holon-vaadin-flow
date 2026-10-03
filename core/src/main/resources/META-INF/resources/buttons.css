@@ -12,6 +12,7 @@
  *   .btn--push-end    — pushes a button to the trailing edge inside a flex row
  *   .btn--push-start  — pushes a button to the leading edge inside a flex row
  *   .btn--rounded     — applies medium border-radius
+ *   .btn--icon-rounded — square icon button with a rounded rectangular border
  *
  * Border-color utilities for outlined buttons (used by AbstractButtonConfigurator):
  *   .border-color-contrast
@@ -159,6 +160,32 @@ vaadin-button.btn--icon::part(button) {
 }
 
 /* -----------------------------------------------------------------------
+ * Rounded icon — icon-only button with a visible rounded rectangular border.
+ * Double class selector (0,2,1) beats vaadin-button[theme~="tertiary"]
+ * (0,1,1) in vaadin-shell-theme.css, which strips border and shadow.
+ * Aura draws the border via --vaadin-button-shadow; the host box-shadow
+ * is the light-DOM fallback, so the host radius must match.
+ * ----------------------------------------------------------------------- */
+
+vaadin-button.btn--icon.btn--icon-rounded {
+    --vaadin-button-border-radius : var(--radius-md, 0.5rem);
+    --vaadin-button-border-color  : var(--zinc-200, #e4e4e7);
+    --vaadin-button-border-width  : 1px;
+    --vaadin-button-shadow        : 0 0 0 1px var(--zinc-200, #e4e4e7);
+    border-radius                 : var(--radius-md, 0.5rem);
+    box-shadow                    : 0 0 0 1px var(--zinc-200, #e4e4e7);
+}
+
+vaadin-button.btn--icon.btn--icon-rounded::part(button) {
+    border-radius : var(--radius-md, 0.5rem);
+}
+
+vaadin-button.btn--icon.btn--icon-rounded:not([disabled]):hover {
+    --vaadin-button-shadow : 0 0 0 1px var(--zinc-300, #d4d4d8);
+    box-shadow             : 0 0 0 1px var(--zinc-300, #d4d4d8);
+}
+
+/* -----------------------------------------------------------------------
  * Large — increased padding and font size
  *
  * THREE-LAYER override required for Aura + Lumo cross-theme correctness:
@@ -221,6 +248,5 @@ vaadin-button.btn--outlined-border::part(button) {
     border-width: 1px;
     border-style: solid;
 }
-
 
 

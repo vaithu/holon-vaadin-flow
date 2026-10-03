@@ -25,9 +25,6 @@ import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
-import com.iyensoft.vaadin.flow.components.BreadcrumbItem;
-import com.iyensoft.vaadin.flow.components.BreadcrumbPage;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
@@ -42,6 +39,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.Locale;
+import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
  * Bills (AP) master-detail — demonstrates {@link LitRendererBuilder#mobileListItem()} in a
@@ -70,6 +68,7 @@ import java.util.Locale;
  */
 @PageTitle("Bills (AP) — Holon Demo")
 @Route(value = "bills-master-detail", layout = DemoMainLayout.class)
+@StyleSheet("context://mobile-list-lit-renderer.css")
 public class BillsMasterDetailView extends Div {
 
     private final transient ProductService productService;

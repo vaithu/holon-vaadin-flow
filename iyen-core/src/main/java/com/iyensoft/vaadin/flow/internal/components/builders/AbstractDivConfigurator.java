@@ -16,13 +16,14 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LayoutBuilder;
-import com.holonplatform.vaadin.flow.components.utils.UIUtils;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.internal.lumo.ColumnSpan;
 import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
 import com.holonplatform.vaadin.flow.internal.lumo.Gap;
@@ -54,6 +55,7 @@ public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
 
     public AbstractDivConfigurator(Div component) {
         super(component);
+        StyleSheetSupport.require(component, "utilities.css");
     }
 
     /**

@@ -23,9 +23,7 @@ import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
-import com.iyensoft.vaadin.flow.components.BreadcrumbItem;
-import com.iyensoft.vaadin.flow.components.BreadcrumbPage;
+
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
@@ -40,6 +38,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.Locale;
+import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
  * Purchase Orders master-detail — demonstrates {@link LitRendererBuilder#documentRow()} in a
@@ -68,6 +67,7 @@ import java.util.Locale;
  */
 @PageTitle("Purchase Orders — Holon Demo")
 @Route(value = "orders-master-detail", layout = DemoMainLayout.class)
+@StyleSheet("context://document-row-lit-renderer.css")
 public class OrdersMasterDetailView extends Div {
 
     private final transient ProductService productService;
