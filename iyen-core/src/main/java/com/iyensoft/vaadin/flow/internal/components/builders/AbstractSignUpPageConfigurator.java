@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 import com.iyensoft.vaadin.flow.components.SignUpPage;
 import com.iyensoft.vaadin.flow.components.builders.SignUpPageConfigurator;
+import com.holonplatform.vaadin.flow.components.Input;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.HasEnabled;
@@ -91,6 +92,12 @@ public abstract class AbstractSignUpPageConfigurator<C extends SignUpPageConfigu
     @Override
     public C termsContent(Component content) {
         getComponent().setTermsContent(content);
+        return getConfigurator();
+    }
+
+    @Override
+    public C field(String name, Input<?> field) {
+        getComponent().addField(name, field);
         return getConfigurator();
     }
 

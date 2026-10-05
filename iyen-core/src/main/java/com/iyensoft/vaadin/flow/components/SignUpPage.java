@@ -27,6 +27,9 @@ import com.vaadin.flow.i18n.LocaleChangeObserver;
 import com.vaadin.flow.shared.Registration;
 
 import java.io.Serializable;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Generic, theme-agnostic sign-up page inspired by the TailAdmin "Sign Up" template.
@@ -130,6 +133,10 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     // Holds rich consent text (with links) or a custom consent component; empty by default.
     private final Div termsSlot = new Div();
 
+    // The container of the input fields; fields added with addField(...) go above the personal details.
+    private final Div fieldsContainer = new Div();
+    private final Map<String, Input<?>> extraFields = new LinkedHashMap<>();
+
     private final Div brandContent = new Div();
     private final H2 brandTitle = new H2();
     private final Paragraph brandText = new Paragraph();
@@ -149,6 +156,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     private Localizable brandTextText = SignUpI18N.BRAND_TEXT;
 
     private Registrar registrar;
+    private FieldsRegistrar fieldsRegistrar;
     private SerializableRunnable onSuccess;
     private SerializableRunnable onFailure;
     private String termsUrl;
@@ -230,9 +238,9 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         Div nameRow = new Div(firstNameField.getComponent(), lastNameField.getComponent());
         nameRow.addClassName("iyen-signup__name-row");
 
-        Div fields = new Div(nameRow, emailField.getComponent(), passwordField.getComponent());
-        fields.addClassName("iyen-signup__fields");
-        return fields;
+        fieldsContainer.add(nameRow, emailField.getComponent(), passwordField.getComponent());
+        fieldsContainer.addClassName("iyen-signup__fields");
+        return fieldsContainer;
     }
 
     private Component buildOptions() {
@@ -264,8 +272,14 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         boolean lastNameValid = lastNameField.isValid();
         boolean emailValid = emailField.isValid();
         boolean passwordValid = passwordField.isValid();
+        boolean extraValid = true;
+        for (Input<?> field : extraFields.values()) {
+            if (field instanceof ValidatableInput<?> validatable && !validatable.isValid()) {
+                extraValid = false;
+            }
+        }
         boolean agreed = Boolean.TRUE.equals(agreeTerms.getValue());
-        if (!firstNameValid || !lastNameValid || !emailValid || !passwordValid) {
+        if (!firstNameValid || !lastNameValid || !emailValid || !passwordValid || !extraValid) {
             return;
         }
         if (!agreed) {
@@ -278,11 +292,15 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         String email = emailField.getValue();
         String password = passwordField.getValue();
 
+        Map<String, Object> values = getFieldValues();
+
         // Always notify listeners so the event-based API keeps working.
-        fireEvent(new SignUpEvent(this, true, firstName, lastName, email, password, true));
+        fireEvent(new SignUpEvent(this, true, firstName, lastName, email, password, true, values));
 
         // If a registrar is configured, let it decide the outcome and drive navigation.
-        if (registrar != null) {
+        if (fieldsRegistrar != null) {
+            applyResult(fieldsRegistrar.register(firstName, lastName, email, password, values));
+        } else if (registrar != null) {
             applyResult(registrar.register(firstName, lastName, email, password));
         }
     }
@@ -435,6 +453,16 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
      */
     public void setRegistrar(Registrar registrar) {
         this.registrar = registrar;
+        this.fieldsRegistrar = null;
+    }
+
+    /**
+     * Registers the account-creation logic like {@link #setRegistrar(Registrar)}, for a registrar that also
+     * needs the values of the fields added with {@link #addField(String, Input)}.
+     */
+    public void setRegistrar(FieldsRegistrar registrar) {
+        this.fieldsRegistrar = registrar;
+        this.registrar = null;
     }
 
     /** Sets the route navigated to after a successful sign-up. */
@@ -577,12 +605,61 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         }
     }
 
+    /**
+     * Adds an input to the form, above the first name, last name, email and password fields, for details
+     * the page does not ask for itself (for example a company name or a country).
+     *
+     * <p>When the input is a {@link ValidatableInput} it is validated with the other fields and blocks the
+     * sign-up while it is invalid. The value is passed to the sign-up listeners and to the {@link Registrar}
+     * under {@code name}. Fields appear in the order they are added.
+     *
+     * @param name  the name the value is reported under (not null or empty, and not already used)
+     * @param field the input to add (not null)
+     */
+    public void addField(String name, Input<?> field) {
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("The field name must not be null or empty");
+        }
+        if (field == null) {
+            throw new IllegalArgumentException("The field must not be null");
+        }
+        if (extraFields.containsKey(name)) {
+            throw new IllegalArgumentException("A field named '" + name + "' has already been added");
+        }
+        fieldsContainer.addComponentAtIndex(extraFields.size(), field.getComponent());
+        extraFields.put(name, field);
+    }
+
+    /**
+     * Gets a field added with {@link #addField(String, Input)}.
+     *
+     * @param name the name the field was added under
+     * @return the field, or {@code null} when there is none with that name
+     */
+    public Input<?> getField(String name) {
+        return extraFields.get(name);
+    }
+
+    /**
+     * Gets the current values of the fields added with {@link #addField(String, Input)}, by name, in the
+     * order they were added. A validatable field that is not valid reports {@code null}.
+     *
+     * @return an unmodifiable map (empty when no field was added)
+     */
+    public Map<String, Object> getFieldValues() {
+        Map<String, Object> values = new LinkedHashMap<>();
+        extraFields.forEach((name, field) -> values.put(name, field instanceof ValidatableInput<?> validatable
+                ? validatable.getValueIfValid().orElse(null) : field.getValue()));
+        return Collections.unmodifiableMap(values);
+    }
+
     /** Clears all fields and any error message. */
     public void reset() {
         firstNameField.clear();
         lastNameField.clear();
         emailField.clear();
         passwordField.clear();
+        extraFields.values().forEach(Input::clear);
         agreeTerms.clear();
         setErrorMessage(null);
     }
@@ -661,6 +738,27 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     }
 
     /**
+     * A {@link Registrar} that also receives the values of the fields added with
+     * {@link SignUpPage#addField(String, Input)}.
+     */
+    @FunctionalInterface
+    public interface FieldsRegistrar extends Serializable {
+
+        /**
+         * Creates an account for the submitted details.
+         *
+         * @param firstName the submitted first name
+         * @param lastName  the submitted last name
+         * @param email     the submitted email
+         * @param password  the submitted password
+         * @param fields    the values of the added fields, by name (never {@code null})
+         * @return the registration outcome (never {@code null})
+         */
+        RegistrationResult register(String firstName, String lastName, String email, String password,
+                Map<String, Object> fields);
+    }
+
+    /**
      * Outcome returned by a {@link Registrar}. Create one via the static factory methods:
      * {@link #success()} to navigate to the success target, {@link #invalidInput(String)} to
      * stay on the page and show an inline error, or {@link #failure(String)} to navigate to the
@@ -716,15 +814,38 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         private final String email;
         private final String password;
         private final boolean agreedToTerms;
+        private final Map<String, Object> fieldValues;
 
         public SignUpEvent(SignUpPage source, boolean fromClient, String firstName, String lastName,
                 String email, String password, boolean agreedToTerms) {
+            this(source, fromClient, firstName, lastName, email, password, agreedToTerms, Map.of());
+        }
+
+        public SignUpEvent(SignUpPage source, boolean fromClient, String firstName, String lastName,
+                String email, String password, boolean agreedToTerms, Map<String, Object> fieldValues) {
             super(source, fromClient);
             this.firstName = firstName;
             this.lastName = lastName;
             this.email = email;
             this.password = password;
             this.agreedToTerms = agreedToTerms;
+            this.fieldValues = fieldValues;
+        }
+
+        /** The values of the fields added with {@link SignUpPage#addField(String, Input)}, by name. */
+        public Map<String, Object> getFieldValues() {
+            return fieldValues;
+        }
+
+        /**
+         * The value of one added field.
+         *
+         * @param name the name the field was added under
+         * @param type the expected type of the value
+         * @return the value, or {@code null} when the field is empty or does not exist
+         */
+        public <T> T getFieldValue(String name, Class<T> type) {
+            return type.cast(fieldValues.get(name));
         }
 
         public String getFirstName() {

@@ -5,6 +5,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 import com.iyensoft.vaadin.flow.components.SignUpPage;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSignUpPageConfigurator;
+import com.holonplatform.vaadin.flow.components.Input;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 
@@ -112,6 +113,18 @@ public interface SignUpPageConfigurator<C extends SignUpPageConfigurator<C>>
      * @return this configurator
      */
     C termsContent(Component content);
+
+    /**
+     * Add an input above the personal details, for a detail the page does not ask for itself (for example
+     * a company name or a country). A validatable input is validated with the other fields; the value is
+     * passed to the sign-up listeners and the registrar under {@code name}.
+     *
+     * @param name  the name the value is reported under
+     * @param field the input to add
+     * @return this configurator
+     * @see SignUpPage#addField(String, Input)
+     */
+    C field(String name, Input<?> field);
 
     /**
      * Display an error message above the form.
