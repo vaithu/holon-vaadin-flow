@@ -1,0 +1,204 @@
+/*
+ * mobile-native.css
+ * ──────────────────────────────────────────────────────────────────────────
+ * Makes the Holon/Vaadin shell behave like a native app on phones and tablets:
+ * no sideways pan, no rubber-band chaining, no iOS input zoom, no sticky hover,
+ * safe-area aware bars, instant press feedback.
+ *
+ * Load LAST, after every theme / brand / app-shell stylesheet:
+ *
+ *   @StyleSheet("context://vaadin-shell-theme.css")
+ *   @StyleSheet("context://app-shell.css")
+ *   @StyleSheet("context://mobile-native.css")      <-- here
+ *
+ * Pair it with, on the AppShellConfigurator class:
+ *
+ *   @Viewport("width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content")
+ *   @PWA(name = "...", shortName = "...", display = "standalone")
+ *
+ * Without viewport-fit=cover every env(safe-area-inset-*) below resolves to 0
+ * (harmless, but the notch / home-indicator handling is then inactive).
+ *
+ * Bottom tab bar (AppLayout touch-optimised): add the class "nav-bottom" to the
+ * vaadin-app-layout so the top safe-area inset is not applied to the navbar.
+ */
+
+
+/* ══════════════════════════════════════════════════════════════
+   1. NO SIDEWAYS WOBBLE, NO RUBBER-BAND CHAINING
+   overflow-x: clip (not hidden) stops the page panning sideways without
+   making html/body a scroll container, so position: sticky keeps working.
+   overscroll-behavior: none removes pull-to-refresh and bounce chaining
+   from the document; inner scrollers keep their own behaviour.
+   ══════════════════════════════════════════════════════════════ */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The main content scroller must not hand its overscroll to the page */
+vaadin-app-layout::part(content) {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;                  /* flex child: let wide children shrink */
+}
+
+/* Flex/grid children default to min-width:auto and push the page wider */
+.app-view,
+.app-card,
+.app-toolbar,
+.app-page-header {
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   2. TOUCH BEHAVIOUR  (touch devices, any width)
+   ══════════════════════════════════════════════════════════════ */
+@media (hover: none) and (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* No double-tap-zoom delay anywhere */
+  body {
+    touch-action: manipulation;
+  }
+
+  /* iOS Safari zooms any focused input below 16px, then leaves the page
+     zoomed and offset. vaadin-shell-theme.css sets --lumo-font-size-m to
+     13px, so every field triggered it. Slotted <input>/<textarea> live in
+     the light DOM, so a plain element selector reaches them (dialogs and
+     overlays included). */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+
+  /* App chrome is not selectable text; page content still is */
+  vaadin-app-layout::part(navbar),
+  vaadin-app-layout::part(drawer),
+  vaadin-button,
+  vaadin-tabs,
+  vaadin-tab,
+  vaadin-side-nav,
+  .ssb,
+  .sab,
+  .fab {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Instant press feedback in place of (non-existent) hover */
+  vaadin-button:not([disabled]),
+  vaadin-tab,
+  vaadin-side-nav-item {
+    transition: transform 90ms ease-out, opacity 90ms ease-out;
+  }
+  vaadin-button:not([disabled]):active {
+    transform: scale(0.97);
+  }
+  vaadin-tab:active,
+  vaadin-side-nav-item:active {
+    opacity: 0.7;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   3. SAFE AREAS  (notch, Dynamic Island, home-indicator bar)
+   Requires viewport-fit=cover.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Left/right insets matter in landscape on notched phones */
+vaadin-app-layout::part(navbar) {
+  padding-left: max(var(--shell-content-padding, 1rem), env(safe-area-inset-left, 0));
+  padding-right: max(var(--shell-content-padding, 1rem), env(safe-area-inset-right, 0));
+}
+
+/* Top inset only when installed as a PWA: in a normal browser tab the
+   browser chrome already sits above the notch. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  vaadin-app-layout:not(.nav-bottom)::part(navbar) {
+    padding-top: env(safe-area-inset-top, 0);
+  }
+}
+
+vaadin-app-layout::part(content) {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* Fixed bottom bars sit under the iOS home indicator unless they add the inset.
+   sticky-save-bar.css (.ssb) and sticky-action-bar.css (.sab) have no handling. */
+.ssb {
+  padding-bottom: calc(var(--sp-3, 12px) + env(safe-area-inset-bottom, 0));
+  padding-left: max(var(--sp-5, 32px), env(safe-area-inset-left, 0));
+  padding-right: max(var(--sp-5, 32px), env(safe-area-inset-right, 0));
+}
+
+.sab {
+  padding-bottom: calc(var(--sp-3, 12px) + env(safe-area-inset-bottom, 0));
+}
+
+/* With a bottom tab bar the navbar already owns the home-indicator inset,
+   so the bars stacked above it must not add it a second time. */
+vaadin-app-layout.nav-bottom .ssb,
+vaadin-app-layout.nav-bottom .sab {
+  padding-bottom: var(--sp-3, 12px);
+}
+
+/* Floating buttons: keep them clear of the home indicator and side notch */
+.fab--pos-bottom-end,
+.fab-menu--pos-bottom-end {
+  right: max(var(--fab-margin, 16px), env(safe-area-inset-right, 0));
+  bottom: max(var(--fab-margin, 16px), calc(env(safe-area-inset-bottom, 0) + 8px));
+}
+.fab--pos-bottom-start,
+.fab-menu--pos-bottom-start {
+  left: max(var(--fab-margin, 16px), env(safe-area-inset-left, 0));
+  bottom: max(var(--fab-margin, 16px), calc(env(safe-area-inset-bottom, 0) + 8px));
+}
+
+@media (max-width: 767px) {
+  /* --ssb-left is the desktop sidebar offset; phones have no inline sidebar */
+  .ssb {
+    left: 0;
+    padding-left: max(1rem, env(safe-area-inset-left, 0));
+    padding-right: max(1rem, env(safe-area-inset-right, 0));
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   4. HOVER ONLY WHERE HOVER EXISTS
+   vaadin-shell-theme.css has ~40 :hover rules; on touch devices they stay
+   "stuck" after a tap. Neutralise the worst offender (full-row grid
+   highlight) here; the long-term fix is to wrap the rest in
+   @media (hover: hover).
+   ══════════════════════════════════════════════════════════════ */
+@media (hover: none) {
+  vaadin-grid::part(row):hover {
+    --vaadin-grid-cell-background: var(--surface-0);
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   5. REDUCED MOTION
+   ══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  vaadin-button,
+  vaadin-tab,
+  vaadin-side-nav-item {
+    transition: none !important;
+  }
+  vaadin-button:not([disabled]):active {
+    transform: none;
+  }
+}

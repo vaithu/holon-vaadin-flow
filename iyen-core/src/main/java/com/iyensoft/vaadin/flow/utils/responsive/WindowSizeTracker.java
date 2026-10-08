@@ -7,6 +7,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.page.WindowSize;
 import com.vaadin.flow.component.screenorientation.ScreenOrientation;
 import com.vaadin.flow.component.screenorientation.ScreenOrientationData;
+import com.vaadin.flow.component.screenorientation.ScreenOrientationType;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.signals.Signal;
 
@@ -65,9 +66,29 @@ public final class WindowSizeTracker {
     public static Registration track(UI ui, Component owner, Consumer<ViewMode> onModeChange) {
         Signal<WindowSize> windowSize = ui.getPage().windowSizeSignal();
         Signal<ScreenOrientationData> orientation = ScreenOrientation.orientationSignal(ui);
+
+        // Last (width, orientation) a mode was computed for. -1 = nothing computed yet.
+        final int[] lastWidth = { -1 };
+        final ScreenOrientationType[] lastOrientation = { null };
+
         return Signal.effect(owner, () -> {
             WindowSize size = windowSize.get();
-            ViewMode mode = UIUtils.getViewMode(size.width(), size.height(), orientation.get().type());
+            ScreenOrientationType orientationType = orientation.get().type();
+
+            // Height-only resizes must NOT switch the view mode. On phones and tablets the window
+            // height changes whenever the soft keyboard opens or the browser toolbar collapses, but
+            // the width and the orientation do not. getViewMode() reads the shorter side and, while
+            // the orientation is not reported, compares width to height, so a keyboard shrinking a
+            // 768x1024 tablet to 768x420 flipped it to MOBILE and rebuilt the whole layout under
+            // the user's finger. Recompute only when the width or the orientation really changes
+            // (rotation, split-screen, window resize).
+            if (lastWidth[0] == size.width() && lastOrientation[0] == orientationType) {
+                return;
+            }
+            lastWidth[0] = size.width();
+            lastOrientation[0] = orientationType;
+
+            ViewMode mode = UIUtils.getViewMode(size.width(), size.height(), orientationType);
             ViewModeContext.setCurrent(mode);
             onModeChange.accept(mode);
         });

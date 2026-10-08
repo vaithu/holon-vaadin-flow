@@ -61,8 +61,8 @@ vaadin-dialog[theme~="h-dialog"]::part(overlay) {
     inset-inline: 0;
     width: 100%;
 
-    max-height: 90dvh;
-    max-height: 90vh;           /* dvh fallback for older browsers */
+    max-height: 90vh;   /* fallback: browsers without dvh */
+    max-height: 90dvh;  /* dynamic viewport: tracks the mobile URL bar */
 
     border-radius: 1rem 1rem 0 0;
     box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.15);
@@ -175,8 +175,8 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
         inset-inline: auto;
         width: var(--vaadin-dialog-overlay-width, min(90vw, 32rem));
 
-        max-height: 85dvh;
-        max-height: 85vh;
+        max-height: 85vh;   /* fallback: browsers without dvh */
+        max-height: 85dvh;  /* dynamic viewport: tracks the mobile URL bar */
 
         border-radius: 0.75rem;
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);

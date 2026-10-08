@@ -442,6 +442,7 @@ vaadin-dialog[theme~="alert-dialog"]::part(content) {
     padding: 0.75rem 1.5rem;
     border-top: 1px solid var(--zinc-100, #f4f4f5);
     max-height: 60vh;
+    max-height: 60dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;

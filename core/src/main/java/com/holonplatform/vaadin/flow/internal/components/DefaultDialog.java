@@ -546,7 +546,7 @@ public class DefaultDialog extends Dialog {
      */
     public void makeDialogResponsive() {
         setWidth("min(95vw, 900px)");
-        setMaxHeight("min(90vh, 600px)");
+        setMaxHeight("min(90dvh, 600px)");
     }
 
     // -----------------------------------------------------------------------

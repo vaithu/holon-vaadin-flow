@@ -5,6 +5,7 @@
 .iyen-signup {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
   background-color: var(--surface-0, #ffffff);

@@ -46,8 +46,8 @@ vaadin-dialog[theme~="alert-modal"]::part(overlay) {
     inset-inline: 0;
     width: 100%;
 
-    max-height: 50dvh;
-    max-height: 50vh;           /* dvh fallback */
+    max-height: 50vh;   /* fallback: browsers without dvh */
+    max-height: 50dvh;  /* dynamic viewport: tracks the mobile URL bar */
 
     /* Round only the bottom corners (top is flush with viewport edge) */
     border-radius: 0 0 0.75rem 0.75rem;
@@ -120,8 +120,8 @@ vaadin-dialog[theme~="alert-modal"]::part(content) {
         inset-inline: auto;
         width: var(--vaadin-dialog-overlay-width, min(90vw, 32rem));
 
-        max-height: 60dvh;
-        max-height: 60vh;
+        max-height: 60vh;   /* fallback: browsers without dvh */
+        max-height: 60dvh;  /* dynamic viewport: tracks the mobile URL bar */
 
         /* Round all four corners */
         border-radius: 0.75rem;

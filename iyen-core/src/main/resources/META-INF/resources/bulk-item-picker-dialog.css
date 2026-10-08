@@ -16,6 +16,7 @@
 
   vaadin-dialog[theme~="bip-dialog"]::part(overlay) {
     max-height: min(90vh, 660px);
+    max-height: min(90dvh, 660px);
     border-radius: 0.75rem;
   }
 

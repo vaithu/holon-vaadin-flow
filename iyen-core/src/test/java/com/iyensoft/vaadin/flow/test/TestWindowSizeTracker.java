@@ -161,4 +161,62 @@ class TestWindowSizeTracker extends AbstractSessionTest {
         assertEquals(1, received.size());
         assertEquals(ViewMode.MOBILE_PORTRAIT, received.getFirst());
     }
+
+    // ── soft keyboard / browser toolbar (height-only resizes) ───────────────────
+
+    private static UI mockUi(ValueSignal<WindowSize> size, ValueSignal<ScreenOrientationData> orientation) {
+        UI ui = mock(UI.class);
+        Page page = mock(Page.class);
+        when(ui.getPage()).thenReturn(page);
+        when(page.windowSizeSignal()).thenReturn(size);
+        UIInternals internals = mock(UIInternals.class);
+        when(ui.getInternals()).thenReturn(internals);
+        when(internals.getScreenOrientationSignalReadOnly()).thenReturn(orientation);
+        return ui;
+    }
+
+    @Test
+    void heightOnlyResizeDoesNotSwitchViewMode() {
+        // 768x1024 portrait tablet: the soft keyboard shrinks the height to 420, which on its own
+        // would flip getViewMode() to a mobile mode and rebuild the layout.
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(768, 1024));
+        ValueSignal<ScreenOrientationData> orientation =
+                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.PORTRAIT_PRIMARY, 0));
+        List<ViewMode> received = new ArrayList<>();
+
+        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
+        assertEquals(List.of(ViewMode.TABLET), received);
+
+        size.set(new WindowSize(768, 420));
+
+        assertEquals(List.of(ViewMode.TABLET), received, "a height-only change must not notify or switch mode");
+    }
+
+    @Test
+    void widthChangeStillSwitchesViewMode() {
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(1280, 900));
+        ValueSignal<ScreenOrientationData> orientation =
+                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.LANDSCAPE_PRIMARY, 0));
+        List<ViewMode> received = new ArrayList<>();
+
+        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
+        size.set(new WindowSize(375, 812));
+
+        assertEquals(ViewMode.DESKTOP, received.getFirst());
+        assertEquals(2, received.size());
+        assertNotEquals(ViewMode.DESKTOP, received.getLast());
+    }
+
+    @Test
+    void orientationChangeStillSwitchesViewMode() {
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(390, 844));
+        ValueSignal<ScreenOrientationData> orientation =
+                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.PORTRAIT_PRIMARY, 0));
+        List<ViewMode> received = new ArrayList<>();
+
+        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
+        orientation.set(new ScreenOrientationData(ScreenOrientationType.LANDSCAPE_PRIMARY, 90));
+
+        assertEquals(List.of(ViewMode.MOBILE_PORTRAIT, ViewMode.MOBILE_LANDSCAPE), received);
+    }
 }

@@ -194,8 +194,8 @@
     bottom: 0;
     left: 0;
     right: 0;
-    max-height: 92dvh;      /* dvh = dynamic viewport height (collapses with mobile address bar) */
-    max-height: 92vh;       /* fallback for browsers without dvh */
+    max-height: 92vh;   /* fallback: browsers without dvh */
+    max-height: 92dvh;  /* dynamic viewport: tracks the mobile URL bar */
     border-radius: 1rem 1rem 0 0;
     transform: translateY(100%);
 }
@@ -360,8 +360,8 @@
     /* BOTTOM — stretch to full viewport height, drop rounded corners */
     .sheet--bottom.sheet--fullscreen-mobile > .sheet__panel {
         top: 0;
-        max-height: 100dvh;     /* dynamic viewport (collapses address bar) */
-        max-height: 100vh;      /* fallback for browsers without dvh */
+        max-height: 100vh;   /* fallback: browsers without dvh */
+        max-height: 100dvh;  /* dynamic viewport: tracks the mobile URL bar */
         border-radius: 0;
     }
 
