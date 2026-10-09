@@ -79,31 +79,17 @@
     --native-duration: 300ms;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --native-page: #000000;
-      --native-surface: #1C1C1E;
-      --native-text-secondary: #98989F;
-      --native-sep-color: #38383A;
-      --native-bar-surface: rgba(28, 28, 30, 0.94);
-    }
-    html[data-platform="android"] {
-      --native-page: color-mix(in srgb, var(--native-accent) 5%, #121316);
-      --native-surface: color-mix(in srgb, var(--native-accent) 5%, #121316);
-      --native-text-secondary: #B0B3BC;
-      --native-bar-surface: color-mix(in srgb, var(--native-accent) 12%, #1B1C20);
-    }
-  }
-
-  /* An app that sets its own colour scheme on <html> (theme switch) wins over the media query. */
-  html[theme~="dark"], html[data-theme="dark"] {
+  /* Dark follows the app's own theme switch (Lumo sets theme="dark" on <html>), never the OS
+     setting: the brand stylesheets only swap their text and surface tokens for theme="dark",
+     so following the OS would give dark pages with dark text. */
+  html[theme~="dark"] {
     --native-page: #000000;
     --native-surface: #1C1C1E;
     --native-text-secondary: #98989F;
     --native-sep-color: #38383A;
     --native-bar-surface: rgba(28, 28, 30, 0.94);
   }
-  html[data-platform="android"][theme~="dark"], html[data-platform="android"][data-theme="dark"] {
+  html[data-platform="android"][theme~="dark"] {
     --native-page: color-mix(in srgb, var(--native-accent) 5%, #121316);
     --native-surface: color-mix(in srgb, var(--native-accent) 5%, #121316);
     --native-text-secondary: #B0B3BC;
@@ -119,8 +105,11 @@
     background: var(--native-page);
   }
 
+  /* app-shell.css paints .app-view with --surface-1, which leaves a visible seam against the
+     native page colour when the view is shorter than the screen. Let the page colour show. */
   .app-view {
     padding: var(--native-gutter);
+    background: transparent;
   }
 
   .app-page-title {
@@ -164,7 +153,6 @@
     border-bottom: 0;
   }
 
-  .mli-when,
   .mli-meta {
     font-size: var(--native-secondary-size);
     color: var(--native-text-secondary);
