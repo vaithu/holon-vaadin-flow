@@ -6,8 +6,8 @@ import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.builders.PanelConfigurator;
 
 public class DefaultPanelFooterBuilder<D extends PanelConfigurator<D>>
-        extends AbstractFooterConfigurator<PanelConfigurator.FooterBuilder<D>>
-        implements PanelConfigurator.FooterBuilder<D> {
+        extends AbstractFooterConfigurator<PanelConfigurator.PanelFooterBuilder<D>>
+        implements PanelConfigurator.PanelFooterBuilder<D> {
 
     private final Panel panel;
     private final D parent;
@@ -19,7 +19,7 @@ public class DefaultPanelFooterBuilder<D extends PanelConfigurator<D>>
     }
 
     @Override
-    protected PanelConfigurator.FooterBuilder<D> getConfigurator() {
+    protected PanelConfigurator.PanelFooterBuilder<D> getConfigurator() {
         return this;
     }
 

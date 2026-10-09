@@ -28,10 +28,14 @@ import com.iyensoft.vaadin.flow.components.Alert.Variant;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.data.renderer.LitRenderer;
@@ -78,10 +82,10 @@ public class BillsMasterDetailView extends Div {
 
     // ── Live detail refs (assigned in detailXxx() methods) ────────────────────
 
-    private Avatar         avatar;
-    private Span           headingSpan;
-    private BreadcrumbPage currentPage;
-    private Span           statusBadge;
+    private Avatar          avatar;
+    private Span            headingSpan;
+    private BreadcrumbsItem currentPage;
+    private Span            statusBadge;
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
@@ -106,8 +110,8 @@ public class BillsMasterDetailView extends Div {
                 .withInitialItem(productService::findFirst)
                 .withAutoSelect()
                 .master(m -> m
-                        .header(h -> h
-                                .heading("Bills (AP)")
+                        .materialHeader(h -> h
+                                .headline("Bills (AP)")
                                 .details(masterBadges())
                                 .actions(masterActions()))
                         .listing(l -> l
@@ -121,10 +125,10 @@ public class BillsMasterDetailView extends Div {
                                         productService.fetch(q.getOffset(), q.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
                 .lazyDetail(d -> d
-                        .header(h -> h
+                        .materialHeader(h -> h
                                 .breadcrumb(detailBreadcrumb())
-                                .prefix(detailAvatar())
-                                .heading(detailHeading())
+                                .leading(detailAvatar())
+                                .headline(detailHeading())
                                 .details(detailStatus()))
                         .withDetailSync(this::syncDetail))
                 .build();
@@ -178,12 +182,12 @@ public class BillsMasterDetailView extends Div {
 
     // ── Detail helpers ────────────────────────────────────────────────────────
 
-    private Breadcrumb detailBreadcrumb() {
-        currentPage = new BreadcrumbPage("—");
+    private Breadcrumbs detailBreadcrumb() {
+        currentPage = new BreadcrumbsItem("—");
         return Components.breadcrumb()
-                .addWithSeparators(
-                        new BreadcrumbItem("Home",  IndexView.class),
-                        new BreadcrumbItem("Bills", BillsMasterDetailView.class),
+                .add(
+                        new BreadcrumbsItem("Home",  IndexView.class),
+                        new BreadcrumbsItem("Bills", BillsMasterDetailView.class),
                         currentPage)
                 .build();
     }

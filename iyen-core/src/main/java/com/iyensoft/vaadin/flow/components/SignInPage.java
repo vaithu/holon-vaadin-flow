@@ -68,6 +68,8 @@ public class SignInPage extends Div implements LocaleChangeObserver {
     private final H1 heading = new H1();
     private final Paragraph subtitle = new Paragraph();
 
+    private final LanguageSelector languageSelector = new LanguageSelector();
+
     private final Div socialRow = new Div();
     private final Div divider = new Div();
     private final Span dividerLabel = new Span();
@@ -163,7 +165,7 @@ public class SignInPage extends Div implements LocaleChangeObserver {
         signUpLink.addClickListener(e -> fireEvent(new SignUpEvent(this, true)));
         signUpRow.add(signUpPrompt, signUpLink);
 
-        card.add(heading, subtitle, socialRow, divider, errorMessage,
+        card.add(languageSelector, heading, subtitle, socialRow, divider, errorMessage,
                 buildFields(), buildOptions(), signInButton, signUpRow);
 
         formSide.add(card);
@@ -484,6 +486,40 @@ public class SignInPage extends Div implements LocaleChangeObserver {
 
     public Button getSignInButton() {
         return signInButton;
+    }
+
+    // ---------------------------------------------------------------------
+    // Language selector
+    // ---------------------------------------------------------------------
+
+    /**
+     * Offers the user a choice of language, in a selector at the top right of the form, above the fields. With no
+     * language, the selector is hidden (the default). The page only reports the choice; the application sets the
+     * locale and remembers the choice, see {@link #addLanguageChangeListener(ComponentEventListener)}.
+     *
+     * @param languages the languages offered, in order
+     */
+    public void setLanguages(LanguageSelector.Language... languages) {
+        languageSelector.setLanguages(languages);
+    }
+
+    /**
+     * Shows the language in use in the selector, without firing a change.
+     *
+     * @param code the code of a language offered
+     */
+    public void setSelectedLanguage(String code) {
+        languageSelector.setSelected(code);
+    }
+
+    /** Gets the selector, to read the language shown or to configure it further. */
+    public LanguageSelector getLanguageSelector() {
+        return languageSelector;
+    }
+
+    /** Adds a listener invoked when the user chooses a language in the selector. */
+    public Registration addLanguageChangeListener(ComponentEventListener<LanguageSelector.LanguageChangeEvent> listener) {
+        return languageSelector.addLanguageChangeListener(listener);
     }
 
     // ---------------------------------------------------------------------

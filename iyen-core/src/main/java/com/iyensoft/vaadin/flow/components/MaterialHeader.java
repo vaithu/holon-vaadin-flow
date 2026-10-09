@@ -3,6 +3,8 @@ package com.iyensoft.vaadin.flow.components;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasTheme;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
@@ -10,6 +12,8 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.Nav;
+import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
@@ -24,7 +28,9 @@ import java.util.Objects;
 @StyleSheet("context://material-header.css")
 public class MaterialHeader extends Div implements HasTheme {
 
-    /** Material header sizes. */
+    /**
+     * Material header sizes.
+     */
     public enum Variant {
         SMALL("small"),
         MEDIUM("medium"),
@@ -59,6 +65,7 @@ public class MaterialHeader extends Div implements HasTheme {
     private ViewMode viewMode = ViewMode.DESKTOP;
 
     public MaterialHeader() {
+
         leadingSlot.addClassName("material-header__leading");
         mediaSlot.addClassName("material-header__media");
         contentSlot.addClassName("material-header__content");
@@ -130,14 +137,31 @@ public class MaterialHeader extends Div implements HasTheme {
         } else {
             ensureTopLevelSlotsMounted();
         }
+    }
 
+    public void setHeadline(String headline, Component badge) {
+        headlineSlot.removeAll();
+        if (headline != null) {
+            H3 h3 = Components.h3()
+                    .text(headline)
+                    .build();
+            headlineSlot.add(h3, badge);
+            ensureContentMounted();
+        } else {
+            ensureTopLevelSlotsMounted();
+        }
+    }
+
+    public void setHeadlineBadge(Component badge) {
+        headlineSlot.add(badge);
+        ensureContentMounted();
     }
 
     public void setSubtitle(Component subtitle) {
         bodySlot.getChildren()
                 .filter(component -> component.getClassNames().contains("material-header__subtitle"))
                 .findFirst()
-            .ifPresent(bodySlot::remove);
+                .ifPresent(bodySlot::remove);
         if (subtitle != null) {
             subtitle.addClassName("material-header__subtitle");
             bodySlot.addComponentAtIndex(0, subtitle);
@@ -147,7 +171,7 @@ public class MaterialHeader extends Div implements HasTheme {
         }
     }
 
-    public void setBreadcrumb(Component breadcrumb) {
+    public void setBreadcrumbs(Component breadcrumb) {
         breadcrumbSlot.removeAll();
         if (breadcrumb != null) {
             breadcrumb.addClassName("material-header__breadcrumb-content");
@@ -158,21 +182,37 @@ public class MaterialHeader extends Div implements HasTheme {
         }
     }
 
-    public void setBreadcrumb(Breadcrumb breadcrumb) {
-        setBreadcrumb((Component) breadcrumb);
+    public void setBreadcrumbs(Breadcrumbs breadcrumb) {
+        setBreadcrumbs((Component) breadcrumb);
     }
 
-    public void setBreadcrumb(ListItem... items) {
+    public void setBreadcrumbs(BreadcrumbsItem... breadcrumbsItem) {
+        Breadcrumbs breadcrumbs = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+        breadcrumbs.add(breadcrumbsItem);
+        setBreadcrumbs(breadcrumbs);
+    }
+
+    public void setBreadcrumbs(ListItem... items) {
         if (items == null || items.length == 0) {
-            setBreadcrumb((Component) null);
+            setBreadcrumbs((Component) null);
             return;
         }
-        Breadcrumb breadcrumb = new Breadcrumb();
-        breadcrumb.addWithSeparators(items);
-        setBreadcrumb(breadcrumb);
+        Nav nav = new Nav();
+        nav.getElement().setAttribute("aria-label", "Breadcrumb");
+        OrderedList list = new OrderedList();
+        list.addClassName("material-header__breadcrumb-list");
+        for (ListItem item : items) {
+            if (item != null) {
+                list.add(item);
+            }
+        }
+        nav.add(list);
+        setBreadcrumbs(nav);
     }
 
-    /** Replaces the optional visual media shown before the header content. */
+    /**
+     * Replaces the optional visual media shown before the header content.
+     */
     public void setMedia(Component media) {
         mediaSlot.removeAll();
         if (media != null) {
@@ -255,7 +295,9 @@ public class MaterialHeader extends Div implements HasTheme {
         ensureTrailingMounted();
     }
 
-    /** Adds a command that is always available from the More actions menu. */
+    /**
+     * Adds a command that is always available from the More actions menu.
+     */
     public void addOverflowAction(String label, Runnable action) {
         ensureOverflowMenu();
         addMenuAction(label, action);
@@ -272,7 +314,9 @@ public class MaterialHeader extends Div implements HasTheme {
         renderResponsiveActions();
     }
 
-    /** Adds an action and applies the supplied initial responsive projection. */
+    /**
+     * Adds an action and applies the supplied initial responsive projection.
+     */
     public void addResponsiveAction(ViewMode viewMode, Component desktopComponent, String label, Runnable action) {
         setViewMode(viewMode);
         addResponsiveAction(desktopComponent, label, action);
@@ -312,7 +356,7 @@ public class MaterialHeader extends Div implements HasTheme {
 
     private void ensureBreadcrumbMounted() {
         mountOrUnmount(breadcrumbSlot, breadcrumbSlot.getComponentCount() > 0,
-                () -> addComponentAtIndex(0, breadcrumbSlot));
+                       () -> addComponentAtIndex(0, breadcrumbSlot));
     }
 
     private void ensureLeadingMounted() {
@@ -334,7 +378,7 @@ public class MaterialHeader extends Div implements HasTheme {
 
     private void ensureTrailingMounted() {
         mountOrUnmount(trailingSlot, trailingSlot.getComponentCount() > 0,
-                () -> addComponentAtIndex(getComponentCount(), trailingSlot));
+                       () -> addComponentAtIndex(getComponentCount(), trailingSlot));
     }
 
     /**

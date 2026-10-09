@@ -7,7 +7,6 @@ import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.FooterConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
-import com.iyensoft.vaadin.flow.components.builders.HeaderConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderConfigurator;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.MasterDetailAccent;
@@ -40,7 +39,7 @@ import com.vaadin.flow.function.SerializableSupplier;
  *         .selectionKey(Order::getId)
  *         .card())
  *     .detail(d -> d
- *         .header(h -> h.heading("Order Details"))
+ *         .materialHeader(h -> h.headline("Order Details"))
  *         .withDetailSync(o -> populate(o))
  *         .content(formPanel))
  *     .build();
@@ -80,7 +79,7 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
      *
      * <pre>{@code
      * .detail(d -> d
-     *     .header(h -> h.heading("Order Details"))
+     *     .materialHeader(h -> h.headline("Order Details"))
      *     .withDetailSync(o -> label.setText(o.getName()))
      *     .content(formPanel))
      * }</pre>
@@ -141,7 +140,7 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
      *
      * <pre>{@code
      * .lazyDetail(d -> d
-     *     .header(h -> h.heading("Order"))
+     *     .materialHeader(h -> h.headline("Order"))
      *     .content(new OrderSummaryTab())    // built ONLY on first tap
      *     .withDetailSync(o -> { }))
      * }</pre>
@@ -335,10 +334,8 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
         MasterOptions<T> listing(Consumer<ListingOptions<T>> configure);
         /** Stable selection key — enables row highlighting after data refresh. */
         MasterOptions<T> selectionKey(SerializableFunction<T, ?> keyExtractor);
-        /** Configures the master panel header. */
-        MasterOptions<T> header(Consumer<HeaderConfigurator<?>> configure);
 
-        /** Configures the master panel header using a Material 3 header instead. */
+        /** Configures the master panel header using a Material 3 header. */
         MasterOptions<T> materialHeader(Consumer<MaterialHeaderConfigurator<?>> configure);
         /** Configures the master panel footer. */
         MasterOptions<T> footer(Consumer<FooterConfigurator<?>> configure);
@@ -355,10 +352,7 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
      * All methods return {@code this} for chaining within the Consumer lambda.
      */
     interface DetailOptions<T> {
-        /** Configures the detail panel header. */
-        DetailOptions<T> header(Consumer<HeaderConfigurator<?>> configure);
-
-        /** Configures the detail panel header using a Material 3 header instead. */
+        /** Configures the detail panel header using a Material 3 header. */
         DetailOptions<T> materialHeader(Consumer<MaterialHeaderConfigurator<?>> configure);
         /** Configures the detail panel footer. */
         DetailOptions<T> footer(Consumer<FooterConfigurator<?>> configure);

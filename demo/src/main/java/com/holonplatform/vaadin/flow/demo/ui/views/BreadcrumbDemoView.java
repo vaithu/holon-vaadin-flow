@@ -2,24 +2,26 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.iyensoft.vaadin.flow.components.*;
+import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
- * Demo page for the {@link Breadcrumb} component.
+ * Demo page for the standard Vaadin {@link Breadcrumbs} component.
  *
  * <p>Covers:
  * <ol>
- *   <li>Manual composition (explicit separators)</li>
- *   <li>Automatic separators via {@code addWithSeparators()}</li>
- *   <li>Custom separator icon</li>
- *   <li>Ellipsis for long trails</li>
+ *   <li>Manual composition (explicit {@link BreadcrumbsItem}s, separators and the
+ *   current-page marker are rendered automatically)</li>
+ *   <li>Prefix icons on items</li>
+ *   <li>Overflow collapsing for long trails (automatic when space is constrained)</li>
  * </ol>
  */
 @PageTitle("Breadcrumb – Holon Demo")
@@ -32,17 +34,16 @@ public class BreadcrumbDemoView extends Div {
         var title = new H1("Breadcrumb");
 
         var desc = new Paragraph(
-                "Accessible navigation trail rendered as a <nav> wrapping an <ol>. " +
-                "BreadcrumbItem wraps a RouterLink; BreadcrumbPage marks the current (non-linked) crumb. " +
-                "Separators can be inserted manually or automatically. " +
-                "Custom separator icons and an ellipsis item are also supported.");
+                "Accessible navigation trail rendered by the standard Vaadin Breadcrumbs component. " +
+                "Each BreadcrumbsItem with a path renders as a link; the last, path-less item represents " +
+                "the current page. Separators are rendered automatically by the component. " +
+                "Items can carry a prefix icon, and long trails collapse into an overflow menu.");
 
         var examples = ResponsiveDiv.flex().column().gapL().build();
 
         examples.add(manualExample());
-        examples.add(autoSeparatorsExample());
-        examples.add(customSeparatorExample());
-        examples.add(withEllipsisExample());
+        examples.add(prefixIconsExample());
+        examples.add(overflowExample());
 
         add(title, desc, examples);
     }
@@ -50,93 +51,68 @@ public class BreadcrumbDemoView extends Div {
     // ── Example builders ────────────────────────────────────────────────────
 
     private DemoExample manualExample() {
-        var bc = new Breadcrumb(
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/", "Home")),
-                new BreadcrumbSeparator(),
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/components", "Components")),
-                new BreadcrumbSeparator(),
-                new BreadcrumbPage("Breadcrumb")
+        var bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+        bc.add(
+                new BreadcrumbsItem("Home", "/"),
+                new BreadcrumbsItem("Components", "/components"),
+                new BreadcrumbsItem("Breadcrumb")
         );
 
         return new DemoExample("Manual Composition", bc, """
-                // Full manual control: you supply every separator explicitly.
-                Breadcrumb bc = new Breadcrumb(
-                    new BreadcrumbItem("Home",       HomeView.class),
-                    new BreadcrumbSeparator(),
-                    new BreadcrumbItem("Components", ComponentsView.class),
-                    new BreadcrumbSeparator(),
-                    new BreadcrumbPage("Breadcrumb")    // current page — not a link
+                // Separators and the current-page marker are rendered automatically.
+                Breadcrumbs bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+                bc.add(
+                    new BreadcrumbsItem("Home",       "/"),
+                    new BreadcrumbsItem("Components", "/components"),
+                    new BreadcrumbsItem("Breadcrumb")    // current page — not a link
                 );
                 """);
     }
 
-    private DemoExample autoSeparatorsExample() {
-        var bc = new Breadcrumb();
-        bc.addWithSeparators(
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/", "Home")),
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/docs", "Docs")),
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/docs/ui", "UI")),
-                new BreadcrumbPage("Breadcrumb")
+    private DemoExample prefixIconsExample() {
+        var bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+        bc.add(
+                new BreadcrumbsItem("Home", "/", VaadinIcon.HOME.create()),
+                new BreadcrumbsItem("Orders", "/orders", VaadinIcon.PACKAGE.create()),
+                new BreadcrumbsItem("Order Details")
         );
 
-        return new DemoExample("Automatic Separators", bc, """
-                // addWithSeparators() inserts a BreadcrumbSeparator between every item.
-                Breadcrumb bc = new Breadcrumb();
-                bc.addWithSeparators(
-                    new BreadcrumbItem("Home",      HomeView.class),
-                    new BreadcrumbItem("Docs",      DocsView.class),
-                    new BreadcrumbItem("UI",        UiView.class),
-                    new BreadcrumbPage("Breadcrumb")
+        return new DemoExample("Prefix Icons", bc, """
+                // An item can include an icon (or other content) in its prefix slot.
+                Breadcrumbs bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+                bc.add(
+                    new BreadcrumbsItem("Home",   "/",       VaadinIcon.HOME.create()),
+                    new BreadcrumbsItem("Orders", "/orders", VaadinIcon.PACKAGE.create()),
+                    new BreadcrumbsItem("Order Details")
                 );
                 """);
     }
 
-    private DemoExample customSeparatorExample() {
-        var bc = new Breadcrumb();
-        // Use a chevron-right character as custom separator
-        bc.setSeparatorSupplier(() -> {
-            var sep = new BreadcrumbSeparator();
-            sep.getElement().setText("›");
-            return sep;
-        });
-        bc.addWithSeparators(
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/", "Home")),
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/settings", "Settings")),
-                new BreadcrumbPage("Profile")
+    private DemoExample overflowExample() {
+        var bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+        bc.add(
+                new BreadcrumbsItem("Home", "/"),
+                new BreadcrumbsItem("Catalog", "/catalog"),
+                new BreadcrumbsItem("Electronics", "/catalog/electronics"),
+                new BreadcrumbsItem("Computers", "/catalog/electronics/computers"),
+                new BreadcrumbsItem("Laptops", "/catalog/electronics/computers/laptops"),
+                new BreadcrumbsItem("Model X1")
         );
+        bc.setWidth("300px");
 
-        return new DemoExample("Custom Separator", bc, """
-                // Override the separator factory with any icon or character.
-                Breadcrumb bc = new Breadcrumb();
-                bc.setSeparatorSupplier(
-                    () -> new BreadcrumbSeparator(VaadinIcon.CHEVRON_RIGHT)
+        return new DemoExample("Overflow", bc, """
+                // When items don't fit, leading items collapse into an overflow menu.
+                // The last item (current page) never collapses.
+                Breadcrumbs bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+                bc.add(
+                    new BreadcrumbsItem("Home",        "/"),
+                    new BreadcrumbsItem("Catalog",     "/catalog"),
+                    new BreadcrumbsItem("Electronics", "/catalog/electronics"),
+                    new BreadcrumbsItem("Computers",   "/catalog/electronics/computers"),
+                    new BreadcrumbsItem("Laptops",     "/catalog/electronics/computers/laptops"),
+                    new BreadcrumbsItem("Model X1")
                 );
-                bc.addWithSeparators(
-                    new BreadcrumbItem("Home",     HomeView.class),
-                    new BreadcrumbItem("Settings", SettingsView.class),
-                    new BreadcrumbPage("Profile")
-                );
-                """);
-    }
-
-    private DemoExample withEllipsisExample() {
-        var bc = new Breadcrumb();
-        bc.addWithSeparators(
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/", "Home")),
-                new BreadcrumbEllipsis(),
-                new BreadcrumbItem(new com.vaadin.flow.component.html.Anchor("/components", "Components")),
-                new BreadcrumbPage("Breadcrumb")
-        );
-
-        return new DemoExample("With Ellipsis", bc, """
-                // BreadcrumbEllipsis collapses intermediate crumbs in long trails.
-                Breadcrumb bc = new Breadcrumb();
-                bc.addWithSeparators(
-                    new BreadcrumbItem("Home",       HomeView.class),
-                    new BreadcrumbEllipsis(),                // "…" placeholder
-                    new BreadcrumbItem("Components", ComponentsView.class),
-                    new BreadcrumbPage("Breadcrumb")
-                );
+                bc.setWidth("300px");
                 """);
     }
 }

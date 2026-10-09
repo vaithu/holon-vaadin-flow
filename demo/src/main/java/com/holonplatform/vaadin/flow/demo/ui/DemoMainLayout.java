@@ -83,8 +83,7 @@ public final class DemoMainLayout extends AppLayout {
         nav.withNavItem("Navigation")
                 .prefixComponent(VaadinIcon.MENU.create())
                 .withItems(
-                        new SideNavItem("AppBar",           AppBarDemoView.class,           VaadinIcon.TRENDING_UP.create()),
-                        new SideNavItem("AppShellLayout",   AppShellLayoutDemoView.class,   VaadinIcon.BROWSER.create()),
+                        new SideNavItem("AppShellLayout",   AppShellLayoutDemoView.class,   VaadinIcon.VIEWPORT.create()),
                         new SideNavItem("Breadcrumb",       BreadcrumbDemoView.class,       VaadinIcon.ARROW_RIGHT.create()),
                         new SideNavItem("SideNav",          SideNavDemoView.class,          VaadinIcon.MENU.create()),
                         new SideNavItem("Pagination",       PaginationDemoView.class,       VaadinIcon.ELLIPSIS_H.create()),
@@ -113,8 +112,6 @@ public final class DemoMainLayout extends AppLayout {
                         new SideNavItem("PropertyListing",         PropertyListingDemoView.class,     VaadinIcon.TABLE.create()),
                         new SideNavItem("KanbanBoard",             KanbanBoardDemoView.class,         VaadinIcon.TASKS.create()),
                         new SideNavItem("LineItemGrid",            LineItemGridDemoView.class,        VaadinIcon.GRID_BIG.create()),
-                        new SideNavItem("ComparisonMatrix",        ComparisonMatrixDemoView.class,   VaadinIcon.TABLE.create()),
-                        new SideNavItem("ItemListing Matrix",      ItemListingMatrixDemoView.class, VaadinIcon.GRID_H.create()),
                         new SideNavItem("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY.create()),
                         new SideNavItem("ListingBundle",           ListingBundleDemoView.class,       VaadinIcon.DATABASE.create()),
                         new SideNavItem("FilterPanel",             FilterPanelDemoView.class,         VaadinIcon.FILTER.create()),
@@ -179,10 +176,8 @@ public final class DemoMainLayout extends AppLayout {
                         new SideNavItem("TotalsCard",         TotalsCardDemoView.class,         VaadinIcon.FILE_TEXT.create()),
                         new SideNavItem("ListItem",           ListItemDemoView.class,           VaadinIcon.LIST_UL.create()),
                         new SideNavItem("LitRendererBuilder", LitRendererBuilderDemoView.class, VaadinIcon.CODE.create()),
-                        new SideNavItem("Header",             HeaderDemoView.class,             VaadinIcon.HEADER.create()),
                         new SideNavItem("MaterialHeader",     MaterialHeaderDemoView.class,     VaadinIcon.HEADER.create()),
-                        new SideNavItem("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.BROWSER.create()),
-                        new SideNavItem("GridHeader",         GridHeaderDemoView.class,         VaadinIcon.GRID_BIG.create()),
+                        new SideNavItem("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.VIEWPORT.create()),
                         new SideNavItem("GridToolbar",        GridToolbarDemoView.class,        VaadinIcon.TOOLBOX.create()),
                         new SideNavItem("ComponentView",      ComponentViewDemoView.class,      VaadinIcon.EYE.create()),
                         new SideNavItem("Preview",            PreviewDemoView.class,            VaadinIcon.PICTURE.create()),
@@ -211,6 +206,8 @@ public final class DemoMainLayout extends AppLayout {
                 .withItems(
                         new SideNavItem("ChartJs",  ChartJsDemoView.class,  VaadinIcon.LINE_CHART.create()),
                         new SideNavItem("Calendar", CalendarDemoView.class, VaadinIcon.CALENDAR.create()),
+                        new SideNavItem("BPMN",     BpmnDemoView.class,     VaadinIcon.SITEMAP.create()),
+//                        new SideNavItem("Invoice approval", InvoiceApprovalDemoView.class, VaadinIcon.FILE_TEXT.create()),
                         new SideNavItem("Carousel", CarouselDemoView.class, VaadinIcon.PICTURE.create()),
                         new SideNavItem("LiveChat", LiveChatDemoView.class, VaadinIcon.CHAT.create())
                 )
@@ -333,7 +330,7 @@ public final class DemoMainLayout extends AppLayout {
     }
 
     private static Component createThemeToggleButton() {
-        var button = new Button(VaadinIcon.MOON.create());
+        Button button = new Button(VaadinIcon.MOON.create());
         button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
         button.addClickListener(e -> {
             var ui = e.getSource().getUI().orElseThrow();

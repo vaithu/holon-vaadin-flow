@@ -1,14 +1,16 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.utils.NotificationUtil;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValidation;
-import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -44,7 +46,7 @@ import java.util.Set;
  */
 @PageTitle("New Customer — CRM Demo")
 @Route(value = "new-customer-crm", layout = DemoMainLayout.class)
-//@StyleSheet("context://new-customer-demo.css")
+@StyleSheet("context://new-customer-demo.css")
 @StyleSheet("context://form-utils.css")
 public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
 
@@ -52,6 +54,9 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     private boolean saved = false;
 
     public NewCustomerDemoView() {
+
+        ViewMode viewMode = ViewModeContext.getCurrent().orElse(ViewMode.DESKTOP);
+
 
         // Only extract the inputs that genuinely need to be accessible outside their panel:
         //   accountNameInput — drives the page title and avatar name reactively
@@ -61,9 +66,10 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .helperText("Available · no duplicate")
                 .build();
 
-        // Avatar refs for reactive name sync
-        var orgAvatar     = new Avatar("Atelier Tremblay");
-        var orgAvatarName = new Span("Atelier Tremblay");
+        // Avatar picker — reusable component, reactive name sync wired via bindNameSource
+        AvatarPicker avatarPicker = Components.avatarPicker("Atelier Tremblay")
+                .setColorIndex(1)
+                .bindNameSource(accountNameInput);
 
         // ── One EntityFormPanel per step (noFooter — save lives in the bar) ─
         EntityFormPanel<OrganizationBean> orgPanel     = buildOrgPanel(accountNameInput);
@@ -81,7 +87,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .title("Organization").subtitle("The legal entity you're adding")
                 .helpText("Account ID is system-generated and immutable. "
                         + "Legal name is used on invoices and tax documents.")
-                .content(buildAvatarPicker(orgAvatar, orgAvatarName), orgPanel)
+                .content(avatarPicker, orgPanel)
                 .build();
 
         FormStepCard step2 = Components.formStepCard()
@@ -129,14 +135,18 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
         var discardBarBtn = Components.button().text("Discard").build();
 
         // ── EntityCreationForm — single declarative chain ─────────────────
-        var breadcrumbPage = new BreadcrumbPage("New customer");
+        var breadcrumbPage = new BreadcrumbsItem("New customer");
 
         EntityCreationForm form = Components.entityCreationForm()
+                .viewMode(viewMode)
                 .breadcrumb(
+                        new BreadcrumbsItem("Customers", IndexView.class),
+                        breadcrumbPage
                 )
+                .sticky(true)
                 .title("New customer")
                 .subtitle(FormViewUtils.requiredFieldsHint())
-                .draftBadge("Unsaved draft")
+                .badge("Unsaved draft")
                 .headerAction(
                         discardHdrBtn,
                         Components.button().text("Save as template").build(),
@@ -156,8 +166,6 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                         String display = (v != null && !v.isBlank()) ? v : "New customer";
                         f.setHeader(display);
                         breadcrumbPage.setText(display);
-                        orgAvatar.setName(display);
-                        orgAvatarName.setText(display);
                     };
                     accountNameInput.addValueChangeListener(e -> syncHeader.run());
                     syncHeader.run();
@@ -183,7 +191,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                     Runnable handleSave = () -> {
                         if (transitions.validateAll()) {
                             saved = true;
-                            f.setDraftBadge(null);
+                            f.setDraftBadge("Saved", EntityCreationForm.DraftBadgeVariant.SUCCESS);
                             f.setStatus("Saved · just now", StickyActionBar.Variant.SUCCESS);
                             NotificationUtil.notificationSuccess("Customer saved!");
                         } else {
@@ -215,7 +223,11 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 })
                 .build();
 
-        add(form,UIUtils.addDummyDiv());
+        if (viewMode == ViewMode.DESKTOP) {
+            add(form,UIUtils.addDummyDiv());
+        } else {
+            add(form);
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -405,28 +417,15 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     // Custom step content (components that don't map to EntityFormPanel fields)
     // ─────────────────────────────────────────────────────────────────────────
 
-    private Component buildAvatarPicker(Avatar avatar, Span pickName) {
-        avatar.setColorIndex(1);
-        avatar.getStyle().set("width", "64px").set("height", "64px").set("font-size", "1.25rem");
-
-        pickName.addClassName("ncd__av-name");
-        Span pickSub  = new Span("Auto-generated from initials · shown across the CRM");
-        pickSub.addClassName("ncd__av-sub");
-        Div pickInfo    = new Div(pickName, pickSub);
-        pickInfo.addClassName("ncd__av-info");
-
-        Div pickActions = new Div(
-                Components.button().text("Initials").build(),
-                Components.button().text("Upload logo").build());
-        pickActions.addClassName("ncd__av-actions");
-
-        Div avatarPicker = new Div(avatar, pickInfo, pickActions);
-        avatarPicker.addClassName("ncd__av-pick");
-        return avatarPicker;
-    }
 
     private ChipGroup buildRoleChipGroup() {
+        // .wrap() is required: without it the group's flex row never breaks onto a
+        // second line, so on narrow (mobile) viewports these 5 chips are wider than the
+        // screen and — because a flex container's overflowing content still expands the
+        // nearest scrolling ancestor — the entire page gained horizontal scroll, which is
+        // what made it look like the view was shifting/jumping while scrolling on mobile.
         return ChipGroup.create()
+                .wrap()
                 .addChip("★ Decision-maker", true)
                 .addChip("Influencer")
                 .addChip("End user")
@@ -443,7 +442,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
         csmRow.setColorIndex(4);
         csmRow.addActionClickListener(ignored -> NotificationUtil.notificationWarning("Open person picker for CSM"));
 
-        ChipGroup tierGroup = ChipGroup.create()
+        ChipGroup tierGroup = ChipGroup.create().wrap()
                 .addChip("Free").addChip("Starter").addChip("★ Gold", true).addChip("Platinum");
 
         FormLayout form = Components.formLayout().build();

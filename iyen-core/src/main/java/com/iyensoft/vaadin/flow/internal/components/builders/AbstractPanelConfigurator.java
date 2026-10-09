@@ -2,15 +2,12 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
+import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.builders.PanelConfigurator;
 
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
-import com.iyensoft.vaadin.flow.components.Panel;
-import com.iyensoft.vaadin.flow.components.PanelVariant;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
@@ -29,12 +26,12 @@ public abstract class AbstractPanelConfigurator<C extends PanelConfigurator<C>>
     }
 
     @Override
-    public PanelConfigurator.HeaderBuilder<C> header() {
-        return new DefaultPanelHeaderBuilder<>(new Header(""), getComponent(), getConfigurator());
+    public PanelConfigurator.PanelHeaderBuilder<C> header() {
+        return new DefaultPanelHeaderBuilder<>(new MaterialHeader(), getComponent(), getConfigurator());
     }
 
     @Override
-    public PanelConfigurator.FooterBuilder<C> footer() {
+    public PanelConfigurator.PanelFooterBuilder<C> footer() {
         return new DefaultPanelFooterBuilder<>(new Footer(), getComponent(), getConfigurator());
     }
 

@@ -29,7 +29,7 @@ import java.io.Serializable;
  * │  subtitle / hint text                                                │
  * ├──────────────────────────────────────────────────────────────────────┤
  * │  ┌──── FormStepCard 1 (DONE)  ───────────────────────────────────┐  │
- * │  └────────────────────────────────────────────────────────────────┘  │  ← .ecf__main
+ * │  └────────────────────────────────────────────────────────────────┘  │  ← .d-body
  * │  ┌──── FormStepCard 2 (CURRENT) ─────────────────────────────────┐  │
  * │  └────────────────────────────────────────────────────────────────┘  │
  * ├──────────────────────────────────────────────────────────────────────┤
@@ -41,8 +41,8 @@ import java.io.Serializable;
  * <pre>{@code
  * EntityCreationForm form = Components.entityCreationForm()
  *     .breadcrumb(
- *         new BreadcrumbItem(new Span("Contacts")),
- *         new BreadcrumbPage("New contact")
+ *         new BreadcrumbsItem("Contacts", "/contacts"),
+ *         new BreadcrumbsItem("New contact")
  *     )
  *     .title("New contact")
  *     .subtitle("All required fields are marked with *")
@@ -109,20 +109,28 @@ public class EntityCreationForm extends Div {
      * so the visual appearance is fully controlled by {@code entity-creation-form.css}.</p>
      */
     public enum DraftBadgeVariant implements Serializable {
-        /** Amber/yellow — unsaved or has unsaved changes. */
+        /**
+         * Amber/yellow — unsaved or has unsaved changes.
+         */
         WARNING,
-        /** Red — save attempt failed. */
+        /**
+         * Red — save attempt failed.
+         */
         ERROR,
-        /** Green — successfully saved. */
+        /**
+         * Green — successfully saved.
+         */
         SUCCESS
     }
 
     // ── Mutable DOM references ────────────────────────────────────────────
 
-    private       Chip  draftBadgeChip;
-    private Div   mainCol;
+    private Chip draftBadgeChip;
+    private Div mainCol;
     private StickyActionBar actionBar;
-    /** Reference to the page header — {@code null} when built by the legacy constructor. */
+    /**
+     * Reference to the page header — {@code null} when built by the legacy constructor.
+     */
     private MaterialHeader pageHead;
 
     // ── Public no-arg constructor ──────────────────────────────────────────
@@ -141,17 +149,22 @@ public class EntityCreationForm extends Div {
 
 
         this.actionBar = new StickyActionBar();
-        pageHead.addToTrailing(actionBar);
 
+        // actionBar is appended directly to the root, after mainCol — NOT parked inside
+        // pageHead's trailing slot. On desktop the bar is `position: fixed`, so its DOM
+        // parent is irrelevant there; but on mobile it switches to `position: static`
+        // (see sticky-action-bar.css) and renders as a normal in-flow block wherever it
+        // sits in the DOM. Keeping it last, as a sibling of mainCol, guarantees it lands
+        // at the bottom of the page instead of inside the header at the very top.
         // mainCol is added directly to the root: it used to sit inside an extra
         // ".ecf__body" Div whose only child it was. That wrapper contributed nothing
         // but a bottom padding (its flex "gap" was inert with a single child), so it
         // cost one server-side Component, one state node and one more DOM level for
-        // the browser to lay out. The padding now lives on .ecf__main itself, which
+        // the browser to lay out. The padding now lives on .d-body itself, which
         // also fixes the legacy externally-assembled path below, where the wrapper
         // was never created and the sticky-bar space was therefore never reserved.
         Components.configure(this)
-                .add(pageHead, mainCol)
+                .add(pageHead, mainCol, actionBar)
                 .styleName(CSS_ROOT);
     }
 
@@ -164,10 +177,9 @@ public class EntityCreationForm extends Div {
      */
     public EntityCreationForm setBreadcrumbItems(java.util.List<BreadcrumbsItem> items) {
         if (pageHead != null && items != null && !items.isEmpty()) {
-            Breadcrumbs breadcrumb = new Breadcrumbs();
-//            breadcrumb.addWithSeparators(items.toArray(BreadcrumbItem[]::new));
-            items.forEach(breadcrumbItem -> breadcrumb.add(breadcrumbItem));
-            pageHead.setBreadcrumb(breadcrumb);
+            Breadcrumbs breadcrumb = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+            items.forEach(breadcrumb::add);
+            pageHead.setBreadcrumbs(breadcrumb);
         }
         return this;
     }
@@ -186,15 +198,28 @@ public class EntityCreationForm extends Div {
         return this;
     }
 
+    public EntityCreationForm setSticky(boolean stickiness) {
+        pageHead.setSticky(stickiness);
+        return this;
+    }
+
     // ── Header — title ────────────────────────────────────────────────────
 
     /**
      * Updates the main title text shown in the page header.
+     *
+     * <p>If a draft badge is currently shown, it is re-attached next to the new
+     * title — {@link MaterialHeader#setHeadline(String)} replaces the whole
+     * headline slot content, which would otherwise silently drop the badge.</p>
+     *
      * @param title new title; {@code null} or blank clears the title span
      * @return this (fluent)
      */
     public EntityCreationForm setHeader(String title) {
         pageHead.setHeadline(title != null ? title : "");
+        if (draftBadgeChip != null) {
+            pageHead.setHeadlineBadge(draftBadgeChip);
+        }
         return this;
     }
 
@@ -245,7 +270,7 @@ public class EntityCreationForm extends Div {
                 draftBadgeChip = new Chip(badgeText);
                 draftBadgeChip.getElement().setAttribute("tabindex", "-1");
                 draftBadgeChip.getElement().getStyle().set("cursor", "default");
-               pageHead.addToLeading(draftBadgeChip);
+                pageHead.setHeadlineBadge(draftBadgeChip);
             } else {
                 draftBadgeChip.setLabel(badgeText);
                 draftBadgeChip.setVisible(true);
@@ -266,7 +291,7 @@ public class EntityCreationForm extends Div {
      */
     public EntityCreationForm setDraftBadge(String badgeText) {
         return setDraftBadge(badgeText,
-                badgeText != null && !badgeText.isBlank() ? DraftBadgeVariant.WARNING : null);
+                             badgeText != null && !badgeText.isBlank() ? DraftBadgeVariant.WARNING : null);
     }
 
     // ── Steps ─────────────────────────────────────────────────────────────

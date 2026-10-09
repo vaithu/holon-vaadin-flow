@@ -1,0 +1,77 @@
+/*
+ * avatar-picker.css
+ *
+ * Avatar picker row: circular avatar + name/subtitle info block + actions
+ * (reset to initials, upload custom logo/photo).
+ *
+ * BEM root: .avp
+ *
+ * Structure:
+ *   .avp               — row root (flex)
+ *   .avp__avatar       — the vaadin-avatar element (sized larger than default)
+ *   .avp__info         — text block (flex column, grows to fill space)
+ *   .avp__name         — primary name (bold)
+ *   .avp__sub          — subtitle caption (muted)
+ *   .avp__actions      — action buttons row (Initials / Upload logo)
+ *
+ * Token dependencies (Lumo, with fallbacks):
+ *   --lumo-space-s, --lumo-space-m
+ *   --lumo-border-radius-m
+ *   --lumo-contrast-5pct
+ *   --lumo-font-size-m, --lumo-font-size-s
+ *   --lumo-secondary-text-color
+ */
+
+.avp {
+    display:       flex;
+    align-items:   center;
+    gap:           var(--lumo-space-m, 1rem);
+    padding:       var(--lumo-space-m, 1rem);
+    background:    var(--lumo-contrast-5pct, rgba(0, 0, 0, 0.05));
+    border-radius: var(--lumo-border-radius-m, 0.25rem);
+}
+
+.avp__avatar {
+    flex-shrink: 0;
+    width:       64px;
+    height:      64px;
+    font-size:   1.25rem;
+}
+
+.avp__info {
+    flex:           1;
+    min-width:      0;
+    display:        flex;
+    flex-direction: column;
+    gap:            2px;
+}
+
+.avp__name {
+    font-weight: 600;
+    font-size:   var(--lumo-font-size-m, 1rem);
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+}
+
+.avp__sub {
+    font-size: var(--lumo-font-size-s, 0.875rem);
+    color:     var(--lumo-secondary-text-color, #6b7280);
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+}
+
+.avp__actions {
+    display:     flex;
+    align-items: center;
+    gap:         var(--lumo-space-s, 0.5rem);
+    flex-shrink: 0;
+}
+
+/* The Upload component's own dropzone is disabled (setDropAllowed(false)), leaving just
+   its upload button; strip the leftover spacing so it sits flush in the actions row. */
+.avp__actions vaadin-upload {
+    display: contents;
+}
+

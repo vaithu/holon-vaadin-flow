@@ -3,7 +3,7 @@ package com.iyensoft.vaadin.flow.test;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.PanelVariant;
 import com.iyensoft.vaadin.flow.components.builders.PanelBuilder;
@@ -83,7 +83,7 @@ class TestPanelBuilder {
         Panel panel = PanelBuilder.create()
                 .styleName("card-panel")
                 .header()
-                    .heading("Header")
+                    .headline("Header")
                     .details(new Span("Live details"))
                     .actions(primary, secondary)
                     .add()
@@ -95,10 +95,11 @@ class TestPanelBuilder {
         assertEquals(3, children.size());
         assertTrue(panel.getClassNames().contains("card-panel"));
 
-    Header header = (Header) children.get(0);
-        assertEquals(2, header.getActionsComponents().length);
-        assertSame(primary, header.getActionsComponents()[0]);
-        assertSame(secondary, header.getActionsComponents()[1]);
+        MaterialHeader header = (MaterialHeader) children.get(0);
+        List<com.vaadin.flow.component.Component> actions = header.getTrailingSlot().getChildren().toList();
+        assertEquals(2, actions.size());
+        assertSame(primary, actions.get(0));
+        assertSame(secondary, actions.get(1));
         assertEquals(1, footer.getMetaComponents().length);
         assertEquals(1, footer.getLegalComponents().length);
     }
@@ -110,7 +111,7 @@ class TestPanelBuilder {
         Components.panel(panel)
                 .styleName("factory-panel")
                 .header()
-                    .heading("Factory header")
+                    .headline("Factory header")
                     .add()
                 .content(new Div(new Span("Body")))
                 .footer()
@@ -124,7 +125,8 @@ class TestPanelBuilder {
     @Test
     void direct_setters_attachComponents() {
         Panel panel = new Panel();
-        Header header = new Header("Direct header");
+        MaterialHeader header = new MaterialHeader();
+        header.setHeadline("Direct header");
         Footer footer = new Footer();
         footer.setMeta(new Span("Direct footer"));
 
@@ -141,7 +143,8 @@ class TestPanelBuilder {
     @Test
     void emptyState_isAddedOnlyWhenContentIsEmpty() {
         Panel panel = new Panel();
-        Header header = new Header("Header");
+        MaterialHeader header = new MaterialHeader();
+        header.setHeadline("Header");
         Footer footer = new Footer();
         footer.setMeta(new Span("Footer"));
 
@@ -176,7 +179,7 @@ class TestPanelBuilder {
 
         Panel panel = PanelBuilder.create()
                 .header()
-                    .heading("Header")
+                    .headline("Header")
                     .add()
                 .emptyState("No panel content")
                 .footer(footer)
@@ -184,7 +187,7 @@ class TestPanelBuilder {
 
         List<com.vaadin.flow.component.Component> children = panel.getChildren().toList();
         assertEquals(3, children.size());
-        assertTrue(children.get(0) instanceof Header);
+        assertTrue(children.get(0) instanceof MaterialHeader);
         assertTrue(children.get(1) instanceof Empty);
         assertSame(footer, children.get(2));
         assertEquals("No panel content", ((Empty) children.get(1)).getEmptyTitle().getText());

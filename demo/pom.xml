@@ -39,6 +39,18 @@
             <artifactId>iyen-core</artifactId>
         </dependency>
 
+       <!-- &lt;!&ndash; BPMN 2.0 designer / viewer (bpmn-js integration) &ndash;&gt;
+        <dependency>
+            <groupId>com.iyensoft.vaadin</groupId>
+            <artifactId>iyen-bpmn</artifactId>
+        </dependency>
+
+        &lt;!&ndash; Flowable process execution for the BPMN designer (deploy, run, task inbox) &ndash;&gt;
+        <dependency>
+            <groupId>com.iyensoft.vaadin</groupId>
+            <artifactId>iyen-bpmn-flowable</artifactId>
+        </dependency>-->
+
         <!-- Chart.js integration -->
         <dependency>
             <groupId>com.holon-platform.vaadin</groupId>

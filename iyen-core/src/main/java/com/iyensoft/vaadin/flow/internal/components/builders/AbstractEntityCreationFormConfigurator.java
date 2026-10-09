@@ -1,8 +1,8 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
-import com.iyensoft.vaadin.flow.components.BreadcrumbItem;
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormConfigurator;
 import com.iyensoft.vaadin.flow.components.EntityCreationForm;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
@@ -11,7 +11,12 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.ArrayList;
@@ -27,11 +32,11 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
         extends AbstractComponentConfigurator<EntityCreationForm, C>
         implements EntityCreationFormConfigurator<C> {
 
-    private final List<BreadcrumbItem> breadcrumbItems = new ArrayList<>();
+    private final List<BreadcrumbsItem> breadcrumbItems = new ArrayList<>();
     private String title;
     private String subtitle;
     private Component subtitleComponent;
-    private String draftBadge;
+    private String badge;
     private final List<Component> headerActions = new ArrayList<>();
     private final List<FormStepCard> steps = new ArrayList<>();
     private String statusText;
@@ -40,15 +45,16 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
     private int progressPercent = 0;
     private boolean hasProgress = false;
     private final List<Component> barActions = new ArrayList<>();
+    private boolean sticky = false;
 
     public AbstractEntityCreationFormConfigurator(EntityCreationForm component) {
         super(component);
     }
 
     @Override
-    public C breadcrumb(BreadcrumbItem... breadcrumbItems) {
+    public C breadcrumb(BreadcrumbsItem... breadcrumbItems) {
         if (breadcrumbItems != null) {
-            for (BreadcrumbItem item : breadcrumbItems) {
+            for (BreadcrumbsItem item : breadcrumbItems) {
                 if (item != null) this.breadcrumbItems.add(item);
             }
         }
@@ -76,19 +82,84 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
     }
 
     @Override
-    public C draftBadge(String badgeText) {
-        this.draftBadge = badgeText;
+    public C badge(String badgeText) {
+        this.badge = badgeText;
         return getConfigurator();
     }
 
     @Override
     public C headerAction(Component... components) {
         if (components != null) {
-            for (Component c : components) {
-                if (c != null) headerActions.add(c);
-            }
+            getViewMode().ifPresentOrElse(viewMode -> {
+                if (viewMode == ViewMode.MOBILE) {
+                    headerActions.add(buildOverflowMenu(components));
+                } else {
+                    for (Component c : components) {
+                        if (c != null) headerActions.add(c);
+                    }
+                }
+            }, () -> {
+                for (Component c : components) {
+                    if (c != null) headerActions.add(c);
+                }
+            });
         }
         return getConfigurator();
+    }
+
+    /**
+     * Collapses the given header action components behind a single
+     * vertical-ellipsis overflow {@link MenuBar}, suitable for narrow/mobile
+     * layouts. Each {@link Button} is converted into a proper, focusable and
+     * screen-reader friendly {@link com.vaadin.flow.component.contextmenu.MenuItem},
+     * delegating its click to the original button's click handler(s).
+     * <p>
+     * A {@link MenuBar} with a dedicated icon-only trigger is used instead of a
+     * {@link com.vaadin.flow.component.contextmenu.ContextMenu}, per Vaadin's own
+     * guidance: Context Menu is meant for targets with no dedicated trigger (e.g.
+     * right-click on a Grid row), while a Menu Bar should be used when there is a
+     * dedicated overflow button, as is the case here.
+     * </p>
+     * <p>
+     * The returned {@link MenuBar} carries the {@code hdr-overflow-menu} class name
+     * and the {@code hdr-overflow} theme name — the latter is propagated by Vaadin
+     * down onto the internal {@code vaadin-menu-bar-button}, giving
+     * {@code entity-creation-form.css} / {@code material-header.css} a stable,
+     * collision-free hook to render it as a compact circular icon button pinned to
+     * the top-right corner of the page header, instead of the unstyled default.
+     * </p>
+     *
+     * @param components The components to collapse (typically {@link Button}s)
+     * @return A {@link MenuBar} component acting as the overflow trigger
+     */
+    private Component buildOverflowMenu(Component[] components) {
+        MenuBar menuBar = new MenuBar();
+        menuBar.addClassName("hdr-overflow-menu");
+        menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE, MenuBarVariant.LUMO_ICON);
+        menuBar.addThemeName("hdr-overflow");
+        var overflow = menuBar.addItem(VaadinIcon.ELLIPSIS_V.create());
+        overflow.setAriaLabel("More actions");
+        var subMenu = overflow.getSubMenu();
+        for (Component c : components) {
+            if (c instanceof Button button) {
+                String label = button.getText();
+                if (label == null || label.isBlank()) {
+                    label = button.getAriaLabel().orElse("Action");
+                }
+                var item = (button.getIcon() instanceof Icon icon)
+                        ? subMenu.addItem(icon, ignored -> button.click())
+                        : subMenu.addItem(label, ignored -> button.click());
+                if (button.getIcon() instanceof Icon && item.getText() == null) {
+                    item.add(label);
+                }
+                item.setEnabled(button.isEnabled());
+            } else if (c != null) {
+                // Non-button components are embedded as-is: best-effort fallback,
+                // kept focusable/accessible is not guaranteed for arbitrary components.
+                subMenu.addItem(c);
+            }
+        }
+        return menuBar;
     }
 
     @Override
@@ -132,6 +203,12 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
         return getConfigurator();
     }
 
+    @Override
+    public C sticky(boolean sticky) {
+        this.sticky = sticky;
+        return getConfigurator();
+    }
+
     /**
      * Applies all accumulated state to the {@link EntityCreationForm} component.
      * Must be called from {@code build()} in concrete builder implementations.
@@ -144,8 +221,8 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
         } else if (subtitle != null) {
             form.setSubtitle(subtitle);
         }
-        if (draftBadge != null && !draftBadge.isBlank()) {
-            form.setDraftBadge(draftBadge);
+        if (badge != null && !badge.isBlank()) {
+            form.setDraftBadge(badge);
         }
         if (!breadcrumbItems.isEmpty()) {
             form.setBreadcrumbItems(breadcrumbItems);
@@ -165,6 +242,7 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
         if (!barActions.isEmpty()) {
             form.addBarAction(barActions.toArray(Component[]::new));
         }
+        form.setSticky(sticky);
     }
 
     @Override

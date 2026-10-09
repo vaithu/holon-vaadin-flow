@@ -3,10 +3,10 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultWizardFrameConfigurator;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.WizardFrame;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.html.ListItem;
 
 import java.util.function.Consumer;
@@ -29,15 +29,14 @@ public interface WizardFrameConfigurator<C extends WizardFrameConfigurator<C>> {
     /**
      * Sets a breadcrumb trail above the header title.
      * <p>
-     * Build items with {@link com.iyensoft.vaadin.flow.components.BreadcrumbItem} (clickable link)
-     * and {@link com.iyensoft.vaadin.flow.components.BreadcrumbPage} (current page, non-clickable).
-     * Both extend {@link ListItem}.
+     * Items are rendered as plain {@link ListItem}s inside a standard {@code <nav><ol>}
+     * structure (separators are applied via CSS).
      * </p>
      *
      * <pre>{@code
      * .breadcrumb(
-     *     new BreadcrumbItem("Customers", CustomersView.class),
-     *     new BreadcrumbPage("New Customer")
+     *     new ListItem(new RouterLink("Customers", CustomersView.class)),
+     *     new ListItem(new Span("New Customer"))
      * )
      * }</pre>
      *
@@ -47,12 +46,12 @@ public interface WizardFrameConfigurator<C extends WizardFrameConfigurator<C>> {
     C breadcrumb(ListItem... items);
 
     /**
-     * Sets a pre-built {@link Breadcrumb} component in the header.
+     * Sets a pre-built standard Vaadin {@link Breadcrumbs} component in the header.
      *
      * @param breadcrumb the breadcrumb component (not null)
      * @return this configurator for chaining
      */
-    C breadcrumb(Breadcrumb breadcrumb);
+    C breadcrumb(Breadcrumbs breadcrumb);
 
     /**
      * Sets components in the header actions slot (right of the title).
@@ -87,7 +86,7 @@ public interface WizardFrameConfigurator<C extends WizardFrameConfigurator<C>> {
     C headerPrefix(Component... components);
 
     /**
-     * Escape hatch for full {@link Header} customisation not covered by the
+     * Escape hatch for full {@link MaterialHeader} customisation not covered by the
      * dedicated convenience methods.
      * <p>
      * The consumer is called <em>after</em> the title and stepper have been set,
@@ -96,15 +95,14 @@ public interface WizardFrameConfigurator<C extends WizardFrameConfigurator<C>> {
      *
      * <pre>{@code
      * .configureHeader(h -> {
-     *     h.setHeadingFontSize(Font.Size.XXLARGE);
-     *     h.setBordered(false);
+     *     h.setHeadline("Custom title");
      * })
      * }</pre>
      *
      * @param config header configurator (not null)
      * @return this configurator for chaining
      */
-    C configureHeader(Consumer<Header> config);
+    C configureHeader(Consumer<MaterialHeader> config);
 
     /**
      * Adds a wizard step.

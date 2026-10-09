@@ -19,7 +19,6 @@ import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Input;
 
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultFooterBuilder;
-import com.iyensoft.vaadin.flow.internal.components.builders.DefaultHeaderBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultListingBundleBuilder;
 
 import com.holonplatform.core.Context;
@@ -68,6 +67,7 @@ import com.vaadin.flow.component.HtmlContainer;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -217,14 +217,6 @@ public interface Components {
 
     static NotificationBuilder notification() {
         return NotificationBuilder.create();
-    }
-
-    static GridHeaderBuilder gridHeader(String title) {
-        return GridHeaderBuilder.create(title);
-    }
-
-    static GridHeaderBuilder gridHeader(LabelBuilder<?> labelBuilder) {
-        return GridHeaderBuilder.create(labelBuilder);
     }
 
     static GridToolbarBuilder gridToolbar() {
@@ -606,17 +598,6 @@ public interface Components {
         return LayoutBuilder.create();
     }
 
-    static HeaderBuilder header(String title) {
-        return HeaderBuilder.create(title);
-    }
-
-    static HeaderBuilder header(LabelBuilder<?> labelBuilder) {
-        return HeaderBuilder.create(labelBuilder);
-    }
-
-    static HeaderBuilder configure(Header header) {
-        return new DefaultHeaderBuilder(header);
-    }
 
     static FooterBuilder footer() {
         return FooterBuilder.create();
@@ -634,7 +615,7 @@ public interface Components {
         return BreadcrumbBuilder.create();
     }
 
-    static BreadcrumbBuilder breadcrumb(Breadcrumb breadcrumb) {
+    static BreadcrumbBuilder breadcrumb(Breadcrumbs breadcrumb) {
         return BreadcrumbBuilder.create(breadcrumb);
     }
 
@@ -4288,7 +4269,7 @@ public interface Components {
      * Creates a new {@link com.iyensoft.vaadin.flow.components.builders.AppShellLayoutBuilder}
      * for the standard enterprise application shell.
      *
-     * <p>The builder assembles an {@link com.iyensoft.vaadin.flow.components.AppBar}
+     * <p>The builder assembles a {@link com.iyensoft.vaadin.flow.components.MaterialAppBar}
      * in the navbar with an optional
      * {@link com.vaadin.flow.component.applayout.DrawerToggle}, brand, search,
      * notification bell, language selector, dark/light theme toggle, and user avatar —
@@ -4386,6 +4367,32 @@ public interface Components {
     }
 
     /**
+     * Creates a new {@link AvatarPicker} with the default subtitle caption
+     * ({@code "Auto-generated from initials · shown across the CRM"}).
+     *
+     * <p>A row combining a circular avatar (auto-initials or an uploaded image), a name/subtitle
+     * info block, and "Initials" / "Upload logo" action buttons. The uploaded image is read in
+     * memory and applied directly to the avatar — no stream resource wiring required.</p>
+     *
+     * @param name display name of the entity/person (initials derived automatically)
+     * @return a new {@link AvatarPicker}
+     */
+    static AvatarPicker avatarPicker(String name) {
+        return new AvatarPicker(name);
+    }
+
+    /**
+     * Creates a new {@link AvatarPicker} with a custom subtitle caption.
+     *
+     * @param name     display name of the entity/person (initials derived automatically)
+     * @param subtitle caption shown below the name (may be {@code null} to hide it)
+     * @return a new {@link AvatarPicker}
+     */
+    static AvatarPicker avatarPicker(String name, String subtitle) {
+        return new AvatarPicker(name, subtitle);
+    }
+
+    /**
      * Creates an empty {@link StickyActionBar}.
      *
      * <p>A generic fixed bottom action bar with an optional status indicator, an optional progress
@@ -4438,8 +4445,8 @@ public interface Components {
      * <pre>{@code
      * EntityCreationForm form = Components.entityCreationForm()
      *     .breadcrumb(
-     *         new BreadcrumbItem(new Span("Products")),
-     *         new BreadcrumbPage("New product")
+     *         new BreadcrumbsItem("Products", "/products"),
+     *         new BreadcrumbsItem("New product")
      *     )
      *     .title("New product")
      *     .subtitle("All required fields are marked with *")

@@ -76,10 +76,7 @@ import org.jetbrains.annotations.NotNull;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
-import java.text.ParseException;
+import java.text.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -2287,6 +2284,11 @@ public class UIUtils {
 
             return item;
         }
+    }
+
+    public static String translate(String fallback, String code, Object... arguments) {
+        String message = LocalizationProvider.localize(fallback, code, arguments);
+        return arguments.length == 0 || !message.contains("{") ? message : MessageFormat.format(message, arguments);
     }
 
 }

@@ -2,14 +2,15 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.iyensoft.vaadin.flow.components.builders.WizardFrameConfigurator;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.WizardFrame;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.Nav;
+import com.vaadin.flow.component.html.OrderedList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -32,10 +33,10 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
     protected String title = "Wizard";
     protected final List<WizardFrame.WizardStep> steps = new ArrayList<>();
 
-    protected Breadcrumb breadcrumb;
+    protected Component breadcrumb;
     protected Component[] headerActions;
     protected Component[] headerPrefix;
-    protected Consumer<Header> headerConfig;
+    protected Consumer<MaterialHeader> headerConfig;
 
     protected Consumer<ButtonBuilder> backBtnConfig;
     protected Consumer<ButtonBuilder> nextBtnConfig;
@@ -66,18 +67,23 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
     @Override
     public C breadcrumb(ListItem... items) {
         if (items != null && items.length > 0) {
-            Breadcrumb b = new Breadcrumb();
-            ListItem[] nonNull = Arrays.stream(items).filter(i -> i != null).toArray(ListItem[]::new);
-            if (nonNull.length > 0) {
-                b.addWithSeparators(nonNull);
+            Nav nav = new Nav();
+            nav.getElement().setAttribute("aria-label", "Breadcrumb");
+            OrderedList list = new OrderedList();
+            list.addClassName("wizard-frame__breadcrumb-list");
+            for (ListItem item : items) {
+                if (item != null) {
+                    list.add(item);
+                }
             }
-            this.breadcrumb = b;
+            nav.add(list);
+            this.breadcrumb = nav;
         }
         return getConfigurator();
     }
 
     @Override
-    public C breadcrumb(Breadcrumb breadcrumb) {
+    public C breadcrumb(Breadcrumbs breadcrumb) {
         this.breadcrumb = breadcrumb;
         return getConfigurator();
     }
@@ -95,7 +101,7 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
     }
 
     @Override
-    public C configureHeader(Consumer<Header> config) {
+    public C configureHeader(Consumer<MaterialHeader> config) {
         this.headerConfig = (this.headerConfig == null) ? config : this.headerConfig.andThen(config);
         return getConfigurator();
     }
@@ -195,19 +201,19 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
         }
     }
 
-    private Consumer<Header> buildHeaderConfig() {
-        Consumer<Header> config = null;
+    private Consumer<MaterialHeader> buildHeaderConfig() {
+        Consumer<MaterialHeader> config = null;
         if (breadcrumb != null) {
-            final Breadcrumb b = breadcrumb;
-            config = h -> h.setBreadcrumb(b);
+            final Component b = breadcrumb;
+            config = h -> h.setBreadcrumbs(b);
         }
         if (headerPrefix != null && headerPrefix.length > 0) {
             final Component[] prefix = headerPrefix;
-            config = andThen(config, h -> h.setPrefix(prefix));
+            config = andThen(config, h -> h.addToLeading(prefix));
         }
         if (headerActions != null && headerActions.length > 0) {
             final Component[] actions = headerActions;
-            config = andThen(config, h -> h.setActions(actions));
+            config = andThen(config, h -> h.addToTrailing(actions));
         }
         if (headerConfig != null) {
             config = andThen(config, headerConfig);
@@ -215,7 +221,7 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
         return config;
     }
 
-    private static Consumer<Header> andThen(Consumer<Header> existing, Consumer<Header> next) {
+    private static Consumer<MaterialHeader> andThen(Consumer<MaterialHeader> existing, Consumer<MaterialHeader> next) {
         return existing == null ? next : existing.andThen(next);
     }
 }

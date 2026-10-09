@@ -3,6 +3,7 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.iyensoft.vaadin.flow.components.SignInPage;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSignInPageConfigurator;
 import com.vaadin.flow.component.Component;
@@ -111,6 +112,32 @@ public interface SignInPageConfigurator<C extends SignInPageConfigurator<C>>
      * @return this configurator
      */
     C errorMessage(String message);
+
+    /**
+     * Offer the user a choice of language, in a selector at the top right of the form. The page reports the choice
+     * (see {@link #withLanguageListener(ComponentEventListener)}); the application sets the locale and remembers it.
+     *
+     * @param languages the languages offered, in order; none hides the selector
+     * @return this configurator
+     * @see SignInPage#setLanguages(LanguageSelector.Language...)
+     */
+    C languages(LanguageSelector.Language... languages);
+
+    /**
+     * Show the language in use in the selector, without firing a change.
+     *
+     * @param code the code of a language offered
+     * @return this configurator
+     */
+    C selectedLanguage(String code);
+
+    /**
+     * Add a listener invoked when the user chooses a language in the selector.
+     *
+     * @param listener the listener
+     * @return this configurator
+     */
+    C withLanguageListener(ComponentEventListener<LanguageSelector.LanguageChangeEvent> listener);
 
     /**
      * Add a listener invoked when the user submits the sign-in form.

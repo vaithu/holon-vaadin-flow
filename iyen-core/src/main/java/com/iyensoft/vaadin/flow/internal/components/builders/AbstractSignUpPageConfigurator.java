@@ -3,6 +3,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.iyensoft.vaadin.flow.components.SignUpPage;
 import com.iyensoft.vaadin.flow.components.builders.SignUpPageConfigurator;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -98,6 +99,24 @@ public abstract class AbstractSignUpPageConfigurator<C extends SignUpPageConfigu
     @Override
     public C field(String name, Input<?> field) {
         getComponent().addField(name, field);
+        return getConfigurator();
+    }
+
+    @Override
+    public C languages(LanguageSelector.Language... languages) {
+        getComponent().setLanguages(languages);
+        return getConfigurator();
+    }
+
+    @Override
+    public C selectedLanguage(String code) {
+        getComponent().setSelectedLanguage(code);
+        return getConfigurator();
+    }
+
+    @Override
+    public C withLanguageListener(ComponentEventListener<LanguageSelector.LanguageChangeEvent> listener) {
+        getComponent().addLanguageChangeListener(listener);
         return getConfigurator();
     }
 

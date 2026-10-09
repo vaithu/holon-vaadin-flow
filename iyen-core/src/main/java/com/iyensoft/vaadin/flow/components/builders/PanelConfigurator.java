@@ -9,9 +9,9 @@ import com.vaadin.flow.component.Component;
 public interface PanelConfigurator<C extends PanelConfigurator<C>>
         extends ComponentConfigurator<C>, HasSizeConfigurator<C>, HasStyleConfigurator<C> {
 
-    HeaderBuilder<C> header();
+    PanelHeaderBuilder<C> header();
 
-    FooterBuilder<C> footer();
+    PanelFooterBuilder<C> footer();
 
     C content(Component... components);
     C emptyState(String title);
@@ -42,10 +42,10 @@ public interface PanelConfigurator<C extends PanelConfigurator<C>>
 
     }
 
-    interface HeaderBuilder<B extends PanelConfigurator<B>> extends HeaderConfigurator<HeaderBuilder<B>> {
+    interface PanelHeaderBuilder<B extends PanelConfigurator<B>> extends MaterialHeaderConfigurator<PanelHeaderBuilder<B>> {
         B add();
     }
-    interface FooterBuilder<D extends PanelConfigurator<D>> extends FooterConfigurator<FooterBuilder<D>> {
+    interface PanelFooterBuilder<D extends PanelConfigurator<D>> extends FooterConfigurator<PanelFooterBuilder<D>> {
         D add();
     }
 }

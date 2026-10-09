@@ -28,6 +28,8 @@ import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
@@ -54,7 +56,7 @@ public class CustomerMasterDetailView extends Div {
 
     private Avatar avatar;
     private Span heading;
-    private BreadcrumbPage currentPage;
+    private BreadcrumbsItem currentPage;
     private Div tags;
 
     public CustomerMasterDetailView(ProductService productService) {
@@ -73,13 +75,15 @@ public class CustomerMasterDetailView extends Div {
                 .withInitialItem(productService::findFirst)
                 .withAutoSelect()
                 .master(master -> master
-                        .header(header -> header.heading("Customers").details(masterBadges()).actions(Components.button().preset(ButtonPreset.NEW).build()))
+                        .materialHeader(header -> header.headline("Customers").details(masterBadges()).actions(Components.button().preset(ButtonPreset.NEW).build()))
+
                         .listing(listing -> listing.autoCreateColumns(false).columns("id", "name", "category", "price", "active")
                                 .mobileViewHeader(Components.hl().addToStart(new Span("Customer")).addToEnd(new Span("Open AR")).build())
                                 .mobileViewColumn(mobileColumn()).search("Search customer #, name, VAT...").withFilterPanel()
                                 .fetch((query, text, filter, sort) -> productService.fetch(query.getOffset(), query.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
-                .lazyDetail(detail -> detail.header(header -> header.breadcrumb(breadcrumb()).prefix(detailAvatar()).heading(detailHeading()).details(detailTags()).actions(detailActions()))
+                .lazyDetail(detail -> detail.materialHeader(header -> header.breadcrumb(breadcrumb()).leading(detailAvatar()).headline(detailHeading()).details(detailTags()).actions(detailActions()))
+
                         .withDetailSync(this::syncDetail).content(detailTabs())).build();
         return layout;
     }
@@ -98,10 +102,10 @@ public class CustomerMasterDetailView extends Div {
                 .withAmount(CustomerMasterDetailView::openAr).withStatus(CustomerMasterDetailView::status, CustomerMasterDetailView::statusVariant).build();
     }
 
-    private Breadcrumb breadcrumb() {
-        currentPage = new BreadcrumbPage("-");
-        return Components.breadcrumb().addWithSeparators(new BreadcrumbItem("Home", IndexView.class),
-                                                         new BreadcrumbItem("Customers", CustomerMasterDetailView.class), currentPage).build();
+    private Breadcrumbs breadcrumb() {
+        currentPage = new BreadcrumbsItem("-");
+        return Components.breadcrumb().add(new BreadcrumbsItem("Home", IndexView.class),
+                                                         new BreadcrumbsItem("Customers", CustomerMasterDetailView.class), currentPage).build();
     }
 
     private Avatar detailAvatar() {

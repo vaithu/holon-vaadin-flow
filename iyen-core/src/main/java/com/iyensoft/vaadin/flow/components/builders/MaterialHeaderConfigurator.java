@@ -5,8 +5,10 @@ import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 
 import com.iyensoft.vaadin.flow.components.MaterialHeader.Variant;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.ListItem;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
@@ -20,11 +22,15 @@ public interface MaterialHeaderConfigurator<C extends MaterialHeaderConfigurator
 
     C headline(String headline);
 
+    C headline(String headline, Badge badge);
+
     C subtitle(Component subtitle);
 
     C breadcrumb(Component breadcrumb);
 
-    C breadcrumb(Breadcrumb breadcrumb);
+    C breadcrumb(Breadcrumbs breadcrumb);
+
+    C breadcrumb(BreadcrumbsItem... breadcrumbsItems);
 
     C breadcrumb(ListItem... items);
 

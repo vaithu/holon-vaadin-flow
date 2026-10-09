@@ -4,7 +4,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.builders.PanelBuilder;
 import com.vaadin.flow.component.button.Button;
@@ -53,7 +53,7 @@ public class PanelDemoView extends Div {
 
         Panel panel = PanelBuilder.create()
                 .header()
-                    .heading("Deployment status")
+                    .headline("Deployment status")
                     .details(new Span("Last updated just now"))
                     .actions(primary, secondary)
                     .add()
@@ -74,7 +74,7 @@ public class PanelDemoView extends Div {
                 Panel panel = PanelBuilder.create()
                         .styleName("panel-demo")
                         .header()
-                            .heading("Deployment status")
+                            .headline("Deployment status")
                             .details(new Span("Last updated just now"))
                             .actions(primary, secondary)
                             .add()
@@ -93,7 +93,7 @@ public class PanelDemoView extends Div {
         Components.panel(panel)
                 .styleName("panel-demo--accent")
                 .header()
-                    .heading("Incident summary")
+                    .headline("Incident summary")
                     .details(new Span("Live update"))
                     .actions(acknowledge, snooze)
                     .add()
@@ -107,7 +107,7 @@ public class PanelDemoView extends Div {
                 Components.panel(panel)
                         .styleName("panel-demo--accent")
                         .header()
-                            .heading("Incident summary")
+                            .headline("Incident summary")
                             .details(new Span("Live update"))
                             .actions(acknowledge, snooze)
                             .add()
@@ -119,7 +119,8 @@ public class PanelDemoView extends Div {
     }
 
     private DemoExample footerWidgetExample() {
-        Header header = new Header("Release note");
+        MaterialHeader header = new MaterialHeader();
+        header.setHeadline("Release note");
         header.setDetails(new Span("v10.0.2-SNAPSHOT"));
 
         Footer footer = new Footer();
@@ -138,9 +139,13 @@ public class PanelDemoView extends Div {
                 footer.setMeta(new Span("Published today"), new Span("Platform team"));
                 footer.setLegal(new Span("All rights reserved"));
 
+                MaterialHeader header = new MaterialHeader();
+                header.setHeadline("Release note");
+                header.setDetails(new Span("v10.0.2-SNAPSHOT"));
+
                 Panel panel = PanelBuilder.create()
                         .styleName("panel-demo--footer")
-                        .header(new Header("Release note"))
+                        .header(header)
                         .content(bodyContent)
                         .footer(footer)
                         .build();

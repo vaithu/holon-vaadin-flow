@@ -6,7 +6,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.MasterConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
@@ -23,7 +23,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
         extends AbstractComponentConfigurator<Div, C>
         implements MasterConfigurator<C> {
 
-    private Header masterHeader;
+    private MaterialHeader masterHeader;
     private Footer masterFooter;
 
     /**
@@ -47,7 +47,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
 
     @Override
     public HeaderBuilder<C> header() {
-        return new DefaultMasterHeaderBuilder<>(new Header(""),getComponent(),getConfigurator());
+        return new DefaultMasterHeaderBuilder<>(new MaterialHeader(),getComponent(),getConfigurator());
     }
 
     @Override
@@ -66,7 +66,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
     }
 
     @Override
-    public C header(Header header) {
+    public C header(MaterialHeader header) {
         replaceChild(masterHeader);
         masterHeader = header;
         if (header != null) getComponent().addComponentAsFirst(header);
@@ -93,7 +93,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
     }
 
     @Override
-    public Optional<Header> getMasterHeader() { return Optional.ofNullable(masterHeader); }
+    public Optional<MaterialHeader> getMasterHeader() { return Optional.ofNullable(masterHeader); }
 
     @Override
     public Optional<Footer> getMasterFooter() { return Optional.ofNullable(masterFooter); }
@@ -190,13 +190,13 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
     // ── Inner builder: HeaderBuilder ──────────────────────────────────────────
 
     private static final class DefaultMasterHeaderBuilder<B extends MasterConfigurator<B>>
-            extends AbstractHeaderConfigurator<MasterConfigurator.HeaderBuilder<B>>
+            extends AbstractMaterialHeaderConfigurator<MasterConfigurator.HeaderBuilder<B>>
             implements MasterConfigurator.HeaderBuilder<B> {
 
         private final Div div;
         private final B parent;
 
-        public DefaultMasterHeaderBuilder(Header component, Div div, B parent) {
+        public DefaultMasterHeaderBuilder(MaterialHeader component, Div div, B parent) {
             super(component);
             this.div = div;
             this.parent = parent;

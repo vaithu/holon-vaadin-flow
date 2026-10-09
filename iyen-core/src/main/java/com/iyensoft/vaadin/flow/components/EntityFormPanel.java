@@ -137,7 +137,6 @@ import static com.holonplatform.core.internal.utils.FormatUtils.toSentenceCase;
  * without needing any external state holder.</p>
  *
  * @param <T> The value type: the bean class for bean-mode, {@link PropertyBox} for PropertySet-mode.
- *
  * @see BeanPropertyInputForm
  * @see PropertyInputForm
  * @see BeanBuilder
@@ -193,8 +192,8 @@ public class EntityFormPanel<T> extends Div {
          */
         int formColspan(int maxColumns) {
             return switch (this) {
-                case XS, SM      -> 1;
-                case MD          -> Math.clamp((int) Math.ceil(maxColumns * 2.0 / 3), 1, maxColumns);
+                case XS, SM -> 1;
+                case MD -> Math.clamp((int) Math.ceil(maxColumns * 2.0 / 3), 1, maxColumns);
                 case UNCONSTRAINED -> maxColumns;
             };
         }
@@ -210,8 +209,8 @@ public class EntityFormPanel<T> extends Div {
          */
         int gridSpan(int maxColumns) {
             int tileColumns = switch (this) {
-                case XS, SM      -> 1;
-                case MD          -> Math.clamp(maxColumns, 1, (int) Math.ceil(maxColumns * 2.0 / 3));
+                case XS, SM -> 1;
+                case MD -> Math.clamp(maxColumns, 1, (int) Math.ceil(maxColumns * 2.0 / 3));
                 case UNCONSTRAINED -> maxColumns;
             };
             return Math.max(1, Math.round(12.0f * tileColumns / maxColumns));
@@ -243,7 +242,7 @@ public class EntityFormPanel<T> extends Div {
         while (cls != null && cls != Object.class) {
             try {
                 java.lang.reflect.Field f = cls.getDeclaredField(fieldName);
-                int sizeMax   = 0;  // from @Size(max)
+                int sizeMax = 0;  // from @Size(max)
                 int numDigits = 0;  // from @Max / @Min digit count
 
                 for (java.lang.annotation.Annotation ann : f.getAnnotations()) {
@@ -271,7 +270,8 @@ public class EntityFormPanel<T> extends Div {
                             }
                             default -> { /* other annotations ignored */ }
                         }
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) {
+                    }
                 }
 
                 if (sizeMax > 0) return sizeMax;       // @Size beats @Min/@Max
@@ -296,9 +296,13 @@ public class EntityFormPanel<T> extends Div {
     private final Button clearButton;
     private final Button cancelButton;
     private final List<TriConsumer<Component, Property<?>, Input<?>>> postProcessors;
-    /** Stored so that {@link #setReadOnly} can toggle its visibility at runtime. */
+    /**
+     * Stored so that {@link #setReadOnly} can toggle its visibility at runtime.
+     */
     private final Div footer;
-    /** Bean class for {@link FieldWidthTier} resolution; {@code null} in PropertySet-mode. */
+    /**
+     * Bean class for {@link FieldWidthTier} resolution; {@code null} in PropertySet-mode.
+     */
     private final Class<?> beanClass;
 
     // -----------------------------------------------------------------------
@@ -345,15 +349,6 @@ public class EntityFormPanel<T> extends Div {
         }
 
         Div body = Components.div().add(form.getComponent()).styleName("entity-form-panel__body").build();
-
-        form.getComponent().addAttachListener(e ->
-                form.getElements()
-                        .findFirst()
-                        .ifPresent(input -> {
-                            if (input.getComponent() instanceof Focusable<?> f) {
-                                f.focus();
-                            }
-                        }));
 
         this.footer = Components.div().styleName("entity-form-panel__footer").build();
 
@@ -409,8 +404,8 @@ public class EntityFormPanel<T> extends Div {
 
         if (this.postProcessors != null && !this.postProcessors.isEmpty()) {
             form.getBindings().forEach(binding ->
-                    this.postProcessors.forEach(postProcessor ->
-                            postProcessor.accept(form.getComponent(), binding.getProperty(), binding.getElement())));
+                                               this.postProcessors.forEach(postProcessor ->
+                                                                                   postProcessor.accept(form.getComponent(), binding.getProperty(), binding.getElement())));
         }
 
         // ── Width-tier column-span (bean-mode only) ───────────────────────
@@ -423,8 +418,8 @@ public class EntityFormPanel<T> extends Div {
         if (layoutMode == LayoutMode.GRID) {
             // Build tier map once; empty when columnLengthAwareWidth is off (beanClass == null).
             java.util.Map<Component, FieldWidthTier> tierMap = beanClass != null
-                    ? buildTierMap(form)
-                    : java.util.Collections.emptyMap();
+                                                               ? buildTierMap(form)
+                                                               : java.util.Collections.emptyMap();
             applyGridDivLayout((Div) form.getComponent(), form, responsiveSteps, stretchLastRow, tierMap);
         } else {
             // FORM mode
@@ -453,7 +448,9 @@ public class EntityFormPanel<T> extends Div {
         }
     }
 
-    /** Builds component → FieldWidthTier map from form bindings. */
+    /**
+     * Builds component → FieldWidthTier map from form bindings.
+     */
     private java.util.Map<Component, FieldWidthTier> buildTierMap(PropertyInputForm form) {
         java.util.Map<Component, FieldWidthTier> map = new java.util.IdentityHashMap<>();
         form.getBindings().forEach(binding -> {
@@ -490,7 +487,7 @@ public class EntityFormPanel<T> extends Div {
         }
 
         final int columns = layout.getResponsiveSteps().stream()
-                    .mapToInt(step -> step.toJson().path("columns").asInt(1))
+                .mapToInt(step -> step.toJson().path("columns").asInt(1))
                 .max()
                 .orElse(1);
 
@@ -512,7 +509,6 @@ public class EntityFormPanel<T> extends Div {
             layout.setColspan(children.get(startIndex + i), span);
         }
     }
-
 
 
     private static void applyGridDivLayout(Div layout,
@@ -586,10 +582,10 @@ public class EntityFormPanel<T> extends Div {
             case 1200 -> ViewMode.LARGE_DESKTOP.getPrefix();
             case 1400 -> ViewMode.ULTRA_WIDE.getPrefix();
             default -> minWidth < 768 ? ViewMode.MOBILE.getPrefix()
-                    : minWidth < 992 ? ViewMode.TABLET.getPrefix()
-                    : minWidth < 1200 ? ViewMode.DESKTOP.getPrefix()
-                    : minWidth < 1400 ? ViewMode.LARGE_DESKTOP.getPrefix()
-                    : ViewMode.ULTRA_WIDE.getPrefix();
+                                      : minWidth < 992 ? ViewMode.TABLET.getPrefix()
+                                                       : minWidth < 1200 ? ViewMode.DESKTOP.getPrefix()
+                                                                         : minWidth < 1400 ? ViewMode.LARGE_DESKTOP.getPrefix()
+                                                                                           : ViewMode.ULTRA_WIDE.getPrefix();
         };
     }
 
@@ -626,14 +622,23 @@ public class EntityFormPanel<T> extends Div {
     private record GridStep(String prefix, int columns) {
     }
 
-    /** Internal holder for a field-name bind call. */
-    private record FieldBinding(String fieldName, Input<?> input) {}
+    /**
+     * Internal holder for a field-name bind call.
+     */
+    private record FieldBinding(String fieldName, Input<?> input) {
+    }
 
-    /** Internal holder for a typed {@link PathProperty} bind call. */
-    private record PathPropertyBinding<V>(PathProperty<V> property, Input<V> input) {}
+    /**
+     * Internal holder for a typed {@link PathProperty} bind call.
+     */
+    private record PathPropertyBinding<V>(PathProperty<V> property, Input<V> input) {
+    }
 
-    /** Internal holder for a {@code required(fieldName, message)} call. */
-    private record RequiredBinding(String fieldName, String message) {}
+    /**
+     * Internal holder for a {@code required(fieldName, message)} call.
+     */
+    private record RequiredBinding(String fieldName, String message) {
+    }
 
     /**
      * Applies stored {@link FieldBinding}s to the given form builder.
@@ -686,7 +691,7 @@ public class EntityFormPanel<T> extends Div {
         if (requiredBindings == null || requiredBindings.isEmpty()) return;
         for (RequiredBinding binding : requiredBindings) {
             beanFormBuilder.property(binding.fieldName()).ifPresent(p ->
-                beanFormBuilder.configure(f -> f.required((Property) p, binding.message())));
+                                                                            beanFormBuilder.configure(f -> f.required((Property) p, binding.message())));
         }
     }
 
@@ -774,7 +779,7 @@ public class EntityFormPanel<T> extends Div {
                         .filter(ann -> {
                             final String annSimpleName = ann.annotationType().getSimpleName();
                             return annSimpleName.equals("NotBlank") || annSimpleName.equals("NotNull")
-                                    || annSimpleName.equals("NotEmpty");
+                                   || annSimpleName.equals("NotEmpty");
                         })
                         .findFirst();
                 if (requiredAnnotation.isPresent()) {
@@ -786,8 +791,8 @@ public class EntityFormPanel<T> extends Div {
                     }
 
                     final boolean isDefaultKey = rawMessage == null
-                            || rawMessage.startsWith("{jakarta.")
-                            || rawMessage.startsWith("{javax.");
+                                                 || rawMessage.startsWith("{jakarta.")
+                                                 || rawMessage.startsWith("{javax.");
 
                     meta.add(new RequiredFieldMeta(field.getName(), isDefaultKey ? null : rawMessage));
                 }
@@ -930,7 +935,7 @@ public class EntityFormPanel<T> extends Div {
      *
      * @return current bean value
      * @throws com.holonplatform.core.Validator.ValidationException if the form is invalid
-     * @throws IllegalStateException if the underlying form is not bean-based
+     * @throws IllegalStateException                                if the underlying form is not bean-based
      */
     @SuppressWarnings("unchecked")
     public T getBean() {
@@ -947,8 +952,8 @@ public class EntityFormPanel<T> extends Div {
      * @param validate {@code true} to run validation, {@code false} to skip it
      * @return current bean value
      * @throws com.holonplatform.core.Validator.ValidationException if {@code validate} is
-     *         {@code true} and the form is invalid
-     * @throws IllegalStateException if the underlying form is not bean-based
+     *                                                              {@code true} and the form is invalid
+     * @throws IllegalStateException                                if the underlying form is not bean-based
      */
     @SuppressWarnings("unchecked")
     public T getBean(boolean validate) {
@@ -1020,7 +1025,7 @@ public class EntityFormPanel<T> extends Div {
      * Entry point for building an {@link EntityFormPanel} in <em>bean mode</em>
      * using a CSS grid {@link Div} as the layout container.
      *
-     * @param <T> bean type
+     * @param <T>       bean type
      * @param beanClass the bean class to introspect (not null)
      * @return a new {@link DivBeanBuilder}
      * @since 10.0.0
@@ -1267,9 +1272,9 @@ public class EntityFormPanel<T> extends Div {
          * The action receives the validated bean after the form passes validation.
          * If validation fails, inline errors are shown and the action is not called.
          *
-         * @param config   button appearance configurator (not null)
-         * @param onSave   callback invoked with the validated bean on successful validation
-         *                 (not null)
+         * @param config button appearance configurator (not null)
+         * @param onSave callback invoked with the validated bean on successful validation
+         *               (not null)
          * @return this
          */
         BeanBuilder<T> saveButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
@@ -1281,8 +1286,8 @@ public class EntityFormPanel<T> extends Div {
          * After calling the action the form is automatically cleared, ready for a
          * new entry. The action is only called when validation succeeds.
          *
-         * @param config        button appearance configurator (not null)
-         * @param onSaveAndNew  callback invoked with the validated bean (not null)
+         * @param config       button appearance configurator (not null)
+         * @param onSaveAndNew callback invoked with the validated bean (not null)
          * @return this
          */
         BeanBuilder<T> saveAndNewButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
@@ -1443,20 +1448,26 @@ public class EntityFormPanel<T> extends Div {
 
         DivBeanBuilder<T> withPostProcessor(TriConsumer<Div, Property<?>, Input<?>> postProcessor);
 
-        /** Binds a field by name to a pre-built input; see {@link BeanBuilder#bind}. */
+        /**
+         * Binds a field by name to a pre-built input; see {@link BeanBuilder#bind}.
+         */
         DivBeanBuilder<T> bind(String fieldName, Input<?> input);
 
-        /** Marks a field as required with a literal message; see {@link BeanBuilder#required}. */
+        /**
+         * Marks a field as required with a literal message; see {@link BeanBuilder#required}.
+         */
         DivBeanBuilder<T> required(String fieldName, String message);
 
-        /** Binds a typed property reference to a pre-built input; see {@link BeanBuilder#bind}. */
+        /**
+         * Binds a typed property reference to a pre-built input; see {@link BeanBuilder#bind}.
+         */
         <V> DivBeanBuilder<T> bind(PathProperty<V> property, Input<V> input);
 
         DivBeanBuilder<T> saveButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
                                      Consumer<T> onSave);
 
         DivBeanBuilder<T> saveAndNewButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
-                                         Consumer<T> onSaveAndNew);
+                                           Consumer<T> onSaveAndNew);
 
         DivBeanBuilder<T> clearButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config);
 
@@ -1465,28 +1476,40 @@ public class EntityFormPanel<T> extends Div {
 
         /**
          * Suppress the button footer entirely.
+         *
          * @return this
          * @see BeanBuilder#noFooter()
          */
         DivBeanBuilder<T> noFooter();
 
-        /** @see BeanBuilder#title(String) */
+        /**
+         * @see BeanBuilder#title(String)
+         */
         DivBeanBuilder<T> title(String title);
 
-        /** @see BeanBuilder#bordered(boolean) */
+        /**
+         * @see BeanBuilder#bordered(boolean)
+         */
         DivBeanBuilder<T> bordered(boolean bordered);
 
-        /** @see BeanBuilder#columnLengthAwareWidth(boolean) */
+        /**
+         * @see BeanBuilder#columnLengthAwareWidth(boolean)
+         */
         DivBeanBuilder<T> columnLengthAwareWidth(boolean enable);
 
-        /** @see BeanBuilder#autoLabels(boolean) */
+        /**
+         * @see BeanBuilder#autoLabels(boolean)
+         */
         DivBeanBuilder<T> autoLabels(boolean autoLabels);
 
-        /** @see BeanBuilder#readOnly() */
+        /**
+         * @see BeanBuilder#readOnly()
+         */
         DivBeanBuilder<T> readOnly();
 
         /**
          * Pre-populate the form with an initial bean value immediately after build.
+         *
          * @see BeanBuilder#withBean(Object)
          */
         DivBeanBuilder<T> withBean(T bean);
@@ -1564,8 +1587,8 @@ public class EntityFormPanel<T> extends Div {
         /**
          * Configure the <strong>mandatory</strong> Save button and its action.
          *
-         * @param config  button appearance configurator (not null)
-         * @param onSave  callback invoked with the validated {@link PropertyBox} (not null)
+         * @param config button appearance configurator (not null)
+         * @param onSave callback invoked with the validated {@link PropertyBox} (not null)
          * @return this
          */
         PropertyBuilder saveButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
@@ -1601,15 +1624,20 @@ public class EntityFormPanel<T> extends Div {
 
         /**
          * Suppress the button footer entirely.
+         *
          * @return this
          * @see BeanBuilder#noFooter()
          */
         PropertyBuilder noFooter();
 
-        /** @see BeanBuilder#title(String) */
+        /**
+         * @see BeanBuilder#title(String)
+         */
         PropertyBuilder title(String title);
 
-        /** @see BeanBuilder#bordered(boolean) */
+        /**
+         * @see BeanBuilder#bordered(boolean)
+         */
         PropertyBuilder bordered(boolean bordered);
 
         /**
@@ -1622,7 +1650,9 @@ public class EntityFormPanel<T> extends Div {
          */
         PropertyBuilder autoLabels(boolean autoLabels);
 
-        /** @see BeanBuilder#readOnly() */
+        /**
+         * @see BeanBuilder#readOnly()
+         */
         PropertyBuilder readOnly();
 
         /**
@@ -1672,21 +1702,30 @@ public class EntityFormPanel<T> extends Div {
 
         /**
          * Suppress the button footer entirely.
+         *
          * @return this
          * @see BeanBuilder#noFooter()
          */
         DivPropertyBuilder noFooter();
 
-        /** @see BeanBuilder#title(String) */
+        /**
+         * @see BeanBuilder#title(String)
+         */
         DivPropertyBuilder title(String title);
 
-        /** @see BeanBuilder#bordered(boolean) */
+        /**
+         * @see BeanBuilder#bordered(boolean)
+         */
         DivPropertyBuilder bordered(boolean bordered);
 
-        /** @see BeanBuilder#autoLabels(boolean) */
+        /**
+         * @see BeanBuilder#autoLabels(boolean)
+         */
         DivPropertyBuilder autoLabels(boolean autoLabels);
 
-        /** @see BeanBuilder#readOnly() */
+        /**
+         * @see BeanBuilder#readOnly()
+         */
         DivPropertyBuilder readOnly();
 
         EntityFormPanel<PropertyBox> build();
@@ -1732,11 +1771,17 @@ public class EntityFormPanel<T> extends Div {
         private LayoutMode layoutMode = LayoutMode.FORM;
 
         private final List<TriConsumer<Component, Property<?>, Input<?>>> postProcessors = new ArrayList<>();
-        /** Field name → Input overrides registered via {@link #bind(String, Input)}. */
+        /**
+         * Field name → Input overrides registered via {@link #bind(String, Input)}.
+         */
         private final List<FieldBinding> fieldBindings = new ArrayList<>();
-        /** PathProperty → Input overrides registered via {@link #bind(PathProperty, Input)}. */
+        /**
+         * PathProperty → Input overrides registered via {@link #bind(PathProperty, Input)}.
+         */
         private final List<PathPropertyBinding<?>> pathPropertyBindings = new ArrayList<>();
-        /** Field name → required message overrides registered via {@link #required(String, String)}. */
+        /**
+         * Field name → required message overrides registered via {@link #required(String, String)}.
+         */
         private final List<RequiredBinding> requiredBindings = new ArrayList<>();
 
         private Consumer<ButtonConfigurator.BaseButtonConfigurator> saveBtnConfig;
@@ -1753,7 +1798,9 @@ public class EntityFormPanel<T> extends Div {
         private boolean readOnly;
         private String title;
         private boolean bordered;
-        /** Default false — inputs fill their full cell width for a consistent grid layout. */
+        /**
+         * Default false — inputs fill their full cell width for a consistent grid layout.
+         */
         private boolean columnLengthAwareWidth = false;
         private boolean autoLabels = false;
         private T initialBean;
@@ -1915,16 +1962,16 @@ public class EntityFormPanel<T> extends Div {
                 }
             }
 
-                if (layoutMode == LayoutMode.GRID) {
+            if (layoutMode == LayoutMode.GRID) {
                 Div content = new Div();
                 content.addClassNames("entity-form-panel__grid", "grid", "grid-cols-12", "gap-m");
 
                 BeanPropertyInputFormBuilder<Div, T> beanFormBuilder =
-                    new com.holonplatform.vaadin.flow.internal.components.DefaultBeanPropertyInputForm.DefaultBuilder<>(content, beanClass)
-                        .configure(fb -> fb
-                            .enterMovesFocusToNext(true)
-                            .validateOnEnterFocusMove(true)
-                            .validateOnValueChange(true));
+                        new com.holonplatform.vaadin.flow.internal.components.DefaultBeanPropertyInputForm.DefaultBuilder<>(content, beanClass)
+                                .configure(fb -> fb
+                                        .enterMovesFocusToNext(true)
+                                        .validateOnEnterFocusMove(true)
+                                        .validateOnValueChange(true));
 
                 if (propertyNames != null) {
                     beanFormBuilder.properties(propertyNames);
@@ -1950,28 +1997,28 @@ public class EntityFormPanel<T> extends Div {
                 BeanPropertyInputForm<T> beanForm = beanFormBuilder.build();
 
                 EntityFormPanel<T> panel = new EntityFormPanel<>(
-                    beanForm,
-                    beanForm::getBean,
-                    noFooter ? null : makeButton(saveBtnConfig), noFooter ? null : saveAction,
-                    saveAndNewBtnConfig != null ? makeButton(saveAndNewBtnConfig) : null, saveAndNewAction,
-                    noFooter ? null : makeButton(clearBtnConfig),
-                    cancelBtnConfig != null ? makeButton(cancelBtnConfig) : null, cancelAction,
-                    LayoutMode.GRID,
-                    stretchLastRow,
-                    responsiveSteps,
-                    postProcessors,
-                    title,
-                    bordered,
-                    !noFooter,
-                    columnLengthAwareWidth ? beanClass : null,
-                    autoLabels
+                        beanForm,
+                        beanForm::getBean,
+                        noFooter ? null : makeButton(saveBtnConfig), noFooter ? null : saveAction,
+                        saveAndNewBtnConfig != null ? makeButton(saveAndNewBtnConfig) : null, saveAndNewAction,
+                        noFooter ? null : makeButton(clearBtnConfig),
+                        cancelBtnConfig != null ? makeButton(cancelBtnConfig) : null, cancelAction,
+                        LayoutMode.GRID,
+                        stretchLastRow,
+                        responsiveSteps,
+                        postProcessors,
+                        title,
+                        bordered,
+                        !noFooter,
+                        columnLengthAwareWidth ? beanClass : null,
+                        autoLabels
                 );
                 if (readOnly) panel.setReadOnly(true);
                 if (initialBean != null) panel.setBean(initialBean);
                 return panel;
-                }
+            }
 
-                // Build the BeanPropertyInputForm with default ENTER navigation enabled.
+            // Build the BeanPropertyInputForm with default ENTER navigation enabled.
             BeanPropertyInputFormBuilder<FormLayout, T> beanFormBuilder =
                     BeanPropertyInputForm.formLayout(beanClass)
                             .configure(fb -> fb
@@ -2054,11 +2101,17 @@ public class EntityFormPanel<T> extends Div {
         private boolean autoRequiredIndicators;
 
         private final List<TriConsumer<Component, Property<?>, Input<?>>> postProcessors = new ArrayList<>();
-        /** Field name → Input overrides registered via {@link #bind(String, Input)}. */
+        /**
+         * Field name → Input overrides registered via {@link #bind(String, Input)}.
+         */
         private final List<FieldBinding> fieldBindings = new ArrayList<>();
-        /** PathProperty → Input overrides registered via {@link #bind(PathProperty, Input)}. */
+        /**
+         * PathProperty → Input overrides registered via {@link #bind(PathProperty, Input)}.
+         */
         private final List<PathPropertyBinding<?>> pathPropertyBindings = new ArrayList<>();
-        /** Field name → required message overrides registered via {@link #required(String, String)}. */
+        /**
+         * Field name → required message overrides registered via {@link #required(String, String)}.
+         */
         private final List<RequiredBinding> requiredBindings = new ArrayList<>();
 
         private Consumer<ButtonConfigurator.BaseButtonConfigurator> saveBtnConfig;
@@ -2075,7 +2128,9 @@ public class EntityFormPanel<T> extends Div {
         private boolean readOnly;
         private String title;
         private boolean bordered;
-        /** Default false — inputs fill their full cell width for a consistent grid layout. */
+        /**
+         * Default false — inputs fill their full cell width for a consistent grid layout.
+         */
         private boolean columnLengthAwareWidth = false;
         private boolean autoLabels = false;
         private T initialBean;
@@ -2371,7 +2426,7 @@ public class EntityFormPanel<T> extends Div {
 
         @Override
         public DivPropertyBuilder saveAndNewButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> config,
-                                                 Consumer<PropertyBox> onSaveAndNew) {
+                                                   Consumer<PropertyBox> onSaveAndNew) {
             this.saveAndNewBtnConfig = config;
             this.saveAndNewAction = onSaveAndNew;
             return this;
@@ -2646,11 +2701,11 @@ public class EntityFormPanel<T> extends Div {
                 content.addClassNames("entity-form-panel__grid", "grid", "grid-cols-12", "gap-m");
 
                 PropertyInputFormBuilder<Div> formBuilder =
-                    PropertyInputForm.builder(content, propertySet.stream().toArray(Property[]::new))
-                        .composer(com.holonplatform.vaadin.flow.components.Composable.componentContainerComposer())
-                        .enterMovesFocusToNext(true)
-                        .validateOnEnterFocusMove(true)
-                        .validateOnValueChange(true);
+                        PropertyInputForm.builder(content, propertySet.stream().toArray(Property[]::new))
+                                .composer(com.holonplatform.vaadin.flow.components.Composable.componentContainerComposer())
+                                .enterMovesFocusToNext(true)
+                                .validateOnEnterFocusMove(true)
+                                .validateOnValueChange(true);
 
                 if (formConfig != null) {
                     formConfig.accept(formBuilder);
@@ -2665,21 +2720,21 @@ public class EntityFormPanel<T> extends Div {
                 PropertyInputForm propertyForm = formBuilder.build();
 
                 EntityFormPanel<PropertyBox> panel = new EntityFormPanel<>(
-                    propertyForm,
-                    propertyForm::getValue,
-                    noFooter ? null : makeButton(saveBtnConfig), noFooter ? null : saveAction,
-                    saveAndNewBtnConfig != null ? makeButton(saveAndNewBtnConfig) : null, saveAndNewAction,
-                    noFooter ? null : makeButton(clearBtnConfig),
-                    cancelBtnConfig != null ? makeButton(cancelBtnConfig) : null, cancelAction,
-                    LayoutMode.GRID,
-                    stretchLastRow,
-                    responsiveSteps,
-                    postProcessors,
-                    title,
-                    bordered,
-                    !noFooter,
-                    null,  // PropertySet-mode: no bean class for width-tier resolution
-                    autoLabels
+                        propertyForm,
+                        propertyForm::getValue,
+                        noFooter ? null : makeButton(saveBtnConfig), noFooter ? null : saveAction,
+                        saveAndNewBtnConfig != null ? makeButton(saveAndNewBtnConfig) : null, saveAndNewAction,
+                        noFooter ? null : makeButton(clearBtnConfig),
+                        cancelBtnConfig != null ? makeButton(cancelBtnConfig) : null, cancelAction,
+                        LayoutMode.GRID,
+                        stretchLastRow,
+                        responsiveSteps,
+                        postProcessors,
+                        title,
+                        bordered,
+                        !noFooter,
+                        null,  // PropertySet-mode: no bean class for width-tier resolution
+                        autoLabels
                 );
                 panel.setAutoRequiredIndicators(autoRequiredIndicators);
                 if (readOnly) panel.setReadOnly(true);

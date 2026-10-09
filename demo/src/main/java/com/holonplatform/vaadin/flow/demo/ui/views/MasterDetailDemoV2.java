@@ -17,6 +17,8 @@ import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -81,7 +83,7 @@ public class MasterDetailDemoV2 extends Div {
      */
     private Avatar avatar;
     private Span headingSpan;
-    private BreadcrumbPage currentPage;
+    private BreadcrumbsItem currentPage;
     private IconBadge detailCategorySpan;
     private EntityFormPanel<Product> overviewForm;
     private IconBadge detailActiveSpan;
@@ -132,8 +134,8 @@ public class MasterDetailDemoV2 extends Div {
                 .withInitialItem(productService::findFirst)
                 .withAutoSelect()
                 .master(m -> m
-                        .header(h -> h
-                                .heading("All Products")
+                        .materialHeader(h -> h
+                                .headline("All Products")
                                 .details(masterBadges())
                                 .actions(masterActions()))
                         .listing(l -> l
@@ -148,22 +150,22 @@ public class MasterDetailDemoV2 extends Div {
                                                productService.fetch(q.getOffset(), q.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
                 .lazyDetail(d -> d
-                        .header(h -> h
+                        .materialHeader(h -> h
                                 .breadcrumb(detailBreadcrumb())
-                                .prefix(detailAvatar())
-                                .heading(detailHeading())
+                                .leading(detailAvatar())
+                                .headline(detailHeading())
                                 .details(detailStatus())
                                 .actions(
                                         detailActions(viewMode)
                                 )
-                                .tabs(
-                                        Components.lazyTabs()
-                                                .withLazyTab("Overview", () -> overviewTab())
-                                                .withContainer(tabContentPanelBuilder.build())
-                                                .build()
-                                )
                         )
-                        .content(tabContentPanelBuilder.build())
+                        .content(
+                                Components.lazyTabs()
+                                        .withLazyTab("Overview", () -> overviewTab())
+                                        .withContainer(tabContentPanelBuilder.build())
+                                        .build(),
+                                tabContentPanelBuilder.build()
+                        )
                         .withDetailSync(this::syncDetail))
                 .build();
 
@@ -265,12 +267,12 @@ public class MasterDetailDemoV2 extends Div {
     // In both cases they execute BEFORE syncDetail() fires on the same dispatch
     // cycle, so avatar/headingSpan/currentPage are never null inside syncDetail().
 
-    private Breadcrumb detailBreadcrumb() {
-        currentPage = new BreadcrumbPage("—");
+    private Breadcrumbs detailBreadcrumb() {
+        currentPage = new BreadcrumbsItem("—");
         return Components.breadcrumb()
-                .addWithSeparators(
-                        new BreadcrumbItem("Home", IndexView.class),
-                        new BreadcrumbItem("Products", MasterDetailDemoV2.class),
+                .add(
+                        new BreadcrumbsItem("Home", IndexView.class),
+                        new BreadcrumbsItem("Products", MasterDetailDemoV2.class),
                         currentPage)
                 .build();
     }

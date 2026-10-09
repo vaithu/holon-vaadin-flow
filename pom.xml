@@ -65,6 +65,12 @@
 		<!-- Vaadin -->
 		<vaadin.version>25.3.0</vaadin.version>
 		<spring-boot.version>4.1.1</spring-boot.version>
+		<!-- Flowable 8.0.0 targets Spring Boot 4 / Java 25 (verified against its published POMs) -->
+		<flowable.version>8.0.0</flowable.version>
+		<!-- Required only so the HotswapAgent dev loop's MyBatisPlus plugin, which patches MyBatis'
+		     XMLConfigBuilder to reference com.baomidou.mybatisplus.core.MybatisConfiguration
+		     unconditionally, finds that class on the classpath. See iyen-bpmn-flowable/pom.xml. -->
+		<mybatis-plus.version>3.5.9</mybatis-plus.version>
 		<!-- junit: the ONLY deliberate override of a Spring-Boot-managed version. Spring Framework 7's
 		     SpringExtension requires the JUnit 6.1 API (ExtensionContext.Store#computeIfAbsent), while
 		     Spring Boot 4.1.1 manages JUnit 6.0.3, which fails at runtime with NoSuchMethodError.
@@ -166,6 +172,16 @@
 			<dependency>
 				<groupId>com.iyensoft.vaadin</groupId>
 				<artifactId>iyen-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.vaadin</groupId>
+				<artifactId>iyen-bpmn</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.vaadin</groupId>
+				<artifactId>iyen-bpmn-flowable</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
@@ -304,6 +320,8 @@
 	<modules>
 		<module>core</module>
 		<module>iyen-core</module>
+		<module>iyen-bpmn</module>
+		<module>iyen-bpmn-flowable</module>
 		<module>chartjs</module>
 		<module>calendar</module>
 		<module>navigator</module>

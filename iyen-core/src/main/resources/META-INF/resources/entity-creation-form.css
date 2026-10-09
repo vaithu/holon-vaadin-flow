@@ -47,21 +47,26 @@
  * The badge chip next to the title communicates save state.
  * We use a data attribute so the Java enum name maps directly
  * (WARNING → warning, ERROR → error, SUCCESS → success).
+ *
+ * The chip is rendered inside MaterialHeader's headline slot
+ * (.material-header__headline-slot), next to the .material-header__headline
+ * title element — not inside a .ecf__head-title wrapper, which was removed
+ * when the header was migrated to MaterialHeader.
  */
 
-.ecf .ecf__head-title .chip-btn[data-badge-variant="warning"] {
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="warning"] {
   background:    var(--warn-50,  #fffbeb);
   color:         var(--warn-700, #a16207);
   border-color:  var(--warn-300, #fcd34d);
 }
 
-.ecf .ecf__head-title .chip-btn[data-badge-variant="error"] {
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="error"] {
   background:    var(--err-50,  #fef2f2);
   color:         var(--err-700, #b91c1c);
   border-color:  var(--err-300, #fca5a5);
 }
 
-.ecf .ecf__head-title .chip-btn[data-badge-variant="success"] {
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="success"] {
   background:    var(--ok-50,  #f0fdf4);
   color:         var(--ok-700, #15803d);
   border-color:  var(--ok-200, #bbf7d0);

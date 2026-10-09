@@ -1,17 +1,17 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.iyensoft.vaadin.flow.components.builders.BreadcrumbBuilder;
 
 public class DefaultBreadcrumbBuilder extends AbstractBreadcrumbConfigurator<BreadcrumbBuilder>
         implements BreadcrumbBuilder {
 
-    public DefaultBreadcrumbBuilder(Breadcrumb component) {
+    public DefaultBreadcrumbBuilder(Breadcrumbs component) {
         super(component);
     }
 
     @Override
-    public Breadcrumb build() {
+    public Breadcrumbs build() {
         applyPostProcessors();
         return getComponent();
     }

@@ -19,7 +19,6 @@ import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.iyensoft.vaadin.flow.enums.HeadingLevel;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -69,10 +68,10 @@ import java.util.function.Supplier;
  *  œ€€ Backdrop     (.sheet__backdrop)        dimmed overlay, click-to-close
  *  ”€€ Panel        (.sheet__panel)           the sliding surface
  *       œ€€ Handle  (.sheet__handle)          drag indicator (BOTTOM only, visual)
- *       œ€€ Header  (.sheet__header)          {@link Header} with nav buttons + title
- *           œ€€ prefix  â†’ back Button (.sheet__btn-back)
- *           œ€€ column  â†’ SheetTitle heading + SheetDescription details
- *           ”€€ actions â†’ close Button (.sheet__btn-close)
+ *       œ€€ Header  (.sheet__header)          {@link MaterialHeader} with nav buttons + title
+ *           œ€€ leading  â†’ back Button (.sheet__btn-back)
+ *           œ€€ content  â†’ SheetTitle headline + SheetDescription details
+ *           ”€€ trailing â†’ close Button (.sheet__btn-close)
  *       œ€€ Content (.sheet__content)         arbitrary user content
  *       ”€€ Footer  (.sheet__footer)          optional action / meta row
  * </pre>
@@ -210,8 +209,8 @@ public class Sheet extends Div {
     // -----------------------------------------------------------------------
 
     private final Div    handle;
-    /** Header component: prefix = back button, column = title/description, actions = close button. */
-    private Header header;
+    /** Custom or default Material 3 header; set via {@link #setHeader(MaterialHeader)} or built lazily by {@link #ensureHeader()}. */
+    private MaterialHeader materialHeader;
     private final Button backButton;
     private final Button closeButton;
     private final Div    contentSlot;
@@ -294,10 +293,10 @@ public class Sheet extends Div {
                 .withClickListener(e -> close()).build();
         this.closeButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ICON);
 
-        // Header (prefix = back, column = title+description, actions = close) is created lazily,
-        // via ensureHeader(), only once actually needed (title/description set, or back/close
-        // shown) — avoids building a full Header + nested layouts for sheets that use
-        // setHeader(Header) to supply a fully custom header instead.
+        // Header (leading = back, content = title+description, trailing = close) is created
+        // lazily, via ensureHeader(), only once actually needed (title/description set, or
+        // back/close shown) — avoids building a full MaterialHeader + nested layouts for
+        // sheets that use setHeader(MaterialHeader) to supply a fully custom header instead.
 
         // Content slot  holds arbitrary user components
         this.contentSlot = Components.div().styleName("sheet__content").build();
@@ -555,7 +554,7 @@ public class Sheet extends Div {
     public void setTitle(SheetTitle title) {
         ensureHeader();
         this.currentTitle = title;
-        header.setHeading(title != null ? title : HeadingLevel.NONE.getComponent(""));
+        materialHeader.setHeadline(title);
         if (title != null) {
             // Ensure the title has an ID so the panel can be labelled by it
             String titleId = title.getId().orElseGet(() -> {
@@ -597,9 +596,9 @@ public class Sheet extends Div {
         ensureHeader();
         this.currentDescription = description;
         if (description != null) {
-            header.setDetails(description);
+            materialHeader.setDetails(description);
         } else {
-            header.setDetails();
+            materialHeader.setDetails();
         }
         syncHeaderVisibility();
     }
@@ -628,12 +627,12 @@ public class Sheet extends Div {
     }
 
     /**
-     * Replaces the sheet header shown above the content.
+     * Replaces the sheet header shown above the content with a Material 3 {@link MaterialHeader}.
      *
      * <p>Passing {@code null} restores the default compact sheet header.</p>
      */
-    public void setHeader(Header header) {
-        this.header = header != null ? header : createDefaultHeader();
+    public void setHeader(MaterialHeader header) {
+        this.materialHeader = header != null ? header : createDefaultHeader();
         this.customHeaderVisible = header != null;
         rebuildPanel();
         syncHeaderVisibility();
@@ -764,8 +763,9 @@ public class Sheet extends Div {
     /**
      * Returns the Sheet's built-in close {@link Button}.
      *
-     * <p>Useful when a custom header is supplied via {@link #setHeader(Header)}: the caller
-     * can embed this button inside the custom header so close functionality is preserved.</p>
+     * <p>Useful when a custom header is supplied via {@link #setHeader(MaterialHeader)}: the
+     * caller can embed this button inside the custom header so close functionality is
+     * preserved.</p>
      */
     public Button getCloseButton() { return closeButton; }
 
@@ -801,25 +801,25 @@ public class Sheet extends Div {
 
     /** Hides the header entirely when there is nothing to show inside it. */
     private void syncHeaderVisibility() {
-        if (header == null) {
+        if (materialHeader == null) {
             return;
         }
-        header.setVisible(customHeaderVisible
+        materialHeader.setVisible(customHeaderVisible
                 || currentTitle != null || currentDescription != null
                 || backButton.isVisible() || closeButton.isVisible());
     }
 
-    private Header createDefaultHeader() {
-        Header defaultHeader = new Header("", HeadingLevel.NONE);
+    private MaterialHeader createDefaultHeader() {
+        MaterialHeader defaultHeader = new MaterialHeader();
         defaultHeader.addClassName("sheet__header");
-        defaultHeader.setPrefix(backButton);
-        defaultHeader.setActions(closeButton);
+        defaultHeader.addToLeading(backButton);
+        defaultHeader.addToTrailing(closeButton);
         return defaultHeader;
     }
 
     private void ensureHeader() {
-        if (header == null) {
-            header = createDefaultHeader();
+        if (materialHeader == null) {
+            materialHeader = createDefaultHeader();
             customHeaderVisible = false;
             rebuildPanel();
         }
@@ -828,8 +828,8 @@ public class Sheet extends Div {
     private void rebuildPanel() {
         panel.removeAll();
         panel.add(handle);
-        if (header != null) {
-            panel.add(header);
+        if (materialHeader != null) {
+            panel.add(materialHeader);
         }
         panel.add(contentSlot);
         if (footer != null) {

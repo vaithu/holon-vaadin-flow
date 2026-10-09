@@ -15,7 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.iyensoft.vaadin.flow.components.Components;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
@@ -123,15 +123,15 @@ class TestMasterDetailConfigurator {
 
     @Test
     void masterHeader_isFirstChildOfMasterDiv() {
-        sut.master(m -> m.header(h -> h.heading("Customers")));
+        sut.master(m -> m.materialHeader(h -> h.headline("Customers")));
 
         Div masterDiv = (Div) layout.getChildren().findFirst().orElseThrow();
         assertTrue(masterDiv.getChildren().findAny().isPresent(), "Master div should have at least the header");
 
         // Header is added as first child
         Component firstChild = masterDiv.getChildren().findFirst().orElseThrow();
-        assertInstanceOf(Header.class, firstChild,
-                "First child of master div should be the Header component");
+        assertInstanceOf(MaterialHeader.class, firstChild,
+                "First child of master div should be the MaterialHeader component");
     }
 
     @Test
@@ -207,11 +207,11 @@ class TestMasterDetailConfigurator {
 
     @Test
     void detailHeader_isFirstChildOfDetailDiv() {
-        sut.detail(d -> d.header(h -> h.heading("Details")));
+        sut.detail(d -> d.materialHeader(h -> h.headline("Details")));
 
         Div detailDiv = (Div) layout.getChildren().findFirst().orElseThrow();
         Component firstChild = detailDiv.getChildren().findFirst().orElseThrow();
-        assertInstanceOf(Header.class, firstChild);
+        assertInstanceOf(MaterialHeader.class, firstChild);
     }
 
     // ── chaining master + detail ───────────────────────────────────────────────

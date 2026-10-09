@@ -229,7 +229,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                 .detail(d -> d
                     .withDetailSync((DemoOrder o) ->
                             selectionLabel.setText("Order #" + o.getId() + " — " + o.getCustomer()))
-                    .header(h -> h.heading("Order Details"))
+                    .materialHeader(h -> h.headline("Order Details"))
                     .content(selectionLabel, signalLabel, tabs.buildHorizontal())
                     .styleName("card", CSSUtility.Common.FLEX_GROW_1))
                 .build();
@@ -357,8 +357,8 @@ public class MasterDetailConfiguratorDemoView extends Div {
                 .styleName(CSSUtility.Common.FLEX_ROW)
                 .styleName(CSSUtility.Common.GAP_3)
                 .master(m -> m
-                    .header(h -> h
-                        .heading("Products")
+                    .materialHeader(h -> h
+                        .headline("Products")
                         .actions(addBtn, filterBtn))
                     .content(
                         new Paragraph("Wireless Mouse"),
@@ -371,8 +371,8 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .card()
                     .styleName(CSSUtility.Common.FLEX_GROW_1))
                 .detail(d -> d
-                    .header(h -> h
-                        .heading("Wireless Mouse")
+                    .materialHeader(h -> h
+                        .headline("Wireless Mouse")
                         .details(new Span("Category: Accessories"))
                         .actions(saveBtn, cancelBtn))
                     .content(
@@ -391,16 +391,16 @@ public class MasterDetailConfiguratorDemoView extends Div {
                  MasterDetailBuilder.create(DemoOrder.class)
                     .styleName(D_FLEX).styleName(FLEX_ROW).styleName(GAP_3)
                     .master(m -> m
-                        .header(h -> h
-                            .heading("Customers")
+                        .materialHeader(h -> h
+                            .headline("Customers")
                             .actions(newBtn, filterBtn))    // header right slot
                         .content(customerRows)
                         .footer(f -> f
                             .details(new Span("4 customers")))  // footer middle/info slot
                         .card().styleName(FLEX_GROW_1))
                     .detail(d -> d
-                        .header(h -> h
-                            .heading("Alice Johnson")
+                        .materialHeader(h -> h
+                            .headline("Alice Johnson")
                             .details(new Span("since 2021"))
                             .actions(saveBtn, cancelBtn))
                         .content(detailFields)
@@ -410,7 +410,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         .styleName(FLEX_GROW_1))
                     .build();
                 // footer() slots: prefix(left)  details(middle)  actions(right)  meta  legal
-                // header() slots: prefix(left)  heading(title)  details(sub-title)  actions(right)
+                // materialHeader() slots: leading  headline(title)  details(sub-title)  actions(right)
                 """);
     }
 
@@ -444,7 +444,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .withDetailSync((Product p) -> categorySpan.setText(p.getCategory()))
                     .withDetailSync((Product p) -> priceSpan.setText(String.format("$%.2f", p.getPrice())))
                     .withDetailSync((Product p) -> activeSpan.setText(p.isActive() ? "Active" : "Inactive"))
-                    .header(h -> h.heading("Product Detail"))
+                    .materialHeader(h -> h.headline("Product Detail"))
                     .content(
                         labelRow("Name",     nameSpan),
                         labelRow("Category", categorySpan),
@@ -508,7 +508,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                 .detail(d -> d
                     .withDetailSync((DemoOrder o) -> detailLabel.setText(
                             "Order #" + o.getId() + ": " + o.getCustomer() + " — " + o.getProduct()))
-                    .header(h -> h.heading("Selected Order"))
+                    .materialHeader(h -> h.headline("Selected Order"))
                     .content(detailLabel)
                     .styleName(CSSUtility.Common.FLEX_GROW_1));
 
@@ -594,7 +594,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .selectionKey(DemoOrder::getId)
                     .card())
                 .lazyDetail(d -> d
-                    .header(h -> h.heading("Order"))
+                    .materialHeader(h -> h.headline("Order"))
                     .content(new OrderSummaryTab())   // ← new OrderSummaryTab() runs on 1st tap
                     .withDetailSync((DemoOrder o) -> { /* extra updates on every click */ }))
                 .build();
@@ -618,7 +618,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         .listing(l -> l.columns(...).fetch((q, text, sort) -> ...))
                         .selectionKey(DemoOrder::getId).card())
                     .lazyDetail(d -> d              // nothing constructed here
-                        .header(h -> h.heading("Order"))
+                        .materialHeader(h -> h.headline("Order"))
                         .content(new OrderSummaryTab()) // ← new OrderSummaryTab() runs on 1st tap
                         .withDetailSync((DemoOrder o) -> { /* extra updates on every click */ }))
                     .build();
@@ -711,7 +711,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                                 pb.getValue(ORDER_AMOUNT)));
                         detailStatus.setText(pb.getValue(ORDER_STATUS));
                     })
-                    .header(h -> h.heading("Order Detail"))
+                    .materialHeader(h -> h.headline("Order Detail"))
                     .content(
                             labelRow("Customer", detailName),
                             labelRow("Amount",   detailAmount),
@@ -749,7 +749,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                             // access values by PathProperty — type-safe
                             label.setText(pb.getValue(CUSTOMER));
                         })
-                        .header(h -> h.heading("Detail")))
+                        .materialHeader(h -> h.headline("Detail")))
                     .build();
                 """);
     }
@@ -822,7 +822,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         accentDesc.setText("Accent variant: " + accentName(o.getStatus()));
                         hintLabel.setVisible(false);
                     })
-                    .header(h -> h.heading("Order Detail"))
+                    .materialHeader(h -> h.headline("Order Detail"))
                     .content(hintLabel, statusLabel, accentDesc)
                     .styleName(CSSUtility.Common.FLEX_GROW_1))
                 .build();
@@ -846,7 +846,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         .selectionKey(DemoOrder::getId).card())
                     .detail(d -> d
                         .withDetailSync((DemoOrder o) -> label.setText(o.getStatus()))
-                        .header(h -> h.heading("Order Detail"))
+                        .materialHeader(h -> h.headline("Order Detail"))
                         .content(statusLabel))
                     .build();
 

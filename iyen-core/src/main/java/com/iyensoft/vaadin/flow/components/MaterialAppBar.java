@@ -28,6 +28,7 @@ public class MaterialAppBar extends Div implements HasTheme {
     private final Div leadingSlot = new Div();
     private final Div contentSlot = new Div();
     private final Div trailingSlot = new Div();
+    private Div bottomSlot;
     private MaterialAppBarVariant variant = MaterialAppBarVariant.SMALL;
     private MaterialAppBarColor color = MaterialAppBarColor.NEUTRAL;
     private Button overflowButton;
@@ -120,6 +121,27 @@ public class MaterialAppBar extends Div implements HasTheme {
 
     public void addToTrailing(Component... components) {
         trailingSlot.add(components);
+    }
+
+    /**
+     * Appends {@code components} to a full-width row below the main leading/content/trailing
+     * row (e.g. a secondary navigation strip). The row is created lazily on first use and
+     * automatically hidden via CSS when it has no children.
+     */
+    public void addToBottom(Component... components) {
+        if (bottomSlot == null) {
+            bottomSlot = new Div();
+            bottomSlot.addClassName("material-app-bar__bottom");
+            add(bottomSlot);
+        }
+        if (components != null) {
+            bottomSlot.add(components);
+        }
+    }
+
+    /** Returns the lazily-created bottom row slot, or {@code null} if {@link #addToBottom(Component...)} was never called. */
+    public Div getBottomSlot() {
+        return bottomSlot;
     }
 
     /**

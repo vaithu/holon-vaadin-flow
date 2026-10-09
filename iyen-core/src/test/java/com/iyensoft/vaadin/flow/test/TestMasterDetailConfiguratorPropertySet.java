@@ -363,7 +363,7 @@ class TestMasterDetailConfiguratorPropertySet {
     @Test
     void propertySet_detail_header_isFirstChild() {
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
-                .detail(d -> d.header(h -> h.heading("Items")))
+                .detail(d -> d.materialHeader(h -> h.headline("Items")))
                 .build();
 
         Div detailDiv = (Div) layout.getChildren().findFirst().orElseThrow();
@@ -374,7 +374,7 @@ class TestMasterDetailConfiguratorPropertySet {
     @Test
     void propertySet_master_header_attached() {
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
-                .master(m -> m.header(h -> h.heading("All Items")))
+                .master(m -> m.materialHeader(h -> h.headline("All Items")))
                 .build();
 
         Div masterDiv = (Div) layout.getChildren().findFirst().orElseThrow();

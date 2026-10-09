@@ -15,16 +15,14 @@ import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.iyensoft.vaadin.flow.components.builders.FooterConfigurator;
-import com.iyensoft.vaadin.flow.components.builders.HeaderConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderBuilder;
 import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderConfigurator;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.iyensoft.vaadin.flow.internal.components.builders.AbstractListingBundleConfigurer;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
@@ -178,11 +176,11 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
                 dispatchers.addAll(nodeRef[0].getSyncHandlers());
 
                 // Distribute to Sheet slots (same logic as wireMobileSheet).
-                Header dh   = nodeRef[0].getDetailHeader();
+                MaterialHeader dh = nodeRef[0].getDetailHeader();
                 Footer df   = nodeRef[0].getDetailFooter();
                 List<Component> body = nodeRef[0].getBodyComponents();
                 if (dh != null) {
-                    dh.addActions(localSheet.getCloseButton());
+                    dh.addToTrailing(localSheet.getCloseButton());
                     localSheet.setHeader(dh);
                     localSheet.addClassName("mdl-rich-header");
                 }
@@ -309,9 +307,10 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
      *
      * <p>Maps the three logical slots of the detail panel to the three Sheet slots:</p>
      * <ul>
-     *   <li>detail {@code Header}  → {@code sheet.setHeader(...)} + injects the Sheet's own
-     *       close button so the user can dismiss the Sheet</li>
-     *   <li>body components (non-Header, non-Footer children) → {@code sheet.setContent(...)}</li>
+     *   <li>detail {@code MaterialHeader}  → {@code sheet.setHeader(...)} + injects the Sheet's
+     *       own close button so the user can dismiss the Sheet</li>
+     *   <li>body components (non-{@code MaterialHeader}, non-Footer children) →
+     *       {@code sheet.setContent(...)}</li>
      *   <li>detail {@code Footer}  → {@code sheet.setFooter(...)}</li>
      * </ul>
      *
@@ -322,13 +321,13 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         collectSyncAware(opts.getDiv(), dispatchers);
         dispatchers.addAll(opts.getSyncHandlers());
 
-        Header detailHeader = opts.getDetailHeader();
+        MaterialHeader detailHeader = opts.getDetailHeader();
         Footer detailFooter = opts.getDetailFooter();
         List<Component> body = opts.getBodyComponents();
 
         if (detailHeader != null) {
             // Preserve close UX: inject the Sheet's own close button into the custom header.
-            detailHeader.addActions(sheet.getCloseButton());
+            detailHeader.addToTrailing(sheet.getCloseButton());
             sheet.setHeader(detailHeader);
             sheet.addClassName("mdl-rich-header");
         }
@@ -371,7 +370,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
     /**
      * Shared base for {@link DefaultMasterOptions} and {@link DefaultDetailOptions}.
      * <p>Holds the panel {@link Div} and the explicit sync-handler list, and provides
-     * the Consumer-based {@code header/footer/content/styleName} methods so neither
+     * the Consumer-based {@code materialHeader/footer/content/styleName} methods so neither
      * subclass duplicates that logic.
      */
     private static abstract class AbstractPanelOptions<C> {
@@ -385,14 +384,6 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
 
         protected abstract C self();
 
-        public C header(Consumer<HeaderConfigurator<?>> configure) {
-            if (configure != null) {
-                Header h = new Header("");
-                configure.accept(HeaderConfigurator.configure(h));
-                div.addComponentAsFirst(h);
-            }
-            return self();
-        }
 
         public C materialHeader(Consumer<MaterialHeaderConfigurator<?>> configure) {
             if (configure != null) {
@@ -602,7 +593,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
      * Consumer-receivable detail panel options. Extends {@link AbstractPanelOptions}
      * for shared header/footer/content/styleName logic.
      *
-     * <p>Overrides {@link #header} and {@link #footer} to capture references so that
+     * <p>Overrides {@link #materialHeader} and {@link #footer} to capture references so that
      * {@link AbstractMasterDetailConfigurator#wireMobileSheet} can distribute them
      * to the correct {@link Sheet} slots (header / content / footer).</p>
      */
@@ -610,7 +601,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
             extends AbstractPanelOptions<MasterDetailConfigurator.DetailOptions<T>>
             implements MasterDetailConfigurator.DetailOptions<T> {
 
-        private Header detailHeader;
+        private MaterialHeader detailHeader;
         private Footer detailFooter;
 
         DefaultDetailOptions(Div div) {
@@ -621,12 +612,13 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         @Override
         protected MasterDetailConfigurator.DetailOptions<T> self() { return this; }
 
-        /** Overrides base to also capture the {@link Header} reference. */
+        /** Overrides base to also capture the {@link MaterialHeader} reference. */
         @Override
-        public MasterDetailConfigurator.DetailOptions<T> header(Consumer<HeaderConfigurator<?>> configure) {
+        public MasterDetailConfigurator.DetailOptions<T> materialHeader(Consumer<MaterialHeaderConfigurator<?>> configure) {
             if (configure != null) {
-                Header h = new Header("");
-                configure.accept(HeaderConfigurator.configure(h));
+                MaterialHeaderBuilder builder = MaterialHeaderBuilder.create();
+                configure.accept(builder);
+                MaterialHeader h = builder.build();
                 div.addComponentAsFirst(h);
                 this.detailHeader = h;
             }
@@ -654,16 +646,16 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
             return this;
         }
 
-        Header getDetailHeader() { return detailHeader; }
+        MaterialHeader getDetailHeader() { return detailHeader; }
         Footer getDetailFooter() { return detailFooter; }
 
         /**
-         * Returns children of the wrapper div that are neither the detail {@link Header}
+         * Returns children of the wrapper div that are neither the detail {@link MaterialHeader}
          * nor the detail {@link Footer} — i.e. the "body" content components.
          */
         List<Component> getBodyComponents() {
             return div.getChildren()
-                    .filter(c -> !(c instanceof Header) && !(c instanceof Footer))
+                    .filter(c -> !(c instanceof MaterialHeader) && !(c instanceof Footer))
                     .toList();
         }
     }

@@ -29,6 +29,16 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.iyensoft.vaadin</groupId>
+                <artifactId>iyen-bpmn</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iyensoft.vaadin</groupId>
+                <artifactId>iyen-bpmn-flowable</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.holon-platform.vaadin</groupId>
                 <artifactId>holon-vaadin-flow-chat</artifactId>
                 <version>${project.version}</version>

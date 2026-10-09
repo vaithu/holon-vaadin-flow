@@ -1,10 +1,9 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.internal.components.builders.AbstractFooterConfigurator;
-import com.iyensoft.vaadin.flow.internal.components.builders.AbstractHeaderConfigurator;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
 import com.iyensoft.vaadin.flow.components.builders.DetailConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
@@ -22,8 +21,8 @@ public abstract class AbstractDetailConfigurator<C extends DetailConfigurator<C>
         extends AbstractComponentConfigurator<Div, C>
         implements DetailConfigurator<C> {
 
-    /** Currently attached Header component, if any. */
-    private Header detailHeader;
+    /** Currently attached MaterialHeader component, if any. */
+    private MaterialHeader detailHeader;
 
     /** Currently attached Footer component, if any. */
     private Footer detailFooter;
@@ -48,7 +47,7 @@ public abstract class AbstractDetailConfigurator<C extends DetailConfigurator<C>
     // ── DetailConfigurator API ──────────────────��─────────────────────────────
 
     /**
-     * Returns a fluent {@link HeaderBuilder} that configures a new {@link Header}.
+     * Returns a fluent {@link HeaderBuilder} that configures a new {@link MaterialHeader}.
      * Call {@link HeaderBuilder#add()} to attach it and return to this configurator.
      */
     @Override
@@ -104,7 +103,7 @@ public abstract class AbstractDetailConfigurator<C extends DetailConfigurator<C>
      * first child so it renders above any content.
      */
     @Override
-    public C header(Header header) {
+    public C header(MaterialHeader header) {
         if (this.detailHeader != null) {
             getComponent().remove(this.detailHeader);
         }
@@ -132,7 +131,7 @@ public abstract class AbstractDetailConfigurator<C extends DetailConfigurator<C>
     }
 
     @Override
-    public Optional<Header> getDetailHeader() {
+    public Optional<MaterialHeader> getDetailHeader() {
         return Optional.ofNullable(detailHeader);
     }
 
@@ -172,20 +171,20 @@ public abstract class AbstractDetailConfigurator<C extends DetailConfigurator<C>
     /**
      * Fluent header builder bound to a parent {@link AbstractDetailConfigurator}.
      *
-     * <p>Extends {@link AbstractHeaderConfigurator} so all header-configuration methods
-     * ({@code heading()}, {@code actions()}, {@code breadcrumb()}, etc.) are available.
+     * <p>Extends {@link AbstractMaterialHeaderConfigurator} so all header-configuration methods
+     * ({@code headline()}, {@code actions()}, {@code breadcrumb()}, etc.) are available.
      * {@link #add()} attaches the built header to the parent and returns the parent
      * configurator.
      */
     private static final class DefaultDetailHeaderBuilder<C extends DetailConfigurator<C>>
-            extends AbstractHeaderConfigurator<HeaderBuilder<C>>
+            extends AbstractMaterialHeaderConfigurator<HeaderBuilder<C>>
             implements HeaderBuilder<C> {
 
         private final AbstractDetailConfigurator<C> parent;
 
         DefaultDetailHeaderBuilder(AbstractDetailConfigurator<C> parent) {
-            // A fresh Header with an empty title; caller sets it via heading(...)
-            super(new Header(""));
+            // A fresh MaterialHeader; caller sets the headline via headline(...)
+            super(new MaterialHeader());
             this.parent = parent;
         }
 

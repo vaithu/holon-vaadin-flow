@@ -42,7 +42,8 @@ public class AppShellLayoutDemoView extends Div {
 
         var desc = new Paragraph(
                 "AppShellLayout wraps Vaadin's AppLayout and pre-assembles the standard enterprise " +
-                "application shell: an AppBar in the navbar with optional brand, search, notification bell, " +
+                "application shell: a MaterialAppBar in the navbar with optional brand, search, notification bell, " +
+
                 "language selector, dark/light theme toggle, and user avatar — plus an optional drawer header " +
                 "and SideNav wrapper. Configure everything through the fluent builder; no boilerplate required.");
 
@@ -279,7 +280,7 @@ public class AppShellLayoutDemoView extends Div {
                             .set("padding",     "2px 6px")
                             .set("border",      "1px solid var(--lumo-primary-color)")
                             .set("border-radius", "var(--lumo-border-radius-m)");
-                    appBar.addToEnd(extra);
+                    appBar.addToTrailing(extra);
                 })
                 .build();
 
@@ -291,7 +292,7 @@ public class AppShellLayoutDemoView extends Div {
                             // Inject any custom component into the end slot
                             var badge = new Span("PRO");
                             badge.getStyle().set("color", "var(--lumo-primary-color)");
-                            appBar.addToEnd(badge);
+                            appBar.addToTrailing(badge);
                         })
                         .build();
                 """);

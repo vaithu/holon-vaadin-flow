@@ -2,7 +2,7 @@
 
 Generated reference files for components detected in this workspace.
 
-**Total components:** 76
+**Total components:** 73
 
 | Component | Package | Reference |
 |---|---|---|
@@ -12,7 +12,6 @@ Generated reference files for components detected in this workspace.
 | `AlertDialog` | `com.iyensoft.vaadin.flow.components` | [alert-dialog.md](./alert-dialog.md) |
 | `AlertModal` | `com.iyensoft.vaadin.flow.components` | [alert-modal.md](./alert-modal.md) |
 | `AlertTitle` | `com.iyensoft.vaadin.flow.components` | [alert-title.md](./alert-title.md) |
-| `AppBar` | `com.iyensoft.vaadin.flow.components` | [app-bar.md](./app-bar.md) |
 | `Badge` | `com.holonplatform.vaadin.flow.components` | [badge.md](./badge.md) |
 | `Breadcrumb` | `com.iyensoft.vaadin.flow.components` | [breadcrumb.md](./breadcrumb.md) |
 | `BreadcrumbEllipsis` | `com.iyensoft.vaadin.flow.components` | [breadcrumb-ellipsis.md](./breadcrumb-ellipsis.md) |
@@ -41,8 +40,6 @@ Generated reference files for components detected in this workspace.
 | `FlowStepper` | `com.iyensoft.vaadin.flow.components` | [flow-stepper.md](./flow-stepper.md) |
 | `Footer` | `com.iyensoft.vaadin.flow.components` | [footer.md](./footer.md) |
 | `FormSection` | `com.iyensoft.vaadin.flow.components` | [form-section.md](./form-section.md) |
-| `GridHeader` | `com.iyensoft.vaadin.flow.components` | [grid-header.md](./grid-header.md) |
-| `Header` | `com.iyensoft.vaadin.flow.components` | [header.md](./header.md) |
 | `Highlight` | `com.iyensoft.vaadin.flow.components` | [highlight.md](./highlight.md) |
 | `IconBadge` | `com.iyensoft.vaadin.flow.components` | [icon-badge.md](./icon-badge.md) |
 | `InputGroup` | `com.iyensoft.vaadin.flow.components` | [input-group.md](./input-group.md) |

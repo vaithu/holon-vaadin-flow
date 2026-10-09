@@ -3,6 +3,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.iyensoft.vaadin.flow.components.SignInPage;
 import com.iyensoft.vaadin.flow.components.builders.SignInPageConfigurator;
 import com.vaadin.flow.component.Component;
@@ -85,6 +86,24 @@ public abstract class AbstractSignInPageConfigurator<C extends SignInPageConfigu
     @Override
     public C brandingContent(Component content) {
         getComponent().setBrandingContent(content);
+        return getConfigurator();
+    }
+
+    @Override
+    public C languages(LanguageSelector.Language... languages) {
+        getComponent().setLanguages(languages);
+        return getConfigurator();
+    }
+
+    @Override
+    public C selectedLanguage(String code) {
+        getComponent().setSelectedLanguage(code);
+        return getConfigurator();
+    }
+
+    @Override
+    public C withLanguageListener(ComponentEventListener<LanguageSelector.LanguageChangeEvent> listener) {
+        getComponent().addLanguageChangeListener(listener);
         return getConfigurator();
     }
 

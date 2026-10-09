@@ -22,7 +22,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSheetConfigurator;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.SheetDescription;
 import com.iyensoft.vaadin.flow.components.SheetTitle;
@@ -139,13 +139,13 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
     C title(Localizable localizable);
 
     /**
-     * Sets a custom header component for the sheet.
+     * Sets a custom Material 3 header component for the sheet.
      * Replaces the default compact header built by {@link Sheet}.
      *
      * @param header the header component to display above the content (not null)
      * @return this configurator for chaining
      */
-    C header(Header header);
+    C header(MaterialHeader header);
 
     // -----------------------------------------------------------------------
     // Description

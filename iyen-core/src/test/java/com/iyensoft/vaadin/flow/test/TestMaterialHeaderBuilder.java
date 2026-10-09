@@ -5,9 +5,8 @@ import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Span;
-import com.iyensoft.vaadin.flow.components.BreadcrumbItem;
-import com.iyensoft.vaadin.flow.components.BreadcrumbPage;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import org.junit.jupiter.api.Test;
 
@@ -88,7 +87,7 @@ class TestMaterialHeaderBuilder {
     void genericMediaAndStructuredBreadcrumb_areSupported() {
         MaterialHeader header = Components.materialHeader()
                 .media(new Span("Media"))
-                .breadcrumb(new BreadcrumbItem(new Span("Home")), new BreadcrumbPage("Current"))
+                .breadcrumb(new ListItem(new Span("Home")), new ListItem(new Span("Current")))
                 .headline("Details")
                 .build();
 

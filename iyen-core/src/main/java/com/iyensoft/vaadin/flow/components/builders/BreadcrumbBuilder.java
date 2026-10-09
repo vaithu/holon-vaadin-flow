@@ -1,17 +1,17 @@
 package com.iyensoft.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultBreadcrumbBuilder;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 
 public interface BreadcrumbBuilder extends BreadcrumbConfigurator<BreadcrumbBuilder>,
-        ComponentBuilder<Breadcrumb, BreadcrumbBuilder> {
+        ComponentBuilder<Breadcrumbs, BreadcrumbBuilder> {
 
     static BreadcrumbBuilder create() {
-        return create(new Breadcrumb());
+        return create(new Breadcrumbs(Breadcrumbs.Mode.MANUAL));
     }
 
-    static BreadcrumbBuilder create(Breadcrumb breadcrumb) {
+    static BreadcrumbBuilder create(Breadcrumbs breadcrumb) {
         return new DefaultBreadcrumbBuilder(breadcrumb);
     }
 }

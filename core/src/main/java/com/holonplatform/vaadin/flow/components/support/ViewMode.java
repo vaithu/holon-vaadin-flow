@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.components.support;
 
 import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.dom.Element;
 
 import java.util.*;
 
@@ -145,8 +146,18 @@ public enum ViewMode {
      */
     public void applyTo(Component component) {
         if (component == null) return;
-        component.getElement().getClassList().add(semanticClass);
-        component.getElement().setAttribute("data-view-prefix", prefix);
+        applyTo(component.getElement());
+    }
+
+    /**
+     * Element-level variant of {@link #applyTo(Component)}: tags the given element with:
+     *  - A semantic class: "vm-mobile", "vm-tablet", "vm-desktop", "vm-large-desktop", "vm-ultra-wide"
+     *  - A data attribute: data-view-prefix="sm|md|lg|xl|2xl"
+     */
+    public void applyTo(Element element) {
+        if (element == null) return;
+        element.getClassList().add(semanticClass);
+        element.setAttribute("data-view-prefix", prefix);
     }
 
     /**
@@ -154,13 +165,20 @@ public enum ViewMode {
      * for each provided base class using this mode's prefix.
      */
     public void applyTo(Component component, String... baseClasses) {
-        applyTo(component); // content semantic class + data attribute
-        if (component == null || baseClasses == null) return;
+        if (component != null) applyTo(component.getElement(), baseClasses);
+    }
+
+    /**
+     * Element-level variant of {@link #applyTo(Component, String...)}.
+     */
+    public void applyTo(Element element, String... baseClasses) {
+        applyTo(element); // content semantic class + data attribute
+        if (element == null || baseClasses == null) return;
 
         for (String base : baseClasses) {
             if (base == null || base.isBlank()) continue;
             String normalized = base.trim();
-            component.getElement().getClassList().add(toCssClass(normalized));
+            element.getClassList().add(toCssClass(normalized));
         }
     }
 
@@ -214,20 +232,49 @@ public enum ViewMode {
      *  - All responsive classes starting with "<prefix>:"
      */
     public void removeApplied(Component component) {
-        if (component == null) return;
+        if (component != null) removeApplied(component.getElement());
+    }
+
+    /**
+     * Element-level variant of {@link #removeApplied(Component)}.
+     */
+    public void removeApplied(Element element) {
+        if (element == null) return;
 
         // 1) Remove semantic class for this mode
-        component.getElement().getClassList().remove(semanticClass);
+        element.getClassList().remove(semanticClass);
 
         // 2) Remove data-view-prefix ONLY if it matches this mode's prefix
-        String current = component.getElement().getAttribute("data-view-prefix");
+        String current = element.getAttribute("data-view-prefix");
         if (prefix.equals(current)) {
-            component.getElement().removeAttribute("data-view-prefix");
+            element.removeAttribute("data-view-prefix");
         }
 
         // 3) Remove all classes that start with "<prefix>:" — use precomputed prefixColon.
         // removeIf avoids the two-pass collect-then-remove pattern (no intermediate List allocation).
-        var classList = component.getElement().getClassList();
-        classList.removeIf(cls -> cls != null && cls.startsWith(prefixColon));
+        element.getClassList().removeIf(cls -> cls != null && cls.startsWith(prefixColon));
     }
+
+    /**
+     * Reads back the {@link ViewMode} previously applied to an element via {@code data-view-prefix}, if any.
+     * @param element the element to inspect
+     * @return the matching ViewMode, or empty if none was applied or the attribute is unrecognized
+     */
+    public static Optional<ViewMode> of(Element element) {
+        if (element == null) return Optional.empty();
+        return Optional.ofNullable(element.getAttribute("data-view-prefix")).flatMap(ViewMode::fromPrefixOptional);
+    }
+
+    /**
+     * Lenient variant of {@link #fromPrefix(String)}: returns an empty {@link Optional} instead of throwing
+     * when the prefix is unrecognized.
+     * @param prefix a prefix like "sm", "md", "lg", "xl", "2xl"
+     * @return the matching ViewMode, or empty if not found
+     */
+    public static Optional<ViewMode> fromPrefixOptional(String prefix) {
+        if (prefix == null || prefix.isBlank()) return Optional.empty();
+        ViewMode vm = BY_PREFIX.get(prefix);
+        return Optional.ofNullable(vm);
+    }
+
 }

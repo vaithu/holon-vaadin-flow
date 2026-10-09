@@ -1,14 +1,20 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
+import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.iyensoft.vaadin.flow.components.PanelVariant;
 import com.iyensoft.vaadin.flow.components.builders.FormStepCardConfigurator;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
+import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderBuilder;
 import com.iyensoft.vaadin.flow.components.builders.PanelConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.shared.HasTooltip;
 
@@ -32,9 +38,11 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
     private FormStepCard.StepState state = FormStepCard.StepState.PENDING;
     private String helpText;
     private final List<Component> contentComponents = new ArrayList<>();
+    private final ViewMode viewMode;
 
     public AbstractFormStepCardConfigurator(FormStepCard component) {
         super(component);
+        viewMode = getViewMode().orElse(ViewMode.DESKTOP);
     }
 
     @Override
@@ -90,24 +98,24 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
     protected void assembleCard() {
         FormStepCard card = getComponent();
 
+        var panelConfigurator = PanelConfigurator.configure(card);
+
         Span badge = new Span(state == FormStepCard.StepState.DONE ? "✓" : String.valueOf(stepNumber));
         badge.addClassName("fsc__badge");
-
-        Span counter = new Span("STEP " + stepNumber + " OF " + totalSteps);
-        counter.addClassName("fsc__counter");
-
-        var panelConfigurator = PanelConfigurator.configure(card).card();
-        var headerBuilder = panelConfigurator.header().prefix(badge).sticky(false);
+        var headerBuilder = panelConfigurator.header().media(badge).sticky(false);
 
         if (title != null && !title.isEmpty()) {
-            headerBuilder.heading(title);
+            headerBuilder.headline(title);
         }
 
         if (subtitle != null && !subtitle.isEmpty()) {
             Span subtitleSpan = new Span(subtitle);
             subtitleSpan.addClassName("fsc__subtitle");
-            headerBuilder.details(subtitleSpan);
+            headerBuilder.subtitle(subtitleSpan);
         }
+
+        Span counter = new Span("STEP " + stepNumber + " OF " + totalSteps);
+        counter.addClassName("fsc__counter");
 
         headerBuilder.actions(counter).add();
 
@@ -118,11 +126,14 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
         if (helpText != null && !helpText.isEmpty()) {
             Span helpSpan = new Span(helpText);
             helpSpan.addClassName("fsc__help");
-            panelConfigurator.footer().details(helpSpan).add();
+            panelConfigurator.footer(
+                    Components.div().styleName("card-help").add(1, helpSpan).build()
+            );
         }
 
         card.setState(state);
         card.initBadge(badge, stepNumber);
+
     }
 
     @Override

@@ -32,7 +32,9 @@ public class Panel extends Div {
         if (header == null) {
             return;
         }
-        header.addClassName("panel-header");
+        if (header.getClassNames().stream().noneMatch(s -> s.contains("header"))) {
+            header.addClassName("panel-header");
+        }
         addComponentAsFirst(header);
     }
 

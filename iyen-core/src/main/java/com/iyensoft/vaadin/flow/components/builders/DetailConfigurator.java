@@ -2,14 +2,14 @@ package com.iyensoft.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.*;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.vaadin.flow.component.Component;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 
 public interface DetailConfigurator<C extends DetailConfigurator<C>> extends ComponentConfigurator<C>, HasStyleConfigurator<C>, HasSizeConfigurator<C> {
-    
+
     HeaderBuilder<C> header();
 
     FooterBuilder<C> footer();
@@ -24,8 +24,8 @@ public interface DetailConfigurator<C extends DetailConfigurator<C>> extends Com
      *
      * <pre>{@code
      * detail()
-     *     .header().heading("Select a record").add()
-     *     .withDetailSync((Order o) -> detailHeader.setHeading(o.getOrderNumber()))
+     *     .header().headline("Select a record").add()
+     *     .withDetailSync((Order o) -> detailHeader.setHeadline(o.getOrderNumber()))
      *     .content(new OrderTabsPanel())
      *     .add();
      * }</pre>
@@ -35,23 +35,23 @@ public interface DetailConfigurator<C extends DetailConfigurator<C>> extends Com
      */
     <T> C withDetailSync(Consumer<T> handler);
 
-    C header(Header header);
+    C header(MaterialHeader header);
 
     C footer(Footer footer);
 
-    Optional<Header> getDetailHeader();
+    Optional<MaterialHeader> getDetailHeader();
     Optional<Footer> getDetailFooter();
 
     interface BaseDetailConfigurator extends DetailConfigurator<BaseDetailConfigurator> {
 
     }
 
-    interface HeaderBuilder<B extends DetailConfigurator<B>> extends HeaderConfigurator<HeaderBuilder<B>> {
+    interface HeaderBuilder<B extends DetailConfigurator<B>> extends MaterialHeaderConfigurator<HeaderBuilder<B>> {
         B add();
     }
 
     interface FooterBuilder<D extends DetailConfigurator<D>> extends FooterConfigurator<FooterBuilder<D>> {
         D add();
     }
-    
+
 }

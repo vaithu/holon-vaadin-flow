@@ -14,8 +14,12 @@ import java.io.Serial;
  * optional status indicator and an optional completion-progress display.
  *
  * <p>Attach to the page view by adding it as the last child of the view's root layout.
- * The component uses {@code position: fixed} so it floats above the page content regardless
- * of scroll. It automatically respects the Vaadin AppLayout drawer width via the
+ * On desktop (≥640px viewport) the component uses {@code position: fixed} so it floats
+ * above the page content regardless of scroll. On mobile (≤639px) it switches to
+ * {@code position: static} and renders as a regular in-flow block at the bottom of
+ * whatever container it was added to — it is no longer "sticky" and therefore cannot
+ * overlap preceding content, provided it remains the last child added to its parent.
+ * It automatically respects the Vaadin AppLayout drawer width via the
  * {@code --vaadin-app-layout-drawer-offset-left} CSS variable, so it will never overlap
  * a {@code SideNav} / drawer sidebar.</p>
  *

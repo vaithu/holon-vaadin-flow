@@ -1,6 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
-import com.iyensoft.vaadin.flow.components.AppBar;
+import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.AppShellLayoutConfigurator;
 import com.vaadin.flow.component.Component;
@@ -75,8 +75,8 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
     private boolean desktopMenuBarEnabled = false;
 
     // escape hatches
-    private Consumer<AppBar> startCustomizer;
-    private Consumer<AppBar> endCustomizer;
+    private Consumer<MaterialAppBar> startCustomizer;
+    private Consumer<MaterialAppBar> endCustomizer;
 
     protected abstract C getConfigurator();
 
@@ -221,13 +221,13 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
     // ── Escape hatches ─────────────────────────────────────────────────────────────
 
     @Override
-    public C customizeStart(Consumer<AppBar> customizer) {
+    public C customizeStart(Consumer<MaterialAppBar> customizer) {
         this.startCustomizer = Objects.requireNonNull(customizer);
         return getConfigurator();
     }
 
     @Override
-    public C customizeEnd(Consumer<AppBar> customizer) {
+    public C customizeEnd(Consumer<MaterialAppBar> customizer) {
         this.endCustomizer = Objects.requireNonNull(customizer);
         return getConfigurator();
     }
@@ -239,17 +239,17 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             layout.getElement().getClassList().add(colorTheme.cssClassName());
         }
 
-        var appBar = new AppBar();
+        var appBar = new MaterialAppBar();
 
-        // DrawerToggle — always first in the start slot when a drawer is configured.
+        // DrawerToggle — always first in the leading slot when a drawer is configured.
         boolean hasDrawer = navWrapper != null || drawerHeader != null;
         if (hasDrawer && showDrawerToggle) {
             var toggle = new DrawerToggle();
             toggle.addClassName("app-bar__action-btn");
-            appBar.addToStart(toggle);
+            appBar.addToLeading(toggle);
         }
 
-        // Brand (start slot) — optional logo + name + optional version badge
+        // Brand (leading slot) — optional logo + name + optional version badge
         if (brandLogo != null || brandTitle != null) {
             var brandWrap = new Div();
             brandWrap.addClassName("app-bar__brand");
@@ -285,13 +285,13 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                 }
             }
 
-            appBar.addToStart(brandWrap);
+            appBar.addToLeading(brandWrap);
         }
         if (startCustomizer != null) {
             startCustomizer.accept(appBar);
         }
 
-        // Search (middle slot)
+        // Search (content/headline slot)
         if (searchPlaceholder != null) {
             var search = new TextField();
             search.setPlaceholder(searchPlaceholder);
@@ -300,11 +300,12 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             if (searchListener != null) {
                 search.addValueChangeListener(e -> searchListener.accept(e.getValue()));
             }
-            appBar.addToMiddle(search);
+            appBar.setHeadline(search);
+            appBar.setSearch(true);
         }
 
-        // ── End slot ─────────────────────────────────────────────────────────────────
-        // 1. Desktop layout-toggle (leftmost in end slot)
+        // ── Trailing slot ────────────────────────────────────────────────────────────
+        // 1. Desktop layout-toggle (leftmost in trailing slot)
         if (desktopMenuBarEnabled && sideNavRef != null) {
             var navMenuBar = buildNavMenuBar(sideNavRef);
             navMenuBar.addClassName("app-bar__nav-menubar");
@@ -334,7 +335,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                 }
             });
 
-            appBar.addToEnd(layoutToggleBtn);
+            appBar.addToTrailing(layoutToggleBtn);
         }
 
         // 2. Notification bell
@@ -353,7 +354,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             var menu = new ContextMenu(notifBtn);
             menu.setOpenOnClick(true);
             notificationItems.forEach(menu::addItem);
-            appBar.addToEnd(notifWrap);
+            appBar.addToTrailing(notifWrap);
         }
 
         // 3. Language selector
@@ -364,7 +365,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             var menu = new ContextMenu(langBtn);
             menu.setOpenOnClick(true);
             languageItems.forEach(menu::addItem);
-            appBar.addToEnd(langBtn);
+            appBar.addToTrailing(langBtn);
         }
 
         // 4. Theme toggle
@@ -407,10 +408,10 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                 }
             }));
 
-            appBar.addToEnd(themeBtn);
+            appBar.addToTrailing(themeBtn);
         }
 
-        // 5. User avatar (rightmost in end slot)
+        // 5. User avatar (rightmost in trailing slot)
         if (userName != null) {
             var avatar = new Avatar(userName);
             if (userAvatarUrl != null) {
@@ -422,10 +423,10 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                 menu.addItem(userName);
                 userMenuItems.forEach(menu::addItem);
             }
-            appBar.addToEnd(avatar);
+            appBar.addToTrailing(avatar);
         }
 
-        // End-slot escape hatch
+        // Trailing-slot escape hatch
         if (endCustomizer != null) {
             endCustomizer.accept(appBar);
         }

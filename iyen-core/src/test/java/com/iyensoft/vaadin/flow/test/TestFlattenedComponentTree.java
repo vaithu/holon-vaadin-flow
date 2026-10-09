@@ -88,8 +88,8 @@ class TestFlattenedComponentTree {
         EntityCreationForm form = new EntityCreationForm();
 
         assertTrue(childrenOf(form).stream()
-                        .anyMatch(c -> c.getElement().getClassList().contains("ecf__main")),
-                ".ecf__main must be a direct child of the form root");
+                        .anyMatch(c -> c.getElement().getClassList().contains("d-body")),
+                ".d-body must be a direct child of the form root");
 
         assertFalse(descendantsOf(form).stream()
                         .anyMatch(c -> c.getElement().getClassList().contains("ecf__body")),
@@ -101,7 +101,7 @@ class TestFlattenedComponentTree {
         EntityCreationForm form = new EntityCreationForm();
 
         Component mainCol = childrenOf(form).stream()
-                .filter(c -> c.getElement().getClassList().contains("ecf__main"))
+                .filter(c -> c.getElement().getClassList().contains("d-body"))
                 .findFirst()
                 .orElseThrow();
 

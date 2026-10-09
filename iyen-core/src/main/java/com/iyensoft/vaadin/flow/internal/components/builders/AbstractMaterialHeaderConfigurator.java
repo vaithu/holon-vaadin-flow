@@ -3,12 +3,14 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
 import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderConfigurator;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.ListItem;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.shared.HasTooltip;
@@ -32,10 +34,14 @@ public abstract class AbstractMaterialHeaderConfigurator<C extends MaterialHeade
     @Override public C variant(MaterialHeader.Variant variant) { getComponent().setVariant(variant); return getConfigurator(); }
     @Override public C headline(Component headline) {getComponent().setHeadline(headline); return getConfigurator(); }
     @Override public C headline(String headline) {getComponent().setHeadline(headline); return getConfigurator(); }
+    @Override
+    public C headline(String headline, Badge badge) {getComponent().setHeadline(headline, badge); return getConfigurator(); }
     @Override public C subtitle(Component subtitle) { getComponent().setSubtitle(subtitle); return getConfigurator(); }
-    @Override public C breadcrumb(Component breadcrumb) { getComponent().setBreadcrumb(breadcrumb); return getConfigurator(); }
-    @Override public C breadcrumb(Breadcrumb breadcrumb) { getComponent().setBreadcrumb(breadcrumb); return getConfigurator(); }
-    @Override public C breadcrumb(ListItem... items) { getComponent().setBreadcrumb(items); return getConfigurator(); }
+    @Override public C breadcrumb(Component breadcrumb) { getComponent().setBreadcrumbs(breadcrumb); return getConfigurator(); }
+    @Override public C breadcrumb(Breadcrumbs breadcrumb) { getComponent().setBreadcrumbs(breadcrumb); return getConfigurator(); }
+    @Override
+    public C breadcrumb(BreadcrumbsItem... breadcrumbsItems) { getComponent().setBreadcrumbs(breadcrumbsItems); return getConfigurator(); }
+    @Override public C breadcrumb(ListItem... items) { getComponent().setBreadcrumbs(items); return getConfigurator(); }
     @Override public C media(Component media) { getComponent().setMedia(media); return getConfigurator(); }
     @Override public C details(Component... components) { getComponent().setDetails(components); return getConfigurator(); }
     @Override public C tags(Component... components) { getComponent().setTags(components); return getConfigurator(); }

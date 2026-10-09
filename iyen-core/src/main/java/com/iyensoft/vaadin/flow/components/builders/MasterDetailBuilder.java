@@ -25,7 +25,7 @@ import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMasterDetail
  *         .selectionKey(Order::getId)
  *         .card())
  *     .detail(d -> d
- *         .header(h -> h.heading("Order Details"))
+ *         .materialHeader(h -> h.headline("Order Details"))
  *         .withDetailSync(o -> populate(o))
  *         .content(formPanel))
  *     .build();

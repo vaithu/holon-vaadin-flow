@@ -1,0 +1,15 @@
+/* -----------------------------------------------------------------------
+ * LanguageSelector — a compact language choice, placed at the top right of
+ * the sign-in and sign-up pages
+ * ----------------------------------------------------------------------- */
+
+.iyen-language-selector {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.iyen-language-selector__select {
+  width: auto;
+  min-width: 8rem;
+}

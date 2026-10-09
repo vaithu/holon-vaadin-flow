@@ -82,38 +82,8 @@
   top: var(--lumo-space-m);
 }
 
-/* ── Avatar picker row (Step 1) ────────────────────────── */
-.ncd__av-pick {
-  display: flex;
-  align-items: center;
-  gap: var(--lumo-space-m);
-  padding: var(--lumo-space-m);
-  background: var(--lumo-contrast-5pct);
-  border-radius: var(--lumo-border-radius-m);
-  margin-bottom: var(--lumo-space-m);
-}
-
-.ncd__av-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ncd__av-name {
-  font-weight: 600;
-  font-size: var(--lumo-font-size-m);
-}
-
-.ncd__av-sub {
-  font-size: var(--lumo-font-size-s);
-  color: var(--lumo-secondary-text-color);
-}
-
-.ncd__av-actions {
-  display: flex;
-  gap: var(--lumo-space-s);
-}
+/* ── Avatar picker row (Step 1) now uses the reusable AvatarPicker
+   component's own avatar-picker.css — rules below removed. ── */
 
 /* ── Labeled field wrapper (for ChipGroup, AssignmentPickerRow) ── */
 .ncd__field {

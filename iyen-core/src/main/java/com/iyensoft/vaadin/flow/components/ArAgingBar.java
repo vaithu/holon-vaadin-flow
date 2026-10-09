@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * A generic proportional-bar card widget that displays a horizontal multi-segment
  * bar, a colour-coded legend, and up to three summary stats in the footer.
  *
- * <p>Built on top of {@link Panel} (card shell), {@link Header} (icon + title + legend),
+ * <p>Built on top of {@link Panel} (card shell), {@link MaterialHeader} (icon + title + legend),
  * and {@link Footer} (left / centre / right summary stats).</p>
  *
  * <p>The visual urgency of the card as a whole is expressed through a {@link Variant}
@@ -224,11 +224,9 @@ public class ArAgingBar extends Div {
         this.legendDiv = new Div();
         legendDiv.addClassName("arb__legend");
 
-        Header header = new Header("");
-        header.setHeadingFontSize(null);
-        header.setHeading(headingDiv);
-        header.setActions(legendDiv);
-        header.withoutSticky();
+        MaterialHeader header = new MaterialHeader();
+        header.setHeadline(headingDiv);
+        header.addToTrailing(legendDiv);
 
         this.trackDiv = new Div();
         trackDiv.addClassName("arb__track");

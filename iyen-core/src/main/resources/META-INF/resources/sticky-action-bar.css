@@ -32,6 +32,13 @@
  * --vaadin-app-layout-drawer-offset-left, so it never overlaps the SideNav.
  * Only set --sab-left when using a custom (non-AppLayout) fixed sidebar.
  *
+ * Responsive sticky behaviour:
+ *   - Desktop (≥640px): position: fixed, pinned to the viewport bottom
+ *     (floats above page content regardless of scroll).
+ *   - Mobile (≤639px): position: static — renders as a normal in-flow block
+ *     at the bottom of its parent container (the last child added), so it
+ *     never overlaps previously-added Divs/content above it.
+ *
  * Token dependencies (defined in brand-*.css):
  *   --surface-0, --border-color
  *   --text-primary, --text-secondary, --text-tertiary
@@ -74,7 +81,22 @@
     box-shadow:      0 -2px 12px rgba(15, 27, 45, 0.06);
 }
 
-/* Desktop (≥640px): side-by-side row */
+/* Mobile (≤639px): non-sticky — regular in-flow block, last child in the
+ * page/view layout. Takes the bar out of `position: fixed` so it can no
+ * longer float above (and overlap) preceding content; it simply renders at
+ * the bottom of whatever container it was added to, like any other Div. */
+@media (max-width: 639px) {
+    .sab {
+        position:   static;
+        left:       auto;
+        right:      auto;
+        bottom:     auto;
+        width:      auto;
+        box-shadow: none;
+    }
+}
+
+/* Desktop (≥640px): side-by-side row, fixed to the viewport bottom */
 @media (min-width: 640px) {
     .sab {
         flex-direction:  row;

@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.core.i18n.Localizable;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
 import com.iyensoft.vaadin.flow.components.builders.BreadcrumbConfigurator;
@@ -23,8 +25,10 @@ public abstract class AbstractBreadcrumbConfigurator<C extends BreadcrumbConfigu
 
 
     @Override
-    public C add(BreadcrumbsItem item) {
-        getComponent().add(item);
+    public C add(BreadcrumbsItem... items) {
+        if (items != null) {
+            getComponent().add(items);
+        }
         return getConfigurator();
     }
 
@@ -37,6 +41,21 @@ public abstract class AbstractBreadcrumbConfigurator<C extends BreadcrumbConfigu
     @Override
     public C item(String text, Class<? extends Component> navigationTarget) {
         return add(new BreadcrumbsItem(text, navigationTarget));
+    }
+
+    @Override
+    public C item(String text, String path) {
+        return add(new BreadcrumbsItem(text, path));
+    }
+
+    @Override
+    public C page(String text) {
+        return add(new BreadcrumbsItem(text));
+    }
+
+    @Override
+    public C page(Localizable localizable) {
+        return add(new BreadcrumbsItem(LocalizationProvider.localize(localizable).orElse(null)));
     }
 
     @Override

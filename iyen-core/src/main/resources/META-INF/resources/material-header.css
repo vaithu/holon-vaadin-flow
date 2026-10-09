@@ -56,6 +56,13 @@
     min-width: 0;
 }
 
+.material-header__headline-slot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lumo-space-m);
+}
+
 .material-header__headline-slot,
 .material-header__body {
     min-width: 0;
@@ -67,6 +74,7 @@
 }
 
 .material-header__headline {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -130,28 +138,107 @@
 }
 
 @media (max-width: 639px) {
+    /* Switch the 3-column grid to a wrapping flex row so the leading badge and
+       the content (headline + subtitle) sit side-by-side on the same line —
+       exactly like desktop — instead of each slot stacking on its own
+       full-width row. Only the breadcrumb and the trailing slot (e.g. the
+       "STEP N OF M" counter) are forced onto their own full-width line via
+       flex-basis: 100%, which triggers a wrap regardless of remaining space. */
     .material-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: 0.375rem;
+        column-gap: 0.75rem;
         padding-inline: 0.75rem;
+        /* Anchor for the overflow trigger pinned to the top-right corner below. */
+        position: relative;
     }
     .material-header--medium, .material-header--large { min-height: auto; }
     .material-header__breadcrumb {
-        grid-column: 1 / -1;
+        flex: 1 1 100%;
     }
     .material-header__leading {
-        grid-column: 1 / -1;
+        flex: 0 0 auto;
     }
     .material-header__content {
-        grid-column: 1 / -1;
+        flex: 1 1 0%;
         min-width: 0;
+        /* Reserve room on the right so the title/badge never slides under the
+           absolutely-positioned overflow trigger below. */
+        padding-inline-end: 2.75rem;
     }
     .material-header__trailing {
-        grid-column: 1 / -1;
+        flex: 1 1 100%;
         justify-content: flex-start;
-        align-self: stretch;
     }
+    /* When the trailing slot holds the collapsed-actions overflow trigger (the
+       common mobile case — see AbstractEntityCreationFormConfigurator#buildOverflowMenu),
+       take it out of flex flow entirely and pin it like a real app-bar action icon
+       instead of letting it stretch into its own ugly full-width row. */
+    .material-header__trailing:has(.hdr-overflow-menu) {
+        position: absolute;
+        top: 10px;
+        right: 8px;
+        flex-basis: auto;
+        justify-content: initial;
+        align-self: initial;
+        width: auto;
+    }
+}
+
+/* ── Header overflow trigger ────────────────────────────────────────────────
+ * Single-button vaadin-menu-bar built by
+ * AbstractEntityCreationFormConfigurator#buildOverflowMenu to collapse header
+ * actions behind a vertical-ellipsis icon on narrow screens. It carries the
+ * "hdr-overflow" theme name, which Vaadin propagates onto its internal
+ * vaadin-menu-bar-button — giving a stable, collision-free styling hook so it
+ * reads as a proper Material-style circular icon button instead of a bare,
+ * unstyled menu bar.
+ */
+vaadin-menu-bar-button[theme~="hdr-overflow"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    color: var(--material-header-on-container-variant, var(--lumo-secondary-text-color));
+    background: transparent;
+    outline: none;
+    transition: background-color 0.15s ease;
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"]:hover {
+    background: var(--lumo-contrast-5pct, rgba(0, 0, 0, 0.06));
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"][expanded],
+vaadin-menu-bar-button[theme~="hdr-overflow"]:active {
+    background: var(--lumo-contrast-10pct, rgba(0, 0, 0, 0.1));
+}
+
+/* Focus ring — [focus-ring] is the host attribute Vaadin sets during keyboard
+   navigation (its keyboard-only equivalent of :focus-visible). !important is
+   required to beat the internal shadow-DOM theme's own default box-shadow,
+   which is what rendered as the odd halo/circle around this round button. */
+vaadin-menu-bar-button[theme~="hdr-overflow"][focus-ring] {
+    outline: none !important;
+    background: var(--lumo-contrast-10pct, rgba(0, 0, 0, 0.1));
+    box-shadow:
+        0 0 0 2px var(--lumo-base-color, #ffffff),
+        0 0 0 4px var(--lumo-primary-color, #1676f3) !important;
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"] > vaadin-menu-bar-item > vaadin-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* Vaadin's own built-in overflow fallback button (shown only if the single
+   ellipsis item somehow doesn't fit) should stay visually consistent too. */
+vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
+    border-radius: 50%;
 }
 
 .material-header__details > *,

@@ -77,7 +77,7 @@ public class WizardFrame extends Panel {
 
     public WizardFrame(String title,
                        List<WizardStep> steps,
-                       Consumer<Header> headerConfig,
+                       Consumer<MaterialHeader> headerConfig,
                        Consumer<ButtonBuilder> backBtnConfig,
                        Consumer<ButtonBuilder> nextBtnConfig,
                        Consumer<ButtonBuilder> finishBtnConfig,
@@ -99,7 +99,8 @@ public class WizardFrame extends Panel {
                 .build();
 
         // ── Header: title only (stepper moved to content area) ────────────
-        Header header = new Header(title);
+        MaterialHeader header = new MaterialHeader();
+        header.setHeadline(title);
 
         // Apply breadcrumb, headerActions, headerPrefix, and any custom config
         if (headerConfig != null) {

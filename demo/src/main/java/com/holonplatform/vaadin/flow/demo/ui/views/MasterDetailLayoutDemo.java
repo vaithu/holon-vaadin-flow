@@ -10,7 +10,7 @@ import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
@@ -73,8 +73,9 @@ public class MasterDetailLayoutDemo extends Div {
                     .content(bundle.header(), bundle.toolbar(), bundle.grid(), bundle.footer())
                     .build();
         }
-        private Header createHeader() {
-            return Components.header("Products")
+        private MaterialHeader createHeader() {
+            return Components.materialHeader()
+                    .headline("Products")
                     .actions(new Button("New"))
                     .build();
         }
@@ -108,7 +109,7 @@ public class MasterDetailLayoutDemo extends Div {
     }
     // --- Detail ---
     static class Detail {
-        private  Header detailHeader;
+        private  MaterialHeader detailHeader;
         private Div contentArea;
         private Avatar avatar;
         Detail() {
@@ -121,11 +122,13 @@ public class MasterDetailLayoutDemo extends Div {
                     .build();
         }
 
-        private Header createHeader() {
+        private MaterialHeader createHeader() {
 
             if (detailHeader == null) {
-                detailHeader = Components.header("Select a product")
-                        .prefix( avatar = Components.avatar().name("?").build())
+                avatar = Components.avatar().name("?").build();
+                detailHeader = Components.materialHeader()
+                        .headline("Select a product")
+                        .leading(avatar)
                         .build();
             }
             return detailHeader;
@@ -141,13 +144,13 @@ public class MasterDetailLayoutDemo extends Div {
         }
 
         void show(Product product) {
-            detailHeader.setHeading(product.getName());
+            detailHeader.setHeadline(product.getName());
             avatar.setName(product.getName());
             contentArea.removeAll();
             contentArea.add(buildContent(product));
         }
         void showEmpty() {
-            detailHeader.setHeading("Select a product");
+            detailHeader.setHeadline("Select a product");
             contentArea.removeAll();
         }
         private Component buildContent(Product product) {

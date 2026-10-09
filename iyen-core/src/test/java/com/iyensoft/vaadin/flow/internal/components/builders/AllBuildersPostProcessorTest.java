@@ -13,9 +13,9 @@ import com.iyensoft.vaadin.flow.components.AlertDialog;
 import com.iyensoft.vaadin.flow.components.AlertModal;
 import com.iyensoft.vaadin.flow.components.BulkItemPickerDialog;
 import com.iyensoft.vaadin.flow.components.ButtonGroup;
-import com.iyensoft.vaadin.flow.components.Breadcrumb;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.iyensoft.vaadin.flow.components.builders.BreadcrumbBuilder;
 import com.iyensoft.vaadin.flow.components.builders.DetailBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
@@ -237,7 +237,7 @@ class AllBuildersPostProcessorTest {
     @Test
     void breadcrumb_postProcessor_isApplied() {
         AtomicBoolean called = new AtomicBoolean();
-        Breadcrumb result = BreadcrumbBuilder.create()
+        Breadcrumbs result = BreadcrumbBuilder.create()
                 .withBuildPostProcessor(b -> {
                     called.set(true);
                     b.addClassName("breadcrumb-custom");

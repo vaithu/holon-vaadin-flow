@@ -756,12 +756,11 @@ vaadin-avatar.avatar--profile-xl::part(abbr) {
  *  Usage in Java:  component.addClassName("sm:flex")
  * ===================================================================== */
 
-/* -- Display: flex (responsive) -- */
-@media (min-width: 640px)  { .sm\:flex  { display: flex; } }
-@media (min-width: 768px)  { .md\:flex  { display: flex; } }
-@media (min-width: 1024px) { .lg\:flex  { display: flex; } }
-@media (min-width: 1280px) { .xl\:flex  { display: flex; } }
-@media (min-width: 1536px) { .\32xl\:flex { display: flex; } }
+/* -- Display: flex (responsive) --
+ * Owned by layout.css (.sm\:flex / .md\:flex / .lg\:flex / .xl\:flex /
+ * .\32xl\:flex already exist there, alongside .sm\:hidden/.block/.grid).
+ * Not redeclared here — both files are loaded together by
+ * CoreUIUtils.require("utilities.css", "layout.css"). */
 
 /* -- Overflow hidden (responsive) -- */
 @media (min-width: 640px)  { .sm\:overflow-hidden  { overflow: hidden; } }

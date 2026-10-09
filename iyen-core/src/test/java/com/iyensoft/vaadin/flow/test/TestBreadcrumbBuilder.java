@@ -18,65 +18,38 @@ package com.iyensoft.vaadin.flow.test;
 
 import com.iyensoft.vaadin.flow.components.builders.BreadcrumbBuilder;
 import com.iyensoft.vaadin.flow.components.Components;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TestBreadcrumbBuilder {
 
     @Test
     void breadcrumbBuilder_chainedTypedItems_areAddedInOrder() {
-        Breadcrumb breadcrumb = Components.breadcrumb()
-                .item(new BreadcrumbItem(linkWithHref("home")))
-                .separator()
-                .item(new BreadcrumbItem(linkWithHref("components")))
-                .page(new BreadcrumbPage("Breadcrumb"))
+        Breadcrumbs breadcrumb = Components.breadcrumb()
+                .item("Home", "/home")
+                .item("Components", "/components")
+                .page("Breadcrumb")
                 .build();
 
-        assertEquals(4, olChildCount(breadcrumb));
-        assertTrue(childClassContains(breadcrumb, 0, "breadcrumb__item"));
-        assertTrue(childClassContains(breadcrumb, 1, "breadcrumb__separator"));
-        assertTrue(childClassContains(breadcrumb, 2, "breadcrumb__item"));
-        assertTrue(breadcrumb.getElement().getChild(0).getChild(3).getChild(0)
-                .getAttribute("class").contains("breadcrumb__page"));
-    }
-
-    @Test
-    void breadcrumbBuilder_separatorSupplier_null_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class,
-                () -> Components.breadcrumb().separatorSupplier(null));
+        assertEquals(3, breadcrumb.getComponentCount());
+        assertEquals("Breadcrumb", breadcrumb.getComponentAt(2).getText());
     }
 
     @Test
     void breadcrumbBuilder_clearsExistingItems() {
-        Breadcrumb breadcrumb = BreadcrumbBuilder.create()
-                .item(new BreadcrumbItem(linkWithHref("home")))
+        Breadcrumbs breadcrumb = BreadcrumbBuilder.create()
+                .add(new BreadcrumbsItem("Home", "/home"))
                 .clear()
                 .page("Current")
                 .build();
 
-        assertEquals(1, olChildCount(breadcrumb));
-    }
-
-    private static RouterLink linkWithHref(String href) {
-        RouterLink link = new RouterLink();
-        link.getElement().setAttribute("href", href);
-        link.add(new Span(href));
-        return link;
-    }
-
-    private static int olChildCount(Breadcrumb breadcrumb) {
-        return breadcrumb.getElement().getChild(0).getChildCount();
-    }
-
-    private static boolean childClassContains(Breadcrumb breadcrumb, int index, String className) {
-        return breadcrumb.getElement().getChild(0).getChild(index).getAttribute("class").contains(className);
+        assertEquals(1, breadcrumb.getComponentCount());
+        assertTrue(breadcrumb.getComponentAt(0).getText().contains("Current"));
     }
 }
-
 
 

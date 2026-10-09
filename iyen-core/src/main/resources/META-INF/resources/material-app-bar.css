@@ -56,6 +56,35 @@
   overflow: hidden;
 }
 
+/* -----------------------------------------------------------------------
+ * Bottom row — spans the full width below leading/content/trailing.
+ * Hidden automatically when empty (no children).
+ * ----------------------------------------------------------------------- */
+.material-app-bar__bottom {
+  grid-column: 1 / -1;
+  display: none;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.material-app-bar__bottom::-webkit-scrollbar { display: none; }
+
+.material-app-bar__bottom:not(:empty) {
+  display: flex;
+}
+
+@media (max-width: 639px) {
+  /* On mobile the drawer already provides navigation; a bottom nav strip
+     there would duplicate it and waste vertical space. */
+  .material-app-bar__bottom,
+  .material-app-bar__bottom:not(:empty) {
+    display: none !important;
+  }
+}
+
 .material-app-bar__headline,
 .material-app-bar__subtitle {
   overflow: hidden;

@@ -6,6 +6,7 @@ import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.*;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -222,16 +223,20 @@ final class WizardMockupFactory {
 
         WizardFrame wizard = WizardFrame.builder()
                 .configureHeader(header -> {
-                                     header.setAvatar("New Customer", AvatarVariant.LUMO_LARGE);
-                                     header.setHeading(
+                                     Avatar avatar = new Avatar("New Customer");
+                                     avatar.addThemeVariants(AvatarVariant.LUMO_LARGE);
+                                     header.addToLeading(avatar);
+                                     header.setHeadline(
                                              createHeading()
                                      );
                                  }
                 )
                 // Breadcrumb trail above the heading
                 .breadcrumb(
-                        new BreadcrumbItem("Customers", com.holonplatform.vaadin.flow.demo.ui.views.WizardDesktopDemoView.class),
-                        new BreadcrumbPage("New Customer"))
+                        Components.breadcrumb()
+                                .item("Customers", com.holonplatform.vaadin.flow.demo.ui.views.WizardDesktopDemoView.class)
+                                .page("New Customer")
+                                .build())
                 // "New" badge pill + action buttons in the header actions slot
                 .headerActions(cancelBtn, createBtn)
                 .step("Contact", step1)

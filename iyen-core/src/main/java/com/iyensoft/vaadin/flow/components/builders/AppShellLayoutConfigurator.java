@@ -1,6 +1,6 @@
 package com.iyensoft.vaadin.flow.components.builders;
 
-import com.iyensoft.vaadin.flow.components.AppBar;
+import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.AppShellLayout;
 import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultAppShellLayoutConfigurator;
@@ -53,9 +53,9 @@ public interface AppShellLayoutConfigurator<C extends AppShellLayoutConfigurator
 
     C desktopMenuBar();
 
-    C customizeStart(Consumer<AppBar> customizer);
+    C customizeStart(Consumer<MaterialAppBar> customizer);
 
-    C customizeEnd(Consumer<AppBar> customizer);
+    C customizeEnd(Consumer<MaterialAppBar> customizer);
 
     /**
      * Fluent configurator for the user avatar block.

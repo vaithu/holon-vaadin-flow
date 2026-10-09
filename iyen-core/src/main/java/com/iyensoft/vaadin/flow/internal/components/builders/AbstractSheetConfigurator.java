@@ -108,7 +108,7 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     }
 
     @Override
-    public C header(com.iyensoft.vaadin.flow.components.Header header) {
+    public C header(com.iyensoft.vaadin.flow.components.MaterialHeader header) {
         getComponent().setHeader(header);
         return getConfigurator();
     }

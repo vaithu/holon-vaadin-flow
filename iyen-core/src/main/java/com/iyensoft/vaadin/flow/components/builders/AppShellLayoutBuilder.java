@@ -7,7 +7,7 @@ import com.vaadin.flow.component.applayout.AppLayout;
 /**
  * Fluent builder for {@link AppShellLayout}.
  *
- * <p>Assembles the standard enterprise application shell: an {@link com.iyensoft.vaadin.flow.components.AppBar} in the
+ * <p>Assembles the standard enterprise application shell: a {@link com.iyensoft.vaadin.flow.components.MaterialAppBar} in the
  * navbar with optional {@link com.vaadin.flow.component.applayout.DrawerToggle}, brand,
  * search, notification bell, language selector, dark/light theme toggle, and user
  * avatar — plus an optional drawer header and navigation wrapper.

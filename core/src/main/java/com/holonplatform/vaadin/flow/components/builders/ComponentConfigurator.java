@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  *
  * @since 5.2.0
  */
-public interface ComponentConfigurator<C extends ComponentConfigurator<C>> extends HasElementConfigurator<C>, ConditionalConfigurable<C> {
+public interface ComponentConfigurator<C extends ComponentConfigurator<C>> extends HasElementConfigurator<C>, ConditionalConfigurable<C>, ViewModeConfigurable<C> {
 
 	/**
 	 * Sets the id of the root element of this component. The id is used with various APIs to identify the element, and

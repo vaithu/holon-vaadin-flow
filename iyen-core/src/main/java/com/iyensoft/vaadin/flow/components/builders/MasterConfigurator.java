@@ -5,7 +5,7 @@ import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.ListingBundleConfigurer;
 import com.holonplatform.vaadin.flow.components.builders.*;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.components.Header;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMasterConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -13,20 +13,20 @@ import com.vaadin.flow.component.html.Div;
 import java.util.Optional;
 
 public interface MasterConfigurator<C extends MasterConfigurator<C>> extends ComponentConfigurator<C>, HasStyleConfigurator<C>, HasSizeConfigurator<C> {
-    
+
     HeaderBuilder<C> header();
 
     FooterBuilder<C> footer();
 
     C content(Component... components);
 
-    C header(Header header);
+    C header(MaterialHeader header);
 
     C footer(Footer footer);
 
     C card();
 
-    Optional<Header> getMasterHeader();
+    Optional<MaterialHeader> getMasterHeader();
     Optional<Footer> getMasterFooter();
 
     <T> ListingBundleNode<T, C> listing(Class<T> beanType);
@@ -50,7 +50,7 @@ public interface MasterConfigurator<C extends MasterConfigurator<C>> extends Com
 
     }
 
-    interface HeaderBuilder<B extends MasterConfigurator<B>> extends HeaderConfigurator<HeaderBuilder<B>> {
+    interface HeaderBuilder<B extends MasterConfigurator<B>> extends MaterialHeaderConfigurator<HeaderBuilder<B>> {
         B add();
     }
 
@@ -79,8 +79,8 @@ public interface MasterConfigurator<C extends MasterConfigurator<C>> extends Com
         E add();
     }
 
-    
 
 
-    
+
+
 }

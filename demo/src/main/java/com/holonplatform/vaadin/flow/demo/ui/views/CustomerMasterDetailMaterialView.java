@@ -20,6 +20,8 @@ import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.card.CardVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -59,8 +61,8 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     Avatar avatar;
     Span heading;
     Span subtitle;
-    BreadcrumbPage numberPage;
-    BreadcrumbPage namePage;
+    BreadcrumbsItem numberPage;
+    BreadcrumbsItem namePage;
     HorizontalLayout tags;
 
     public CustomerMasterDetailMaterialView(ProductService productService,
@@ -188,12 +190,12 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
 
     // ── Detail header ─────────────────────────────────────────────────────────
 
-    private Breadcrumb breadcrumb() {
-        numberPage = new BreadcrumbPage("-");
-        namePage = new BreadcrumbPage("-");
-        return Components.breadcrumb().addWithSeparators(
-                new BreadcrumbItem("CRM", IndexView.class),
-                new BreadcrumbItem("Customers", CustomerMasterDetailMaterialView.class),
+    private Breadcrumbs breadcrumb() {
+        numberPage = new BreadcrumbsItem("-");
+        namePage = new BreadcrumbsItem("-");
+        return Components.breadcrumb().add(
+                new BreadcrumbsItem("CRM", IndexView.class),
+                new BreadcrumbsItem("Customers", CustomerMasterDetailMaterialView.class),
                 numberPage,
                 namePage).build();
     }
