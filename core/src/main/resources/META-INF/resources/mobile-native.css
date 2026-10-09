@@ -25,6 +25,21 @@
 
 
 /* ══════════════════════════════════════════════════════════════
+   0. TOKENS  (--hv-safe-*)
+   Single source for the device safe-area insets. Component stylesheets read
+   them as var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)), so they
+   still work if this file is not loaded, and an app can override one value
+   (for example to reserve space for a custom bottom bar).
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --hv-safe-top: env(safe-area-inset-top, 0px);
+  --hv-safe-right: env(safe-area-inset-right, 0px);
+  --hv-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --hv-safe-left: env(safe-area-inset-left, 0px);
+}
+
+
+/* ══════════════════════════════════════════════════════════════
    1. NO SIDEWAYS WOBBLE, NO RUBBER-BAND CHAINING
    overflow-x: clip (not hidden) stops the page panning sideways without
    making html/body a scroll container, so position: sticky keeps working.
@@ -118,61 +133,38 @@ vaadin-app-layout::part(content) {
 
 /* Left/right insets matter in landscape on notched phones */
 vaadin-app-layout::part(navbar) {
-  padding-left: max(var(--shell-content-padding, 1rem), env(safe-area-inset-left, 0));
-  padding-right: max(var(--shell-content-padding, 1rem), env(safe-area-inset-right, 0));
+  padding-left: max(var(--shell-content-padding, 1rem), var(--hv-safe-left));
+  padding-right: max(var(--shell-content-padding, 1rem), var(--hv-safe-right));
 }
 
-/* Top inset only when installed as a PWA: in a normal browser tab the
-   browser chrome already sits above the notch. */
+/* Top navbar (layouts without nav-bottom): only when installed as a PWA, because
+   in a normal browser tab the browser chrome already sits above the notch. */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   vaadin-app-layout:not(.nav-bottom)::part(navbar) {
-    padding-top: env(safe-area-inset-top, 0);
+    padding-top: var(--hv-safe-top);
+  }
+  /* Bottom-navbar layouts have no top bar: the content clears the status bar instead */
+  vaadin-app-layout.nav-bottom::part(content) {
+    padding-top: var(--hv-safe-top);
   }
 }
 
-vaadin-app-layout::part(content) {
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-
-/* Fixed bottom bars sit under the iOS home indicator unless they add the inset.
-   sticky-save-bar.css (.ssb) and sticky-action-bar.css (.sab) have no handling. */
-.ssb {
-  padding-bottom: calc(var(--sp-3, 12px) + env(safe-area-inset-bottom, 0));
-  padding-left: max(var(--sp-5, 32px), env(safe-area-inset-left, 0));
-  padding-right: max(var(--sp-5, 32px), env(safe-area-inset-right, 0));
-}
-
-.sab {
-  padding-bottom: calc(var(--sp-3, 12px) + env(safe-area-inset-bottom, 0));
-}
-
-/* With a bottom tab bar the navbar already owns the home-indicator inset,
-   so the bars stacked above it must not add it a second time. */
-vaadin-app-layout.nav-bottom .ssb,
-vaadin-app-layout.nav-bottom .sab {
-  padding-bottom: var(--sp-3, 12px);
-}
-
-/* Floating buttons: keep them clear of the home indicator and side notch */
-.fab--pos-bottom-end,
-.fab-menu--pos-bottom-end {
-  right: max(var(--fab-margin, 16px), env(safe-area-inset-right, 0));
-  bottom: max(var(--fab-margin, 16px), calc(env(safe-area-inset-bottom, 0) + 8px));
-}
-.fab--pos-bottom-start,
-.fab-menu--pos-bottom-start {
-  left: max(var(--fab-margin, 16px), env(safe-area-inset-left, 0));
-  bottom: max(var(--fab-margin, 16px), calc(env(safe-area-inset-bottom, 0) + 8px));
-}
-
-@media (max-width: 767px) {
-  /* --ssb-left is the desktop sidebar offset; phones have no inline sidebar */
-  .ssb {
-    left: 0;
-    padding-left: max(1rem, env(safe-area-inset-left, 0));
-    padding-right: max(1rem, env(safe-area-inset-right, 0));
+/* Bottom navbar: it owns the home-indicator inset. Same breakpoint Vaadin uses to
+   move a touch-optimised navbar to the bottom. */
+@media (max-width: 800px), (max-height: 600px) {
+  vaadin-app-layout.nav-bottom::part(navbar) {
+    padding-bottom: var(--hv-safe-bottom);
   }
 }
+
+/* Top-navbar layouts: scrolling content must not end under the home indicator */
+vaadin-app-layout:not(.nav-bottom)::part(content) {
+  padding-bottom: var(--hv-safe-bottom);
+}
+
+/* Fixed bars (.ssb, .sab) and floating buttons (.fab, .fab-menu) handle their own
+   safe-area insets in their own stylesheets, so they behave correctly wherever they
+   are used. They read the --hv-safe-* tokens declared below. */
 
 
 /* ══════════════════════════════════════════════════════════════

@@ -3,6 +3,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.AppShellLayoutConfigurator;
+import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -441,6 +442,10 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         if (!drawerContent.isEmpty()) {
             layout.addToDrawer(drawerContent.toArray(Component[]::new));
         }
+
+        // Native-app behaviour on phones/tablets: global stylesheet, window-size tracking, bottom-nav marker.
+        // The navbar above is touch-optimised (addToNavbar(true, ...)), hence bottomNavOnPhones = true.
+        MobileNative.install(layout, true);
     }
 
     // ── Desktop MenuBar helpers ────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
+import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.iyensoft.vaadin.flow.utils.responsive.WindowSizeTracker;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
@@ -44,8 +45,9 @@ public final class DemoMainLayout extends AppLayout {
 
     DemoMainLayout() {
 
-        // Keeps ViewModeContext in sync app-wide before any child view builds its content.
-        WindowSizeTracker.enable(this);
+        // Mobile behaviour for every view in this shell: global stylesheet, ViewModeContext kept in sync
+        // app-wide before any child view builds its content, bottom-navbar marker (addToNavbar(true, ...) below).
+        MobileNative.install(this);
 
         // Sidebar nav
         var nav = SideNavBuilder.create()

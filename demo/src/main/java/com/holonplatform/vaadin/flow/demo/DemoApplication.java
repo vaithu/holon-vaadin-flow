@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo;
 
+import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;
 import com.vaadin.flow.component.page.Push;
@@ -56,7 +57,7 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 // indicator), interactive-widget=resizes-content makes the layout viewport shrink with the soft
 // keyboard instead of panning the page. display=standalone removes the browser chrome once the
 // app is installed to the home screen.
-@Viewport("width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content")
+@Viewport(MobileNative.VIEWPORT)
 @PWA(name = "Holon Vaadin Flow Showcase", shortName = "Holon", display = "standalone",
         backgroundColor = "#ffffff", themeColor = "#ffffff")
 @StyleSheet(Lumo.STYLESHEET)
@@ -74,8 +75,6 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 @StyleSheet("context://app-shell.css")
 // 5. Segmented Tabs — theme="segmented" variant, ported from a Vaadin 24 Lumo custom theme
 @StyleSheet("context://segmented-tabs.css")
-// 6. Mobile native — touch, safe-area and scroll behaviour; must be LAST so it wins
-@StyleSheet("context://mobile-native.css")
 public class DemoApplication implements AppShellConfigurator {
 
     static void main(String[] args) {

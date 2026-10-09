@@ -39,37 +39,37 @@
 
 .fab-menu--pos-bottom-end {
     position: fixed;
-    right: var(--fab-margin, 16px);
-    bottom: var(--fab-margin, 16px);
+    right: max(var(--fab-margin, 16px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
+    bottom: max(var(--fab-margin, 16px), calc(var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px));
     z-index: var(--fab-z-index, 100);
 }
 
 .fab-menu--pos-bottom-start {
     position: fixed;
-    left: var(--fab-margin, 16px);
-    bottom: var(--fab-margin, 16px);
+    left: max(var(--fab-margin, 16px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
+    bottom: max(var(--fab-margin, 16px), calc(var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px));
     z-index: var(--fab-z-index, 100);
 }
 
 .fab-menu--pos-bottom-center {
     position: fixed;
     left: 50%;
-    bottom: var(--fab-margin, 16px);
+    bottom: max(var(--fab-margin, 16px), calc(var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px));
     transform: translateX(-50%);
     z-index: var(--fab-z-index, 100);
 }
 
 .fab-menu--pos-top-end {
     position: fixed;
-    right: var(--fab-margin, 16px);
-    top: var(--fab-margin, 16px);
+    right: max(var(--fab-margin, 16px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
+    top: max(var(--fab-margin, 16px), var(--hv-safe-top, env(safe-area-inset-top, 0px)));
     z-index: var(--fab-z-index, 100);
 }
 
 .fab-menu--pos-top-start {
     position: fixed;
-    left: var(--fab-margin, 16px);
-    top: var(--fab-margin, 16px);
+    left: max(var(--fab-margin, 16px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
+    top: max(var(--fab-margin, 16px), var(--hv-safe-top, env(safe-area-inset-top, 0px)));
     z-index: var(--fab-z-index, 100);
 }
 
