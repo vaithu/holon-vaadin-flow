@@ -16,7 +16,7 @@ import com.vaadin.flow.component.applayout.AppLayout;
  *       constants, which is why the viewport lives here as a constant. {@code viewport-fit=cover}
  *       activates the {@code env(safe-area-inset-*)} values every fixed bar relies on.</li>
  *   <li><b>Shell, once per layout.</b> {@link #install(AppLayout)} loads {@code mobile-native.css}
- *       (global scroll, touch and input behaviour), starts the {@link WindowSizeTracker} that keeps
+ *       (global scroll, touch and input behaviour), loads {@code native-look.css} and sets {@code data-platform}, starts the {@link WindowSizeTracker} that keeps
  *       {@code ViewModeContext} in sync, and marks bottom-navbar layouts. {@code Components.appShell()}
  *       calls it for you; a hand-written {@code AppLayout} calls it from its constructor.</li>
  *   <li><b>Components, always.</b> Fixed bars, floating buttons, sheets and dialogs carry their own
@@ -48,6 +48,12 @@ public final class MobileNative {
     public static final String STYLESHEET = "mobile-native.css";
 
     /**
+     * Platform-adaptive native look (iOS and Android), served from {@code context://}. Active only on
+     * phones and touch devices, driven by {@code <html data-platform>}.
+     */
+    public static final String NATIVE_LOOK_STYLESHEET = "native-look.css";
+
+    /**
      * Class added to an {@code AppLayout} whose touch-optimised navbar moves to the bottom of the screen
      * on phones, so safe-area insets are applied to the bar that actually touches the screen edge.
      */
@@ -63,6 +69,14 @@ public final class MobileNative {
                     + "if(!m||!/viewport-fit=cover/.test(m.content)){console.warn("
                     + "'[holon] viewport-fit=cover is missing, so safe-area insets are 0 and fixed bars can "
                     + "sit under the notch. Add @Viewport(MobileNative.VIEWPORT) to your AppShellConfigurator.');}}";
+
+    // Writes <html data-platform="ios|android"> once. iPadOS reports a Mac user agent, so touch points
+    // are used to tell it from a desktop Mac. Anything that is not iOS-like is treated as android, the
+    // Material look being the better default for the wider range of devices.
+    private static final String PLATFORM_JS =
+            "var d=document.documentElement;if(!d.dataset.platform){var u=navigator.userAgent||'';"
+                    + "var ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);"
+                    + "d.dataset.platform=ios?'ios':'android';}";
 
     private MobileNative() {
     }
@@ -96,8 +110,12 @@ public final class MobileNative {
             layout.getElement().getClassList().add(BOTTOM_NAV_CLASS);
         }
         StyleSheetSupport.require(layout, STYLESHEET);
+        StyleSheetSupport.require(layout, NATIVE_LOOK_STYLESHEET);
         WindowSizeTracker.enable(layout);
-        layout.addAttachListener(event -> event.getUI().getPage().executeJs(VIEWPORT_CHECK_JS));
+        layout.addAttachListener(event -> {
+            event.getUI().getPage().executeJs(PLATFORM_JS);
+            event.getUI().getPage().executeJs(VIEWPORT_CHECK_JS);
+        });
     }
 }
 

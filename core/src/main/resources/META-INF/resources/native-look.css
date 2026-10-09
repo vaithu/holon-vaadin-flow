@@ -1,0 +1,193 @@
+/*
+ * native-look.css
+ * ──────────────────────────────────────────────────────────────────────────
+ * Platform-adaptive native look for phones and touch devices. Approved from the
+ * "Native look kit" mockups (iOS and Android, light and dark).
+ *
+ * Scope: only phones (max-width 767px) and coarse-pointer devices. Desktop is untouched.
+ *
+ * How it works
+ *   1. MobileNative.install() sets  <html data-platform="ios|android">  from the user agent.
+ *   2. This file turns that into --native-* tokens.
+ *   3. A small set of selectors reads the tokens. Views never check the platform.
+ *
+ * Load after mobile-native.css and every theme / brand stylesheet.
+ *
+ * The one input is the accent: the tokens read --lumo-primary-color, which the framework
+ * already bridges from --brand-*. Change the brand and both platforms follow.
+ */
+
+@media (max-width: 767px), (pointer: coarse) {
+
+  /* ══════════════════════════════════════════════════════════════
+     1. TOKENS  (iOS is the default when the platform is unknown)
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --native-accent: var(--lumo-primary-color, #2F6FEB);
+
+    --native-title-size: 34px;
+    --native-title-weight: 700;
+    --native-body-size: 17px;
+    --native-secondary-size: 15px;
+    --native-caption-size: 13px;
+
+    --native-gutter: 16px;
+    --native-row-height: 44px;
+    --native-touch-target: 44px;
+    --native-separator: 0.5px;
+
+    --native-radius-group: 10px;
+    --native-radius-button: 14px;
+    --native-button-height: 50px;
+
+    --native-page: #F2F2F7;
+    --native-surface: #FFFFFF;
+    --native-text-secondary: #636366;
+    --native-sep-color: #C6C6C8;
+    --native-bar-surface: rgba(249, 249, 249, 0.94);
+    --native-bar-blur: saturate(180%) blur(20px);
+    --native-bar-height: 49px;
+
+    --native-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --native-duration: 350ms;
+  }
+
+  html[data-platform="android"] {
+    --native-title-size: 28px;
+    --native-title-weight: 400;
+    --native-body-size: 16px;
+    --native-secondary-size: 14px;
+    --native-caption-size: 12px;
+
+    --native-row-height: 56px;
+    --native-touch-target: 48px;
+    --native-separator: 0px;
+
+    --native-radius-group: 0px;
+    --native-radius-button: 20px;
+    --native-button-height: 40px;
+
+    --native-page: color-mix(in srgb, var(--native-accent) 3%, #FFFFFF);
+    --native-surface: color-mix(in srgb, var(--native-accent) 3%, #FFFFFF);
+    --native-text-secondary: #5A5D66;
+    --native-sep-color: transparent;
+    --native-bar-surface: color-mix(in srgb, var(--native-accent) 8%, #FFFFFF);
+    --native-bar-blur: none;
+    --native-bar-height: 80px;
+
+    --native-ease: cubic-bezier(0.2, 0, 0, 1);
+    --native-duration: 300ms;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --native-page: #000000;
+      --native-surface: #1C1C1E;
+      --native-text-secondary: #98989F;
+      --native-sep-color: #38383A;
+      --native-bar-surface: rgba(28, 28, 30, 0.94);
+    }
+    html[data-platform="android"] {
+      --native-page: color-mix(in srgb, var(--native-accent) 5%, #121316);
+      --native-surface: color-mix(in srgb, var(--native-accent) 5%, #121316);
+      --native-text-secondary: #B0B3BC;
+      --native-bar-surface: color-mix(in srgb, var(--native-accent) 12%, #1B1C20);
+    }
+  }
+
+  /* An app that sets its own colour scheme on <html> (theme switch) wins over the media query. */
+  html[theme~="dark"], html[data-theme="dark"] {
+    --native-page: #000000;
+    --native-surface: #1C1C1E;
+    --native-text-secondary: #98989F;
+    --native-sep-color: #38383A;
+    --native-bar-surface: rgba(28, 28, 30, 0.94);
+  }
+  html[data-platform="android"][theme~="dark"], html[data-platform="android"][data-theme="dark"] {
+    --native-page: color-mix(in srgb, var(--native-accent) 5%, #121316);
+    --native-surface: color-mix(in srgb, var(--native-accent) 5%, #121316);
+    --native-text-secondary: #B0B3BC;
+    --native-bar-surface: color-mix(in srgb, var(--native-accent) 12%, #1B1C20);
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     2. PAGE: background, gutters, large title
+     ══════════════════════════════════════════════════════════════ */
+  body,
+  vaadin-app-layout::part(content) {
+    background: var(--native-page);
+  }
+
+  .app-view {
+    padding: var(--native-gutter);
+  }
+
+  .app-page-title {
+    font-size: var(--native-title-size);
+    font-weight: var(--native-title-weight);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  .app-page-subtitle {
+    font-size: var(--native-secondary-size);
+    color: var(--native-text-secondary);
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     3. BOTTOM BAR  (translucent on iOS, tonal on Android)
+     The shell moves the touch-optimised navbar to the bottom on phones
+     and marks the layout with .nav-bottom (see MobileNative).
+     ══════════════════════════════════════════════════════════════ */
+  vaadin-app-layout.nav-bottom::part(navbar) {
+    background: var(--native-bar-surface);
+    -webkit-backdrop-filter: var(--native-bar-blur);
+    backdrop-filter: var(--native-bar-blur);
+    border-top: var(--native-separator) solid var(--native-sep-color);
+    box-shadow: none;
+    min-height: var(--native-bar-height);
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     4. LIST ROWS  (inset grouped on iOS, flat on Android)
+     ══════════════════════════════════════════════════════════════ */
+  .mli {
+    min-height: var(--native-row-height);
+    font-size: var(--native-body-size);
+    border-bottom: var(--native-separator) solid var(--native-sep-color);
+  }
+
+  .mli:last-child {
+    border-bottom: 0;
+  }
+
+  .mli-when,
+  .mli-meta {
+    font-size: var(--native-secondary-size);
+    color: var(--native-text-secondary);
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     5. PRIMARY BUTTONS  (touch-sized, platform radius)
+     ══════════════════════════════════════════════════════════════ */
+  vaadin-button[theme~="primary"] {
+    min-height: var(--native-button-height);
+    border-radius: var(--native-radius-button);
+    font-size: var(--native-body-size);
+    font-weight: 600;
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     6. MOTION
+     ══════════════════════════════════════════════════════════════ */
+  vaadin-button:not([disabled]),
+  vaadin-tab,
+  vaadin-side-nav-item {
+    transition-timing-function: var(--native-ease);
+  }
+}
