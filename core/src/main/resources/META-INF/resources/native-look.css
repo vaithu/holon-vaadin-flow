@@ -31,6 +31,8 @@
     --native-secondary-size: 15px;
     --native-caption-size: 13px;
 
+    --native-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+
     --native-gutter: 16px;
     --native-row-height: 44px;
     --native-touch-target: 44px;
@@ -53,6 +55,7 @@
   }
 
   html[data-platform="android"] {
+    --native-font: Roboto, "Google Sans", system-ui, "Segoe UI", sans-serif;
     --native-title-size: 28px;
     --native-title-weight: 400;
     --native-body-size: 16px;
@@ -98,7 +101,124 @@
 
 
   /* ══════════════════════════════════════════════════════════════
-     2. PAGE: background, gutters, large title
+     2. TYPOGRAPHY  (platform system font and the platform type scale)
+     The brand layer sets 13px body text and a monospace face for numbers. On a phone
+     that reads as a desktop app squeezed down, so the system font and scale replace
+     it. Everything built on --lumo-font-* (fields, grid, tabs, dialogs) follows.
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --font-body: var(--native-font);
+    --font-mono: var(--native-font);
+    --lumo-font-family: var(--native-font);
+    --lumo-font-size-xxs: 11px;
+    --lumo-font-size-xs: var(--native-caption-size);
+    --lumo-font-size-s: var(--native-secondary-size);
+    --lumo-font-size-m: var(--native-body-size);
+    --lumo-font-size-l: var(--native-body-size);
+    --lumo-font-size-xl: 20px;
+    --lumo-font-size-xxl: 22px;
+    --lumo-font-size-xxxl: var(--native-title-size);
+  }
+
+  html[data-platform="android"] {
+    --lumo-font-size-l: 18px;
+    --lumo-font-size-xl: 22px;
+    --lumo-font-size-xxl: 24px;
+  }
+
+  body {
+    font-family: var(--native-font);
+    font-size: var(--native-body-size);
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  vaadin-button,
+  vaadin-tab,
+  vaadin-side-nav-item {
+    font-family: var(--native-font);
+  }
+
+  /* Heading and size tokens the views already read (h1-h4, .type-*, --font-size-*).
+     Overriding them retypes every screen without touching a single view. */
+  :root {
+    --native-h1-size: 28px;  --native-h1-weight: 700;
+    --native-h2-size: 22px;  --native-h2-weight: 600;
+    --native-h3-size: 20px;  --native-h3-weight: 600;
+    --native-label-weight: 500;
+
+    --font-sans: var(--native-font);
+    --font-display: var(--native-font);
+    --font-size-xs: var(--native-caption-size);
+    --font-size-sm: var(--native-caption-size);
+    --font-size-base: var(--native-secondary-size);
+    --font-size-md: var(--native-body-size);
+    --font-size-lg: var(--native-h3-size);
+
+    --type-sz-display: var(--native-title-size);
+    --type-sz-h1: var(--native-h1-size);   --type-wt-h1: var(--native-h1-weight);  --type-ls-h1: 0;
+    --type-sz-h2: var(--native-h2-size);   --type-wt-h2: var(--native-h2-weight);  --type-ls-h2: 0;
+    --type-sz-h3: var(--native-h3-size);   --type-wt-h3: var(--native-h3-weight);  --type-ls-h3: 0;
+    --type-sz-h4: var(--native-body-size); --type-wt-h4: 600;                      --type-ls-h4: 0;
+    --type-sz-body-lg: var(--native-body-size);
+    --type-sz-body: var(--native-body-size);
+    --type-sz-body-sm: var(--native-secondary-size);
+    --type-sz-caption: var(--native-caption-size);
+    --type-sz-overline: var(--native-caption-size);
+    --type-sz-mono: var(--native-secondary-size);
+  }
+
+  html[data-platform="android"] {
+    --native-h1-size: 24px;  --native-h1-weight: 500;
+    --native-h2-size: 20px;  --native-h2-weight: 500;
+    --native-h3-size: 18px;  --native-h3-weight: 500;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--native-font);
+    letter-spacing: 0;
+  }
+
+  .app-view h2,
+  .app-view h3 {
+    font-family: var(--native-font);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  html[data-platform="android"] .app-view h2,
+  html[data-platform="android"] .app-view h3 {
+    font-weight: 500;
+  }
+
+  /* Card and section headings read as list-section labels */
+  .app-card__title,
+  .app-section-title {
+    font-family: var(--native-font);
+    font-size: var(--native-body-size);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* Figures line up in lists, totals and cards */
+  .mli-amt,
+  .mli-num,
+  .mli-when,
+  .app-stat__value,
+  .kv-value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  vaadin-button {
+    font-weight: var(--native-label-weight);
+  }
+  vaadin-button[theme~="primary"] {
+    font-weight: 600;
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     3a. PAGE: background, gutters, large title
      ══════════════════════════════════════════════════════════════ */
   body,
   vaadin-app-layout::part(content) {
@@ -112,7 +232,12 @@
     background: transparent;
   }
 
+  .app-page-header {
+    margin-bottom: 12px;
+  }
+
   .app-page-title {
+    font-family: var(--native-font);
     font-size: var(--native-title-size);
     font-weight: var(--native-title-weight);
     line-height: 1.2;
@@ -124,9 +249,31 @@
     color: var(--native-text-secondary);
   }
 
+  /* Cards become grouped surfaces: no shadow, platform radius */
+  .app-card {
+    border: 0;
+    box-shadow: none;
+    border-radius: var(--native-radius-group);
+    background: var(--native-surface);
+  }
+  html[data-platform="android"] .app-card {
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--native-accent) 8%, var(--native-surface));
+  }
+
+  /* Opt-in grouped list: iOS inset card, flat on Android. Wrap a stack of .mli rows in it. */
+  .native-group {
+    background: var(--native-surface);
+    border-radius: var(--native-radius-group);
+    overflow: hidden;
+  }
+  html[data-platform="android"] .native-group {
+    background: transparent;
+  }
+
 
   /* ══════════════════════════════════════════════════════════════
-     3. BOTTOM BAR  (translucent on iOS, tonal on Android)
+     3b. BOTTOM BAR  (translucent on iOS, tonal on Android)
      The shell moves the touch-optimised navbar to the bottom on phones
      and marks the layout with .nav-bottom (see MobileNative).
      ══════════════════════════════════════════════════════════════ */
@@ -141,21 +288,103 @@
 
 
   /* ══════════════════════════════════════════════════════════════
-     4. LIST ROWS  (inset grouped on iOS, flat on Android)
+     4. LIST ROWS  (.mli, the mobile list item)
+     Two lines on the left (name, then reference and date), amount and status on the right.
+     The markup stays as the renderer emits it: .mli-top and .mli-bot dissolve into one grid.
      ══════════════════════════════════════════════════════════════ */
   .mli {
-    min-height: var(--native-row-height);
-    font-size: var(--native-body-size);
-    border-bottom: var(--native-separator) solid var(--native-sep-color);
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    column-gap: 0;
+    row-gap: 2px;
+    min-height: calc(var(--native-row-height) + 16px);
+    padding: 10px var(--native-gutter);
+  }
+  html[data-platform="android"] .mli {
+    min-height: 72px;
   }
 
-  .mli:last-child {
-    border-bottom: 0;
+  .mli-top,
+  .mli-bot {
+    display: contents;
+  }
+
+  .mli-vendor {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    margin: 0;
+    font-size: var(--native-body-size);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--text-primary, inherit);
+  }
+
+  .mli-num {
+    grid-column: 1;
+    grid-row: 2;
+    font-family: var(--native-font);
+    font-size: var(--native-secondary-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--native-text-secondary);
+  }
+
+  .mli-when {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    font-size: var(--native-secondary-size);
+    font-weight: 400;
+  }
+  .mli-when::before {
+    content: "\00B7";
+    margin: 0 6px;
   }
 
   .mli-meta {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 4px 0 0;
     font-size: var(--native-secondary-size);
     color: var(--native-text-secondary);
+  }
+
+  .mli-amt {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+    font-family: var(--native-font);
+    font-size: var(--native-secondary-size);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .mli-status {
+    grid-column: 4;
+    grid-row: 2;
+    justify-self: end;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .mli-status::before {
+    display: none;
+  }
+
+  /* Separator between rows in a plain stack. Inside a grid each row is its own cell and
+     the grid draws its own lines, so only sibling rows get one. */
+  .mli + .mli::before,
+  .native-group > .mli + .mli::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--native-gutter);
+    right: 0;
+    height: var(--native-separator);
+    background: var(--native-sep-color);
   }
 
 
