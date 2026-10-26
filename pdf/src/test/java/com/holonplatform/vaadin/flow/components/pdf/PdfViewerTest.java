@@ -50,18 +50,26 @@ class PdfViewerTest {
 	/**
 	 * Registering a {@link com.vaadin.flow.server.streams.DownloadHandler} needs an active UI and a locked
 	 * session, so the source-related tests run inside this minimal stand-in.
+	 * <p>
+	 * The service, session and UI are held in fields on purpose: {@code CurrentInstance} keeps only
+	 * {@link java.lang.ref.WeakReference}s, so locals would be collectable as soon as this method returns and
+	 * a GC before the test body would make {@code UI.getCurrent()} return {@code null}.
 	 */
+	private VaadinService service;
+	private VaadinSession session;
+	private UI ui;
+
 	@BeforeEach
 	void setUpUiContext() {
-		VaadinService service = mock(VaadinService.class);
+		service = mock(VaadinService.class);
 		DeploymentConfiguration configuration = mock(DeploymentConfiguration.class);
 		when(service.getDeploymentConfiguration()).thenReturn(configuration);
 		VaadinService.setCurrent(service);
 
-		VaadinSession session = new AlwaysLockedVaadinSession(service);
+		session = new AlwaysLockedVaadinSession(service);
 		VaadinSession.setCurrent(session);
 
-		UI ui = new MockUI(session);
+		ui = new MockUI(session);
 		UI.setCurrent(ui);
 	}
 
@@ -70,6 +78,9 @@ class PdfViewerTest {
 		UI.setCurrent(null);
 		VaadinSession.setCurrent(null);
 		VaadinService.setCurrent(null);
+		ui = null;
+		session = null;
+		service = null;
 	}
 
 	private static class MockUI extends UI {
@@ -175,10 +186,18 @@ class PdfViewerTest {
 	}
 
 	@Test
-	void noPdfJsBaseUrlIsSentWhenTheCdnDefaultIsUsed() {
+	void noPdfJsBaseUrlIsSentWhenTheBundledAssetsAreUsed() {
 		PdfViewer viewer = new PdfViewer();
 		assertNull(viewer.getPdfJsBaseUrl());
+		// No property means the client falls back to the self-hosted copy bundled in the jar.
 		assertNull(viewer.getElement().getProperty("pdfJsBaseUrl"));
+	}
+
+	@Test
+	void theCdnCanBeSelectedExplicitly() {
+		PdfViewer viewer = new PdfViewer();
+		viewer.setPdfJsBaseUrl("cdn");
+		assertEquals("cdn", viewer.getElement().getProperty("pdfJsBaseUrl"));
 	}
 
 	@Test
@@ -202,7 +221,7 @@ class PdfViewerTest {
 			assertEquals("/assets/pdfjs", viewer.getPdfJsBaseUrl());
 			assertEquals("/assets/pdfjs", viewer.getElement().getProperty("pdfJsBaseUrl"));
 
-			// A per-component value wins, and clearing it falls back to the default rather than the CDN.
+			// A per-component value wins, and clearing it falls back to the default rather than the bundled copy.
 			viewer.setPdfJsBaseUrl("other/pdfjs");
 			assertEquals("other/pdfjs", viewer.getElement().getProperty("pdfJsBaseUrl"));
 			viewer.setPdfJsBaseUrl(null);

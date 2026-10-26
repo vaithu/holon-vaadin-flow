@@ -44,9 +44,9 @@ behind a server-side Java API and a Lumo/Aura themed toolbar.
 ```
 
 The custom element is served as a plain static resource from `META-INF/resources/pdf/holon-pdf-viewer.js`, so
-**no frontend/Vite rebuild is required**. PDF.js itself is imported lazily from the jsDelivr CDN the first time
-a document is opened; the application therefore needs outbound access to `cdn.jsdelivr.net` (or a mirror).
-See [Self-hosting PDF.js](#self-hosting-pdfjs) if that is not acceptable.
+**no frontend/Vite rebuild is required**. PDF.js is self-hosted: the required assets are packaged into the
+module jar at build time and loaded from the application itself, with no third-party CDN involved at runtime.
+See [Self-hosted PDF.js](#self-hosted-pdfjs) to serve them from elsewhere.
 
 ## Usage
 
@@ -154,65 +154,64 @@ holon-pdf-viewer {
 }
 ```
 
-## Self-hosting PDF.js
+## Self-hosted PDF.js
 
-By default the PDF.js engine, worker, stylesheet, CMaps, standard fonts, ICC profiles and WASM modules are
-fetched from `https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299`. Air-gapped installations, strict
-`script-src`/`connect-src` content security policies and data-residency reviews usually require these assets
-to be served by the application itself, so the base URL is configurable.
+PDF.js is **self-hosted by default**: the build downloads the pinned `pdfjs-dist` release, verifies its
+SHA-512 against the hash recorded in `pom.xml`, and packages the required subset into the module jar under
+`META-INF/resources/pdfjs`. Nothing is fetched from a third-party CDN at runtime, so the component works
+offline and in air-gapped installations, keeps tenant IP addresses off a third party, and is compatible with
+a `script-src 'self'` content security policy.
 
-Copy the matching `pdfjs-dist` release into the application's static resources, keeping the package layout:
+Only what the component actually requests is bundled — about 5.5 MB uncompressed (roughly 2.7 MB in the jar):
 
-```
-src/main/resources/META-INF/resources/pdfjs/
-├── build/          (pdf.min.mjs, pdf.worker.min.mjs)
-├── web/            (pdf_viewer.mjs, pdf_viewer.css, images/)
-├── cmaps/
-├── iccs/
-├── standard_fonts/
-└── wasm/
-```
+| Bundled | Size | Fetched |
+| --- | --- | --- |
+| `build/pdf.min.mjs`, `build/pdf.worker.min.mjs`, `web/pdf_viewer.mjs`, `web/pdf_viewer.css`, `web/images/` | 2.2 MB | on first document |
+| `cmaps/`, `standard_fonts/`, `wasm/`, `iccs/` | 3.3 MB | only when a document needs CJK encodings, non-embedded fonts, JPEG2000 images or ICC profiles |
 
-```bash
-npm pack pdfjs-dist@6.4.299
-```
+`legacy/`, `types/` and `image_decoders/` are deliberately excluded. No binaries are committed to the
+repository; the tarball is cached under `~/.m2/repository/.cache/pdfjs-dist/<version>` so `mvn clean` does
+not re-download it and offline builds keep working.
 
-Then point the viewer at it. The value may be absolute or relative; relative values are resolved against the
-application root client side, so they keep working under a non-root servlet context path.
+### Upgrading PDF.js
 
-Deployment-wide, without touching any view code:
+`PDFViewer` hard-fails when the API and viewer builds disagree, so the packaged assets and the client pin must
+match. Update **both** `pdfjs.version` in `pom.xml` and `PDFJS_VERSION` in `holon-pdf-viewer.js`, plus
+`pdfjs.tarball.sha512` (the npm `dist.integrity` value converted from base64 to hex). The build fails if the
+two versions drift apart or if the checksum does not match.
+
+### Serving the assets from somewhere else
+
+Override the base URL to use a shared corporate asset host, or the public CDN. Relative values are resolved
+against the application root client side, so they keep working under a non-root servlet context path; the
+literal value `cdn` selects the jsDelivr build of the pinned version.
+
+Deployment-wide, without touching view code:
 
 ```properties
--Dholon.vaadin.pdf.pdfjs-base-url=pdfjs
+-Dholon.vaadin.pdf.pdfjs-base-url=https://assets.example.com/pdfjs
 ```
 
-Deployment-wide, programmatically (for example from a `ServletContextListener` or a Spring
-`@PostConstruct`):
+Programmatically, or per component:
 
 ```java
-PdfViewer.setDefaultPdfJsBaseUrl("pdfjs");
+PdfViewer.setDefaultPdfJsBaseUrl("https://assets.example.com/pdfjs");
+
+PdfViewer viewer = PdfViewer.builder().pdfJsBaseUrl("cdn").src(handler).build();
 ```
 
-Or per component, which overrides the deployment default:
-
-```java
-PdfViewer viewer = PdfViewer.builder()
-        .pdfJsBaseUrl("pdfjs")
-        .src(handler)
-        .build();
-```
-
-The resolution order on the client is: the component's `pdfJsBaseUrl` property, then
-`window.Vaadin.holonPdfViewer.baseUrl` (useful when the base is injected by a bootstrap script rather than
-from Java), then the CDN default.
+The client resolution order is: the component's `pdfJsBaseUrl` property, then
+`window.Vaadin.holonPdfViewer.baseUrl`, then the bundled copy.
 
 This is **deployment** configuration, not per-request state: the value is read when a viewer is constructed,
 so changing the default does not affect viewers that already exist. In a multi-tenant application all tenants
-share the same engine assets, which is what you want — only the *documents* are tenant-scoped.
+share the same engine assets — only the *documents* are tenant-scoped.
 
-> **CSP:** whichever base is used must be allowed by `script-src` (engine and viewer modules), `style-src`
-> (`pdf_viewer.css`), `connect-src` (CMaps, fonts, WASM, ICC profiles) and `img-src`. The worker is always
-> bootstrapped from a same-origin `blob:` URL, so `worker-src blob:` is required regardless of the base.
+To build without the bundled assets (falling back to whatever base URL is configured), use
+`-Dpdfjs.bundle.skip=true`.
+
+> **CSP:** the defaults need `script-src 'self'`, `style-src 'self'` and `connect-src 'self'`. The worker is
+> always bootstrapped from a `blob:` URL, so `worker-src blob:` is required regardless of the base.
 
 ## Notes and limitations
 

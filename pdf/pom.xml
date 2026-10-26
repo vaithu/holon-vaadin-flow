@@ -14,6 +14,25 @@
 
 	<url>https://holon-platform.com</url>
 
+	<properties>
+		<!--
+			PDF.js release packaged into this artifact. PDFViewer hard-fails when the API and the viewer
+			builds disagree, so this must be kept in lockstep with PDFJS_VERSION in holon-pdf-viewer.js;
+			the build below verifies that the two agree.
+		-->
+		<pdfjs.version>6.4.299</pdfjs.version>
+		<pdfjs.tarball.url>https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-${pdfjs.version}.tgz</pdfjs.tarball.url>
+		<!-- Official npm `dist.integrity` for the release above, as hex. Pins the supply chain. -->
+		<pdfjs.tarball.sha512>015975dfccc02ed7da00fbc00ee944d0f65385b6330814bbf672f8a4e48bffa4a6ff8007e40db5043f551edf7b3a50aecc9b82a66799b40b648a78ac17855bd6</pdfjs.tarball.sha512>
+		<!--
+			Cached outside target/ so that `mvn clean` does not force a re-download, and so that an
+			offline or air-gapped build works once the tarball has been fetched a single time.
+		-->
+		<pdfjs.cache.dir>${settings.localRepository}/.cache/pdfjs-dist/${pdfjs.version}</pdfjs.cache.dir>
+		<!-- Set to true to build without the bundled assets and fall back to the CDN. -->
+		<pdfjs.bundle.skip>false</pdfjs.bundle.skip>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>com.holon-platform.vaadin</groupId>
@@ -33,6 +52,92 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>bundle-pdfjs</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<skip>${pdfjs.bundle.skip}</skip>
+							<target>
+								<property name="pdfjs.tarball"
+									value="${pdfjs.cache.dir}/pdfjs-dist-${pdfjs.version}.tgz" />
+								<property name="pdfjs.unpacked"
+									value="${project.build.directory}/pdfjs-unpacked" />
+								<property name="pdfjs.target"
+									value="${project.build.outputDirectory}/META-INF/resources/pdfjs" />
+
+								<!-- The packaged assets and the client pin must describe the same release. -->
+								<loadfile property="pdfjs.client.source"
+									srcFile="${project.basedir}/src/main/resources/META-INF/resources/pdf/holon-pdf-viewer.js" />
+								<fail
+									message="PDFJS_VERSION in holon-pdf-viewer.js does not match the pdfjs.version property (${pdfjs.version}). PDF.js hard-fails when the API and viewer builds disagree, so both must be bumped together.">
+									<condition>
+										<not>
+											<contains string="${pdfjs.client.source}"
+												substring="PDFJS_VERSION = '${pdfjs.version}'" />
+										</not>
+									</condition>
+								</fail>
+
+								<mkdir dir="${pdfjs.cache.dir}" />
+								<get src="${pdfjs.tarball.url}" dest="${pdfjs.tarball}" skipexisting="true"
+									verbose="false" />
+
+								<!-- Pin the supply chain: a tampered or truncated tarball must fail the build. -->
+								<checksum file="${pdfjs.tarball}" algorithm="SHA-512"
+									property="${pdfjs.tarball.sha512}" verifyProperty="pdfjs.checksum.matches" />
+								<fail
+									message="Checksum mismatch for ${pdfjs.tarball}. Delete that file and rebuild; if it keeps failing the upstream artifact changed and must be reviewed before use.">
+									<condition>
+										<not>
+											<istrue value="${pdfjs.checksum.matches}" />
+										</not>
+									</condition>
+								</fail>
+
+								<delete dir="${pdfjs.unpacked}" />
+								<untar src="${pdfjs.tarball}" dest="${pdfjs.unpacked}" compression="gzip">
+									<patternset>
+										<include name="package/build/pdf.min.mjs" />
+										<include name="package/build/pdf.worker.min.mjs" />
+										<include name="package/web/pdf_viewer.mjs" />
+										<include name="package/web/pdf_viewer.css" />
+										<include name="package/web/images/**" />
+										<include name="package/cmaps/**" />
+										<include name="package/standard_fonts/**" />
+										<include name="package/wasm/**" />
+										<include name="package/iccs/**" />
+									</patternset>
+								</untar>
+
+								<!--
+									Only the subset the component actually requests is bundled (~5.5 MB);
+									legacy/, types/ and image_decoders/ are deliberately excluded.
+								-->
+								<copy todir="${pdfjs.target}">
+									<fileset dir="${pdfjs.unpacked}/package" />
+								</copy>
+
+								<fail message="PDF.js assets were not unpacked as expected.">
+									<condition>
+										<not>
+											<available file="${pdfjs.target}/build/pdf.worker.min.mjs" />
+										</not>
+									</condition>
+								</fail>
+								<echo
+									message="Bundled self-hosted PDF.js ${pdfjs.version} into META-INF/resources/pdfjs" />
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>

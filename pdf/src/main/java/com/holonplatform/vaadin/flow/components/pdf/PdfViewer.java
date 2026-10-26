@@ -282,24 +282,24 @@ public class PdfViewer extends Component implements HasSize, HasStyle, Focusable
 	private String pdfJsBaseUrl;
 
 	/**
-	 * Sets the deployment-wide base URL the PDF.js assets are loaded from, overriding the public jsDelivr CDN
-	 * used by default.
+	 * Sets the deployment-wide base URL the PDF.js assets are loaded from, overriding the copy bundled into
+	 * the module jar.
 	 * <p>
-	 * Use this to self-host PDF.js, which is normally required for air-gapped installations, strict
-	 * <code>script-src</code> / <code>connect-src</code> content security policies, or when a third-party CDN
-	 * is not acceptable for compliance reasons. Drop the contents of the <code>pdfjs-dist</code> package
-	 * (<code>build/</code>, <code>web/</code>, <code>cmaps/</code>, <code>iccs/</code>,
-	 * <code>standard_fonts/</code> and <code>wasm/</code>) into
-	 * <code>src/main/resources/META-INF/resources/pdfjs</code> and point this at <code>pdfjs</code>.
+	 * By default the viewer is fully self-hosted: the build packages the required subset of the
+	 * <code>pdfjs-dist</code> release into <code>META-INF/resources/pdfjs</code>, which keeps the component
+	 * working offline and in air-gapped installations, avoids leaking tenant IP addresses to a third party,
+	 * and allows a <code>script-src 'self'</code> content security policy. Override this only to serve the
+	 * assets from somewhere else, such as a shared corporate CDN or a dedicated asset host.
 	 * <p>
+	 * The special value <code>cdn</code> selects the public jsDelivr build of the pinned PDF.js version.
 	 * Relative values are resolved against the application root client side, so they keep working under a
 	 * non-root servlet context path. The value may also be set without code through the
 	 * {@value #PDFJS_BASE_URL_PROPERTY} system property.
 	 * <p>
 	 * This is deployment configuration, not per-request state: it is read when a viewer is constructed, so
 	 * changing it does not affect viewers that already exist.
-	 * @param baseUrl the base URL, with or without a trailing slash, or <code>null</code> to restore the CDN
-	 *        default
+	 * @param baseUrl the base URL, with or without a trailing slash, or <code>null</code> to restore the
+	 *        bundled self-hosted default
 	 */
 	public static void setDefaultPdfJsBaseUrl(String baseUrl) {
 		defaultPdfJsBaseUrl = baseUrl;
@@ -307,7 +307,7 @@ public class PdfViewer extends Component implements HasSize, HasStyle, Focusable
 
 	/**
 	 * Gets the deployment-wide PDF.js base URL.
-	 * @return the configured base URL, or <code>null</code> if the built-in CDN default is in use
+	 * @return the configured base URL, or <code>null</code> if the bundled self-hosted assets are in use
 	 */
 	public static String getDefaultPdfJsBaseUrl() {
 		return defaultPdfJsBaseUrl;
@@ -332,7 +332,7 @@ public class PdfViewer extends Component implements HasSize, HasStyle, Focusable
 
 	/**
 	 * Gets the base URL this viewer loads the PDF.js assets from.
-	 * @return the effective base URL, or <code>null</code> if the built-in CDN default is in use
+	 * @return the effective base URL, or <code>null</code> if the bundled self-hosted assets are in use
 	 */
 	public String getPdfJsBaseUrl() {
 		return (pdfJsBaseUrl != null && !pdfJsBaseUrl.isBlank()) ? pdfJsBaseUrl.trim() : defaultPdfJsBaseUrl;

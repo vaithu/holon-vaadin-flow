@@ -26,8 +26,10 @@
 //
 // Delivery follows the same model as holon-chartjs: the file is served as a
 // plain static resource from META-INF/resources, so consuming applications
-// never need a Vite frontend rebuild, and PDF.js is imported lazily from the
-// jsDelivr CDN the first time a document is opened.
+// never need a Vite frontend rebuild. PDF.js itself is self-hosted: the build
+// bundles the required subset of the pdfjs-dist release into the module jar
+// under META-INF/resources/pdfjs, and it is imported lazily from there the
+// first time a document is opened.
 //
 // The component deliberately renders into the light DOM. PDF.js' editor and
 // selection handling reach for `document.getSelection()` and document-level
@@ -38,29 +40,40 @@
 // pins both and must be bumped in lockstep.
 const PDFJS_VERSION = '6.4.299';
 
+/** Path of the self-hosted assets bundled into the module jar at build time. */
+const BUNDLED_PDFJS_BASE = 'pdfjs';
+
+/** Public CDN, used only when a deployment explicitly opts back in to it. */
+const CDN_PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}`;
+
 /** Used when neither the component nor the deployment configures a base URL. */
-const DEFAULT_PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}`;
+const DEFAULT_PDFJS_BASE = BUNDLED_PDFJS_BASE;
 
 /**
  * Resolves the base URL the PDF.js assets are served from.
  *
  * Precedence: the component's own `pdfJsBaseUrl`, then the deployment-wide
- * `window.Vaadin.holonPdfViewer.baseUrl`, then the public CDN. Relative values
- * are resolved against `document.baseURI`, so a self-hosted `pdfjs/` folder
- * keeps working under a non-root servlet context path.
+ * `window.Vaadin.holonPdfViewer.baseUrl`, then the copy bundled in the module
+ * jar. Relative values are resolved against `document.baseURI`, which Vaadin
+ * points at the servlet context root, so the default keeps working when the
+ * application is deployed under a non-root context path. The literal value
+ * `cdn` selects the public jsDelivr build instead.
  */
 function resolvePdfJsBase(configured) {
   const deploymentDefault = globalThis.Vaadin
     && globalThis.Vaadin.holonPdfViewer
     && globalThis.Vaadin.holonPdfViewer.baseUrl;
-  const raw = String(configured || deploymentDefault || DEFAULT_PDFJS_BASE).trim();
+  let raw = String(configured || deploymentDefault || DEFAULT_PDFJS_BASE).trim();
+  if (raw.toLowerCase() === 'cdn') {
+    raw = CDN_PDFJS_BASE;
+  }
   let resolved = raw;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && !raw.startsWith('//')) {
     try {
       resolved = new URL(raw, document.baseURI).href;
     } catch (error) {
       console.error('holon-pdf-viewer: invalid PDF.js base URL', raw, error);
-      resolved = DEFAULT_PDFJS_BASE;
+      resolved = new URL(DEFAULT_PDFJS_BASE, document.baseURI).href;
     }
   }
   return resolved.replace(/\/+$/, '');
@@ -313,6 +326,7 @@ holon-pdf-viewer .hpv-body { display: flex; flex: 1 1 auto; min-height: 0; }
 
 holon-pdf-viewer .hpv-sidebar {
   flex: 0 0 11rem; overflow: auto; box-sizing: border-box; padding: 8px;
+  min-height: 0;
   background: var(--lumo-contrast-5pct, rgba(0,0,0,.04));
   border-inline-end: 1px solid var(--lumo-contrast-10pct, var(--vaadin-border-color, rgba(0,0,0,.12)));
 }
@@ -328,7 +342,7 @@ holon-pdf-viewer .hpv-thumb[aria-current="true"] {
 }
 
 /* PDFViewer requires an absolutely positioned scroll container. */
-holon-pdf-viewer .hpv-main { position: relative; flex: 1 1 auto; min-width: 0; }
+holon-pdf-viewer .hpv-main { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
 holon-pdf-viewer .hpv-container { position: absolute; inset: 0; overflow: auto; }
 
 holon-pdf-viewer .hpv-status {
@@ -640,6 +654,14 @@ class HolonPdfViewer extends HTMLElement {
 
   _wireEvents() {
     const el = this._el;
+
+    // The host is a clipped (overflow:hidden) box that must never scroll: the
+    // browser can still scroll it programmatically when something inside gets
+    // focus, which would silently push the current page out of view.
+    this.addEventListener('scroll', () => {
+      if (this.scrollTop !== 0) this.scrollTop = 0;
+      if (this.scrollLeft !== 0) this.scrollLeft = 0;
+    });
 
     el.sidebarToggle.addEventListener('click', () => this.toggleSidebar());
     el.prev.addEventListener('click', () => this.previousPage());
@@ -1238,8 +1260,12 @@ class HolonPdfViewer extends HTMLElement {
   // ───────────────────────────────────────────────────────────────────────
 
   goToPage(pageNumber) {
-    const target = Math.min(Math.max(1, Number(pageNumber) || 1), this._pageCount || 1);
+    const requested = Math.round(Number(pageNumber));
+    const target = Math.min(Math.max(1, Number.isFinite(requested) ? requested : 1), this._pageCount || 1);
     if (this._pdfViewer && this._pdfDoc) {
+      // Assigning the same number is a no-op for the mirrored state but still
+      // re-aligns the page with the top of the viewport, which is what a user
+      // expects when picking a page they are already partially looking at.
       // Let the resulting "pagechanging" event be the single source of truth,
       // otherwise the mirrored value would already match and the server-side
       // page-changed event would be suppressed.
