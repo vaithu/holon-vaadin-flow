@@ -2,8 +2,6 @@ package com.iyensoft.vaadin.flow.components;
 
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormBuilder;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
-import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
@@ -137,7 +135,7 @@ public class EntityCreationForm extends Div {
         this.pageHead = new MaterialHeader();
         pageHead.setSticky(false);
 
-        this.mainCol = Components.div().styleName("d-body").build();
+        this.mainCol = Components.div().styleName("ecf__main").build();
 
 
         this.actionBar = new StickyActionBar();
@@ -162,11 +160,16 @@ public class EntityCreationForm extends Div {
      * @param items breadcrumb list items; {@code null} or empty = no-op
      * @return this (fluent)
      */
-    public EntityCreationForm setBreadcrumbItems(java.util.List<BreadcrumbsItem> items) {
+    public EntityCreationForm setBreadcrumbItems(java.util.List<? extends Component> items) {
         if (pageHead != null && items != null && !items.isEmpty()) {
-            Breadcrumbs breadcrumb = new Breadcrumbs();
-//            breadcrumb.addWithSeparators(items.toArray(BreadcrumbItem[]::new));
-            items.forEach(breadcrumbItem -> breadcrumb.add(breadcrumbItem));
+            Breadcrumb breadcrumb = new Breadcrumb();
+            items.forEach(item -> {
+                if (item instanceof com.vaadin.flow.component.html.ListItem listItem) {
+                    breadcrumb.add(listItem);
+                } else {
+                    breadcrumb.add(new BreadcrumbItem(item));
+                }
+            });
             pageHead.setBreadcrumb(breadcrumb);
         }
         return this;

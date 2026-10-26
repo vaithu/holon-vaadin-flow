@@ -33,6 +33,15 @@ public final class SignalTopics {
         return get("field-init:" + topicId, () -> new SharedMapSignal<>(String.class));
     }
 
+    /**
+     * Per-topic map of property name to the display name of the user currently
+     * focused on that field (absent/{@code null} when nobody else is editing
+     * it). Powers the "who is editing this field" indicator.
+     */
+    public static SharedMapSignal<String> editingUsers(String topicId) {
+        return get("field-editing:" + topicId, () -> new SharedMapSignal<>(String.class));
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static SharedValueSignal<Object> fieldValue(String topicId, String propertyName, Class<?> propertyType) {
         return (SharedValueSignal<Object>) get("field:" + topicId + "#" + propertyName,

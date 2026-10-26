@@ -13,6 +13,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -21,20 +22,45 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.dom.DomListenerRegistration;
+import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.RouteParameters;
+import com.vaadin.flow.shared.Registration;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<C>>
         extends AbstractComponentConfigurator<SideNav, C>
         implements SideNavConfigurator<C> {
+
+    /**
+     * CSS class of the stand-in child used to keep a lazy group's expand toggle rendered while its
+     * real children have not been sent to the browser yet. Hidden by {@code menu.css}.
+     */
+    private static final String LAZY_PLACEHOLDER_CLASS = "sidenav-lazy-placeholder";
+
     protected final SideNav sideNav;
     protected boolean searchEnabled     = false;
     protected String  searchPlaceholder = "Search...";
     protected boolean collapseEnabled   = false;
     protected ShellColor colorTheme;
     protected Component footerComponent;
+
+    /** Whether {@link #withLazyItems()} was called; affects items added afterwards only. */
+    protected boolean lazyItems = false;
+
+    /** Top-level groups whose children have not been attached yet, in insertion order. */
+    private final Map<SideNavItem, DeferredChildren> deferred = new LinkedHashMap<>();
+
+    /** Guards against registering the UI-level navigation hooks more than once. */
+    private boolean lazyHooksInstalled = false;
+
+    private record DeferredChildren(List<SideNavItem> children, SideNavItem placeholder,
+                                    DomListenerRegistration registration) {}
 
     public AbstractSideNavConfigurator(SideNav sideNav) {
         super(sideNav);
@@ -64,6 +90,11 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
 
     @Override
     public C withItem(SideNavItem... items) {
+        if (lazyItems) {
+            for (SideNavItem item : items) {
+                deferChildren(item);
+            }
+        }
         sideNav.addItem(items);
         return getConfigurator();
     }
@@ -148,7 +179,156 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     }
 
     @Override
+    public C withLazyItems() {
+        this.lazyItems = true;
+        installLazyHooks();
+        return getConfigurator();
+    }
+
+    // ── lazy item materialisation ─────────────────────────────────────────────
+
+    /**
+     * Detaches {@code group}'s children and replaces them with a single hidden placeholder, so the
+     * group costs one element instead of N in the UIDL until it is first expanded.
+     *
+     * <p>Items that carry no children (plain links) are left untouched.
+     */
+    private void deferChildren(SideNavItem group) {
+        List<SideNavItem> children = new ArrayList<>(group.getItems());
+        if (children.isEmpty() || deferred.containsKey(group)) {
+            return;
+        }
+        group.remove(children.toArray(SideNavItem[]::new));
+
+        SideNavItem placeholder = new SideNavItem("");
+        placeholder.getElement().getClassList().add(LAZY_PLACEHOLDER_CLASS);
+        group.addItem(placeholder);
+
+        // A plain DOM listener, NOT addPropertyChangeListener: the latter also turns on
+        // property synchronisation, and vaadin-side-nav-item re-evaluates `expanded` on every
+        // route change. That produced an `expanded-changed` event plus an `expanded=false`
+        // mSync from *every* group on *every* navigation — a whole extra round trip that
+        // yielded zero UIDL changes.
+        //
+        // setFilter keeps the event on the client unless the group actually opened, so the only
+        // expand that ever reaches the server is the one that has work to do.
+        DomListenerRegistration registration = group.getElement()
+                .addEventListener("expanded-changed", event -> materialize(group))
+                .setFilter("element.expanded");
+        deferred.put(group, new DeferredChildren(children, placeholder, registration));
+    }
+
+    /** Swaps a deferred group's placeholder for its real children. No-op if already materialised. */
+    private void materialize(SideNavItem group) {
+        DeferredChildren pending = deferred.remove(group);
+        if (pending == null) {
+            return;
+        }
+        // Nothing left to defer: drop the listener so this group stops talking to the server.
+        pending.registration().remove();
+        group.remove(pending.placeholder());
+        group.addItem(pending.children().toArray(SideNavItem[]::new));
+    }
+
+    /**
+     * Materialises every deferred group. Needed whenever the full tree must be observable —
+     * currently only when a search filter is applied.
+     */
+    protected void materializeAllItems() {
+        for (SideNavItem group : new ArrayList<>(deferred.keySet())) {
+            materialize(group);
+        }
+    }
+
+    /**
+     * Materialises (and expands) the group that owns {@code path}, so the active route is still
+     * highlighted and revealed even though its siblings are not sent to the browser.
+     */
+    protected void materializeActiveItem(String path) {
+        if (path == null || deferred.isEmpty()) {
+            return;
+        }
+        String normalized = normalizePath(path);
+        for (SideNavItem group : new ArrayList<>(deferred.keySet())) {
+            DeferredChildren pending = deferred.get(group);
+            if (pending != null && containsPath(pending.children(), normalized)) {
+                materialize(group);
+                group.setExpanded(true);
+                return;
+            }
+        }
+    }
+
+    private boolean containsPath(List<SideNavItem> items, String path) {
+        for (SideNavItem item : items) {
+            String itemPath = item.getPath();
+            if (itemPath != null && normalizePath(itemPath).equals(path)) {
+                return true;
+            }
+            if (item.getPathAliases() != null
+                    && item.getPathAliases().stream().anyMatch(a -> normalizePath(a).equals(path))) {
+                return true;
+            }
+            if (containsPath(item.getItems(), path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizePath(String path) {
+        String p = (path == null) ? "" : path;
+        while (p.startsWith("/")) {
+            p = p.substring(1);
+        }
+        while (p.endsWith("/")) {
+            p = p.substring(0, p.length() - 1);
+        }
+        return p;
+    }
+
+    /**
+     * Resolves the active route on attach and on every subsequent in-app navigation, so the owning
+     * group is materialised at exactly the point it becomes relevant.
+     */
+    private void installLazyHooks() {
+        if (lazyHooksInstalled) {
+            return;
+        }
+        lazyHooksInstalled = true;
+        // Re-registered on every attach because the UI-scoped listener dies with the old UI;
+        // both registrations are released on detach so repeated attach/detach cycles do not
+        // accumulate listeners.
+        final Registration[] navigation = new Registration[1];
+        final Registration[] detach = new Registration[1];
+        sideNav.addAttachListener(event -> {
+            UI ui = event.getUI();
+            materializeActiveItem(activePath(ui));
+            if (navigation[0] != null) {
+                navigation[0].remove();
+            }
+            if (detach[0] != null) {
+                detach[0].remove();
+            }
+            navigation[0] = ui.addAfterNavigationListener(
+                    e -> materializeActiveItem(e.getLocation().getPath()));
+            detach[0] = sideNav.addDetachListener(e -> {
+                if (navigation[0] != null) {
+                    navigation[0].remove();
+                    navigation[0] = null;
+                }
+            });
+        });
+    }
+
+    private static String activePath(UI ui) {
+        Location location = ui.getInternals().getActiveViewLocation();
+        return (location == null) ? null : location.getPath();
+    }
+
+    @Override
     public void filter(String filter) {
+        materializeAllItems();
         String f = (filter == null) ? "" : filter.toLowerCase();
         for (SideNavItem item : getItems()) {
             boolean visible = item.getLabel() != null && item.getLabel().toLowerCase().contains(f);
@@ -158,12 +338,18 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
 
     public void filterRecursive(String filter) {
         String f = (filter == null) ? "" : filter.toLowerCase();
+        if (!f.isEmpty()) {
+            materializeAllItems();
+        }
         for (SideNavItem item : getItems()) {
             filterItemRecursive(item, f);
         }
     }
 
     protected boolean filterItemRecursive(SideNavItem item, String filter) {
+        if (item.getElement().getClassList().contains(LAZY_PLACEHOLDER_CLASS)) {
+            return false;
+        }
         boolean labelMatches = item.getLabel() != null && item.getLabel().toLowerCase().contains(filter);
         boolean childMatches = false;
         for (SideNavItem child : item.getItems()) {
@@ -223,26 +409,37 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
                     .styleName("sidenav-collapse-toggle")
                     .icon(VaadinIcon.CHEVRON_LEFT)
                     .withClickListener(e -> {
-                        if (host.hasClassName("sidenav-host--collapsed")) {
-                            // Expand
-                            host.removeClassName("sidenav-host--collapsed");
-                            e.getSource().getUI().ifPresent(ui -> ui.getPage().executeJs(
-                                    "var al=$0.closest('vaadin-app-layout');" +
-                                    "if(al)al.classList.remove('sidenav-collapsed');",
-                                    e.getSource().getElement()));
-                        } else {
-                            // Collapse
-                            host.addClassName("sidenav-host--collapsed");
-                            e.getSource().getUI().ifPresent(ui -> ui.getPage().executeJs(
-                                    "var al=$0.closest('vaadin-app-layout');" +
-                                    "if(al)al.classList.add('sidenav-collapsed');",
-                                    e.getSource().getElement()));
-                        }
+                        boolean collapse = !host.hasClassName("sidenav-host--collapsed");
+                        setCollapsed(host, collapse);
+                        e.getSource().getUI().ifPresent(ui -> ui.getPage().executeJs(
+                                "var al=$0.closest('vaadin-app-layout');" +
+                                "if(al)al.classList.toggle('sidenav-collapsed',$1);",
+                                e.getSource().getElement(), collapse));
                     })
                     .build();
             host.add(toggle);
         }
         return host;
+    }
+
+    /**
+     * Applies (or removes) the collapsed icon-rail state on the wrapper produced by
+     * {@link #buildWrapper()}.
+     *
+     * <p>Besides the CSS modifier, top-level item labels are mirrored into tooltips while
+     * collapsed: the rail hides label text entirely, so without a tooltip an icon-only item
+     * is unidentifiable. Tooltips are cleared on expand so they never duplicate a label that
+     * is already visible.
+     */
+    protected void setCollapsed(Div host, boolean collapsed) {
+        if (collapsed) {
+            host.addClassName("sidenav-host--collapsed");
+        } else {
+            host.removeClassName("sidenav-host--collapsed");
+        }
+        for (SideNavItem item : getItems()) {
+            item.setTooltipText(collapsed ? item.getLabel() : null);
+        }
     }
 
     @Override

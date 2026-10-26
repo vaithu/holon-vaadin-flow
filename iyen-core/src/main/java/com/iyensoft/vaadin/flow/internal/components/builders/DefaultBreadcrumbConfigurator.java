@@ -1,12 +1,12 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.iyensoft.vaadin.flow.components.builders.BreadcrumbConfigurator;
-import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
+import com.iyensoft.vaadin.flow.components.Breadcrumb;
 
 public class DefaultBreadcrumbConfigurator extends AbstractBreadcrumbConfigurator<BreadcrumbConfigurator.BaseBreadcrumbConfigurator>
         implements BreadcrumbConfigurator.BaseBreadcrumbConfigurator {
 
-    public DefaultBreadcrumbConfigurator(Breadcrumbs component) {
+    public DefaultBreadcrumbConfigurator(Breadcrumb component) {
         super(component);
     }
 
@@ -15,4 +15,3 @@ public class DefaultBreadcrumbConfigurator extends AbstractBreadcrumbConfigurato
         return this;
     }
 }
-

@@ -161,11 +161,30 @@ vaadin-app-layout::part(drawer) {
 .sidenav-host vaadin-side-nav {
     flex      : 1 1 0;
     overflow-y: auto;
+    overflow-x: hidden;
     min-height: 0;
     width     : 100%;
     box-sizing: border-box;
     padding   : var(--sidenav-nav-padding, 12px 9px);
     --vaadin-side-nav-background: transparent;
+    /* A platform-default scrollbar is ~15px of opaque chrome painted over the
+       nav surface — very visible on a dark/gradient sidebar. Keep it thin and
+       tinted from the theme instead. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidenav-scrollbar-color, rgb(127 127 127 / 0.45)) transparent;
+}
+
+.sidenav-host vaadin-side-nav::-webkit-scrollbar {
+    width : 6px;
+}
+
+.sidenav-host vaadin-side-nav::-webkit-scrollbar-thumb {
+    background   : var(--sidenav-scrollbar-color, rgb(127 127 127 / 0.45));
+    border-radius: 3px;
+}
+
+.sidenav-host vaadin-side-nav::-webkit-scrollbar-track {
+    background : transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -397,6 +416,18 @@ vaadin-side-nav-item:not([expanded]):has([slot="children"][current])::part(toggl
 }
 
 /* --------------------------------------------------------------------------
+   Lazy group placeholder  (SideNavConfigurator.withLazyItems())
+   A deferred group is sent to the browser with a single empty stand-in child
+   instead of its real items, because vaadin-side-nav-item only renders its
+   expand toggle when the "children" slot is populated. The stand-in must stay
+   slotted (so the toggle renders) but must never be seen, hence display:none
+   rather than removing it from the slot.
+   -------------------------------------------------------------------------- */
+vaadin-side-nav-item.sidenav-lazy-placeholder {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
    Parent group items  (vaadin-side-nav-item:not([path]))
    Group headers have no route — they collapse/expand their children. Every
    reference mockup renders an expandable group identically to a regular item,
@@ -449,13 +480,35 @@ vaadin-side-nav-item[slot="children"][current]::part(link) {
 
 /* Narrowed drawer: override the nav-width token on the host element so the
    shadow-DOM ::part(drawer) inherits the new value and the content area fills
-   the freed space automatically. */
+   the freed space automatically.
+
+   90px is the TailAdmin rail width (https://demo.tailadmin.com): enough for a
+   44px icon pill plus symmetric breathing room. The old 3.25rem (52px) left
+   roughly 35px of usable width once the nav's own padding and the scrollbar
+   were subtracted, which is why icons were clipped and text re-flowed into a
+   one-glyph-per-line column. */
 vaadin-app-layout.sidenav-collapsed {
-    --shell-nav-width: var(--sidenav-collapsed-width, 3.25rem);
+    --shell-nav-width: var(--sidenav-collapsed-width, 90px);
 }
 
 .sidenav-host--collapsed {
-    width : var(--sidenav-collapsed-width, 3.25rem);
+    width       : var(--sidenav-collapsed-width, 90px);
+    align-items : stretch;
+}
+
+/* The rail is too narrow to spend 15px on a scrollbar gutter, and an overlay
+   scrollbar on top of 44px pills reads as a stray vertical line (visible in the
+   broken state). Keep it scrollable, just not painted. */
+.sidenav-host--collapsed vaadin-side-nav {
+    padding          : var(--sidenav-collapsed-nav-padding, 12px 0);
+    overflow-x       : hidden;
+    scrollbar-width  : none;
+    -ms-overflow-style: none;
+}
+
+.sidenav-host--collapsed vaadin-side-nav::-webkit-scrollbar {
+    width  : 0;
+    height : 0;
 }
 
 /* Search field fades out and collapses vertically */
@@ -467,24 +520,130 @@ vaadin-app-layout.sidenav-collapsed {
     pointer-events : none;
 }
 
-/* Group label fades out */
-.sidenav-host--collapsed vaadin-side-nav > [slot="label"] {
-    max-height : 0;
-    opacity    : 0;
+/* Optional app-supplied brand/wordmark prepended to the host (see
+   SideNavConfigurator#buildWrapper consumers). It is arbitrary app markup with
+   no width constraints of its own, so collapsing the rail would otherwise wrap
+   "Pulse Studio" into "Puls / Stud". font-size:0 removes the glyphs without
+   removing the element, keeping the rail's top rhythm intact.
+   !important: these blocks are routinely set as inline element styles. */
+.sidenav-host--collapsed .sidenav-brand {
+    font-size   : 0 !important;
+    padding     : var(--sidenav-collapsed-brand-padding, 12px 0) !important;
+    text-align  : center !important;
+    white-space : nowrap;
+    overflow    : hidden;
 }
 
-/* Item link: fixed width + overflow hidden → only the icon is visible */
+/* Group label becomes TailAdmin's "•••" separator: the section is still
+   delineated, but no text is squeezed into 90px. The label PART carries the
+   padding (Vaadin 25 base styles), so both it and the slotted element are
+   neutralised here. */
+.sidenav-host--collapsed vaadin-side-nav::part(label) {
+    padding         : var(--sidenav-collapsed-label-padding, 14px 0 6px);
+    justify-content : center;
+}
+
+.sidenav-host--collapsed vaadin-side-nav > [slot="label"] {
+    max-height  : none;
+    opacity     : 1;
+    font-size   : 0;
+    padding     : 0;
+    width       : 100%;
+    text-align  : center;
+}
+
+.sidenav-host--collapsed vaadin-side-nav > [slot="label"]::after {
+    content        : "•••";
+    font-size      : var(--sidenav-collapsed-label-dots-size, 12px);
+    letter-spacing : 0.08em;
+    line-height    : 1;
+    color          : var(--sidenav-label-color, #98a0a8);
+}
+
+/* --- Items -----------------------------------------------------------------
+   In Vaadin 25 the row box is ::part(content) (padding, background, border,
+   plus a ::before spacer that indents nested levels); ::part(link) is only the
+   anchor inside it. Styling just the link — as the previous rules did — left
+   content's padding and indent spacer in place, so a 44px link could not fit a
+   52px rail and the untitled default slot (flex:auto, no nowrap in the rail's
+   context) re-flowed the label vertically.
+
+   Collapsed, content becomes a centred square pill and the label text is
+   removed from layout via font-size:0 (the label is a bare text node in the
+   default slot, so there is no element to hide). Icons re-declare their own
+   font-size below, which also keeps font-glyph icon sets (Line Awesome etc.)
+   rendering. */
+.sidenav-host--collapsed vaadin-side-nav-item {
+    --vaadin-side-nav-item-padding : 0;
+    --vaadin-side-nav-child-indent : 0;
+    margin : var(--sidenav-collapsed-item-margin, 4px 0);
+}
+
+.sidenav-host--collapsed vaadin-side-nav-item::part(content) {
+    width           : var(--sidenav-collapsed-item-size, 44px);
+    height          : var(--sidenav-collapsed-item-size, 44px);
+    min-width       : var(--sidenav-collapsed-item-size, 44px);
+    margin-inline   : auto;
+    padding         : 0;
+    gap             : 0;
+    justify-content : center;
+    overflow        : hidden;
+}
+
+/* Nested-level indent spacer has no meaning in an icon rail */
+.sidenav-host--collapsed vaadin-side-nav-item::part(content)::before {
+    display : none;
+}
+
 .sidenav-host--collapsed vaadin-side-nav-item::part(link) {
-    width                 : 2.75rem;
-    overflow              : hidden;
-    white-space           : nowrap;
-    justify-content       : flex-start;
-    padding-inline-start  : 0.625rem;
-    padding-inline-end    : 0;
+    /* The link keeps several zero-width children besides the icon (the empty
+       label slot — which carries `flex: auto` in the component's base styles and
+       otherwise shoulders the icon against the leading edge — plus the sr-only
+       tooltip text and the suffix slot). Rather than fight their intrinsic
+       sizing, the link only provides the positioning context and the icon is
+       absolutely centred in it below. */
+    position           : relative;
+    display            : block;
+    width              : 100%;
+    height             : 100%;
+    min-height         : 0;
+    padding            : 0;
+    gap                : 0;
+    font-size          : 0;
+    overflow           : hidden;
+    white-space        : nowrap;
+    border-inline-start: 0 solid transparent;
+    border-inline-end  : 0 solid transparent;
+    border-radius      : var(--sidenav-collapsed-item-radius, var(--sidenav-item-radius, 9px));
+}
+
+/* Restore a real font-size for icons, which the font-size:0 above would
+   otherwise collapse for icon fonts (vaadin-icon is sized explicitly, but
+   <span class="las la-*"> and friends are not), and pin the icon to the exact
+   centre of the pill. */
+.sidenav-host--collapsed vaadin-side-nav-item > [slot="prefix"] {
+    position           : absolute;
+    inset-inline-start : 50%;
+    top                : 50%;
+    transform          : translate(-50%, -50%);
+    font-size          : var(--sidenav-icon-size, 20px);
+}
+
+/* Suffix content (badges, counters) has nowhere to go in a 44px pill */
+.sidenav-host--collapsed vaadin-side-nav-item > [slot="suffix"] {
+    display : none;
 }
 
 /* Hide the expand/collapse chevron on parent items when collapsed */
 .sidenav-host--collapsed vaadin-side-nav-item::part(toggle-button) {
+    display : none;
+}
+
+/* Sub-items stay out of the rail: without a label they are indistinguishable
+   from top-level entries and turn the rail into an unreadable icon column
+   (the over-long scroll in the broken state). The parent icon alone represents
+   the group, matching TailAdmin's collapsed behaviour. */
+.sidenav-host--collapsed vaadin-side-nav-item::part(children) {
     display : none;
 }
 

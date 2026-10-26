@@ -169,6 +169,35 @@ public interface SideNavConfigurator<C extends SideNavConfigurator<C>>
      */
     C withFooter(Component footer);
 
+    /**
+     * Defers sending the children of every top-level navigation group to the browser until that
+     * group is first expanded.
+     *
+     * <p>A large drawer is normally the single biggest item in a Vaadin application's UIDL: every
+     * {@link SideNavItem} costs an element tag, a label text node, a resolved route path, an
+     * {@code expanded-changed} listener registration and — when it has a prefix icon — a second
+     * server-side component. A 130-item drawer therefore accounts for the majority of the payload
+     * of <em>every</em> full page load, even though only one group is visible at a time. The
+     * resulting round trip routinely exceeds the 300&nbsp;ms default
+     * {@code LoadingIndicatorConfiguration} first delay, which is what makes the progress bar flash
+     * at the top of the page on simple views.
+     *
+     * <p>With this option enabled each collapsed group is sent with a single hidden placeholder
+     * child instead (so the web component still renders its expand toggle) and the real children
+     * are attached on the round trip that expands the group. Groups are materialised automatically
+     * when:
+     * <ul>
+     *   <li>the group is expanded by the user;</li>
+     *   <li>the group contains the currently active route — so deep links and in-app navigation
+     *       still highlight and expand the correct group;</li>
+     *   <li>a non-empty search filter is applied, which has to see the whole tree.</li>
+     * </ul>
+     *
+     * <p>Only applies to items added <em>after</em> this call, so invoke it before the first
+     * {@code withNavItem(...).add()}.
+     */
+    C withLazyItems();
+
     // ── configure factory ─────────────────────────────────────────────────────────────
 
     /**
