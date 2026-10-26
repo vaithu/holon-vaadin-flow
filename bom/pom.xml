@@ -34,6 +34,16 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.holon-platform.workflow</groupId>
+                <artifactId>holon-workflow-engine</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.holon-platform.workflow</groupId>
+                <artifactId>holon-workflow-spring-boot</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.holon-platform.vaadin</groupId>
                 <artifactId>holon-vaadin-flow-navigator</artifactId>
                 <version>${project.version}</version>
@@ -56,6 +66,16 @@
             <dependency>
                 <groupId>com.holon-platform.vaadin</groupId>
                 <artifactId>holon-vaadin-flow-calendar</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.holon-platform.vaadin</groupId>
+                <artifactId>holon-vaadin-flow-pdf</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.holon-platform.vaadin</groupId>
+                <artifactId>holon-vaadin-flow-pdf-generator</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
