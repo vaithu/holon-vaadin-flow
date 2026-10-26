@@ -2,6 +2,7 @@ package com.iyensoft.vaadin.flow.io.components;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.List;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -47,6 +48,26 @@ final class BulkIoDownloads {
 					bytes.length);
 		}, fileName);
 		return link(handler, text, false);
+	}
+
+	/**
+	 * Build a link that downloads every template in one zip archive.
+	 *
+	 * @param schemas the schemas to describe, one template per schema
+	 * @param format the format of the templates inside the archive
+	 * @param text the link text
+	 * @param primary whether to render the link as the primary action
+	 * @return the download link
+	 */
+	static Anchor archiveLink(List<ImportSchema> schemas, TabularFormat format, String text, boolean primary) {
+		final String fileName = ImportTemplate.archiveFileName(format);
+		final DownloadHandler handler = DownloadHandler.fromInputStream(event -> {
+			final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+			ImportTemplate.writeArchive(schemas, format, buffer);
+			final byte[] bytes = buffer.toByteArray();
+			return new DownloadResponse(new ByteArrayInputStream(bytes), fileName, "application/zip", bytes.length);
+		}, fileName);
+		return link(handler, text, primary);
 	}
 
 	private static Anchor link(DownloadHandler handler, String text, boolean primary) {

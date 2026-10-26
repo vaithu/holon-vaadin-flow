@@ -54,6 +54,32 @@ containing:
 template (`includeGuidance`, on by default), so whoever receives the export also receives the
 instructions for filling it in and sending it back.
 
+### A template catalogue for the whole application
+
+A template that lives behind an import button can only be found by a user who is already on the
+right screen. As soon as an application imports more than one kind of record, publish the whole
+set in one place with `ImportTemplateCatalog` and `ImportTemplateGallery`:
+
+```java
+ImportTemplateCatalog catalog = ImportTemplateCatalog.builder()
+        .entry(ProductImportSchema.get(), "Everything you sell.", "Products view")
+        .entry(CustomerOrderImportSchema.get(), "Orders placed by your customers.", "Orders view")
+        .build();
+
+add(new ImportTemplateGallery(catalog));
+```
+
+The gallery renders one card per import — title, description, where it is run, how many columns
+are required, Excel and CSV template downloads, and the same collapsible format panel the import
+dialog shows. With more than one entry it also offers every template as a single zip
+(`ImportTemplate.writeArchive`), and past four entries it adds a search field that matches entity
+names, descriptions **and** column headings, so "the file with the VAT number in it" is findable.
+
+Because every card is generated from the same `ImportSchema` the importer validates against, the
+catalogue cannot advertise a format that would then be rejected. Each entry gets a stable
+URL-friendly key derived from its entity label (`Sales order` → `sales-order`), and the builder
+refuses two entries that would share one.
+
 ## Defining the schema
 
 One `ImportSchema` drives all three options, so the template, the parser and the export can never
@@ -79,7 +105,9 @@ cross-column rules with `BulkImporter.Builder#rowValidator(...)`.
 
 ```java
 BulkIoActions.builder(toolbar, PRODUCTS)
-        .importer(() -> BulkImporter.builder(datastore, PRODUCTS).batchSize(500).build())
+        .importer(() -> BulkImporter.builder(datastore, PRODUCTS).batchSize(500)
+                .transaction(springTransaction()) // see "Who owns the transaction"
+                .build())
         .exporter(() -> BulkExporter.builder(PRODUCTS,
                 RowSource.query(datastore, PRODUCTS, currentFilter(), BY_CODE)).build())
         .onImported(result -> listing.refresh())
@@ -105,6 +133,27 @@ Because batched inserts are rejected per batch rather than per row, a datastore-
 triggers a second **diagnostic pass** with `batchSize = 1` in its own transaction that is always
 rolled back. Its only purpose is to name the exact offending row. If it cannot (for example because
 the failure depends on the batch as a whole), the reported range falls back to the batch boundaries.
+
+### Who owns the transaction
+
+By default the importer asks the `Datastore` to begin the transaction, which is correct for
+standalone use. In a container such as Spring the `EntityManager` is shared and the container owns
+its transactions, so that fails with *"Not allowed to create transaction on shared EntityManager"*.
+Supply the boundary instead — this is the only Spring-specific line in the whole wiring:
+
+```java
+BulkImporter.builder(datastore, PRODUCTS)
+        .transaction(new BulkTransaction() {
+            public <T> T execute(Function<Handle, T> work) {
+                return new TransactionTemplate(transactionManager)
+                        .execute(status -> work.apply(status::setRollbackOnly));
+            }
+        })
+        .build();
+```
+
+`BulkTransaction` deliberately knows nothing about Spring, so the module stays free of any
+dependency on a particular transaction manager while still rolling back correctly inside one.
 
 ## Progress reporting
 
@@ -149,3 +198,22 @@ mvn -pl iyen-io test
 Covers value parsing per type, header resolution, CSV/XLSX round-trips, template validity, batch
 sizing, progress phases, and the all-or-nothing behaviour against a recording datastore that can
 distinguish "handed to the datastore" from "actually committed".
+
+### End-to-end walkthrough
+
+`BulkImportExportE2ETest` in the `demo` module drives a real browser through the whole journey:
+format discovery, a failed import with its rollback proof, a successful batched import, and an
+export that can be imported straight back. It needs the demo application running on port 8080:
+
+```
+mvn -pl demo spring-boot:run "-Dspring-boot.run.arguments=--spring.ai.model.chat=none --spring.ai.model.embedding=none"
+```
+
+Then, to watch it happen with on-page narration:
+
+```
+mvn -pl demo test -De2e=true -Dtest=BulkImportExportE2ETest -De2e.headless=false -De2e.slowmo=600 -De2e.beat=1200
+```
+
+Drop the last three flags for a headless CI run. The tests are skipped unless `-De2e=true` is set.
+

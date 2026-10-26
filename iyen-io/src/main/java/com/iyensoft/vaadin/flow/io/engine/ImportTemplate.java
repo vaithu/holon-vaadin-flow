@@ -1,11 +1,14 @@
 package com.iyensoft.vaadin.flow.io.engine;
 
+import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.iyensoft.vaadin.flow.io.format.TabularFormat;
 import com.iyensoft.vaadin.flow.io.format.TabularWriter;
@@ -63,6 +66,40 @@ public final class ImportTemplate {
 	}
 
 	/**
+	 * Write every template into one zip archive, so a user can collect the whole set in a single
+	 * click instead of hunting down one file at a time.
+	 *
+	 * @param schemas the schemas to describe, one template per schema
+	 * @param format the format of the templates inside the archive
+	 * @param out the stream to write to; closed by this method
+	 * @throws IOException if the output cannot be written
+	 */
+	public static void writeArchive(List<ImportSchema> schemas, TabularFormat format, OutputStream out)
+			throws IOException {
+		Objects.requireNonNull(schemas, "Schemas must not be null");
+		Objects.requireNonNull(format, "Format must not be null");
+		try (ZipOutputStream zip = new ZipOutputStream(out)) {
+			for (ImportSchema schema : schemas) {
+				zip.putNextEntry(new ZipEntry(fileName(schema, format)));
+				// the writers close the stream they are given, so the zip must be shielded from
+				// being closed after the first entry
+				write(schema, format, new ShieldedOutputStream(zip));
+				zip.closeEntry();
+			}
+		}
+	}
+
+	/**
+	 * Build the file name an archive of all templates should be offered under.
+	 *
+	 * @param format the format of the templates inside the archive
+	 * @return the suggested file name
+	 */
+	public static String archiveFileName(TabularFormat format) {
+		return "import-templates-" + format.getFileExtension() + ".zip";
+	}
+
+	/**
 	 * Build the title of the guidance block.
 	 *
 	 * @param schema the schema being described
@@ -96,6 +133,29 @@ public final class ImportTemplate {
 					column.getExample(), column.getNotes()));
 		}
 		return rows;
+	}
+
+	/**
+	 * A stream that forwards everything except {@link #close()}, so a writer that closes what it
+	 * is given cannot close the archive it is writing one entry of.
+	 */
+	private static final class ShieldedOutputStream extends FilterOutputStream {
+
+		ShieldedOutputStream(OutputStream delegate) {
+			super(delegate);
+		}
+
+		@Override
+		public void write(byte[] b, int off, int len) throws IOException {
+			// FilterOutputStream writes byte by byte otherwise, which is far too slow for a
+			// workbook
+			out.write(b, off, len);
+		}
+
+		@Override
+		public void close() throws IOException {
+			flush();
+		}
 	}
 
 }
