@@ -511,7 +511,7 @@ class DefaultChatServiceTest {
         void build_withoutRoom_throws() {
             assertThatThrownBy(() ->
                     com.holonplatform.vaadin.flow.chat.components.LiveChat
-                            .builder(new com.vaadin.collaborationengine.UserInfo("u"))
+                    .builder(new ChatUser("u"))
                             .build())
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("room ID");
@@ -709,6 +709,5 @@ class DefaultChatServiceTest {
         }
     }
 }
-
 
 

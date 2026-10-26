@@ -122,9 +122,9 @@ public final class ChartJsAIController implements AIController {
     }
 
     private String render(JsonNode arguments) {
-        ChartType chartType = requireAllowedChartType(arguments.get("chartType").asText());
-        String groupBy = requireAllowed(groupableProperties, arguments.get("groupBy").asText(), "group-by");
-        AggregateOperation operation = AggregateOperation.valueOf(arguments.get("operation").asText());
+        ChartType chartType = requireAllowedChartType(arguments.get("chartType").asString());
+        String groupBy = requireAllowed(groupableProperties, arguments.get("groupBy").asString(), "group-by");
+        AggregateOperation operation = AggregateOperation.valueOf(arguments.get("operation").asString());
 
         String aggregateProperty = null;
         if (operation != AggregateOperation.COUNT) {
@@ -132,7 +132,7 @@ public final class ChartJsAIController implements AIController {
                 throw new IllegalArgumentException("aggregateProperty is required unless operation is COUNT");
             }
             aggregateProperty = requireAllowed(
-                    aggregateProperties, arguments.get("aggregateProperty").asText(), "aggregate");
+                    aggregateProperties, arguments.get("aggregateProperty").asString(), "aggregate");
         }
 
         ChartQuerySpec spec = new ChartQuerySpec(groupBy, aggregateProperty, operation);

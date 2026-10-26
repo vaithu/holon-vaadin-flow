@@ -242,8 +242,8 @@ public final class BeanListingAIController<T> implements AIController, QueryConf
     }
 
     private QueryFilter toQueryFilter(JsonNode node) {
-        PathProperty<?> property = requireAllowedProperty(node.get("property").asText());
-        String operator = node.get("operator").asText();
+        PathProperty<?> property = requireAllowedProperty(node.get("property").asString());
+        String operator = node.get("operator").asString();
         Object value = PropertyValues.convert(property, node.get("value"));
         return buildFilter(property, operator, value);
     }
@@ -265,8 +265,8 @@ public final class BeanListingAIController<T> implements AIController, QueryConf
     }
 
     private QuerySort toQuerySort(JsonNode node) {
-        PathProperty<?> property = requireAllowedProperty(node.get("property").asText());
-        SortDirection direction = "DESC".equalsIgnoreCase(node.get("direction").asText())
+        PathProperty<?> property = requireAllowedProperty(node.get("property").asString());
+        SortDirection direction = "DESC".equalsIgnoreCase(node.get("direction").asString())
                 ? SortDirection.DESCENDING
                 : SortDirection.ASCENDING;
         return QuerySort.of(property, direction);

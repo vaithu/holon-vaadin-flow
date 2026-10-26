@@ -23,12 +23,6 @@
             <artifactId>holon-vaadin-flow</artifactId>
         </dependency>
 
-        <!-- Vaadin Collaboration Kit  real-time sync engine (Apache 2.0) -->
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>collaboration-engine</artifactId>
-        </dependency>
-
         <!-- Jakarta Persistence API  optional, required only when entities are used with JPA Datastore -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
@@ -69,5 +63,4 @@
     </build>
 
 </project>
-
 

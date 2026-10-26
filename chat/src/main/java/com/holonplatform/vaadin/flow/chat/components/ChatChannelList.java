@@ -1,11 +1,13 @@
 package com.holonplatform.vaadin.flow.chat.components;
 
+import com.holonplatform.vaadin.flow.chat.ChatMessage;
 import com.holonplatform.vaadin.flow.chat.ChatRoom;
+import com.holonplatform.vaadin.flow.chat.ChatUser;
 import com.holonplatform.vaadin.flow.chat.api.ChatService;
 import com.holonplatform.vaadin.flow.chat.i18n.ChatI18N;
+import com.holonplatform.vaadin.flow.chat.internal.HolonChatPersister;
+import com.holonplatform.vaadin.flow.chat.internal.SignalTopics;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.vaadin.collaborationengine.MessageManager;
-import com.vaadin.collaborationengine.UserInfo;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.Composite;
@@ -15,6 +17,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
+import com.vaadin.flow.signals.shared.SharedListSignal;
 
 import java.io.Serial;
 import java.time.Instant;
@@ -29,29 +32,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li><strong>Initial unread counts</strong> are computed once from the DB
  *       (snapshot via {@link ChatService#countMessagesSince}) when the sidebar loads.</li>
- *   <li><strong>Active room</strong> — one {@link MessageManager} is open only for
+ *   <li><strong>Active room</strong> — one shared-message effect watches only
  *       the currently visible room.</li>
  *   <li>On {@link #setActiveRoom} the unread count for that room is reset and
  *       {@link ChatService#markAsRead} is persisted.</li>
  * </ul>
- *
- * <h3>Signal architecture</h3>
- * <p>Each {@link RoomRow} owns a {@code ValueSignal<Integer> unreadSignal}. A shared
- * {@code ValueSignal<String> activeRoomSignal} tracks which room is selected. Both are
- * read inside {@code Signal.effect()} calls so DOM updates are reactive and batched.
- * <ul>
- *   <li>Badge writes are <em>batched</em>: rapid increments in the same UI cycle produce
- *       a single {@code badge.setText()} call.</li>
- *   <li>Active-state CSS is <em>atomic</em>: one {@code activeRoomSignal.set()} drives
- *       all rows — no O(N) imperative loop needed on room switch.</li>
- *   <li>No separate {@code ConcurrentHashMap<String,Integer>} — the signal IS the count.</li>
- * </ul>
- *
- * <p><strong>peek() vs get()</strong>: {@code signal.get()} is only called inside
- * {@code Signal.effect()} lambdas (where dependency tracking is required). Every other
- * read uses {@code signal.peek()} to avoid the "outside reactive context" exception.
- *
- * <p>All visual styling is in {@code chat-channel-list.css}.
  */
 @StyleSheet("context://chat-channel-list.css")
 public class ChatChannelList extends Composite<Div> {
@@ -59,28 +44,17 @@ public class ChatChannelList extends Composite<Div> {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final UserInfo localUser;
+    private final ChatUser localUser;
     private final ChatService chatService;
 
-    /** Single active-room MessageManager (at most one open at any time). */
-    private MessageManager activeRoomManager;
+    private Registration activeRoomRegistration;
+    private int activeRoomMessageCount = -1;
 
-    /**
-     * Which room is currently active. Read via {@link ValueSignal#peek()} outside effects;
-     * read via {@link ValueSignal#get()} only inside {@code Signal.effect()} lambdas.
-     */
     private final ValueSignal<String> activeRoomSignal = new ValueSignal<>(null);
-
-    /** Row components indexed by roomId. */
     private final Map<String, RoomRow> roomRows = new ConcurrentHashMap<>();
-
-    /**
-     * When {@code true}, the sidebar header shows Create and Browse buttons.
-     * Enable via {@link #enableRoomManagement()}.
-     */
     private boolean managementEnabled;
 
-    public ChatChannelList(UserInfo localUser, ChatService chatService) {
+    public ChatChannelList(ChatUser localUser, ChatService chatService) {
         if (localUser == null) throw new IllegalArgumentException("localUser must not be null");
         if (chatService == null) throw new IllegalArgumentException("chatService must not be null");
         this.localUser = localUser;
@@ -91,10 +65,6 @@ public class ChatChannelList extends Composite<Div> {
                 LocalizationProvider.localize("Channels", ChatI18N.CHANNEL_LIST_ARIA));
     }
 
-    // ------------------------------------------------------------------ //
-    // Lifecycle
-    // ------------------------------------------------------------------ //
-
     @Override
     protected void onAttach(com.vaadin.flow.component.AttachEvent event) {
         super.onAttach(event);
@@ -103,12 +73,9 @@ public class ChatChannelList extends Composite<Div> {
 
     @Override
     protected void onDetach(com.vaadin.flow.component.DetachEvent event) {
-        closeActiveManager();
+        closeActiveWatcher();
         super.onDetach(event);
     }
-    // ------------------------------------------------------------------ //
-    // Public API
-    // ------------------------------------------------------------------ //
 
     /** Reloads the room list from the DB and rebuilds rows. */
     public void refresh() {
@@ -125,13 +92,11 @@ public class ChatChannelList extends Composite<Div> {
 
     /**
      * Marks the given room as active: clears its unread badge, persists a read
-     * receipt, and opens a live {@link MessageManager} for that room.
+     * receipt, and opens a live shared-message watcher for that room.
      */
     public void setActiveRoom(String roomId) {
-        // One signal write drives all row active-CSS effects atomically.
         activeRoomSignal.set(roomId);
 
-        // Clear unread badge for the newly active room.
         RoomRow row = roomRows.get(roomId);
         if (row != null) {
             row.unreadSignal.set(0);
@@ -139,8 +104,8 @@ public class ChatChannelList extends Composite<Div> {
 
         chatService.markAsRead(localUser.getId(), roomId);
 
-        closeActiveManager();
-        openActiveRoomManager(roomId);
+        closeActiveWatcher();
+        openActiveRoomWatcher(roomId);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -148,27 +113,17 @@ public class ChatChannelList extends Composite<Div> {
         return addListener(RoomSelectedEvent.class, listener);
     }
 
-    // ------------------------------------------------------------------ //
-    // Internal
-    // ------------------------------------------------------------------ //
-
-    @SuppressWarnings("deprecation") // findAllChannels fallback for backwards-compatibility
+    @SuppressWarnings("deprecation")
     private void loadRooms() {
-        closeActiveManager();
+        closeActiveWatcher();
         roomRows.clear();
         getContent().removeAll();
-
-        // ---- header row with optional management buttons ----
         getContent().add(buildListHeader());
 
-        // Use findJoinedRooms when room-management is enabled (membership model);
-        // fall back to findAllChannels for backwards-compatibility with implementations
-        // that haven't added membership support yet.
         List<ChatRoom> channels;
         try {
             channels = chatService.findJoinedRooms(localUser.getId());
         } catch (UnsupportedOperationException ignored) {
-            //noinspection deprecation
             channels = chatService.findAllChannels();
         }
 
@@ -180,21 +135,16 @@ public class ChatChannelList extends Composite<Div> {
             getContent().add(roomRow);
         }
 
-        // Re-subscribe active room if one was already selected.
         String currentActive = activeRoomSignal.peek();
         if (currentActive != null) {
             RoomRow active = roomRows.get(currentActive);
             if (active != null) {
                 active.unreadSignal.set(0);
             }
-            openActiveRoomManager(currentActive);
+            openActiveRoomWatcher(currentActive);
         }
     }
 
-    /**
-     * Builds the "Channels" header row.
-     * When {@link #managementEnabled} is {@code true}, adds "+" (create) and "⊕" (browse) buttons.
-     */
     private Div buildListHeader() {
         Span label = new Span(LocalizationProvider.localize("Channels", ChatI18N.CHANNEL_LIST_HEADER));
         label.addClassName("chat-channel-list__header-label");
@@ -203,7 +153,6 @@ public class ChatChannelList extends Composite<Div> {
         header.addClassName("chat-channel-list__header");
 
         if (managementEnabled) {
-            // Create room button
             Span createBtn = new Span("+");
             createBtn.addClassName("chat-channel-list__header-btn");
             createBtn.addClassName("chat-channel-list__header-btn--create");
@@ -221,7 +170,6 @@ public class ChatChannelList extends Composite<Div> {
                             })
                             .open());
 
-            // Browse rooms button
             Span browseBtn = new Span("\u2295");
             browseBtn.addClassName("chat-channel-list__header-btn");
             browseBtn.addClassName("chat-channel-list__header-btn--browse");
@@ -243,35 +191,39 @@ public class ChatChannelList extends Composite<Div> {
 
     private int computeSnapshotUnread(String roomId) {
         return chatService.findReadReceipt(localUser.getId(), roomId)
-                .map(r -> (int) chatService.countMessagesSince(roomId, r.getLastReadAt()))
+                .map(receipt -> (int) chatService.countMessagesSince(roomId, receipt.getLastReadAt()))
                 .orElseGet(() -> (int) chatService.countMessagesSince(roomId, Instant.EPOCH));
     }
 
-    /**
-     * Opens a single {@link MessageManager} for the active room.
-     * Badge increments use {@code signal.set()} — thread-safe, batched by Vaadin.
-     */
-    private void openActiveRoomManager(String roomId) {
-        activeRoomManager = new MessageManager(this, localUser, roomId);
-        activeRoomManager.setMessageHandler(ctx -> {
-            String senderId = ctx.getMessage().getUser().getId();
-            if (localUser.getId().equals(senderId)) return;
-
-            // peek() — message handler runs outside Signal.effect(); no tracking context.
-            String active = activeRoomSignal.peek();
-            roomRows.forEach((rid, row) -> {
-                if (!rid.equals(active)) {
-                    row.incrementUnread();
+    private void openActiveRoomWatcher(String roomId) {
+        SharedListSignal<ChatMessage> activeRoomMessages =
+                SignalTopics.messages(roomId, chatService, HolonChatPersister.DEFAULT_PAGE_SIZE);
+        activeRoomMessageCount = -1;
+        activeRoomRegistration = Signal.effect(this, () -> {
+            List<ChatMessage> messages = activeRoomMessages.getValues().toList();
+            int currentSize = messages.size();
+            if (activeRoomMessageCount >= 0 && currentSize > activeRoomMessageCount) {
+                List<ChatMessage> appended = messages.subList(activeRoomMessageCount, currentSize);
+                boolean foreignMessage = appended.stream()
+                        .anyMatch(message -> !localUser.getId().equals(message.getAuthorId()));
+                if (foreignMessage) {
+                    roomRows.forEach((rid, row) -> {
+                        if (!rid.equals(roomId)) {
+                            row.incrementUnread();
+                        }
+                    });
                 }
-            });
+            }
+            activeRoomMessageCount = currentSize;
         });
     }
 
-    private void closeActiveManager() {
-        if (activeRoomManager != null) {
-            activeRoomManager.close();
-            activeRoomManager = null;
+    private void closeActiveWatcher() {
+        if (activeRoomRegistration != null) {
+            activeRoomRegistration.remove();
+            activeRoomRegistration = null;
         }
+        activeRoomMessageCount = -1;
     }
 
     private void onRoomClicked(ChatRoom room) {
@@ -279,29 +231,11 @@ public class ChatChannelList extends Composite<Div> {
         fireEvent(new RoomSelectedEvent(this, false, room));
     }
 
-    // ================================================================== //
-    // Inner: RoomRow
-    // ================================================================== //
-
-    /**
-     * A single selectable row in the channel sidebar.
-     *
-     * <h3>Signal design</h3>
-     * <ul>
-     *   <li>{@link #unreadSignal} — authoritative unread counter; {@code Signal.effect()}
-     *       in the constructor renders the badge reactively.</li>
-     *   <li>{@code activeRoomSignal} (shared) — {@code Signal.effect()} applies/removes
-     *       the active CSS class without any external coordination.</li>
-     * </ul>
-     * Both effects are lifecycle-bound to {@code this}: they auto-dispose when the row is
-     * removed from the DOM (no memory leaks on {@code loadRooms()} rebuild).
-     */
     static class RoomRow extends Div {
 
         @Serial
         private static final long serialVersionUID = 1L;
 
-        /** Per-row authoritative unread count. Written by {@link #incrementUnread()}. */
         final ValueSignal<Integer> unreadSignal;
 
         private final Span badge;
@@ -314,17 +248,16 @@ public class ChatChannelList extends Composite<Div> {
             boolean isDirect = room.getType() == ChatRoom.Type.DIRECT;
             Span icon = new Span(isDirect ? "@" : "#");
             icon.addClassName("chat-channel-list__icon");
-            icon.getElement().setAttribute("aria-hidden", "true");  // decorative — label is on the row
+            icon.getElement().setAttribute("aria-hidden", "true");
 
             Span name = new Span(room.getName());
             name.addClassName("chat-channel-list__name");
 
-            // Accessible row label
             String rowAriaLabel = isDirect
                     ? LocalizationProvider.localize("@ {0} direct message",
-                            ChatI18N.CHANNEL_LIST_DIRECT_ARIA, room.getName())
+                    ChatI18N.CHANNEL_LIST_DIRECT_ARIA, room.getName())
                     : LocalizationProvider.localize("# {0} channel",
-                            ChatI18N.CHANNEL_LIST_CHANNEL_ARIA, room.getName());
+                    ChatI18N.CHANNEL_LIST_CHANNEL_ARIA, room.getName());
             getElement().setAttribute("aria-label", rowAriaLabel);
 
             badge = new Span();
@@ -334,7 +267,6 @@ public class ChatChannelList extends Composite<Div> {
 
             unreadSignal = new ValueSignal<>(initialUnread);
 
-            // Effect 1 — badge. get() inside effect = dependency tracking. ✓
             Signal.effect(this, () -> {
                 int count = unreadSignal.get();
                 badge.setVisible(count > 0);
@@ -349,7 +281,6 @@ public class ChatChannelList extends Composite<Div> {
                 }
             });
 
-            // Effect 2 — active CSS. get() inside effect = dependency tracking. ✓
             Signal.effect(this, () -> {
                 boolean active = room.getId().equals(activeRoomSignal.get());
                 if (active) {
@@ -362,18 +293,10 @@ public class ChatChannelList extends Composite<Div> {
             });
         }
 
-        /**
-         * Increments the unread count by 1.
-         * peek() used because this is called outside any Signal.effect().
-         */
         void incrementUnread() {
             unreadSignal.set(unreadSignal.peek() + 1);
         }
     }
-
-    // ================================================================== //
-    // Event: RoomSelectedEvent
-    // ================================================================== //
 
     public static class RoomSelectedEvent extends ComponentEvent<ChatChannelList> {
 
@@ -387,6 +310,8 @@ public class ChatChannelList extends Composite<Div> {
             this.room = room;
         }
 
-        public ChatRoom getRoom() { return room; }
+        public ChatRoom getRoom() {
+            return room;
+        }
     }
 }

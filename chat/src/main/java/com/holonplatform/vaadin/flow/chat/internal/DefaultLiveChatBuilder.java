@@ -2,7 +2,7 @@ package com.holonplatform.vaadin.flow.chat.internal;
 
 import com.holonplatform.vaadin.flow.chat.builders.LiveChatBuilder;
 import com.holonplatform.vaadin.flow.chat.components.LiveChat;
-import com.vaadin.collaborationengine.UserInfo;
+import com.holonplatform.vaadin.flow.chat.ChatUser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 public final class DefaultLiveChatBuilder extends AbstractLiveChatConfigurator<LiveChatBuilder>
         implements LiveChatBuilder {
 
-    private final UserInfo userInfo;
+    private final ChatUser userInfo;
     private final List<Consumer<LiveChat>> postProcessors = new ArrayList<>();
 
     /**
@@ -25,7 +25,7 @@ public final class DefaultLiveChatBuilder extends AbstractLiveChatConfigurator<L
      *
      * @param userInfo the logged-in user (not null)
      */
-    public DefaultLiveChatBuilder(UserInfo userInfo) {
+    public DefaultLiveChatBuilder(ChatUser userInfo) {
         if (userInfo == null) throw new IllegalArgumentException("userInfo must not be null");
         this.userInfo = userInfo;
     }
@@ -56,7 +56,6 @@ public final class DefaultLiveChatBuilder extends AbstractLiveChatConfigurator<L
         return chat;
     }
 }
-
 
 
 

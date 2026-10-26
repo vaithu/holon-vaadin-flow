@@ -2,10 +2,10 @@ package com.holonplatform.vaadin.flow.chat.components;
 
 import com.holonplatform.vaadin.flow.chat.ChatInvitation;
 import com.holonplatform.vaadin.flow.chat.ChatRoom;
+import com.holonplatform.vaadin.flow.chat.ChatUser;
 import com.holonplatform.vaadin.flow.chat.api.ChatService;
 import com.holonplatform.vaadin.flow.chat.i18n.ChatI18N;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.vaadin.collaborationengine.UserInfo;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -57,7 +57,7 @@ public class InviteToGroupDialog extends Dialog {
     /**
      * Lightweight reference to an application user — enough for the invite dialog.
      *
-     * @param id       unique user identifier (same as {@link UserInfo#getId()})
+     * @param id       unique user identifier (same as {@link ChatUser#getId()})
      * @param name     display name
      * @param imageUrl optional avatar URL (may be null)
      */
@@ -71,7 +71,7 @@ public class InviteToGroupDialog extends Dialog {
 
     private final ChatService chatService;
     private final ChatRoom    room;
-    private final UserInfo    inviter;
+    private final ChatUser    inviter;
 
     private Supplier<List<UserRef>> availableUsersSupplier;
     private Function<String, String> userIdToNameResolver = id -> id;
@@ -90,7 +90,7 @@ public class InviteToGroupDialog extends Dialog {
      * @param room        the room users will be invited to (must not be null)
      * @param inviter     the currently logged-in user sending invitations (not null)
      */
-    public InviteToGroupDialog(ChatService chatService, ChatRoom room, UserInfo inviter) {
+    public InviteToGroupDialog(ChatService chatService, ChatRoom room, ChatUser inviter) {
         if (chatService == null) throw new IllegalArgumentException("chatService must not be null");
         if (room        == null) throw new IllegalArgumentException("room must not be null");
         if (inviter     == null) throw new IllegalArgumentException("inviter must not be null");
@@ -159,7 +159,7 @@ public class InviteToGroupDialog extends Dialog {
      * @param inviter     currently logged-in user
      * @return the opened dialog
      */
-    public static InviteToGroupDialog open(ChatService chatService, ChatRoom room, UserInfo inviter) {
+    public static InviteToGroupDialog open(ChatService chatService, ChatRoom room, ChatUser inviter) {
         InviteToGroupDialog d = new InviteToGroupDialog(chatService, room, inviter);
         d.open();
         return d;
@@ -400,6 +400,5 @@ public class InviteToGroupDialog extends Dialog {
         return room.getId();
     }
 }
-
 
 

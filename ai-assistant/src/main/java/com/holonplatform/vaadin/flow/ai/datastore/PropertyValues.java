@@ -33,7 +33,7 @@ public final class PropertyValues {
         Class<?> type = property.getType();
         try {
             if (type == String.class) {
-                return node.asText();
+                return node.asString();
             }
             if (type == Integer.class || type == int.class) {
                 return node.asInt();
@@ -48,21 +48,21 @@ public final class PropertyValues {
                 return node.asBoolean();
             }
             if (type == BigDecimal.class) {
-                return new BigDecimal(node.asText());
+                return new BigDecimal(node.asString());
             }
             if (type == LocalDate.class) {
-                return LocalDate.parse(node.asText());
+                return LocalDate.parse(node.asString());
             }
             if (type == LocalDateTime.class) {
-                return LocalDateTime.parse(node.asText());
+                return LocalDateTime.parse(node.asString());
             }
             if (Enum.class.isAssignableFrom(type)) {
                 @SuppressWarnings({ "unchecked", "rawtypes" })
-                Object value = Enum.valueOf((Class<Enum>) type, node.asText());
+                Object value = Enum.valueOf((Class<Enum>) type, node.asString());
                 return value;
             }
             // Fallback: plain text representation.
-            return node.asText();
+            return node.asString();
         } catch (RuntimeException e) {
             throw new IllegalArgumentException(
                     "Could not convert value [" + node + "] to type [" + type.getName()

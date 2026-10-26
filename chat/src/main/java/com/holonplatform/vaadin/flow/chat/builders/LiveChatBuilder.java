@@ -3,12 +3,12 @@ package com.holonplatform.vaadin.flow.chat.builders;
 import com.holonplatform.vaadin.flow.chat.components.LiveChat;
 import com.holonplatform.vaadin.flow.chat.internal.DefaultLiveChatBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
-import com.vaadin.collaborationengine.UserInfo;
+import com.holonplatform.vaadin.flow.chat.ChatUser;
 
 /**
  * Fluent builder for {@link LiveChat} components.
  *
- * <p>Obtained via {@link LiveChat#builder(UserInfo)}.
+ * <p>Obtained via {@link LiveChat#builder(ChatUser)}.
  *
  * <h3>Single-channel (in-memory)</h3>
  * <pre>{@code
@@ -46,10 +46,9 @@ public interface LiveChatBuilder extends LiveChatConfigurator<LiveChatBuilder>,
      * @param userInfo information about the user owning this chat session (not null)
      * @return a new {@link LiveChatBuilder}
      */
-    static LiveChatBuilder create(UserInfo userInfo) {
+    static LiveChatBuilder create(ChatUser userInfo) {
         return new DefaultLiveChatBuilder(userInfo);
     }
 }
-
 
 
