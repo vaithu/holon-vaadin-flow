@@ -17,12 +17,14 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouterLink;
 
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.GridToolbar;
@@ -65,6 +67,10 @@ public class BulkImportExportDemoView extends Div {
                 new Paragraph("Load and extract records in bulk, in CSV or Excel, with batched progress and "
                         + "strict all-or-nothing semantics: if one row is wrong, nothing is saved and the user "
                         + "is told which row to fix and what a correct value looks like."),
+                new Paragraph(new Span("Looking for the file to fill in? Every import in the application is "
+                        + "listed, with its own template, on the "),
+                        new RouterLink("Import Templates page", ImportTemplatesDemoView.class),
+                        new Span(".")),
                 liveExample(), schemaExample(), wiringExample(), failureExample());
     }
 

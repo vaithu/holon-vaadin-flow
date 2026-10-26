@@ -13,6 +13,10 @@
     <name>${project.groupId}:${project.artifactId}</name>
     <description>Holon Vaadin Flow  interactive component showcase</description>
 
+    <properties>
+        <playwright.version>1.49.0</playwright.version>
+    </properties>
+
     <dependencies>
 
         <dependency>
@@ -39,6 +43,12 @@
             <artifactId>iyen-core</artifactId>
         </dependency>
 
+        <!-- Bulk import/export (CSV + XLSX) -->
+        <dependency>
+            <groupId>com.iyensoft.vaadin</groupId>
+            <artifactId>iyen-io</artifactId>
+        </dependency>
+
         <!-- Chart.js integration -->
         <dependency>
             <groupId>com.holon-platform.vaadin</groupId>
@@ -51,16 +61,50 @@
             <artifactId>holon-vaadin-flow-calendar</artifactId>
         </dependency>
 
-        <!-- Live Chat module (also brings in collaboration-engine transitively) -->
+        <!-- PDF viewer integration -->
+        <dependency>
+            <groupId>com.holon-platform.vaadin</groupId>
+            <artifactId>holon-vaadin-flow-pdf</artifactId>
+        </dependency>
+
+        <!-- PDF generation (OpenPDF based invoice templates) -->
+        <dependency>
+            <groupId>com.holon-platform.vaadin</groupId>
+            <artifactId>holon-vaadin-flow-pdf-generator</artifactId>
+        </dependency>
+
+        <!-- Live Chat module -->
         <dependency>
             <groupId>com.holon-platform.vaadin</groupId>
             <artifactId>holon-vaadin-flow-chat</artifactId>
         </dependency>
 
-        <!-- collaboration-engine: explicit dependency for CollaborationFormSupport demo -->
+        <!-- AI Assistant module — AIAssistant / AIChatClient / DatastoreAIController, see
+             ProductAIAssistantDemoView. Requires the com.vaadin.experimental.aiComponents
+             feature flag (vaadin-featureflags.properties) and @Push (DemoApplication). -->
         <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>collaboration-engine</artifactId>
+            <groupId>com.holon-platform.vaadin</groupId>
+            <artifactId>holon-vaadin-flow-ai-assistant</artifactId>
+        </dependency>
+
+        <!-- Spring AI Ollama starter — provides the ChatModel bean wrapped by
+             SpringAILLMProvider, backed by a locally-running Ollama server (free, no API key).
+             Install from https://ollama.com, then `ollama pull llama3.2` and `ollama serve`
+             (or let the Spring AI auto-config pull it on startup, see application.properties). -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
+
+        <!-- Apache PDFBox — server-side text extraction for InvoiceAIFormFillDemoView. Ollama's
+             chat API (via Spring AI) forwards any attachment as a raw "image" regardless of its
+             real MIME type, so a text-only local model never actually reads an attached PDF's
+             content; extracting the text ourselves and sending it as plain chat text sidesteps
+             that and works with any text model. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
         </dependency>
 
         <!-- Vaadin dev server (dev mode only  excluded from production) -->
@@ -83,6 +127,12 @@
             <version>${holon.jpa.datastore.version}</version>
         </dependency>
 
+        <!-- Holon workflow engine + Spring Boot starter (order approval demo) -->
+        <dependency>
+            <groupId>com.holon-platform.workflow</groupId>
+            <artifactId>holon-workflow-spring-boot</artifactId>
+        </dependency>
+
         <!-- Spring Boot persistence module  provides @EntityScan (moved here in Spring Boot 4) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -92,6 +142,14 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+        </dependency>
+
+        <!-- Playwright end-to-end tests; only run with -De2e=true against a live app -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- H2 in-memory database (demo persistence) -->
@@ -235,5 +293,4 @@
     </profiles>
 
 </project>
-
 

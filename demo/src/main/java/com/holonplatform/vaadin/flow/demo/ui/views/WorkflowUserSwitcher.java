@@ -12,9 +12,8 @@ import com.vaadin.flow.component.select.Select;
 /**
  * Toolbar that lets the demo act as any of the three workflow users.
  *
- * <p>Shared by the three workflow views so that switching identity in one of
- * them is immediately reflected in the others — the selection lives in the
- * Vaadin session, see {@link DemoCurrentUser}.
+ * <p>The selection lives in the Vaadin session (see {@link DemoCurrentUser}),
+ * so it survives navigation away from the workflow page and back.
  */
 public class WorkflowUserSwitcher extends HorizontalLayout {
 

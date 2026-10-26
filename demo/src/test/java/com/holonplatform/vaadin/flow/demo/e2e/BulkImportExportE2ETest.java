@@ -7,7 +7,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import javax.imageio.ImageIO;
 
@@ -77,6 +81,9 @@ class BulkImportExportE2ETest {
     private static final String BASE_URL = System.getenv().getOrDefault("APP_URL",
             System.getProperty("e2e.baseUrl", "http://localhost:8080"));
     private static final String VIEW_URL = BASE_URL + "/bulk-import-export";
+
+    /** The catalogue page listing every import the application offers. */
+    private static final String TEMPLATES_URL = BASE_URL + "/import-templates";
 
     /** Headed by default, because the point of this test is to be watched. */
     private static final boolean HEADLESS = Boolean.parseBoolean(System.getProperty("e2e.headless", "false"));
@@ -199,9 +206,9 @@ class BulkImportExportE2ETest {
         Locator dialog = awaitDialog("Import Product records");
         assertThat(dialogOverlay()).isVisible();
 
-        page.getByText("Show the required file format").click();
-        assertThat(dialog.getByText("Thermal Printer TP-80").first()).isVisible();
-        assertThat(dialog.getByText("all or nothing")).isVisible();
+        formatPanel("Import Product records").click();
+        assertThat(textInDialog("Import Product records", "Thermal Printer TP-80")).isVisible();
+        assertThat(textInDialog("Import Product records", "all or nothing")).isVisible();
 
         snapshot("import-dialog-format-preview.png");
 
@@ -232,12 +239,12 @@ class BulkImportExportE2ETest {
         narrate("Uploading 4 rows - rows 1 and 2 are perfectly valid");
         upload(badFile);
 
-        Locator dialog = dialogTitled("Import Product records");
-        dialog.getByText("Nothing was imported.").waitFor();
+        Locator dialog = dialogBody("Import Product records");
+        textInDialog("Import Product records", "Nothing was imported.").waitFor();
 
         narrate("All or nothing: the valid rows were written, then undone along with the bad one");
-        assertThat(dialog.getByText("Every change was undone")).isVisible();
-        String report = dialog.innerText().replaceAll("\\s+", " ");
+        assertThat(textInDialog("Import Product records", "Every change was undone")).isVisible();
+        String report = dialogText("Import Product records");
         say("   report: " + report);
         assertTrue(report.contains("Price"), "The report must name the offending column:\n" + report);
         assertTrue(report.contains("many"), "The report must quote the value found:\n" + report);
@@ -274,11 +281,11 @@ class BulkImportExportE2ETest {
         narrate("Watch the progress bar: rows are read, batched, and written");
         upload(goodFile);
 
-        Locator dialog = dialogTitled("Import Product records");
-        dialog.getByText("Imported 3 Product record(s).").waitFor();
+        Locator dialog = dialogBody("Import Product records");
+        textInDialog("Import Product records", "Imported 3 Product record(s).").waitFor();
 
-        assertThat(dialog.getByText("Read 3 row(s)")).isVisible();
-        say("   " + dialog.innerText().replaceAll("\\s+", " "));
+        assertThat(textInDialog("Import Product records", "Read 3 row(s)")).isVisible();
+        say("   " + dialogText("Import Product records"));
         snapshot("import-success-report.png");
 
         narrate("Done - the button even changes from Close to Done");
@@ -304,18 +311,19 @@ class BulkImportExportE2ETest {
         openOptionsMenu();
         menuItem("Export Products").click();
 
-        Locator dialog = awaitDialog("Export Product records");
-        assertThat(dialogOverlay()).isVisible();
-        assertThat(dialog.getByText("You will get:")).isVisible();
+        Locator dialog = awaitDialog("Export Product records");        assertThat(dialogOverlay()).isVisible();
+        assertThat(textInDialog("Export Product records", "You will get:")).isVisible();
 
         narrate("Choosing CSV updates the description and the file name you will receive");
-        dialog.getByRole(AriaRole.RADIO, namedIn("CSV")).click();
-        assertThat(dialog.getByText("You will get: products.csv")).isVisible();
+        // the radio's ARIA role sits on an input inside the component's shadow root, where its
+        // accessible name is not resolvable, so match the component by its visible label instead
+        dialog.locator("vaadin-radio-button").filter(new Locator.FilterOptions().setHasText("CSV")).first().click();
+        assertThat(textInDialog("Export Product records", "You will get: product-export.csv")).isVisible();
         snapshot("export-dialog-csv.png");
 
         narrate("Exporting every matching record - not just the page on screen");
         Download download = page.waitForDownload(
-                () -> dialog.getByRole(AriaRole.BUTTON, namedIn("Export to CSV")).click());
+                () -> dialog.getByRole(AriaRole.BUTTON, namedIn("Export to CSV")).first().click());
         Path exported = DOWNLOADS.resolve(download.suggestedFilename());
         download.saveAs(exported);
 
@@ -334,6 +342,59 @@ class BulkImportExportE2ETest {
     }
 
     // =========================================================================
+    // 5 — the template catalogue answers "which file do I fill in?" in one place
+    // =========================================================================
+
+    @Test
+    @Order(5)
+    @DisplayName("The templates page offers a template for every import the application has")
+    void templatesPageListsEveryImport() throws Exception {
+        openTemplatesView();
+
+        narrate("One card per import, each explaining what it loads and how many columns it needs");
+        assertThat(page.getByRole(AriaRole.HEADING, named("Product"))).isVisible();
+        assertThat(page.getByRole(AriaRole.HEADING, named("Sales order"))).isVisible();
+        assertThat(page.getByText("of them required").first()).isVisible();
+
+        narrate("Every card carries its own template, in both formats");
+        Locator orderCard = page.locator("[data-import-key='sales-order']");
+        Download download = page.waitForDownload(
+                () -> orderCard.getByText("Excel template (.xlsx)").first().click());
+        Path template = DOWNLOADS.resolve(download.suggestedFilename());
+        download.saveAs(template);
+
+        assertEquals("sales-order-import-template.xlsx", download.suggestedFilename(),
+                "Each template should be named after the records it loads");
+        assertTrue(Files.size(template) > 0, "The downloaded template is empty");
+        say("   saved " + template.toAbsolutePath() + " (" + Files.size(template) + " bytes)");
+
+        narrate("The same format description as the import dialog, without leaving the page");
+        orderCard.locator("vaadin-details").first().click();
+        assertThat(orderCard.getByText("SO-2024-0117").first()).isVisible();
+        snapshot("import-templates-page.png");
+
+        narrate("And the whole set in one zip, for the customer who wants everything at once");
+        Download archive = page.waitForDownload(
+                () -> page.getByText("Download all Excel templates (.zip)").first().click());
+        Path zip = DOWNLOADS.resolve(archive.suggestedFilename());
+        archive.saveAs(zip);
+
+        assertEquals("import-templates-xlsx.zip", archive.suggestedFilename());
+        try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
+            List<String> names = new ArrayList<>();
+            ZipEntry entry;
+            while ((entry = in.getNextEntry()) != null) {
+                names.add(entry.getName());
+                assertTrue(in.readAllBytes().length > 0, "Template " + entry.getName() + " is empty");
+            }
+            say("   archive holds " + names);
+            assertEquals(2, names.size(), "The archive should hold one template per import: " + names);
+        }
+
+        narrate("So nobody has to ask which spreadsheet to fill in, or where to find it");
+    }
+
+    // =========================================================================
     // Steps
     // =========================================================================
 
@@ -348,8 +409,14 @@ class BulkImportExportE2ETest {
         narrate("Bulk Import & Export - " + VIEW_URL);
     }
 
-    private void openOptionsMenu() {
-        page.getByRole(AriaRole.BUTTON, named("Grid options")).first().click();
+    private void openTemplatesView() {
+        page.navigate(TEMPLATES_URL);
+        page.getByRole(AriaRole.HEADING, named("Import Templates")).waitFor();
+        installNarrationBanner();
+        narrate("Import Templates - " + TEMPLATES_URL);
+    }
+
+    private void openOptionsMenu() {        page.getByRole(AriaRole.BUTTON, named("Grid options")).first().click();
     }
 
     private void openImportDialog() {
@@ -368,20 +435,28 @@ class BulkImportExportE2ETest {
      * Count the grid rows matching a text, filtering the grid through the toolbar's search field
      * first. Filtering avoids any dependency on how many rows the virtualised grid viewport
      * happens to have rendered.
+     *
+     * <p>
+     * Cells are counted rather than rows: a Vaadin grid row is a {@code <tr>} inside the
+     * component's shadow root whose text is supplied by slotted
+     * {@code <vaadin-grid-cell-content>} elements, so the row element itself contains no text to
+     * match on.
+     * </p>
      */
     private int rowsMatching(String text) {
         Locator search = page.getByLabel("Search").first();
         search.fill(text);
         search.press("Enter");
-        Locator rows = page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(text));
-        // the grid re-renders asynchronously; give the first row a chance to appear before
+        Locator cells = page.locator("#bulk-io-products vaadin-grid-cell-content:visible")
+                .filter(new Locator.FilterOptions().setHasText(text));
+        // the grid re-renders asynchronously; give the first cell a chance to appear before
         // counting, while still tolerating the legitimate zero-result case
         try {
-            rows.first().waitFor(new Locator.WaitForOptions().setTimeout(4000));
+            cells.first().waitFor(new Locator.WaitForOptions().setTimeout(4000));
         } catch (RuntimeException expectedWhenNoMatches) {
             say("   no grid rows matched '" + text + "'");
         }
-        int count = rows.count();
+        int count = cells.count();
         say("   grid shows " + count + " row(s) matching '" + text + "'");
         return count;
     }
@@ -412,9 +487,9 @@ class BulkImportExportE2ETest {
      * <p>
      * Vaadin keeps the dialog's content in the light DOM of the {@code <vaadin-dialog>} element
      * but paints it through a separate {@code <vaadin-dialog-overlay>}, which leaves the host
-     * itself with a zero-sized box. The host is therefore the right element to scope content
-     * queries to, but never the right element to assert visibility on - use
-     * {@link #dialogOverlay()} for that.
+     * itself with a zero-sized box. The host is therefore the right element to assert openness
+     * on, but never the right element to assert visibility on - use {@link #dialogOverlay()} for
+     * that, and {@link #dialogBody(String)} to reach the content.
      * </p>
      */
     private Locator dialogTitled(String title) {
@@ -426,11 +501,48 @@ class BulkImportExportE2ETest {
         return page.locator("vaadin-dialog-overlay[opened]").first();
     }
 
+    /**
+     * The content scope of the open dialog.
+     *
+     * <p>
+     * Where the content lives depends on how the dialog was built: content added as children
+     * stays in the light DOM of the {@code <vaadin-dialog>} host and is only slotted into the
+     * overlay, while content supplied through a renderer is created inside the overlay itself.
+     * Both elements are therefore in scope; only one of them ever holds a given piece of text.
+     * </p>
+     */
+    private Locator dialogBody(String title) {
+        return page.locator("vaadin-dialog[opened][aria-label=\"" + title + "\"], vaadin-dialog-overlay[opened]");
+    }
+
+    /** Find a piece of text anywhere in the open dialog. */
+    private Locator textInDialog(String title, String text) {
+        return dialogBody(title).getByText(text).first();
+    }
+
+    /** The whole visible text of the open dialog, whitespace-normalised. */
+    private String dialogText(String title) {
+        return String.join(" ", dialogBody(title).allInnerTexts()).replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * Expand the collapsible "what the file must look like" panel.
+     *
+     * <p>
+     * Its summary text is rendered inside the component's shadow root rather than as a text node,
+     * so it cannot be found by text; the collapsed panel is just the summary, so clicking the
+     * component itself is both simpler and more robust.
+     * </p>
+     */
+    private Locator formatPanel(String dialogTitle) {
+        return dialogBody(dialogTitle).locator("vaadin-details").first();
+    }
+
     /** Wait for a dialog to be open and painted, and return its content scope. */
     private Locator awaitDialog(String title) {
         dialogTitled(title).waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED));
         dialogOverlay().waitFor();
-        return dialogTitled(title);
+        return dialogBody(title);
     }
 
     // =========================================================================

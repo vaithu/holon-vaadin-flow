@@ -52,7 +52,10 @@ public final class DemoMainLayout extends AppLayout {
                 .colorTheme(ShellColor.GRADIENT)
                 .withSearch("Filter components")
                 .withFooter(createDrawerFooter())
-                .withCollapse();
+                .withCollapse()
+                // Keeps ~130 nav items out of every page load's UIDL: groups ship a single
+                // placeholder child and materialise on expand / when they own the active route.
+                .withLazyItems();
 
         // Layout & Structure
         nav.withNavItem("Layout & Structure")
@@ -117,6 +120,8 @@ public final class DemoMainLayout extends AppLayout {
                         new SideNavItem("ItemListing Matrix",      ItemListingMatrixDemoView.class, VaadinIcon.GRID_H.create()),
                         new SideNavItem("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY.create()),
                         new SideNavItem("ListingBundle",           ListingBundleDemoView.class,       VaadinIcon.DATABASE.create()),
+                        new SideNavItem("Product AI Assistant",    ProductAIAssistantDemoView.class,  VaadinIcon.MAGIC.create()),
+                        new SideNavItem("Invoice AI Form Fill",    InvoiceAIFormFillDemoView.class,   VaadinIcon.FILE_TEXT.create()),
                         new SideNavItem("FilterPanel",             FilterPanelDemoView.class,         VaadinIcon.FILTER.create()),
                         new SideNavItem("Chart of Accounts",       ChartOfAccountsDemoView.class,     VaadinIcon.BOOK.create()),
                         new SideNavItem("MasterDetail (Products)", MasterDetailDemoV2.class,          VaadinIcon.SPLIT.create()),
@@ -184,6 +189,8 @@ public final class DemoMainLayout extends AppLayout {
                         new SideNavItem("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.BROWSER.create()),
                         new SideNavItem("GridHeader",         GridHeaderDemoView.class,         VaadinIcon.GRID_BIG.create()),
                         new SideNavItem("GridToolbar",        GridToolbarDemoView.class,        VaadinIcon.TOOLBOX.create()),
+                        new SideNavItem("Bulk Import/Export", BulkImportExportDemoView.class,   VaadinIcon.UPLOAD.create()),
+                        new SideNavItem("Import Templates",   ImportTemplatesDemoView.class,    VaadinIcon.FILE_TABLE.create()),
                         new SideNavItem("ComponentView",      ComponentViewDemoView.class,      VaadinIcon.EYE.create()),
                         new SideNavItem("Preview",            PreviewDemoView.class,            VaadinIcon.PICTURE.create()),
                         new SideNavItem("Title",              TitleDemoView.class,              VaadinIcon.FONT.create()),
@@ -210,6 +217,8 @@ public final class DemoMainLayout extends AppLayout {
                 .prefixComponent(VaadinIcon.LINE_CHART.create())
                 .withItems(
                         new SideNavItem("ChartJs",  ChartJsDemoView.class,  VaadinIcon.LINE_CHART.create()),
+                        new SideNavItem("PdfViewer", PdfViewerDemoView.class, VaadinIcon.FILE_TEXT.create()),
+                        new SideNavItem("PdfGenerator", PdfGeneratorDemoView.class, VaadinIcon.FILE_PROCESS.create()),
                         new SideNavItem("Calendar", CalendarDemoView.class, VaadinIcon.CALENDAR.create()),
                         new SideNavItem("Carousel", CarouselDemoView.class, VaadinIcon.PICTURE.create()),
                         new SideNavItem("LiveChat", LiveChatDemoView.class, VaadinIcon.CHAT.create())
@@ -256,6 +265,13 @@ public final class DemoMainLayout extends AppLayout {
                         new SideNavItem("Sign Up",       SignUpPageDemoView.class,    VaadinIcon.USER.create()),
                         new SideNavItem("Reset Password", ResetPasswordPageDemoView.class, VaadinIcon.KEY.create()),
                         new SideNavItem("Two Step Verification", TwoStepVerificationPageDemoView.class, VaadinIcon.SHIELD.create())
+                )
+                .add();
+
+        nav.withNavItem("Workflow")
+                .prefixComponent(VaadinIcon.TASKS.create())
+                .withItems(
+                        new SideNavItem("Order workflow", OrderWorkflowDemoView.class, VaadinIcon.CLIPBOARD_CHECK.create())
                 )
                 .add();
 

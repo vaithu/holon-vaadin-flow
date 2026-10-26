@@ -4,7 +4,6 @@ const VIEWER = '#demo-pdf-viewer';
 
 async function openViewer(page: Page) {
   await page.goto('/pdf-viewer');
-  // The first visit downloads PDF.js from the CDN, which can take a moment.
   await expect(page.locator('#demo-pdf-state')).toContainText('Loaded 6 pages', { timeout: 60_000 });
   await expect(page.locator(`${VIEWER} .pdfViewer .page`)).toHaveCount(6);
   await expect(page.locator(`${VIEWER} .pdfViewer .page[data-page-number="1"] canvas`)).toBeVisible();
@@ -36,6 +35,39 @@ test.describe('PdfViewer', () => {
     await openViewer(page);
     await page.locator(`${VIEWER} .hpv-thumb`).nth(3).click();
     await expect(page.locator('#demo-pdf-state')).toContainText('on page 4');
+  });
+
+  test('scrolls the selected page to the top of the viewer', async ({ page }) => {
+    await openViewer(page);
+
+    // Pick a page far enough down that the thumbnail itself needs scrolling:
+    // the browser must scroll the thumbnail rail, never the viewer host, or
+    // the chosen page would be dragged out of view.
+    await page.locator(`${VIEWER} .hpv-thumb`).nth(4).click();
+    await expect(page.locator('#demo-pdf-state')).toContainText('on page 5');
+
+    const geometry = await page.$eval(VIEWER, (el: any) => {
+      const viewer = el._pdfViewer;
+      const pageDiv = viewer._pages[viewer.currentPageNumber - 1].div;
+      return {
+        hostScrollTop: Math.round(el.scrollTop),
+        // The scroll container must fit inside the host, otherwise part of the
+        // document lives in a hidden overflow area the user can never reach.
+        hostClientHeight: el.clientHeight,
+        containerHeight: viewer.container.clientHeight,
+        // Distance between the top of the chosen page's content and the top of
+        // the area the user can actually see. PDF.js aligns the page content,
+        // leaving its transparent spacing border just above the fold.
+        offsetFromTop: Math.round(
+          pageDiv.getBoundingClientRect().top + pageDiv.clientTop
+          - viewer.container.getBoundingClientRect().top),
+      };
+    });
+
+    expect(geometry.hostScrollTop).toBe(0);
+    expect(geometry.containerHeight).toBeLessThanOrEqual(geometry.hostClientHeight);
+    expect(geometry.offsetFromTop).toBeGreaterThanOrEqual(-2);
+    expect(geometry.offsetFromTop).toBeLessThanOrEqual(2);
   });
 
   test('zooms in and out', async ({ page }) => {
@@ -103,6 +135,9 @@ test.describe('PdfViewer', () => {
     await expect(layer).toBeVisible();
     await expect(page.locator(`${VIEWER} [data-id="undo"]`)).toBeDisabled();
 
+    // The showcase page is long, so make sure the page is actually in the viewport
+    // before synthesising pointer events at its coordinates.
+    await layer.scrollIntoViewIfNeeded();
     const box = (await layer.boundingBox())!;
     await page.mouse.move(box.x + 80, box.y + 80);
     await page.mouse.down();
@@ -165,35 +200,42 @@ test.describe('PdfViewer', () => {
     expect(errors).toEqual([]);
   });
 
-  test('loads the PDF.js assets from a configured base URL', async ({ page }) => {
-    // Proves the self-hosting path end to end: a second, independent origin is
-    // used instead of the built-in jsDelivr default. unpkg serves the very same
-    // pdfjs-dist package, so it stands in for a locally hosted copy without
-    // committing several megabytes of assets to the repository.
-    const alternateBase = 'https://unpkg.com/pdfjs-dist@6.4.299';
-
-    const requested: string[] = [];
+  test('loads the PDF.js assets from the application itself, not a CDN', async ({ page }) => {
+    // The whole point of self-hosting: no third party is contacted to render a document.
+    const external: string[] = [];
+    const selfHosted: string[] = [];
     page.on('request', (request) => {
       const url = request.url();
-      if (url.includes('pdfjs-dist')) {
-        requested.push(url);
+      if (/pdfjs|pdf\.min\.mjs|pdf\.worker|pdf_viewer/i.test(url)) {
+        (url.startsWith('http://localhost:') ? selfHosted : external).push(url);
       }
     });
 
-    await page.goto('/pdf-viewer');
-    await expect(page.locator('#demo-pdf-state')).toContainText('Loaded 6 pages', { timeout: 60_000 });
+    await openViewer(page);
 
-    // Re-point the viewer, which must re-import the engine and reload the document.
-    requested.length = 0;
-    await page.locator(VIEWER).evaluate((element, base) => {
-      (element as unknown as { pdfJsBaseUrl: string }).pdfJsBaseUrl = base;
-    }, alternateBase);
+    expect(external).toEqual([]);
+    expect(selfHosted.some((url) => url.includes('/pdfjs/build/pdf.min.mjs'))).toBe(true);
+    expect(selfHosted.some((url) => url.includes('/pdfjs/web/pdf_viewer.mjs'))).toBe(true);
+  });
+
+  test('can be pointed at an external base URL when a deployment wants one', async ({ page }) => {
+    // Proves the override path still works, using the public CDN build of the pinned version.
+    const cdnRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('cdn.jsdelivr.net')) {
+        cdnRequests.push(request.url());
+      }
+    });
+
+    await openViewer(page);
+
+    await page.locator(VIEWER).evaluate((element) => {
+      (element as unknown as { pdfJsBaseUrl: string }).pdfJsBaseUrl = 'cdn';
+    });
 
     await expect(page.locator(`${VIEWER} .pdfViewer .page`)).toHaveCount(6, { timeout: 60_000 });
     await expect(page.locator(`${VIEWER} .pdfViewer .page[data-page-number="1"] canvas`)).toBeVisible();
-
-    expect(requested.some((url) => url.startsWith(`${alternateBase}/build/pdf.min.mjs`))).toBe(true);
-    expect(requested.every((url) => url.startsWith('https://unpkg.com/'))).toBe(true);
+    expect(cdnRequests.some((url) => url.includes('/build/pdf.min.mjs'))).toBe(true);
   });
 
 });

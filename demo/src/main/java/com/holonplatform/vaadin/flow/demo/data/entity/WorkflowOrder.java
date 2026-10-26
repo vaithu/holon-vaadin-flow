@@ -25,9 +25,11 @@ import java.math.BigDecimal;
  * escalated to a director after 7 days, then the director signs off
  * unconditionally.
  *
- * <p>The entity name must be the lower-cased simple class name, because that is
- * the {@code DataTarget} Holon derives for the bean and the JPA Datastore
- * resolves the target against the JPA entity name; the table name is free.
+ * <p>This class is the only workflow code the demo had to write for the order:
+ * the starter discovers it and registers the repository, the engine and the JPA
+ * mapping around it. The entity name must match the Holon data target — the
+ * lower-cased simple class name — and the repository says so at startup if it
+ * does not; the table name is free.
  */
 @Entity(name = "workfloworder")
 @Table(name = "wf_order",
@@ -52,7 +54,6 @@ public class WorkflowOrder extends WorkflowDocument {
 
     public WorkflowOrder(String tenantId, String customerName, BigDecimal amount, String createdBy) {
         setTenantId(tenantId);
-        setDocumentType("order");
         setTitle(customerName + " order");
         setAmount(amount);
         setCreatedBy(createdBy);

@@ -159,10 +159,14 @@ public class SideNavDemoView extends Div {
                 // withCollapse() appends a chevron Button at the bottom of the wrapper.
                 // On click it toggles CSS class "sidenav-host--collapsed" on the host Div.
                 // menu.css handles all visual transitions:
-                //   • wrapper width → --sidenav-collapsed-width (3.25 rem)
-                //   • item text hidden by overflow:hidden on a fixed-width ::part(link)
-                //   • group label + search field fade via max-height:0 + opacity:0
+                //   • wrapper width → --sidenav-collapsed-width (90px icon rail)
+                //   • item row (::part(content)) becomes a centred 44px square pill and
+                //     the label text is removed from layout with font-size:0
+                //   • sub-items, badges and the item toggle chevron are hidden
+                //   • group label collapses to a "•••" separator; search field fades out
                 //   • chevron rotates 180° via CSS transform — no icon swap in Java
+                // Labels are mirrored into tooltips while collapsed, so icon-only
+                // items stay identifiable on hover.
                 // Every item MUST have a prefix icon for icon-only mode to be useful.
                 var builder = SideNavBuilder.create()
                     .label("Workspace")

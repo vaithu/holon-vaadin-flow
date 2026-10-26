@@ -5,8 +5,9 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.CollaborationFormSupport;
-import com.vaadin.collaborationengine.UserInfo;
+import com.iyensoft.vaadin.flow.components.collaboration.UserInfo;
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -23,6 +24,8 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.signals.Signal;
@@ -30,6 +33,7 @@ import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Demo page for {@link CollaborationFormSupport}.
@@ -41,11 +45,15 @@ import java.util.List;
  *   <li>Signals — {@code enabledSignal()} drives external reactive components</li>
  *   <li>Live collaboration + invitation — {@code onCollaborationStarted()} pushes
  *       a cross-session toast when the other user enables sharing</li>
+ *   <li>Cross-tab live collaboration — open this page in two separate browser
+ *       tabs with {@code ?user=alice} / {@code ?user=bob} to see real-time
+ *       presence (avatar group) and field sync between two genuinely separate
+ *       sessions, the same way {@link LiveChatDemoView} does.</li>
  * </ol>
  */
 @PageTitle("CollaborationFormSupport – Holon Demo")
 @Route(value = "collaboration-form-support", layout = DemoMainLayout.class)
-public class CollaborationFormSupportDemoView extends Div {
+public class CollaborationFormSupportDemoView extends Div implements BeforeEnterObserver {
 
     // ── Demo bean ─────────────────────────────────────────────────────────────
 
@@ -92,31 +100,61 @@ public class CollaborationFormSupportDemoView extends Div {
         new Contact(3L, "Carol Torres",  "carol@example.com",  "UX Designer",     31, LocalDate.of(1994, 11, 5),  ContactStatus.NEW)
     );
 
+    // ── Cross-tab personas — pick identity from a ?user= query parameter so
+    // each browser tab represents a genuinely separate session, the same way
+    // LiveChatDemoView does. Without this, every tab would create a UserInfo
+    // with the same hard-coded id and presence entries would just overwrite
+    // each other instead of showing two distinct users. ───────────────────────
+
+    private record Persona(String id, String label, String avatar) {
+        UserInfo toUserInfo() {
+            return new UserInfo(id, label, avatar);
+        }
+    }
+
+    private static final List<Persona> PERSONAS = List.of(
+        new Persona("alice", "Alice 👩\u200d💻", "https://i.pravatar.cc/40?u=alice-live"),
+        new Persona("bob",   "Bob 👨\u200d💻",   "https://i.pravatar.cc/40?u=bob-live")
+    );
+
+    private transient Persona currentPersona;
+
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public CollaborationFormSupportDemoView() {
         addClassName("app-view");
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        Map<String, List<String>> params = event.getLocation().getQueryParameters().getParameters();
+        List<String> userParam = params.getOrDefault("user", List.of());
+        String userId = userParam.isEmpty() ? null : userParam.getFirst().toLowerCase();
+        currentPersona = PERSONAS.stream()
+                .filter(p -> p.id().equals(userId))
+                .findFirst()
+                .orElse(PERSONAS.getFirst());
 
         var examples = ResponsiveDiv.flex().column().gapL().build();
-        examples.add(optionAExample(), signalsExample(), liveCollabExample());
+        examples.add(optionAExample(), signalsExample(), liveCollabExample(), crossTabExample());
 
         add(
             new H1("CollaborationFormSupport"),
             new Paragraph("A single helper that wraps CollaborationBinder and adds an opt-in " +
                 "\"Collaborate\" toggle to any form. Off by default — behaves like a plain " +
                 "BeanValidationBinder. Powered by Vaadin Signals for reactive UI state and " +
-                "CollaborationMap for cross-session invitations."),
+                "shared Signals maps for cross-session invitations."),
             examples
         );
     }
+
 
     // ── Example 1 — Option A + Option B side by side ──────────────────────────
 
     private DemoExample optionAExample() {
 
         // ── User: Alice — Option A (generateFormLayout)  ──────────────────────
-        var alice = new UserInfo("demo-user-a", "Alice");
-        alice.setImage("https://i.pravatar.cc/40?u=alice");
+        var alice = new UserInfo("demo-user-a", "Alice", "https://i.pravatar.cc/40?u=alice");
         var collabA = CollaborationFormSupport.of(Contact.class, alice);
 
         FormLayout formA = collabA.generateFormLayout(
@@ -137,8 +175,7 @@ public class CollaborationFormSupportDemoView extends Div {
                 "Option A — generateFormLayout()", collabA, formA, saveBtnA);
 
         // ── User: Bob — Option B (autoBindFields) ─────────────────────────────
-        var bob = new UserInfo("demo-user-b", "Bob");
-        bob.setImage("https://i.pravatar.cc/40?u=bob");
+        var bob = new UserInfo("demo-user-b", "Bob", "https://i.pravatar.cc/40?u=bob");
         var collabB = CollaborationFormSupport.of(Contact.class, bob);
 
         var nameField  = new TextField("Full name");
@@ -203,8 +240,7 @@ public class CollaborationFormSupportDemoView extends Div {
 
     private DemoExample signalsExample() {
 
-        var carol = new UserInfo("signal-demo-user", "Carol");
-        carol.setImage("https://i.pravatar.cc/40?u=carol");
+        var carol = new UserInfo("signal-demo-user", "Carol", "https://i.pravatar.cc/40?u=carol");
         var collab = CollaborationFormSupport.of(Contact.class, carol);
 
         FormLayout form = collab.generateFormLayout("id");
@@ -274,11 +310,9 @@ public class CollaborationFormSupportDemoView extends Div {
 
     private DemoExample liveCollabExample() {
 
-        var userA = new UserInfo("live-user-a", "Alice 👩\u200d💻");
-        userA.setImage("https://i.pravatar.cc/40?u=alice-live");
+        var userA = new UserInfo("live-user-a", "Alice 👩\u200d💻", "https://i.pravatar.cc/40?u=alice-live");
 
-        var userB = new UserInfo("live-user-b", "Bob 👨\u200d💻");
-        userB.setImage("https://i.pravatar.cc/40?u=bob-live");
+        var userB = new UserInfo("live-user-b", "Bob 👨\u200d💻", "https://i.pravatar.cc/40?u=bob-live");
 
         var collabA = CollaborationFormSupport.of(Contact.class, userA);
         var collabB = CollaborationFormSupport.of(Contact.class, userB);
@@ -338,7 +372,7 @@ public class CollaborationFormSupportDemoView extends Div {
                              "Click \"Stop sharing\" on one panel to pause its sync; its fields " +
                              "keep the last values locally. Click \"Collaborate\" again to " +
                              "re-join the shared topic. When one user re-enables, the other " +
-                             "receives a real-time invitation toast via CE CollaborationMap.")
+                             "receives a real-time invitation toast via a shared Signals map.")
                 .build();
 
         var panelRow = ResponsiveDiv.flex()
@@ -362,17 +396,98 @@ public class CollaborationFormSupportDemoView extends Div {
                     Notification.show(inviter + " started collaborating — join them!",
                         5000, Notification.Position.BOTTOM_END));
 
-                // Both point at the same topicId — CE immediately syncs both binders.
+                // Both point at the same topicId — both instances immediately sync via shared Signals.
                 collabA.setEntity("contact/42", contact);
                 collabB.setEntity("contact/42", contact);
-                collabA.enable();   // activates collabBinder.setTopic(topicId, draftSupplier)
+                collabA.enable();   // seeds/joins the shared field signals for this topic
                 collabB.enable();   // both now subscribed → real-time sync
 
                 // Type on either side → changes appear instantly on the other.
-                // Click "Stop sharing" → CE disconnects, fields retain values locally.
-                // Click "Collaborate" again → re-joins, CE seeds from current draft.
+                // Click "Stop sharing" → disconnects, fields retain values locally.
+                // Click "Collaborate" again → re-joins, adopts the current shared value.
                 """);
     }
+
+    // ── Example 4 — Cross-tab live collaboration via ?user= ────────────────────
+
+    /**
+     * Unlike {@link #liveCollabExample()} (which shows both participants side by
+     * side in one browser tab for convenience), this example represents a
+     * single real user. Open this page in two separate browser tabs with
+     * {@code ?user=alice} and {@code ?user=bob} to see presence (avatar group)
+     * and field sync work across genuinely separate sessions — the same way
+     * {@link LiveChatDemoView} demonstrates for chat.
+     */
+    private DemoExample crossTabExample() {
+        Persona other = PERSONAS.stream()
+                .filter(p -> !p.id().equals(currentPersona.id()))
+                .findFirst()
+                .orElseThrow();
+
+        var collab = CollaborationFormSupport.of(Contact.class, currentPersona.toUserInfo());
+
+        var contactSelect = new Select<Contact>();
+        contactSelect.setLabel("Select contact to edit");
+        contactSelect.setItems(CONTACTS);
+        contactSelect.setItemLabelGenerator(Contact::getName);
+        contactSelect.setValue(CONTACTS.getFirst());
+
+        var panel = buildUserPanel("You are: " + currentPersona.label(), collab);
+
+        contactSelect.addValueChangeListener(e -> {
+            Contact c = e.getValue();
+            if (c == null) { collab.clearEntity(); return; }
+            collab.setEntity("cross-tab-demo/contact/" + c.getId(), c);
+            collab.enable();
+        });
+
+        var container = new Div() {
+            @Override
+            protected void onAttach(AttachEvent ae) {
+                super.onAttach(ae);
+                collab.setEntity("cross-tab-demo/contact/" + CONTACTS.getFirst().getId(), CONTACTS.getFirst());
+                collab.onCollaborationStarted(panel, inviter ->
+                        showInvitation(inviter + " started collaborating — join them!"));
+                collab.enable();
+            }
+        };
+
+        String otherTabUrl = "collaboration-form-support?user=" + other.id();
+        var openOtherTab = new Button("Open as " + other.label(), VaadinIcon.EXTERNAL_LINK.create(),
+                e -> UI.getCurrent().getPage().open(otherTabUrl, "_blank"));
+        openOtherTab.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+
+        var tip = Alert.builder(Alert.Variant.INFO)
+                .title("You are " + currentPersona.label() + " in this tab")
+                .description("This panel is a real, standalone session — not a side-by-side demo. " +
+                             "Click \"" + openOtherTab.getText() + "\" (or open " + otherTabUrl +
+                             " in another tab manually) to join as " + other.label() +
+                             ". Both tabs share the same topic, so the avatar group shows both " +
+                             "of you live and edits sync instantly between the two sessions.")
+                .build();
+
+        container.add(tip, openOtherTab, contactSelect, panel);
+
+        return new DemoExample(
+                "Cross-tab Live Collaboration (?user=alice / ?user=bob)", container, """
+                // Each browser tab picks its identity from a query parameter, exactly
+                // like LiveChatDemoView — this is what makes presence/sync actually
+                // observable across two real, separate sessions instead of one tab
+                // simulating both sides.
+                @Override
+                public void beforeEnter(BeforeEnterEvent event) {
+                    String userId = event.getLocation().getQueryParameters()
+                        .getParameters().getOrDefault("user", List.of("alice")).getFirst();
+                    UserInfo me = resolvePersona(userId);
+                    var collab = CollaborationFormSupport.of(Contact.class, me);
+                    collab.setEntity("cross-tab-demo/contact/1", contact);
+                    collab.enable();
+                    toolbar.add(collab.avatarGroup(), collab.toggleButton());
+                }
+                // Open this URL in two tabs: ?user=alice and ?user=bob.
+                """);
+    }
+
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -476,7 +591,6 @@ public class CollaborationFormSupportDemoView extends Div {
         n.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
     }
 }
-
 
 
 

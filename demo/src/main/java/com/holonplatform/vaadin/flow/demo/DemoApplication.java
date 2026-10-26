@@ -42,14 +42,15 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
  */
 @SpringBootApplication
 @EntityScan(basePackages = {
-        "com.holonplatform.vaadin.flow.demo.data.entity",          // Product
-        "com.holonplatform.vaadin.flow.chat"                        // ChatRoom, ChatMessage, …
+        "com.holonplatform.vaadin.flow.demo.data.entity",          // Product, WorkflowOrder
+        "com.holonplatform.vaadin.flow.chat"                       // ChatRoom, ChatMessage, …
+        // the wf_* workflow engine entities are added by the workflow starter
 })
 // 1. Vaadin Lumo base — shadow-DOM resets + component internals (must be first)
 // 2. Shell theme     — design tokens + Lumo bridge + app-layout / nav / button / grid / inputs
 // 3. Brand override  — loaded AFTER shell-theme so its :root values WIN
 // 4. App shell       — .app-view, .app-card, .app-badge--* utility classes
-@Push   // Required for Collaboration Kit real-time sync (LiveChat, TypingIndicator, etc.)
+@Push   // Required for Signals-based cross-session real-time sync (LiveChat, CollaborationFormSupport, etc.)
 @StyleSheet(Lumo.STYLESHEET)
 //@StyleSheet(Aura.STYLESHEET)
 @StyleSheet("context://vaadin-shell-theme.css")
@@ -71,4 +72,3 @@ public class DemoApplication implements AppShellConfigurator {
         SpringApplication.run(DemoApplication.class, args);
     }
 }
-

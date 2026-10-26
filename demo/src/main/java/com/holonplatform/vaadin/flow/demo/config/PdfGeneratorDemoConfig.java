@@ -15,27 +15,32 @@
  */
 package com.holonplatform.vaadin.flow.demo.config;
 
-import java.awt.Color;
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.holonplatform.vaadin.flow.pdf.generator.BarcodeService;
-import com.holonplatform.vaadin.flow.pdf.generator.InvoicePdfGenerator;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfGenerator;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfTemplate;
 import com.holonplatform.vaadin.flow.pdf.generator.TemplateRegistry;
-import com.holonplatform.vaadin.flow.pdf.generator.TenantTemplatePreference;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantThemeService;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.layout.Documents;
+import com.holonplatform.vaadin.flow.pdf.generator.layout.PdfDocument;
 
 /**
  * Wires the {@code holon-vaadin-flow-pdf-generator} module into the demo application.
  *
  * <p>
- * The module itself carries no Spring dependency, so the beans are declared here. Collecting every
- * {@link InvoiceTemplate} bean means an application can contribute its own layout simply by
- * publishing one.
+ * The module itself carries no Spring dependency, so the beans are declared here. Because the four
+ * bundled layouts render any {@link PdfDocument}, one registry and one generator serve every
+ * domain the module ships — invoices, receipts, statements, vouchers, dunning letters and the
+ * accounting reports alike.
+ *
+ * <p>
+ * Collecting every {@code PdfTemplate<PdfDocument>} bean means an application can contribute its
+ * own layout simply by publishing one; when it publishes none, the four bundled layouts are used.
  *
  * <p>
  * The sample tenants below are demo data, not library defaults.
@@ -44,59 +49,47 @@ import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
 public class PdfGeneratorDemoConfig {
 
 	/**
-	 * Builds the registry from every {@link InvoiceTemplate} bean in the context, falling back to
-	 * the four bundled layouts when the application contributes none.
-	 * @param templates the discovered templates, never <code>null</code>
+	 * Builds the registry from every layout bean in the context, falling back to the four bundled
+	 * layouts when the application contributes none.
+	 * @param templates the discovered layouts, never <code>null</code>
 	 * @return the template registry
 	 */
 	@Bean
-	public TemplateRegistry invoiceTemplateRegistry(List<InvoiceTemplate> templates) {
-		return templates.isEmpty() ? TemplateRegistry.ofDefaults() : TemplateRegistry.of(templates);
+	public TemplateRegistry<PdfDocument> documentTemplateRegistry(ObjectProvider<PdfTemplate<PdfDocument>> templates) {
+		List<PdfTemplate<PdfDocument>> contributed = templates.stream().toList();
+		return contributed.isEmpty() ? Documents.templates() : TemplateRegistry.of(contributed);
 	}
 
 	/**
-	 * The shared ZXing-backed barcode service used to embed payment QR codes.
-	 * @return the barcode service
-	 */
-	@Bean
-	public BarcodeService barcodeService() {
-		return BarcodeService.get();
-	}
-
-	/**
-	 * The PDF generator.
+	 * The document PDF generator, pre-wired with QR code support and per-document currency
+	 * formatting.
 	 * @param registry the template registry, not <code>null</code>
-	 * @param barcodes the barcode service, not <code>null</code>
+	 * @param themes the tenant theme service, not <code>null</code>
 	 * @return the generator
 	 */
 	@Bean
-	public InvoicePdfGenerator invoicePdfGenerator(TemplateRegistry registry, BarcodeService barcodes) {
-		return InvoicePdfGenerator.builder().registry(registry).barcodes(barcodes).build();
+	public PdfGenerator<PdfDocument> documentPdfGenerator(TemplateRegistry<PdfDocument> registry,
+			TenantThemeService themes) {
+		return Documents.generator(registry, themes);
 	}
 
 	/**
 	 * An in-memory theme service seeded with the demo tenants. A real application would back this
 	 * with its own tenant store.
-	 * @param registry the template registry, not <code>null</code>
 	 * @return the seeded theme service
 	 */
 	@Bean
-	public TenantThemeService tenantThemeService(TemplateRegistry registry) {
-		TenantThemeService service = TenantThemeService.inMemory(registry);
+	public TenantThemeService tenantThemeService() {
+		TenantThemeService service = TenantThemeService.inMemory();
 
 		service.save(TenantTheme.builder("acme").displayName("ACME Logistics, Inc.")
-				.tagline("Freight forwarding & customs brokerage").primaryColor(new Color(20, 27, 65))
-				.accentColor(new Color(245, 130, 32)).textColor(new Color(20, 27, 65)).build());
-		service.saveTemplatePreference(
-				new TenantTemplatePreference("acme", List.of("bold", "modern", "classic"), "bold"));
+				.tagline("Freight forwarding & customs brokerage").brandColors("#141B41", "#F58220")
+				.textColor("#141B41").build(), "bold", "bold", "modern", "classic");
 
 		service.save(TenantTheme.builder("lumen").displayName("Lumen Studio").tagline("Design & brand systems")
-				.primaryColor(new Color(24, 24, 27)).accentColor(new Color(99, 102, 241))
-				.textColor(new Color(24, 24, 27)).build());
-		service.saveTemplatePreference(
-				new TenantTemplatePreference("lumen", List.of("minimal", "modern"), "minimal"));
+				.brandColors("#18181B", "#6366F1").textColor("#18181B").build(), "minimal", "minimal", "modern");
 
-		service.save(TenantTheme.builder("default").displayName("My Company").tagline("").build());
+		service.save(TenantTheme.defaultTheme());
 
 		return service;
 	}

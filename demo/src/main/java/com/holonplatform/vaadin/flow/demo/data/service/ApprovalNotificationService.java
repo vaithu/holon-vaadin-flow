@@ -22,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Collects workflow events into a per-tenant, in-memory notification inbox that
- * {@code MyApprovalsDemoView} renders as a banner.
+ * {@code OrderWorkflowDemoView} renders as a banner.
  *
  * <p>It is a plain {@code @Component} implementing
  * {@link WorkflowEventListener}: the {@code holon-workflow-spring-boot} starter

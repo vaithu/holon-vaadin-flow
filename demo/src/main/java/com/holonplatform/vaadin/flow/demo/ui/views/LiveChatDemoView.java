@@ -2,11 +2,11 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.chat.ChatInvitation;
 import com.holonplatform.vaadin.flow.chat.ChatRoom;
+import com.holonplatform.vaadin.flow.chat.ChatUser;
 import com.holonplatform.vaadin.flow.chat.components.InviteToGroupDialog;
 import com.holonplatform.vaadin.flow.chat.components.LiveChat;
 import com.holonplatform.vaadin.flow.demo.data.service.DemoChatPersistenceService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.vaadin.collaborationengine.UserInfo;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -59,8 +59,8 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
     // ── Pre-defined demo personas ─────────────────────────────────────────────
 
     record DemoUser(String id, String name, String avatar) {
-        UserInfo toUserInfo() {
-            return new UserInfo(id, name, avatar);
+        ChatUser toChatUser() {
+            return new ChatUser(id, name, avatar);
         }
     }
 
@@ -194,8 +194,8 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 "Two panes opened as different users. Messages flow in real time. "
                 + "This requires @Push — already enabled on DemoApplication.");
 
-        UserInfo alice = new UserInfo("alice", "Alice", "https://i.pravatar.cc/150?u=alice");
-        UserInfo bob   = new UserInfo("bob",   "Bob",   "https://i.pravatar.cc/150?u=bob");
+        ChatUser alice = new ChatUser("alice", "Alice", "https://i.pravatar.cc/150?u=alice");
+        ChatUser bob   = new ChatUser("bob",   "Bob",   "https://i.pravatar.cc/150?u=bob");
 
         LiveChat chatAlice = LiveChat.builder(alice)
                 .room("demo-quick")
@@ -229,8 +229,8 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         // Canonical DM room ID — same result computed from either user's perspective
         String dmRoomId = ChatRoom.direct("alice", "bob").getId();  // "dm/alice:bob"
 
-        UserInfo alice = new UserInfo("alice-dm", "Alice", "https://i.pravatar.cc/150?u=alice");
-        UserInfo bob   = new UserInfo("bob-dm",   "Bob",   "https://i.pravatar.cc/150?u=bob");
+        ChatUser alice = new ChatUser("alice-dm", "Alice", "https://i.pravatar.cc/150?u=alice");
+        ChatUser bob   = new ChatUser("bob-dm",   "Bob",   "https://i.pravatar.cc/150?u=bob");
 
         LiveChat chatAlice = LiveChat.builder(alice)
                 .room(dmRoomId)
@@ -262,7 +262,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 + "Messages persist in-memory for the lifetime of the JVM. "
                 + "Click '↑ Load older messages' to page through history.");
 
-        LiveChat chat = LiveChat.builder(currentUser.toUserInfo())
+        LiveChat chat = LiveChat.builder(currentUser.toChatUser())
                 .room("announcements")
                 .withPersistence(chatService)
                 .withTypingIndicator()
@@ -281,7 +281,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 "Channel sidebar with snapshot unread counts. Switch channels to see "
                 + "read-receipt tracking. Page size = 25.");
 
-        LiveChat chat = LiveChat.builder(currentUser.toUserInfo())
+        LiveChat chat = LiveChat.builder(currentUser.toChatUser())
                 .room("general")
                 .withChannels(chatService)
                 .withRoomManagement()
@@ -311,7 +311,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         chatService.joinRoom(currentUser.id(), groupRoom.getId());   // inviter is already a member
 
         // Inviter = current user
-        UserInfo inviterInfo = currentUser.toUserInfo();
+        ChatUser inviterInfo = currentUser.toChatUser();
 
         // ── Mode A: with available users list ──
         var openListMode = new Button("Open invite dialog (user list)", VaadinIcon.USER_CARD.create(),

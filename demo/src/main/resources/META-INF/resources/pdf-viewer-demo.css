@@ -200,9 +200,9 @@
   flex: 1;
 }
 
-/* The viewer itself fills the stage edge to edge. */
+/* The viewer itself fills the stage edge to edge. Note: do not override its
+   "display", the component relies on its own flex column layout. */
 .pdfdemo-stage holon-pdf-viewer {
-  display: block;
   border: none;
 }
 

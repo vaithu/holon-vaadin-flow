@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.workflow;
 
 import com.holonplatform.vaadin.flow.demo.config.WorkflowDemoConfig;
+import com.holonplatform.vaadin.flow.demo.config.SecurityApproverDirectory;
 import com.holonplatform.vaadin.flow.demo.data.entity.WorkflowOrder;
 import com.holonplatform.vaadin.flow.demo.data.service.ApprovalNotificationService;
 import com.holonplatform.workflow.api.ApproverDirectory;
@@ -63,7 +64,7 @@ class WorkflowDemoIntegrationTest {
      * entity package is listed — the starter adds the engine's own entities.
      */
     @SpringBootApplication
-    @Import(WorkflowDemoConfig.class)
+    @Import({WorkflowDemoConfig.class, SecurityApproverDirectory.class})
     @EntityScan(basePackages = "com.holonplatform.vaadin.flow.demo.data.entity")
     static class TestApp {
 

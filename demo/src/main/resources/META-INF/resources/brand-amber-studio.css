@@ -159,7 +159,7 @@
   --toolbar-h:   56px;  --master-w:    290px;
   --master-panel-width:      var(--master-w);
   --toolbar-height:          var(--toolbar-h);
-  --sidenav-collapsed-width: 3.25rem;
+  --sidenav-collapsed-width: 90px;
 
   /* ════════════════════════════════════════════════════════════════
      8d. COMPONENT RING

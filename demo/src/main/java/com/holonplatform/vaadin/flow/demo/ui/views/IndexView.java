@@ -144,7 +144,12 @@ public class IndexView extends Div {
                         BulkItemPickerDemoView.class),
                 new Entry("TransferList",
                         "Dual-panel shuttle component for moving items between Available and Selected panels. Single and all-items transfer in both directions. CSS-grid layout with mobile stack.",
-                        TransferListDemoView.class)
+                        TransferListDemoView.class),
+                new Entry("Workflow — Orders",
+                        "Two-stage document approval driven by the Holon workflow engine: order list, approval inbox, "
+                                + "stage stepper and activity trail on one page. The action bar is rebuilt from the "
+                                + "engine's available actions, so the view never encodes the state machine.",
+                        OrderWorkflowDemoView.class)
         );
 
         for (var entry : entries) {
