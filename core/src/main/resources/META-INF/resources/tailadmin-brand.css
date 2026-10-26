@@ -223,7 +223,7 @@
   --master-w:    280px;
   --master-panel-width:      var(--master-w);
   --toolbar-height:          var(--toolbar-h);
-  --sidenav-collapsed-width: 3.5rem;
+  --sidenav-collapsed-width: 90px;
 
 
   /* ──────────────────────────────────────────────────────────────

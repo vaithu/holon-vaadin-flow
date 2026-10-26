@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" role="img" aria-label="Classic template preview">
+  <rect width="240" height="340" fill="#ffffff"/>
+
+  <!-- centered logo placeholder -->
+  <rect x="106" y="20" width="28" height="22" fill="#dee2e6"/>
+  <!-- centered name -->
+  <text x="120" y="62" font-family="Times,serif" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">ACME LOGISTICS</text>
+  <text x="120" y="74" font-family="Times,serif" font-size="7" font-style="italic" fill="#6c757d" text-anchor="middle">Freight · Warehousing · Last-mile delivery</text>
+
+  <!-- double rules -->
+  <line x1="14" y1="86" x2="226" y2="86" stroke="#142741" stroke-width="1"/>
+  <line x1="14" y1="89" x2="226" y2="89" stroke="#142741" stroke-width="0.5"/>
+
+  <!-- centered title + dates -->
+  <text x="120" y="112" font-family="Times,serif" font-size="20" font-weight="bold" fill="#212529" text-anchor="middle">INVOICE INV-2026-…</text>
+  <text x="120" y="128" font-family="Times,serif" font-size="9" fill="#212529" text-anchor="middle">Issue date September 26, 2026    ·    Due October 26, 2026</text>
+
+  <line x1="14" y1="142" x2="226" y2="142" stroke="#142741" stroke-width="0.5"/>
+  <line x1="14" y1="145" x2="226" y2="145" stroke="#142741" stroke-width="1"/>
+
+  <!-- bill-to centered -->
+  <text x="120" y="172" font-family="Times,serif" font-size="7" font-weight="bold" fill="#212529" text-anchor="middle">BILL TO</text>
+  <text x="120" y="186" font-family="Times,serif" font-size="10" font-weight="bold" fill="#212529" text-anchor="middle">Globex Corporation</text>
+  <text x="120" y="198" font-family="Times,serif" font-size="8" fill="#212529" text-anchor="middle">500 Market Street, Suite 2200</text>
+  <text x="120" y="209" font-family="Times,serif" font-size="8" fill="#212529" text-anchor="middle">San Francisco, CA 94105</text>
+
+  <!-- table borderless + thin bottom rule under headers -->
+  <text x="14" y="240" font-family="Times,serif" font-size="7" font-weight="bold" fill="#6c757d">DESCRIPTION</text>
+  <text x="226" y="240" font-family="Times,serif" font-size="7" font-weight="bold" fill="#6c757d" text-anchor="end">AMOUNT</text>
+  <line x1="14" y1="244" x2="226" y2="244" stroke="#6c757d" stroke-width="0.5"/>
+
+  <text x="14" y="262" font-family="Times,serif" font-size="8" fill="#212529">Onboarding &amp; setup</text>
+  <text x="226" y="262" font-family="Times,serif" font-size="8" fill="#212529" text-anchor="end">$1,500.00</text>
+  <text x="14" y="278" font-family="Times,serif" font-size="8" fill="#212529">Monthly subscription (Pro)</text>
+  <text x="226" y="278" font-family="Times,serif" font-size="8" fill="#212529" text-anchor="end">$747.00</text>
+
+  <!-- totals centered -->
+  <text x="148" y="304" font-family="Times,serif" font-size="9" fill="#6c757d" text-anchor="end">Subtotal</text>
+  <text x="226" y="304" font-family="Times,serif" font-size="9" fill="#212529" text-anchor="end">$4,826.50</text>
+  <text x="148" y="316" font-family="Times,serif" font-size="9" font-weight="bold" fill="#212529" text-anchor="end">TOTAL</text>
+  <text x="226" y="316" font-family="Times,serif" font-size="9" font-weight="bold" fill="#212529" text-anchor="end">$5,248.82</text>
+</svg>

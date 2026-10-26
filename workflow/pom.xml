@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.holon-platform.vaadin</groupId>
+        <artifactId>holon-vaadin-flow-root</artifactId>
+        <version>12.0.1-SNAPSHOT</version>
+    </parent>
+
+    <groupId>com.holon-platform.workflow</groupId>
+    <artifactId>holon-workflow-engine</artifactId>
+
+    <name>${project.groupId}:${project.artifactId}</name>
+    <description>Holon Workflow Engine — framework-agnostic document approval workflow engine
+        (state machine, approval stages, rules, timeline, idempotency) with persistence delegated
+        to the Holon Datastore API
+    </description>
+
+    <url>https://holon-platform.com</url>
+
+    <dependencies>
+
+        <!-- Holon core: the Datastore API and bean introspection used by the reference
+             persistence implementation under core.persistence.datastore -->
+        <dependency>
+            <groupId>com.holon-platform.core</groupId>
+            <artifactId>holon-core</artifactId>
+        </dependency>
+
+        <!-- JPA annotations only: the Datastore entity beans are plain JPA-annotated beans so
+             the Holon JPA Datastore bean post-processors can derive data targets and identifiers.
+             No JPA provider or EntityManager is used by this module. -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Test -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Automatic-Module-Name>com.holonplatform.workflow</Automatic-Module-Name>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

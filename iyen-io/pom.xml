@@ -1,0 +1,133 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.holon-platform.vaadin</groupId>
+		<artifactId>holon-vaadin-flow-root</artifactId>
+		<version>12.0.1-SNAPSHOT</version>
+	</parent>
+
+	<groupId>com.iyensoft.vaadin</groupId>
+	<artifactId>iyen-io</artifactId>
+	<packaging>jar</packaging>
+
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Transactional bulk import/export (CSV and XLSX) for IyenSoft Vaadin Flow listings</description>
+
+	<url>https://github.com/vaithu/holon-vaadin-flow</url>
+	<inceptionYear>2026</inceptionYear>
+
+	<organization>
+		<name>IyenSoft</name>
+		<url>https://github.com/vaithu</url>
+	</organization>
+
+	<developers>
+		<developer>
+			<id>vaithu</id>
+			<organization>IyenSoft</organization>
+			<organizationUrl>https://github.com/vaithu</organizationUrl>
+		</developer>
+	</developers>
+
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/vaithu/holon-vaadin-flow/issues</url>
+	</issueManagement>
+
+	<scm>
+		<connection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</connection>
+		<developerConnection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</developerConnection>
+		<url>https://github.com/vaithu/holon-vaadin-flow/tree/main/iyen-io</url>
+	</scm>
+
+	<dependencies>
+
+		<!-- IyenSoft component library: GridToolbar integration lives here. The dependency is
+		     strictly one-way: iyen-io may use iyen-core, never the reverse. -->
+		<dependency>
+			<groupId>com.iyensoft.vaadin</groupId>
+			<artifactId>iyen-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<!-- Datastore API: supplies the transaction boundary for all-or-nothing imports. -->
+		<dependency>
+			<groupId>com.holon-platform.core</groupId>
+			<artifactId>holon-core</artifactId>
+		</dependency>
+
+		<!-- Tabular formats. Deliberately isolated in this module: neither is on the
+		     iyen-core classpath. -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+		</dependency>
+
+		<!-- Logging facade: used for the unexpected-failure path in BulkImporter -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+
+		<!-- Servlet API (provided scope is not transitive) -->
+		<dependency>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Compile-time utilities -->
+		<dependency>
+			<groupId>org.jetbrains</groupId>
+			<artifactId>annotations</artifactId>
+			<scope>compile</scope>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- Test -->
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- JDK9 Automatic-Module-Name -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<Automatic-Module-Name>com.iyensoft.vaadin.flow.io</Automatic-Module-Name>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
