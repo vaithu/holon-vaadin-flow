@@ -14,7 +14,7 @@ import java.util.List;
  * {@link #getInvoiceIds()}, and nothing in this module requires that link to
  * exist before a transport document can be submitted.
  */
-public final class TransportDocument {
+public final class TransportDocument implements TrackedComplianceDocument {
 
     private String id;
     private String tenantId;

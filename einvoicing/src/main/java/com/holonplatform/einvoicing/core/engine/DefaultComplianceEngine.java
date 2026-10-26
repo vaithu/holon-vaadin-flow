@@ -8,11 +8,13 @@ import com.holonplatform.einvoicing.api.JurisdictionProfile;
 import com.holonplatform.einvoicing.api.JurisdictionProfileRegistry;
 import com.holonplatform.einvoicing.api.SubmissionContext;
 import com.holonplatform.einvoicing.api.SubmissionOutcome;
+import com.holonplatform.einvoicing.api.TransactionRunner;
 import com.holonplatform.einvoicing.core.model.CompliancePolicy;
 import com.holonplatform.einvoicing.core.model.InvoiceComplianceRecord;
 import com.holonplatform.einvoicing.core.model.InvoiceReference;
 import com.holonplatform.einvoicing.core.model.StatusHistoryEntry;
 import com.holonplatform.einvoicing.core.model.SubmissionRecord;
+import com.holonplatform.einvoicing.core.model.TrackedComplianceDocument;
 import com.holonplatform.einvoicing.core.model.TransportDocument;
 import com.holonplatform.einvoicing.core.persistence.CompliancePolicyRepository;
 import com.holonplatform.einvoicing.core.persistence.InvoiceComplianceRepository;
@@ -27,6 +29,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.UnaryOperator;
 
 /**
  * Default, framework-agnostic {@link ComplianceEngine}.
@@ -50,6 +54,7 @@ public class DefaultComplianceEngine implements ComplianceEngine {
     private final JurisdictionProfileRegistry profiles;
     private final IdempotencyStore idempotency;
     private final Clock clock;
+    private final TransactionRunner tx;
 
     public DefaultComplianceEngine(InvoiceComplianceRepository complianceRecords,
             TransportDocumentRepository transportDocuments, SubmissionRecordRepository submissions,
@@ -62,6 +67,19 @@ public class DefaultComplianceEngine implements ComplianceEngine {
             TransportDocumentRepository transportDocuments, SubmissionRecordRepository submissions,
             CompliancePolicyRepository policies, JurisdictionProfileRegistry profiles,
             IdempotencyStore idempotency, Clock clock) {
+        this(complianceRecords, transportDocuments, submissions, policies, profiles, idempotency, clock,
+                TransactionRunner.NONE);
+    }
+
+    /**
+     * Full constructor, used by Spring-based bootstraps that need the document save and its
+     * {@code SubmissionRecord} audit row to commit atomically. {@link TransactionRunner#NONE} (the
+     * default used by the other constructors) is fine for in-memory stores and tests.
+     */
+    public DefaultComplianceEngine(InvoiceComplianceRepository complianceRecords,
+            TransportDocumentRepository transportDocuments, SubmissionRecordRepository submissions,
+            CompliancePolicyRepository policies, JurisdictionProfileRegistry profiles,
+            IdempotencyStore idempotency, Clock clock, TransactionRunner transactionRunner) {
         this.complianceRecords = complianceRecords;
         this.transportDocuments = transportDocuments;
         this.submissions = submissions;
@@ -69,109 +87,108 @@ public class DefaultComplianceEngine implements ComplianceEngine {
         this.profiles = profiles;
         this.idempotency = idempotency;
         this.clock = clock;
+        this.tx = transactionRunner;
     }
 
     @Override
     public InvoiceComplianceRecord submitInvoiceCompliance(String tenantId, String jurisdictionCode,
             InvoiceReference invoice, String idempotencyKey) {
-        IdempotencyStore.Result reserved = idempotency.reserve(tenantId, idempotencyKey);
-        if (reserved.alreadyUsed()) {
-            return complianceRecords.findById(tenantId, reserved.ownerId())
-                    .orElseThrow(() -> new DocumentNotFoundException(tenantId, reserved.ownerId()));
-        }
-
-        CompliancePolicy policy = resolvePolicy(tenantId, jurisdictionCode, DocumentKind.INVOICE_COMPLIANCE);
-        InvoiceComplianceRecord record = complianceRecords.findByInvoiceId(tenantId, invoice.invoiceId()).stream()
+        InvoiceComplianceRecord existing = complianceRecords.findByInvoiceId(tenantId, invoice.invoiceId()).stream()
                 .filter(r -> r.getJurisdictionCode().equals(jurisdictionCode)).findFirst()
                 .orElseGet(() -> newComplianceRecord(tenantId, invoice.invoiceId(), jurisdictionCode));
-
-        if (!policy.isRequired()) {
-            applyStatus(record, ComplianceStatus.NOT_REQUIRED, null, null, policy.getVersion());
-            complianceRecords.save(record);
-            idempotency.record(tenantId, idempotencyKey, record.getId(), record.getStatus());
-            return record;
-        }
-
-        JurisdictionProfile profile = resolveProfile(jurisdictionCode, DocumentKind.INVOICE_COMPLIANCE);
-        String payload = profile.buildInvoiceCompliancePayload(invoice, policy);
-        SubmissionContext context = new SubmissionContext(tenantId, jurisdictionCode,
-                DocumentKind.INVOICE_COMPLIANCE, record.getId(), payload, policy.getVersion(), idempotencyKey);
-
-        applyStatus(record, ComplianceStatus.PENDING, record.getExternalReference(), null, policy.getVersion());
-        SubmissionOutcome outcome = submit(profile, context);
-        recordSubmission(tenantId, DocumentKind.INVOICE_COMPLIANCE, record.getId(), idempotencyKey, payload, outcome);
-        applyStatus(record, outcome.status(), outcome.externalReference(), outcome.message(), policy.getVersion());
-        complianceRecords.save(record);
-
-        idempotency.record(tenantId, idempotencyKey, record.getId(), record.getStatus());
-        return record;
+        return submitDocument(tenantId, jurisdictionCode, DocumentKind.INVOICE_COMPLIANCE, idempotencyKey, existing,
+                complianceRecords::findById, complianceRecords::save,
+                (profile, policy) -> profile.buildInvoiceCompliancePayload(invoice, policy));
     }
 
     @Override
     public TransportDocument submitTransportDocument(String tenantId, String jurisdictionCode,
             List<InvoiceReference> invoices, String idempotencyKey) {
+        TransportDocument document = newTransportDocument(tenantId, jurisdictionCode);
+        invoices.forEach(i -> document.linkInvoice(i.invoiceId()));
+        return submitDocument(tenantId, jurisdictionCode, DocumentKind.TRANSPORT, idempotencyKey, document,
+                transportDocuments::findById, transportDocuments::save,
+                (profile, policy) -> profile.buildTransportPayload(invoices, policy));
+    }
+
+    /**
+     * Shared submission flow for both document kinds: reserve the idempotency key, resolve the
+     * applicable policy (short-circuiting to {@code NOT_REQUIRED} when none applies), resolve the
+     * jurisdiction profile, submit through its gateway, and persist the outcome. This single method
+     * is what both {@link #submitInvoiceCompliance} and {@link #submitTransportDocument} delegate to,
+     * so the submission/auditing/idempotency rules only need to be correct in one place.
+     */
+    private <T extends TrackedComplianceDocument> T submitDocument(String tenantId, String jurisdictionCode,
+            DocumentKind kind, String idempotencyKey, T document,
+            BiFunction<String, String, Optional<T>> findById, UnaryOperator<T> save,
+            BiFunction<JurisdictionProfile, CompliancePolicy, String> buildPayload) {
         IdempotencyStore.Result reserved = idempotency.reserve(tenantId, idempotencyKey);
         if (reserved.alreadyUsed()) {
-            return transportDocuments.findById(tenantId, reserved.ownerId())
+            return findById.apply(tenantId, reserved.ownerId())
                     .orElseThrow(() -> new DocumentNotFoundException(tenantId, reserved.ownerId()));
         }
 
-        CompliancePolicy policy = resolvePolicy(tenantId, jurisdictionCode, DocumentKind.TRANSPORT);
-        TransportDocument document = newTransportDocument(tenantId, jurisdictionCode);
-        invoices.forEach(i -> document.linkInvoice(i.invoiceId()));
-
+        CompliancePolicy policy = resolvePolicy(tenantId, jurisdictionCode, kind);
         if (!policy.isRequired()) {
-            applyStatus(document, ComplianceStatus.NOT_REQUIRED, null, null, policy.getVersion());
-            transportDocuments.save(document);
-            idempotency.record(tenantId, idempotencyKey, document.getId(), document.getStatus());
-            return document;
+            T saved = tx.execute(() -> {
+                applyStatus(document, ComplianceStatus.NOT_REQUIRED, null, null, policy.getVersion());
+                return save.apply(document);
+            });
+            idempotency.record(tenantId, idempotencyKey, saved.getId(), saved.getStatus());
+            return saved;
         }
 
-        JurisdictionProfile profile = resolveProfile(jurisdictionCode, DocumentKind.TRANSPORT);
-        String payload = profile.buildTransportPayload(invoices, policy);
-        SubmissionContext context = new SubmissionContext(tenantId, jurisdictionCode, DocumentKind.TRANSPORT,
-                document.getId(), payload, policy.getVersion(), idempotencyKey);
+        JurisdictionProfile profile = resolveProfile(jurisdictionCode, kind);
+        String payload = buildPayload.apply(profile, policy);
+        SubmissionContext context = new SubmissionContext(tenantId, jurisdictionCode, kind, document.getId(),
+                payload, policy.getVersion(), idempotencyKey);
 
-        applyStatus(document, ComplianceStatus.PENDING, null, null, policy.getVersion());
+        applyStatus(document, ComplianceStatus.PENDING, document.getExternalReference(), null, policy.getVersion());
+        // Outside any transaction: a slow or failing remote call must never hold a DB connection open.
         SubmissionOutcome outcome = submit(profile, context);
-        recordSubmission(tenantId, DocumentKind.TRANSPORT, document.getId(), idempotencyKey, payload, outcome);
-        applyStatus(document, outcome.status(), outcome.externalReference(), outcome.message(), policy.getVersion());
-        transportDocuments.save(document);
 
-        idempotency.record(tenantId, idempotencyKey, document.getId(), document.getStatus());
-        return document;
+        T saved = tx.execute(() -> {
+            recordSubmission(tenantId, kind, document.getId(), idempotencyKey, payload, outcome);
+            applyStatus(document, outcome.status(), outcome.externalReference(), outcome.message(),
+                    policy.getVersion());
+            return save.apply(document);
+        });
+
+        idempotency.record(tenantId, idempotencyKey, saved.getId(), saved.getStatus());
+        return saved;
     }
 
     @Override
     public InvoiceComplianceRecord refreshInvoiceComplianceStatus(String tenantId, String recordId) {
         InvoiceComplianceRecord record = complianceRecords.findById(tenantId, recordId)
                 .orElseThrow(() -> new DocumentNotFoundException(tenantId, recordId));
-        if (record.getStatus() == ComplianceStatus.NOT_REQUIRED || record.getExternalReference() == null) {
-            return record;
-        }
-        JurisdictionProfile profile = resolveProfile(record.getJurisdictionCode(), DocumentKind.INVOICE_COMPLIANCE);
-        SubmissionContext context = new SubmissionContext(tenantId, record.getJurisdictionCode(),
-                DocumentKind.INVOICE_COMPLIANCE, record.getId(), null, record.getPolicyVersion(), null);
-        SubmissionOutcome outcome = profile.submissionGateway().checkStatus(context, record.getExternalReference());
-        recordSubmission(tenantId, DocumentKind.INVOICE_COMPLIANCE, record.getId(), null, null, outcome);
-        applyStatus(record, outcome.status(), outcome.externalReference(), outcome.message(), record.getPolicyVersion());
-        return complianceRecords.save(record);
+        return refreshStatus(tenantId, record, DocumentKind.INVOICE_COMPLIANCE, complianceRecords::save);
     }
 
     @Override
     public TransportDocument refreshTransportDocumentStatus(String tenantId, String documentId) {
         TransportDocument document = transportDocuments.findById(tenantId, documentId)
                 .orElseThrow(() -> new DocumentNotFoundException(tenantId, documentId));
+        return refreshStatus(tenantId, document, DocumentKind.TRANSPORT, transportDocuments::save);
+    }
+
+    /** Shared status-polling flow for both document kinds; see {@link #submitDocument} for the rationale. */
+    private <T extends TrackedComplianceDocument> T refreshStatus(String tenantId, T document, DocumentKind kind,
+            UnaryOperator<T> save) {
         if (document.getStatus() == ComplianceStatus.NOT_REQUIRED || document.getExternalReference() == null) {
             return document;
         }
-        JurisdictionProfile profile = resolveProfile(document.getJurisdictionCode(), DocumentKind.TRANSPORT);
-        SubmissionContext context = new SubmissionContext(tenantId, document.getJurisdictionCode(),
-                DocumentKind.TRANSPORT, document.getId(), null, document.getPolicyVersion(), null);
+        JurisdictionProfile profile = resolveProfile(document.getJurisdictionCode(), kind);
+        SubmissionContext context = new SubmissionContext(tenantId, document.getJurisdictionCode(), kind,
+                document.getId(), null, document.getPolicyVersion(), null);
+        // Outside any transaction: a slow or failing remote call must never hold a DB connection open.
         SubmissionOutcome outcome = profile.submissionGateway().checkStatus(context, document.getExternalReference());
-        recordSubmission(tenantId, DocumentKind.TRANSPORT, document.getId(), null, null, outcome);
-        applyStatus(document, outcome.status(), outcome.externalReference(), outcome.message(), document.getPolicyVersion());
-        return transportDocuments.save(document);
+        return tx.execute(() -> {
+            recordSubmission(tenantId, kind, document.getId(), null, null, outcome);
+            applyStatus(document, outcome.status(), outcome.externalReference(), outcome.message(),
+                    document.getPolicyVersion());
+            return save.apply(document);
+        });
     }
 
     @Override
@@ -182,8 +199,11 @@ public class DefaultComplianceEngine implements ComplianceEngine {
                 .orElseThrow(() -> new DocumentNotFoundException(tenantId, transportDocumentId));
         record.linkTransportDocument(document.getId());
         document.linkInvoice(record.getInvoiceId());
-        complianceRecords.save(record);
-        transportDocuments.save(document);
+        tx.execute(() -> {
+            complianceRecords.save(record);
+            transportDocuments.save(document);
+            return null;
+        });
     }
 
     private SubmissionOutcome submit(JurisdictionProfile profile, SubmissionContext context) {
@@ -226,22 +246,7 @@ public class DefaultComplianceEngine implements ComplianceEngine {
         submissions.save(submission);
     }
 
-    private void applyStatus(InvoiceComplianceRecord record, ComplianceStatus status, String externalReference,
-            String note, long policyVersion) {
-        LocalDateTime now = LocalDateTime.now(clock);
-        if (record.getCreatedAt() == null) {
-            record.setCreatedAt(now);
-        }
-        record.setUpdatedAt(now);
-        record.setStatus(status);
-        record.setPolicyVersion(policyVersion);
-        if (externalReference != null) {
-            record.setExternalReference(externalReference);
-        }
-        record.appendStatusHistory(new StatusHistoryEntry(status, now, note));
-    }
-
-    private void applyStatus(TransportDocument document, ComplianceStatus status, String externalReference,
+    private void applyStatus(TrackedComplianceDocument document, ComplianceStatus status, String externalReference,
             String note, long policyVersion) {
         LocalDateTime now = LocalDateTime.now(clock);
         if (document.getCreatedAt() == null) {

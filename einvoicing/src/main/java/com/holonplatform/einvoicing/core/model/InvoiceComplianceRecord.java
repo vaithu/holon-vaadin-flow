@@ -20,7 +20,7 @@ import java.util.List;
  * never required: plenty of invoices have no associated goods movement, and
  * plenty of transport documents cover goods not yet invoiced.
  */
-public final class InvoiceComplianceRecord {
+public final class InvoiceComplianceRecord implements TrackedComplianceDocument {
 
     private String id;
     private String tenantId;
