@@ -16,11 +16,14 @@
 package com.holonplatform.vaadin.flow.pdf.generator.layout.internal;
 
 import java.awt.Color;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
 import org.openpdf.text.Font;
+import org.openpdf.text.Image;
 import org.openpdf.text.Paragraph;
 import org.openpdf.text.Phrase;
 import org.openpdf.text.Rectangle;
@@ -67,7 +70,7 @@ final class LayoutParts {
 		for (DocumentView.Row row : spec.rows()) {
 			Color background = (stripe != null && striped) ? stripe : Color.WHITE;
 			PdfPrimitives.bodyRow(table, context.fonts(), text, border, background, cells(row), alignments,
-					row.emphasised(), true);
+					row.emphasised(), spec.emphasiseLastColumn());
 			striped = !striped;
 		}
 		document.add(table);
@@ -83,7 +86,7 @@ final class LayoutParts {
 
 		Font headingFont = new Font(context.fonts().bold().getBaseFont(), 8, Font.BOLD, muted);
 		for (DocumentView.Column column : spec.columns()) {
-			PdfPCell cell = new PdfPCell(new Phrase(column.heading().toUpperCase(java.util.Locale.ROOT), headingFont));
+			PdfPCell cell = new PdfPCell(new Phrase(column.heading().toUpperCase(Locale.ROOT), headingFont));
 			cell.setBorder(Rectangle.BOTTOM);
 			cell.setBorderColor(muted);
 			cell.setBorderWidthBottom(0.5f);
@@ -95,7 +98,7 @@ final class LayoutParts {
 		for (DocumentView.Row row : spec.rows()) {
 			for (int i = 0; i < row.cells().size(); i++) {
 				DocumentView.Column column = spec.columns().get(i);
-				boolean bold = row.emphasised() || i == row.cells().size() - 1;
+				boolean bold = row.emphasised() || (spec.emphasiseLastColumn() && i == row.cells().size() - 1);
 				Font font = new Font(context.fonts().regular().getBaseFont(), 10, bold ? Font.BOLD : Font.NORMAL, text);
 				PdfPCell cell = new PdfPCell(new Phrase(row.cells().get(i), font));
 				cell.setBorder(Rectangle.NO_BORDER);
@@ -165,7 +168,7 @@ final class LayoutParts {
 			return;
 		}
 		float[] widths = new float[parties.size()];
-		java.util.Arrays.fill(widths, 1f);
+		Arrays.fill(widths, 1f);
 		PdfPTable table = new PdfPTable(widths);
 		table.setWidthPercentage(100);
 		table.setSpacingAfter(14f);
@@ -192,7 +195,7 @@ final class LayoutParts {
 		int columns = view.meta().size() + 1;
 		float[] widths = new float[columns];
 		widths[0] = 2.4f;
-		java.util.Arrays.fill(widths, 1, columns, 1f);
+		Arrays.fill(widths, 1, columns, 1f);
 
 		PdfPTable meta = new PdfPTable(widths);
 		meta.setWidthPercentage(100);
@@ -222,7 +225,7 @@ final class LayoutParts {
 		PdfPCell logoCell = PdfPrimitives.borderlessCell();
 		logoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
 		if (theme.hasLogo()) {
-			org.openpdf.text.Image logo = org.openpdf.text.Image.getInstance(theme.logoBytes());
+			Image logo = Image.getInstance(theme.logoBytes());
 			logo.scaleToFit(140f, 60f);
 			logoCell.addElement(logo);
 		} else {

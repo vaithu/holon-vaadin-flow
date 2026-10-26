@@ -27,7 +27,7 @@ import org.openpdf.text.pdf.PdfPTable;
 import com.holonplatform.vaadin.flow.pdf.generator.PdfGenerationException;
 
 /**
- * Layout primitives for embedding a {@link PaymentQr} into a document.
+ * Layout primitives for embedding a {@link QrPanel} into a document.
  *
  * @since 12.0.1
  */
@@ -103,7 +103,7 @@ public final class QrPrimitives {
 	 *        right
 	 * @return the panel table
 	 */
-	public static PdfPTable captionedQrPanel(PaymentQr qr, RenderContext.Fonts fonts, Color borderColor,
+	public static PdfPTable captionedQrPanel(QrPanel qr, RenderContext.Fonts fonts, Color borderColor,
 			boolean qrFirst) {
 		PdfPTable panel = new PdfPTable(2);
 		panel.setTotalWidth(qrFirst ? new float[] { QR_COLUMN_PT, CAPTION_COLUMN_PT }
@@ -124,7 +124,7 @@ public final class QrPrimitives {
 		return panel;
 	}
 
-	private static PdfPCell captionCell(PaymentQr qr, RenderContext.Fonts fonts, boolean padLeft) {
+	private static PdfPCell captionCell(QrPanel qr, RenderContext.Fonts fonts, boolean padLeft) {
 		PdfPCell cell = new PdfPCell();
 		cell.setBorder(Rectangle.NO_BORDER);
 		cell.setVerticalAlignment(Element.ALIGN_MIDDLE);

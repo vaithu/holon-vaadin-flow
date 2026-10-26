@@ -16,7 +16,9 @@
 package com.holonplatform.vaadin.flow.pdf.generator.internal;
 
 import java.io.ByteArrayOutputStream;
+import java.text.NumberFormat;
 import java.util.Objects;
+import java.util.function.Function;
 
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
@@ -31,43 +33,52 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.holonplatform.vaadin.flow.pdf.generator.BarcodeService;
-import com.holonplatform.vaadin.flow.pdf.generator.Invoice;
-import com.holonplatform.vaadin.flow.pdf.generator.InvoicePdfGenerator;
 import com.holonplatform.vaadin.flow.pdf.generator.PdfGenerationException;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfGenerator;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfTemplate;
 import com.holonplatform.vaadin.flow.pdf.generator.TemplateRegistry;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.TenantThemeService;
 import com.holonplatform.vaadin.flow.pdf.generator.template.RenderContext;
 
 /**
- * Default {@link InvoicePdfGenerator} implementation, backed by OpenPDF.
+ * Default {@link PdfGenerator} implementation, backed by OpenPDF.
  *
  * <p>
- * Owns the whole OpenPDF lifecycle — writer, document open/close, font registration and the page
- * footer — so that templates only have to contribute content.
+ * Owns the whole OpenPDF lifecycle — writer, document open and close, font registration, money
+ * formatting and the page footer — so that templates only have to contribute content.
+ *
+ * @param <T> the document model type
  *
  * @since 12.0.1
  */
-public class DefaultInvoicePdfGenerator implements InvoicePdfGenerator {
+public class DefaultPdfGenerator<T> implements PdfGenerator<T> {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultInvoicePdfGenerator.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultPdfGenerator.class);
 
 	/** Base point size the three faces are registered at; templates re-derive their own sizes. */
 	private static final int BASE_FONT_SIZE = 10;
 
-	private final TemplateRegistry registry;
+	private final TemplateRegistry<T> registry;
 	private final BarcodeService barcodes;
+	private final TenantThemeService themes;
+	private final Function<T, String> currencyCode;
 	private final float margin;
 
 	/**
 	 * Constructor.
 	 * @param registry the template registry, not <code>null</code>
 	 * @param barcodes the barcode service, may be <code>null</code> to suppress QR rendering
+	 * @param themes the tenant theme service, may be <code>null</code>
+	 * @param currencyCode the currency code extractor, may be <code>null</code>
 	 * @param margin the page margin in points, must not be negative
 	 */
-	public DefaultInvoicePdfGenerator(TemplateRegistry registry, BarcodeService barcodes, float margin) {
+	public DefaultPdfGenerator(TemplateRegistry<T> registry, BarcodeService barcodes, TenantThemeService themes,
+			Function<T, String> currencyCode, float margin) {
 		this.registry = Objects.requireNonNull(registry, "Template registry must not be null");
 		this.barcodes = barcodes;
+		this.themes = themes;
+		this.currencyCode = currencyCode;
 		if (margin < 0) {
 			throw new IllegalArgumentException("Page margin must not be negative, was " + margin);
 		}
@@ -75,31 +86,45 @@ public class DefaultInvoicePdfGenerator implements InvoicePdfGenerator {
 	}
 
 	@Override
-	public byte[] generate(Invoice invoice, TenantTheme theme, String templateId) {
-		Objects.requireNonNull(invoice, "Invoice must not be null");
-		Objects.requireNonNull(theme, "Tenant theme must not be null");
+	public byte[] generate(T model, TenantTheme theme, String templateId) {
+		Objects.requireNonNull(model, "Model must not be null");
+		return render(model, (theme != null) ? theme : TenantTheme.defaultTheme(), resolveTemplate(templateId));
+	}
 
-		InvoiceTemplate template = resolveTemplate(templateId);
+	@Override
+	public byte[] generateFor(String tenantId, T model) {
+		Objects.requireNonNull(tenantId, "Tenant id must not be null");
+		Objects.requireNonNull(model, "Model must not be null");
+		if (themes == null) {
+			throw new IllegalStateException(
+					"No TenantThemeService is configured: set one through PdfGenerator.Builder.themes(...) "
+							+ "to render by tenant id");
+		}
+		PdfTemplate<T> template = registry.forPreference(themes.templatePreference(tenantId))
+				.orElseThrow(() -> new PdfGenerationException("No template is registered"));
+		return render(model, themes.forTenant(tenantId), template);
+	}
 
+	private byte[] render(T model, TenantTheme theme, PdfTemplate<T> template) {
 		Document document = new Document(PageSize.A4, margin, margin, margin, margin);
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-		RenderContext context = new RenderContext(invoice, fontsFor(theme),
-				RenderContext.formatter(invoice.currency()), new PageFooter(theme), barcodes);
+		RenderContext<T> context = new RenderContext<>(model, theme, fontsFor(theme), currencyFor(model), barcodes);
 
 		boolean opened = false;
 		try {
 			PdfWriter writer = PdfWriter.getInstance(document, out);
-			writer.setPageEvent(context.pageEvent());
+			writer.setPageEvent(new PageFooter(theme));
 			document.open();
 			opened = true;
-			template.render(document, invoice, theme, context);
+			template.render(document, context);
 			document.close();
 			opened = false;
 		} catch (Exception e) {
 			// never hand back a truncated document: surface the failure to the caller
-			PdfGenerationException failure = new PdfGenerationException("Failed to render invoice '"
-					+ invoice.number() + "' with template '" + template.id() + "'", e);
+			PdfGenerationException failure = new PdfGenerationException(
+					"Failed to render " + model.getClass().getSimpleName() + " with template '" + template.id() + "'",
+					e);
 			if (opened) {
 				// closing a half-written document usually throws too; that must not mask the cause
 				try {
@@ -113,16 +138,19 @@ public class DefaultInvoicePdfGenerator implements InvoicePdfGenerator {
 		return out.toByteArray();
 	}
 
-	private InvoiceTemplate resolveTemplate(String templateId) {
+	private NumberFormat currencyFor(T model) {
+		return RenderContext.formatter((currencyCode == null) ? null : currencyCode.apply(model));
+	}
+
+	private PdfTemplate<T> resolveTemplate(String templateId) {
 		return registry.resolve(templateId).orElseGet(() -> {
-			if (templateId != null) {
-				LOGGER.warn("Unknown invoice template id '{}', falling back to '{}'", templateId,
-						TemplateRegistry.FALLBACK_TEMPLATE_ID);
-			}
-			return registry.resolve(TemplateRegistry.FALLBACK_TEMPLATE_ID)
+			PdfTemplate<T> fallback = registry.fallback()
 					.orElseThrow(() -> new PdfGenerationException("No template registered for id '" + templateId
-							+ "', and no fallback template '" + TemplateRegistry.FALLBACK_TEMPLATE_ID
-							+ "' is registered either"));
+							+ "', and the registry holds no fallback template either"));
+			if (templateId != null) {
+				LOGGER.warn("Unknown template id '{}', falling back to '{}'", templateId, fallback.id());
+			}
+			return fallback;
 		});
 	}
 

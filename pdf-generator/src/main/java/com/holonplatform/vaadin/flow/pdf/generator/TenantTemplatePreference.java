@@ -18,10 +18,8 @@ package com.holonplatform.vaadin.flow.pdf.generator;
 import java.io.Serializable;
 import java.util.List;
 
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
-
 /**
- * Per-tenant control over which {@link InvoiceTemplate}s are selectable and which one is applied
+ * Per-tenant control over which {@link PdfTemplate}s are selectable and which one is applied
  * by default.
  *
  * @param tenantId the owning tenant, not <code>null</code> and not blank

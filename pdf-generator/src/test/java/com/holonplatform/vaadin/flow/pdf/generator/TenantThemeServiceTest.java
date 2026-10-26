@@ -22,7 +22,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.document.BusinessDocument;
+import com.holonplatform.vaadin.flow.pdf.generator.layout.Documents;
 
 class TenantThemeServiceTest {
 
@@ -30,7 +31,7 @@ class TenantThemeServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		service = TenantThemeService.inMemory(TemplateRegistry.ofDefaults());
+		service = TenantThemeService.inMemory();
 	}
 
 	@Test
@@ -50,32 +51,31 @@ class TenantThemeServiceTest {
 	}
 
 	@Test
-	void default_template_honours_the_tenant_preference() {
+	void save_with_templates_registers_the_theme_and_its_preference_at_once() {
+		service.save(TenantTheme.of("acme", "ACME"), "bold", "bold", "modern");
+
+		assertThat(service.forTenant("acme").displayName()).isEqualTo("ACME");
+		TenantTemplatePreference pref = service.templatePreference("acme");
+		assertThat(pref.defaultTemplateId()).isEqualTo("bold");
+		assertThat(pref.allowedTemplates()).containsExactly("bold", "modern");
+	}
+
+	@Test
+	void a_registered_preference_drives_template_resolution() {
 		service.saveTemplatePreference(new TenantTemplatePreference("acme", List.of("bold", "modern"), "bold"));
-		assertThat(service.defaultTemplateFor("acme")).map(InvoiceTemplate::id).contains("bold");
-	}
+		TemplateRegistry<BusinessDocument> registry = Documents.<BusinessDocument>templates();
 
-	@Test
-	void unknown_tenant_default_picks_the_first_registered_template() {
-		assertThat(service.defaultTemplateFor("new-tenant")).map(InvoiceTemplate::id).contains("modern");
-	}
-
-	@Test
-	void default_template_is_empty_when_no_template_is_registered() {
-		TenantThemeService empty = TenantThemeService.inMemory(TemplateRegistry.of(List.of()));
-		assertThat(empty.defaultTemplateFor("anyone")).isEmpty();
+		assertThat(registry.forPreference(service.templatePreference("acme"))).get().extracting(PdfTemplate::id)
+				.isEqualTo("bold");
+		assertThat(registry.forPreference(service.templatePreference("new-tenant"))).get()
+				.extracting(PdfTemplate::id).isEqualTo("modern");
 	}
 
 	@Test
 	void template_preferences_limit_what_a_tenant_sees() {
 		service.saveTemplatePreference(new TenantTemplatePreference("acme", List.of("modern", "minimal"), "modern"));
-		assertThat(service.templatesFor("acme")).extracting(InvoiceTemplate::id).containsExactly("modern", "minimal");
-	}
-
-	@Test
-	void template_preferences_default_returns_all_when_no_pref() {
-		assertThat(service.templatesFor("unknown-tenant")).extracting(InvoiceTemplate::id)
-				.containsExactlyInAnyOrder("modern", "classic", "bold", "minimal");
+		assertThat(Documents.<BusinessDocument>templates().forTenant(service.templatePreference("acme"))).extracting(PdfTemplate::id)
+				.containsExactly("modern", "minimal");
 	}
 
 	@Test

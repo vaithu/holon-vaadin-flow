@@ -16,17 +16,15 @@
 package com.holonplatform.vaadin.flow.pdf.generator.template;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.Font;
 
-import com.holonplatform.vaadin.flow.pdf.generator.Invoice;
+import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
 
 class RenderContextTest {
 
@@ -49,25 +47,27 @@ class RenderContextTest {
 	}
 
 	@Test
-	void tax_label_uses_fraction_multiplied_to_percent() {
-		assertThat(makeContext(new BigDecimal("0.0875")).formatTaxLabel()).isEqualTo("Tax (8.75%)");
+	void money_formats_with_the_documents_currency() {
+		RenderContext<String> context = new RenderContext<>("model", TenantTheme.defaultTheme(), fonts(),
+				RenderContext.formatter("USD"), null);
+		assertThat(context.money(new BigDecimal("1234.5"))).isEqualTo("$1,234.50");
 	}
 
 	@Test
-	void tax_label_drops_trailing_zeros() {
-		assertThat(makeContext(new BigDecimal("0.10")).formatTaxLabel()).isEqualTo("Tax (10%)");
+	void the_model_the_theme_the_fonts_and_the_formatter_are_mandatory() {
+		assertThatThrownBy(
+				() -> new RenderContext<>(null, TenantTheme.defaultTheme(), fonts(), RenderContext.formatter("USD"),
+						null)).isInstanceOf(NullPointerException.class);
+		assertThatThrownBy(() -> new RenderContext<>("m", null, fonts(), RenderContext.formatter("USD"), null))
+				.isInstanceOf(NullPointerException.class);
+		assertThatThrownBy(() -> new RenderContext<>("m", TenantTheme.defaultTheme(), null,
+				RenderContext.formatter("USD"), null)).isInstanceOf(NullPointerException.class);
+		assertThatThrownBy(() -> new RenderContext<>("m", TenantTheme.defaultTheme(), fonts(), null, null))
+				.isInstanceOf(NullPointerException.class);
 	}
 
-	@Test
-	void tax_label_handles_null_rate() {
-		assertThat(makeContext(null).formatTaxLabel()).isEqualTo("Tax");
-	}
-
-	private static RenderContext makeContext(BigDecimal taxRate) {
-		Invoice invoice = new Invoice("T", LocalDate.now(), LocalDate.now().plusDays(30), "T", List.of(), List.of(),
-				taxRate, "USD", false);
-		RenderContext.Fonts fonts = new RenderContext.Fonts(new Font(Font.HELVETICA, 10),
-				new Font(Font.HELVETICA, 10, Font.BOLD), new Font(Font.HELVETICA, 10, Font.ITALIC));
-		return new RenderContext(invoice, fonts, NumberFormat.getNumberInstance(Locale.US), null);
+	private static RenderContext.Fonts fonts() {
+		return new RenderContext.Fonts(new Font(Font.HELVETICA, 10), new Font(Font.HELVETICA, 10, Font.BOLD),
+				new Font(Font.HELVETICA, 10, Font.ITALIC));
 	}
 }

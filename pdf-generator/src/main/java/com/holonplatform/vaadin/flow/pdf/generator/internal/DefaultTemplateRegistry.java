@@ -24,32 +24,32 @@ import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.pdf.generator.TemplateRegistry;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantTemplatePreference;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfTemplate;
 
 /**
  * Default immutable {@link TemplateRegistry} implementation.
  *
  * @since 12.0.1
  */
-public class DefaultTemplateRegistry implements TemplateRegistry {
+public class DefaultTemplateRegistry<T> implements TemplateRegistry<T> {
 
-	private final Map<String, InvoiceTemplate> byId;
+	private final Map<String, PdfTemplate<T>> byId;
 
 	/**
 	 * Constructor.
 	 * @param templates the templates to register, not <code>null</code>
 	 * @throws IllegalArgumentException if two templates declare the same id
 	 */
-	public DefaultTemplateRegistry(Collection<? extends InvoiceTemplate> templates) {
+	public DefaultTemplateRegistry(Collection<? extends PdfTemplate<T>> templates) {
 		Objects.requireNonNull(templates, "Templates must not be null");
-		Map<String, InvoiceTemplate> registered = new LinkedHashMap<>();
-		for (InvoiceTemplate template : templates) {
+		Map<String, PdfTemplate<T>> registered = new LinkedHashMap<>();
+		for (PdfTemplate<T> template : templates) {
 			String id = template.id();
 			if (id == null || id.isBlank()) {
 				throw new IllegalArgumentException(
 						"Template " + template.getClass().getName() + " declares a null or blank id");
 			}
-			InvoiceTemplate previous = registered.put(id, template);
+			PdfTemplate<T> previous = registered.put(id, template);
 			if (previous != null) {
 				throw new IllegalArgumentException("Duplicate template id '" + id + "' registered by both "
 						+ previous.getClass().getName() + " and " + template.getClass().getName());
@@ -60,23 +60,28 @@ public class DefaultTemplateRegistry implements TemplateRegistry {
 	}
 
 	@Override
-	public Collection<InvoiceTemplate> all() {
+	public Collection<PdfTemplate<T>> all() {
 		return byId.values();
 	}
 
 	@Override
-	public Collection<InvoiceTemplate> forTenant(TenantTemplatePreference preference) {
+	public Collection<PdfTemplate<T>> forTenant(TenantTemplatePreference preference) {
 		if (preference == null || preference.allowedTemplates().isEmpty()) {
 			return all();
 		}
-		List<InvoiceTemplate> allowed = preference.allowedTemplates().stream().map(byId::get).filter(Objects::nonNull)
+		List<PdfTemplate<T>> allowed = preference.allowedTemplates().stream().map(byId::get).filter(Objects::nonNull)
 				.toList();
 		// an allow-list that resolves to nothing would leave the caller with no way to render
 		return allowed.isEmpty() ? all() : allowed;
 	}
 
 	@Override
-	public Optional<InvoiceTemplate> resolve(String id) {
+	public Optional<PdfTemplate<T>> resolve(String id) {
 		return (id == null) ? Optional.empty() : Optional.ofNullable(byId.get(id));
+	}
+
+	@Override
+	public Optional<PdfTemplate<T>> fallback() {
+		return byId.values().stream().findFirst();
 	}
 }

@@ -25,8 +25,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.Document;
 
-import com.holonplatform.vaadin.flow.pdf.generator.invoice.Invoice;
-import com.holonplatform.vaadin.flow.pdf.generator.invoice.InvoicePdf;
+import com.holonplatform.vaadin.flow.pdf.generator.document.BusinessDocument;
+import com.holonplatform.vaadin.flow.pdf.generator.layout.Documents;
 import com.holonplatform.vaadin.flow.pdf.generator.template.RenderContext;
 
 /**
@@ -39,7 +39,7 @@ class TemplatePreviewTest {
 	private static final String PACKAGED_ORANGE = "#f58220";
 
 	private static String preview(String templateId, TenantTheme theme) {
-		PdfTemplate<Invoice> template = InvoicePdf.templates().resolve(templateId).orElseThrow();
+		PdfTemplate<BusinessDocument> template = Documents.<BusinessDocument>templates().resolve(templateId).orElseThrow();
 		return new String(template.preview(theme), StandardCharsets.UTF_8);
 	}
 
@@ -91,7 +91,7 @@ class TemplatePreviewTest {
 	@Test
 	@DisplayName("a missing preview asset degrades to an empty image")
 	void missingAssetDegradesGracefully() {
-		PdfTemplate<Invoice> broken = new PdfTemplate<>() {
+		PdfTemplate<BusinessDocument> broken = new PdfTemplate<>() {
 
 			@Override
 			public String id() {
@@ -114,7 +114,7 @@ class TemplatePreviewTest {
 			}
 
 			@Override
-			public void render(Document document, RenderContext<Invoice> context) {
+			public void render(Document document, RenderContext<BusinessDocument> context) {
 				// not exercised
 			}
 		};

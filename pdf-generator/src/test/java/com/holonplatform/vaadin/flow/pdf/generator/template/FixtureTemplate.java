@@ -17,11 +17,11 @@ package com.holonplatform.vaadin.flow.pdf.generator.template;
 
 import org.openpdf.text.Document;
 
-import com.holonplatform.vaadin.flow.pdf.generator.Invoice;
-import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.document.BusinessDocument;
 
-/** Test-only {@link InvoiceTemplate} that renders nothing and reports its id everywhere. */
-public class FixtureTemplate implements InvoiceTemplate {
+/** Test-only {@link PdfTemplate} that renders nothing and reports its id everywhere. */
+public class FixtureTemplate implements PdfTemplate<BusinessDocument> {
 
 	private final String id;
 
@@ -50,7 +50,7 @@ public class FixtureTemplate implements InvoiceTemplate {
 	}
 
 	@Override
-	public void render(Document document, Invoice invoice, TenantTheme theme, RenderContext context) {
+	public void render(Document document, RenderContext<BusinessDocument> context) {
 		// no-op
 	}
 }

@@ -16,19 +16,22 @@
 package com.holonplatform.vaadin.flow.pdf.generator;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.pdf.generator.internal.InMemoryTenantThemeService;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
 
 /**
  * Resolves the {@link TenantTheme} and the {@link TenantTemplatePreference} that apply to a given
- * tenant, and exposes the templates a tenant may choose between.
+ * tenant.
  *
  * <p>
- * {@link #inMemory(TemplateRegistry)} returns a volatile implementation suitable for demos and
- * tests. Back a production application with JPA, a configuration server or whatever store already
- * owns tenant data by implementing this interface directly.
+ * Hand one to {@link PdfGenerator.Builder#themes(TenantThemeService)} and rendering for a tenant
+ * becomes {@code generator.generateFor(tenantId, model)}: the core resolves the branding and the
+ * preferred layout by itself.
+ *
+ * <p>
+ * {@link #inMemory()} returns a volatile implementation suitable for demos and tests. Back a
+ * production application with JPA, a configuration server or whatever store already owns tenant
+ * data by implementing this interface directly.
  *
  * @since 12.0.1
  */
@@ -63,25 +66,23 @@ public interface TenantThemeService {
 	void saveTemplatePreference(TenantTemplatePreference preference);
 
 	/**
-	 * Gets the templates a tenant may choose between, honouring their allow-list.
-	 * @param tenantId the tenant id, not <code>null</code>
-	 * @return the available templates, never <code>null</code>
+	 * Registers a theme together with the layouts its tenant may use, in one call.
+	 * @param theme the theme to store, not <code>null</code>
+	 * @param defaultTemplateId the id of the tenant's preferred layout, not <code>null</code>
+	 * @param allowedTemplateIds the ids the tenant may choose between; when empty, every
+	 *        registered layout is allowed
 	 */
-	List<InvoiceTemplate> templatesFor(String tenantId);
-
-	/**
-	 * Gets a tenant's default template.
-	 * @param tenantId the tenant id, not <code>null</code>
-	 * @return the default template, or an empty Optional when no template is registered at all
-	 */
-	Optional<InvoiceTemplate> defaultTemplateFor(String tenantId);
+	default void save(TenantTheme theme, String defaultTemplateId, String... allowedTemplateIds) {
+		save(theme);
+		saveTemplatePreference(new TenantTemplatePreference(theme.tenantId(), List.of(allowedTemplateIds),
+				defaultTemplateId));
+	}
 
 	/**
 	 * Creates a volatile, thread-safe in-memory implementation holding no tenants.
-	 * @param registry the template registry to resolve preferences against, not <code>null</code>
 	 * @return a new in-memory service
 	 */
-	static TenantThemeService inMemory(TemplateRegistry registry) {
-		return new InMemoryTenantThemeService(registry);
+	static TenantThemeService inMemory() {
+		return new InMemoryTenantThemeService();
 	}
 }

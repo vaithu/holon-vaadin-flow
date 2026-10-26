@@ -23,26 +23,27 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.holonplatform.vaadin.flow.pdf.generator.template.FixtureTemplate;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
+import com.holonplatform.vaadin.flow.pdf.generator.document.BusinessDocument;
+import com.holonplatform.vaadin.flow.pdf.generator.layout.Documents;
 
 class TemplateRegistryTest {
 
 	@Test
 	void registers_all_templates_under_unique_ids() {
-		assertThat(newRegistry().all()).extracting(InvoiceTemplate::id).containsExactly("modern", "classic", "bold",
+		assertThat(newRegistry().all()).extracting(PdfTemplate::id).containsExactly("modern", "classic", "bold",
 				"minimal");
 	}
 
 	@Test
 	void resolve_returns_optional_of_known_template() {
-		TemplateRegistry registry = newRegistry();
+		TemplateRegistry<BusinessDocument> registry = newRegistry();
 		assertThat(registry.resolve("modern")).isPresent();
 		assertThat(registry.resolve("modern").get().displayName()).isEqualTo("modern");
 	}
 
 	@Test
 	void resolve_returns_empty_for_unknown_id_and_null() {
-		TemplateRegistry registry = newRegistry();
+		TemplateRegistry<BusinessDocument> registry = newRegistry();
 		assertThat(registry.resolve("nope")).isEmpty();
 		assertThat(registry.resolve(null)).isEmpty();
 	}
@@ -50,12 +51,12 @@ class TemplateRegistryTest {
 	@Test
 	void forTenant_filters_by_allow_list_and_preserves_its_order() {
 		TenantTemplatePreference pref = new TenantTemplatePreference("acme", List.of("bold", "modern"), "bold");
-		assertThat(newRegistry().forTenant(pref)).extracting(InvoiceTemplate::id).containsExactly("bold", "modern");
+		assertThat(newRegistry().forTenant(pref)).extracting(PdfTemplate::id).containsExactly("bold", "modern");
 	}
 
 	@Test
 	void forTenant_falls_back_to_all_when_no_preference() {
-		TemplateRegistry registry = newRegistry();
+		TemplateRegistry<BusinessDocument> registry = newRegistry();
 		assertThat(registry.forTenant(null)).hasSize(4);
 		assertThat(registry.forTenant(new TenantTemplatePreference("x", List.of(), "modern"))).hasSize(4);
 	}
@@ -68,7 +69,7 @@ class TemplateRegistryTest {
 
 	@Test
 	void duplicate_template_ids_fail_fast_on_register() {
-		List<InvoiceTemplate> duplicates = List.of(new FixtureTemplate("dup"), new FixtureTemplate("dup"));
+		List<PdfTemplate<BusinessDocument>> duplicates = List.of(new FixtureTemplate("dup"), new FixtureTemplate("dup"));
 		assertThatThrownBy(() -> TemplateRegistry.of(duplicates)).isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining("Duplicate template id 'dup'");
 	}
@@ -80,10 +81,25 @@ class TemplateRegistryTest {
 	}
 
 	@Test
-	void ofDefaults_registers_the_four_bundled_layouts() {
-		assertThat(TemplateRegistry.ofDefaults().all()).extracting(InvoiceTemplate::id).containsExactly("modern",
-				"classic", "bold", "minimal");
-		assertThat(TemplateRegistry.FALLBACK_TEMPLATE_ID).isEqualTo("modern");
+	void the_bundled_invoice_layouts_are_registered_in_order() {
+		assertThat(Documents.<BusinessDocument>templates().all()).extracting(PdfTemplate::id).containsExactly("modern", "classic",
+				"bold", "minimal");
+	}
+
+	@Test
+	void fallback_is_the_first_registered_template() {
+		assertThat(newRegistry().fallback()).get().extracting(PdfTemplate::id).isEqualTo("modern");
+		assertThat(TemplateRegistry.of(List.<PdfTemplate<BusinessDocument>>of()).fallback()).isEmpty();
+	}
+
+	@Test
+	void forPreference_prefers_the_tenant_default_then_the_first_allowed() {
+		TemplateRegistry<BusinessDocument> registry = newRegistry();
+		assertThat(registry.forPreference(new TenantTemplatePreference("acme", List.of("bold", "classic"), "classic")))
+				.get().extracting(PdfTemplate::id).isEqualTo("classic");
+		assertThat(registry.forPreference(new TenantTemplatePreference("acme", List.of("bold", "classic"), null)))
+				.get().extracting(PdfTemplate::id).isEqualTo("bold");
+		assertThat(registry.forPreference(null)).get().extracting(PdfTemplate::id).isEqualTo("modern");
 	}
 
 	@Test
@@ -91,7 +107,7 @@ class TemplateRegistryTest {
 		assertThatThrownBy(() -> newRegistry().all().clear()).isInstanceOf(UnsupportedOperationException.class);
 	}
 
-	private static TemplateRegistry newRegistry() {
+	private static TemplateRegistry<BusinessDocument> newRegistry() {
 		return TemplateRegistry.of(new FixtureTemplate("modern"), new FixtureTemplate("classic"),
 				new FixtureTemplate("bold"), new FixtureTemplate("minimal"));
 	}

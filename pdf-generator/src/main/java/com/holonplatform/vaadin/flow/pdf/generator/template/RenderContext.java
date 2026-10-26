@@ -15,49 +15,44 @@
  */
 package com.holonplatform.vaadin.flow.pdf.generator.template;
 
-import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.Currency;
 import java.util.Locale;
 import java.util.Objects;
 
 import org.openpdf.text.Font;
-import org.openpdf.text.pdf.PdfPageEventHelper;
 
 import com.holonplatform.vaadin.flow.pdf.generator.BarcodeService;
-import com.holonplatform.vaadin.flow.pdf.generator.Invoice;
+import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
 
 /**
- * The per-render state handed to an {@link InvoiceTemplate}: the document being rendered, the
- * active typography, a currency formatter, the page event handler and the barcode service.
+ * The per-render state handed to a {@link com.holonplatform.vaadin.flow.pdf.generator.PdfTemplate}:
+ * the model being rendered, the tenant branding, the active typography, a money formatter and the
+ * barcode service.
  *
- * @param invoice the invoice being rendered, not <code>null</code>
+ * <p>
+ * Everything here is prepared by the core generator, so a template never has to load a font,
+ * resolve a currency or build a QR encoder itself.
+ *
+ * @param <T> the document model type
+ *
+ * @param model the model being rendered, not <code>null</code>
+ * @param theme the tenant branding to apply, not <code>null</code>
  * @param fonts the active typography, not <code>null</code>
- * @param currency the currency formatter for this invoice, not <code>null</code>
- * @param pageEvent the page event handler driving headers and footers, may be <code>null</code>
+ * @param currency the money formatter for this document, not <code>null</code>
  * @param barcodes the barcode service used for payment QR codes, may be <code>null</code> to
  *        suppress QR rendering
  *
  * @since 12.0.1
  */
-public record RenderContext(Invoice invoice, Fonts fonts, NumberFormat currency, PdfPageEventHelper pageEvent,
+public record RenderContext<T>(T model, TenantTheme theme, Fonts fonts, NumberFormat currency,
 		BarcodeService barcodes) {
 
 	public RenderContext {
-		Objects.requireNonNull(invoice, "Invoice must not be null");
+		Objects.requireNonNull(model, "Model must not be null");
+		Objects.requireNonNull(theme, "Tenant theme must not be null");
 		Objects.requireNonNull(fonts, "Fonts must not be null");
 		Objects.requireNonNull(currency, "Currency formatter must not be null");
-	}
-
-	/**
-	 * Constructor for renders that do not embed barcodes.
-	 * @param invoice the invoice being rendered, not <code>null</code>
-	 * @param fonts the active typography, not <code>null</code>
-	 * @param currency the currency formatter, not <code>null</code>
-	 * @param pageEvent the page event handler, may be <code>null</code>
-	 */
-	public RenderContext(Invoice invoice, Fonts fonts, NumberFormat currency, PdfPageEventHelper pageEvent) {
-		this(invoice, fonts, currency, pageEvent, null);
 	}
 
 	/**
@@ -144,14 +139,11 @@ public record RenderContext(Invoice invoice, Fonts fonts, NumberFormat currency,
 	}
 
 	/**
-	 * Gets the totals-panel label for the tax row, including the rate as a percentage.
-	 * @return e.g. {@code "Tax (8.75%)"}, or plain {@code "Tax"} when no rate is set
+	 * Formats a monetary amount with this document's currency.
+	 * @param amount the amount to format, not <code>null</code>
+	 * @return the formatted amount, never <code>null</code>
 	 */
-	public String formatTaxLabel() {
-		if (invoice.taxRate() == null) {
-			return "Tax";
-		}
-		BigDecimal percent = invoice.taxRate().multiply(BigDecimal.valueOf(100)).stripTrailingZeros();
-		return "Tax (" + percent.toPlainString() + "%)";
+	public String money(java.math.BigDecimal amount) {
+		return currency.format(amount);
 	}
 }

@@ -206,8 +206,21 @@ public record DocumentView(String title, String reference, List<Meta> meta, List
 	 * The document body.
 	 * @param columns the column definitions, not <code>null</code> and not empty
 	 * @param rows the rows, not <code>null</code>
+	 * @param emphasiseLastColumn <code>true</code> to draw the last cell of every row in bold,
+	 *        which reads well when that column is the single headline figure of the row — a line
+	 *        total, say. Set it to <code>false</code> for tables whose last column is one peer
+	 *        among several, such as the debit and credit columns of a trial balance.
 	 */
-	public record Table(List<Column> columns, List<Row> rows) implements Serializable {
+	public record Table(List<Column> columns, List<Row> rows, boolean emphasiseLastColumn) implements Serializable {
+
+		/**
+		 * Constructor emphasising the last column.
+		 * @param columns the column definitions, not <code>null</code> and not empty
+		 * @param rows the rows, not <code>null</code>
+		 */
+		public Table(List<Column> columns, List<Row> rows) {
+			this(columns, rows, true);
+		}
 
 		public Table {
 			columns = copy(columns);
@@ -322,6 +335,20 @@ public record DocumentView(String title, String reference, List<Meta> meta, List
 		 */
 		public Builder table(List<Column> columns, List<Row> rows) {
 			this.table = new Table(columns, rows);
+			return this;
+		}
+
+		/**
+		 * Sets the document body, choosing whether the last column carries the row's headline
+		 * figure.
+		 * @param columns the column definitions, not <code>null</code> and not empty
+		 * @param rows the rows, not <code>null</code>
+		 * @param emphasiseLastColumn <code>false</code> when the last column is one peer among
+		 *        several rather than the row's headline figure
+		 * @return this builder
+		 */
+		public Builder table(List<Column> columns, List<Row> rows, boolean emphasiseLastColumn) {
+			this.table = new Table(columns, rows, emphasiseLastColumn);
 			return this;
 		}
 

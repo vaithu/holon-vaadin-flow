@@ -105,6 +105,54 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 		return builder(tenantId).build();
 	}
 
+	/** Tenant id used by {@link #defaultTheme()} when an application is not multi-tenant. */
+	public static final String DEFAULT_TENANT_ID = "default";
+
+	/**
+	 * Creates the neutral theme applied when a caller does not supply one.
+	 * @return the default theme, never <code>null</code>
+	 */
+	public static TenantTheme defaultTheme() {
+		return defaultTheme(DEFAULT_TENANT_ID);
+	}
+
+	/**
+	 * Creates a theme carrying nothing but a company name.
+	 * @param tenantId the tenant id, not <code>null</code>
+	 * @param displayName the company name printed on the document, not <code>null</code>
+	 * @return a new theme
+	 */
+	public static TenantTheme of(String tenantId, String displayName) {
+		return builder(tenantId).displayName(displayName).build();
+	}
+
+	/**
+	 * Parses a CSS hex color such as {@code "#F58220"}, {@code "F58220"} or {@code "#f82"}.
+	 * @param hex the hex string, not <code>null</code>
+	 * @return the parsed color, never <code>null</code>
+	 * @throws IllegalArgumentException if the string is not a valid 3 or 6 digit hex color
+	 */
+	public static Color color(String hex) {
+		Objects.requireNonNull(hex, "Hex color must not be null");
+		String value = hex.startsWith("#") ? hex.substring(1) : hex;
+		if (value.length() == 3) {
+			// expand the CSS shorthand: "f82" means "ff8822"
+			StringBuilder expanded = new StringBuilder(6);
+			for (int i = 0; i < 3; i++) {
+				expanded.append(value.charAt(i)).append(value.charAt(i));
+			}
+			value = expanded.toString();
+		}
+		if (value.length() != 6) {
+			throw new IllegalArgumentException("Not a 3 or 6 digit hex color: '" + hex + "'");
+		}
+		try {
+			return new Color(Integer.parseInt(value, 16));
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("Not a valid hex color: '" + hex + "'", e);
+		}
+	}
+
 	/**
 	 * Gets a builder for a new theme.
 	 * @param tenantId the tenant id, not <code>null</code>
@@ -121,16 +169,7 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 	 * @return a new builder, with the logo set when the resource could be found
 	 */
 	public static Builder builder(String tenantId, String classpathLogo) {
-		Objects.requireNonNull(classpathLogo, "Classpath logo location must not be null");
-		Builder builder = new Builder(tenantId);
-		try (InputStream is = TenantTheme.class.getResourceAsStream(classpathLogo)) {
-			if (is != null) {
-				builder.logoFromStream(is, guessMime(classpathLogo));
-			}
-		} catch (IOException e) {
-			throw new UncheckedIOException("Failed to load logo: " + classpathLogo, e);
-		}
-		return builder;
+		return new Builder(tenantId).logoFromClasspath(classpathLogo);
 	}
 
 	private static String guessMime(String path) {
@@ -234,6 +273,15 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 		}
 
 		/**
+		 * Sets the primary brand color from a CSS hex string.
+		 * @param hex the color as {@code "#RRGGBB"} or {@code "RGB"}, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder primaryColor(String hex) {
+			return primaryColor(color(hex));
+		}
+
+		/**
 		 * Sets the accent color used for rules, bands and table headers.
 		 * @param accentColor the accent color
 		 * @return this builder
@@ -241,6 +289,25 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 		public Builder accentColor(Color accentColor) {
 			this.accentColor = accentColor;
 			return this;
+		}
+
+		/**
+		 * Sets the accent color from a CSS hex string.
+		 * @param hex the color as {@code "#RRGGBB"} or {@code "RGB"}, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder accentColor(String hex) {
+			return accentColor(color(hex));
+		}
+
+		/**
+		 * Sets the primary and accent colors in one call, from CSS hex strings.
+		 * @param primaryHex the primary color as {@code "#RRGGBB"}, not <code>null</code>
+		 * @param accentHex the accent color as {@code "#RRGGBB"}, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder brandColors(String primaryHex, String accentHex) {
+			return primaryColor(primaryHex).accentColor(accentHex);
 		}
 
 		/**
@@ -254,6 +321,15 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 		}
 
 		/**
+		 * Sets the body text color from a CSS hex string.
+		 * @param hex the color as {@code "#RRGGBB"} or {@code "RGB"}, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder textColor(String hex) {
+			return textColor(color(hex));
+		}
+
+		/**
 		 * Sets the secondary text color.
 		 * @param mutedColor the muted color
 		 * @return this builder
@@ -264,12 +340,61 @@ public record TenantTheme(String tenantId, String displayName, String tagline, C
 		}
 
 		/**
+		 * Sets the secondary text color from a CSS hex string.
+		 * @param hex the color as {@code "#RRGGBB"} or {@code "RGB"}, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder mutedColor(String hex) {
+			return mutedColor(color(hex));
+		}
+
+		/**
 		 * Sets the embedded font pair.
 		 * @param fonts the font pair
 		 * @return this builder
 		 */
 		public Builder fonts(FontPair fonts) {
 			this.fonts = fonts;
+			return this;
+		}
+
+		/**
+		 * Sets the embedded font pair from two TTF locations.
+		 * @param regularFont the regular face location, may be <code>null</code> for Helvetica
+		 * @param boldFont the bold face location, may be <code>null</code> for Helvetica
+		 * @return this builder
+		 */
+		public Builder fonts(String regularFont, String boldFont) {
+			return fonts(new FontPair(regularFont, boldFont));
+		}
+
+		/**
+		 * Sets the logo from raw image bytes.
+		 * @param logoBytes the logo image bytes, may be <code>null</code> for no logo
+		 * @param mime the logo MIME type, may be <code>null</code>
+		 * @return this builder
+		 */
+		public Builder logo(byte[] logoBytes, String mime) {
+			this.logoBytes = (logoBytes == null) ? null : logoBytes.clone();
+			this.logoMime = mime;
+			return this;
+		}
+
+		/**
+		 * Sets the logo by reading an absolute classpath resource. Does nothing when the resource
+		 * cannot be found, so that a missing asset never breaks a render.
+		 * @param classpathLocation the absolute classpath location, not <code>null</code>
+		 * @return this builder
+		 */
+		public Builder logoFromClasspath(String classpathLocation) {
+			Objects.requireNonNull(classpathLocation, "Classpath logo location must not be null");
+			try (InputStream is = TenantTheme.class.getResourceAsStream(classpathLocation)) {
+				if (is != null) {
+					logoFromStream(is, guessMime(classpathLocation));
+				}
+			} catch (IOException e) {
+				throw new UncheckedIOException("Failed to load logo: " + classpathLocation, e);
+			}
 			return this;
 		}
 

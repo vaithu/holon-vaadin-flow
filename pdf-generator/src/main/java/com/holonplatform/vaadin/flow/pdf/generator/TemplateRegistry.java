@@ -20,34 +20,28 @@ import java.util.List;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.pdf.generator.internal.DefaultTemplateRegistry;
-import com.holonplatform.vaadin.flow.pdf.generator.template.BoldBand;
-import com.holonplatform.vaadin.flow.pdf.generator.template.ClassicCentered;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
-import com.holonplatform.vaadin.flow.pdf.generator.template.MinimalMono;
-import com.holonplatform.vaadin.flow.pdf.generator.template.ModernAccent;
 
 /**
- * An immutable, id-keyed collection of the {@link InvoiceTemplate}s available to an application,
- * with optional per-tenant filtering.
+ * An immutable, id-keyed collection of the {@link PdfTemplate}s available to an application, with
+ * optional per-tenant filtering.
  *
  * <p>
  * This module carries no dependency injection container: build a registry explicitly through
- * {@link #of(Collection)}, or start from the four bundled layouts with {@link #ofDefaults()}. In a
- * Spring application, declare the registry as a bean from the collected {@code InvoiceTemplate}
- * beans.
+ * {@link #of(Collection)}. In a Spring application, declare the registry as a bean built from the
+ * collected template beans. Domain modules typically ship a ready registry of their own layouts,
+ * such as {@link com.holonplatform.vaadin.flow.pdf.generator.invoice.InvoicePdf#templates()}.
+ *
+ * @param <T> the document model type
  *
  * @since 12.0.1
  */
-public interface TemplateRegistry {
-
-	/** Id of the layout used when a requested template id cannot be resolved. */
-	String FALLBACK_TEMPLATE_ID = ModernAccent.TEMPLATE_ID;
+public interface TemplateRegistry<T> {
 
 	/**
 	 * Gets every registered template, in registration order.
 	 * @return the registered templates, never <code>null</code>
 	 */
-	Collection<InvoiceTemplate> all();
+	Collection<PdfTemplate<T>> all();
 
 	/**
 	 * Gets the templates a tenant is allowed to use, in the order declared by the preference.
@@ -58,41 +52,57 @@ public interface TemplateRegistry {
 	 * @return the allowed templates, never <code>null</code> and never empty unless the registry is
 	 *         empty
 	 */
-	Collection<InvoiceTemplate> forTenant(TenantTemplatePreference preference);
+	Collection<PdfTemplate<T>> forTenant(TenantTemplatePreference preference);
 
 	/**
 	 * Looks a template up by id.
 	 * @param id the template id, may be <code>null</code>
 	 * @return the template, or an empty Optional when the id is <code>null</code> or unknown
 	 */
-	Optional<InvoiceTemplate> resolve(String id);
+	Optional<PdfTemplate<T>> resolve(String id);
 
 	/**
-	 * Creates a registry from the given templates.
-	 * @param templates the templates to register, not <code>null</code>
-	 * @return a new immutable registry
-	 * @throws IllegalArgumentException if two templates declare the same id
+	 * Gets the template used when a requested id cannot be resolved, i.e. the first registered one.
+	 * @return the fallback template, or an empty Optional when the registry is empty
 	 */
-	static TemplateRegistry of(Collection<? extends InvoiceTemplate> templates) {
-		return new DefaultTemplateRegistry(templates);
+	Optional<PdfTemplate<T>> fallback();
+
+	/**
+	 * Resolves the template to use for a tenant: their preferred layout when it is both registered
+	 * and allowed, otherwise the first layout they are allowed to use.
+	 * @param preference the tenant preference, may be <code>null</code>
+	 * @return the template to render with, or an empty Optional when the registry is empty
+	 */
+	default Optional<PdfTemplate<T>> forPreference(TenantTemplatePreference preference) {
+		Collection<PdfTemplate<T>> allowed = forTenant(preference);
+		if (allowed.isEmpty()) {
+			return Optional.empty();
+		}
+		String preferred = (preference == null) ? null : preference.defaultTemplateId();
+		return allowed.stream().filter(t -> t.id().equals(preferred)).findFirst()
+				.or(() -> allowed.stream().findFirst());
 	}
 
 	/**
 	 * Creates a registry from the given templates.
+	 * @param <T> the document model type
 	 * @param templates the templates to register, not <code>null</code>
 	 * @return a new immutable registry
 	 * @throws IllegalArgumentException if two templates declare the same id
 	 */
-	static TemplateRegistry of(InvoiceTemplate... templates) {
-		return new DefaultTemplateRegistry(List.of(templates));
+	static <T> TemplateRegistry<T> of(Collection<? extends PdfTemplate<T>> templates) {
+		return new DefaultTemplateRegistry<>(templates);
 	}
 
 	/**
-	 * Creates a registry holding the four layouts bundled with this module: {@code modern},
-	 * {@code classic}, {@code bold} and {@code minimal}.
+	 * Creates a registry from the given templates.
+	 * @param <T> the document model type
+	 * @param templates the templates to register, not <code>null</code>
 	 * @return a new immutable registry
+	 * @throws IllegalArgumentException if two templates declare the same id
 	 */
-	static TemplateRegistry ofDefaults() {
-		return of(new ModernAccent(), new ClassicCentered(), new BoldBand(), new MinimalMono());
+	@SafeVarargs
+	static <T> TemplateRegistry<T> of(PdfTemplate<T>... templates) {
+		return new DefaultTemplateRegistry<>(List.of(templates));
 	}
 }

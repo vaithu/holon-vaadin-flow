@@ -15,17 +15,13 @@
  */
 package com.holonplatform.vaadin.flow.pdf.generator.internal;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.holonplatform.vaadin.flow.pdf.generator.TemplateRegistry;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantTemplatePreference;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantTheme;
 import com.holonplatform.vaadin.flow.pdf.generator.TenantThemeService;
-import com.holonplatform.vaadin.flow.pdf.generator.template.InvoiceTemplate;
 
 /**
  * Volatile, thread-safe in-memory {@link TenantThemeService}, intended for demos and tests.
@@ -36,15 +32,6 @@ public class InMemoryTenantThemeService implements TenantThemeService {
 
 	private final Map<String, TenantTheme> themes = new ConcurrentHashMap<>();
 	private final Map<String, TenantTemplatePreference> preferences = new ConcurrentHashMap<>();
-	private final TemplateRegistry registry;
-
-	/**
-	 * Constructor.
-	 * @param registry the template registry, not <code>null</code>
-	 */
-	public InMemoryTenantThemeService(TemplateRegistry registry) {
-		this.registry = Objects.requireNonNull(registry, "Template registry must not be null");
-	}
 
 	@Override
 	public TenantTheme forTenant(String tenantId) {
@@ -68,21 +55,5 @@ public class InMemoryTenantThemeService implements TenantThemeService {
 	public void saveTemplatePreference(TenantTemplatePreference preference) {
 		Objects.requireNonNull(preference, "Template preference must not be null");
 		preferences.put(preference.tenantId(), preference);
-	}
-
-	@Override
-	public List<InvoiceTemplate> templatesFor(String tenantId) {
-		return List.copyOf(registry.forTenant(templatePreference(tenantId)));
-	}
-
-	@Override
-	public Optional<InvoiceTemplate> defaultTemplateFor(String tenantId) {
-		List<InvoiceTemplate> available = templatesFor(tenantId);
-		if (available.isEmpty()) {
-			return Optional.empty();
-		}
-		String preferred = templatePreference(tenantId).defaultTemplateId();
-		return available.stream().filter(t -> t.id().equals(preferred)).findFirst()
-				.or(() -> Optional.of(available.get(0)));
 	}
 }

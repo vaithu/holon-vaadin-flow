@@ -128,29 +128,29 @@ public final class PdfPrimitives {
 	}
 
 	/**
-	 * Appends a four-column line-item row to a table.
+	 * Appends a body row to a table, one cell per column.
 	 * @param table the target table, not <code>null</code>
 	 * @param fonts the active typography, not <code>null</code>
 	 * @param textColor the text color, not <code>null</code>
 	 * @param border the cell border color, not <code>null</code>
 	 * @param rowBackground the row background color, not <code>null</code>
-	 * @param description the line description
-	 * @param quantity the formatted quantity
-	 * @param unitPrice the formatted unit price
-	 * @param amount the formatted line total
-	 * @param emphasizeAmount whether to print the amount in bold
+	 * @param cells the cell values, not <code>null</code>
+	 * @param alignments one OpenPDF alignment constant per cell, not <code>null</code>
+	 * @param emphasized whether to print the whole row in bold, e.g. a carried-forward balance
+	 * @param boldLastColumn whether to print the trailing column in bold, the usual treatment for
+	 *        a line amount
 	 */
 	public static void bodyRow(PdfPTable table, RenderContext.Fonts fonts, Color textColor, Color border,
-			Color rowBackground, String description, String quantity, String unitPrice, String amount,
-			boolean emphasizeAmount) {
-		table.addCell(
-				bodyCell(description, fonts.regular(10), textColor, Element.ALIGN_LEFT, rowBackground, border, false));
-		table.addCell(
-				bodyCell(quantity, fonts.regular(10), textColor, Element.ALIGN_RIGHT, rowBackground, border, false));
-		table.addCell(
-				bodyCell(unitPrice, fonts.regular(10), textColor, Element.ALIGN_RIGHT, rowBackground, border, false));
-		table.addCell(bodyCell(amount, fonts.bold(10), textColor, Element.ALIGN_RIGHT, rowBackground, border,
-				emphasizeAmount));
+			Color rowBackground, String[] cells, int[] alignments, boolean emphasized, boolean boldLastColumn) {
+		if (cells.length != alignments.length) {
+			throw new IllegalArgumentException("Expected one alignment per cell, got " + cells.length + " cells and "
+					+ alignments.length + " alignments");
+		}
+		for (int i = 0; i < cells.length; i++) {
+			boolean bold = emphasized || (boldLastColumn && i == cells.length - 1);
+			Font base = bold ? fonts.bold(10) : fonts.regular(10);
+			table.addCell(bodyCell(cells[i], base, textColor, alignments[i], rowBackground, border, bold));
+		}
 	}
 
 	/**

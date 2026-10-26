@@ -16,46 +16,66 @@
 package com.holonplatform.vaadin.flow.pdf.generator.internal;
 
 import java.util.Objects;
+import java.util.function.Function;
 
 import com.holonplatform.vaadin.flow.pdf.generator.BarcodeService;
-import com.holonplatform.vaadin.flow.pdf.generator.InvoicePdfGenerator;
+import com.holonplatform.vaadin.flow.pdf.generator.PdfGenerator;
 import com.holonplatform.vaadin.flow.pdf.generator.TemplateRegistry;
+import com.holonplatform.vaadin.flow.pdf.generator.TenantThemeService;
 
 /**
- * Default {@link InvoicePdfGenerator.Builder} implementation.
+ * Default {@link PdfGenerator.Builder} implementation.
+ *
+ * @param <T> the document model type
  *
  * @since 12.0.1
  */
-public class DefaultInvoicePdfGeneratorBuilder implements InvoicePdfGenerator.Builder {
+public class DefaultPdfGeneratorBuilder<T> implements PdfGenerator.Builder<T> {
 
 	/** 15 points ≈ 5.3 mm, a conservative A4 business-document margin. */
-	private static final float DEFAULT_MARGIN = 15f;
+	public static final float DEFAULT_MARGIN = 15f;
 
-	private TemplateRegistry registry;
+	private TemplateRegistry<T> registry;
 	private BarcodeService barcodes = BarcodeService.get();
+	private TenantThemeService themes;
+	private Function<T, String> currencyCode;
 	private float margin = DEFAULT_MARGIN;
 
 	@Override
-	public InvoicePdfGenerator.Builder registry(TemplateRegistry registry) {
+	public PdfGenerator.Builder<T> registry(TemplateRegistry<T> registry) {
 		this.registry = Objects.requireNonNull(registry, "Template registry must not be null");
 		return this;
 	}
 
 	@Override
-	public InvoicePdfGenerator.Builder barcodes(BarcodeService barcodes) {
+	public PdfGenerator.Builder<T> barcodes(BarcodeService barcodes) {
 		this.barcodes = barcodes;
 		return this;
 	}
 
 	@Override
-	public InvoicePdfGenerator.Builder margin(float margin) {
+	public PdfGenerator.Builder<T> themes(TenantThemeService themes) {
+		this.themes = Objects.requireNonNull(themes, "Tenant theme service must not be null");
+		return this;
+	}
+
+	@Override
+	public PdfGenerator.Builder<T> currency(Function<T, String> currencyCode) {
+		this.currencyCode = Objects.requireNonNull(currencyCode, "Currency code function must not be null");
+		return this;
+	}
+
+	@Override
+	public PdfGenerator.Builder<T> margin(float margin) {
 		this.margin = margin;
 		return this;
 	}
 
 	@Override
-	public InvoicePdfGenerator build() {
-		return new DefaultInvoicePdfGenerator((registry != null) ? registry : TemplateRegistry.ofDefaults(), barcodes,
-				margin);
+	public PdfGenerator<T> build() {
+		if (registry == null) {
+			throw new IllegalStateException("A template registry must be set through registry(...)");
+		}
+		return new DefaultPdfGenerator<>(registry, barcodes, themes, currencyCode, margin);
 	}
 }

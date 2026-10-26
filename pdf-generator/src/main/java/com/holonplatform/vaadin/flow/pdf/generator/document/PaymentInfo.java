@@ -13,19 +13,21 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-package com.holonplatform.vaadin.flow.pdf.generator;
+package com.holonplatform.vaadin.flow.pdf.generator.document;
 
 import java.io.Serializable;
 
+import com.holonplatform.vaadin.flow.pdf.generator.BarcodeService;
+
 /**
- * Optional payment information carried by an {@link Invoice}.
+ * Optional payment information carried by a payable document.
  *
  * <p>
- * Templates render at most one payment QR code, resolved in the order UPI, SEPA, online URL.
+ * Layouts render at most one payment QR code, resolved in the order UPI, SEPA, online URL.
  *
  * @param upi UPI deep link parameters for Indian payments, may be <code>null</code>
  * @param sepa SEPA / EPC069-12 parameters for Euro payments, may be <code>null</code>
- * @param onlineUrl a URL to a hosted copy of the invoice, may be <code>null</code>
+ * @param onlineUrl a URL to a hosted copy of the document, may be <code>null</code>
  *
  * @since 12.0.1
  */
@@ -41,8 +43,8 @@ public record PaymentInfo(BarcodeService.UpiParams upi, BarcodeService.SepaParam
 	}
 
 	/**
-	 * Creates payment information pointing at a hosted copy of the invoice.
-	 * @param url the invoice URL, not <code>null</code>
+	 * Creates payment information pointing at a hosted copy of the document.
+	 * @param url the document URL, not <code>null</code>
 	 * @return the payment information
 	 */
 	public static PaymentInfo url(String url) {
@@ -59,11 +61,33 @@ public record PaymentInfo(BarcodeService.UpiParams upi, BarcodeService.SepaParam
 	}
 
 	/**
+	 * Creates UPI payment information for the common "pay this document" case. The requested
+	 * amount and the transaction note are filled in from the document being rendered.
+	 * @param vpa the payee virtual payment address, not <code>null</code>
+	 * @param payeeName the payee name, may be <code>null</code>
+	 * @return the payment information
+	 */
+	public static PaymentInfo upi(String vpa, String payeeName) {
+		return upi(BarcodeService.UpiParams.of(vpa, payeeName, null, null));
+	}
+
+	/**
 	 * Creates SEPA payment information.
 	 * @param sepa the SEPA parameters, not <code>null</code>
 	 * @return the payment information
 	 */
 	public static PaymentInfo sepa(BarcodeService.SepaParams sepa) {
 		return new PaymentInfo(null, sepa, null);
+	}
+
+	/**
+	 * Creates SEPA payment information for the common "pay this document" case. The amount and the
+	 * remittance text are filled in from the document being rendered.
+	 * @param iban the beneficiary IBAN, not <code>null</code>
+	 * @param beneficiaryName the beneficiary name, may be <code>null</code>
+	 * @return the payment information
+	 */
+	public static PaymentInfo sepa(String iban, String beneficiaryName) {
+		return sepa(new BarcodeService.SepaParams(null, beneficiaryName, iban, null, null, null, null));
 	}
 }
