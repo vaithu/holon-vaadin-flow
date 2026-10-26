@@ -1,6 +1,73 @@
 # Changelog
 
-## 1.4.0 (this build) — production hardening
+## 12.0.1 — Holon Platform port
+
+### Simplification pass
+
+The framework now does the wiring itself; an application declares its
+entity and little else.
+
+- **Zero-boilerplate Spring wiring.** The starter discovers every
+  `WorkflowDocument` entity in the application's packages (including
+  `@EntityScan` packages) and registers a `WorkflowRepository<T>` and a
+  `DefaultWorkflowEngine<T>` for each. Applications no longer write a
+  `DatastoreWorkflowRepository` subclass or an engine bean; declaring
+  either still wins.
+- **No `@EntityScan` for engine entities.** The starter registers
+  `com.holonplatform.workflow.core.persistence.datastore` for JPA
+  scanning itself.
+- **`documentType` is automatic.** `WorkflowDocuments.documentTypeOf`
+  is the single source of truth, used by both the document and the
+  definition publisher, so the two can no longer disagree (the previous
+  cause of `WorkflowDefinitionException: No workflow definition
+  published`). `@WorkflowAware(documentType = "...")` is now an optional
+  override instead of an unused marker.
+- **`WorkflowEngine.perform(...)`** dispatches a `WorkflowAction` to the
+  right method, so UI code that renders `getAvailableActions` no longer
+  needs a switch. `WorkflowAction` carries `displayName()` and
+  `acceptsComment()`.
+- **Fail fast on the entity-name rule.** `DatastoreWorkflowRepository`
+  verifies at construction that the JPA entity name matches the Holon
+  `DataTarget`, with a message naming both fixes, instead of failing
+  later with an opaque Hibernate error.
+- **Escalation is scheduled by the starter** on a daemon thread
+  (`holon.workflow.escalation.enabled` / `.interval`), across every
+  tenant in `holon.workflow.tenant-ids`.
+- **`WorkflowTenantBinder`** lets applications whose data access is
+  routed per tenant (schema-per-tenant and friends, e.g. `holon-saas`)
+  bind the tenant around the starter's own background work — the
+  escalation sweep and the startup definition publish — outside the
+  transaction. Defaults to a pass-through.
+- **A default `DocumentNumberGenerator`** is supplied (per tenant and
+  document type, JVM-local).
+- **Removed dead code:** the `com.holonplatform.workflow.config`
+  package (duplicated by the starter) and the no-op `@EnableWorkflow`
+  annotation.
+
+### Port
+
+Integrated into the `holon-vaadin-flow` reactor as
+`com.holon-platform.workflow:holon-workflow-engine` and
+`:holon-workflow-spring-boot`, with these breaking changes:
+
+- Root package is now `com.holonplatform.workflow.*` (starter:
+  `com.holonplatform.workflow.spring.boot`).
+- **The raw-JPA persistence layer was replaced by a Holon `Datastore`
+  one.** `core.persistence.jpa.Jpa*` → `core.persistence.datastore.Datastore*`;
+  the repositories take a `Datastore`, not an `EntityManager`.
+- `WorkflowDocument` is now a JPA `@MappedSuperclass` carrying its own
+  mapping plus the Holon `@Identifier` / `@Ignore` annotations. The
+  `orm-workflow-document-template.xml` mapping file has been **removed** —
+  it is no longer needed and Holon's `BeanIntrospector` could not read it.
+- Every entity must declare `@Entity(name = "<lowercasedsimpleclassname>")`,
+  because that is the `DataTarget` Holon derives for the bean.
+- The starter now registers every `WorkflowEventListener` bean on every
+  engine it builds.
+
+Sections below are the upstream 1.x history and describe the pre-port
+API; names prefixed `Jpa` map onto their `Datastore` equivalents.
+
+## 1.4.0 — production hardening
 
 **Idempotency keys**
 

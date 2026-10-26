@@ -79,6 +79,45 @@ public interface WorkflowEngine {
     /** State-only check: is {@code action} valid from the document's current state? */
     boolean canTransition(String tenantId, String documentId, WorkflowAction action);
 
+    /**
+     * Applies any {@link WorkflowAction} without the caller having to switch on
+     * it — pair it with {@link #getAvailableActions} to drive a user interface
+     * that knows nothing about the state machine:
+     * <pre>{@code
+     * for (WorkflowAction action : engine.getAvailableActions(tenant, id, user)) {
+     *     bar.add(new Button(action.displayName(),
+     *             e -> engine.perform(tenant, id, user, action, "from UI")));
+     * }
+     * }</pre>
+     *
+     * @param comment reason or comment; ignored by actions that do not take one
+     *                (see {@link WorkflowAction#acceptsComment()})
+     */
+    default void perform(String tenantId, String documentId, String userId,
+                         WorkflowAction action, String comment) {
+        perform(tenantId, documentId, userId, action, comment, null);
+    }
+
+    /**
+     * Idempotent variant of {@link #perform(String, String, String, WorkflowAction, String)}.
+     *
+     * @param idempotencyKey if non-null, a second call with the same
+     *                       (tenantId, key) returns the same outcome without
+     *                       mutating state
+     */
+    default void perform(String tenantId, String documentId, String userId,
+                         WorkflowAction action, String comment, String idempotencyKey) {
+        switch (action) {
+            case SUBMIT -> submitDocument(tenantId, documentId, userId, idempotencyKey);
+            case APPROVE -> approveDocument(tenantId, documentId, userId, comment, idempotencyKey);
+            case REJECT -> rejectDocument(tenantId, documentId, userId, comment, idempotencyKey);
+            case RETURN_TO_DRAFT -> returnToDraft(tenantId, documentId, userId, comment, idempotencyKey);
+            case RESUBMIT -> resubmitRejectedDocument(tenantId, documentId, userId, idempotencyKey);
+            case RECALL -> recallDocument(tenantId, documentId, userId, comment, idempotencyKey);
+            case COMPLETE -> completeDocument(tenantId, documentId, userId, idempotencyKey);
+        }
+    }
+
     /** Actions valid from the current state <em>and</em> permitted for this user. */
     List<WorkflowAction> getAvailableActions(String tenantId, String documentId, String userId);
 

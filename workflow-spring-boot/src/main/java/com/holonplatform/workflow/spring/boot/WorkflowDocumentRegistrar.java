@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.beans.factory.config.ConstructorArgumentValues.ValueHolder;
 import org.springframework.beans.factory.config.RuntimeBeanReference;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.RootBeanDefinition;
@@ -65,12 +66,11 @@ class WorkflowDocumentRegistrar implements BeanFactoryPostProcessor {
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        System.out.println("WFPROBE registrar invoked, registry=" + (beanFactory instanceof BeanDefinitionRegistry));
         if (!(beanFactory instanceof BeanDefinitionRegistry registry)) {
             return;
         }
         List<String> autoConfigurationPackages = autoConfigurationPackages(beanFactory);
-        List<String> entityScanPackages = declaredEntityScanPackages(beanFactory);
+        List<String> entityScanPackages = declaredEntityScanPackages(registry);
 
         // Documents live wherever the application keeps its entities: the
         // auto-configuration packages, plus anything it added with @EntityScan.
@@ -78,17 +78,10 @@ class WorkflowDocumentRegistrar implements BeanFactoryPostProcessor {
         searchPackages.addAll(entityScanPackages);
 
         registerWorkflowEntityPackage(registry, entityScanPackages, autoConfigurationPackages);
-        System.out.println("WFPROBE entityScan after=" + declaredEntityScanPackages(beanFactory));
 
         Set<Class<? extends WorkflowDocument>> documents = scanForDocuments(searchPackages);
-        System.out.println("WFPROBE search=" + searchPackages + " documents=" + documents);
         for (Class<? extends WorkflowDocument> documentClass : documents) {
             String repositoryName = registerRepositoryIfMissing(registry, beanFactory, documentClass);
-            System.out.println("WFPROBE registered=" + repositoryName + " matches="
-                    + java.util.Arrays.toString(beanFactory.getBeanNamesForType(
-                            ResolvableType.forClassWithGenerics(WorkflowRepository.class, documentClass), true, false))
-                    + " rawMatches=" + java.util.Arrays.toString(
-                            beanFactory.getBeanNamesForType(WorkflowRepository.class, true, false)));
             registerTypedEngineIfMissing(registry, beanFactory, documentClass);
             LOG.info("Workflow document {} (type '{}') wired through repository bean '{}'",
                     documentClass.getSimpleName(), WorkflowDocuments.documentTypeOf(documentClass),
@@ -217,13 +210,25 @@ class WorkflowDocumentRegistrar implements BeanFactoryPostProcessor {
                 .register(registry, packages);
     }
 
-    /** The packages the application itself declared with {@code @EntityScan}, if any. */
-    private List<String> declaredEntityScanPackages(ConfigurableListableBeanFactory beanFactory) {
+    /**
+     * The packages the application itself declared with {@code @EntityScan}, if
+     * any, read from the bean definition: calling
+     * {@code EntityScanPackages.get(beanFactory)} here would instantiate the
+     * singleton before this post-processor can contribute to it.
+     */
+    private List<String> declaredEntityScanPackages(BeanDefinitionRegistry registry) {
         if (!ClassUtils.isPresent(ENTITY_SCAN_PACKAGES, getClass().getClassLoader())) {
             return List.of();
         }
-        return org.springframework.boot.persistence.autoconfigure.EntityScanPackages
-                .get(beanFactory).getPackageNames();
+        if (!registry.containsBeanDefinition(ENTITY_SCAN_PACKAGES)) {
+            return List.of();
+        }
+        ValueHolder packages = registry.getBeanDefinition(ENTITY_SCAN_PACKAGES)
+                .getConstructorArgumentValues().getIndexedArgumentValue(0, String[].class);
+        if (packages == null || !(packages.getValue() instanceof String[] names)) {
+            return List.of();
+        }
+        return List.of(names);
     }
 
     private static String beanName(Class<?> documentClass, String suffix) {

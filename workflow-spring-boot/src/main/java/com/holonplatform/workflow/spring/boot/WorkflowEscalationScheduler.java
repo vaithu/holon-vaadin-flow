@@ -25,6 +25,10 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>It does not rely on {@code @EnableScheduling}, so it works whether or not
  * the application uses Spring's scheduling support.
+ *
+ * <p>Each tenant's sweep runs inside that tenant's
+ * {@link WorkflowTenantBinder} scope, so applications routing data access per
+ * tenant (schema-per-tenant and friends) sweep the right schema.
  */
 public class WorkflowEscalationScheduler implements InitializingBean, DisposableBean, Runnable {
 
@@ -32,6 +36,7 @@ public class WorkflowEscalationScheduler implements InitializingBean, Disposable
 
     private final WorkflowAutoConfiguration.WorkflowEngines engines;
     private final TransactionRunner transactionRunner;
+    private final WorkflowTenantBinder tenantBinder;
     private final List<String> tenantIds;
     private final Duration interval;
 
@@ -39,10 +44,12 @@ public class WorkflowEscalationScheduler implements InitializingBean, Disposable
 
     public WorkflowEscalationScheduler(WorkflowAutoConfiguration.WorkflowEngines engines,
                                        TransactionRunner transactionRunner,
+                                       WorkflowTenantBinder tenantBinder,
                                        List<String> tenantIds,
                                        Duration interval) {
         this.engines = engines;
         this.transactionRunner = transactionRunner;
+        this.tenantBinder = tenantBinder;
         this.tenantIds = List.copyOf(tenantIds);
         this.interval = interval;
     }
@@ -68,8 +75,11 @@ public class WorkflowEscalationScheduler implements InitializingBean, Disposable
         for (String tenantId : tenantIds) {
             for (DefaultWorkflowEngine<?> engine : engines.all()) {
                 try {
-                    List<String> escalated =
-                            transactionRunner.execute(() -> engine.escalateOverdueTasks(tenantId));
+                    // The tenant is bound outside the transaction on purpose: a
+                    // per-tenant DataSource or schema must be selected before
+                    // the connection is acquired.
+                    List<String> escalated = tenantBinder.callInTenant(tenantId,
+                            () -> transactionRunner.execute(() -> engine.escalateOverdueTasks(tenantId)));
                     if (!escalated.isEmpty()) {
                         LOG.info("Escalated {} overdue {} task(s) for tenant {}",
                                 escalated.size(), engine.documentType().getSimpleName(), tenantId);

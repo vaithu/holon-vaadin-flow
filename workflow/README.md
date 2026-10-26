@@ -3,15 +3,16 @@
 Generic, reusable document-workflow / approval engine for any app in the
 `holon-core` ecosystem.
 
-**Status:** the JPA-free core (`api`, `core.model`, `core.engine`,
+**Status:** the store-agnostic core (`api`, `core.model`, `core.engine`,
 `core.rule`, `core.persistence` + `.memory`, `event`, `exception`, `util`,
-`config`, `timeline`) compiles clean (`javac --release 21 -Xlint:all`)
-and is covered by **116 JUnit 5 tests, all passing**, run against the
-in-memory repositories. The `core.persistence.jpa` package compiles
-against the real `jakarta.persistence` 3.1 API; the sibling
-`holon-workflow-spring-boot-starter` runs end-to-end against H2 +
-Hibernate with **2 integration tests, all passing** and an opt-in
-**Postgres testcontainers** test (3 total starter tests).
+`timeline`) is covered by **123 JUnit 5 tests, all passing**, run
+against the in-memory repositories. The `core.persistence.datastore`
+package implements the same repository SPIs on top of the Holon
+`Datastore` API; the sibling `holon-workflow-spring-boot` runs end-to-end
+against H2 + Hibernate with **2 integration tests, all passing** and an
+opt-in **Postgres testcontainers** test (3 total starter tests). The
+`demo` module adds **6 further integration tests** covering the full
+two-stage approval round-trip through the Datastore repositories.
 
 The starter's Postgres test exercises the engine's DDL on a real
 PostgreSQL via Testcontainers. Activate with
@@ -26,7 +27,7 @@ the H2 test.
   pair replays the first call's result without mutating state. The
   default store is `InMemoryIdempotencyStore` (atomic
   `putIfAbsent`-based); for multi-process deployments supply a
-  `JpaIdempotencyStore` (backed by the new `wf_idempotency` table) or
+  `DatastoreIdempotencyStore` (backed by the `wf_idempotency` table) or
   your own `IdempotencyStore` implementation.
 - **Definition versioning.** `WorkflowDefinition.version` is now
   persisted. Republishing inserts a new row with version+1; old rows
@@ -49,22 +50,27 @@ Full list in [CHANGELOG.md](CHANGELOG.md); migration notes in
 ## Design
 
 - **Framework-agnostic core.** Zero Spring or Vaadin in the engine. The
-  JPA layer uses `jakarta.persistence` (the standard API, not Spring
-  Data) as a `provided`-scope dependency.
-- **`WorkflowDocument` carries no JPA annotations.** Use the supplied
-  `orm-workflow-document-template.xml` to map its fields (including
-  `version` and `currentStage`) — declared once, applies to every
-  `WorkflowDocument` subclass.
+  persistence layer is written against the Holon `Datastore` API, so the
+  same code runs on the JPA Datastore, the JDBC Datastore or any other
+  Holon Datastore implementation. `jakarta.persistence` is needed only at
+  compile time (`provided` scope) for the mapping annotations.
+- **`WorkflowDocument` is a `@MappedSuperclass`.** It carries both the JPA
+  mapping annotations and the Holon `@Identifier` / `@Ignore` annotations,
+  so a subclass only has to declare its own columns. Declared once,
+  applies to every `WorkflowDocument` subclass.
+- **Entity names follow the Holon `DataTarget` convention.** Holon derives
+  a bean's `DataTarget` from its lower-cased simple class name, and the
+  JPA Datastore resolves that against the JPA *entity* name — so every
+  document and engine entity declares
+  `@Entity(name = "<lowercasedsimpleclassname>")`. The `@Table` name is
+  free to differ.
 - **Multi-tenancy** is enforced at the repository boundary in both the
-  in-memory and JPA implementations, not left to callers to get right.
+  in-memory and Datastore implementations, not left to callers to get right.
 - **Authorization** is delegated to an `AuthorizationPolicy` SPI; the
   default is safe-by-default (`completeDocument` is creator-only).
 - **Stages** are first-class: a `WorkflowDefinition` is an ordered list of
   `ApprovalStage`s; documents track their current stage; stage-level
   escalation overrides per-rule escalation.
-- **`config/` is Spring-shaped but Spring-free** — no annotations, so the
-  core module has zero Spring dependency. Use the Spring Boot starter
-  for the wiring layer.
 
 ## Database
 
@@ -119,27 +125,37 @@ engine.approveDocument(tenantId, orderId, directorId, "ok"); // director approve
 engine.escalateOverdueTasks(tenantId);                      // call from a scheduler
 ```
 
+UI code that renders `getAvailableActions(...)` as buttons does not need
+a switch over the action: `perform` dispatches for you.
+
+```java
+for (WorkflowAction action : engine.getAvailableActions(tenantId, orderId, userId)) {
+    addButton(action.displayName(),
+            () -> engine.perform(tenantId, orderId, userId, action, comment));
+}
+```
+
 ## Spring Boot starter
 
-See [`holon-workflow-spring-boot-starter/README.md`](https://github.com/your-org/holon-workflow-spring-boot-starter)
+See [`holon-workflow-spring-boot/README.md`](../workflow-spring-boot/README.md)
 for the wiring layer. With it, this is enough:
 
 ```java
 @SpringBootApplication
 public class OrderApp {}
 
-@Entity @Table(name = "orders")
+// The entity name must equal the lower-cased simple class name.
+@Entity(name = "order") @Table(name = "orders")
 @RequiresApproval(stages = {
     @Stage(amountThreshold = 10000, approverRole = "manager"),
     @Stage(approverRole = "director")
 })
 public class Order extends WorkflowDocument { ... }
-
-@Repository
-public class OrderRepository extends JpaWorkflowRepository<Order> {
-    public OrderRepository(EntityManager em) { super(em, Order.class); }
-}
 ```
+
+The starter finds the entity and registers a
+`WorkflowRepository<Order>` and a `DefaultWorkflowEngine<Order>` for
+you; inject either by its generic type.
 
 ## Authorization
 
@@ -186,8 +202,6 @@ mvn test
   `WorkflowEventListener`.
 - User/role/org-hierarchy resolution beyond `ApproverDirectory` — apps
   back it with their own user management.
-- Running the escalation scheduler — `escalateOverdueTasks` is a
-  method you call, not a background job the library starts.
-- The `@EnableWorkflow` annotation is a forward-looking marker for
-  future Spring Boot starter expansion; the current starter is
-  driven by bean discovery.
+- Running the escalation scheduler *in the engine* —
+  `escalateOverdueTasks` is a method you call, not a background job the
+  core starts. The Spring Boot starter does schedule it for you.

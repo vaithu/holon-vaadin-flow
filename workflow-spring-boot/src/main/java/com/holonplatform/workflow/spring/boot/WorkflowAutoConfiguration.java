@@ -2,6 +2,7 @@ package com.holonplatform.workflow.spring.boot;
 
 import com.holonplatform.workflow.api.ApproverDirectory;
 import com.holonplatform.workflow.api.AuthorizationPolicy;
+import com.holonplatform.workflow.api.DocumentNumberGenerator;
 import com.holonplatform.workflow.api.TransactionRunner;
 import com.holonplatform.workflow.core.engine.DefaultAuthorizationPolicy;
 import com.holonplatform.workflow.core.engine.DefaultWorkflowEngine;
@@ -9,6 +10,7 @@ import com.holonplatform.workflow.core.model.ApprovalStage;
 import com.holonplatform.workflow.core.model.RuleDefinition;
 import com.holonplatform.workflow.core.model.WorkflowDefinition;
 import com.holonplatform.workflow.core.model.WorkflowDocument;
+import com.holonplatform.workflow.core.model.WorkflowDocuments;
 import com.holonplatform.workflow.core.persistence.ApprovalTaskRepository;
 import com.holonplatform.workflow.core.persistence.WorkflowDefinitionRepository;
 import com.holonplatform.workflow.core.persistence.WorkflowRepository;
@@ -37,31 +39,49 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Auto-wires the engine into a Spring Boot application.
- * <p>
- * Required beans (caller-supplied or auto-detected):
+ *
+ * <p>An application that adds this starter only declares its document:
+ * <pre>{@code
+ * @Entity(name = "order")
+ * @Table(name = "orders")
+ * @RequiresApproval(stages = {
+ *     @Stage(amountThreshold = 10000, approverRole = "manager"),
+ *     @Stage(approverRole = "director")
+ * })
+ * public class Order extends WorkflowDocument { ... }
+ * }</pre>
+ * and injects {@code DefaultWorkflowEngine<Order>} and
+ * {@code WorkflowRepository<Order>} wherever it needs them. Everything in
+ * between — repositories, engine, transactions, definition publishing and the
+ * overdue-task sweep — is created here.
+ *
+ * <p>Provided automatically, each replaceable by declaring your own bean:
  * <ul>
- *   <li>One {@link WorkflowRepository} per document type — by convention
- *       registered via
- *       {@link com.holonplatform.workflow.annotation.WorkflowAware}.</li>
+ *   <li>one {@link WorkflowRepository} and one {@link DefaultWorkflowEngine}
+ *       per {@code WorkflowDocument} entity found in the application's
+ *       packages (see {@link WorkflowDocumentRegistrar});</li>
  *   <li>{@link ApprovalTaskRepository}, {@link WorkflowTransitionRepository},
- *       {@link WorkflowDefinitionRepository} — Holon Datastore impls provided if absent.</li>
- *   <li>{@link ApproverDirectory} — caller-supplied; defaults to "nobody has any role".</li>
- *   <li>{@link TransactionRunner} — provided as a {@code TransactionTemplate}
- *       adapter if absent.</li>
+ *       {@link WorkflowDefinitionRepository} — Holon Datastore implementations,
+ *       with their entities registered for JPA scanning;</li>
+ *   <li>{@link TransactionRunner} — a {@code TransactionTemplate} adapter;</li>
+ *   <li>{@link DocumentNumberGenerator} — sequential per tenant and document
+ *       type; replace it for production numbering;</li>
+ *   <li>{@link AuthorizationPolicy} — {@link DefaultAuthorizationPolicy},
+ *       safe-by-default and driven by {@code holon.workflow.*};</li>
+ *   <li>{@link WorkflowEscalationScheduler} — sweeps overdue approvals;</li>
+ *   <li>{@link ApproverDirectory} — defaults to "nobody has any role", so this
+ *       is the one bean a real application always supplies.</li>
  * </ul>
- * Optional (caller-supplied):
- * <ul>
- *   <li>{@link AuthorizationPolicy} — default is
- *       {@link DefaultAuthorizationPolicy} (safe-by-default).</li>
- *   <li>{@link WorkflowEventListener} beans — every one found is registered on
- *       every engine.</li>
- *   <li>{@link com.holonplatform.workflow.annotation.RequiresApproval}
- *       annotations on entities — picked up on context refresh and
- *       published as {@link WorkflowDefinition}s.</li>
- * </ul>
+ * Any {@link WorkflowEventListener} bean is registered on every engine, and any
+ * {@link com.holonplatform.workflow.annotation.RequiresApproval} annotation is
+ * published as a {@link WorkflowDefinition} on context refresh.
  */
 @AutoConfiguration
 @ConditionalOnClass(DefaultWorkflowEngine.class)
@@ -70,6 +90,19 @@ import java.util.List;
 public class WorkflowAutoConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(WorkflowAutoConfiguration.class);
+
+    // ------------------------------------------------------------------ Document discovery
+
+    /**
+     * Registers a repository and a typed engine for every
+     * {@code WorkflowDocument} entity, and makes the engine's own entities
+     * visible to JPA. Static, because a {@code BeanFactoryPostProcessor} has to
+     * be instantiated before the rest of the configuration.
+     */
+    @Bean
+    static WorkflowDocumentRegistrar workflowDocumentRegistrar() {
+        return new WorkflowDocumentRegistrar();
+    }
 
     // ------------------------------------------------------------------ Datastore repository defaults
 
@@ -113,6 +146,52 @@ public class WorkflowAutoConfiguration {
         return ApproverDirectory.none();
     }
 
+    /**
+     * Sequential numbers per tenant and document type, so documents are
+     * readable out of the box without any configuration. The counter lives in
+     * the JVM: it restarts from one after a restart and two nodes will hand out
+     * the same number, so production deployments should declare their own bean
+     * backed by a database sequence.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public DocumentNumberGenerator documentNumberGenerator() {
+        Map<String, AtomicLong> counters = new ConcurrentHashMap<>();
+        return (tenantId, documentType) -> {
+            long next = counters.computeIfAbsent(tenantId + '/' + documentType, k -> new AtomicLong())
+                    .incrementAndGet();
+            return "%s-%06d".formatted(documentType.toUpperCase(Locale.ROOT), next);
+        };
+    }
+
+    /**
+     * No tenant binding by default. Applications whose data access is routed
+     * per tenant declare their own — see {@link WorkflowTenantBinder}.
+     *
+     * @return the pass-through binder
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public WorkflowTenantBinder workflowTenantBinder() {
+        return WorkflowTenantBinder.passthrough();
+    }
+
+    /**
+     * Runs the overdue-approval sweep the engine itself cannot run, because it
+     * owns no threads. Disable with
+     * {@code holon.workflow.escalation.enabled=false} when an external
+     * scheduler owns the job.
+     */
+    @Bean(initMethod = "afterPropertiesSet", destroyMethod = "destroy")
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "holon.workflow.escalation", name = "enabled", matchIfMissing = true)
+    public WorkflowEscalationScheduler workflowEscalationScheduler(
+            WorkflowEngines engines, TransactionRunner transactionRunner,
+            WorkflowTenantBinder tenantBinder, WorkflowProperties props) {
+        return new WorkflowEscalationScheduler(engines, transactionRunner, tenantBinder,
+                props.resolveTenantIds(), props.getEscalation().getInterval());
+    }
+
     @Bean
     @ConditionalOnMissingBean
     public RuleFactory ruleFactory() {
@@ -133,20 +212,21 @@ public class WorkflowAutoConfiguration {
     }
 
     /**
-     * Default tenant definition publisher: publishes the
-     * {@code @RequiresApproval}-derived definition for the configured
-     * {@code default-tenant-id} only. Single-tenant apps are fine with
-     * this. Multi-tenant apps should provide their own
-     * {@link TenantDefinitionPublisher} bean returning one entry per
-     * tenant.
+     * Default tenant definition publisher: publishes each
+     * {@code @RequiresApproval}-derived definition for every tenant in
+     * {@code holon.workflow.tenant-ids}, or for {@code default-tenant-id} when
+     * that list is empty. Applications whose tenants are only known at runtime,
+     * or that need per-tenant thresholds, declare their own
+     * {@link TenantDefinitionPublisher} bean.
      */
     @Bean
     @ConditionalOnMissingBean
     public TenantDefinitionPublisher tenantDefinitionPublisher(
             WorkflowProperties properties, WorkflowEngines engines) {
-        String defaultTenant = properties.getDefaultTenantId();
-        return () -> engines.all().stream()
-                .map(e -> new TenantDefinitionPublisher.Entry(defaultTenant, e.documentType(), e))
+        List<String> tenants = properties.resolveTenantIds();
+        return () -> tenants.stream()
+                .flatMap(tenant -> engines.all().stream()
+                        .map(e -> new TenantDefinitionPublisher.Entry(tenant, e.documentType(), e)))
                 .toList();
     }
 
@@ -254,18 +334,20 @@ public class WorkflowAutoConfiguration {
         ApplicationContext c = ev.getApplicationContext();
         WorkflowEngines engines = c.getBean(WorkflowEngines.class);
         TenantDefinitionPublisher publisher = c.getBean(TenantDefinitionPublisher.class);
+        WorkflowTenantBinder tenantBinder = c.getBean(WorkflowTenantBinder.class);
         for (DefaultWorkflowEngine<? extends WorkflowDocument> engine : engines.all()) {
             Class<?> docType = engine.documentType();
             var annotation = docType.getAnnotation(
                     com.holonplatform.workflow.annotation.RequiresApproval.class);
             if (annotation == null) continue;
-            String documentType = docType.getSimpleName().toLowerCase();
+            String documentType = WorkflowDocuments.documentTypeOf(docType);
             List<ApprovalStage> stages = stagesFromAnnotation(annotation);
             for (TenantDefinitionPublisher.Entry entry : publisher.tenantsToPublish()) {
                 if (!entry.documentType().equals(docType)) continue;
                 WorkflowDefinition def = new WorkflowDefinition(
                         entry.tenantId(), documentType, true, stages);
-                engine.publishWorkflowDefinition(entry.tenantId(), def);
+                tenantBinder.runInTenant(entry.tenantId(),
+                        () -> engine.publishWorkflowDefinition(entry.tenantId(), def));
                 LOG.info("Published workflow definition for {} (tenant {})", documentType, entry.tenantId());
             }
         }

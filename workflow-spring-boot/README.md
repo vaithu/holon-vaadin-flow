@@ -1,18 +1,21 @@
-# holon-workflow-spring-boot-starter
+# holon-workflow-spring-boot
 
-Spring Boot 3 auto-configuration for the
-[`holon-workflow-engine`](../holon-workflow-engine/README.md).
+Spring Boot 4 auto-configuration for the
+[`holon-workflow-engine`](../workflow/README.md).
 Wires the engine into your application from annotations on your
-documents.
+documents, on top of a Holon `Datastore`.
 
 ## What you write
 
 ```java
 @SpringBootApplication
-@EntityScan(basePackages = "com.holonplatform.workflow.core.persistence.jpa")
 public class OrderApp {}
 
-@Entity
+// The entity name must equal the lower-cased simple class name: Holon derives
+// the DataTarget from it and the JPA Datastore resolves it against the JPA
+// entity name. The table name is free to differ. Get it wrong and the
+// repository fails fast at startup with a message telling you both fixes.
+@Entity(name = "order")
 @Table(name = "orders")
 @RequiresApproval(stages = {
     @RequiresApproval.Stage(amountThreshold = 10000, approverRole = "manager",
@@ -21,38 +24,95 @@ public class OrderApp {}
 })
 public class Order extends WorkflowDocument { ... }
 
-@Repository
-public class OrderRepository extends JpaWorkflowRepository<Order> {
-    public OrderRepository(EntityManager em) { super(em, Order.class); }
-}
-
 @Configuration
 public class WiringConfig {
     @Bean
     public ApproverDirectory approverDirectory() {
-        return new ApproverDirectory() {
-            @Override public Set<String> rolesOf(String tenantId, String userId) {
-                if ("manager".equals(userId)) return Set.of("manager");
-                if ("director".equals(userId)) return Set.of("director");
-                return Set.of();
-            }
+        return (tenantId, userId) -> switch (userId) {
+            case "manager"  -> Set.of("manager");
+            case "director" -> Set.of("director");
+            default         -> Set.of();
         };
     }
 }
 ```
 
-That's it. The starter:
+That is the whole application: **one entity and one `ApproverDirectory`.**
+No repository class, no engine bean, no `@EntityScan`, no scheduler.
 
-- registers `JpaApprovalTaskRepository`,
-  `JpaWorkflowDefinitionRepository`, `JpaWorkflowTransitionRepository`
-  if absent;
-- adapts Spring's `PlatformTransactionManager` to the engine's
-  `TransactionRunner` SPI;
-- builds one `DefaultWorkflowEngine` per `WorkflowRepository` bean
-  discovered in the context;
-- scans the engine's document class for `@RequiresApproval` and
-  publishes the corresponding `WorkflowDefinition` at startup;
-- binds `WorkflowProperties` from `holon.workflow.*` keys.
+Inject what you need by document type:
+
+```java
+@Autowired WorkflowRepository<Order> orders;     // registered for you
+@Autowired DefaultWorkflowEngine<Order> engine;  // registered for you
+```
+
+## What the starter does
+
+- **Finds your `WorkflowDocument` entities** (auto-configuration packages
+  plus any `@EntityScan` packages) and, for each one, registers a
+  `DatastoreWorkflowRepository<T>` and a `DefaultWorkflowEngine<T>` —
+  both injectable by their generic type. Declare your own bean of either
+  type and the starter stands down.
+- **Registers the engine's own entities for JPA scanning**, so
+  `com.holonplatform.workflow.core.persistence.datastore` never has to
+  appear in your `@EntityScan`.
+- Registers `DatastoreApprovalTaskRepository`,
+  `DatastoreWorkflowDefinitionRepository` and
+  `DatastoreWorkflowTransitionRepository` if absent, built from the
+  application's `Datastore` bean.
+- Adapts Spring's `PlatformTransactionManager` to the engine's
+  `TransactionRunner` SPI.
+- Registers every `WorkflowEventListener` bean on every engine.
+- Supplies a default `DocumentNumberGenerator` (sequential per tenant
+  and document type, e.g. `ORDER-000001`). It is JVM-local — replace it
+  for production numbering.
+- Scans each document class for `@RequiresApproval` and publishes the
+  corresponding `WorkflowDefinition` at startup, for every configured
+  tenant.
+- **Runs escalation on a schedule** — a single daemon thread sweeps
+  `escalateOverdueTasks` for every tenant and engine, each inside that
+  tenant's `WorkflowTenantBinder` scope. Switch it off with
+  `holon.workflow.escalation.enabled=false`.
+- Binds `WorkflowProperties` from `holon.workflow.*` keys.
+
+## Multi-tenancy
+
+Every engine method takes `tenantId` explicitly, and the repositories
+enforce it — the engine never reads it from an ambient context, so on a
+request thread you simply pass what your tenant framework resolved:
+
+```java
+engine.perform(TenantContext.require().tenantId(), orderId, userId, action, comment);
+```
+
+The starter, though, works on threads with no request behind them: the
+escalation sweep and the startup `@RequiresApproval` publish. If your
+data access is routed per tenant — schema-per-tenant `DataSource`,
+tenant-scoped `Datastore`, row-level-security session variable — bind the
+tenant for those by declaring a `WorkflowTenantBinder`. With
+[`holon-saas`](https://github.com/vaithu/holon-saas):
+
+```java
+@Bean
+WorkflowTenantBinder workflowTenantBinder(TenantDetailsLoader loader) {
+    return new WorkflowTenantBinder() {
+        @Override public <T> T callInTenant(String tenantId, Supplier<T> action) {
+            return TenantContextTemplate.call(loader.load(tenantId), action);
+        }
+    };
+}
+```
+
+An anonymous class rather than a lambda, because the method is generic.
+The starter binds the tenant *outside* the transaction, so the connection
+is acquired with the right schema already selected.
+
+List the tenants to sweep and publish for in `holon.workflow.tenant-ids`,
+or declare a `TenantDefinitionPublisher` bean when they are only known at
+runtime. Without a binder nothing changes: single-tenant apps and
+discriminator-column multi-tenancy already work, since `tenantId` is
+filtered in every query.
 
 ## Configuration
 
@@ -64,14 +124,21 @@ holon:
     allow-complete-from-anyone: false            # default
     default-approval-timeout-days: 7
     default-tenant-id: default-tenant            # used by @RequiresApproval
+    tenant-ids: [acme, globex]                   # optional; defaults to the above
+    escalation:
+      enabled: true                              # default
+      interval: 5m                               # default
 ```
 
-`default-tenant-id` is the tenant id the starter publishes the
-`@RequiresApproval`-derived definition under. Single-tenant apps
-rarely need to override it; multi-tenant apps publish per-tenant
-definitions explicitly via `engine.publishWorkflowDefinition(...)`.
+`default-tenant-id` is the tenant the starter publishes the
+`@RequiresApproval`-derived definition under. Multi-tenant apps list
+every tenant in `tenant-ids`; the definition is published once per
+tenant and escalation sweeps all of them.
 
 ## Reading the engine back out
+
+Normally you just inject `DefaultWorkflowEngine<Order>`. When the
+document type is only known at runtime:
 
 ```java
 @Autowired
@@ -79,7 +146,7 @@ WorkflowAutoConfiguration.WorkflowEngines engines;
 
 public void doStuff(Class<? extends WorkflowDocument> docClass) {
     DefaultWorkflowEngine<?> engine = engines.forDocumentClass(docClass);
-    engine.submitDocument(tenantId, documentId, userId);
+    engine.perform(tenantId, documentId, userId, WorkflowAction.SUBMIT, null);
 }
 ```
 
@@ -114,25 +181,31 @@ Stage names are auto-generated (`stage-1`, `stage-2`, …) and are what
 the engine uses for `WorkflowDocument.currentStage`. Rename them via
 `WorkflowDefinition` directly when you outgrow the annotation.
 
+## Document types
+
+A document's `documentType` — the key a `WorkflowDefinition` is
+published under — is derived from the class and set automatically; the
+constructor never has to touch it. Override it only when the persisted
+type name must differ from the class name:
+
+```java
+@WorkflowAware(documentType = "purchase_order")
+@Entity(name = "order")
+public class Order extends WorkflowDocument { ... }
+```
+
 ## What's NOT included
 
-- The `@EnableWorkflow` annotation is a forward-looking marker; the
-  current starter is driven by bean discovery, so it has no runtime
-  effect.
-- The starter does not register `ApproverDirectory` for you. The
-  default (in the starter) returns empty role sets for every user —
-  override in your config as needed.
-- The starter does not run `escalateOverdueTasks` on a schedule —
-  the engine never starts threads of its own. Wire a
-  `@Scheduled` yourself, or use Spring's `@EnableScheduling` plus a
-  bean that calls the engine.
-- The starter does not scan for `@WorkflowAware`. Each document type
-  must declare its own `JpaWorkflowRepository<T>` bean (one line of
-  boilerplate).
+- The starter does not register a real `ApproverDirectory`. The default
+  returns empty role sets for every user — supply your own.
+- The default `DocumentNumberGenerator` counts in memory, per JVM.
+  Replace it with a database sequence for production.
 
 ## What's in this build
 
-- 2 integration tests (Spring Boot + H2 + Hibernate, in-memory).
-- `pom.xml` for a Spring Boot 3.2 + Java 21 build.
+- 2 integration tests (Spring Boot + H2 + Hibernate, in-memory) plus an
+  opt-in Postgres Testcontainers test.
+- `pom.xml` for a Spring Boot 4 + Java 25 build inside the
+  `holon-vaadin-flow` reactor.
 - `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
   so the starter is auto-discovered by Spring Boot.

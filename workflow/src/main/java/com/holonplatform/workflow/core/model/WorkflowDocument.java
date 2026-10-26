@@ -35,6 +35,10 @@ import java.util.Map;
  * <p>
  * Only {@code jakarta.persistence-api} is required at compile time; nothing here
  * needs a JPA provider, so the engine still runs on any Holon Datastore.
+ * <p>
+ * {@code documentType} is resolved from the concrete class on construction (see
+ * {@link WorkflowDocuments}), so subclasses never have to set it — and cannot
+ * accidentally disagree with the definition the Spring Boot starter publishes.
  */
 @MappedSuperclass
 public abstract class WorkflowDocument implements DocumentWorkflow {
@@ -48,7 +52,7 @@ public abstract class WorkflowDocument implements DocumentWorkflow {
     private String tenantId;
 
     @Column(name = "document_type", nullable = false, length = 64)
-    private String documentType;
+    private String documentType = WorkflowDocuments.documentTypeOf(getClass());
 
     @Column(name = "document_number", length = 64)
     private String documentNumber;
@@ -128,6 +132,14 @@ public abstract class WorkflowDocument implements DocumentWorkflow {
         return documentType;
     }
 
+    /**
+     * Overrides the identifier resolved from the class. Applications normally
+     * never call this: the value is set on construction from
+     * {@link WorkflowDocuments#documentTypeOf(Class)}, which is the same
+     * resolution the Spring Boot starter uses when it publishes the workflow
+     * definition. Setting a different value here means the engine will not find
+     * the document's definition.
+     */
     public void setDocumentType(String documentType) {
         this.documentType = documentType;
     }

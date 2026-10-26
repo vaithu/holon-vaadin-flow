@@ -2,6 +2,7 @@ package com.holonplatform.workflow.core.persistence.datastore;
 
 import com.holonplatform.core.datastore.Datastore;
 import com.holonplatform.core.datastore.beans.BeanDatastoreHelper;
+import com.holonplatform.core.beans.DataPath;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.workflow.api.DocumentNumberGenerator;
@@ -13,6 +14,7 @@ import com.holonplatform.workflow.exception.UnauthorizedException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -38,23 +40,32 @@ import java.util.stream.Stream;
  *       declares with {@code @Version}).</li>
  * </ul>
  *
- * <p>Apps subclass it with their concrete document type:
+ * <p>With the {@code holon-workflow-spring-boot} starter an application does
+ * not subclass this at all: the starter registers one repository per
+ * {@code WorkflowDocument} entity it finds, injectable as
+ * {@code WorkflowRepository<Order>}. Subclass it only to add
+ * application-specific queries:
  * <pre>{@code
- * @Entity(name = "order")   // must be the lower-cased simple class name
+ * @Entity(name = "order")   // must match the Holon data target — see below
  * @Table(name = "orders")
  * public class Order extends WorkflowDocument { ... }
  *
- * public class OrderWorkflowRepository extends DatastoreWorkflowRepository<Order> {
- *     public OrderWorkflowRepository(Datastore datastore) { super(datastore, Order.class); }
+ * @Repository
+ * public class OrderRepository extends DatastoreWorkflowRepository<Order> {
+ *     public OrderRepository(Datastore datastore) { super(datastore, Order.class); }
+ *
+ *     public List<Order> findByCustomer(String tenantId, String customer) {
+ *         return helper.findAll(TENANT_ID.eq(tenantId)
+ *                 .and(PathProperty.create("customerName", String.class).eq(customer))).toList();
+ *     }
  * }
  * }</pre>
  *
  * <p><strong>Naming rule.</strong> Holon derives the {@code DataTarget} of a bean
- * from its lower-cased simple class name, and the JPA Datastore resolves that
- * target against the JPA <em>entity</em> name. Declaring
- * {@code @Entity(name = "<lowercased simple class name>")} is therefore required
- * — the same convention the {@code holon-vaadin-flow-chat} entities follow. The
- * {@code @Table} name is free to differ.
+ * from its lower-cased simple class name (or from {@code @DataPath}), and the
+ * JPA Datastore resolves that target against the JPA <em>entity</em> name, so
+ * the two must agree. A mismatch is rejected in the constructor with a message
+ * naming both options; the {@code @Table} name is free to differ.
  *
  * @param <T> the app's concrete document type
  */
@@ -82,10 +93,46 @@ public class DatastoreWorkflowRepository<T extends WorkflowDocument> implements 
 
     public DatastoreWorkflowRepository(Datastore datastore, Class<T> entityType,
                                        DocumentNumberGenerator numberGenerator, Clock clock) {
+        verifyDataTargetMatchesEntityName(entityType);
         this.helper = BeanDatastoreHelper.of(datastore, entityType);
         this.entityType = entityType;
         this.numberGenerator = numberGenerator;
         this.clock = clock;
+    }
+
+    /**
+     * Turns the one naming rule this layer imposes into a startup failure with
+     * a precise fix, instead of a confusing "table not found" at the first
+     * query. Holon derives the {@code DataTarget} from the lower-cased simple
+     * class name (or {@code @DataPath}), while the JPA Datastore resolves that
+     * target against the JPA <em>entity</em> name — so the two have to agree.
+     */
+    private static void verifyDataTargetMatchesEntityName(Class<?> entityType) {
+        String holonPath;
+        DataPath dataPath = entityType.getAnnotation(DataPath.class);
+        if (dataPath != null && !dataPath.value().isBlank()) {
+            holonPath = dataPath.value();
+        } else {
+            holonPath = entityType.getSimpleName().toLowerCase(Locale.ROOT);
+        }
+        String entityName;
+        try {
+            jakarta.persistence.Entity entity = entityType.getAnnotation(jakarta.persistence.Entity.class);
+            if (entity == null) {
+                return; // not a JPA entity: some other Datastore, nothing to reconcile
+            }
+            entityName = entity.name().isBlank() ? entityType.getSimpleName() : entity.name();
+        } catch (NoClassDefFoundError noJpa) {
+            return; // jakarta.persistence not on the runtime classpath
+        }
+        if (!entityName.equals(holonPath)) {
+            throw new IllegalStateException(("""
+                    %s is mapped as JPA entity "%s" but the Holon Datastore will look for "%s", \
+                    so every query would miss. Fix it either way round: annotate the class with \
+                    @Entity(name = "%s"), or add @DataPath("%s") to keep the current entity name. \
+                    The @Table name is unaffected.""")
+                    .formatted(entityType.getName(), entityName, holonPath, holonPath, entityName));
+        }
     }
 
     @Override

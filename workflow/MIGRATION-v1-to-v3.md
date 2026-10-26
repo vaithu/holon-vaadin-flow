@@ -1,5 +1,14 @@
 # Migration: 1.0 → 1.4
 
+> **Note — 12.0.1 Holon port.** This document describes the upstream 1.x
+> history and its raw-JPA persistence layer. In the Holon build the
+> packages are `com.holonplatform.workflow.*`, the `Jpa*` repositories
+> have been replaced by `core.persistence.datastore.Datastore*` (which
+> take a `Datastore` instead of an `EntityManager`), `WorkflowDocument`
+> is a self-mapping `@MappedSuperclass`, and
+> `orm-workflow-document-template.xml` no longer exists. See
+> [CHANGELOG.md](CHANGELOG.md) and [README.md](README.md).
+
 This covers 1.0 → 1.1 (production hardening), 1.1 → 1.2 (stages +
 starter), 1.2 → 1.3 (timeline categories), and 1.3 → 1.4 (idempotency
 + definition versioning). Engine contracts that changed; engine
