@@ -1,6 +1,0 @@
-[
-  {"timestamp":"19:03:38","property":"dueDate","oldValue":"null","newValue":"2026-11-15","confidence":"HIGH"},
-  {"timestamp":"19:03:38","property":"amount","oldValue":"null","newValue":"3254.90","confidence":"HIGH"},
-  {"timestamp":"19:03:38","property":"invoiceNumber","oldValue":"null","newValue":"INV-2026-4471","confidence":"HIGH"},
-  {"timestamp":"19:03:38","property":"supplierName","oldValue":"null","newValue":"Acme Robotics Supply Co.","confidence":"HIGH"}
-]

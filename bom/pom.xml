@@ -29,18 +29,18 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.iyensoft.vaadin</groupId>
+                <artifactId>iyen-io</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.holon-platform.vaadin</groupId>
                 <artifactId>holon-vaadin-flow-chat</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.holon-platform.workflow</groupId>
-                <artifactId>holon-workflow-engine</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.holon-platform.workflow</groupId>
-                <artifactId>holon-workflow-spring-boot</artifactId>
+                <groupId>com.holon-platform.vaadin</groupId>
+                <artifactId>holon-vaadin-flow-ai-assistant</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -73,11 +73,12 @@
                 <artifactId>holon-vaadin-flow-pdf</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.holon-platform.vaadin</groupId>
-                <artifactId>holon-vaadin-flow-pdf-generator</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
+            <!-- NOTE: the workflow and e-invoicing engines have been moved to the holon-workflow
+                 and holon-einvoicing projects, and the PDF document generator to holon-pdf.
+                 None of them depend on Vaadin. Use com.holon-platform.workflow:holon-workflow-engine,
+                 com.holon-platform.einvoicing:holon-einvoicing-engine and
+                 com.holon-platform.pdf:holon-pdf-generator instead. -->
 
             <!-- NOTE: Tenant SaaS framework modules have been moved to holon-saas project.
                  Use com.holon-platform.saas:holon-saas-bom instead. -->

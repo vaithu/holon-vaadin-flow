@@ -65,9 +65,6 @@
 		<!-- Vaadin -->
 		<vaadin.version>25.3.1</vaadin.version>
 		<spring-boot.version>4.1.1</spring-boot.version>
-		<!-- Spring AI: backs the LLMProvider used by holon-vaadin-flow-ai-assistant's
-		     SpringAILLMProvider (demo module only). -->
-		<spring-ai.version>2.0.1</spring-ai.version>
 		<!-- junit: the ONLY deliberate override of a Spring-Boot-managed version. Spring Framework 7's
 		     SpringExtension requires the JUnit 6.1 API (ExtensionContext.Store#computeIfAbsent), while
 		     Spring Boot 4.1.1 manages JUnit 6.0.3, which fails at runtime with NoSuchMethodError.
@@ -87,10 +84,8 @@
 		<apache.poi.version>5.3.0</apache.poi.version>
 		<commons-csv.version>1.12.0</commons-csv.version>
 
-		<!-- PDF generation, used only by pdf-generator. Neither library is managed by the
-		     Spring Boot nor the Vaadin BOM, so both versions are pinned here. -->
-		<openpdf.version>3.0.5</openpdf.version>
-		<zxing.version>3.5.4</zxing.version>
+		<!-- PDF generation moved to the holon-pdf project (com.holon-platform.pdf:holon-pdf-generator),
+		     which pins OpenPDF and ZXing itself. -->
 
 		<jetbrains.annotations.version>26.0.2</jetbrains.annotations.version>
 		<!-- guava: not managed by the Spring Boot or Vaadin BOMs; aligned with the version Vaadin
@@ -149,16 +144,6 @@
 				<scope>import</scope>
 			</dependency>
 
-			<!-- Spring AI dependency versions — demo module uses spring-ai-starter-model-openai
-			     to back the holon-vaadin-flow-ai-assistant LLMProvider. -->
-			<dependency>
-				<groupId>org.springframework.ai</groupId>
-				<artifactId>spring-ai-bom</artifactId>
-				<version>${spring-ai.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-
 			<!-- Holon modules -->
 			<dependency>
 				<groupId>com.holon-platform.core</groupId>
@@ -196,8 +181,8 @@
 				<version>${holon.jpa.datastore.version}</version>
 			</dependency>
 
-			<!-- JPA annotations: used by the workflow engine Datastore entity beans (provided scope)
-			     and by the demo entities. Not managed by spring-boot-dependencies. -->
+			<!-- JPA annotations: used by the demo entities and by consumers that back Holon
+			     Datastore entity beans. Not managed by spring-boot-dependencies. -->
 			<dependency>
 				<groupId>jakarta.persistence</groupId>
 				<artifactId>jakarta.persistence-api</artifactId>
@@ -205,26 +190,6 @@
 			</dependency>
 
 			<!-- This project modules -->
-			<dependency>
-				<groupId>com.holon-platform.workflow</groupId>
-				<artifactId>holon-workflow-engine</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.holon-platform.workflow</groupId>
-				<artifactId>holon-workflow-spring-boot</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.holon-platform.einvoicing</groupId>
-				<artifactId>holon-einvoicing-engine</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.holon-platform.einvoicing</groupId>
-				<artifactId>holon-einvoicing-spring-boot</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>com.holon-platform.vaadin</groupId>
 				<artifactId>holon-vaadin-flow</artifactId>
@@ -291,26 +256,6 @@
 				<groupId>com.holon-platform.vaadin</groupId>
 				<artifactId>holon-vaadin-flow-pdf</artifactId>
 				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.holon-platform.vaadin</groupId>
-				<artifactId>holon-vaadin-flow-pdf-generator</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.github.librepdf</groupId>
-				<artifactId>openpdf</artifactId>
-				<version>${openpdf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.google.zxing</groupId>
-				<artifactId>core</artifactId>
-				<version>${zxing.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.google.zxing</groupId>
-				<artifactId>javase</artifactId>
-				<version>${zxing.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.holon-platform.vaadin</groupId>
@@ -417,20 +362,14 @@
 		<module>chartjs</module>
 		<module>calendar</module>
 		<module>pdf</module>
-		<module>pdf-generator</module>
 		<module>navigator</module>
 		<module>spring</module>
 		<module>spring-boot</module>
 		<module>starter</module>
 		<module>chat</module>
 		<module>ai-assistant</module>
-		<module>workflow</module>
-		<module>workflow-spring-boot</module>
-		<module>einvoicing</module>
-		<module>einvoicing-spring-boot</module>
 		<module>bom</module>
 		<module>documentation</module>
-		<module>demo</module>
 	</modules>
 
 	<dependencies>
