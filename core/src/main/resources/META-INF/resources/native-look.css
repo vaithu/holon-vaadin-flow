@@ -233,13 +233,16 @@
   }
 
   .app-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     margin-bottom: 12px;
   }
 
   .app-page-title {
     font-family: var(--native-font);
-    font-size: var(--native-title-size);
-    font-weight: var(--native-title-weight);
+    font-size: var(--native-title-size) !important;
+    font-weight: var(--native-title-weight) !important;
     line-height: 1.2;
     letter-spacing: 0.01em;
   }
@@ -253,8 +256,9 @@
   .app-card {
     border: 0;
     box-shadow: none;
-    border-radius: var(--native-radius-group);
+    border-radius: var(--native-radius-group) !important;
     background: var(--native-surface);
+    overflow: hidden;
   }
   html[data-platform="android"] .app-card {
     border-radius: 16px;
@@ -269,6 +273,190 @@
   }
   html[data-platform="android"] .native-group {
     background: transparent;
+  }
+
+  /* Customer mockup screens: native list / detail / form sections. */
+  .customer-master-detail {
+    background: var(--native-page);
+  }
+
+  .customer-master-detail .customer-section {
+    background: var(--native-surface);
+    border: 0;
+    border-radius: var(--native-radius-group);
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .customer-master-detail .customer-section__heading {
+    display: block;
+    padding: 16px 16px 4px;
+    color: var(--text-primary, inherit);
+    font-size: var(--native-body-size);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .customer-master-detail .customer-section > .app-page-subtitle {
+    margin: 0 16px 12px;
+    color: var(--native-text-secondary);
+    font-size: var(--native-secondary-size);
+    line-height: 1.35;
+  }
+
+  .customer-master-detail .customer-detail-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "avatar identity"
+      "tags tags"
+      "actions actions";
+    gap: 12px;
+    padding: 16px;
+    align-items: start;
+  }
+
+  .customer-master-detail .customer-detail-header > vaadin-avatar {
+    grid-area: avatar;
+    --vaadin-avatar-size: 52px;
+  }
+
+  .customer-master-detail .customer-detail-identity {
+    grid-area: identity;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .customer-master-detail .customer-detail-headline {
+    margin: 0;
+    font-size: var(--native-body-size);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .customer-master-detail .customer-detail-subtitle {
+    margin: 0;
+    color: var(--native-text-secondary);
+    font-size: var(--native-secondary-size);
+    line-height: 1.35;
+  }
+
+  .customer-master-detail .customer-detail-tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .customer-master-detail .customer-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--text-primary, inherit);
+  }
+
+  .customer-master-detail .customer-tag.st-active {
+    background: color-mix(in srgb, var(--native-accent) 12%, var(--native-surface));
+    color: var(--native-accent);
+  }
+
+  .customer-master-detail .customer-tag.st-trial,
+  .customer-master-detail .customer-tag.st-onboard {
+    background: rgba(243, 244, 246, 0.92);
+    color: var(--native-text-secondary);
+  }
+
+  .customer-master-detail .customer-tag.st-paid {
+    background: rgba(220, 252, 231, 0.95);
+    color: #15803d;
+  }
+
+  .customer-master-detail .customer-native-actions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .customer-master-detail .customer-addresses,
+  .customer-master-detail .customer-contacts {
+    display: grid;
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+
+  .customer-master-detail .customer-address,
+  .customer-master-detail .customer-contact {
+    background: rgba(248, 249, 252, 0.92);
+    border: 1px solid rgba(198, 198, 200, 0.48);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .customer-master-detail .customer-contact {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    column-gap: 10px;
+    align-items: center;
+  }
+
+  .customer-master-detail .customer-contact vaadin-avatar {
+    grid-row: span 2;
+    --vaadin-avatar-size: 32px;
+  }
+
+  .customer-master-detail .customer-contact span:first-of-type {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .customer-master-detail .customer-contact span:last-of-type {
+    color: var(--native-text-secondary);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .customer-master-detail .customer-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+
+  .customer-master-detail vaadin-text-field,
+  .customer-master-detail vaadin-text-area {
+    width: 100%;
+    font-family: var(--native-font);
+  }
+
+  .customer-master-detail vaadin-text-field::part(input-field),
+  .customer-master-detail vaadin-text-area::part(input-field) {
+    border-radius: 14px;
+    background: rgba(248, 249, 252, 0.96);
+  }
+
+  .customer-master-detail vaadin-text-field::part(label),
+  .customer-master-detail vaadin-text-area::part(label) {
+    color: var(--native-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .customer-master-detail vaadin-text-area {
+    min-height: 120px;
+  }
+
+  .customer-master-detail .customer-form-grid + .customer-native-actions {
+    padding: 0 16px 16px;
   }
 
 
@@ -293,6 +481,7 @@
      The markup stays as the renderer emits it: .mli-top and .mli-bot dissolve into one grid.
      ══════════════════════════════════════════════════════════════ */
   .mli {
+    position: relative;
     display: grid;
     grid-template-columns: auto auto 1fr auto;
     align-items: center;
@@ -300,6 +489,13 @@
     row-gap: 2px;
     min-height: calc(var(--native-row-height) + 16px);
     padding: 10px var(--native-gutter);
+  }
+
+  html[data-platform="ios"] .mli {
+    background: var(--native-surface);
+    padding: 12px 16px;
+    min-height: 44px;
+    row-gap: 1px;
   }
   html[data-platform="android"] .mli {
     min-height: 72px;
@@ -315,9 +511,18 @@
     grid-row: 1;
     margin: 0;
     font-size: var(--native-body-size);
-    font-weight: 400;
+    font-weight: 600;
     line-height: 1.3;
     color: var(--text-primary, inherit);
+  }
+
+  html[data-platform="android"] .mli-vendor {
+    font-weight: 500;
+  }
+
+  html[data-platform="ios"] .mli-vendor,
+  html[data-platform="ios"] .mli-amt {
+    font-size: 17px;
   }
 
   .mli-num {
@@ -327,6 +532,12 @@
     font-size: var(--native-secondary-size);
     font-variant-numeric: tabular-nums;
     color: var(--native-text-secondary);
+  }
+
+  html[data-platform="ios"] .mli-num,
+  html[data-platform="ios"] .mli-when,
+  html[data-platform="ios"] .mli-meta {
+    font-size: 15px;
   }
 
   .mli-when {
@@ -370,6 +581,15 @@
     font-weight: 600;
     letter-spacing: 0.02em;
   }
+
+  html[data-platform="ios"] .mli-status {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(229, 231, 235, 0.9);
+    color: var(--native-text-secondary);
+  }
   .mli-status::before {
     display: none;
   }
@@ -387,6 +607,232 @@
     background: var(--native-sep-color);
   }
 
+  html[data-platform="ios"] .mli + .mli::before,
+  html[data-platform="ios"] .native-group > .mli + .mli::before {
+    left: 16px;
+    background: rgba(209, 209, 214, 0.8);
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+     4b. LIST SCREEN  (large title, filter, search, two-line rows)
+     Scoped through .listing-bundle / .material-header so they win over the desktop
+     renderer sheets (mobile-list-lit-renderer.css loads after this file).
+     ══════════════════════════════════════════════════════════════ */
+  .master-view .material-header {
+    padding: 8px var(--native-gutter) 4px;
+    border: 0;
+    background: transparent;
+  }
+  .master-view .material-header__headline-slot h3 {
+    margin: 0;
+    font-size: var(--native-title-size);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    color: var(--lumo-body-text-color);
+  }
+  html[data-platform="android"] .master-view .material-header__headline-slot h3 {
+    font-weight: 400;
+  }
+
+  /* Filter: one scrolling row, never wrapped */
+  .master-view .material-header__details,
+  .master-view .chip-group {
+    width: 100%;
+  }
+  .master-view .chip-group {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0;
+  }
+  .master-view .chip-group::-webkit-scrollbar {
+    display: none;
+  }
+  .master-view .chip-group > * {
+    flex: 0 0 auto;
+    font-family: var(--native-font);
+    font-size: var(--native-secondary-size);
+    font-variant-numeric: tabular-nums;
+    min-height: 32px;
+  }
+  html[data-platform="ios"] .master-view .chip-group {
+    gap: 0;
+    padding: 2px;
+    border-radius: 9px;
+    background: rgba(118, 118, 128, 0.12);
+  }
+  html[data-platform="ios"] .master-view .chip-group > * {
+    flex: 1 0 auto;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  html[data-platform="ios"] .master-view .chip-group > .chip-btn--active {
+    background: var(--native-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    color: var(--text-primary, inherit);
+  }
+
+  /* Search field and toolbar */
+  .master-view .grid-toolbar {
+    padding: 4px var(--native-gutter) 8px;
+    background: transparent;
+    border: 0;
+  }
+  .master-view .grid-toolbar__search {
+    --vaadin-input-field-height: 36px;
+    --vaadin-input-field-background: rgba(118, 118, 128, 0.12);
+    --vaadin-input-field-border-width: 0;
+    --vaadin-input-field-border-radius: 10px;
+    --vaadin-input-field-border-color: transparent;
+    --lumo-contrast-10pct: rgba(118, 118, 128, 0.12);
+    min-height: 36px;
+    font-size: var(--native-body-size);
+  }
+  .master-view .grid-toolbar__search::part(input-field) {
+    min-height: 36px;
+    border: 0;
+    box-shadow: none;
+    border-radius: 10px;
+    background: rgba(118, 118, 128, 0.12);
+  }
+  html[data-platform="android"] .master-view .grid-toolbar__search::part(input-field) {
+    border-radius: 28px;
+  }
+  .master-view .grid-toolbar__options-menu-slot {
+    display: none;
+  }
+
+  /* Grid becomes a plain list: no column header, no selection checkboxes, no cell borders */
+  .master-view .mdl-master-grid {
+    border: 0;
+    background: transparent;
+    --vaadin-grid-cell-padding: 0;
+  }
+  .master-view .mdl-master-grid::part(header-cell),
+  .master-view .mdl-master-grid::part(first-column-cell) {
+    display: none;
+  }
+  .master-view .mdl-master-grid::part(body-cell) {
+    padding: 0;
+    border: 0;
+  }
+  html[data-platform="ios"] .master-view .mdl-master-grid {
+    margin: 0 var(--native-gutter);
+    width: auto;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--native-surface);
+  }
+  .master-view .grid-toolbar__row {
+    padding: 0;
+  }
+  .master-view .material-header__content,
+  .master-view .material-header__body {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+  .master-view .chip-count {
+    display: none;
+  }
+
+  /* Rows: name + amount on line 1, secondary line + status on line 2 */
+  .listing-bundle .mli {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 10px var(--native-gutter);
+    min-height: 60px;
+  }
+  .listing-bundle .mli > .mli-top,
+  .listing-bundle .mli > .mli-bot {
+    display: contents;
+  }
+  .listing-bundle .mli .mli-num,
+  .listing-bundle .mli .mli-when {
+    display: none;
+  }
+  .listing-bundle .mli .mli-vendor {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--native-body-size);
+    font-weight: 600;
+    color: var(--lumo-body-text-color);
+  }
+  html[data-platform="android"] .listing-bundle .mli .mli-vendor {
+    font-weight: 500;
+  }
+  .listing-bundle .mli .mli-meta {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--native-secondary-size);
+    color: var(--native-text-secondary);
+  }
+  .listing-bundle .mli .mli-amt {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-family: var(--native-font);
+    font-size: var(--native-body-size);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: var(--lumo-body-text-color);
+  }
+  .listing-bundle .mli.exception .mli-amt {
+    color: var(--danger, #c0392b);
+  }
+  .listing-bundle .mli .mli-status {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 0;
+    background: transparent;
+    color: var(--native-text-secondary);
+  }
+  .listing-bundle .mli .mli-status::before {
+    display: none;
+  }
+  html[data-platform="ios"] .listing-bundle .mli {
+    padding-right: 36px;
+  }
+  html[data-platform="ios"] .listing-bundle .mli::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-top: 2px solid var(--native-text-secondary);
+    border-right: 2px solid var(--native-text-secondary);
+    opacity: 0.5;
+    transform: rotate(45deg);
+  }
+
 
   /* ══════════════════════════════════════════════════════════════
      5. PRIMARY BUTTONS  (touch-sized, platform radius)
@@ -396,6 +842,57 @@
     border-radius: var(--native-radius-button);
     font-size: var(--native-body-size);
     font-weight: 600;
+  }
+
+  html[data-platform="ios"] vaadin-button[theme~="primary"] {
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  html[data-platform="ios"] vaadin-button::part(base) {
+    border-radius: 14px;
+    min-height: 44px;
+  }
+
+  html[data-platform="ios"] vaadin-button[theme~="primary"]::part(base) {
+    background: var(--brand-500);
+    border: 1px solid var(--brand-500);
+    color: var(--text-inverse);
+  }
+
+  html[data-platform="ios"] vaadin-button:not([theme~="primary"]):not([theme~="tertiary"])::part(base) {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(209, 209, 214, 0.9);
+    color: var(--text-primary);
+  }
+
+  html[data-platform="ios"] vaadin-button[theme~="primary"] {
+    min-height: 50px;
+    font-size: 17px;
+  }
+
+  html[data-platform="ios"] .breadcrumb__link,
+  html[data-platform="ios"] .breadcrumb__page {
+    font-size: 15px;
+  }
+
+  html[data-platform="ios"] .breadcrumb__link {
+    color: var(--brand-500, #2563eb);
+    font-weight: 600;
+  }
+
+  html[data-platform="ios"] .breadcrumb__page {
+    color: var(--text-secondary, #636366);
+  }
+
+  html[data-platform="ios"] .breadcrumb__separator {
+    min-height: 1.5rem;
+    opacity: 0.55;
+  }
+
+  html[data-platform="ios"] vaadin-app-layout.nav-bottom::part(navbar) {
+    background: rgba(249, 249, 249, 0.92);
+    border-top: 0.5px solid rgba(209, 209, 214, 0.85);
   }
 
 
