@@ -38,6 +38,7 @@ public class MaterialHeaderDemoView extends Div {
         examples.add(mediumExample());
         examples.add(largeExample());
         examples.add(modeAwareExample());
+        examples.add(onDesktopOnMobileExample());
 
         add(title, description, examples);
     }
@@ -124,10 +125,8 @@ public class MaterialHeaderDemoView extends Div {
                 .headline("Project Phoenix")
                 .subtitle(new Span("Q3 launch dossier"))
                 .primaryAction(new Button("Approve"))
-                .responsiveAction(new Button(EXPORT), EXPORT,
-                        () -> Notification.show("Export requested"))
-                .responsiveAction(new Button("Review"), "Review",
-                        () -> Notification.show("Review requested"))
+                .responsiveAction(new Button(EXPORT, e -> Notification.show("Export requested")))
+                .responsiveAction(new Button("Review", e -> Notification.show("Review requested")))
                 .build();
 
         var toggle = new Button("Switch to desktop mode", VaadinIcon.ARROWS_LONG_RIGHT.create());
@@ -149,14 +148,47 @@ public class MaterialHeaderDemoView extends Div {
                         .headline("Project Phoenix")
                         .subtitle(new Span("Q3 launch dossier"))
                         .primaryAction(new Button("Approve"))
-                        .responsiveAction(new Button("Export"), "Export", this::export)
-                        .responsiveAction(new Button("Review"), "Review", this::review)
+                        .responsiveAction(new Button("Export", e -> export()))
+                        .responsiveAction(new Button("Review", e -> review()))
                         .build();
 
                 header.setViewMode(header.getViewMode() == ViewMode.MOBILE
                         ? ViewMode.DESKTOP
                         : ViewMode.MOBILE);
                 """);
+    }
+
+    private DemoExample onDesktopOnMobileExample() {
+        var noMode = onDesktopOnMobileHeader("No mode set: both are added", null);
+        var desktop = onDesktopOnMobileHeader("DESKTOP: only onDesktop runs", ViewMode.DESKTOP);
+        var mobile = onDesktopOnMobileHeader("MOBILE: only onMobile runs", ViewMode.MOBILE);
+
+        var preview = new Div(noMode, desktop, mobile);
+        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+
+        return new DemoExample("onDesktop / onMobile", preview, """
+                Components.materialHeader()
+                        .viewMode(ViewModeContext.getCurrent()) // optional
+                        .headline("Users")
+                        .onDesktop(h -> h.primaryAction(new Button("Invite user (desktop)")))
+                        .onMobile(h -> h.responsiveAction(new Button("Invite user (mobile)")))
+                        .build();
+
+                // no mode      -> both lambdas run
+                // DESKTOP      -> only onDesktop runs
+                // MOBILE       -> only onMobile runs
+                """);
+    }
+
+    private static MaterialHeader onDesktopOnMobileHeader(String headline, ViewMode mode) {
+        var builder = Components.materialHeader().variant(MaterialHeader.Variant.SMALL);
+        if (mode != null) {
+            builder.viewMode(mode);
+        }
+        return builder.headline(headline)
+                .onDesktop(h -> h.primaryAction(new Button("Invite user (desktop)")))
+                .onMobile(h -> h.responsiveAction(new Button("Invite user (mobile)")))
+                .build();
     }
 
     private static Div wrap(MaterialHeader header) {

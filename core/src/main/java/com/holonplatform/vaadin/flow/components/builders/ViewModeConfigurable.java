@@ -105,25 +105,27 @@ public interface ViewModeConfigurable<C extends ComponentConfigurator<C>> {
 	}
 
 	/**
-	 * Applies {@code configure} to this builder only when the active {@link ViewMode} represents
-	 * a mobile viewport ({@link ViewMode#isMobile()}); returns this builder unchanged otherwise.
+	 * Applies {@code configure} when the active {@link ViewMode} is mobile ({@link ViewMode#isMobile()})
+	 * or when no mode is set; skipped only when a non-mobile mode is active.
 	 * @param configure the configurator to apply
 	 * @return this builder (configured or unchanged)
 	 */
 	@SuppressWarnings("unchecked")
 	default C onMobile(UnaryOperator<C> configure) {
-		return getViewMode().filter(ViewMode::isMobile).isPresent() ? configure.apply((C) this) : (C) this;
+		Optional<ViewMode> mode = getViewMode();
+		return (!mode.isPresent() || mode.get().isMobile()) ? configure.apply((C) this) : (C) this;
 	}
 
 	/**
-	 * Applies {@code configure} to this builder only when the active {@link ViewMode} does NOT
-	 * represent a mobile viewport; returns this builder unchanged otherwise.
+	 * Applies {@code configure} when the active {@link ViewMode} is not mobile or when no mode is
+	 * set; skipped only when a mobile mode is active.
 	 * @param configure the configurator to apply
 	 * @return this builder (configured or unchanged)
 	 */
 	@SuppressWarnings("unchecked")
 	default C onDesktop(UnaryOperator<C> configure) {
-		return getViewMode().filter(vm -> !vm.isMobile()).isPresent() ? configure.apply((C) this) : (C) this;
+		Optional<ViewMode> mode = getViewMode();
+		return (!mode.isPresent() || !mode.get().isMobile()) ? configure.apply((C) this) : (C) this;
 	}
 
 	/**

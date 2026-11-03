@@ -187,7 +187,7 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     public void setBreadcrumbs(BreadcrumbsItem... breadcrumbsItem) {
-        Breadcrumbs breadcrumbs = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+        Breadcrumbs breadcrumbs = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeBreadcrumbs(new Breadcrumbs(Breadcrumbs.Mode.MANUAL));
         breadcrumbs.add(breadcrumbsItem);
         setBreadcrumbs(breadcrumbs);
     }
@@ -304,35 +304,44 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     /**
-     * Adds an action rendered inline on desktop and in More actions below 640 px.
+     * Adds a button rendered inline on desktop and as a More actions item on mobile. The menu item label is
+     * the button text, falling back to its aria-label, and selecting it clicks the button.
      */
-    public void addResponsiveAction(Component desktopComponent, String label, Runnable action) {
-        responsiveActions.add(new ResponsiveAction(
-                Objects.requireNonNull(desktopComponent, "desktopComponent must not be null"),
-                Objects.requireNonNull(label, "label must not be null"),
-                Objects.requireNonNull(action, "action must not be null")));
-        renderResponsiveActions();
+    public void addResponsiveAction(Button button) {
+        Objects.requireNonNull(button, "button must not be null");
+        String label = button.getText();
+        if (label == null || label.isBlank()) {
+            label = button.getAriaLabel().orElse(null);
+        }
+        if (label == null || label.isBlank()) {
+            throw new IllegalArgumentException("Button has no text or aria-label; use addResponsiveAction(Button, String)");
+        }
+        addResponsiveAction(button, label);
     }
 
     /**
-     * Adds an action and applies the supplied initial responsive projection.
+     * Adds a button rendered inline on desktop and as a More actions item with the given label on mobile.
+     * Selecting the item clicks the button.
      */
-    public void addResponsiveAction(ViewMode viewMode, Component desktopComponent, String label, Runnable action) {
-        setViewMode(viewMode);
-        addResponsiveAction(desktopComponent, label, action);
+    public void addResponsiveAction(Button button, String label) {
+        responsiveActions.add(new ResponsiveAction(
+                Objects.requireNonNull(button, "button must not be null"),
+                Objects.requireNonNull(label, "label must not be null")));
+        renderResponsiveActions();
     }
 
     private void renderResponsiveActions() {
         if (responsiveActions.isEmpty()) {
             return;
         }
-        responsiveActions.forEach(action -> trailingSlot.remove(action.desktopComponent()));
+        responsiveActions.forEach(action -> trailingSlot.remove(action.button()));
         if (viewMode.isMobile()) {
             ensureOverflowMenu();
-            responsiveActions.forEach(action -> addMenuAction(action.label(), action.action()));
+            responsiveActions.forEach(action -> addMenuAction(action.label(), action.button()::click));
         } else {
-            responsiveActions.forEach(action -> trailingSlot.add(action.desktopComponent()));
+            responsiveActions.forEach(action -> trailingSlot.add(action.button()));
         }
+        ensureTrailingMounted();
     }
 
     private void ensureOverflowMenu() {
@@ -449,6 +458,6 @@ public class MaterialHeader extends Div implements HasTheme {
         return overflowMenu;
     }
 
-    private record ResponsiveAction(Component desktopComponent, String label, Runnable action) {
+    private record ResponsiveAction(Button button, String label) {
     }
 }
