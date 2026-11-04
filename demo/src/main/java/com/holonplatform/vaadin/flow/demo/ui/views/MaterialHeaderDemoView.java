@@ -160,13 +160,11 @@ public class MaterialHeaderDemoView extends Div {
     }
 
     private DemoExample onDesktopOnMobileExample() {
-        var noMode = onDesktopOnMobileHeader("No mode set: both are added", null);
-        var desktop = onDesktopOnMobileHeader("DESKTOP: only onDesktop runs", ViewMode.DESKTOP);
-        var mobile = onDesktopOnMobileHeader("MOBILE: only onMobile runs", ViewMode.MOBILE);
-        var current = onDesktopOnMobileHeader("getCurrent(): follows the device",
+        var current = onDesktopOnMobileHeader("Follows the device: desktop button on desktop, ⋮ on mobile",
                 ViewModeContext.getCurrent());
+        var noMode = onDesktopOnMobileHeader("No mode set: both are added (by design)", null);
 
-        var preview = new Div(noMode, desktop, mobile, current);
+        var preview = new Div(current, noMode);
         preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)")
                 .set("grid-template-columns", "minmax(0, 1fr)");
 
@@ -178,9 +176,8 @@ public class MaterialHeaderDemoView extends Div {
                         .onMobile(h -> h.responsiveAction(new Button("Invite user (mobile)")))
                         .build();
 
-                // no mode      -> both lambdas run
-                // DESKTOP      -> only onDesktop runs
-                // MOBILE       -> only onMobile runs
+                // mode = current device -> desktop shows onDesktop only, mobile shows onMobile only
+                // no mode set           -> both lambdas run
                 """);
     }
 
