@@ -164,6 +164,7 @@
     .material-header__content {
         flex: 1 1 0%;
         min-width: 0;
+        overflow-wrap: anywhere;
         /* Reserve room on the right so the title/badge never slides under the
            absolutely-positioned overflow trigger below. */
         padding-inline-end: 2.75rem;

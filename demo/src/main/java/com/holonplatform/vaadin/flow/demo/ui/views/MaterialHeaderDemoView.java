@@ -163,11 +163,12 @@ public class MaterialHeaderDemoView extends Div {
         var noMode = onDesktopOnMobileHeader("No mode set: both are added", null);
         var desktop = onDesktopOnMobileHeader("DESKTOP: only onDesktop runs", ViewMode.DESKTOP);
         var mobile = onDesktopOnMobileHeader("MOBILE: only onMobile runs", ViewMode.MOBILE);
-        var current = onDesktopOnMobileHeader("ViewModeContext.getCurrent(): follows the device",
+        var current = onDesktopOnMobileHeader("getCurrent(): follows the device",
                 ViewModeContext.getCurrent());
 
         var preview = new Div(noMode, desktop, mobile, current);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)")
+                .set("grid-template-columns", "minmax(0, 1fr)");
 
         return new DemoExample("onDesktop / onMobile", preview, """
                 Components.materialHeader()
