@@ -6,6 +6,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -162,8 +163,10 @@ public class MaterialHeaderDemoView extends Div {
         var noMode = onDesktopOnMobileHeader("No mode set: both are added", null);
         var desktop = onDesktopOnMobileHeader("DESKTOP: only onDesktop runs", ViewMode.DESKTOP);
         var mobile = onDesktopOnMobileHeader("MOBILE: only onMobile runs", ViewMode.MOBILE);
+        var current = onDesktopOnMobileHeader("ViewModeContext.getCurrent(): follows the device",
+                ViewModeContext.getCurrent());
 
-        var preview = new Div(noMode, desktop, mobile);
+        var preview = new Div(noMode, desktop, mobile, current);
         preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
 
         return new DemoExample("onDesktop / onMobile", preview, """
