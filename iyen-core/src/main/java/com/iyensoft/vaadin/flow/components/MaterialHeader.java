@@ -17,8 +17,6 @@ import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -56,9 +54,6 @@ public class MaterialHeader extends Div implements HasTheme {
     private final Div breadcrumbSlot = new Div();
     private final Div detailsSlot = new Div();
     private final Div tagsSlot = new Div();
-    private final Div secondaryActionsSlot = new Div();
-    private final Div primaryActionSlot = new Div();
-    private final List<ResponsiveAction> responsiveActions = new ArrayList<>();
     private Variant variant = Variant.SMALL;
     private Button overflowButton;
     private ContextMenu overflowMenu;
@@ -75,8 +70,6 @@ public class MaterialHeader extends Div implements HasTheme {
         breadcrumbSlot.addClassName("material-header__breadcrumb");
         detailsSlot.addClassName("material-header__details");
         tagsSlot.addClassName("material-header__tags");
-        secondaryActionsSlot.addClassName("material-header__secondary-actions");
-        primaryActionSlot.addClassName("material-header__primary-action");
 
         addClassNames("material-header", "material-header--small");
         setWidthFull();
@@ -98,13 +91,11 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     /**
-     * Sets the responsive projection used for responsive actions.
-     * The component does not inspect browser dimensions; applications can
+     * Sets the view mode of this header. The component does not inspect browser dimensions; applications can
      * update this value from their existing responsive layout infrastructure.
      */
     public void setViewMode(ViewMode viewMode) {
         this.viewMode = Objects.requireNonNull(viewMode, "viewMode must not be null");
-        renderResponsiveActions();
     }
 
     public void setSticky(boolean sticky) {
@@ -251,40 +242,6 @@ public class MaterialHeader extends Div implements HasTheme {
         }
     }
 
-    public void setPrimaryAction(Component component) {
-        primaryActionSlot.removeAll();
-        if (component != null) {
-            attachActionSlot(primaryActionSlot);
-            primaryActionSlot.add(component);
-            ensureTrailingMounted();
-        } else {
-            detachActionSlot(primaryActionSlot);
-            ensureTopLevelSlotsMounted();
-        }
-    }
-
-    public void addSecondaryAction(Component... components) {
-        if (components != null) {
-            attachActionSlot(secondaryActionsSlot);
-            secondaryActionsSlot.add(components);
-            ensureTrailingMounted();
-        }
-    }
-
-    private void attachActionSlot(Div slot) {
-        if (slot.getParent().isEmpty()) {
-            trailingSlot.add(slot);
-        }
-    }
-
-    private void detachActionSlot(Div slot) {
-        slot.getParent().ifPresent(parent -> {
-            if (parent == trailingSlot) {
-                trailingSlot.remove(slot);
-            }
-        });
-    }
-
     public void addToLeading(Component... components) {
         leadingSlot.add(components);
         ensureLeadingMounted();
@@ -301,46 +258,6 @@ public class MaterialHeader extends Div implements HasTheme {
     public void addOverflowAction(String label, Runnable action) {
         ensureOverflowMenu();
         addMenuAction(label, action);
-    }
-
-    /**
-     * Adds a button rendered inline on desktop and as a More actions item on mobile. The menu item label is
-     * the button text, falling back to its aria-label, and selecting it clicks the button.
-     */
-    public void addResponsiveAction(Button button) {
-        Objects.requireNonNull(button, "button must not be null");
-        String label = button.getText();
-        if (label == null || label.isBlank()) {
-            label = button.getAriaLabel().orElse(null);
-        }
-        if (label == null || label.isBlank()) {
-            throw new IllegalArgumentException("Button has no text or aria-label; use addResponsiveAction(Button, String)");
-        }
-        addResponsiveAction(button, label);
-    }
-
-    /**
-     * Adds a button rendered inline on desktop and as a More actions item with the given label on mobile.
-     * Selecting the item clicks the button.
-     */
-    public void addResponsiveAction(Button button, String label) {
-        responsiveActions.add(new ResponsiveAction(
-                Objects.requireNonNull(button, "button must not be null"),
-                Objects.requireNonNull(label, "label must not be null")));
-        renderResponsiveActions();
-    }
-
-    private void renderResponsiveActions() {
-        if (responsiveActions.isEmpty()) {
-            return;
-        }
-        responsiveActions.forEach(action -> trailingSlot.remove(action.button()));
-        if (viewMode.isMobile()) {
-            ensureOverflowMenu();
-            responsiveActions.forEach(action -> addMenuAction(action.label(), action.button()::click));
-        } else {
-            responsiveActions.forEach(action -> trailingSlot.add(action.button()));
-        }
         ensureTrailingMounted();
     }
 
@@ -456,8 +373,5 @@ public class MaterialHeader extends Div implements HasTheme {
      */
     public ContextMenu getOverflowMenu() {
         return overflowMenu;
-    }
-
-    private record ResponsiveAction(Button button, String label) {
     }
 }

@@ -19,14 +19,12 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.signals.Signal;
-
-import java.util.function.Consumer;
 
 /**
- * Demo for {@link ViewModeContext} — the session-scoped {@link ViewMode} signal kept in sync by
- * {@code WindowSizeTracker} — showing two independent components, {@link MaterialAppBar} and
- * {@link MaterialHeader}, that read the same context without being wired to each other.
+ * Demo for {@link ViewModeContext} — the per-UI {@link ViewMode} signal computed from the browser's
+ * window-size and screen-orientation signals — showing two independent components,
+ * {@link MaterialAppBar} and {@link MaterialHeader}, that read the same context without being wired
+ * to each other.
  *
  * <p>Both components expose a plain {@code setViewMode(ViewMode)} setter and explicitly document
  * that they "do not inspect browser dimensions" themselves — they expect the application to feed
@@ -43,11 +41,13 @@ public class ViewModeContextDemoView extends Div {
 
         var title = new H1("ViewModeContext");
         var description = new Paragraph(
-                "ViewModeContext holds the current ViewMode as a session-scoped Signal, kept up to "
-                        + "date automatically by WindowSizeTracker. Any component, anywhere in the app, "
-                        + "can read it — once (a snapshot) or reactively (auto-updating). The two examples "
-                        + "below drive MaterialAppBar and MaterialHeader from it: resize the browser window "
-                        + "and watch both react, with no button and no direct link between them.");
+                "ViewModeContext exposes the current ViewMode as a per-UI computed Signal, derived "
+                        + "from the browser's window-size and screen-orientation signals. Any component, "
+                        + "anywhere in the app, can read it — once (a snapshot) or reactively "
+                        + "(auto-updating). Because it is computed, it notifies only when the mode really "
+                        + "changes, not on every resize event. The examples below drive MaterialAppBar and "
+                        + "MaterialHeader from it: resize the browser window and watch both react, with no "
+                        + "button and no direct link between them.");
 
         var examples = ResponsiveDiv.flex().column().gapL().build();
 
@@ -66,30 +66,29 @@ public class ViewModeContextDemoView extends Div {
      * the initial variant. It will not update again if the window is later resized.
      */
     private DemoExample oneOffSnapshotExample() {
-        ViewMode initialMode = ViewModeContext.getCurrent().orElse(ViewMode.DESKTOP);
+        // isMobile(), not "== ViewMode.MOBILE": the tracker reports the posture-aware constants
+        // MOBILE_PORTRAIT / MOBILE_LANDSCAPE, so an identity check against MOBILE never matches.
+        ViewMode initialMode = ViewModeContext.getCurrent();
 
         var header = Components.materialHeader()
-                .variant(initialMode == ViewMode.MOBILE ? MaterialHeader.Variant.SMALL : MaterialHeader.Variant.MEDIUM)
+                .variant(initialMode.isMobile() ? MaterialHeader.Variant.SMALL : MaterialHeader.Variant.MEDIUM)
                 .headline("Account")
                 .subtitle(new Span("Variant chosen once from ViewModeContext.getCurrent()"))
-                .primaryAction(new Button("Edit"))
+                .trailing(new Button("Edit"))
                 .build();
 
         return new DemoExample("One-off read — ViewModeContext.getCurrent()", wrap(header), """
                 // A plain snapshot: read once, no further updates even if the window is resized.
-                // Here it works safely from the constructor because DemoMainLayout (the outer
-                // AppLayout, which attaches before this view) already calls WindowSizeTracker.enable(this)
-                // in ITS constructor — so ViewModeContext is already populated by the time this view
-                // is built. Without that shell-level tracking, prefer reading it from onAttach()/
-                // addAttachListener instead of a view's constructor.
-                ViewMode initialMode = ViewModeContext.getCurrent().orElse(ViewMode.DESKTOP);
+                // Safe from a constructor — the signal is derived from the UI, so it is available
+                // as soon as there is one, and falls back to DESKTOP when there is not.
+                ViewMode initialMode = ViewModeContext.getCurrent();
 
                 MaterialHeader header = Components.materialHeader()
-                        .variant(initialMode == ViewMode.MOBILE
+                        .variant(initialMode.isMobile()
                                 ? MaterialHeader.Variant.SMALL
                                 : MaterialHeader.Variant.MEDIUM)
                         .headline("Account")
-                        .primaryAction(new Button("Edit"))
+                        .trailing(new Button("Edit"))
                         .build();
                 """);
     }
@@ -112,11 +111,9 @@ public class ViewModeContextDemoView extends Div {
 
         var modeLabel = new Span();
         appBar.addAttachListener(event -> {
-                        event.getUI().beforeClientResponse(appBar, context -> {
-                                bindViewMode(appBar, appBar::setViewMode);
-                                ViewModeContext.getSignal().ifPresent(signal ->
-                                                modeLabel.getElement().bindText(signal.map(mode -> "Current ViewMode: " + mode)));
-                        });
+            ViewModeContext.bind(appBar, appBar::setViewMode);
+            modeLabel.getElement().bindText(
+                    ViewModeContext.getSignal(event.getUI()).map(mode -> "Current ViewMode: " + mode));
         });
 
         var hint = new Paragraph(
@@ -126,7 +123,7 @@ public class ViewModeContextDemoView extends Div {
         var preview = new Div(modeLabel, appBar, hint);
         preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
 
-        return new DemoExample("Live-resize app bar — ViewModeContext.getSignal()", preview, """
+        return new DemoExample("Live-resize app bar — ViewModeContext.bind()", preview, """
                 MaterialAppBar appBar = Components.materialAppBar()
                         .variant(MaterialAppBar.Variant.SMALL)
                         .headline("Inbox")
@@ -136,15 +133,10 @@ public class ViewModeContextDemoView extends Div {
                         .responsiveAction(new Button("Sort"), "Sort", () -> {})
                         .build();
 
-                // No manual toggle button needed: ViewModeContext is already kept in sync
-                // by WindowSizeTracker.enable(...) at the app-shell level (see DemoMainLayout).
-                appBar.addAttachListener(event -> ViewModeContext.getSignal().ifPresent(signal ->
-                        Signal.effect(appBar, () -> {
-                            ViewMode mode = signal.get();
-                            if (mode != null) {
-                                appBar.setViewMode(mode);
-                            }
-                        })));
+                // One line. bind() creates a component-scoped effect, so it is dormant while the
+                // component is detached, disposed with it, and — because the underlying signal is
+                // computed — fires only when the mode genuinely changes, not on every resize event.
+                ViewModeContext.bind(appBar, appBar::setViewMode);
                 """);
     }
 
@@ -158,28 +150,20 @@ public class ViewModeContextDemoView extends Div {
                 .variant(MaterialHeader.Variant.MEDIUM)
                 .headline("Sensor catalogue")
                 .subtitle(new Span("128 active items"))
-                .secondaryAction(new Button("Share"))
-                .primaryAction(new Button("Edit"))
+                .trailing(new Button("Share"))
                 .build();
 
-        header.addAttachListener(event -> bindViewMode(header, header::setViewMode));
+        header.addAttachListener(event -> ViewModeContext.bind(header, header::setViewMode));
 
-        return new DemoExample("Live-resize header — ViewModeContext.getSignal()", wrap(header), """
+        return new DemoExample("Live-resize header — ViewModeContext.bind()", wrap(header), """
                 MaterialHeader header = Components.materialHeader()
                         .variant(MaterialHeader.Variant.MEDIUM)
                         .headline("Sensor catalogue")
                         .subtitle(new Span("128 active items"))
-                        .secondaryAction(new Button("Share"))
-                        .primaryAction(new Button("Edit"))
+                        .trailing(new Button("Share"), new Button("Edit"))
                         .build();
 
-                header.addAttachListener(event -> ViewModeContext.getSignal().ifPresent(signal ->
-                        Signal.effect(header, () -> {
-                            ViewMode mode = signal.get();
-                            if (mode != null) {
-                                header.setViewMode(mode);
-                            }
-                        })));
+                ViewModeContext.bind(header, header::setViewMode);
                 """);
     }
 
@@ -193,7 +177,7 @@ public class ViewModeContextDemoView extends Div {
         var header = Components.materialHeader()
                 .variant(MaterialHeader.Variant.SMALL)
                 .headline("Team members")
-                .primaryAction(new Button("Invite"))
+                .trailing(new Button("Invite"))
                 .build();
 
         var appBar = Components.materialAppBar()
@@ -203,36 +187,22 @@ public class ViewModeContextDemoView extends Div {
                 .responsiveAction(new Button("Filter"), "Filter", () -> { })
                 .build();
 
-        header.addAttachListener(event -> bindViewMode(header, header::setViewMode));
-        appBar.addAttachListener(event -> bindViewMode(appBar, appBar::setViewMode));
+        ViewModeContext.bind(header, header::setViewMode);
+        ViewModeContext.bind(appBar, appBar::setViewMode);
 
         var wrapper = ResponsiveDiv.flex().column().gapM().build();
         wrapper.add(new Span("MaterialHeader"), header, new Span("MaterialAppBar"), appBar);
 
         return new DemoExample("Single source of truth — two unrelated components", wrapper, """
-                // Neither component references the other; both simply subscribe to
-                // ViewModeContext.getSignal(). Resize the browser once and watch both update.
-                header.addAttachListener(event -> ViewModeContext.getSignal().ifPresent(signal ->
-                        Signal.effect(header, () -> header.setViewMode(signal.get()))));
-
-                appBar.addAttachListener(event -> ViewModeContext.getSignal().ifPresent(signal ->
-                        Signal.effect(appBar, () -> appBar.setViewMode(signal.get()))));
+                // Neither component references the other; both simply read the same per-UI signal.
+                // Resize the browser once and watch both update.
+                ViewModeContext.bind(header, header::setViewMode);
+                ViewModeContext.bind(appBar, appBar::setViewMode);
                 """);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    /** Keeps {@code setter} in sync with {@link ViewModeContext#getSignal()} for as long as {@code owner} is attached. */
-    private static void bindViewMode(Component owner, Consumer<ViewMode> setter) {
-                owner.getUI().ifPresent(ui -> ui.beforeClientResponse(owner, context ->
-                                ViewModeContext.getSignal().ifPresent(signal ->
-                                                Signal.effect(owner, () -> {
-                                                        ViewMode mode = signal.get();
-                                                        if (mode != null) {
-                                                                setter.accept(mode);
-                                                        }
-                                                }))));
-    }
 
     private static Button action(VaadinIcon icon, String label) {
         var button = new Button(icon.create());

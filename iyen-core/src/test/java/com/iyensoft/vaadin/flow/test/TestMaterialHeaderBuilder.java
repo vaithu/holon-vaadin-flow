@@ -21,7 +21,7 @@ class TestMaterialHeaderBuilder {
                 .headline("Orders")
                 .subtitle(new Span("12 open orders"))
                 .leading(new Button("Back"))
-                .actions(new Button("Sign out"))
+                .trailing(new Button("Sign out"))
                 .build();
 
         assertEquals(MaterialHeader.Variant.MEDIUM, header.getVariant());
@@ -35,7 +35,7 @@ class TestMaterialHeaderBuilder {
     void responsiveAction_isInlineBeforeMobileLayoutIsDetected() {
         Button themeButton = new Button("Theme");
         MaterialHeader header = Components.materialHeader()
-                .responsiveAction(themeButton, "Change theme", () -> { })
+                .trailing(themeButton)
                 .build();
 
         assertSame(header.getTrailingSlot(), themeButton.getParent().orElseThrow());
@@ -71,23 +71,20 @@ class TestMaterialHeaderBuilder {
                 .headline("Helix Robotics SE")
                 .details(new Span("C-2026-0023 · owner Elena Lindqvist"))
                 .tags(new Span("Active"), new Span("VIP"))
-                .primaryAction(new Button("Re-send dunning"))
-                .secondaryAction(new Button("Print"))
+                .trailing(new Button("Re-send dunning"),new Button("Print"))
                 .build();
 
         assertEquals(1, header.getBreadcrumbSlot().getComponentCount());
         assertEquals(1, header.getDetailsSlot().getComponentCount());
         assertEquals(2, header.getTagsSlot().getComponentCount());
-        assertEquals(1, header.getTrailingSlot().getChildren()
-                .filter(component -> component.getClassNames().contains("material-header__primary-action"))
-                .count());
+        assertEquals(2, header.getTrailingSlot().getComponentCount());
     }
 
     @Test
     void genericMediaAndStructuredBreadcrumb_areSupported() {
         MaterialHeader header = Components.materialHeader()
                 .media(new Span("Media"))
-                .breadcrumb(new ListItem(new Span("Home")), new ListItem(new Span("Current")))
+                .breadcrumb(new com.vaadin.flow.component.html.Nav(new Span("Home"), new Span("Current")))
                 .headline("Details")
                 .build();
 

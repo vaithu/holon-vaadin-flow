@@ -38,7 +38,6 @@ public class MaterialHeaderDemoView extends Div {
         examples.add(smallExample());
         examples.add(mediumExample());
         examples.add(largeExample());
-        examples.add(modeAwareExample());
         examples.add(onDesktopOnMobileExample());
 
         add(title, description, examples);
@@ -48,14 +47,14 @@ public class MaterialHeaderDemoView extends Div {
         var header = Components.materialHeader()
                 .variant(MaterialHeader.Variant.SMALL)
                 .headline("Products")
-                .primaryAction(new Button("New product"))
+                .trailing(new Button("New product"))
                 .build();
 
         return new DemoExample("Small header", wrap(header), """
                 MaterialHeader header = Components.materialHeader()
                         .variant(MaterialHeader.Variant.SMALL)
                         .headline("Products")
-                        .primaryAction(new Button("New product"))
+                        .trailing(new Button("New product"))
                         .build();
                 """);
     }
@@ -66,8 +65,7 @@ public class MaterialHeaderDemoView extends Div {
                 .breadcrumb(new Span("Workspace / Products"))
                 .headline("Sensor catalogue")
                 .subtitle(new Span("128 active items"))
-                .secondaryAction(new Button("Share"), new Button("Archive"))
-                .primaryAction(new Button("Edit"))
+                .trailing(new Button("Share"), new Button("Archive"),new Button("Edit"))
                 .build();
 
         return new DemoExample("Medium header with breadcrumb", wrap(header), """
@@ -76,8 +74,7 @@ public class MaterialHeaderDemoView extends Div {
                         .breadcrumb(new Span("Workspace / Products"))
                         .headline("Sensor catalogue")
                         .subtitle(new Span("128 active items"))
-                        .secondaryAction(new Button("Share"), new Button("Archive"))
-                        .primaryAction(new Button("Edit"))
+                        .trailing(new Button("Share"), new Button("Archive"), new Button("Edit"))
                         .build();
                 """);
     }
@@ -94,8 +91,7 @@ public class MaterialHeaderDemoView extends Div {
                         new Span("Due in 3 days"),
                         new Span("Status: In review"))
                 .tags(new Span("Priority"), new Span("High"), new Span("Design"))
-                .secondaryAction(new Button("Share"), new Button("Archive"))
-                .primaryAction(new Button("Approve"))
+                .trailing(new Button("Approve"))
                 .overflowAction("Delete", () -> Notification.show("Delete requested"))
                 .build();
 
@@ -111,56 +107,14 @@ public class MaterialHeaderDemoView extends Div {
                                 new Span("Due in 3 days"),
                                 new Span("Status: In review"))
                         .tags(new Span("Priority"), new Span("High"), new Span("Design"))
-                        .secondaryAction(new Button("Share"), new Button("Archive"))
-                        .primaryAction(new Button("Approve"))
+                        .trailing(new Button("Approve"))
                         .overflowAction("Delete", this::deleteProject)
                         .build();
                 """);
     }
 
-    private DemoExample modeAwareExample() {
-        var header = Components.materialHeader()
-                .variant(MaterialHeader.Variant.LARGE)
-                .viewMode(ViewMode.MOBILE)
-                .breadcrumb(new Span("Workspace / Products / Phoenix"))
-                .headline("Project Phoenix")
-                .subtitle(new Span("Q3 launch dossier"))
-                .primaryAction(new Button("Approve"))
-                .responsiveAction(new Button(EXPORT, e -> Notification.show("Export requested")))
-                .responsiveAction(new Button("Review", e -> Notification.show("Review requested")))
-                .build();
-
-        var toggle = new Button("Switch to desktop mode", VaadinIcon.ARROWS_LONG_RIGHT.create());
-        toggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        toggle.addClickListener(event -> {
-            var next = header.getViewMode() == ViewMode.MOBILE ? ViewMode.DESKTOP : ViewMode.MOBILE;
-            header.setViewMode(next);
-            toggle.setText(next == ViewMode.MOBILE ? "Switch to desktop mode" : "Switch to mobile mode");
-        });
-
-        var preview = new Div(header, toggle);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
-
-        return new DemoExample("ViewMode-driven responsiveness", preview, """
-                MaterialHeader header = Components.materialHeader()
-                        .variant(MaterialHeader.Variant.LARGE)
-                        .viewMode(ViewMode.MOBILE)
-                        .breadcrumb(new Span("Workspace / Products / Phoenix"))
-                        .headline("Project Phoenix")
-                        .subtitle(new Span("Q3 launch dossier"))
-                        .primaryAction(new Button("Approve"))
-                        .responsiveAction(new Button("Export", e -> export()))
-                        .responsiveAction(new Button("Review", e -> review()))
-                        .build();
-
-                header.setViewMode(header.getViewMode() == ViewMode.MOBILE
-                        ? ViewMode.DESKTOP
-                        : ViewMode.MOBILE);
-                """);
-    }
-
     private DemoExample onDesktopOnMobileExample() {
-        var current = onDesktopOnMobileHeader("Follows the device: desktop button on desktop, ⋮ on mobile",
+        var current = onDesktopOnMobileHeader("Follows the device: desktop button on desktop, â‹® on mobile",
                 ViewModeContext.getCurrent());
         var noMode = onDesktopOnMobileHeader("No mode set: both are added (by design)", null);
 
@@ -172,8 +126,8 @@ public class MaterialHeaderDemoView extends Div {
                 Components.materialHeader()
                         .viewMode(ViewModeContext.getCurrent()) // optional
                         .headline("Users")
-                        .onDesktop(h -> h.primaryAction(new Button("Invite user (desktop)")))
-                        .onMobile(h -> h.responsiveAction(new Button("Invite user (mobile)")))
+                        .onDesktop(h -> h.trailing(new Button("Invite user (desktop)")))
+                        .onMobile(h -> h.overflowAction("Invite user", () -> Notification.show("Invite user")))
                         .build();
 
                 // mode = current device -> desktop shows onDesktop only, mobile shows onMobile only
@@ -187,8 +141,8 @@ public class MaterialHeaderDemoView extends Div {
             builder.viewMode(mode);
         }
         return builder.headline(headline)
-                .onDesktop(h -> h.primaryAction(new Button("Invite user (desktop)")))
-                .onMobile(h -> h.responsiveAction(new Button("Invite user (mobile)")))
+                .onDesktop(h -> h.trailing(new Button("Invite user (desktop)")))
+                .onMobile(h -> h.overflowAction("Invite user (mobile)", () -> Notification.show("Invite user")))
                 .build();
     }
 

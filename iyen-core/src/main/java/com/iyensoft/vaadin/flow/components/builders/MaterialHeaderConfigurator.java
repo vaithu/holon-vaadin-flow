@@ -6,10 +6,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 
 import com.iyensoft.vaadin.flow.components.MaterialHeader.Variant;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.badge.Badge;
-import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
-import com.vaadin.flow.component.html.ListItem;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
 /** Fluent configuration for Material 3 content header slots and actions. */
@@ -22,17 +19,13 @@ public interface MaterialHeaderConfigurator<C extends MaterialHeaderConfigurator
 
     C headline(String headline);
 
-    C headline(String headline, Badge badge);
+    C headline(String headline, Component badge);
 
     C subtitle(Component subtitle);
 
     C breadcrumb(Component breadcrumb);
 
-    C breadcrumb(Breadcrumbs breadcrumb);
-
     C breadcrumb(BreadcrumbsItem... breadcrumbsItems);
-
-    C breadcrumb(ListItem... items);
 
     C media(Component media);
 
@@ -42,23 +35,25 @@ public interface MaterialHeaderConfigurator<C extends MaterialHeaderConfigurator
 
     C leading(Component... components);
 
-    C actions(Component... components);
+    C trailing(Component... components);
 
-    C primaryAction(Component component);
-
-    C secondaryAction(Component... components);
-
+    /** Adds an item to the ⋮ "More actions" menu. Pair with {@code onMobile(...)} for mobile-only actions. */
     C overflowAction(String label, Runnable action);
-
-    C responsiveAction(Component desktopComponent, String label, Runnable action);
-
-    C viewMode(ViewMode viewMode);
-
-    C responsiveAction(ViewMode viewMode, Component desktopComponent, String label, Runnable action);
 
     C sticky(boolean sticky);
 
     default C sticky() {
         return sticky(true);
     }
+
+    /**
+     * Sets the responsive {@link ViewMode} on the built {@link com.iyensoft.vaadin.flow.components.MaterialHeader},
+     * controlling how responsive actions are rendered (inline vs. overflow menu).
+     * <p>Overrides the generic {@link com.holonplatform.vaadin.flow.components.builders.ViewModeConfigurable#viewMode(ViewMode)}
+     * mixin method so the header's own view mode state is kept in sync, in addition to the element attribute it sets.</p>
+     * @param viewMode the ViewMode to apply (not null)
+     * @return this builder
+     */
+    @Override
+    C viewMode(ViewMode viewMode);
 }

@@ -5,7 +5,6 @@ import com.holonplatform.vaadin.flow.internal.components.builders.AbstractCompon
 import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderConfigurator;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
@@ -43,11 +42,7 @@ public abstract class AbstractMaterialHeaderConfigurator<C extends MaterialHeade
     @Override public C tags(Component... components) { getComponent().setTags(components); return getConfigurator(); }
     @Override public C leading(Component... components) { getComponent().addToLeading(components); return getConfigurator(); }
     @Override public C trailing(Component... components) { getComponent().addToTrailing(components); return getConfigurator(); }
-    @Override public C primaryAction(Component component) { getComponent().setPrimaryAction(component); return getConfigurator(); }
-    @Override public C secondaryAction(Component... components) { getComponent().addSecondaryAction(components); return getConfigurator(); }
     @Override public C overflowAction(String label, Runnable action) { getComponent().addOverflowAction(label, action); return getConfigurator(); }
-    @Override public C responsiveAction(Button button) { getComponent().addResponsiveAction(button); return getConfigurator(); }
-    @Override public C responsiveAction(Button button, String label) { getComponent().addResponsiveAction(button, label); return getConfigurator(); }
     @Override public C sticky(boolean sticky) { getComponent().setSticky(sticky); return getConfigurator(); }
 
     @Override
