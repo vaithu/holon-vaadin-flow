@@ -2,6 +2,9 @@ package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ClickEvent;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.HasTheme;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -17,6 +20,9 @@ import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -54,6 +60,8 @@ public class MaterialHeader extends Div implements HasTheme {
     private final Div breadcrumbSlot = new Div();
     private final Div detailsSlot = new Div();
     private final Div tagsSlot = new Div();
+    private final List<Component> trailingComponents = new ArrayList<>();
+    private final List<MenuItem> collapsedItems = new ArrayList<>();
     private Variant variant = Variant.SMALL;
     private Button overflowButton;
     private ContextMenu overflowMenu;
@@ -96,6 +104,7 @@ public class MaterialHeader extends Div implements HasTheme {
      */
     public void setViewMode(ViewMode viewMode) {
         this.viewMode = Objects.requireNonNull(viewMode, "viewMode must not be null");
+        renderTrailing();
     }
 
     public void setSticky(boolean sticky) {
@@ -247,9 +256,60 @@ public class MaterialHeader extends Div implements HasTheme {
         ensureLeadingMounted();
     }
 
+    /**
+     * Adds components to the trailing area. On a mobile {@link ViewMode} two or more labelled
+     * {@link Button}s collapse into the ⋮ menu (selecting an item fires the button's click); other
+     * components, a single button, and every component on desktop stay inline.
+     */
     public void addToTrailing(Component... components) {
-        trailingSlot.add(components);
+        trailingComponents.addAll(Arrays.asList(components));
+        renderTrailing();
+    }
+
+    private void renderTrailing() {
+        if (overflowMenu != null) {
+            collapsedItems.forEach(overflowMenu::remove);
+        }
+        collapsedItems.clear();
+        trailingComponents.stream().filter(c -> c.getParent().filter(p -> p == trailingSlot).isPresent())
+                .forEach(trailingSlot::remove);
+
+        long buttons = trailingComponents.stream().filter(MaterialHeader::isCollapsible).count();
+        boolean collapse = viewMode.isMobile() && buttons >= 2;
+        if (collapse) {
+            ensureOverflowMenu();
+        }
+        int index = 0;
+        for (Component component : trailingComponents) {
+            if (collapse && isCollapsible(component)) {
+                Button button = (Button) component;
+                MenuItem item = overflowMenu.addItem(menuLabel(button), event -> fireClick(button));
+                item.setEnabled(button.isEnabled());
+                collapsedItems.add(item);
+            } else {
+                trailingSlot.addComponentAtIndex(index++, component);
+            }
+        }
+        if (overflowButton != null) {
+            overflowButton.setVisible(!overflowMenu.getItems().isEmpty());
+        }
         ensureTrailingMounted();
+    }
+
+    private static boolean isCollapsible(Component component) {
+        return component instanceof Button button && menuLabel(button) != null;
+    }
+
+    private static String menuLabel(Button button) {
+        String label = button.getText();
+        if (label == null || label.isBlank()) {
+            label = button.getAriaLabel().orElse(null);
+        }
+        return label == null || label.isBlank() ? null : label;
+    }
+
+    private static void fireClick(Button button) {
+        ComponentUtil.fireEvent(button, new ClickEvent<>(button, true, 0, 0, 0, 0, 1, 0, false, false, false, false));
     }
 
     /**
@@ -278,6 +338,7 @@ public class MaterialHeader extends Div implements HasTheme {
         Objects.requireNonNull(label, "label must not be null");
         Objects.requireNonNull(action, "action must not be null");
         overflowMenu.addItem(label, event -> action.run());
+        overflowButton.setVisible(true);
     }
 
     private void ensureBreadcrumbMounted() {

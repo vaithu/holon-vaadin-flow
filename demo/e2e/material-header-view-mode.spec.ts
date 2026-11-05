@@ -54,14 +54,24 @@ test.describe('MaterialHeader onDesktop / onMobile', () => {
     }
   });
 
-  test('trailing buttons render in the header on both devices', async ({ page }) => {
-    for (const vp of [DESKTOP, PHONE]) {
-      await open(page, vp);
-      const h = header(page, 'Sensor catalogue');
-      await h.scrollIntoViewIfNeeded();
-      for (const name of ['Share', 'Archive', 'Edit']) {
-        await expect(h.getByRole('button', { name })).toBeVisible();
-      }
+  test('single trailing(): buttons inline on desktop, menu items on mobile', async ({ page }) => {
+    await open(page, DESKTOP);
+    let h = header(page, 'Sensor catalogue');
+    await h.scrollIntoViewIfNeeded();
+    for (const name of ['Share', 'Archive', 'Edit']) {
+      await expect(h.getByRole('button', { name })).toBeVisible();
+    }
+    await expect(h.locator('.material-header__overflow')).toHaveCount(0);
+
+    await open(page, PHONE);
+    h = header(page, 'Sensor catalogue');
+    await h.scrollIntoViewIfNeeded();
+    for (const name of ['Share', 'Archive', 'Edit']) {
+      await expect(h.getByRole('button', { name })).toHaveCount(0);
+    }
+    await h.locator('.material-header__overflow').click();
+    for (const name of ['Share', 'Archive', 'Edit']) {
+      await expect(page.getByRole('menuitem', { name })).toBeVisible();
     }
   });
 

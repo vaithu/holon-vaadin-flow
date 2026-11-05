@@ -62,20 +62,25 @@ public class MaterialHeaderDemoView extends Div {
     private DemoExample mediumExample() {
         var header = Components.materialHeader()
                 .variant(MaterialHeader.Variant.MEDIUM)
+                .viewMode(ViewModeContext.getCurrent())
                 .breadcrumb(new Span("Workspace / Products"))
                 .headline("Sensor catalogue")
                 .subtitle(new Span("128 active items"))
                 .trailing(new Button("Share"), new Button("Archive"),new Button("Edit"))
                 .build();
 
-        return new DemoExample("Medium header with breadcrumb", wrap(header), """
+        return new DemoExample("Medium header: trailing buttons become a menu on mobile", wrap(header), """
                 MaterialHeader header = Components.materialHeader()
                         .variant(MaterialHeader.Variant.MEDIUM)
+                        .viewMode(ViewModeContext.getCurrent())
                         .breadcrumb(new Span("Workspace / Products"))
                         .headline("Sensor catalogue")
                         .subtitle(new Span("128 active items"))
                         .trailing(new Button("Share"), new Button("Archive"), new Button("Edit"))
                         .build();
+
+                // desktop (or no mode): the buttons render as they are
+                // mobile: two or more buttons collapse into the overflow menu
                 """);
     }
 

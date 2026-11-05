@@ -4,6 +4,9 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ClickEvent;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Span;
@@ -39,6 +42,54 @@ class TestMaterialHeaderBuilder {
                 .build();
 
         assertSame(header.getTrailingSlot(), themeButton.getParent().orElseThrow());
+    }
+
+    @Test
+    void trailing_collapsesButtonsIntoMenuOnMobileOnly() {
+        Button export = new Button("Export");
+        Button review = new Button("Review");
+        MaterialHeader header = Components.materialHeader()
+                .viewMode(ViewMode.MOBILE)
+                .trailing(export, review)
+                .build();
+
+        assertTrue(export.getParent().isEmpty());
+        assertEquals(2, header.getOverflowMenu().getItems().size());
+        assertEquals(1, header.getTrailingSlot().getComponentCount());
+
+        header.setViewMode(ViewMode.DESKTOP);
+        assertSame(header.getTrailingSlot(), export.getParent().orElseThrow());
+        assertSame(header.getTrailingSlot(), review.getParent().orElseThrow());
+        assertTrue(header.getOverflowMenu().getItems().isEmpty());
+        assertFalse(header.getOverflowButton().isVisible());
+    }
+
+    @Test
+    void trailing_singleButtonAndNonButtonsStayInlineOnMobile() {
+        Button only = new Button("Edit");
+        Span badge = new Span("Draft");
+        MaterialHeader header = Components.materialHeader()
+                .viewMode(ViewMode.MOBILE)
+                .trailing(only, badge)
+                .build();
+
+        assertSame(header.getTrailingSlot(), only.getParent().orElseThrow());
+        assertSame(header.getTrailingSlot(), badge.getParent().orElseThrow());
+        assertNull(header.getOverflowMenu());
+    }
+
+    @Test
+    void trailing_menuItemFiresTheButtonClick() {
+        java.util.concurrent.atomic.AtomicInteger clicks = new java.util.concurrent.atomic.AtomicInteger();
+        Button export = new Button("Export", e -> clicks.incrementAndGet());
+        MaterialHeader header = Components.materialHeader()
+                .viewMode(ViewMode.MOBILE)
+                .trailing(export, new Button("Review"))
+                .build();
+
+        MenuItem item = header.getOverflowMenu().getItems().get(0);
+        ComponentUtil.fireEvent(item, new ClickEvent<>(item, true, 0, 0, 0, 0, 1, 0, false, false, false, false));
+        assertEquals(1, clicks.get());
     }
 
     @Test
