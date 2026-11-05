@@ -74,7 +74,7 @@ public class IndexView extends Div {
                         "Multi-step progress indicator (Shadow DOM web component) — horizontal/vertical, three variants, server-driven navigation.",
                         FlowStepperDemoView.class),
                 new Entry("MaterialHeader",
-                        "Material 3 content header with breadcrumb, media, headline, subtitle, details, tags, and primary/secondary action slots. Small/medium/large variants with ViewMode-driven action collapsing.",
+                        "Material 3 content header with breadcrumb, media, headline, subtitle, details, tags, and trailing actions with an overflow menu. Small/medium/large variants; onDesktop/onMobile pick actions per ViewMode.",
                         MaterialHeaderDemoView.class),
                 new Entry("MaterialAppBar",
                         "Material 3 app bar with explicit leading, headline, subtitle, and trailing action slots. Small, search, medium-flexible, and large-flexible variants with alignment and scroll-state configuration.",

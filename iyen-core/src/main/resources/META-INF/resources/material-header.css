@@ -96,15 +96,12 @@
 }
 
 .material-header__details,
-.material-header__tags,
-.material-header__secondary-actions,
-.material-header__primary-action {
+.material-header__tags {
     min-width: 0;
 }
 
 .material-header__details,
-.material-header__tags,
-.material-header__secondary-actions {
+.material-header__tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -122,11 +119,6 @@
     align-self: center;
     justify-content: flex-end;
     flex-wrap: wrap;
-}
-
-.material-header__primary-action {
-    display: flex;
-    align-items: center;
 }
 
 .material-header--sticky {
@@ -178,7 +170,7 @@
        take it out of flex flow entirely and pin it like a real app-bar action icon
        instead of letting it stretch into its own ugly full-width row. */
     .material-header__trailing:has(.hdr-overflow-menu),
-    .material-header__trailing:has(.material-header__overflow) {
+    .material-header__trailing:has(.material-header__overflow):not(:has(> :is(vaadin-button, button):not(.material-header__overflow))) {
         position: absolute;
         top: 10px;
         right: 8px;

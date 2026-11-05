@@ -32,7 +32,7 @@ public class MaterialHeaderDemoView extends Div {
         var title = new H1("Material Header");
         var description = new Paragraph(
                 "Material 3 content header with explicit breadcrumb, media, headline, subtitle, "
-                        + "details, tags, and primary/secondary action slots.");
+                        + "details, tags, trailing actions and an overflow menu.");
         var examples = ResponsiveDiv.flex().column().gapL().build();
 
         examples.add(smallExample());
@@ -114,7 +114,7 @@ public class MaterialHeaderDemoView extends Div {
     }
 
     private DemoExample onDesktopOnMobileExample() {
-        var current = onDesktopOnMobileHeader("Follows the device: desktop button on desktop, â‹® on mobile",
+        var current = onDesktopOnMobileHeader("Follows the device: desktop button on desktop, menu on mobile",
                 ViewModeContext.getCurrent());
         var noMode = onDesktopOnMobileHeader("No mode set: both are added (by design)", null);
 

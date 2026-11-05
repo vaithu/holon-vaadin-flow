@@ -65,6 +65,15 @@ test.describe('MaterialHeader onDesktop / onMobile', () => {
     }
   });
 
+  test('mobile: trailing buttons do not overlap the title', async ({ page }) => {
+    await open(page, PHONE);
+    const h = header(page, 'No mode set');
+    await h.scrollIntoViewIfNeeded();
+    const title = (await h.locator('h3').boundingBox())!;
+    const btn = (await h.getByRole('button', { name: 'Invite user (desktop)' }).boundingBox())!;
+    expect(btn.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
+  });
+
   test('page has no horizontal overflow on a phone', async ({ page }) => {
     await open(page, PHONE);
     const overflow = await page.evaluate(
