@@ -39,6 +39,7 @@ public class MaterialHeaderDemoView extends Div {
         examples.add(mediumExample());
         examples.add(largeExample());
         examples.add(onDesktopOnMobileExample());
+        examples.add(iconButtonsExample());
 
         add(title, description, examples);
     }
@@ -116,6 +117,53 @@ public class MaterialHeaderDemoView extends Div {
                         .overflowAction("Delete", this::deleteProject)
                         .build();
                 """);
+    }
+
+    private DemoExample iconButtonsExample() {
+        var desktop = iconHeader(ViewMode.DESKTOP);
+        var mobile = iconHeader(ViewMode.MOBILE);
+
+        var preview = new Div(
+                caption("Desktop mode: buttons keep their icons and render as they are"), desktop,
+                caption("Mobile mode: the same trailing(...) call becomes a menu, icons kept"), mobile);
+        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)")
+                .set("grid-template-columns", "minmax(0, 1fr)");
+
+        return new DemoExample("Icon buttons: desktop vs mobile", preview, """
+                MaterialHeader header = Components.materialHeader()
+                        .variant(MaterialHeader.Variant.SMALL)
+                        .viewMode(mode) // ViewMode.DESKTOP or ViewMode.MOBILE
+                        .headline("Invoices")
+                        .trailing(
+                                new Button("Export", VaadinIcon.DOWNLOAD_ALT.create()),
+                                new Button("Share", VaadinIcon.SHARE.create()),
+                                new Button("Edit", VaadinIcon.EDIT.create()))
+                        .build();
+
+                // desktop: three buttons with icons
+                // mobile : one overflow menu with three rows (icon + label)
+                """);
+    }
+
+    private static MaterialHeader iconHeader(ViewMode mode) {
+        return Components.materialHeader()
+                .variant(MaterialHeader.Variant.SMALL)
+                .viewMode(mode)
+                .headline("Invoices")
+                .trailing(
+                        new Button("Export", VaadinIcon.DOWNLOAD_ALT.create(),
+                                e -> Notification.show("Export requested")),
+                        new Button("Share", VaadinIcon.SHARE.create(),
+                                e -> Notification.show("Share requested")),
+                        new Button("Edit", VaadinIcon.EDIT.create(),
+                                e -> Notification.show("Edit requested")))
+                .build();
+    }
+
+    private static Span caption(String text) {
+        var span = new Span(text);
+        span.getStyle().set("font-size", "var(--lumo-font-size-s)").set("color", "var(--lumo-secondary-text-color)");
+        return span;
     }
 
     private DemoExample onDesktopOnMobileExample() {

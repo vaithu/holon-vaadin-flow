@@ -75,6 +75,19 @@ test.describe('MaterialHeader onDesktop / onMobile', () => {
     }
   });
 
+  test('forced mobile: menu rows keep the button icons', async ({ page }) => {
+    await open(page, DESKTOP);
+    const overflows = page.locator('.material-header__overflow');
+    const last = overflows.last();
+    await last.scrollIntoViewIfNeeded();
+    await last.click();
+    const items = page.locator('vaadin-context-menu-item');
+    await expect(items).toHaveCount(3);
+    for (const item of await items.all()) {
+      await expect(item.locator('vaadin-icon')).toHaveCount(1);
+    }
+  });
+
   test('mobile: trailing buttons do not overlap the title', async ({ page }) => {
     await open(page, PHONE);
     const h = header(page, 'No mode set');

@@ -17,6 +17,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.OrderedList;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
@@ -284,6 +285,11 @@ public class MaterialHeader extends Div implements HasTheme {
             if (collapse && isCollapsible(component)) {
                 Button button = (Button) component;
                 MenuItem item = overflowMenu.addItem(menuLabel(button), event -> fireClick(button));
+                menuIcon(button).ifPresent(icon -> {
+                    icon.getStyle().set("width", "1.125rem").set("height", "1.125rem")
+                            .set("margin-inline-end", "var(--lumo-space-s, 0.5rem)");
+                    item.addComponentAsFirst(icon);
+                });
                 item.setEnabled(button.isEnabled());
                 collapsedItems.add(item);
             } else {
@@ -298,6 +304,19 @@ public class MaterialHeader extends Div implements HasTheme {
 
     private static boolean isCollapsible(Component component) {
         return component instanceof Button button && menuLabel(button) != null;
+    }
+
+    /** A copy of the button's icon (a component can only have one parent); only {@code Icon}s are supported. */
+    private static java.util.Optional<Icon> menuIcon(Button button) {
+        if (button.getIcon() instanceof Icon source) {
+            Icon copy = new Icon();
+            String name = source.getElement().getAttribute("icon");
+            if (name != null) {
+                copy.getElement().setAttribute("icon", name);
+                return java.util.Optional.of(copy);
+            }
+        }
+        return java.util.Optional.empty();
     }
 
     private static String menuLabel(Button button) {
