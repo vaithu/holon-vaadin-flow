@@ -1,17 +1,13 @@
 package com.iyensoft.vaadin.flow.test;
 
-import com.holonplatform.vaadin.flow.test.AbstractSessionTest;
-
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
-import com.iyensoft.vaadin.flow.utils.responsive.WindowSizeTracker;
-import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.internal.UIInternals;
-import com.vaadin.flow.component.page.Page;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.page.WindowSize;
 import com.vaadin.flow.component.screenorientation.ScreenOrientationData;
 import com.vaadin.flow.component.screenorientation.ScreenOrientationType;
 import com.vaadin.flow.shared.Registration;
+import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
 import org.junit.jupiter.api.Test;
 
@@ -19,204 +15,233 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
- * Tests for {@link WindowSizeTracker}.
+ * Tests for the view-mode derivation behind {@code WindowSizeTracker} / {@link ViewModeContext}.
  *
- * <p>Extends {@link AbstractSessionTest} because {@code track} subscribes via
- * {@code Signal.effect(owner, …)}, and component-scoped signal effects only run inside a real
- * Vaadin session context. Without that fixture the effect is registered but never executed, so
- * every "consumer is called" assertion would fail regardless of the tracker being correct.</p>
+ * <p>The mode is a {@code Signal.computed} wrapped in {@code Signal.cached} over the window-size and
+ * screen-orientation signals, so {@link ViewModeContext#derive} can be driven with plain
+ * {@link ValueSignal}s. That removes the mocked {@code UI}, the stubbed {@code UIInternals}, the
+ * reflective command invocation and the {@code Thread.sleep} timing the previous suite needed, and
+ * lets the tests assert the two properties that actually matter: the classification itself, and that
+ * nothing is notified when the classification does not change.</p>
+ *
+ * <p>The quiet-on-no-change tests below are the reason the {@code cached} wrapper exists. A bare
+ * {@code Signal.computed} invalidates its dependents whenever a source signal changes, whatever it
+ * recomputes to, so removing that wrapper makes
+ * {@link #heightOnlyResizeDoesNotNotify()}, {@link #widthChangesWithinOneBreakpointDoNotNotify()}
+ * and {@link #aDragAcrossBreakpointsNotifiesOncePerTransition()} fail with one notification per
+ * viewport event. They are regression tests for that specific mistake.</p>
  */
-class TestWindowSizeTracker extends AbstractSessionTest {
+class TestWindowSizeTracker {
 
     // ── helpers ──────────────────────────────────────────────────────────────
 
-    /**
-     * Builds a UI mock that reports the given viewport size.
-     *
-     * <p>{@code WindowSizeTracker.track} also reads the Screen Orientation signal, which
-     * {@code ScreenOrientation.orientationSignal(ui)} obtains via {@code ui.getInternals()}. A bare
-     * {@code mock(UI.class)} returns {@code null} there, so {@link UIInternals} has to be stubbed
-     * too. It is seeded with {@link ScreenOrientationType#UNKNOWN} — the same value Vaadin itself
-     * uses before the client reports a real orientation — which makes {@code getViewMode} fall back
-     * to the width/height heuristic these tests assert on.</p>
-     */
-    private static UI mockUiWithWindowSize(int width, int height) {
-        return mockUiWithWindowSize(width, height, ScreenOrientationType.UNKNOWN);
+    private static ValueSignal<ScreenOrientationData> orientationSignal(ScreenOrientationType type) {
+        return new ValueSignal<>(new ScreenOrientationData(type, 0));
     }
 
-    private static UI mockUiWithWindowSize(int width, int height, ScreenOrientationType orientation) {
-        UI ui = mock(UI.class);
-        Page page = mock(Page.class);
-        when(ui.getPage()).thenReturn(page);
-        when(page.windowSizeSignal()).thenReturn(new ValueSignal<>(new WindowSize(width, height)));
-
-        UIInternals internals = mock(UIInternals.class);
-        when(ui.getInternals()).thenReturn(internals);
-        when(internals.getScreenOrientationSignalReadOnly())
-                .thenReturn(new ValueSignal<>(new ScreenOrientationData(orientation, 0)));
-        return ui;
+    /** Classifies a fixed viewport, with no signals involved. */
+    private static ViewMode modeOf(int width, int height, ScreenOrientationType orientation) {
+        return UIUtils.getViewMode(width, height, orientation);
     }
 
-    // ── positive tests ────────────────────────────────────────────────────────
-
-    @Test
-    void trackCallsConsumerImmediatelyWithDesktopMode() {
-        UI ui = mockUiWithWindowSize(1280, 900);
+    /** Records every value the derived signal <em>propagates</em> (not every recomputation). */
+    private static List<ViewMode> record(Signal<ViewMode> mode, List<Registration> cleanup) {
         List<ViewMode> received = new ArrayList<>();
+        cleanup.add(Signal.unboundEffect(() -> received.add(mode.get())));
+        return received;
+    }
 
-        WindowSizeTracker.track(ui, new Div(), received::add);
+    // ── classification: orientation reported by the browser ───────────────────
 
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.DESKTOP, received.getFirst());
+    @Test
+    void desktopWidthIsDesktop() {
+        assertEquals(ViewMode.DESKTOP, modeOf(1280, 900, ScreenOrientationType.LANDSCAPE_PRIMARY));
     }
 
     @Test
-    void trackCallsConsumerImmediatelyWithTabletMode() {
-        UI ui = mockUiWithWindowSize(768, 1024);
-        List<ViewMode> received = new ArrayList<>();
-
-        WindowSizeTracker.track(ui, new Div(), received::add);
-
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.TABLET, received.getFirst());
+    void tabletWidthIsTablet() {
+        assertEquals(ViewMode.TABLET, modeOf(768, 1024, ScreenOrientationType.PORTRAIT_PRIMARY));
     }
 
     @Test
-    void trackCallsConsumerImmediatelyWithMobilePortraitMode() {
-        UI ui = mockUiWithWindowSize(375, 812);
-        List<ViewMode> received = new ArrayList<>();
-
-        WindowSizeTracker.track(ui, new Div(), received::add);
-
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.MOBILE_PORTRAIT, received.getFirst());
+    void narrowPortraitIsMobilePortrait() {
+        assertEquals(ViewMode.MOBILE_PORTRAIT, modeOf(375, 812, ScreenOrientationType.PORTRAIT_PRIMARY));
     }
 
     @Test
-    void trackCallsConsumerImmediatelyWithMobileLandscapeMode() {
-        // width=600 falls exactly on the boundary (<= 600) and width > height → landscape
-        UI ui = mockUiWithWindowSize(600, 375);
-        List<ViewMode> received = new ArrayList<>();
-
-        WindowSizeTracker.track(ui, new Div(), received::add);
-
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.MOBILE_LANDSCAPE, received.getFirst());
+    void phoneOnItsSideIsMobileLandscape() {
+        // 844x390: the width is the phone's long side, below the 950 landscape threshold.
+        assertEquals(ViewMode.MOBILE_LANDSCAPE, modeOf(844, 390, ScreenOrientationType.LANDSCAPE_PRIMARY));
     }
 
     @Test
-    void trackReturnsNonNullRegistration() {
-        UI ui = mockUiWithWindowSize(1280, 900);
+    void reportedOrientationOverridesTheWidthHeightShape() {
+        // 375x812 looks portrait by shape, but the browser says landscape — the report wins.
+        assertEquals(ViewMode.MOBILE_LANDSCAPE, modeOf(375, 812, ScreenOrientationType.LANDSCAPE_PRIMARY));
+    }
 
-        Registration reg = WindowSizeTracker.track(ui, new Div(), mode -> {});
+    // ── classification: orientation not available ─────────────────────────────
 
-        assertNotNull(reg);
+    @Test
+    void unknownOrientationFallsBackToTheShorterSide() {
+        assertEquals(ViewMode.MOBILE_PORTRAIT, modeOf(375, 812, ScreenOrientationType.UNKNOWN));
+        assertEquals(ViewMode.MOBILE_LANDSCAPE, modeOf(600, 375, ScreenOrientationType.UNKNOWN));
+        assertEquals(ViewMode.TABLET, modeOf(768, 1024, ScreenOrientationType.UNKNOWN));
+        assertEquals(ViewMode.DESKTOP, modeOf(1280, 900, ScreenOrientationType.UNKNOWN));
     }
 
     @Test
-    void trackRegistrationCanBeRemovedWithoutError() {
-        UI ui = mockUiWithWindowSize(1280, 900);
-
-        Registration reg = WindowSizeTracker.track(ui, new Div(), mode -> {});
-
-        assertDoesNotThrow(reg::remove);
-    }
-
-    // ── negative tests ────────────────────────────────────────────────────────
-
-    @Test
-    void trackWithZeroDimensionsDoesNotThrow() {
-        UI ui = mockUiWithWindowSize(0, 0);
-        List<ViewMode> received = new ArrayList<>();
-
-        assertDoesNotThrow(() -> WindowSizeTracker.track(ui, new Div(), received::add));
-        assertFalse(received.isEmpty(), "Consumer should still be called with zero-size viewport");
-    }
-
-    // ── orientation ───────────────────────────────────────────────────────────
-
-    @Test
-    void realOrientationOverridesTheWidthHeightHeuristic() {
-        // 375x812 looks like portrait by the width/height heuristic, but the browser reports
-        // landscape — the reported orientation must win.
-        UI ui = mockUiWithWindowSize(375, 812, ScreenOrientationType.LANDSCAPE_PRIMARY);
-        List<ViewMode> received = new ArrayList<>();
-
-        WindowSizeTracker.track(ui, new Div(), received::add);
-
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.MOBILE_LANDSCAPE, received.getFirst());
+    void unsupportedOrientationFallsBackToTheShorterSide() {
+        assertEquals(ViewMode.MOBILE_PORTRAIT, modeOf(375, 812, ScreenOrientationType.UNSUPPORTED));
     }
 
     @Test
-    void unsupportedOrientationFallsBackToTheWidthHeightHeuristic() {
-        UI ui = mockUiWithWindowSize(375, 812, ScreenOrientationType.UNSUPPORTED);
-        List<ViewMode> received = new ArrayList<>();
-
-        WindowSizeTracker.track(ui, new Div(), received::add);
-
-        assertEquals(1, received.size());
-        assertEquals(ViewMode.MOBILE_PORTRAIT, received.getFirst());
-    }
-
-    // ── soft keyboard / browser toolbar (height-only resizes) ───────────────────
-
-    private static UI mockUi(ValueSignal<WindowSize> size, ValueSignal<ScreenOrientationData> orientation) {
-        UI ui = mock(UI.class);
-        Page page = mock(Page.class);
-        when(ui.getPage()).thenReturn(page);
-        when(page.windowSizeSignal()).thenReturn(size);
-        UIInternals internals = mock(UIInternals.class);
-        when(ui.getInternals()).thenReturn(internals);
-        when(internals.getScreenOrientationSignalReadOnly()).thenReturn(orientation);
-        return ui;
+    void nullOrientationIsTolerated() {
+        assertEquals(ViewMode.DESKTOP, modeOf(1280, 900, null));
     }
 
     @Test
-    void heightOnlyResizeDoesNotSwitchViewMode() {
-        // 768x1024 portrait tablet: the soft keyboard shrinks the height to 420, which on its own
-        // would flip getViewMode() to a mobile mode and rebuild the layout.
+    void zeroSizedViewportDoesNotThrow() {
+        assertDoesNotThrow(() -> modeOf(0, 0, ScreenOrientationType.UNKNOWN));
+    }
+
+    // ── height independence (soft keyboard, collapsing browser toolbar) ────────
+
+    @Test
+    void heightIsIrrelevantOnceTheOrientationIsKnown() {
+        // A portrait tablet whose soft keyboard eats more than half the height must stay a tablet.
+        assertEquals(ViewMode.TABLET, modeOf(768, 1024, ScreenOrientationType.PORTRAIT_PRIMARY));
+        assertEquals(ViewMode.TABLET, modeOf(768, 420, ScreenOrientationType.PORTRAIT_PRIMARY));
+        assertEquals(ViewMode.TABLET, modeOf(768, 120, ScreenOrientationType.PORTRAIT_PRIMARY));
+
+        // Same for a landscape tablet, where the height is the short side.
+        assertEquals(ViewMode.TABLET, modeOf(1024, 768, ScreenOrientationType.LANDSCAPE_PRIMARY));
+        assertEquals(ViewMode.TABLET, modeOf(1024, 300, ScreenOrientationType.LANDSCAPE_PRIMARY));
+    }
+
+    @Test
+    void heightOnlyResizeDoesNotNotify() {
         ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(768, 1024));
-        ValueSignal<ScreenOrientationData> orientation =
-                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.PORTRAIT_PRIMARY, 0));
-        List<ViewMode> received = new ArrayList<>();
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            Signal<ViewMode> mode = ViewModeContext.derive(
+                    size, orientationSignal(ScreenOrientationType.PORTRAIT_PRIMARY));
+            List<ViewMode> received = record(mode, cleanup);
+            assertEquals(List.of(ViewMode.TABLET), received);
 
-        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
-        assertEquals(List.of(ViewMode.TABLET), received);
+            size.set(new WindowSize(768, 420));   // keyboard opens
+            size.set(new WindowSize(768, 1024));  // keyboard closes
 
-        size.set(new WindowSize(768, 420));
-
-        assertEquals(List.of(ViewMode.TABLET), received, "a height-only change must not notify or switch mode");
+            assertEquals(List.of(ViewMode.TABLET), received,
+                    "a height-only change must not propagate: the computed value is unchanged");
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
     }
 
+    // ── propagation: only on real transitions ─────────────────────────────────
+
     @Test
-    void widthChangeStillSwitchesViewMode() {
+    void widthChangeThatCrossesABreakpointNotifies() {
         ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(1280, 900));
-        ValueSignal<ScreenOrientationData> orientation =
-                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.LANDSCAPE_PRIMARY, 0));
-        List<ViewMode> received = new ArrayList<>();
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            Signal<ViewMode> mode = ViewModeContext.derive(
+                    size, orientationSignal(ScreenOrientationType.LANDSCAPE_PRIMARY));
+            List<ViewMode> received = record(mode, cleanup);
 
-        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
-        size.set(new WindowSize(375, 812));
+            size.set(new WindowSize(375, 812));
 
-        assertEquals(ViewMode.DESKTOP, received.getFirst());
-        assertEquals(2, received.size());
-        assertNotEquals(ViewMode.DESKTOP, received.getLast());
+            assertEquals(List.of(ViewMode.DESKTOP, ViewMode.MOBILE_LANDSCAPE), received);
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
     }
 
     @Test
-    void orientationChangeStillSwitchesViewMode() {
+    void orientationChangeNotifies() {
         ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(390, 844));
-        ValueSignal<ScreenOrientationData> orientation =
-                new ValueSignal<>(new ScreenOrientationData(ScreenOrientationType.PORTRAIT_PRIMARY, 0));
-        List<ViewMode> received = new ArrayList<>();
+        ValueSignal<ScreenOrientationData> orientation = orientationSignal(ScreenOrientationType.PORTRAIT_PRIMARY);
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            List<ViewMode> received = record(ViewModeContext.derive(size, orientation), cleanup);
 
-        WindowSizeTracker.track(mockUi(size, orientation), new Div(), received::add);
-        orientation.set(new ScreenOrientationData(ScreenOrientationType.LANDSCAPE_PRIMARY, 90));
+            orientation.set(new ScreenOrientationData(ScreenOrientationType.LANDSCAPE_PRIMARY, 90));
 
-        assertEquals(List.of(ViewMode.MOBILE_PORTRAIT, ViewMode.MOBILE_LANDSCAPE), received);
+            assertEquals(List.of(ViewMode.MOBILE_PORTRAIT, ViewMode.MOBILE_LANDSCAPE), received);
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
+    }
+
+    @Test
+    void widthChangesWithinOneBreakpointDoNotNotify() {
+        // Dragging a desktop window from 1280 to 1100 stays DESKTOP, so the computed signal is
+        // silent — this is what replaces the old hand-rolled "remember the last width" filter.
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(1280, 900));
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            List<ViewMode> received = record(
+                    ViewModeContext.derive(size, orientationSignal(ScreenOrientationType.LANDSCAPE_PRIMARY)),
+                    cleanup);
+
+            for (int width : new int[] { 1260, 1200, 1150, 1100, 1040 }) {
+                size.set(new WindowSize(width, 900));
+            }
+
+            assertEquals(List.of(ViewMode.DESKTOP), received,
+                    "resizes that do not cross a breakpoint must not notify");
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
+    }
+
+    @Test
+    void aDragAcrossBreakpointsNotifiesOncePerTransition() {
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(1280, 900));
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            List<ViewMode> received = record(
+                    ViewModeContext.derive(size, orientationSignal(ScreenOrientationType.LANDSCAPE_PRIMARY)),
+                    cleanup);
+
+            // Ten resize events, but only three distinct modes along the way.
+            for (int width : new int[] { 1200, 1100, 1024, 1000, 950, 900, 800, 700, 650, 500 }) {
+                size.set(new WindowSize(width, 900));
+            }
+
+            assertEquals(List.of(ViewMode.DESKTOP, ViewMode.TABLET, ViewMode.MOBILE_LANDSCAPE), received,
+                    "11 viewport events must collapse to one notification per actual transition");
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
+    }
+
+    // ── sharing ───────────────────────────────────────────────────────────────
+
+    @Test
+    void manyObserversShareOneDerivation() {
+        ValueSignal<WindowSize> size = new ValueSignal<>(new WindowSize(1280, 900));
+        List<Registration> cleanup = new ArrayList<>();
+        try {
+            Signal<ViewMode> mode = ViewModeContext.derive(
+                    size, orientationSignal(ScreenOrientationType.LANDSCAPE_PRIMARY));
+
+            List<List<ViewMode>> observers = new ArrayList<>();
+            for (int i = 0; i < 100; i++) {
+                observers.add(record(mode, cleanup));
+            }
+
+            size.set(new WindowSize(375, 812));
+
+            for (List<ViewMode> received : observers) {
+                assertEquals(List.of(ViewMode.DESKTOP, ViewMode.MOBILE_LANDSCAPE), received,
+                        "every observer sees the same two values from the one shared computation");
+            }
+        } finally {
+            cleanup.forEach(Registration::remove);
+        }
     }
 }

@@ -23,9 +23,32 @@
   align-items: center;
 }
 
-.material-app-bar--search vaadin-text-field.material-app-bar__headline {
+/* The search field is placed in the headline slot and so gets the headline class,
+   but it is an input, not a title: keep it on the body scale, not 1.5rem. */
+vaadin-text-field.material-app-bar__headline {
+  font-size: var(--lumo-font-size-m);
+  line-height: inherit;
+  font-weight: 400;
+}
+
+.material-app-bar--search vaadin-text-field.material-app-bar__headline,
+.material-app-bar--search-active vaadin-text-field.material-app-bar__headline {
   width: min(100%, clamp(200px, 40vw, 520px));
   max-width: 100%;
+}
+
+/* Phones: a centred 1fr/auto/1fr grid leaves the side columns too narrow for the
+   action icons, so the search field overlaps them. Let the field take the free space. */
+@media (max-width: 639px) {
+  .material-app-bar--search.material-app-bar--centered {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+
+  .material-app-bar--search vaadin-text-field.material-app-bar__headline {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .material-app-bar--medium-flexible {

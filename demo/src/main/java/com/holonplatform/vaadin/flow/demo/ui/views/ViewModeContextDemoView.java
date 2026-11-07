@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
@@ -49,7 +50,7 @@ public class ViewModeContextDemoView extends Div {
                         + "MaterialHeader from it: resize the browser window and watch both react, with no "
                         + "button and no direct link between them.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(oneOffSnapshotExample());
         examples.add(liveAppBarExample());
@@ -190,7 +191,7 @@ public class ViewModeContextDemoView extends Div {
         ViewModeContext.bind(header, header::setViewMode);
         ViewModeContext.bind(appBar, appBar::setViewMode);
 
-        var wrapper = ResponsiveDiv.flex().column().gapM().build();
+        var wrapper = Responsive.flex().column().gapM().build();
         wrapper.add(new Span("MaterialHeader"), header, new Span("MaterialAppBar"), appBar);
 
         return new DemoExample("Single source of truth — two unrelated components", wrapper, """

@@ -50,7 +50,7 @@ timeline-stepper.timeline--wide {
     align-items: flex-start;
     gap: var(--space-3, 0.75rem);
     padding: 0.5625rem 0;    /* ≈9px */
-    border-bottom: 1px solid var(--color-surface-100, #f3f4f6);
+    border-bottom: 1px solid var(--zinc-100, #f3f4f6);
 }
 
 .activity-row:last-child {
@@ -71,11 +71,11 @@ timeline-stepper.timeline--wide {
 }
 
 /* Colour variants — assign one modifier via Java addClassName() */
-.activity-icon--success { background: var(--color-active-bg,  #dcfce7); }
-.activity-icon--primary { background: var(--color-bg-primary-10, rgb(37 99 235 / 0.10)); }
-.activity-icon--warning { background: var(--color-warning-bg, #fef3c7); }
-.activity-icon--danger  { background: var(--color-danger-bg,  #fff5f5); }
-.activity-icon--neutral { background: var(--color-surface-100, #f3f4f6); }
+.activity-icon--success { background: var(--ok-light, #dcfce7); }
+.activity-icon--primary { background: color-mix(in srgb, var(--brand-500, #2563eb) 10%, transparent); }
+.activity-icon--warning { background: var(--warn-light, #fef3c7); }
+.activity-icon--danger  { background: var(--err-light, #fff5f5); }
+.activity-icon--neutral { background: var(--surface-2, #f3f4f6); }
 
 .activity-text {
     font-size: var(--font-size-sm, 0.75rem);    /* slightly above xs for readability */

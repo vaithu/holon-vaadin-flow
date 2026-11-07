@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -41,7 +42,7 @@ public class EmptyDemoView extends Div {
                 "an icon, a human-readable message, and a clear call-to-action. " +
                 "Supports icon/illustration, title, description, and action slots via the fluent builder.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(minimalExample());
         examples.add(iconWithDescExample());

@@ -70,7 +70,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
         this.productService = productService;
         this.customerDetailService = customerDetailService;
 
-        ViewMode viewMode = ViewModeContext.getCurrent().orElse(ViewMode.DESKTOP);
+        ViewMode viewMode = ViewModeContext.getCurrent();
         layout = buildLayout(viewMode);
 
         Components.configure(this)
@@ -111,7 +111,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     private MasterDetailLayout<Product> buildLayout(ViewMode mode) {
         return Components.masterDetail(Product.class)
                 .viewMode(mode)
-                .withMobileSheet(Sheet.Side.RIGHT)
+                .withMobileDetail()
                 .withUrlSync(product -> String.valueOf(product.getId()), this::loadById)
                 .withInitialItem(productService::findFirst)
                 .withListingItemIndexProvider((item, context) ->
@@ -151,7 +151,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
                                 .subtitle(detailSubtitle())
                                 .tags(detailTags())
                                 .sticky()
-                                .actions(detailActions()))
+                                .trailing(detailActions()))
                         .withDetailSync(this::syncDetail)
                         .content(detailTabs()))
                 .build();

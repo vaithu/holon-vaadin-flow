@@ -177,7 +177,7 @@ public class EntityCreationForm extends Div {
      */
     public EntityCreationForm setBreadcrumbItems(java.util.List<BreadcrumbsItem> items) {
         if (pageHead != null && items != null && !items.isEmpty()) {
-            Breadcrumbs breadcrumb = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
+            Breadcrumbs breadcrumb = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeBreadcrumbs(new Breadcrumbs(Breadcrumbs.Mode.MANUAL));
             items.forEach(breadcrumb::add);
             pageHead.setBreadcrumbs(breadcrumb);
         }
@@ -302,14 +302,40 @@ public class EntityCreationForm extends Div {
      * <p>Use this for conditionally shown steps that are determined after the
      * form is built.</p>
      *
+     * <p>After adding, every step currently in the form — including this one — is
+     * renumbered in DOM order via {@link FormStepCard#renumber(int, int)}, so the
+     * step's badge and "STEP N OF M" counter are always correct without the caller
+     * having to pass {@code stepNumber}/{@code totalSteps} explicitly.</p>
+     *
      * @param card the step card to add; {@code null} is silently ignored
      * @return this (fluent)
      */
     public EntityCreationForm addStep(FormStepCard card) {
         if (card != null) {
             mainCol.add(card);
+            renumberSteps();
         }
         return this;
+    }
+
+    /**
+     * Returns the steps currently in this form, in DOM (display) order.
+     *
+     * @return an unmodifiable list of the form's {@link FormStepCard}s (never {@code null})
+     */
+    public java.util.List<FormStepCard> getSteps() {
+        return mainCol.getChildren()
+                .filter(FormStepCard.class::isInstance)
+                .map(FormStepCard.class::cast)
+                .toList();
+    }
+
+    private void renumberSteps() {
+        java.util.List<FormStepCard> steps = getSteps();
+        int total = steps.size();
+        for (int i = 0; i < total; i++) {
+            steps.get(i).renumber(i + 1, total);
+        }
     }
 
     // ── Sticky bar — status ───────────────────────────────────────────────

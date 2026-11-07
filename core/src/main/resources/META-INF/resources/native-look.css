@@ -716,8 +716,7 @@
     background: transparent;
     --vaadin-grid-cell-padding: 0;
   }
-  .master-view .mdl-master-grid::part(header-cell),
-  .master-view .mdl-master-grid::part(first-column-cell) {
+  .master-view .mdl-master-grid::part(header-cell) {
     display: none;
   }
   .master-view .mdl-master-grid::part(body-cell) {
@@ -815,6 +814,44 @@
   }
   .listing-bundle .mli .mli-status::before {
     display: none;
+  }
+  /* Optional leading avatar (withAvatar): shifts the text columns right and spans both lines */
+  .listing-bundle .mli.mli-has-av {
+    grid-template-columns: auto 1fr auto;
+  }
+  .listing-bundle .mli.mli-has-av {
+    column-gap: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .listing-bundle .mli.mli-has-av .mli-meta {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .listing-bundle .mli .mli-av {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--lumo-primary-color-10pct, rgba(71, 86, 201, 0.12));
+    color: var(--lumo-primary-text-color, #4756c9);
+  }
+  .listing-bundle .mli.mli-has-av .mli-vendor,
+  .listing-bundle .mli.mli-has-av .mli-meta {
+    grid-column: 2;
+  }
+  .listing-bundle .mli.mli-has-av .mli-amt,
+  .listing-bundle .mli.mli-has-av .mli-status {
+    grid-column: 3;
   }
   html[data-platform="ios"] .listing-bundle .mli {
     padding-right: 36px;

@@ -159,6 +159,10 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
 
     public SELF advancedSearchLabel(String label)     { delegate.advancedSearchLabel(label); return self(); }
     public SELF retainFilterValues(boolean retain)    { delegate.retainFilterValues(retain); return self(); }
+    public SELF withQuickFilter(java.util.function.Supplier<com.holonplatform.core.query.QueryFilter> filter) {
+        delegate.withQuickFilter(filter);
+        return self();
+    }
 
     // ── No-ops (not applicable to PropertyListing) ────────────────────────────
 
@@ -179,6 +183,8 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
     public SELF withEditAction(Consumer<PropertyBox> onEdit)                            { delegate.withEditAction(onEdit);           return self(); }
     public SELF withDeleteAction(Consumer<PropertyBox> onDelete)                        { delegate.withDeleteAction(onDelete);        return self(); }
     public SELF withRowAction(VaadinIcon icon, String label, Consumer<PropertyBox> h)   { delegate.withRowAction(icon, label, h);     return self(); }
+    public SELF withRowAction(VaadinIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withRowAction(icon, label, visibleFor, h); return self(); }
+    public SELF withDestructiveRowAction(VaadinIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withDestructiveRowAction(icon, label, visibleFor, h); return self(); }
     public SELF withRowAction(String label, Consumer<PropertyBox> h)                    { delegate.withRowAction(label, h);           return self(); }
     public SELF withHighPerformanceActions()                                            { delegate.withHighPerformanceActions();      return self(); }
 

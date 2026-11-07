@@ -39,6 +39,18 @@
 @media (min-width: 1024px) { .lg\:flex-wrap { flex-wrap: wrap; } .lg\:flex-nowrap { flex-wrap: nowrap; } }
 @media (min-width: 1280px) { .xl\:flex-wrap { flex-wrap: wrap; } .xl\:flex-nowrap { flex-wrap: nowrap; } }
 
+/* --- Fluid row: children wrap by available width; leftovers on the last row grow to fill it.
+       Min child width is set with --fluid-min (default 180px). --- */
+.fluid { display: flex; flex-wrap: wrap; }
+.fluid > * { flex: 1 1 var(--fluid-min, 180px); min-width: 0; }
+.fluid > .fluid-wide { flex-basis: 100%; }
+/* Back to a normal fluid item from a breakpoint upwards (pairs with .fluid-wide) */
+@media (min-width: 640px)  { .fluid > .sm\:fluid-auto  { flex: 1 1 var(--fluid-min, 180px); } }
+@media (min-width: 768px)  { .fluid > .md\:fluid-auto  { flex: 1 1 var(--fluid-min, 180px); } }
+@media (min-width: 1024px) { .fluid > .lg\:fluid-auto  { flex: 1 1 var(--fluid-min, 180px); } }
+@media (min-width: 1280px) { .fluid > .xl\:fluid-auto  { flex: 1 1 var(--fluid-min, 180px); } }
+@media (min-width: 1536px) { .fluid > .\32xl\:fluid-auto { flex: 1 1 var(--fluid-min, 180px); } }
+
 /* --- Align Items --- */
 .items-baseline { align-items: baseline; }
 .items-center   { align-items: center; }
@@ -225,7 +237,13 @@
     .sm\:grid-cols-2  { grid-template-columns: repeat(2,  minmax(0, 1fr)); }
     .sm\:grid-cols-3  { grid-template-columns: repeat(3,  minmax(0, 1fr)); }
     .sm\:grid-cols-4  { grid-template-columns: repeat(4,  minmax(0, 1fr)); }
+    .sm\:grid-cols-5  { grid-template-columns: repeat(5,  minmax(0, 1fr)); }
     .sm\:grid-cols-6  { grid-template-columns: repeat(6,  minmax(0, 1fr)); }
+    .sm\:grid-cols-7  { grid-template-columns: repeat(7,  minmax(0, 1fr)); }
+    .sm\:grid-cols-8  { grid-template-columns: repeat(8,  minmax(0, 1fr)); }
+    .sm\:grid-cols-9  { grid-template-columns: repeat(9,  minmax(0, 1fr)); }
+    .sm\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .sm\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 @media (min-width: 768px)  {
@@ -233,7 +251,13 @@
     .md\:grid-cols-2  { grid-template-columns: repeat(2,  minmax(0, 1fr)); }
     .md\:grid-cols-3  { grid-template-columns: repeat(3,  minmax(0, 1fr)); }
     .md\:grid-cols-4  { grid-template-columns: repeat(4,  minmax(0, 1fr)); }
+    .md\:grid-cols-5  { grid-template-columns: repeat(5,  minmax(0, 1fr)); }
     .md\:grid-cols-6  { grid-template-columns: repeat(6,  minmax(0, 1fr)); }
+    .md\:grid-cols-7  { grid-template-columns: repeat(7,  minmax(0, 1fr)); }
+    .md\:grid-cols-8  { grid-template-columns: repeat(8,  minmax(0, 1fr)); }
+    .md\:grid-cols-9  { grid-template-columns: repeat(9,  minmax(0, 1fr)); }
+    .md\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .md\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
@@ -241,7 +265,13 @@
     .lg\:grid-cols-2  { grid-template-columns: repeat(2,  minmax(0, 1fr)); }
     .lg\:grid-cols-3  { grid-template-columns: repeat(3,  minmax(0, 1fr)); }
     .lg\:grid-cols-4  { grid-template-columns: repeat(4,  minmax(0, 1fr)); }
+    .lg\:grid-cols-5  { grid-template-columns: repeat(5,  minmax(0, 1fr)); }
     .lg\:grid-cols-6  { grid-template-columns: repeat(6,  minmax(0, 1fr)); }
+    .lg\:grid-cols-7  { grid-template-columns: repeat(7,  minmax(0, 1fr)); }
+    .lg\:grid-cols-8  { grid-template-columns: repeat(8,  minmax(0, 1fr)); }
+    .lg\:grid-cols-9  { grid-template-columns: repeat(9,  minmax(0, 1fr)); }
+    .lg\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .lg\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 @media (min-width: 1280px) {
@@ -249,7 +279,13 @@
     .xl\:grid-cols-2  { grid-template-columns: repeat(2,  minmax(0, 1fr)); }
     .xl\:grid-cols-3  { grid-template-columns: repeat(3,  minmax(0, 1fr)); }
     .xl\:grid-cols-4  { grid-template-columns: repeat(4,  minmax(0, 1fr)); }
+    .xl\:grid-cols-5  { grid-template-columns: repeat(5,  minmax(0, 1fr)); }
     .xl\:grid-cols-6  { grid-template-columns: repeat(6,  minmax(0, 1fr)); }
+    .xl\:grid-cols-7  { grid-template-columns: repeat(7,  minmax(0, 1fr)); }
+    .xl\:grid-cols-8  { grid-template-columns: repeat(8,  minmax(0, 1fr)); }
+    .xl\:grid-cols-9  { grid-template-columns: repeat(9,  minmax(0, 1fr)); }
+    .xl\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .xl\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 

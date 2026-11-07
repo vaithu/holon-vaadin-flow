@@ -9,6 +9,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Sheet;
@@ -27,7 +28,7 @@ public class MasterDetailLayoutDemo extends Div {
     private final ProductService productService;
     public MasterDetailLayoutDemo(ProductService productService) {
         this.productService = productService;
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .fullHeight()
                 .slotOnce(ViewMode.MOBILE, this::mobile)
                 .slotOnce(ViewMode.DESKTOP, this::desktop)
@@ -76,7 +77,7 @@ public class MasterDetailLayoutDemo extends Div {
         private MaterialHeader createHeader() {
             return Components.materialHeader()
                     .headline("Products")
-                    .actions(new Button("New"))
+                    .trailing(new Button("New"))
                     .build();
         }
         private ListingBundle<Product> createListingBundle() {

@@ -55,15 +55,14 @@
     position:        fixed;
     /*
      * Auto-respect the AppLayout drawer (SideNav) width.
-     * Falls back to an explicit --sab-left override, then to 0.
      */
-    left:            var(--sab-left, var(--vaadin-app-layout-drawer-offset-left, 0));
+    left:            var(--vaadin-app-layout-drawer-offset-left, 0);
     /*
      * Auto-respect a bottom navbar (e.g. AppLayout touchOptimized / mobile tab bar).
      * --vaadin-app-layout-navbar-offset-bottom is set by AppLayout when navbar is
-     * at the bottom.  Falls back to an explicit --sab-bottom override, then to 0.
+     * at the bottom.
      */
-    bottom:          var(--sab-bottom, var(--vaadin-app-layout-navbar-offset-bottom, 0));
+    bottom:          var(--vaadin-app-layout-navbar-offset-bottom, 0);
     right:           0;
     z-index:         50;
 
@@ -78,11 +77,11 @@
     padding-left:    max(var(--sp-3, 12px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
     padding-right:   max(var(--sp-3, 12px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
 
-    background:      rgba(255, 255, 255, 0.96);
+    background:      color-mix(in srgb, var(--surface-0, #ffffff) 96%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-top:      1px solid var(--border-color, #e4e9f0);
-    box-shadow:      0 -2px 12px rgba(15, 27, 45, 0.06);
+    border-top:      1px solid var(--zinc-200, #e4e9f0);
+    box-shadow:      var(--shadow-xs, 0 -2px 12px rgba(15, 27, 45, 0.06));
 }
 
 /* Mobile (≤639px): non-sticky — regular in-flow block, last child in the
@@ -111,6 +110,23 @@
         padding-bottom:  calc(var(--sp-3, 12px) + var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)));
         padding-left:    max(var(--sp-5, 32px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
         padding-right:   max(var(--sp-5, 32px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
+    }
+}
+
+/* Tablet: the status block and the actions don't both fit on one line, so let them wrap */
+@media (min-width: 640px) and (max-width: 1100px) {
+    .sab {
+        flex-wrap: wrap;
+    }
+
+    .sab__left {
+        flex:      1 1 auto;
+        flex-wrap: wrap;
+    }
+
+    .sab__status,
+    .sab__progress {
+        white-space: normal;
     }
 }
 
@@ -177,7 +193,7 @@ vaadin-app-layout.nav-bottom .sab {
 
 /* WARNING — orange, static */
 .sab__dot--warning {
-    background: #ea580c;
+    background: var(--warn-dark, #ea580c);
 }
 
 /* ERROR — red, static */
@@ -220,7 +236,7 @@ vaadin-app-layout.nav-bottom .sab {
 .sab__progress-track {
     width:         60px;
     height:        4px;
-    background:    var(--zinc-100, #eef1f6);
+    background:    var(--surface-3, #eef1f6);
     border-radius: var(--radius-full, 9999px);
     overflow:      hidden;
     flex-shrink:   0;

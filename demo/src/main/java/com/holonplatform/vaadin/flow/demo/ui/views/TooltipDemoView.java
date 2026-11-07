@@ -11,6 +11,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -28,7 +29,7 @@ public class TooltipDemoView extends Div {
                 + "The tooltip is rendered via Vaadin's <vaadin-tooltip> element, supporting "
                 + "localization via Localizable and reactive binding via Signal.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(buttonTooltipExample());
         examples.add(inputTooltipExample());

@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -44,7 +45,7 @@ public class RowColumnBuilderDemoView extends Div {
                 "responsive layouts, and at(ViewMode, ColSpan) for asymmetric splits. " +
                 "Resize the browser to see responsive examples adapt in real time.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(colSpanReferenceExample());
         examples.add(spanCompositionsExample());
@@ -61,12 +62,12 @@ public class RowColumnBuilderDemoView extends Div {
 
     /** ColSpan.COL_1 through COL_12 — all 12 constants in one grid. */
     private DemoExample colSpanReferenceExample() {
-        var wrapper = ResponsiveDiv.flex().column().gapM().marginS().build();
+        var wrapper = Responsive.flex().column().gapM().marginS().build();
 
         for (ColSpan cs : ColSpan.values()) {
             wrapper.add(RowBuilder.create().styleName("gap-m")
                     .add(ColumnBuilder.create().span(cs).add(
-                            Highlight.builder("ColSpan." + cs.name(), "col-span-" + cs.getGridSpan())
+                            Highlight.builder("ColSpan." + cs.name(), cs.getCssClass())
                                     .valueFontSize(Font.Size.MEDIUM)
                                     .details(new Span("spans " + cs.getGridSpan() + " / 12 columns"))
                                     .build()))

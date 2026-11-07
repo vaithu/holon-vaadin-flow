@@ -47,7 +47,7 @@
 .kv-list {
     display:          flex;
     flex-direction:   column;
-    background:       var(--color-surface, #ffffff);
+    background:       var(--surface-0, #ffffff);
     border:           1px solid var(--slate-200, #e2e8f0);
     border-radius:    0.875rem;   /* 14px - matches Nexus card radius */
     overflow:         hidden;     /* clips accent bars to the card corners */
@@ -89,15 +89,15 @@
 }
 
 .kv-item[data-cat="financial"]::before {
-    background: var(--color-primary, #7c3aed);
+    background: var(--brand-500, #7c3aed);
 }
 
 .kv-item[data-cat="status"]::before {
-    background: var(--color-success, #16a34a);
+    background: var(--ok, #16a34a);
 }
 
 .kv-item[data-cat="alert"]::before {
-    background: var(--color-warning, #d97706);
+    background: var(--warn, #d97706);
 }
 
 /* =======================================================================
@@ -138,7 +138,7 @@
 /* Required asterisk */
 .kv-key[data-required="true"]::after {
     content:             " *";
-    color:               var(--color-error, #dc2626);
+    color:               var(--err, #dc2626);
     margin-inline-start: 0.125rem;
 }
 
@@ -205,14 +205,14 @@
 
 /* Monospace - IDs, codes, account numbers */
 .kv-value.kv-mono {
-    font-family:    var(--font-mono, ui-monospace, monospace);
+    font-family:    var(--font-mono, ui-monospace), monospace;
     font-weight:    500;
     letter-spacing: -0.01em;
 }
 
 /* Monospace bold - financial figures, counts */
 .kv-value.kv-numeric {
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono, ui-monospace), monospace;
     font-weight: 600;
 }
 
@@ -240,7 +240,7 @@
 .kv-value.kv-copyable {
     user-select: text;
     cursor:      text;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono, ui-monospace), monospace;
     font-size:   0.75rem;
     font-weight: 500;
 }
@@ -328,8 +328,8 @@
     white-space: nowrap;
 }
 
-.kv-delta.up   { color: var(--color-success, #16a34a); }
-.kv-delta.down { color: var(--color-danger,  #dc2626); }
+.kv-delta.up   { color: var(--ok, #16a34a); }
+.kv-delta.down { color: var(--err,  #dc2626); }
 
 /* =======================================================================
  * 11. IDENTITY VALUE (.kv-identity > .kv-avatar + span)
@@ -345,8 +345,8 @@
     width:           22px;
     height:          22px;
     border-radius:   50%;
-    background:      var(--color-primary-light, #ede9fe);
-    color:           var(--color-primary-dark,  #5b21b6);
+    background:      var(--brand-50, #ede9fe);
+    color:           var(--brand-700,  #5b21b6);
     font-size:       0.625rem;
     font-weight:     700;
     display:         inline-flex;
@@ -446,7 +446,7 @@
     padding: 0.875rem;
     max-width: none;
     width: 100%;
-    background: var(--surface, var(--color-surface, #ffffff));
+    background: var(--surface, var(--surface-0, #ffffff));
     border: 1px solid var(--line, var(--slate-200, #e4e9f0));
     border-radius: 0.5rem;
     box-shadow: none;
@@ -519,7 +519,7 @@
      * ======================================================================= */
 
     .kv-list--supplier {
-        background: var(--surface, var(--color-surface, #ffffff));
+            background: var(--surface, var(--surface-0, #ffffff));
         border: 0;
         border-radius: 0;
         box-shadow: none;
@@ -583,7 +583,7 @@
 .kv-list--fields .kv-key {
     font-size:   1rem;
     font-weight: 600;
-    color:       var(--color-text-primary, #111827);
+    color:       var(--text-primary, #111827);
     white-space: normal;
     word-break:  break-word;
     display:     block;
@@ -623,7 +623,7 @@
 
 .kv-list--fields .kv-item.kv-clickable:hover { background-color: rgb(0 0 0 / 0.04); }
 
-.kv-list--fields .kv-key[data-required="true"]::after { color: var(--color-error, #dc2626); }
+.kv-list--fields .kv-key[data-required="true"]::after { color: var(--err, #dc2626); }
 
 @media (max-width: 639px) {
     .kv-list--fields {
@@ -653,7 +653,7 @@
 .kv-item--field .kv-key {
     font-size:   1rem;
     font-weight: 600;
-    color:       var(--color-text-primary, #111827);
+    color:       var(--text-primary, #111827);
     white-space: normal;
     display:     block;
 }

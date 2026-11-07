@@ -74,6 +74,7 @@ public class GridToolbar extends Div implements HasTheme {
     private com.holonplatform.core.Registration filterPanelApplyRegistration;
     private com.holonplatform.core.Registration filterPanelChangeRegistration;
     private Component primaryAction;
+    private Div afterSearchSlot;
     private transient Runnable clearSelectionAction = () -> {};
 
     public GridToolbar(Component... components) {
@@ -352,6 +353,25 @@ public class GridToolbar extends Div implements HasTheme {
         filterBadge.setVisible(count > 0);
         filterBadge.getElement().setAttribute("aria-label",
                                               LocalizationProvider.localize(count + " active filters", "grid_toolbar.active_filters_aria", count));
+    }
+
+    /**
+     * Puts components on the default row, right after the search field (for example a chip group that filters the
+     * listing). Calling it again replaces what was put there before; with no components the slot is emptied.
+     *
+     * @param components the components to show after the search field
+     */
+    public void setAfterSearch(Component... components) {
+        if (afterSearchSlot == null) {
+            afterSearchSlot = Components.div().styleName("grid-toolbar__after-search").build();
+            defaultRow.getElement().insertChild(
+                    defaultRow.getElement().indexOfChild(searchInput.getComponent().getElement()) + 1,
+                    afterSearchSlot.getElement());
+        }
+        afterSearchSlot.removeAll();
+        if (components != null && components.length > 0) {
+            afterSearchSlot.add(components);
+        }
     }
 
     public void setPrimaryAction(Component action) {

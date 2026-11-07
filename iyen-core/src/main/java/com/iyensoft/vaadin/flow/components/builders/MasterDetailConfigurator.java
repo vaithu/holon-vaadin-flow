@@ -125,18 +125,14 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
     C withDetailSync(SerializableConsumer<T> handler);
 
     /**
-     * On mobile, wraps the detail panel inside the supplied {@link Sheet} and auto-opens it
-     * on every row click. The Sheet should be pre-configured (title, side) but have no content
-     * yet — the builder sets its content at build / first-tap time.
+     * On mobile, shows the detail as a full screen that replaces the master (native push navigation).
+     * Going back restores the master and clears the selection. Ignored on desktop.
      */
-    C withMobileSheet(Sheet sheet);
-
-    /** Convenience — auto-creates a {@link Sheet} with the given {@code side}. */
-    C withMobileSheet(Sheet.Side side);
+    C withMobileDetail();
 
     /**
      * Declares a lazily-built detail panel. The setup Consumer executes only on the first
-     * row click; subsequent clicks update the already-built panel in-place and re-open the Sheet.
+     * row click; subsequent clicks update the already-built panel in-place and re-open the detail screen.
      *
      * <pre>{@code
      * .lazyDetail(d -> d
@@ -145,7 +141,7 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
      *     .withDetailSync(o -> { }))
      * }</pre>
      *
-     * <p>Without a mobile {@link ViewMode} + {@link #withMobileSheet}, the setup runs eagerly
+     * <p>Without a mobile {@link ViewMode} + {@link #withMobileDetail()}, the setup runs eagerly
      * at build time — identical to {@code detail(...)}.
      */
     C lazyDetail(Consumer<DetailOptions<T>> setup);
@@ -343,8 +339,24 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
         MasterOptions<T> content(Component... components);
         /** Wraps the master panel in a card-styled container. */
         MasterOptions<T> card();
+        /**
+         * Adds a quick-filter chip rail between the header and the listing. Selecting a chip filters the
+         * listing (AND-ed with its other filters); chip counts come from {@link ChipsOptions#counter}.
+         * Order relative to {@link #listing} does not matter.
+         */
+        MasterOptions<T> chips(Consumer<ChipsOptions> configure);
         /** Adds one or more CSS class names to the master panel. */
         MasterOptions<T> styleName(String... styleNames);
+    }
+
+    /** Quick-filter chips of the master panel. */
+    interface ChipsOptions {
+        /** Counts the rows matching a filter ({@code null} filter = all rows); shown as the chip's badge. */
+        ChipsOptions counter(java.util.function.ToLongFunction<com.holonplatform.core.query.QueryFilter> counter);
+        /** The chip that applies no filter. It starts selected. */
+        ChipsOptions all(String label);
+        /** A chip applying the given filter. */
+        ChipsOptions chip(String label, com.holonplatform.core.query.QueryFilter filter);
     }
 
     /**

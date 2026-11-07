@@ -16,7 +16,7 @@
  *   .sheet__backdrop              — semi-transparent dimming overlay behind the panel
  *   .sheet__panel                 — the actual sliding surface (opaque white/base)
  *   .sheet__handle                — drag indicator (BOTTOM only)
- *   .sheet__header                — iyen-header component: back btn | title+description | close btn
+ *   .sheet__header                — back btn | title+description | close btn
  *   .sheet__btn-back              — back navigation Button (Vaadin Button + LineAwesome icon)
  *   .sheet__btn-close             — close Button (Vaadin Button + LineAwesome icon)
  *   .sheet__title                 — heading text (inside SheetTitle component)
@@ -262,27 +262,8 @@
 }
 
 /* -----------------------------------------------------------------------
- * Header — iyen-header component wrapping nav buttons + title/description
- *
- * The iyen-header__row handles the three-column layout internally
- * (prefix = back btn | column = title + desc | actions = close btn).
- * We only need to override padding and border here; the row flex is
- * already managed by header.css.
+ * Header
  * ----------------------------------------------------------------------- */
-
-.sheet__header.iyen-header {
-    flex-shrink: 0;
-    padding: 0 0.25rem;
-    border-block-end: 1px solid var(--color-border, #e4e4e7);
-}
-
-/* Tighten the iyen-header row gap to match the compact sheet header */
-.sheet__header .iyen-header__row {
-    gap: 0.25rem;
-    align-items: center;
-    min-height: 3rem;
-    padding: 0 0.5rem;
-}
 
 /* -----------------------------------------------------------------------
  * Back / Close Vaadin Buttons
@@ -304,8 +285,7 @@
 }
 
 /* -----------------------------------------------------------------------
- * Title / Description (rendered by SheetTitle / SheetDescription sitting
- * in the iyen-header column as heading + details)
+ * Title / Description (rendered by SheetTitle / SheetDescription)
  * ----------------------------------------------------------------------- */
 
 .sheet__title {
@@ -318,12 +298,6 @@
     padding-left: 5%;
 }
 
-/* iyen-header column heading — reset Header's default XLARGE font so the
-   SheetTitle CSS class controls the size */
-.sheet__header .iyen-header__row .font-xlarge {
-    font-size: inherit;
-}
-
 .sheet__description {
     margin: 0;
     font-size: 0.8125rem;
@@ -331,11 +305,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-/* iyen-header details slot — remove top margin for compact header */
-.sheet__header .iyen-header__details {
-    margin-block-start: 0;
 }
 
 /* -----------------------------------------------------------------------

@@ -11,6 +11,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.internal.lumo.GridColumns;
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
 import com.iyensoft.vaadin.flow.components.KeyValuePairs;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
 import com.iyensoft.vaadin.flow.components.LineItemGrid;
@@ -122,7 +123,7 @@ public class PawnItemGridDemoView extends Div {
                 "(monthlyInterest, totalDue, ltvPercent, ltvExceeded) that are exposed as standard " +
                 "getters and picked up automatically by BeanListing.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(formattedColumnsExample());

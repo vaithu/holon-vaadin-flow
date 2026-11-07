@@ -18,6 +18,7 @@ package com.iyensoft.vaadin.flow.components;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
+import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.iyensoft.vaadin.flow.components.builders.AlertDialogBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -226,8 +227,7 @@ public class AlertDialog extends Dialog {
         Div footer = Components.div().styleName("alert-dialog__footer").build();
 
         this.cancelButton = Components.button()
-                .text(LocalizationProvider.localize("Cancel", "alert_dialog.cancel_btn"))
-                .styleName("alert-dialog__cancel")
+                .preset(ButtonPreset.CANCEL)
                 .withClickListener(e -> {
                     try {
                         if (this.onCancelCallback != null) this.onCancelCallback.run();

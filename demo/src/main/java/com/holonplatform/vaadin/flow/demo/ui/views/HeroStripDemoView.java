@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.builders.HeroStripBuilder;
@@ -49,7 +50,7 @@ public class HeroStripDemoView extends Div {
                 "three value colour tints (DEFAULT, OK, ALERT) are available. " +
                 "All public setters return 'this' for runtime mutation after initial build."));
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(
                 gradientVariantsExample(),
                 customerKpisExample(),

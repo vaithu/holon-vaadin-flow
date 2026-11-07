@@ -11,6 +11,7 @@ import com.vaadin.flow.component.orderedlayout.Scroller.ScrollDirection;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -27,7 +28,7 @@ public class ScrollerDemoView extends Div {
                 "ScrollerBuilder provides a fluent API for Vaadin Scroller "
                 + "with configurable scroll direction and content.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(verticalExample());
         examples.add(horizontalExample());

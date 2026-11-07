@@ -8,7 +8,7 @@ public interface BreadcrumbBuilder extends BreadcrumbConfigurator<BreadcrumbBuil
         ComponentBuilder<Breadcrumbs, BreadcrumbBuilder> {
 
     static BreadcrumbBuilder create() {
-        return create(new Breadcrumbs(Breadcrumbs.Mode.MANUAL));
+        return create(com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeBreadcrumbs(new Breadcrumbs(Breadcrumbs.Mode.MANUAL)));
     }
 
     static BreadcrumbBuilder create(Breadcrumbs breadcrumb) {

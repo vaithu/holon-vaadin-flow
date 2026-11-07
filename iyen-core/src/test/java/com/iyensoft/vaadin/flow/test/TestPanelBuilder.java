@@ -85,7 +85,7 @@ class TestPanelBuilder {
                 .header()
                     .headline("Header")
                     .details(new Span("Live details"))
-                    .actions(primary, secondary)
+                    .trailing(primary, secondary)
                     .add()
                 .content(new Div(new Span("Body")))
                 .footer(footer)

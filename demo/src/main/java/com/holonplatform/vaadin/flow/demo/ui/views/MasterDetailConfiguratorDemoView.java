@@ -359,7 +359,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                 .master(m -> m
                     .materialHeader(h -> h
                         .headline("Products")
-                        .actions(addBtn, filterBtn))
+                        .trailing(addBtn, filterBtn))
                     .content(
                         new Paragraph("Wireless Mouse"),
                         new Paragraph("Mechanical Keyboard"),
@@ -374,7 +374,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .materialHeader(h -> h
                         .headline("Wireless Mouse")
                         .details(new Span("Category: Accessories"))
-                        .actions(saveBtn, cancelBtn))
+                        .trailing(saveBtn, cancelBtn))
                     .content(
                         new Paragraph("Price: $49.99"),
                         new Paragraph("Category: Accessories"),
@@ -575,17 +575,11 @@ public class MasterDetailConfiguratorDemoView extends Div {
      * components (tabs, grids, charts) that would be wasteful to build speculatively.</p>
      */
     private DemoExample mobileSheetExample() {
-        // Pre-configure the Sheet: title + side only — content is set lazily on first tap
-        var sheet = Sheet.builder(Sheet.Side.BOTTOM)
-                .title("Order Detail")
-                .description("Selected order information.")
-                .build();
-
         // lazyDetail() — the consumer body runs ONLY on the first row tap.
         // new OrderSummaryTab() is NOT called at build time.
         MasterDetailLayout<DemoOrder> mdl = MasterDetailBuilder.create(DemoOrder.class)
                 .viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> m
                     .listing(l -> l
                         .columns("id", "customer", "status")
@@ -604,16 +598,10 @@ public class MasterDetailConfiguratorDemoView extends Div {
         return new DemoExample(
                 "Mobile + lazyDetail — detail panel built only on first tap, then cached",
                 container, """
-                // 1. Configure the Sheet (title, side) — no .content() yet
-                var sheet = Sheet.builder(Sheet.Side.BOTTOM)
-                    .title("Order Detail")
-                    .description("Selected order information.")
-                    .build();
-
-                // 2. Use lazyDetail() — consumer body runs ONLY on first tap
+                // 1. Use lazyDetail() — consumer body runs ONLY on first tap
                 MasterDetailLayout mdl = MasterDetailBuilder.create(Order.class)
                     .viewMode(ViewMode.MOBILE)
-                    .withMobileSheet(sheet)
+                    .withMobileDetail()
                     .master(m -> m
                         .listing(l -> l.columns(...).fetch((q, text, sort) -> ...))
                         .selectionKey(DemoOrder::getId).card())
@@ -624,23 +612,16 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .build();
 
                 // On FIRST row tap:
-                //   setup consumer executes → components constructed → Sheet receives content
+                //   setup consumer executes → components constructed → detail screen receives content
                 //   detail sync handlers fire → content populated
-                //   sheet.open()
+                //   detail screen is pushed over the master
 
                 // On subsequent taps:
                 //   same instances updated via withDetailSync / DetailSyncAware
-                //   sheet.open()
+                //   detail screen is pushed again
 
-                // Without viewMode(MOBILE) + withMobileSheet, lazyDetail() behaves
+                // Without viewMode(MOBILE) + withMobileDetail(), lazyDetail() behaves
                 // identically to detail(...) — components built eagerly at build time.
-
-                // Convenience: skip Sheet pre-config entirely
-                MasterDetailBuilder.create(Order.class)
-                    .viewMode(ViewMode.MOBILE)
-                    .withMobileSheet(Sheet.Side.BOTTOM)   // auto-creates minimal Sheet
-                    .master(m -> m...).detail(d -> d...)
-                    .build();
                 """);
     }
 

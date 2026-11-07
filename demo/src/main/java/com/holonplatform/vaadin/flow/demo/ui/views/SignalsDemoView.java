@@ -12,6 +12,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -41,7 +42,7 @@ public class SignalsDemoView extends Div {
                 + "with Signals via bindValue(), bindVisible(), bindEnabled(), and the "
                 + "SignalBindings utility. Effects are lifecycle-bound to components.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(valueSignalExample());
         examples.add(signalEffectExample());

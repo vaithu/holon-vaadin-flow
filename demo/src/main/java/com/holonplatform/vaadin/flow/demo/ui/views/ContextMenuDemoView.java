@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -26,7 +27,7 @@ public class ContextMenuDemoView extends Div {
                 "ContextMenuBuilder provides a fluent API for Vaadin ContextMenu. "
                 + "Right-click or long-press the target component to open the menu.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(openOnClickExample());

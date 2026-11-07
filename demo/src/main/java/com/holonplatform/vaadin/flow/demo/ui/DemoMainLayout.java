@@ -8,7 +8,6 @@ import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
 import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
-import com.iyensoft.vaadin.flow.utils.responsive.WindowSizeTracker;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -76,8 +75,12 @@ public final class DemoMainLayout extends AppLayout {
                 .withItems(
                         new SideNavItem("ResponsiveDiv",     ResponsiveDivDemoView.class,     VaadinIcon.RESIZE_V.create()),
                         new SideNavItem("ResponsiveDivSlot", ResponsiveDivSlotDemoView.class, VaadinIcon.RESIZE_V.create()),
+                        new SideNavItem("Responsive Layouts", ResponsiveLayoutsDemoView.class, VaadinIcon.RESIZE_H.create()),
                         new SideNavItem("ViewMode",          ViewModeDemoView.class,          VaadinIcon.DESKTOP.create()),
-                        new SideNavItem("ViewModeContext",   ViewModeContextDemoView.class,   VaadinIcon.CONNECT.create())
+                        new SideNavItem("ViewModeContext",   ViewModeContextDemoView.class,   VaadinIcon.CONNECT.create()),
+                        new SideNavItem("Native Look",       NativeLookDemoView.class,        VaadinIcon.MOBILE.create()),
+                        new SideNavItem("Customers Mobile",  CustomersMobileDemoView.class,   VaadinIcon.USERS.create()),
+                        new SideNavItem("CRM Customers",     CustomersListView.class,         VaadinIcon.BRIEFCASE.create())
                 )
                 .add();
 

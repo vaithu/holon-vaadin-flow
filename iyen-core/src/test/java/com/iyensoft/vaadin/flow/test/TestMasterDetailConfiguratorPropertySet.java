@@ -275,47 +275,42 @@ class TestMasterDetailConfiguratorPropertySet {
         assertSame(pb, received.getFirst());
     }
 
-    // ── mobile + Sheet ────────────────────────────────────────────────────────
+    // ── mobile + detail screen ────────────────────────────────────────────────
 
     @Test
-    void propertySet_mobile_withSheet_detailDivNotAddedDirectly() {
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
+    void propertySet_mobile_withMobileDetail_detailDivNotAddedDirectly() {
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
                 .viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> m.listing(l -> l.fetch((q, text, sort) -> Stream.empty())))
                 .detail(d -> d.content(new Span("mobile detail")))
                 .build();
 
-        // master div (1) + sheet (1) = 2; raw detail Div must NOT be added
-        List<com.vaadin.flow.component.Component> children = layout.getChildren().toList();
-        assertEquals(2, children.size());
-        assertInstanceOf(Sheet.class, children.get(1),
-                "Second child should be Sheet, not a raw detail Div");
+        // only the master div is present; the raw detail Div must NOT be added
+        assertEquals(1, layout.getChildren().count());
+        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen")));
     }
 
     @Test
-    void propertySet_mobile_withSheet_opensOnDispatch() {
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
+    void propertySet_mobile_withMobileDetail_pushesOnDispatch() {
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
                 .viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> m.listing(l -> l.fetch((q, text, sort) -> Stream.empty())))
                 .detail(d -> {})
                 .build();
 
-        assertFalse(sheet.isOpen(), "Sheet should be closed before any dispatch");
         layout.dispatchSync(item(1, "Alpha", 1.0));
-        assertTrue(sheet.isOpen(), "Sheet should open after dispatchSync");
+        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen")),
+                "Detail screen should be shown after dispatchSync");
     }
 
     @Test
-    void propertySet_mobile_withSheet_syncHandlerFires() {
+    void propertySet_mobile_withMobileDetail_syncHandlerFires() {
         List<PropertyBox> received = new ArrayList<>();
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
                 .viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> m.listing(l -> l.fetch((q, text, sort) -> Stream.empty())))
                 .detail(d -> d.withDetailSync((PropertyBox pb) -> received.add(pb)))
                 .build();
@@ -328,12 +323,11 @@ class TestMasterDetailConfiguratorPropertySet {
     }
 
     @Test
-    void propertySet_mobile_withSheet_detailSyncAware_firesOnEachDispatch() {
+    void propertySet_mobile_withMobileDetail_detailSyncAware_firesOnEachDispatch() {
         TrackingSync tracker = new TrackingSync();
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ITEM_SET)
                 .viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> m.listing(l -> l.fetch((q, text, sort) -> Stream.empty())))
                 .detail(d -> d.content(tracker))
                 .build();

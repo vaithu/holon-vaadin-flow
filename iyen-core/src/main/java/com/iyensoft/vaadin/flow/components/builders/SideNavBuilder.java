@@ -40,7 +40,8 @@ public interface SideNavBuilder
      * @return a new {@link SideNavBuilder}
      */
     static SideNavBuilder create() {
-        return new DefaultSideNavBuilder(new SideNav());
+        return new DefaultSideNavBuilder(
+                com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeSideNav(new SideNav()));
     }
 
     /**

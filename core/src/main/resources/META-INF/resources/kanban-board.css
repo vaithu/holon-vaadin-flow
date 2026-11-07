@@ -290,8 +290,8 @@
 
 .kanban-board-card {
     display: block;
-    background: #ffffff;    /* white card floats above the tinted column lane */
-    border: 1px solid var(--color-border, #e4e4e7);
+    background: var(--surface-0, #ffffff);    /* white card floats above the tinted column lane */
+    border: 1px solid var(--zinc-200, #e4e4e7);
     border-radius: 0.375rem;
     padding: 0.75rem;
     box-sizing: border-box;
@@ -301,7 +301,7 @@
 
 .kanban-board-card:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    border-color: var(--color-muted-foreground, #71717a);
+    border-color: var(--text-secondary, #71717a);
 }
 
 .kanban-board-card:active {
@@ -310,7 +310,7 @@
 
 /* Keyboard focus ring — for when cards are navigable via Tab/arrow keys */
 .kanban-board-card:focus-visible {
-    outline        : 2px solid var(--color-primary, #2563eb);
+    outline        : 2px solid var(--brand-500, #2563eb);
     outline-offset : 2px;
 }
 
@@ -355,7 +355,7 @@
     gap: 0.25rem;
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--color-border, #e4e4e7);
+    border-top: 1px solid var(--zinc-200, #e4e4e7);
 }
 
 .kanban-board-card-comment {
@@ -370,7 +370,7 @@
  * ----------------------------------------------------------------------- */
 
 .kanban-board-drop-target {
-    outline: 2px dashed var(--color-primary, #2563eb);
+    outline: 2px dashed var(--brand-500, #2563eb);
     outline-offset: -2px;
     border-radius: 0.375rem;
 }

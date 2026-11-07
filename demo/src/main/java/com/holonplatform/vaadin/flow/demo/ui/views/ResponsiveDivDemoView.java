@@ -4,6 +4,7 @@ import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv.GapSize;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv.GridEntry;
@@ -15,6 +16,7 @@ import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -43,6 +45,7 @@ import com.vaadin.flow.router.Route;
  */
 @PageTitle("ResponsiveDiv – Holon Demo")
 @Route(value = "responsive-div", layout = DemoMainLayout.class)
+@StyleSheet("context://responsive-div-demo.css")
 public class ResponsiveDivDemoView extends Div {
 
     public ResponsiveDivDemoView() {
@@ -57,7 +60,7 @@ public class ResponsiveDivDemoView extends Div {
                 "Resize to see each pattern respond."
         );
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(stackToInlineExample());
         examples.add(responsiveGridExample());
@@ -87,7 +90,7 @@ public class ResponsiveDivDemoView extends Div {
         var imageBlock = DivBuilder.create().styleName("demo-rdiv-image-block")
                 .add(VaadinIcon.PICTURE.create(), new Span("Product screenshot")).build();
 
-        var hero = ResponsiveDiv.flex()
+        var hero = Responsive.flex()
                 .column().gapM()
                 .desktop().row().gapXL().alignCenter().end()
                 .styleName("demo-rdiv-hero")
@@ -98,7 +101,7 @@ public class ResponsiveDivDemoView extends Div {
                 var textBlock  = DivBuilder.create().styleName("demo-rdiv-text-block").add(h3, p).build();
                 var imageBlock = DivBuilder.create().styleName("demo-rdiv-image-block").add(icon, caption).build();
 
-                var hero = ResponsiveDiv.flex()
+                var hero = Responsive.flex()
                     .column().gapM()
                     .desktop().row().gapXL().alignCenter().end()
                     .styleName("demo-rdiv-hero")
@@ -126,7 +129,7 @@ public class ResponsiveDivDemoView extends Div {
                 new Feature(VaadinIcon.CODE,   "Open Source",   "Apache 2.0 licensed, backed by Holon Platform.")
         );
 
-        var grid = ResponsiveDiv.grid()
+        var grid = Responsive.grid()
                 .mobile(1).tablet(2).desktop(3)
                 .gapM()
                 .build();
@@ -143,7 +146,7 @@ public class ResponsiveDivDemoView extends Div {
         }
 
         return new DemoExample("1 → 2 → 3 Column Grid — feature cards (Pattern 2)", grid, """
-                var grid = ResponsiveDiv.grid()
+                var grid = Responsive.grid()
                     .mobile(1).tablet(2).desktop(3).gapM().build();
 
                 for (var f : features) {
@@ -184,7 +187,7 @@ public class ResponsiveDivDemoView extends Div {
                      link1, link2, link3)
                 .build();
 
-        var layout = ResponsiveDiv.grid()
+        var layout = Responsive.grid()
                 .mobile(1).desktop(12)
                 .add(
                     GridEntry.of(article).base(ColSpan.COL_12).desktop(ColSpan.COL_8),
@@ -197,7 +200,7 @@ public class ResponsiveDivDemoView extends Div {
                 var article = DivBuilder.create().styleName("demo-rdiv-article").add(h3, p1, p2).build();
                 var sidebar = DivBuilder.create().styleName("demo-rdiv-sidebar").add(h4, p, link1).build();
 
-                var layout = ResponsiveDiv.grid()
+                var layout = Responsive.grid()
                     .mobile(1).desktop(12)
                     .add(
                         GridEntry.of(article).base(ColSpan.COL_12).desktop(ColSpan.COL_8),
@@ -217,7 +220,7 @@ public class ResponsiveDivDemoView extends Div {
         String[] labels = {"Section A", "Section B", "Section C", "Section D"};
         String[] mods   = {"primary", "secondary", "success", "warning"};
 
-        var grid = ResponsiveDiv.grid()
+        var grid = Responsive.grid()
                 .mobile(2).desktop(4)
                 .gapXS()
                 .gap(ViewMode.DESKTOP, GapSize.L)
@@ -231,7 +234,7 @@ public class ResponsiveDivDemoView extends Div {
         }
 
         return new DemoExample("Responsive Gap — xs on mobile, l on desktop (Pattern 4)", grid, """
-                var grid = ResponsiveDiv.grid()
+                var grid = Responsive.grid()
                     .mobile(2).desktop(4)
                     .gapXS()
                     .gap(ViewMode.DESKTOP, GapSize.L)
@@ -253,14 +256,14 @@ public class ResponsiveDivDemoView extends Div {
      * Both containers are in the DOM; CSS determines which is visible.
      */
     private DemoExample showHideExample() {
-        var mobileNav = ResponsiveDiv.flex()
+        var mobileNav = Responsive.flex()
                 .alignCenter().gapS()
                 .hide(ViewMode.DESKTOP)
                 .styleName("demo-rdiv-mobile-nav")
                 .add(VaadinIcon.MENU.create(), new Span("Menu"))
                 .build();
 
-        var desktopNav = ResponsiveDiv.flex()
+        var desktopNav = Responsive.flex()
                 .row().alignCenter().gapL().justifyBetween()
                 .hidden().show(ViewMode.DESKTOP)
                 .styleName("demo-rdiv-desktop-nav")
@@ -276,14 +279,14 @@ public class ResponsiveDivDemoView extends Div {
                 .build();
 
         return new DemoExample("Show / Hide at breakpoints — nav bar (Pattern 5)", wrapper, """
-                var mobileNav = ResponsiveDiv.flex()
+                var mobileNav = Responsive.flex()
                     .alignCenter().gapS()
                     .hide(ViewMode.DESKTOP)
                     .styleName("demo-rdiv-mobile-nav")
                     .add(menuIcon, new Span("Menu"))
                     .build();
 
-                var desktopNav = ResponsiveDiv.flex()
+                var desktopNav = Responsive.flex()
                     .row().alignCenter().gapL().justifyBetween()
                     .hidden().show(ViewMode.DESKTOP)
                     .styleName("demo-rdiv-desktop-nav")
@@ -317,7 +320,7 @@ public class ResponsiveDivDemoView extends Div {
                 new Field("To", "End date")
         );
 
-        var filterBar = ResponsiveDiv.flex()
+        var filterBar = Responsive.flex()
                 .row().wrap().gapS()
                 .desktop().gapM().end()
                 .styleName("demo-rdiv-filter-bar")
@@ -341,7 +344,7 @@ public class ResponsiveDivDemoView extends Div {
                 // Tighter gap on mobile (gap-s), generous gap on desktop (lg:gap-m).
                 // Use flex—not grid—when the number of items is variable or content-driven.
 
-                var filterBar = ResponsiveDiv.flex()
+                var filterBar = Responsive.flex()
                     .row().wrap().gapS()
                     .desktop().gapM().end()
                     .styleName("demo-rdiv-filter-bar")
@@ -378,7 +381,7 @@ public class ResponsiveDivDemoView extends Div {
         );
 
         // Bordered cards — use for regular content tiles
-        var borderedRow = ResponsiveDiv.grid()
+        var borderedRow = Responsive.grid()
                 .mobile(1).tablet(2).desktop(4).gapM()
                 .styleName("demo-rdiv-card-section")
                 .build();
@@ -388,14 +391,14 @@ public class ResponsiveDivDemoView extends Div {
             var label = new Span(s.label()); label.addClassName("demo-rdiv-stat-label");
             var sub   = new Span(s.sub());   sub.addClassName("demo-rdiv-stat-sub");
 
-            borderedRow.add(ResponsiveDiv.flex()
+            borderedRow.add(Responsive.flex()
                     .column().gapXS().card()             // ← .card() = bordered surface
                     .add(icon, value, label, sub)
                     .build());
         }
 
         // Elevated cards — use for featured / prominent content
-        var elevatedRow = ResponsiveDiv.grid()
+        var elevatedRow = Responsive.grid()
                 .mobile(1).tablet(2).desktop(4).gapM()
                 .styleName("demo-rdiv-card-section")
                 .build();
@@ -405,7 +408,7 @@ public class ResponsiveDivDemoView extends Div {
             var label = new Span(s.label()); label.addClassName("demo-rdiv-stat-label");
             var sub   = new Span(s.sub());   sub.addClassName("demo-rdiv-stat-sub");
 
-            elevatedRow.add(ResponsiveDiv.flex()
+            elevatedRow.add(Responsive.flex()
                     .column().gapXS().elevated()         // ← .elevated() = shadow surface
                     .add(icon, value, label, sub)
                     .build());
@@ -414,27 +417,27 @@ public class ResponsiveDivDemoView extends Div {
         var label1 = new Span(".card() — bordered"); label1.addClassName("demo-rdiv-card-label");
         var label2 = new Span(".elevated() — shadow lift"); label2.addClassName("demo-rdiv-card-label");
 
-        var wrapper = ResponsiveDiv.flex()
+        var wrapper = Responsive.flex()
                 .column().gapL()
                 .add(label1, borderedRow, label2, elevatedRow)
                 .build();
 
         return new DemoExample("Card surface — .card() and .elevated() (Pattern 7)", wrapper, """
                 // .card() → background + border + border-radius (rdiv-card class)
-                ResponsiveDiv.flex().column().gapXS()
+                Responsive.flex().column().gapXS()
                     .card()
                     .add(icon, value, label, sub)
                     .build();
 
                 // .elevated() → background + drop-shadow, no border (rdiv-card--elevated)
-                ResponsiveDiv.flex().column().gapXS()
+                Responsive.flex().column().gapXS()
                     .elevated()
                     .add(icon, value, label, sub)
                     .build();
 
                 // The grid itself is NOT a card — it only controls placement.
                 // Each grid child carries its own card surface independently.
-                var grid = ResponsiveDiv.grid()
+                var grid = Responsive.grid()
                     .mobile(1).tablet(2).desktop(4).gapM()
                     .add(card1, card2, card3, card4)
                     .build();
@@ -459,7 +462,7 @@ public class ResponsiveDivDemoView extends Div {
                 .add(VaadinIcon.BELL.create(), VaadinIcon.USER.create())
                 .build();
 
-        var toolbar = ResponsiveDiv.flex()
+        var toolbar = Responsive.flex()
                 .gapS().alignCenter()
                 .mobile().column().gapXS().end()
                 .tablet().row().gapM().end()
@@ -472,7 +475,7 @@ public class ResponsiveDivDemoView extends Div {
                 var searchBox = DivBuilder.create().styleName("demo-rdiv-search").add(searchIcon, hint).build();
                 var actions   = DivBuilder.create().styleName("demo-rdiv-actions").add(bellIcon, userIcon).build();
 
-                var toolbar = ResponsiveDiv.flex()
+                var toolbar = Responsive.flex()
                     .gapS().alignCenter()
                     .mobile().column().gapXS().end()
                     .tablet().row().gapM().end()
@@ -492,7 +495,7 @@ public class ResponsiveDivDemoView extends Div {
      */
     private DemoExample combinedDashboardExample() {
         // ── KPI row — 4 bordered card tiles
-        var kpiRow = ResponsiveDiv.grid()
+        var kpiRow = Responsive.grid()
                 .mobile(1).tablet(2).desktop(4).gapM().build();
 
         record Kpi(String label, String value, String trend) {}
@@ -508,7 +511,7 @@ public class ResponsiveDivDemoView extends Div {
             trend.addClassName(k.trend().startsWith("↑") ? "demo-rdiv-kpi-trend--up" : "demo-rdiv-kpi-trend--down");
 
             // Each KPI tile is a flex column card
-            kpiRow.add(ResponsiveDiv.flex()
+            kpiRow.add(Responsive.flex()
                     .column().gapXS().card()
                     .add(val, lbl, trend)
                     .build());
@@ -519,13 +522,13 @@ public class ResponsiveDivDemoView extends Div {
                 .styleName("demo-rdiv-chart-placeholder")
                 .add(VaadinIcon.TRENDING_UP.create())
                 .build();
-        var chartPanel = ResponsiveDiv.flex()
+        var chartPanel = Responsive.flex()
                 .column().gapS().elevated()
                 .add(new H4("Revenue Trend"), chartPlaceholder)
                 .build();
 
         // ── Feed panel — bordered card (secondary content)
-        var feedPanel = ResponsiveDiv.flex()
+        var feedPanel = Responsive.flex()
                 .column().gapXS().card()
                 .build();
         feedPanel.add(new H4("Activity Feed"));
@@ -537,7 +540,7 @@ public class ResponsiveDivDemoView extends Div {
         }
 
         // ── Asymmetric body grid
-        var body = ResponsiveDiv.grid()
+        var body = Responsive.grid()
                 .mobile(1).desktop(12).gapM()
                 .add(
                     GridEntry.of(chartPanel).base(ColSpan.COL_12).desktop(ColSpan.COL_8),
@@ -546,7 +549,7 @@ public class ResponsiveDivDemoView extends Div {
                 .build();
 
         // ── Dashboard shell
-        var dashboard = ResponsiveDiv.flex()
+        var dashboard = Responsive.flex()
                 .column().gapM()
                 .styleName("demo-rdiv-dashboard")
                 .add(kpiRow, body)
@@ -554,28 +557,28 @@ public class ResponsiveDivDemoView extends Div {
 
         return new DemoExample("Combined dashboard — flex shell + nested card grids (Pattern 9)", dashboard, """
                 // KPI tiles: grid container, each child is a bordered .card()
-                var kpiRow = ResponsiveDiv.grid().mobile(1).tablet(2).desktop(4).gapM().build();
-                kpiRow.add(ResponsiveDiv.flex().column().gapXS().card().add(val, lbl, trend).build());
+                var kpiRow = Responsive.grid().mobile(1).tablet(2).desktop(4).gapM().build();
+                kpiRow.add(Responsive.flex().column().gapXS().card().add(val, lbl, trend).build());
 
                 // Chart panel: prominent → .elevated() (shadow, no border)
-                var chartPanel = ResponsiveDiv.flex().column().gapS()
+                var chartPanel = Responsive.flex().column().gapS()
                     .elevated()
                     .add(h4, chartPlaceholder).build();
 
                 // Feed panel: secondary → .card() (border, no shadow)
-                var feedPanel = ResponsiveDiv.flex().column().gapXS()
+                var feedPanel = Responsive.flex().column().gapXS()
                     .card()
                     .add(h4, feedItems).build();
 
                 // Asymmetric body: chart 8/12 cols, feed 4/12 cols
-                var body = ResponsiveDiv.grid().mobile(1).desktop(12).gapM()
+                var body = Responsive.grid().mobile(1).desktop(12).gapM()
                     .add(
                         GridEntry.of(chartPanel).base(COL_12).desktop(COL_8),
                         GridEntry.of(feedPanel).base(COL_12).desktop(COL_4)
                     ).build();
 
                 // Outer shell: flex column to stack KPI row above body panels
-                var dashboard = ResponsiveDiv.flex().column().gapM()
+                var dashboard = Responsive.flex().column().gapM()
                     .styleName("demo-rdiv-dashboard").add(kpiRow, body).build();
                 """);
     }

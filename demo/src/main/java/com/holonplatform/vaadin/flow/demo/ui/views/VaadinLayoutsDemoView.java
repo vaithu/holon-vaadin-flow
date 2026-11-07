@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -28,7 +29,7 @@ public class VaadinLayoutsDemoView extends Div {
                 "Holon fluent builders for Vaadin's standard layout components: "
                 + "HorizontalLayout, VerticalLayout, FlexLayout, and FlexBoxLayout.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(horizontalExample());
         examples.add(verticalExample());

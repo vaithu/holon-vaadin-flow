@@ -9,6 +9,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -40,7 +41,7 @@ public class SeparatorDemoView extends Div {
                 "(role=none / aria-hidden=true — purely visual, invisible to assistive technologies). " +
                 "Fluent builder available via Separator.builder().");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(horizontalExample());
         examples.add(verticalExample());

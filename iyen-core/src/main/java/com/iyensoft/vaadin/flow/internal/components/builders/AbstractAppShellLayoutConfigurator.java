@@ -246,6 +246,8 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         boolean hasDrawer = navWrapper != null || drawerHeader != null;
         if (hasDrawer && showDrawerToggle) {
             var toggle = new DrawerToggle();
+            toggle.setAriaLabel(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize(
+                    "Toggle navigation panel", "shell.drawer_toggle_aria"));
             toggle.addClassName("app-bar__action-btn");
             appBar.addToLeading(toggle);
         }
@@ -451,7 +453,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
     // ── Desktop MenuBar helpers ────────────────────────────────────────────────────
 
     private static MenuBar buildNavMenuBar(SideNav nav) {
-        var menuBar = new MenuBar();
+        var menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
         menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY);
         for (SideNavItem item : nav.getItems()) {
             addNavMenuItem(menuBar, item);

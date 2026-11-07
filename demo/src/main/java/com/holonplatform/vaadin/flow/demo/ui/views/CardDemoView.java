@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -50,7 +51,7 @@ public class CardDemoView extends Div {
                 "Five built-in theme variants (OUTLINED, ELEVATED, HORIZONTAL, STRETCH_MEDIA, COVER_MEDIA) " +
                 "can be combined freely.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(minimalExample());
         examples.add(titleSubtitleExample());

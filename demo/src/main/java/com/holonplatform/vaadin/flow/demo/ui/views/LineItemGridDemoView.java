@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.LineItemGrid;
 import com.vaadin.flow.component.html.Div;
@@ -64,7 +65,7 @@ public class LineItemGridDemoView extends Div {
                 "'Pick Items' dialog for selecting multiple catalog items with per-item quantities. " +
                 "On mobile the table switches to a card list with a Sheet form per row.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(minimalExample());
         examples.add(prePopulatedExample());

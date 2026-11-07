@@ -56,21 +56,21 @@
                      border-color 120ms ease, opacity 120ms ease;
 
     /* Surface colours — active references brand tokens, not hardcoded blue */
-    --pg-bg-rest:     var(--pagination-bg-rest, transparent);
-    --pg-bg-hover:    var(--pagination-bg-hover, var(--surface-2, #f1f5f9));
-    --pg-bg-active:   var(--pagination-bg-active, var(--brand-600, #d97706));   /* ← brand token */
-    --pg-bg-disabled: var(--pagination-bg-disabled, transparent);
+    --pg-bg-rest:     var(--surface-0, transparent);
+    --pg-bg-hover:    var(--surface-2, #f1f5f9);
+    --pg-bg-active:   var(--brand-600, #d97706);   /* ← brand token */
+    --pg-bg-disabled: transparent;
 
     /* Text colours */
-    --pg-color-rest:     var(--pagination-color-rest, var(--text-secondary, #374151));
-    --pg-color-hover:    var(--pagination-color-hover, var(--text-primary, #111827));
-    --pg-color-active:   var(--pagination-color-active, #ffffff);
-    --pg-color-disabled: var(--pagination-color-disabled, var(--text-tertiary, #9ca3af));
+    --pg-color-rest:     var(--text-secondary, #374151);
+    --pg-color-hover:    var(--text-primary, #111827);
+    --pg-color-active:   var(--text-inverse, #ffffff);
+    --pg-color-disabled: var(--text-tertiary, #9ca3af);
 
     /* Border */
-    --pg-border-rest:     var(--pagination-border-rest, transparent);
-    --pg-border-active:   var(--pagination-border-active, var(--brand-600, #d97706)); /* ← brand token */
-    --pg-border-disabled: var(--pagination-border-disabled, transparent);
+    --pg-border-rest:     transparent;
+    --pg-border-active:   var(--brand-600, #d97706); /* ← brand token */
+    --pg-border-disabled: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -172,7 +172,7 @@
 .pagination__link:focus-visible,
 .pagination__previous:focus-visible,
 .pagination__next:focus-visible {
-    outline        : 2px solid var(--color-primary, #2563eb);
+    outline        : 2px solid var(--brand-500, #2563eb);
     outline-offset : 2px;
 }
 
@@ -327,7 +327,7 @@
 }
 
 .listing-menu-item--filter-active:hover {
-    background-color : color-mix(in srgb, var(--lumo-primary-color-20pct, rgba(37,99,235,0.20)) 85%, transparent);
+    background-color : color-mix(in srgb, var(--brand-500, #2563eb) 20%, transparent);
 }
 
 /* Menu item icons */
@@ -362,9 +362,7 @@
 
 /* ==========================================================================
    Listing Header — applied to GridHeader when gridHeader(String) is configured.
-   The GridHeader extends Header (Layout) with structure:
-     .iyen-header > .iyen-header__row > [heading column] + .iyen-header__actions
-   We style the actions area to align search + filter + menu horizontally.
+   The GridHeader's actions area is no longer styled here.
    ========================================================================== */
 .listing-header {
     width          : 100%;
@@ -378,48 +376,12 @@
     border-bottom : none;
 }
 
-/* Actions slot inside the header — search + filter + menu inline.
-   flex:1 1 auto makes the actions container fill the remaining header-row
-   width; justify-content:flex-end keeps all children right-aligned. */
-.listing-header .iyen-header__actions {
-    display          : flex;
-    flex-wrap        : nowrap;
-    align-items      : center;
-    justify-content  : flex-end;
-    gap              : 0.375rem;
-    min-width        : 0;
-    flex             : 1 1 auto;
-}
-
-/* Search field inside actions.
-   High-specificity selector (0-3-0) overrides header.css rule
-   ".iyen-header__actions > * { flex: 0 0 auto }" (0-1-0) which would
-   otherwise prevent the field from growing. Desktop: half the actions width. */
-.listing-header .iyen-header__actions > .listing-header__search {
-    flex      : 1 1 200px;
-    min-width : 120px;
-    width : 40%;
-}
-
 .listing-header__filter-btn {
     flex-shrink : 0;
 }
 
 /* ── Responsive: mobile ≤ 600 px ── */
 @media (max-width: 600px) {
-    .listing-header .iyen-header__row {
-        gap       : 0.375rem;
-    }
-    .listing-header .iyen-header__actions {
-        width     : 100%;
-        flex-wrap : wrap;
-    }
-    .listing-header .iyen-header__actions > .listing-header__search {
-        flex      : 1 1 auto;
-        min-width : 0;
-        max-width : 100%;
-    }
-
     .listing-toolbar {
         flex-direction  : column;
         align-items     : stretch;
@@ -434,14 +396,6 @@
     .listing-toolbar__search {
         flex      : 1 1 auto;
         max-width : 100%;
-    }
-}
-
-/* ── Responsive: tablet ≤ 900 px ── */
-@media (max-width: 900px) and (min-width: 601px) {
-    .listing-header .iyen-header__actions > .listing-header__search {
-        flex      : 1 1 160px;
-        max-width : 280px;
     }
 }
 
@@ -466,7 +420,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--color-surface, #ffffff);
+    background-color: var(--surface-0, #ffffff);
     border: 1px solid rgb(0 0 0 / 0.08);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.06),
                 0 1px 2px rgb(0 0 0 / 0.04);
@@ -485,7 +439,7 @@
     min-width        : 0;
     max-width        : 100%;
     /* Card appearance */
-    background-color : var(--color-surface, #ffffff);
+    background-color : var(--surface-0, #ffffff);
     border           : 1px solid rgb(0 0 0 / 0.08);
     box-shadow       : 0 1px 3px rgb(0 0 0 / 0.06),
                        0 1px 2px rgb(0 0 0 / 0.04);

@@ -1,0 +1,20 @@
+/*
+ * iyen-theme.css
+ * ──────────────────────────────────────────────────────────────────────────
+ * Single entry point of the library's look and feel.
+ *
+ * An application loads Lumo and this file, and nothing else:
+ *
+ *   @StyleSheet(Lumo.STYLESHEET)
+ *   @StyleSheet("context://iyen-theme.css")
+ *   public class AppShell implements AppShellConfigurator { }
+ *
+ * The order below is the contract: the wiring layer first (it maps the tokens to
+ * Lumo and Aura), then the token set (swap brand-blue-clean.css for another
+ * brand-*.css to rebrand), then the shell utilities and segmented tabs that read
+ * the tokens. Component stylesheets are loaded by the components themselves.
+ */
+@import url("vaadin-shell-theme.css");
+@import url("brand-blue-clean.css");
+@import url("app-shell.css");
+@import url("segmented-tabs.css");

@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsConfigurator;
@@ -53,7 +54,7 @@ public class LazyTabsDemoView extends Div {
                 "configure() lets you attach the configurator to an existing Tabs shell " +
                 "so you can wire tabs and content into any parent layout.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(eagerTabsExample());
         examples.add(lazyNoCacheExample());
         examples.add(lazyCacheExample());
@@ -69,12 +70,12 @@ public class LazyTabsDemoView extends Div {
 
     /** Content area div shared between the Tabs bar and its content. */
     private Div createContainerDiv() {
-        return ResponsiveDiv.flex().column().gapM().marginS().build();
+        return Responsive.flex().column().gapM().marginS().build();
     }
 
     /** Wraps a Tabs bar above its content container in a column layout. */
     private Div createWrapperDiv(Tabs tabs, Div containerDiv) {
-        return ResponsiveDiv.flex().column().gapM()
+        return Responsive.flex().column().gapM()
                 .add(tabs, containerDiv)
                 .build();
     }

@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -27,7 +28,7 @@ public class LayoutDemoView extends Div {
                 + "It extends Div with flex/grid CSS utility methods: "
                 + "horizontal(), vertical(), center(), wrap(), gap(), columns(), and more.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(horizontalExample());
         examples.add(verticalExample());

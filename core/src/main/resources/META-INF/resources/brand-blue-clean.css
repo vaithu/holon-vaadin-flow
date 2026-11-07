@@ -37,6 +37,10 @@
  *    @StyleSheet("context://app-shell.css")
  * ──────────────────────────────────────────────────────────────────────────────
  */
+
+/* Fonts: the families the mockups load — Outfit for text, JetBrains Mono for ids, amounts and breadcrumbs. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
 :root {
 
   /* ════════════════════════════════════════════════════════════════
@@ -111,7 +115,7 @@
   --radius-xs:   calc(var(--radius) - 4px);    /*  4px */
   --radius-sm:   calc(var(--radius) - 2px);    /*  6px */
   --radius-md:   var(--radius);                /*  8px */
-  --radius-lg:   calc(var(--radius) + 4px);    /* 12px */
+  --radius-lg:   calc(var(--radius) + 2px);    /* 10px — cards (mockup) */
   --radius-xl:   calc(var(--radius) + 8px);    /* 16px */
   --radius-2xl:  calc(var(--radius) + 16px);   /* 24px */
   --radius-full: 9999px;
@@ -127,9 +131,9 @@
   /* ════════════════════════════════════════════════════════════════
      8. TYPOGRAPHY
      ════════════════════════════════════════════════════════════════ */
-  --font-display: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono:    'Geist Mono', 'Cascadia Code', 'Fira Code', ui-monospace, monospace;
+  --font-display: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body:    'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, monospace;
   --font-sans:    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-size-xs:   0.6875rem;
   --font-size-sm:   0.75rem;
@@ -161,7 +165,7 @@
      8c. COMPONENT DIMENSIONS
      ════════════════════════════════════════════════════════════════ */
   --field-h-sm:  32px;  --field-h-md:  36px;  --field-h-lg:  40px;
-  --btn-h-sm:    28px;  --btn-h-md:    36px;  --btn-h-lg:    40px;
+  --btn-h-sm:    28px;  --btn-h-md:    34px;  --btn-h-lg:    40px;
   --toolbar-h:   56px;  --master-w:    290px;
   --master-panel-width:      var(--master-w);
   --toolbar-height:          var(--toolbar-h);

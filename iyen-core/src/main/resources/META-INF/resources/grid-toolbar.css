@@ -1,31 +1,34 @@
 .grid-toolbar {
-    --grid-toolbar-accent-50: var(--accent-50, #eef4ff);
-    --grid-toolbar-accent-100: var(--accent-100, #dce8ff);
-    --grid-toolbar-accent-700: var(--accent-700, #274fb3);
+    --grid-toolbar-accent-50: var(--brand-50, #e6f1fb);
+    --grid-toolbar-accent-100: var(--brand-100, #cce3f7);
+    --grid-toolbar-accent-700: var(--brand-700, #0a5fb8);
     display: block;
     position: relative;
     width: 100%;
-    min-height: 3.5rem;
-    background: #f4f5f8;
-    border-block-end: 1px solid #dcdfe8;
+    min-height: 3.3rem;
+    background: var(--surface-0, #ffffff);
+    border-block-end: 1px solid var(--zinc-200, #e4e9f0);
     container-type: inline-size;
     container-name: grid-toolbar;
 }
 
 .grid-toolbar--selected { background: var(--grid-toolbar-accent-50); border-block-end-color: var(--grid-toolbar-accent-100); }
-.grid-toolbar__row { display: flex; align-items: center; gap: 0.625rem; min-height: 3.5rem; padding: 0 1rem; box-sizing: border-box; }
-.grid-toolbar__search { flex: 0 0 16.25rem; width: 16.25rem; min-width: 0; }
-.grid-toolbar__search::part(input-field) { height: 2.25rem; border: 1px solid #dcdfe8; border-radius: 0.5rem; background: #fff; box-shadow: none; }
-.grid-toolbar__search::part(input-field):focus-within { border-color: #7c5cfc; box-shadow: 0 0 0 3px rgb(124 92 252 / 15%); }
-.grid-toolbar__search::part(value) { color: #383c4c; font-size: 0.8125rem; }
-.grid-toolbar__search::part(value)::placeholder { color: #9198ac; }
+.grid-toolbar__row { display: flex; align-items: center; gap: 0.5rem; min-height: 3.3rem; padding: 0 1rem; box-sizing: border-box; }
+.grid-toolbar__search { flex: 0 1 17.5rem; width: 17.5rem; min-width: 0; }
+.grid-toolbar__search::part(input-field) { height: 2rem; border: 1px solid var(--zinc-200, #e4e9f0); border-radius: 7px; background: var(--surface-2, #f8fafc); box-shadow: none; }
+.grid-toolbar__search::part(input-field):focus-within { border-color: var(--brand-500, #1576d3); box-shadow: 0 0 0 3px var(--brand-50, #e6f1fb); }
+.grid-toolbar__search::part(value) { color: var(--text-primary, #0f1b2d); font-size: 0.78rem; }
+.grid-toolbar__search::part(value)::placeholder { color: var(--text-tertiary, #8a96a6); }
+.grid-toolbar__search input { font-size: 0.78rem; }
+/* Chips (or any filter controls) that sit on the row right after the search field. */
+.grid-toolbar__after-search { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; gap: 6px; }
 .grid-toolbar__filter-trigger { position: relative; display: flex; align-items: center; margin-inline-start: auto; }
 .grid-toolbar__filter { margin-inline-start: 0; }
-.grid-toolbar__filter::part(button) { height: 2.25rem; padding: 0 0.875rem; border: 1px solid #dcdfe8; border-radius: 0.5rem; background: #fff; color: #383c4c; font-size: 0.8125rem; font-weight: 500; box-shadow: none; }
-.grid-toolbar__filter::part(button):hover { background: #f4f5f8; border-color: #c2c6d4; }
-.grid-toolbar__badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; margin-inline-start: 0.25rem; padding-inline: 0.1875rem; border: 2px solid #f4f5f8; border-radius: 999px; color: #fff; background: #7c5cfc; font-size: 0.625rem; font-weight: 700; }
-.grid-toolbar__primary-action::part(button) { height: 2.25rem; padding: 0 0.875rem; border-radius: 0.5rem; background: #7c5cfc; color: #fff; font-size: 0.8125rem; font-weight: 500; box-shadow: none; }
-.grid-toolbar__primary-action::part(button):hover { background: #6a45f9; }
+.grid-toolbar__filter::part(button) { height: 2.125rem; padding: 0 0.875rem; border: 1px solid var(--zinc-200, #e4e9f0); border-radius: 7px; background: var(--surface-0, #fff); color: var(--text-primary, #0f1b2d); font-size: 0.8125rem; font-weight: 500; box-shadow: none; }
+.grid-toolbar__filter::part(button):hover { background: var(--surface-2, #f8fafc); border-color: var(--zinc-300, #cfd6e3); }
+.grid-toolbar__badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; margin-inline-start: 0.25rem; padding-inline: 0.1875rem; border: 2px solid var(--surface-0, #fff); border-radius: 999px; color: #fff; background: var(--brand-500, #1576d3); font-size: 0.625rem; font-weight: 700; }
+.grid-toolbar__primary-action::part(button) { height: 2.125rem; padding: 0 0.875rem; border-radius: 7px; background: var(--brand-500, #1576d3); color: #fff; font-size: 0.8125rem; font-weight: 500; box-shadow: none; }
+.grid-toolbar__primary-action::part(button):hover { background: var(--brand-700, #0a5fb8); }
 .grid-toolbar__filter-content { display: grid; gap: 0.75rem; min-width: 16rem; }
 .grid-toolbar__filter-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 0.5rem; }
 .grid-toolbar__filter-title { color: #262936; font-size: 0.8125rem; font-weight: 700; }
@@ -79,6 +82,9 @@ vaadin-context-menu-item:focus .grid-toolbar__options-menu-item vaadin-icon { co
         padding: 0 0.875rem;
         font-size: 0.8125rem;
     }
+    /* The chips take their own line under the search so a narrow toolbar does not squeeze them. */
+    .grid-toolbar__row { flex-wrap: wrap; }
+    .grid-toolbar__after-search { order: 5; flex: 1 1 100%; overflow-x: auto; }
     .grid-toolbar__bulk-action { display: none; }
     .grid-toolbar__more { display: inline-flex; margin-inline-start: 0; }
 }

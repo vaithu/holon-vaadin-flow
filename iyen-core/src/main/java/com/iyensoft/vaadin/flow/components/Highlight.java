@@ -51,8 +51,14 @@ public class Highlight extends Layout {
     // ── AccentColor ───────────────────────────────────────────────────────────
 
     /**
-     * Coloured left-border accent for the card.
-     * Each value maps to a predefined BEM modifier class in {@code highlight.css}.
+     * Accent of the card. Each value maps to a predefined BEM modifier class in {@code highlight.css}.
+     *
+     * <ul>
+     *   <li>{@link #PURPLE}, {@link #ORANGE}, {@link #TEAL}, {@link #GREEN}, {@link #RED} and {@link #BLUE} draw a
+     *       coloured left-border stripe on the card.</li>
+     *   <li>{@link #SUCCESS}, {@link #WARNING}, {@link #ERROR} and {@link #INFO} colour the large value only, using the
+     *       theme's status colours. No accent at all ({@code null}) keeps the default value colour.</li>
+     * </ul>
      */
     public enum AccentColor {
         PURPLE("highlight--accent-purple"),
@@ -60,7 +66,15 @@ public class Highlight extends Layout {
         TEAL("highlight--accent-teal"),
         GREEN("highlight--accent-green"),
         RED("highlight--accent-red"),
-        BLUE("highlight--accent-blue");
+        BLUE("highlight--accent-blue"),
+        /** Value in the theme's success colour. */
+        SUCCESS("highlight--value-success"),
+        /** Value in the theme's warning colour. */
+        WARNING("highlight--value-warning"),
+        /** Value in the theme's error colour. */
+        ERROR("highlight--value-error"),
+        /** Value in the theme's brand colour. */
+        INFO("highlight--value-info");
 
         private final String className;
 

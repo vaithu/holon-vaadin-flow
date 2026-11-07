@@ -80,6 +80,13 @@ class TestColumnBuilder {
     }
 
     @Test
+    void span_COL_FULL_addsColSpanFull() {
+        assertTrue(ColumnBuilder.create().span(ColSpan.COL_FULL).build().getClassNames().contains("col-span-full"));
+        assertTrue(ColumnBuilder.create().at(ViewMode.DESKTOP, ColSpan.COL_FULL).build().getClassNames()
+                .contains("lg:col-span-full"));
+    }
+
+    @Test
     void span_COL_8_plus_COL_4_equals_12() {
         // COL_8 + COL_4 = 12 — classic two-column layout
         assertEquals(12, ColSpan.COL_8.getGridSpan() + ColSpan.COL_4.getGridSpan());

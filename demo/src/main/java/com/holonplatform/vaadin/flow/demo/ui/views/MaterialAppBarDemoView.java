@@ -4,6 +4,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
@@ -32,7 +33,7 @@ public class MaterialAppBarDemoView extends Div {
         var description = new Paragraph(
                 "Material 3 app bar variants with explicit leading, headline, subtitle, "
                         + "trailing action, search, alignment, and scroll-state configuration.");
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(smallExample());
         examples.add(searchExample());
@@ -213,7 +214,7 @@ public class MaterialAppBarDemoView extends Div {
                 .actions(action(VaadinIcon.SEARCH, "Search"), action(VaadinIcon.BELL, "Notifications"))
                 .build();
 
-        var preview = ResponsiveDiv.flex().column().gapM().build();
+        var preview = Responsive.flex().column().gapM().build();
         preview.add(indigo, teal, gradient);
 
         return new DemoExample("Color variants", preview, """

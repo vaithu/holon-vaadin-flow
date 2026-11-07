@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.FormSection;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
@@ -88,7 +89,7 @@ class TestConcurrencyAndSerialization {
     @Test
     @DisplayName("A ResponsiveDiv with lazy slots survives session serialization")
     void responsiveDivWithSlotsIsSerializable() throws Exception {
-        ResponsiveDiv div = ResponsiveDiv.flex()
+        ResponsiveDiv div = Responsive.flex()
                 .slotOnce(ViewMode.MOBILE, () -> new Span("mobile"))
                 .slotOnce(ViewMode.DESKTOP, () -> new Span("desktop"))
                 .build();

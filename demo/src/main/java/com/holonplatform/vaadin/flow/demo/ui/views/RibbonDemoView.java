@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Ribbon;
 import com.vaadin.flow.component.html.Div;
@@ -33,7 +34,7 @@ public class RibbonDemoView extends Div {
                 "A card decorated with a corner/edge ribbon label. Three shapes (Rounded, Shape, Filed) "
                         + "and six colour variants, all theme-agnostic.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(shapesExample(), colorsExample());
 
         add(title, desc, examples);

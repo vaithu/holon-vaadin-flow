@@ -5,6 +5,7 @@ import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -31,6 +32,8 @@ public abstract class EntityMasterDetailView<T> extends Div implements BeforeEnt
 
     private final Class<T> entityType;
     private MasterDetailLayout<T> layout;
+    private transient Consumer<MasterDetailBuilder<T>> configuration;
+    private boolean builtMobile;
     private final String itemName;
 
     protected EntityMasterDetailView(Class<T> entityType, String itemName) {
@@ -50,9 +53,22 @@ public abstract class EntityMasterDetailView<T> extends Div implements BeforeEnt
         if (layout != null) {
             throw new IllegalStateException("Master-detail layout is already configured");
         }
+        this.configuration = configuration;
+        build(ViewModeContext.getCurrent());
+        // the viewport size reaches the server after the constructor ran: rebuild if the first guess was wrong
+        ViewModeContext.bind(this, current -> {
+            if (current.isMobile() != builtMobile) {
+                removeAll();
+                build(current);
+            }
+        });
+    }
+
+    private void build(ViewMode mode) {
+        builtMobile = mode.isMobile();
         MasterDetailBuilder<T> builder = Components.masterDetail(entityType)
-                .viewMode(ViewMode.DESKTOP)
-                .withMobileSheet(Sheet.Side.RIGHT)
+                .viewMode(mode)
+                .withMobileDetail()
                 .withUrlSync(this::itemId, this::findItemById)
                 .withInitialItem(this::findFirstItem)
                 .withAutoSelect();

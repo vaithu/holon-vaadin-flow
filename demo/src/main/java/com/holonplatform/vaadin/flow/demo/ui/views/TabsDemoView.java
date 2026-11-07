@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.builders.TabsBuilder;
 import com.vaadin.flow.component.Component;
@@ -59,7 +60,7 @@ public class TabsDemoView extends Div {
                 "switching. This demo covers all decoration options (icons, badges), orientation, " +
                 "flex-grow, programmatic selection, autoselect control, and Localizable i18n labels.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(iconsExample());

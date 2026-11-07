@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.utils.Color;
 import com.iyensoft.vaadin.flow.components.Footer;
@@ -27,7 +28,7 @@ public class FooterDemoView extends Div {
                 "FooterBuilder creates a responsive page footer with prefix, details, action, "
                 + "meta and legal areas, plus semantic background and border controls.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(backgroundExample());

@@ -16,7 +16,9 @@ import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.support.BreakPoint;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Highlight;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -976,7 +978,7 @@ public class UIUtils {
     }
 
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
-        MenuBar menuBar = new MenuBar();
+        MenuBar menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
         menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE);
         MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);
@@ -1336,7 +1338,7 @@ public class UIUtils {
     }
 
     public static final class MyGrid {
-        public static Grid<?> createIndexColumn(@NotNull Grid<?> grid) {
+        public static Grid<?> createIndexColumn(Grid<?> grid) {
             final Grid.Column<?> rowIndex = grid.addColumn(item -> "").setKey("rowIndex").setHeader("#ID");
             rowIndex.setFlexGrow(0);
 
@@ -1349,7 +1351,7 @@ public class UIUtils {
             return grid;
         }
 
-        public static Grid<?> makeCompact(@NotNull Grid<?> grid) {
+        public static Grid<?> makeCompact(Grid<?> grid) {
             grid.addThemeVariants(GridVariant.LUMO_COMPACT);
             return grid;
         }
@@ -1687,32 +1689,70 @@ public class UIUtils {
     /**
      * Same as {@link #getViewMode(int, int)}, but uses the browser's real
      * {@link com.vaadin.flow.component.screenorientation.ScreenOrientationType} (from the Screen
-     * Orientation API) to decide MOBILE_LANDSCAPE vs. MOBILE_PORTRAIT when available, instead of
-     * guessing from the width/height comparison. Falls back to the width/height heuristic when
-     * {@code orientation} is {@code null}, {@code UNKNOWN} (not yet reported by the client) or
-     * {@code UNSUPPORTED} (browser doesn't implement the API).
+     * Orientation API) to classify the viewport.
+     *
+     * <p><strong>When the orientation is known, the result does not depend on {@code height} at
+     * all.</strong> That is deliberate and load-bearing: on phones and tablets the window height
+     * changes whenever the soft keyboard opens or the browser toolbar collapses, while the width and
+     * the orientation do not. A height-sensitive rule turned a 768x1024 portrait tablet into a mobile
+     * layout the moment the keyboard appeared, rebuilding the view under the user's finger. Because
+     * the mode is now a pure function of {@code (width, orientation)}, the derived signal in
+     * {@code ViewModeContext} recomputes to the same value and its {@code Signal.cached} wrapper
+     * ends the propagation there — the fix is structural rather than a remembered "last width"
+     * comparison.
+     *
+     * <p>{@code height} is consulted only when {@code orientation} is {@code null},
+     * {@link com.vaadin.flow.component.screenorientation.ScreenOrientationType#UNKNOWN UNKNOWN}
+     * (not yet reported by the client) or
+     * {@link com.vaadin.flow.component.screenorientation.ScreenOrientationType#UNSUPPORTED UNSUPPORTED}
+     * (browser without the API), where the shorter side is the only available signal. That window is
+     * brief — the client reports the real orientation on the first round-trip.
+     *
+     * <p>Width thresholds, matching the CSS breakpoints the framework ships:
+     * <ul>
+     *   <li>{@code <= 600} — phone, in either posture</li>
+     *   <li>{@code <= 950} <em>and landscape</em> — phone on its side (long side of a phone is
+     *       roughly 667–932 logical px; a tablet's is 1024+)</li>
+     *   <li>{@code <= 1024} — tablet</li>
+     *   <li>otherwise — desktop</li>
+     * </ul>
      *
      * @param width       viewport width in pixels
-     * @param height      viewport height in pixels
+     * @param height      viewport height in pixels; used only when {@code orientation} is unavailable
      * @param orientation the current {@code ScreenOrientationType}, or {@code null} if not available
      * @return the corresponding {@link ViewMode}
      */
     public static ViewMode getViewMode(int width, int height,
             com.vaadin.flow.component.screenorientation.ScreenOrientationType orientation) {
 
-        // Use the shorter side for the mobile check: a landscape phone has a large width
-        // (e.g. 844px) but a small height, so checking width alone would misclassify it as TABLET.
-        if (Math.min(width, height) <= 600) {
-            boolean landscape = (orientation != null && (orientation.isLandscape() || orientation.isPortrait()))
-                    ? orientation.isLandscape()
-                    : width > height;
-            return landscape ? ViewMode.MOBILE_LANDSCAPE : ViewMode.MOBILE_PORTRAIT;
-        } else if (width <= 1024) {
-            return ViewMode.TABLET;
+        final boolean orientationKnown =
+                orientation != null && (orientation.isLandscape() || orientation.isPortrait());
 
-        } else {
-            return ViewMode.DESKTOP;
+        if (!orientationKnown) {
+            // No posture reported yet: the shorter side is the only reliable indicator of a phone,
+            // and the width/height comparison the only available guess at the posture.
+            if (Math.min(width, height) <= 600) {
+                return width > height ? ViewMode.MOBILE_LANDSCAPE : ViewMode.MOBILE_PORTRAIT;
+            }
+            return width <= 1024 ? ViewMode.TABLET : ViewMode.DESKTOP;
         }
+
+        final boolean landscape = orientation.isLandscape();
+
+        if (width <= 600) {
+            // Narrow in any posture: a phone held upright, or a phone whose landscape width is still
+            // small. Height is irrelevant here, which is exactly what makes the soft keyboard safe.
+            return landscape ? ViewMode.MOBILE_LANDSCAPE : ViewMode.MOBILE_PORTRAIT;
+        }
+        if (landscape && width <= 950) {
+            // In landscape the width is the device's LONG side, so this range is a phone on its side
+            // rather than a tablet. Checking the height instead would reintroduce keyboard sensitivity.
+            return ViewMode.MOBILE_LANDSCAPE;
+        }
+        if (width <= 1024) {
+            return ViewMode.TABLET;
+        }
+        return ViewMode.DESKTOP;
     }
 
 
@@ -2289,6 +2329,19 @@ public class UIUtils {
     public static String translate(String fallback, String code, Object... arguments) {
         String message = LocalizationProvider.localize(fallback, code, arguments);
         return arguments.length == 0 || !message.contains("{") ? message : MessageFormat.format(message, arguments);
+    }
+
+    public static Alert.Variant badgeVariant(Highlight.AccentColor accent) {
+        if (accent == null) {
+            return Alert.Variant.DEFAULT;
+        }
+        return switch (accent) {
+            case SUCCESS -> Alert.Variant.SUCCESS;
+            case WARNING -> Alert.Variant.WARNING;
+            case ERROR -> Alert.Variant.DESTRUCTIVE;
+            case INFO -> Alert.Variant.INFO;
+            default -> Alert.Variant.DEFAULT;
+        };
     }
 
 }

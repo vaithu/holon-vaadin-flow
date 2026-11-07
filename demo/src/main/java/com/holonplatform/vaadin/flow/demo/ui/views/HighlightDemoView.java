@@ -19,6 +19,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -60,7 +61,7 @@ public class HighlightDemoView extends Div {
                         "all methods support plain String and Holon Localizable overloads " +
                         "for full i18n, and the card carries a WAI-ARIA region role.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(minimalExample());
         examples.add(withPrefixExample());
@@ -80,7 +81,7 @@ public class HighlightDemoView extends Div {
     // ── Example builders ─────────────────────────────────────────────────────
 
     private DemoExample minimalExample() {
-        var preview = ResponsiveDiv.grid().gapM()
+        var preview = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -99,7 +100,7 @@ public class HighlightDemoView extends Div {
     }
 
     private DemoExample withPrefixExample() {
-        var preview = ResponsiveDiv.grid().gapM()
+        var preview = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -135,7 +136,7 @@ public class HighlightDemoView extends Div {
     }
 
     private DemoExample valueFontSizeExample() {
-        var preview = ResponsiveDiv.grid().gapM()
+        var preview = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -157,7 +158,7 @@ public class HighlightDemoView extends Div {
     }
 
     private DemoExample headingLevelExample() {
-        var preview = ResponsiveDiv.grid().gapM()
+        var preview = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -177,7 +178,7 @@ public class HighlightDemoView extends Div {
     }
 
     private DemoExample withDetailsExample() {
-        var preview = ResponsiveDiv.grid().gapM()
+        var preview = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -205,7 +206,7 @@ public class HighlightDemoView extends Div {
     }
 
     private DemoExample kpiGridExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -250,7 +251,7 @@ public class HighlightDemoView extends Div {
      * Image 1: KPI stat cards — value-first + accent border + icon-badge + trend
      */
     private DemoExample kpiStatCardsExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -299,7 +300,7 @@ public class HighlightDemoView extends Div {
      * Image 2: Project cards — card-header (icon + action) + heading/value + progress bar
      */
     private DemoExample projectCardsExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -353,7 +354,7 @@ public class HighlightDemoView extends Div {
      * Image 3: Financial cards — accent border + value + inline trend metric + subtext
      */
     private DemoExample financialCardsExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -403,7 +404,7 @@ public class HighlightDemoView extends Div {
      * Image 4: Stock / company cards — avatar prefix + subheading + price + trend
      */
     private DemoExample stockCardsExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();
@@ -460,7 +461,7 @@ public class HighlightDemoView extends Div {
      * Image 5: Sparkline dashboard cards — heading + value + trend + full-bleed area chart
      */
     private DemoExample sparklineCardsExample() {
-        var grid = ResponsiveDiv.grid().gapM()
+        var grid = Responsive.grid().gapM()
                 .desktop(4)
                 .mobile(1)
                 .build();

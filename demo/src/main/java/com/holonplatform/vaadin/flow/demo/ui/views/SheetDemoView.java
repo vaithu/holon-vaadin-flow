@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.SheetStack;
@@ -53,7 +54,7 @@ public class SheetDemoView extends Div {
                 "Supports BOTTOM, LEFT, and RIGHT sides; " +
                 "browser History API integration; lazy content loading; and full-screen mobile expansion.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(bottomExample());
         examples.add(rightExample());

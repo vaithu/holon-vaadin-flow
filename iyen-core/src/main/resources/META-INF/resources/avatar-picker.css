@@ -75,3 +75,25 @@
     display: contents;
 }
 
+/* Mobile (≤639px): avatar + info + 2 action buttons all on one `flex` row (no wrap)
+   leaves too little width for .avp__info once the fixed-size avatar and the
+   flex-shrink:0 action buttons are accounted for — the name/subtitle get squeezed
+   down to an unreadable ellipsis sliver ("A…"). Wrap the row so the actions drop to
+   their own full-width line below the avatar + info line, matching the same
+   wrap-to-own-row pattern used by material-header's mobile trailing slot. */
+@media (max-width: 639px) {
+    .avp {
+        flex-wrap: wrap;
+    }
+
+    .avp__info {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    .avp__actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+}
+

@@ -3819,6 +3819,38 @@ public interface Components {
     }
 
     // -----------------------------------------------------------------------
+    // Mobile native blocks
+    // -----------------------------------------------------------------------
+
+    /**
+     * Creates a {@link MobileTilesBuilder} for equal-width quick-action tiles.
+     * @return a new {@link MobileTilesBuilder}
+     * @since 12.0.1
+     */
+    static MobileTilesBuilder mobileTiles() {
+        return MobileTilesBuilder.create();
+    }
+
+    /**
+     * Creates a {@link MobileSectionBuilder} for a titled group of rows.
+     * @param title the section title, {@code null} for an untitled section
+     * @return a new {@link MobileSectionBuilder}
+     * @since 12.0.1
+     */
+    static MobileSectionBuilder mobileSection(String title) {
+        return MobileSectionBuilder.create(title);
+    }
+
+    /**
+     * Creates a {@link MobileTabBarBuilder} for a bottom tab bar.
+     * @return a new {@link MobileTabBarBuilder}
+     * @since 12.0.1
+     */
+    static MobileTabBarBuilder mobileTabBar() {
+        return MobileTabBarBuilder.create();
+    }
+
+    // -----------------------------------------------------------------------
     // Highlight KPI card
     // -----------------------------------------------------------------------
 
@@ -3917,19 +3949,6 @@ public interface Components {
     }
 
     /**
-     * Creates an {@link EntityFormPanel.DivBeanBuilder} for a bean-driven form
-     * panel using a {@link com.vaadin.flow.component.html.Div} grid container.
-     *
-     * @param <T>       bean type
-     * @param beanClass the bean class to introspect (not null)
-     * @return a new {@link EntityFormPanel.DivBeanBuilder}
-     * @since 10.0.0
-     */
-    static <T> EntityFormPanel.DivBeanBuilder<T> entityFormPanelDiv(Class<T> beanClass) {
-        return EntityFormPanel.beanDiv(beanClass);
-    }
-
-    /**
      * Creates an {@link EntityFormPanel.PropertyBuilder} for a form panel driven by
      * the given {@link PropertySet}.
      *
@@ -3963,18 +3982,6 @@ public interface Components {
     }
 
     /**
-     * Creates an {@link EntityFormPanel.DivPropertyBuilder} for a property-set
-     * driven form panel using a {@link com.vaadin.flow.component.html.Div} grid container.
-     *
-     * @param propertySet the property set that defines the form fields (not null)
-     * @return a new {@link EntityFormPanel.DivPropertyBuilder}
-     * @since 10.0.0
-     */
-    static EntityFormPanel.DivPropertyBuilder entityFormPanelDiv(PropertySet<?> propertySet) {
-        return EntityFormPanel.propertiesDiv(propertySet);
-    }
-
-    /**
      * Creates an {@link EntityFormPanel.PropertyBuilder} for a form panel driven by
      * the given properties (varargs).
      *
@@ -4005,18 +4012,6 @@ public interface Components {
      */
     static EntityFormPanel.PropertyBuilder entityFormPanel(EntityFormPanel.LayoutMode layoutMode, Property<?>... properties) {
         return EntityFormPanel.properties(properties).layout(layoutMode);
-    }
-
-    /**
-     * Creates an {@link EntityFormPanel.DivPropertyBuilder} for a property-list
-     * driven form panel using a {@link com.vaadin.flow.component.html.Div} grid container.
-     *
-     * @param properties the properties that define the form fields (not null)
-     * @return a new {@link EntityFormPanel.DivPropertyBuilder}
-     * @since 10.0.0
-     */
-    static EntityFormPanel.DivPropertyBuilder entityFormPanelDiv(Property<?>... properties) {
-        return EntityFormPanel.propertiesDiv(properties);
     }
 
     // -----------------------------------------------------------------------

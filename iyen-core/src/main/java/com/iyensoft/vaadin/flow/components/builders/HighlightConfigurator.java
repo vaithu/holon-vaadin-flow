@@ -43,9 +43,11 @@ public interface HighlightConfigurator<C extends HighlightConfigurator<C>>
     // ── Accent & layout ───────────────────────────────────────────────────────
 
     /**
-     * Sets a coloured left-border accent stripe.
+     * Sets the accent of the card: a coloured left-border stripe for {@code PURPLE}, {@code ORANGE}, {@code TEAL},
+     * {@code GREEN}, {@code RED} and {@code BLUE}, or a coloured value for {@code SUCCESS}, {@code WARNING},
+     * {@code ERROR} and {@code INFO}.
      *
-     * @param color the accent colour (not null)
+     * @param color the accent, or {@code null} for the default look
      * @return this configurator
      */
     C accentColor(Highlight.AccentColor color);

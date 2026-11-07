@@ -9,6 +9,7 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.vaadin.flow.components.BeanPropertyInputForm;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
@@ -258,7 +259,7 @@ public class BeanInputFormDemoView extends Div {
                 + "It respects @Identifier / @Version / @Caption / @Sequence annotations and provides "
                 + "setBean() / getBean() for zero-boilerplate data binding.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicFormLayoutExample());
         examples.add(roundTripExample());
@@ -724,7 +725,7 @@ public class BeanInputFormDemoView extends Div {
             result.setText("Fill the form and click Save");
         });
 
-        var actions = ResponsiveDiv.flex().row().gapS().add(saveBtn, clearBtn).build();
+        var actions = Responsive.flex().row().gapS().add(saveBtn, clearBtn).build();
         var container = new Div(form.getComponent(), actions, result);
 
         return new DemoExample(
@@ -864,7 +865,7 @@ public class BeanInputFormDemoView extends Div {
 
         // ── Summary card layout ───────────────────────────────────────────────
         // Build summary rows as label + value pairs
-        var summaryRows = ResponsiveDiv.flex().column().gapXS().build();
+        var summaryRows = Responsive.flex().column().gapXS().build();
         record Row(String label, Span value) {}
         var rows = new Row[]{
                 new Row("First Name", snFirstName), new Row("Last Name", snLastName),
@@ -876,27 +877,27 @@ public class BeanInputFormDemoView extends Div {
             lbl.addClassName("demo-bif-summary-label");
             var val = row.value();
             val.addClassName("demo-bif-summary-value");
-            var pair = ResponsiveDiv.flex().row().gapS().alignCenter().add(lbl, val).build();
+            var pair = Responsive.flex().row().gapS().alignCenter().add(lbl, val).build();
             summaryRows.add(pair);
         }
 
-        var summaryCard = ResponsiveDiv.flex().column().gapS().card().padM()
+        var summaryCard = Responsive.flex().column().gapS().card().padM()
                 .add(new H4("Live Preview"), summaryRows)
                 .build();
 
         // ── Form wrapper ──────────────────────────────────────────────────────
         var clearBtn  = new Button("Clear",  e -> { form.clear(); refreshSummary.run(); });
         var submitBtn = new Button("Confirm", e -> showSuccess("Person saved!"));
-        var btnRow = ResponsiveDiv.flex().row().gapS().add(submitBtn, clearBtn).build();
+        var btnRow = Responsive.flex().row().gapS().add(submitBtn, clearBtn).build();
 
-        var formWrapper = ResponsiveDiv.flex().column().gapS().grow()
+        var formWrapper = Responsive.flex().column().gapS().grow()
                 .add(form.getComponent(), btnRow)
                 .build();
 
         // ── Outer responsive container ────────────────────────────────────────
         // Mobile:  form stacked above summary
         // Desktop: form on left (grows), summary card on right (fixed ~280px)
-        var container = ResponsiveDiv.flex()
+        var container = Responsive.flex()
                 .column().gapM()
                 .desktop().row().gapXL().alignStart().end()
                 .add(formWrapper, summaryCard)
@@ -915,15 +916,15 @@ public class BeanInputFormDemoView extends Div {
                             // ...
                         });
 
-                        // Summary card — a plain ResponsiveDiv.flex().column().card()
-                        var summaryCard = ResponsiveDiv.flex().column().gapS().card().padM()
+                        // Summary card — a plain Responsive.flex().column().card()
+                        var summaryCard = Responsive.flex().column().gapS().card().padM()
                             .content(new H4("Live Preview"), summaryRows)
                             .build();
 
                         // Outer shell switches direction at the desktop breakpoint.
                         // Mobile:  flex-col — form above, preview below.
                         // Desktop: flex-row — form on left (grows), preview on right.
-                        var container = ResponsiveDiv.flex()
+                        var container = Responsive.flex()
                             .column().gapM()
                             .desktop().row().gapXL().alignStart().end()
                             .content(formWrapper, summaryCard)
@@ -977,9 +978,9 @@ public class BeanInputFormDemoView extends Div {
         // ── Form wrapper — keyboard shortcuts are scoped to this container ────
         var clearBtn  = new Button("Clear",  e -> { form.clear(); result.setText("Form cleared."); });
         var submitBtn = new Button("Submit", e -> submitKeyboardForm(form, result, statusLabel));
-        var btnRow    = ResponsiveDiv.flex().row().gapS().add(submitBtn, clearBtn).build();
+        var btnRow    = Responsive.flex().row().gapS().add(submitBtn, clearBtn).build();
 
-        var formWrapper = ResponsiveDiv.flex().column().gapS()
+        var formWrapper = Responsive.flex().column().gapS()
                 .add(form.getComponent(), btnRow)
                 .build();
 
@@ -1104,7 +1105,7 @@ public class BeanInputFormDemoView extends Div {
         });
 
         var clearBtn = new Button("Clear", e -> { form.clear(); result.setText("Cleared."); });
-        var btnRow   = ResponsiveDiv.flex().row().gapS().add(submitBtn, clearBtn).build();
+        var btnRow   = Responsive.flex().row().gapS().add(submitBtn, clearBtn).build();
 
         // ── Auto-focus first field via Focusable.focus() ──────────────────────
         form.getComponent().addAttachListener(e ->

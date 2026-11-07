@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -26,7 +27,7 @@ public class SelectDemoView extends Div {
                 "Holon fluent select builders: filterable single select (ComboBox), "
                 + "enum select, radio-button options, list select, and multi-select variants.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(singleSelectExample());
         examples.add(enumSelectExample());

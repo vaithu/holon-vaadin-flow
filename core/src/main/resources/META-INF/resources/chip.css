@@ -38,14 +38,14 @@
     align-items:     center;
     gap:             6px;
     height:          28px;
-    padding:         0 var(--sp-3, 12px);
+    padding:         0 11px;
     border-radius:   var(--radius-full, 9999px);
-    border:          1px solid var(--zinc-200, #e4e9f0);
-    background:      var(--surface-0, #ffffff);
+    border:          1px solid var(--zinc-100, #eef1f6);
+    background:      var(--surface-2, #f8fafc);
     font-family:     inherit;
-    font-size:       var(--font-size-sm, 0.75rem);
+    font-size:       0.719rem;  /* 11.5px — the mockups' chip */
     font-weight:     500;
-    color:           var(--text-primary, #0f1b2d);
+    color:           var(--text-secondary, #5b6878);
     cursor:          pointer;
     white-space:     nowrap;
     user-select:     none;
@@ -58,9 +58,11 @@
 
 /* Count suffix: muted, slightly smaller */
 .chip-count {
-    font-size:   var(--font-size-xs, 0.6875rem);
-    font-weight: 400;
-    color:       var(--text-tertiary, #8a96a6);
+    font-family: var(--font-mono, monospace);
+    font-size:   0.625rem;  /* 10px */
+    font-weight: 600;
+    opacity:     0.85;
+    color:       inherit;
     transition:  color var(--transition-fast, 120ms ease);
 }
 
@@ -84,7 +86,7 @@
 .chip-btn--active {
     background:    var(--brand-50, #e6f1fb);
     color:         var(--brand-500, #1576d3);
-    border-color:  var(--brand-50, #e6f1fb);
+    border-color:  var(--brand-500, #1576d3);
 }
 
 .chip-btn--active .chip-count {

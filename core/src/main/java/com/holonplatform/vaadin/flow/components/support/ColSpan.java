@@ -32,18 +32,33 @@ public enum ColSpan {
     COL_9(9),
     COL_10(10),
     COL_11(11),
-    COL_12(12);
+    COL_12(12),
+    /** Spans every column of the grid ({@code col-span-full}, i.e. {@code grid-column: 1 / -1}). */
+    COL_FULL(12, "col-span-full");
 
     private final int gridSpan;
+    private final String cssClass;
 
     ColSpan(int gridSpan) {
+        this(gridSpan, "col-span-" + gridSpan);
+    }
+
+    ColSpan(int gridSpan, String cssClass) {
         this.gridSpan = gridSpan;
+        this.cssClass = cssClass;
     }
 
     /**
-     * Returns the raw CSS Grid column span value (1–12).
+     * Returns the raw CSS Grid column span value (1–12). {@link #COL_FULL} reports 12.
      */
     public int getGridSpan() {
         return gridSpan;
+    }
+
+    /**
+     * Returns the CSS class for this span, e.g. {@code col-span-6} or {@code col-span-full}.
+     */
+    public String getCssClass() {
+        return cssClass;
     }
 }

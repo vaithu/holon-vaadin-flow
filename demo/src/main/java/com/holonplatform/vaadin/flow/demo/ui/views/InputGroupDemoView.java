@@ -15,6 +15,7 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -47,7 +48,7 @@ public class InputGroupDemoView extends Div {
                 "Adjacent borders are removed and border-radius is applied only to the " +
                 "outermost edges, creating a seamless composite widget.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(textPrefixExample());
         examples.add(textSuffixExample());

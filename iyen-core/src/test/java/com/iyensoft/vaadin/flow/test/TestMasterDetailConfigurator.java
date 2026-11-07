@@ -386,41 +386,41 @@ class TestMasterDetailConfigurator {
         assertEquals(List.of(item), received);
     }
 
-    // ── withMobileSheet(Sheet) ────────────────────────────────────────────────
+    // ── withMobileDetail() ────────────────────────────────────────────────────
+
+    private boolean isPushScreenShown() {
+        return layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen"));
+    }
 
     @Test
-    void withMobileSheet_sheetAddedToLayoutRoot_notDetailDiv() {
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
+    void withMobileDetail_masterOnlyBeforeFirstDispatch() {
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.detail(d -> d.content(new Span("detail content")));
 
-        List<Component> children = layout.getChildren().toList();
-        assertEquals(2, children.size());
-        assertInstanceOf(Sheet.class, children.get(1),
-                "Second child should be Sheet, not raw detail Div");
+        assertEquals(1, layout.getChildren().count());
+        assertFalse(isPushScreenShown());
     }
 
     @Test
-    void withMobileSheet_dispatchSync_opensSheet() {
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
+    void withMobileDetail_dispatchSync_replacesMasterWithDetailScreen() {
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.detail(d -> {});
 
-        assertFalse(sheet.isOpen(), "Sheet should be closed before any dispatchSync");
         layout.dispatchSync(new Product("item"));
-        assertTrue(sheet.isOpen(), "Sheet should be open after dispatchSync");
+
+        assertEquals(1, layout.getChildren().count(), "Detail screen replaces the master");
+        assertTrue(isPushScreenShown());
     }
 
     @Test
-    void withMobileSheet_detailSyncAware_firesOnEachDispatch() {
+    void withMobileDetail_detailSyncAware_firesOnEachDispatch() {
         TrackingSync tracker = new TrackingSync();
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.detail(d -> d.content(tracker));
 
@@ -428,24 +428,6 @@ class TestMasterDetailConfigurator {
         layout.dispatchSync(new Product("second"));
 
         assertEquals(List.of("first", "second"), tracker.calls);
-    }
-
-    @Test
-    void withMobileSheet_sideConvenienceOverload_sheetPresentAndOpensOnDispatch() {
-        sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(Sheet.Side.BOTTOM)
-                .master(m -> {});
-        sut.detail(d -> {});
-
-        layout.dispatchSync(new Product("item"));
-
-        boolean sheetPresent = layout.getChildren().anyMatch(c -> c instanceof Sheet);
-        assertTrue(sheetPresent, "Auto-created Sheet should be in layout after dispatchSync");
-
-        Sheet sheet = (Sheet) layout.getChildren()
-                .filter(c -> c instanceof Sheet)
-                .findFirst().orElseThrow();
-        assertTrue(sheet.isOpen());
     }
 
     // ── lazyDetail() ──────────────────────────────────────────────────────────
@@ -476,9 +458,8 @@ class TestMasterDetailConfigurator {
     @Test
     void lazyDetail_mobile_consumerNotCalledAtBuildTime() {
         boolean[] built = {false};
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> {
             built[0] = true;
@@ -491,9 +472,8 @@ class TestMasterDetailConfigurator {
     @Test
     void lazyDetail_mobile_consumerCalledOnFirstDispatch() {
         boolean[] built = {false};
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> {
             built[0] = true;
@@ -503,15 +483,14 @@ class TestMasterDetailConfigurator {
         layout.dispatchSync(new Product("tap"));
 
         assertTrue(built[0], "Consumer must run on first dispatchSync");
-        assertTrue(sheet.isOpen(), "Sheet must open after first tap");
+        assertTrue(isPushScreenShown(), "Detail screen must be shown after first tap");
     }
 
     @Test
     void lazyDetail_mobile_consumerCalledExactlyOnce() {
         int[] buildCount = {0};
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> {
             buildCount[0]++;
@@ -528,9 +507,8 @@ class TestMasterDetailConfigurator {
     @Test
     void lazyDetail_mobile_withDetailSync_firesOnEveryDispatch() {
         List<Product> log = new ArrayList<>();
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> detail.withDetailSync((Product item) -> log.add(item)));
 
@@ -545,9 +523,8 @@ class TestMasterDetailConfigurator {
     @Test
     void lazyDetail_mobile_detailSyncAware_firesOnEveryDispatch() {
         TrackingSync tracker = new TrackingSync();
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> detail.content(tracker));
 
@@ -558,19 +535,19 @@ class TestMasterDetailConfigurator {
     }
 
     @Test
-    void lazyDetail_mobile_sheetAddedToLayoutAfterFirstDispatch() {
-        Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM).build();
+    void lazyDetail_mobile_detailScreenReplacesMasterAfterFirstDispatch() {
         sut.viewMode(ViewMode.MOBILE)
-                .withMobileSheet(sheet)
+                .withMobileDetail()
                 .master(m -> {});
         sut.lazyDetail(detail -> detail.content(new Span("x")));
 
         assertEquals(1, layout.getChildren().count(), "Only master before first tap");
+        assertFalse(isPushScreenShown());
 
         layout.dispatchSync(new Product("tap"));
 
-        assertEquals(2, layout.getChildren().count(), "Master + Sheet after first tap");
-        assertTrue(layout.getChildren().anyMatch(c -> c instanceof Sheet));
+        assertEquals(1, layout.getChildren().count(), "Detail screen replaces master after first tap");
+        assertTrue(isPushScreenShown());
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────

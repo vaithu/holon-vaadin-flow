@@ -174,7 +174,7 @@ public class BeanListingDemoView extends Div {
                         "In real applications the fetch callback delegates to a Holon Datastore — " +
                         "all examples below use in-memory data for standalone demo purposes.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(customColumnsExample());

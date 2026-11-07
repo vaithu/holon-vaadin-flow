@@ -16,6 +16,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -56,7 +57,7 @@ public class AvatarDemoView extends Div {
                 "IconBadge-style tinted backgrounds via the shared semantic variant API, " +
                 "full accessibility support (aria-label), and deferred localization.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(anonymousExample());
         examples.add(namedExample());

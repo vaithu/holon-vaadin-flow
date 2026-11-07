@@ -4,6 +4,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Tag;
 import com.iyensoft.vaadin.flow.utils.Font;
@@ -88,7 +89,7 @@ public class ResponsiveDivSlotDemoView extends Div {
                 "expand back to desktop to see the table. The component that was built stays; " +
                 "no re-render occurs on resize.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(productCatalogExample());
         examples.add(teamDirectoryExample());
@@ -100,7 +101,7 @@ public class ResponsiveDivSlotDemoView extends Div {
     // ── Example 1 — Product catalog: Grid ↔ card grid ────────────────────────
 
     private DemoExample productCatalogExample() {
-        var container = ResponsiveDiv.flex().column().noGap()
+        var container = Responsive.flex().column().noGap()
                 .slotOnce(ViewMode.MOBILE,  this::buildProductCards)
                 .slotOnce(ViewMode.DESKTOP, this::buildProductGrid)
                 .build();
@@ -113,7 +114,7 @@ public class ResponsiveDivSlotDemoView extends Div {
                 // Mobile user → buildProductCards() runs once; buildProductGrid() is NEVER called.
                 // Desktop user → buildProductGrid() runs once; buildProductCards() is NEVER called.
 
-                var container = ResponsiveDiv.flex().column()
+                var container = Responsive.flex().column()
                     .slotOnce(ViewMode.MOBILE,  this::buildProductCards)
                     .slotOnce(ViewMode.DESKTOP, this::buildProductGrid)
                     .build();
@@ -153,7 +154,7 @@ public class ResponsiveDivSlotDemoView extends Div {
 
     /** Mobile: a 1-column card list — no table headers, touch-friendly spacing. */
     private Component buildProductCards() {
-        var cards = ResponsiveDiv.grid().mobile(1).gapS().build();
+        var cards = Responsive.grid().mobile(1).gapS().build();
         for (var p : PRODUCTS) {
             cards.add(buildProductCard(p));
         }
@@ -161,9 +162,9 @@ public class ResponsiveDivSlotDemoView extends Div {
     }
 
     private Component buildProductCard(Product p) {
-        var card = ResponsiveDiv.flex().column().card().padM().gapS().build();
+        var card = Responsive.flex().column().card().padM().gapS().build();
 
-        var header = ResponsiveDiv.flex().row().justifyBetween().alignCenter().noGap().build();
+        var header = Responsive.flex().row().justifyBetween().alignCenter().noGap().build();
         header.add(new H3(p.name()));
         header.add(statusBadge(p.status()));
 
@@ -177,7 +178,7 @@ public class ResponsiveDivSlotDemoView extends Div {
     // ── Example 2 — Team directory: table ↔ avatar-card list ─────────────────
 
     private DemoExample teamDirectoryExample() {
-        var container = ResponsiveDiv.flex().column().noGap()
+        var container = Responsive.flex().column().noGap()
                 .slotOnce(ViewMode.MOBILE,  this::buildTeamCards)
                 .slotOnce(ViewMode.TABLET,  this::buildTeamCards)   // tablet shares mobile card view
                 .slotOnce(ViewMode.DESKTOP, this::buildTeamTable)
@@ -191,7 +192,7 @@ public class ResponsiveDivSlotDemoView extends Div {
                 // The fallback chain means TABLET → DESKTOP when no TABLET slot is registered;
                 // here we explicitly register TABLET → card view for a better touch experience.
 
-                var container = ResponsiveDiv.flex().column()
+                var container = Responsive.flex().column()
                     .slotOnce(ViewMode.MOBILE,  this::buildTeamCards)
                     .slotOnce(ViewMode.TABLET,  this::buildTeamCards)   // explicit tablet override
                     .slotOnce(ViewMode.DESKTOP, this::buildTeamTable)
@@ -211,15 +212,15 @@ public class ResponsiveDivSlotDemoView extends Div {
     }
 
     private Component buildTeamCards() {
-        var list = ResponsiveDiv.flex().column().gapS().build();
+        var list = Responsive.flex().column().gapS().build();
         for (var m : TEAM) {
-            var card = ResponsiveDiv.flex().row().card().padM().gapM().alignCenter().build();
+            var card = Responsive.flex().row().card().padM().gapM().alignCenter().build();
 
             // Avatar circle (initials)
             var avatar = new Div(new Span(initials(m.name())));
             avatar.addClassName("avatar-circle");
 
-            var info = ResponsiveDiv.flex().column().noGap().grow().build();
+            var info = Responsive.flex().column().noGap().grow().build();
             var nameSpan = new Span(m.name());
             nameSpan.addClassName(Font.Weight.BOLD.getClassName());
             var roleSpan = new Span(m.role() + " · " + m.department());
@@ -235,7 +236,7 @@ public class ResponsiveDivSlotDemoView extends Div {
     // ── Example 3 — Order summary: data-table ↔ KeyValueList ─────────────────
 
     private DemoExample orderSummaryExample() {
-        var container = ResponsiveDiv.flex().column().noGap()
+        var container = Responsive.flex().column().noGap()
                 .slotOnce(ViewMode.MOBILE,  this::buildOrderKeyValueList)
                 .slotOnce(ViewMode.DESKTOP, this::buildOrderTable)
                 .build();
@@ -247,7 +248,7 @@ public class ResponsiveDivSlotDemoView extends Div {
                 // KeyValueList is a natural mobile-first component; a full Grid is wasteful on
                 // a 375px screen. slotOnce picks the right one without any CSS hide/show tricks.
 
-                var container = ResponsiveDiv.flex().column()
+                var container = Responsive.flex().column()
                     .slotOnce(ViewMode.MOBILE,  this::buildOrderKeyValueList)
                     .slotOnce(ViewMode.DESKTOP, this::buildOrderTable)
                     .build();
@@ -267,10 +268,10 @@ public class ResponsiveDivSlotDemoView extends Div {
     }
 
     private Component buildOrderKeyValueList() {
-        var wrapper = ResponsiveDiv.flex().column().gapM().build();
+        var wrapper = Responsive.flex().column().gapM().build();
         for (var o : ORDERS) {
-            var card = ResponsiveDiv.flex().column().card().padM().gapS().build();
-            var header = ResponsiveDiv.flex().row().justifyBetween().alignCenter().noGap().build();
+            var card = Responsive.flex().column().card().padM().gapS().build();
+            var header = Responsive.flex().row().justifyBetween().alignCenter().noGap().build();
             header.add(new Span(o.ref()));
             header.add(statusBadge(o.status()));
             card.add(header);

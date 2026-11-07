@@ -10,6 +10,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -28,7 +29,7 @@ public class IntegerFieldDemoView extends Div {
                 + "Holon's Input.numberField(Integer.class) which wraps a NumberField. "
                 + "This demo shows both approaches.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(nativeBasicExample());
         examples.add(nativeMinMaxExample());

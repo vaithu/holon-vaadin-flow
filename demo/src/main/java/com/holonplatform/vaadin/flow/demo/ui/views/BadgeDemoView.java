@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -29,7 +30,7 @@ public class BadgeDemoView extends Div {
                 + "Supports color variants (NORMAL, SUCCESS, ERROR, CONTRAST, PRIMARY), "
                 + "sizes (default, S), and shapes (default, PILL).");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(defaultExample());
         examples.add(colorsExample());

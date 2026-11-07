@@ -3,8 +3,12 @@ package com.iyensoft.vaadin.flow.components;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.vaadin.flow.components.Input;
+import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormConfigurator;
+import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Focusable;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 
@@ -120,6 +124,74 @@ public final class FormViewUtils {
         return hint;
     }
 
+    // ── Mirrored header/bar action buttons ────────────────────────────────
+
+    /**
+     * Holds the two {@link Button} instances that an {@link EntityCreationForm} always needs
+     * for the same logical action — one placed in the page header via
+     * {@link EntityCreationFormConfigurator#headerAction}, one in the sticky bar via
+     * {@link EntityCreationFormConfigurator#barAction} — and lets both be wired to a single
+     * handler in one call instead of two separate {@code addClickListener} calls.
+     *
+     * @see FormViewUtils#mirroredButton(String, boolean)
+     */
+    public static final class MirroredButton {
+
+        /** The button instance to pass to {@code .headerAction(...)}. */
+        public final Button header;
+        /** The button instance to pass to {@code .barAction(...)}. */
+        public final Button bar;
+
+        private MirroredButton(Button header, Button bar) {
+            this.header = header;
+            this.bar = bar;
+        }
+
+        /**
+         * Registers {@code action} as the click handler for both {@link #header} and {@link #bar}.
+         *
+         * @param action handler invoked when either button is clicked
+         * @return this (fluent)
+         */
+        public MirroredButton onClick(Runnable action) {
+            header.addClickListener(e -> action.run());
+            bar.addClickListener(e -> action.run());
+            return this;
+        }
+    }
+
+    /**
+     * Creates a pair of identically labelled {@link Button}s — one for the page header, one for
+     * the sticky action bar — avoiding the usual copy-pasted pair of {@code Components.button()...build()}
+     * calls plus two {@code addClickListener} registrations that every {@link EntityCreationForm}
+     * save/discard action needs.
+     *
+     * <pre>{@code
+     * var send = FormViewUtils.mirroredButton("Send invitation", true)
+     *         .onClick(() -> { ... });
+     * var discard = FormViewUtils.mirroredButton("Discard", false)
+     *         .onClick(this::confirmDiscard);
+     *
+     * EntityCreationForm form = Components.entityCreationForm()
+     *         .headerAction(discard.header, send.header)
+     *         .barAction(discard.bar, send.bar)
+     *         // ...
+     * }</pre>
+     *
+     * @param text    button label, applied to both buttons
+     * @param primary {@code true} to style both buttons as primary
+     * @return a {@link MirroredButton} holding the header and bar button instances
+     */
+    public static MirroredButton mirroredButton(String text, boolean primary) {
+        var headerBuilder = Components.button().text(text);
+        var barBuilder = Components.button().text(text);
+        if (primary) {
+            headerBuilder.primary();
+            barBuilder.primary();
+        }
+        return new MirroredButton(headerBuilder.build(), barBuilder.build());
+    }
+
     // ── Progress tracking ─────────────────────────────────────────────────
 
     /**
@@ -171,7 +243,67 @@ public final class FormViewUtils {
                         })));
     }
 
+    /**
+     * Recalculates the progress bar and status text for the given {@link EntityCreationForm},
+     * auto-discovering the panels to count by walking every {@link FormStepCard} currently
+     * in the form (via {@link FormStepCard#findContentPanels()}) — no need to separately
+     * track a {@code List<EntityFormPanel<?>>} in the calling view.
+     *
+     * @param form          the form whose progress bar and status to update
+     * @param progressLabel short label shown next to the progress bar (e.g. {@code "Profile"})
+     */
+    public static void updateProgress(EntityCreationForm form, String progressLabel) {
+        updateProgress(form, collectPanels(form), progressLabel);
+    }
+
+    /**
+     * Attaches a value-change listener to every input of every panel found in the form's steps
+     * (see {@link #updateProgress(EntityCreationForm, String)}), so progress and the draft badge
+     * stay in sync without the calling view having to assemble its own panel list.
+     *
+     * @param form            the form to update
+     * @param progressLabel   short label for the progress bar (e.g. {@code "Profile"})
+     * @param dirtyBadgeText  text for the draft badge when the form is dirty
+     *                        (e.g. {@code "Unsaved changes"})
+     */
+    public static void wireProgressTracking(EntityCreationForm form, String progressLabel, String dirtyBadgeText) {
+        wireProgressTracking(form, collectPanels(form), progressLabel, dirtyBadgeText);
+    }
+
+    private static List<EntityFormPanel<?>> collectPanels(EntityCreationForm form) {
+        return form.getSteps().stream()
+                .flatMap(step -> step.findContentPanels().stream())
+                .toList();
+    }
+
     // ── Step transitions ──────────────────────────────────────────────────
+
+    /**
+     * Wires step-state transitions automatically for every step in {@code form}, in one call:
+     * for each {@link FormStepCard}, {@link FormStepCard#findContentPanels()} is used to find
+     * its panel(s) — registered via {@link StepTransitionsBuilder#addPanelStep} when found, or
+     * via {@link StepTransitionsBuilder#addClickStep} when the step has no panel content (e.g. a
+     * purely informational step, or one built from custom components only).
+     *
+     * <p>Replaces a manual {@code .addPanelStep(step1, panel1).addPanelStep(step2, panel2)...}
+     * chain — use {@link #stepTransitions()} directly instead when a step needs
+     * {@link StepTransitionsBuilder#autoDone} or deliberately does not track one of its panels.</p>
+     *
+     * @param form the form whose steps to wire
+     * @return a {@link StepTransitionsHandle} for save-time validation
+     */
+    public static StepTransitionsHandle autoWireStepTransitions(EntityCreationForm form) {
+        StepTransitionsBuilder builder = stepTransitions();
+        for (FormStepCard step : form.getSteps()) {
+            List<EntityFormPanel<?>> panels = step.findContentPanels();
+            if (panels.isEmpty()) {
+                builder.addClickStep(step);
+            } else {
+                panels.forEach(panel -> builder.addPanelStep(step, panel));
+            }
+        }
+        return builder.wire();
+    }
 
     /**
      * Returns a new {@link StepTransitionsBuilder} for wiring focus-based step-state

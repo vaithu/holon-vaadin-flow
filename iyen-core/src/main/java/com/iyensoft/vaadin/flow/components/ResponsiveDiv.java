@@ -109,6 +109,16 @@ public class ResponsiveDiv extends Div {
     }
 
     /**
+     * Starts a fluid wrap-and-grow container: children keep a minimum width, wrap by available
+     * space, and leftovers on the last row stretch to fill it.
+     *
+     * @return a new {@link FluidBuilder}
+     */
+    public static FluidBuilder fluid() {
+        return new FluidBuilder();
+    }
+
+    /**
      * Starts a mode-switching container that renders one child for mobile-sized viewports
      * and a different child for desktop-sized viewports.
      *
@@ -241,7 +251,9 @@ public class ResponsiveDiv extends Div {
         public ResponsiveDiv build() {
             // this::applyMode pins this builder for the lifetime of the div, which lives in the
             // VaadinSession — hence the serializable field types and the Serializable base class.
-            WindowSizeTracker.enable(div, (SerializableConsumer<ViewMode>) this::applyMode);
+            // track() rather than enable(): the branch swap below is the responsive behaviour here,
+            // so tagging the div with a vm-* class as well would be redundant.
+            WindowSizeTracker.track(div, this::applyMode);
             return div;
         }
 
@@ -444,7 +456,7 @@ public class ResponsiveDiv extends Div {
         /**
          * Registers a <em>lazy</em>, no-return-value action for a specific {@link ViewMode},
          * called at most once on first attach when the viewport matches. Unlike
-         * {@link #slotOnce(ViewMode, Supplier)}, the action does not need to return a single
+         * {@link #slotOnce(ViewMode, SerializableSupplier)}, the action does not need to return a single
          * wrapper {@link Component} — it can add any number of components directly to the
          * container built by this builder.
          *
@@ -489,11 +501,11 @@ public class ResponsiveDiv extends Div {
                     }
                     slotsRef[0] = null;
                     directSlotsRef[0] = null;
-                    WindowSize size = Signal.untracked(
-                            () -> event.getUI().getPage().windowSizeSignal().get());
-                    if (size == null) return;
-                    ViewMode mode = UIUtils.getViewMode(size.width(), size.height());
-                    ViewModeContext.setCurrent(mode);
+                    // Read the shared per-UI mode instead of re-deriving one from the raw window
+                    // size: that second derivation ignored the screen orientation, so a slot keyed
+                    // MOBILE_LANDSCAPE could never be selected on a device the tracker classified
+                    // that way. One classifier, one set of constants.
+                    ViewMode mode = ViewModeContext.getCurrent(event.getUI());
                     if (storedSlots != null) {
                         Supplier<Component> s = resolveSlot(storedSlots, mode);
                         if (s != null) capturedDiv.add(s.get());
@@ -979,6 +991,28 @@ public class ResponsiveDiv extends Div {
             return self();
         }
 
+        /**
+         * Sets the column count for mobile, tablet, desktop and large desktop in one call.
+         * Omitted trailing values inherit from the previous breakpoint (mobile-first), e.g.
+         * {@code columns(2, 3, 5)} is {@code mobile(2).tablet(3).desktop(5)}.
+         */
+        public B columns(int... cols) {
+            if (cols == null || cols.length == 0 || cols.length > 4) {
+                throw new IllegalArgumentException("columns() takes 1 to 4 values: mobile, tablet, desktop, largeDesktop");
+            }
+            mobile(cols[0]);
+            if (cols.length > 1) {
+                tablet(cols[1]);
+            }
+            if (cols.length > 2) {
+                desktop(cols[2]);
+            }
+            if (cols.length > 3) {
+                largeDesktop(cols[3]);
+            }
+            return self();
+        }
+
         // --- Gap ---
 
         /** Uniform gap: {@code gap-xs} (0.25 rem). */
@@ -1044,7 +1078,7 @@ public class ResponsiveDiv extends Div {
 
         public B add(ColSpan colSpan, Component... components) {
             for (Component c : components) {
-                c.addClassName("col-span-" + colSpan.getGridSpan());
+                c.addClassName(colSpan.getCssClass());
                 div.add(c);
             }
             return self();
@@ -1053,14 +1087,56 @@ public class ResponsiveDiv extends Div {
         public B add(GridEntry... entries) {
             for (GridEntry e : entries) {
                 if (e.base != null) {
-                    e.component.addClassName("col-span-" + e.base.getGridSpan());
+                    e.component.addClassName(e.base.getCssClass());
                 }
-                if (e.mode != null && e.responsive != null) {
-                    e.component.addClassName(e.mode.toCssClass("col-span-" + e.responsive.getGridSpan()));
-                }
+                e.spans.forEach((mode, span) -> e.component.addClassName(mode.toCssClass(span.getCssClass())));
                 div.add(e.component);
             }
             return self();
+        }
+    }
+
+    /**
+     * Fluid (wrap-and-grow) container builder. Children keep at least {@code minCardWidth}
+     * and wrap by available width; leftover children on the last row stretch to fill it,
+     * so there are no empty cells and no breakpoints to maintain. Obtain via
+     * {@link ResponsiveDiv#fluid()}.
+     */
+    public static final class FluidBuilder extends BaseBuilder<FluidBuilder, ResponsiveDiv> {
+
+        private FluidBuilder() {
+            div.addClassName("fluid");
+            applyGap("gap-m");
+        }
+
+        /** Minimum child width in pixels before wrapping (default 180). */
+        public FluidBuilder minCardWidth(int px) {
+            div.getStyle().set("--fluid-min", px + "px");
+            return this;
+        }
+
+        public FluidBuilder gapXS() { applyGap("gap-xs"); return this; }
+        public FluidBuilder gapS()  { applyGap("gap-s");  return this; }
+        public FluidBuilder gapM()  { applyGap("gap-m");  return this; }
+        public FluidBuilder gapL()  { applyGap("gap-l");  return this; }
+        public FluidBuilder gapXL() { applyGap("gap-xl"); return this; }
+
+        /** Adds children that always take a full row. */
+        public FluidBuilder wide(Component... components) {
+            for (Component c : components) {
+                c.addClassName("fluid-wide");
+                div.add(c);
+            }
+            return this;
+        }
+
+        /** Adds children that take a full row below {@code mode} and flow as normal items from it upwards. */
+        public FluidBuilder wideBelow(ViewMode mode, Component... components) {
+            for (Component c : components) {
+                c.addClassNames("fluid-wide", mode.toCssClass("fluid-auto"));
+                div.add(c);
+            }
+            return this;
         }
     }
 
@@ -1116,8 +1192,7 @@ public class ResponsiveDiv extends Div {
 
         private final Component component;
         private ColSpan base;
-        private ViewMode mode;
-        private ColSpan responsive;
+        private final Map<ViewMode, ColSpan> spans = new EnumMap<>(ViewMode.class);
 
         private GridEntry(Component component) {
             this.component = component;
@@ -1136,9 +1211,26 @@ public class ResponsiveDiv extends Div {
 
         /** Responsive span override at the given breakpoint → {@code {prefix}:col-span-{N}}. */
         public GridEntry at(ViewMode mode, ColSpan span) {
-            this.mode = mode;
-            this.responsive = span;
+            spans.put(mode, span);
             return this;
+        }
+
+        /** Alias of {@link #at(ViewMode, ColSpan)}; may be called for several breakpoints. */
+        public GridEntry span(ViewMode mode, ColSpan span) {
+            return at(mode, span);
+        }
+
+        /** Column-count overload of {@link #span(ViewMode, ColSpan)} (1–12). */
+        public GridEntry span(ViewMode mode, int columns) {
+            return at(mode, ColSpan.values()[columns - 1]);
+        }
+
+        /**
+         * Spans the full row below the given breakpoint and a single cell from it upwards,
+         * e.g. {@code fullWidthBelow(ViewMode.DESKTOP)} → {@code col-span-full lg:col-span-1}.
+         */
+        public GridEntry fullWidthBelow(ViewMode mode) {
+            return base(ColSpan.COL_FULL).at(mode, ColSpan.COL_1);
         }
 
         /** Shorthand for {@link #at(ViewMode, ColSpan) at(ViewMode.TABLET, span)}. */

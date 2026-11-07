@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.ItemLineEditor;
 import com.iyensoft.vaadin.flow.components.ItemLineEditor.Column;
@@ -49,7 +50,7 @@ public class ItemLineEditorDemoView extends Div {
                         + "backs invoices, shopping carts and pawn-ticket appraisals below — only the "
                         + "row bean and the column/footer configuration change.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(invoiceExample());
         examples.add(cartExample());
         examples.add(pawnAppraisalExample());

@@ -48,6 +48,9 @@ public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
 
     C primaryAction(Component action);
 
+    /** Puts components on the toolbar row right after the search field, such as a chip group. */
+    C afterSearch(Component... components);
+
     C selectionGrid(Grid<?> grid);
     C selectionListing(BeanListing<?> listing);
     C selectionListing(PropertyListing listing);

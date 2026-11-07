@@ -906,7 +906,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
             mobileColumn.setVisible(mobile);
             allColumns.stream()
                     .filter(tColumn -> !tColumn.equals(mobileColumn))
-                    .forEach(tColumn -> tColumn.setVisible(mobile));
+                    .forEach(tColumn -> tColumn.setVisible(!mobile));
         } else {
             Column<T> tColumn = getGrid().getColumns().getFirst();
             tColumn.setVisible(mobile);

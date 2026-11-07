@@ -90,6 +90,19 @@ public enum ViewMode {
         return prefix;
     }
 
+    /**
+     * Returns the semantic CSS class this mode tags components with, e.g. {@code "vm-mobile-portrait"}.
+     *
+     * <p>Precomputed at construction, so this is a field read. Useful when swapping modes on a live
+     * element: removing only this class leaves prefixed utility classes (e.g. {@code "sm:flex-col"})
+     * untouched, unlike {@link #removeApplied(Element)} which strips every class for this prefix.
+     *
+     * @return the semantic class name (never null)
+     */
+    public String getSemanticClass() {
+        return semanticClass;
+    }
+
     /** Maps ViewMode → Breakpoint (may be null if no mapping was found for this prefix). */
     public Breakpoint toBreakpoint() {
         return breakpoint;

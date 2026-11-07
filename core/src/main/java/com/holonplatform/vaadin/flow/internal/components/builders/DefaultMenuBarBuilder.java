@@ -30,6 +30,7 @@ public class DefaultMenuBarBuilder extends AbstractMenuBarConfigurator<MenuBarBu
     public DefaultMenuBarBuilder() {
         super(new MenuBar(), e -> ComponentClickListenerAdapter
                 .configure(new DefaultClickEvent<>(e.getSource(), e.isFromClient()), e));
+        com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(getComponent());
     }
 
     @Override

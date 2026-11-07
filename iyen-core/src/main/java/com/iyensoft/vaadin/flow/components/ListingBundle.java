@@ -511,13 +511,13 @@ public final class ListingBundle<T> extends Div {
                     .build();
 
             // Direction + remove: always side by side (avoids lonely × on mobile)
-            var dirGroup = ResponsiveDiv.flex()
+            var dirGroup = Responsive.flex()
                     .row().gapS().alignEnd().fullWidth()
                     .add(dirCombo, removeBtn)
                     .build();
 
             // Full sort row: stacked on mobile, single row on tablet+
-            var row = ResponsiveDiv.flex()
+            var row = Responsive.flex()
                     .column().gapS().fullWidth()
                     .tablet().row().gapM().alignEnd().end()
                     .add(colCombo, dirGroup)

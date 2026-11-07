@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.StatusBadge.Variant;
@@ -37,7 +38,7 @@ public class StatusBadgeDemoView extends Div {
                 "Use StatusBadge for document states, process stages, and metadata labels. " +
                 "The dot is drawn via CSS ::before using currentColor — no per-variant dot rule needed."));
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(
                 allVariantsExample(),
                 documentMetaRowExample(),

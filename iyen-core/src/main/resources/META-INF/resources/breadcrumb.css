@@ -76,7 +76,7 @@
 
 /* Focus ring — consistent with buttons.css universal rule */
 .breadcrumb__link:focus-visible {
-    outline        : 2px solid var(--color-primary, #2563eb);
+    outline        : 2px solid var(--brand-500, #2563eb);
     outline-offset : 2px;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .breadcrumb__ellipsis--clickable:focus-visible {
-    outline        : 2px solid var(--color-primary, #2563eb);
+    outline        : 2px solid var(--brand-500, #2563eb);
     outline-offset : 2px;
 }
 

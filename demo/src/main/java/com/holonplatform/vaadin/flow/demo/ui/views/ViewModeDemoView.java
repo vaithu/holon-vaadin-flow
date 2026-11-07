@@ -5,6 +5,7 @@ import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Layout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.Highlight;
@@ -53,7 +54,7 @@ public class ViewModeDemoView extends Div {
                 + "components with semantic classes, generating prefixed utility class names, and "
                 + "It integrates with ColumnBuilder, RowBuilder, and IyenResponsiveLayout.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(enumReferenceExample());
         examples.add(toCssClassExample());

@@ -11,6 +11,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.Locale;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -29,7 +30,7 @@ public class NumberFieldDemoView extends Div {
                 + "Features include label, placeholder, tooltip, locale, formatting, "
                 + "negative number control, and decimals configuration.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicIntegerExample());
         examples.add(basicDoubleExample());

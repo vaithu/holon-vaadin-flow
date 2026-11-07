@@ -16,6 +16,7 @@ import com.vaadin.flow.router.Route;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -47,7 +48,7 @@ public class TimelineStepperDemoView extends Div {
                 "infinite-scroll lazy loading, real-time prepend, entry click events, " +
                 "and per-entry severity levels and category badges.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(staticEntriesExample());
         examples.add(builderPatternExample());

@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -52,7 +53,7 @@ public class ViewComponentDemoView extends Div {
                 + "to Input. PropertyViewForm groups ViewComponents for a PropertySet, "
                 + "producing a read-only form layout.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicViewComponentExample());
         examples.add(customConverterExample());

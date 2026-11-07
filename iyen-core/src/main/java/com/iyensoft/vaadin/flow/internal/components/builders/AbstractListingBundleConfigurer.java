@@ -45,6 +45,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -70,6 +71,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private Supplier<ViewMode> viewModeSupplier;
     private Component mobileViewHeaderComponent;
     private boolean filterPanelAdvancedMode;
+    private java.util.function.Supplier<QueryFilter> quickFilter;
     private List<String> columns = List.of();
     private List<String> hiddenColumns = List.of();
     private final Map<String, Localizable> headers = new LinkedHashMap<>();
@@ -218,6 +220,12 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     }
 
     @Override
+    public C withQuickFilter(java.util.function.Supplier<QueryFilter> filter) {
+        this.quickFilter = Objects.requireNonNull(filter);
+        return getConfigurator();
+    }
+
+    @Override
     public C withFilterPanel() {
         return withFilterPanel(false);
     }
@@ -329,6 +337,45 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                 Objects.requireNonNull(label),
                 Objects.requireNonNull(handler)));
         return getConfigurator();
+    }
+
+    @Override
+    public C withRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+        rowActions.add(ListingBundleConfigurer.RowAction.of(icon, Objects.requireNonNull(label),
+                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler), false));
+        return getConfigurator();
+    }
+
+    @Override
+    public C withDestructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+        rowActions.add(ListingBundleConfigurer.RowAction.of(icon, Objects.requireNonNull(label),
+                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler), true));
+        return getConfigurator();
+    }
+
+    /**
+     * The template binding that hides the entry of an action on the rows where it does not apply, or {@code null}
+     * when the action is offered on every row. The matching property is registered by
+     * {@link #registerRowActionVisibility}.
+     */
+    private static String hiddenBinding(ListingBundleConfigurer.RowAction<?> action, int index) {
+        return action.visibleFor() == null ? null : "${!item.rowAction" + index + "}";
+    }
+
+    /**
+     * Registers, for every action that has a condition, the property that tells a row whether the action applies, and
+     * {@code rowActionsAny}: whether any action applies, so a row with no action shows no actions column content.
+     */
+    private void registerRowActionVisibility(LitRendererBuilder<T> builder,
+            List<ListingBundleConfigurer.RowAction<T>> actions) {
+        for (int i = 0; i < actions.size(); i++) {
+            Predicate<T> visibleFor = actions.get(i).visibleFor();
+            if (visibleFor != null) {
+                builder.withProperty("rowAction" + i, visibleFor::test);
+            }
+        }
+        builder.withProperty("rowActionsAny", item -> actions.stream()
+                .anyMatch(action -> action.visibleFor() == null || action.visibleFor().test(item)));
     }
 
     @Override
@@ -482,9 +529,14 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             final ListingBundleConfigurer.FilteredFetchCallback<T> fFiltered = this.filteredFetchCallback;
             final ListingBundleConfigurer.ColumnAwareFilteredFetchCallback<T> fColAware = this.columnAwareFilteredFetchCallback;
             final Class<T> fBeanType = this.beanType;
+            final java.util.function.Supplier<QueryFilter> fQuick = this.quickFilter;
             CallbackDataProvider.FetchCallback<T, Void> wrappedFetch = q -> {
                 String text = fSearchEnabled ? fSearch.getValue() : "";
                 QueryFilter qf = fPanel != null ? fPanel.getQueryFilter().orElse(null) : null;
+                QueryFilter quick = fQuick != null ? fQuick.get() : null;
+                if (quick != null) {
+                    qf = qf == null ? quick : qf.and(quick);
+                }
                 QuerySort sort = toQuerySort(q.getSortOrders(), fBeanType);
                 queryContextTracker.update(new ListingQueryContext(text, qf, sort));
                 if (fColAware != null)
@@ -553,21 +605,17 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                                          List<ListingBundleConfigurer.RowAction<T>> actions) {
         LitRendererBuilder<T> builder = LitRendererBuilder.<T>create()
                 .actionMenu(menu -> {
+                    // A row where no action applies shows no menu at all.
+                    menu.attribute("?hidden", "${!item.rowActionsAny}");
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<T> action = actions.get(i);
-                        String functionName = "action" + i;
-                        if (action.icon() != null) {
-                            String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
-                            if (action.destructive()) {
-                                menu.withItem(iconName, action.label(), "error", functionName);
-                            } else {
-                                menu.withItem(iconName, action.label(), functionName);
-                            }
-                        } else {
-                            menu.withItem(action.label(), functionName);
-                        }
+                        String iconName = action.icon() == null ? null
+                                : "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                        menu.withItem(iconName, action.label(), action.destructive() ? "error" : null, "action" + i,
+                                hiddenBinding(action, i));
                     }
                 });
+        registerRowActionVisibility(builder, actions);
         for (int i = 0; i < actions.size(); i++) {
             final ListingBundleConfigurer.RowAction<T> action = actions.get(i);
             builder.withFunction("action" + i, (item, key) -> action.handler().accept(item));
@@ -606,7 +654,11 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<T> action = actions.get(i);
                         String functionName = "action" + i;
+                        final String hidden = hiddenBinding(action, i);
                         row.vaadinButton(b -> {
+                            if (hidden != null) {
+                                b.attribute("?hidden", hidden);
+                            }
                             if (action.icon() != null) {
                                 // EDIT → vaadin:edit,  ELLIPSIS_DOTS_V → vaadin:ellipsis-dots-v
                                 String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
@@ -623,6 +675,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                     }
                 });
 
+        registerRowActionVisibility(builder, actions);
         // Register one withFunction per action — each handler receives the row item directly.
         for (int i = 0; i < actions.size(); i++) {
             final ListingBundleConfigurer.RowAction<T> action = actions.get(i);
@@ -633,7 +686,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
 
         var col = grid.addColumn(litRenderer);
         col.setKey("__actions");
-        col.setHeader("Actions");
+        col.setHeader(LocalizationProvider.localize("Actions", "listing_bundle.actions"));
         col.setAutoWidth(true);
         col.setFlexGrow(0);
         col.setFrozenToEnd(true);

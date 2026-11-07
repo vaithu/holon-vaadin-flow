@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -26,7 +27,7 @@ public class SplitLayoutDemoView extends Div {
                 "SplitLayoutBuilder provides a fluent API for Vaadin SplitLayout. "
                 + "Configure primary/secondary components, orientation, and splitter position.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(horizontalExample());
         examples.add(verticalExample());

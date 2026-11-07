@@ -18,6 +18,8 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.shared.HasTooltip;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,7 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
         extends AbstractComponentConfigurator<EntityCreationForm, C>
         implements EntityCreationFormConfigurator<C> {
 
+    private static final Log log = LogFactory.getLog(AbstractEntityCreationFormConfigurator.class);
     private final List<BreadcrumbsItem> breadcrumbItems = new ArrayList<>();
     private String title;
     private String subtitle;
@@ -91,6 +94,8 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
     public C headerAction(Component... components) {
         if (components != null) {
             getViewMode().ifPresentOrElse(viewMode -> {
+                log.info("The viewmode is " + viewMode);
+                System.out.println(viewMode);
                 if (viewMode == ViewMode.MOBILE) {
                     headerActions.add(buildOverflowMenu(components));
                 } else {
@@ -133,7 +138,7 @@ public abstract class AbstractEntityCreationFormConfigurator<C extends EntityCre
      * @return A {@link MenuBar} component acting as the overflow trigger
      */
     private Component buildOverflowMenu(Component[] components) {
-        MenuBar menuBar = new MenuBar();
+        MenuBar menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
         menuBar.addClassName("hdr-overflow-menu");
         menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE, MenuBarVariant.LUMO_ICON);
         menuBar.addThemeName("hdr-overflow");

@@ -7,9 +7,13 @@ import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultEntityCreationFormConfigurator;
 import com.iyensoft.vaadin.flow.components.EntityCreationForm;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
+import com.iyensoft.vaadin.flow.components.FormViewUtils;
 import com.iyensoft.vaadin.flow.components.StickyActionBar;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Configurator for {@link EntityCreationForm} components.
@@ -33,6 +37,57 @@ public interface EntityCreationFormConfigurator<C extends EntityCreationFormConf
     C barAction(Component... components);
 
     C sticky(boolean sticky);
+
+    /**
+     * Overload of {@link #headerAction(Component...)} that also accepts
+     * {@link FormViewUtils.MirroredButton}s — for each one, its
+     * {@link FormViewUtils.MirroredButton#header header} button is used automatically,
+     * so a header/bar button pair created via {@link FormViewUtils#mirroredButton(String, boolean)}
+     * can be passed directly here (and to {@link #barAction(Object...)}) without the caller
+     * having to write {@code .header} / {@code .bar} themselves.
+     *
+     * <pre>{@code
+     * var save = FormViewUtils.mirroredButton("Save", true);
+     * // ...
+     * .headerAction(save)   // instead of .headerAction(save.header)
+     * .barAction(save)      // instead of .barAction(save.bar)
+     * }</pre>
+     *
+     * @param items a mix of plain {@link Component}s and/or {@link FormViewUtils.MirroredButton}s
+     * @return this (fluent)
+     */
+    default C headerAction(Object... items) {
+        return headerAction(resolveActionComponents(items, true));
+    }
+
+    /**
+     * Overload of {@link #barAction(Component...)} that also accepts
+     * {@link FormViewUtils.MirroredButton}s — see {@link #headerAction(Object...)}.
+     *
+     * @param items a mix of plain {@link Component}s and/or {@link FormViewUtils.MirroredButton}s
+     * @return this (fluent)
+     */
+    default C barAction(Object... items) {
+        return barAction(resolveActionComponents(items, false));
+    }
+
+    private static Component[] resolveActionComponents(Object[] items, boolean header) {
+        List<Component> components = new ArrayList<>();
+        if (items != null) {
+            for (Object item : items) {
+                if (item instanceof FormViewUtils.MirroredButton mirrored) {
+                    components.add(header ? mirrored.header : mirrored.bar);
+                } else if (item instanceof Component component) {
+                    components.add(component);
+                } else if (item != null) {
+                    throw new IllegalArgumentException(
+                            "Unsupported action type: " + item.getClass().getName()
+                                    + " — expected a Component or a FormViewUtils.MirroredButton");
+                }
+            }
+        }
+        return components.toArray(Component[]::new);
+    }
 
     static BaseEntityCreationFormConfigurator configure(EntityCreationForm form) {
         return new DefaultEntityCreationFormConfigurator(form);

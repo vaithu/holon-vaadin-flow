@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -33,7 +34,7 @@ public class MaterialHeaderDemoView extends Div {
         var description = new Paragraph(
                 "Material 3 content header with explicit breadcrumb, media, headline, subtitle, "
                         + "details, tags, trailing actions and an overflow menu.");
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(smallExample());
         examples.add(mediumExample());

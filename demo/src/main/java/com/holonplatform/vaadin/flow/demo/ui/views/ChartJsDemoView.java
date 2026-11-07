@@ -14,6 +14,7 @@ import com.vaadin.flow.router.Route;
 
 import java.util.List;
 import java.util.Map;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -66,7 +67,7 @@ public class ChartJsDemoView extends Div {
                 "ChartJsData / ChartJsConfig typed model for full control. " +
                 "Chart.js itself is loaded lazily from the jsDelivr CDN on first render.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(barExample());
         examples.add(lineExample());

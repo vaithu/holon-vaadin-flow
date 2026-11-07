@@ -64,7 +64,13 @@ public class DefaultColumnBuilder implements ColumnBuilder {
     /** Asymmetric: explicit ColSpan constant → uses raw gridSpan directly. */
     @Override
     public ColumnBuilder at(ViewMode mode, ColSpan colSpan) {
-        columnDiv.addClassName(mode.toCssClass("col-span-" + colSpan.getGridSpan()));
+        columnDiv.addClassName(mode.toCssClass(colSpan.getCssClass()));
+        return this;
+    }
+
+    @Override
+    public ColumnBuilder span(ColSpan colSpan) {
+        columnDiv.addClassName(colSpan.getCssClass());
         return this;
     }
 

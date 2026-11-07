@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.CollaborationFormSupport;
@@ -97,7 +98,7 @@ public class CollaborationFormSupportDemoView extends Div {
     public CollaborationFormSupportDemoView() {
         addClassName("app-view");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(optionAExample(), signalsExample(), liveCollabExample());
 
         add(
@@ -171,7 +172,7 @@ public class CollaborationFormSupportDemoView extends Div {
         var containerB = buildFormCard(
                 "Option B — autoBindFields(holder)", collabB, formB, saveBtnB);
 
-        var row = ResponsiveDiv.flex()
+        var row = Responsive.flex()
                 .column().gapM()
                 .desktop().row().gapL().end()
                 .add(containerA, containerB)
@@ -245,7 +246,7 @@ public class CollaborationFormSupportDemoView extends Div {
         toolbar.setAlignItems(Alignment.CENTER);
         toolbar.setFlexGrow(1, statusBadge);
 
-        var container = ResponsiveDiv.flex().column().gapS().build();
+        var container = Responsive.flex().column().gapS().build();
         container.add(toolbar, formWrapper);
 
         return new DemoExample("Signals — enabledSignal() binds external components reactively", container, """
@@ -341,7 +342,7 @@ public class CollaborationFormSupportDemoView extends Div {
                              "receives a real-time invitation toast via CE CollaborationMap.")
                 .build();
 
-        var panelRow = ResponsiveDiv.flex()
+        var panelRow = Responsive.flex()
                 .column().gapM()
                 .desktop().row().gapL().end()
                 .add(panelA, panelB)

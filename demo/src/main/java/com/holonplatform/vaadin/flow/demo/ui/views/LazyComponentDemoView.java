@@ -17,6 +17,7 @@ import com.vaadin.flow.router.Route;
 
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -46,7 +47,7 @@ public class LazyComponentDemoView extends Div {
                 "expensive components inside Dialogs, Tabs, or any container that is " +
                 "conditionally added to the component tree.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(inDialogExample());

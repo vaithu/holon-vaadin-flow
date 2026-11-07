@@ -348,3 +348,33 @@
 }
 
 
+
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE  (.app-page — the mockups' page: a full-bleed header band, then
+   content inset by the page margin; use instead of .app-view when the
+   page starts with a MaterialHeader)
+   ══════════════════════════════════════════════════════════════ */
+.app-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding-block-end: 28px;
+  background: var(--surface-1);
+}
+
+.app-page > :not(.material-header) {
+  margin-inline: 28px;
+}
+
+/* A listing's toolbar is a full-bleed strip like the header; the table card below stays inset. */
+.app-page > .listing-bundle > .grid-toolbar {
+  margin-inline: -28px;
+  width: calc(100% + 56px);
+  margin-block-end: 12px;
+}
+
+.app-page > .listing-bundle > .grid-toolbar .grid-toolbar__row {
+  padding-inline: 28px;
+}

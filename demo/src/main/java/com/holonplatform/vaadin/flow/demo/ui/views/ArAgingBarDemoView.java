@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.ArAgingBar;
 import com.vaadin.flow.component.html.Div;
@@ -42,7 +43,7 @@ public class ArAgingBarDemoView extends Div {
                 "Consumer<> overloads: header(), content() (with inner segment()), and footer(). " +
                 "All public setters return 'this' for runtime mutation after initial build."));
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(
                 variantsExample(),
                 arAgingExample(),

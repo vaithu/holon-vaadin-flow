@@ -131,12 +131,6 @@ vaadin-app-layout::part(content) {
    Requires viewport-fit=cover.
    ══════════════════════════════════════════════════════════════ */
 
-/* Left/right insets matter in landscape on notched phones */
-vaadin-app-layout::part(navbar) {
-  padding-left: max(var(--shell-content-padding, 1rem), var(--hv-safe-left));
-  padding-right: max(var(--shell-content-padding, 1rem), var(--hv-safe-right));
-}
-
 /* Top navbar (layouts without nav-bottom): only when installed as a PWA, because
    in a normal browser tab the browser chrome already sits above the notch. */
 @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -149,13 +143,6 @@ vaadin-app-layout::part(navbar) {
   }
 }
 
-/* Bottom navbar: it owns the home-indicator inset. Same breakpoint Vaadin uses to
-   move a touch-optimised navbar to the bottom. */
-@media (max-width: 800px), (max-height: 600px) {
-  vaadin-app-layout.nav-bottom::part(navbar) {
-    padding-bottom: var(--hv-safe-bottom);
-  }
-}
 
 /* Top-navbar layouts: scrolling content must not end under the home indicator */
 vaadin-app-layout:not(.nav-bottom)::part(content) {

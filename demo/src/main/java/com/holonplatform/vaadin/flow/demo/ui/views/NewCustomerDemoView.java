@@ -23,7 +23,6 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -33,7 +32,9 @@ import java.util.Set;
  * <h3>Component mapping</h3>
  * <ul>
  *   <li>Page scaffold      → {@link EntityCreationForm} via {@code Components.entityCreationForm()}</li>
- *   <li>6 step cards       → {@link FormStepCard} via {@code Components.formStepCard()}</li>
+ *   <li>6 step cards       → {@link FormStepCard} via {@code Components.formStepCard()} — step
+ *                            number / total-steps counters are assigned automatically by the
+ *                            form, no {@code .stepNumber()}/{@code .totalSteps()} needed</li>
  *   <li>Step form bodies   → {@link EntityFormPanel} per step (bean-mode, {@code .noFooter()})</li>
  *   <li>Custom inputs      → {@code Input.*} passed via {@code .bind(fieldName, input)}</li>
  *   <li>Toggle rows        → {@code Input.boolean_().asSwitch()} in extra step content</li>
@@ -43,6 +44,11 @@ import java.util.Set;
  *   <li>Sticky save bar    → wired through {@link EntityCreationForm#setStatus} /
  *                            {@link EntityCreationForm#setProgress} via {@code withPostProcessor}</li>
  * </ul>
+ *
+ * <p>Progress tracking, the draft badge, and step-state transitions (PENDING → CURRENT → DONE)
+ * are all wired via {@link FormViewUtils} without the view having to separately track a
+ * {@code List<EntityFormPanel<?>>} — the panels are found automatically by walking the form's
+ * steps (see {@link FormStepCard#findContentPanels()}).</p>
  */
 @PageTitle("New Customer — CRM Demo")
 @Route(value = "new-customer-crm", layout = DemoMainLayout.class)
@@ -55,7 +61,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
 
     public NewCustomerDemoView() {
 
-        ViewMode viewMode = ViewModeContext.getCurrent().orElse(ViewMode.DESKTOP);
+        ViewMode viewMode = ViewModeContext.getCurrent();
 
 
         // Only extract the inputs that genuinely need to be accessible outside their panel:
@@ -78,12 +84,9 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
         EntityFormPanel<FinancialBean>    finPanel     = buildFinancialPanel();
         EntityFormPanel<TagsBean>         tagsPanel    = buildTagsPanel();
 
-        List<EntityFormPanel<?>> allPanels =
-                List.of(orgPanel, contactPanel, addrPanel, finPanel, tagsPanel);
-
-        // ── FormStepCards ─────────────────────────────────────────────────
+        // ── FormStepCards — step number / total are assigned automatically once added
+        //    to the EntityCreationForm below, so no .stepNumber()/.totalSteps() here ─
         FormStepCard step1 = Components.formStepCard()
-                .stepNumber(1).totalSteps(6)
                 .title("Organization").subtitle("The legal entity you're adding")
                 .helpText("Account ID is system-generated and immutable. "
                         + "Legal name is used on invoices and tax documents.")
@@ -91,7 +94,6 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .build();
 
         FormStepCard step2 = Components.formStepCard()
-                .stepNumber(2).totalSteps(6)
                 .title("Primary contact").subtitle("The main person we communicate with")
                 .content(
                         contactPanel,
@@ -100,7 +102,6 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .build();
 
         FormStepCard step3 = Components.formStepCard()
-                .stepNumber(3).totalSteps(6)
                 .title("Address").subtitle("Billing & shipping addresses")
                 .content(
                         addrPanel,
@@ -108,31 +109,25 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .build();
 
         FormStepCard step4 = Components.formStepCard()
-                .stepNumber(4).totalSteps(6)
                 .title("Financial & tax").subtitle("Invoicing setup · required for bill generation")
-                .state(FormStepCard.StepState.PENDING)
                 .content(finPanel)
                 .build();
 
         FormStepCard step5 = Components.formStepCard()
-                .stepNumber(5).totalSteps(6)
                 .title("Assignment & plan").subtitle("Who's responsible and what tier")
-                .state(FormStepCard.StepState.PENDING)
                 .content(buildAssignmentContent())
                 .build();
 
         FormStepCard step6 = Components.formStepCard()
-                .stepNumber(6).totalSteps(6)
                 .title("Tags, source & notes").subtitle("Optional but helps with segmentation")
-                .state(FormStepCard.StepState.PENDING)
                 .content(buildTagsComboBox(), tagsPanel)
                 .build();
 
-        // ── Buttons whose click listeners are wired inside withPostProcessor ─
-        var saveHdrBtn    = Components.button().text("Save customer").primary().build();
-        var saveBarBtn    = Components.button().text("Save customer").primary().build();
-        var discardHdrBtn = Components.button().text("Discard").build();
-        var discardBarBtn = Components.button().text("Discard").build();
+        // ── Header/bar twin buttons — one declaration + one onClick wires both places ─
+        var save           = FormViewUtils.mirroredButton("Save customer", true);
+        var discard         = FormViewUtils.mirroredButton("Discard", false);
+        var saveAddAnother  = FormViewUtils.mirroredButton("Save & add another", false);
+        var saveAsTemplate  = Components.button().text("Save as template").build();
 
         // ── EntityCreationForm — single declarative chain ─────────────────
         var breadcrumbPage = new BreadcrumbsItem("New customer");
@@ -147,18 +142,11 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .title("New customer")
                 .subtitle(FormViewUtils.requiredFieldsHint())
                 .badge("Unsaved draft")
-                .headerAction(
-                        discardHdrBtn,
-                        Components.button().text("Save as template").build(),
-                        Components.button().text("Save & add another").build(),
-                        saveHdrBtn)
+                .headerAction(discard, saveAsTemplate, saveAddAnother, save)
                 .steps(step1, step2, step3, step4, step5, step6)
                 .status("Draft — not saved yet", StickyActionBar.Variant.WARNING)
                 .progress("Profile", 0)
-                .barAction(
-                        discardBarBtn,
-                        Components.button().text("Save & add another").build(),
-                        saveBarBtn)
+                .barAction(discard, saveAddAnother, save)
                 .withBuildPostProcessor(f -> {
 
                     Runnable syncHeader = () -> {
@@ -170,22 +158,16 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                     accountNameInput.addValueChangeListener(e -> syncHeader.run());
                     syncHeader.run();
 
-                    // ── Progress + reactive draft badge ────────────────────
-                    FormViewUtils.wireProgressTracking(f, allPanels, "Profile", "Unsaved changes");
+                    // ── Progress + reactive draft badge — panels auto-discovered from steps ─
+                    FormViewUtils.wireProgressTracking(f, "Profile", "Unsaved changes");
 
-                    // ── Step transitions (focus-tracking) ──────────────────
-                    var transitions = FormViewUtils.stepTransitions()
-                            .addPanelStep(step1, orgPanel)
-                            .addPanelStep(step2, contactPanel)
-                            .addPanelStep(step3, addrPanel)
-                            .addPanelStep(step4, finPanel)
-                            .addClickStep(step5)
-                            .addPanelStep(step6, tagsPanel)
-                            .autoDone(step5, step6)
-                            .wire();
+                    // ── Step transitions (focus-tracking) — auto-wired from each step's
+                    //    own panel content; step5 has no EntityFormPanel so it's automatically
+                    //    treated as a click-only step ────────────────────────────────────────
+                    var transitions = FormViewUtils.autoWireStepTransitions(f);
 
                     // Init: sync progress bar with pre-filled field values
-                    FormViewUtils.updateProgress(f, allPanels, "Profile");
+                    FormViewUtils.updateProgress(f, "Profile");
 
                     // ── Save ───────────────────────────────────────────────
                     Runnable handleSave = () -> {
@@ -198,14 +180,13 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                             f.setDraftBadge("Save failed", EntityCreationForm.DraftBadgeVariant.ERROR);
                             f.setStatus("Please fix validation errors before saving",
                                     StickyActionBar.Variant.ERROR);
-                            focusFirstInvalidInput(allPanels);
+                            focusFirstInvalidInput(f);
                         }
                     };
-                    saveHdrBtn.addClickListener(e -> handleSave.run());
-                    saveBarBtn.addClickListener(e -> handleSave.run());
+                    save.onClick(handleSave);
 
                     // ── Discard ─────────────────────────────────────────────
-                    Runnable handleDiscard = () -> AlertDialog.builder()
+                    discard.onClick(() -> AlertDialog.builder()
                             .title("Discard changes?")
                             .description("All unsaved changes will be lost. This cannot be undone.")
                             .headerIcon(VaadinIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
@@ -217,9 +198,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                                 f.getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1));
                             })
                             .build()
-                            .open();
-                    discardHdrBtn.addClickListener(e -> handleDiscard.run());
-                    discardBarBtn.addClickListener(e -> handleDiscard.run());
+                            .open());
                 })
                 .build();
 
@@ -255,19 +234,27 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     // EntityFormPanel builders — one per step
     // ─────────────────────────────────────────────────────────────────────────
 
-    private static void focusFirstInvalidInput(List<EntityFormPanel<?>> panels) {
-        for (EntityFormPanel<?> panel : panels) {
-            var firstInvalid = panel.getForm().getElements()
-                    .filter(input -> input.hasValidation().map(HasValidation::isInvalid).orElse(false))
-                    .findFirst();
-            if (firstInvalid.isPresent()) {
-                var input = firstInvalid.get();
-                input.focus();
-                input.getComponent().getElement().executeJs("this.scrollIntoView({behavior:'smooth', block:'center'})");
-                return;
+    /**
+     * Focuses the first invalid input found across every panel in the form's steps —
+     * panels are auto-discovered via {@link FormStepCard#findContentPanels()}, so the
+     * caller doesn't need to separately track a panel list.
+     */
+    private static void focusFirstInvalidInput(EntityCreationForm form) {
+        for (FormStepCard step : form.getSteps()) {
+            for (EntityFormPanel<?> panel : step.findContentPanels()) {
+                var firstInvalid = panel.getForm().getElements()
+                        .filter(input -> input.hasValidation().map(HasValidation::isInvalid).orElse(false))
+                        .findFirst();
+                if (firstInvalid.isPresent()) {
+                    var input = firstInvalid.get();
+                    input.focus();
+                    input.getComponent().getElement().executeJs("this.scrollIntoView({behavior:'smooth', block:'center'})");
+                    return;
+                }
             }
         }
     }
+
 
     private EntityFormPanel<OrganizationBean> buildOrgPanel(Input<String> accountNameInput) {
         return EntityFormPanel.bean(OrganizationBean.class)
@@ -343,7 +330,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .bind("postalCode", Input.string().label("Postal code").withValue("80539").build())
                 .bind("city",       Input.string().label("City").withValue("München").build())
                 .bind("country",    Input.singleSelect(String.class).label("Country")
-                        .items("🇩🇪 Germany", "🇦🇹 Austria", "🇨🇿 Czechia", "🇫🇷 France", "🇮🇹 Italy").build())
+                        .items(" Germany", " Austria", " Czechia", " France", " Italy").build())
                 .<FormLayout>withPostProcessor((layout, property, input) -> {
                     if ("street".equals(property.getName())) layout.setColspan(input.getComponent(), 3);
                 })

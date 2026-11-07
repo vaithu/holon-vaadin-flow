@@ -23,6 +23,7 @@ import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.Mobi
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
@@ -91,7 +92,7 @@ public class BillsMasterDetailView extends Div {
 
     public BillsMasterDetailView(ProductService productService) {
         this.productService = productService;
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .slotOnce(ViewMode.MOBILE,  () -> buildLayout(ViewMode.MOBILE))
                 .slotOnce(ViewMode.DESKTOP, () -> buildLayout(ViewMode.DESKTOP))
                 .fullHeight()
@@ -103,7 +104,7 @@ public class BillsMasterDetailView extends Div {
     private MasterDetailLayout<Product> buildLayout(ViewMode viewMode) {
         MasterDetailLayout<Product> layout = Components.masterDetail(Product.class)
                 .viewMode(viewMode)
-                .withMobileSheet(Sheet.Side.RIGHT)
+                .withMobileDetail()
                 .withUrlSync(
                         p  -> String.valueOf(p.getId()),
                         id -> productService.findById(Long.parseLong(id)))
@@ -113,7 +114,7 @@ public class BillsMasterDetailView extends Div {
                         .materialHeader(h -> h
                                 .headline("Bills (AP)")
                                 .details(masterBadges())
-                                .actions(masterActions()))
+                                .trailing(masterActions()))
                         .listing(l -> l
                                 .autoCreateColumns(false)
                                 .columns("id", "name", "category", "price", "active")

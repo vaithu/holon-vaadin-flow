@@ -13,6 +13,7 @@ import com.vaadin.flow.component.popover.PopoverVariant;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -29,7 +30,7 @@ public class PopoverDemoView extends Div {
                 "Popover is a Vaadin component for creating overlays positioned next to a target component. "
                 + "It supports click, hover, and focus triggers, modal mode, arrow variants, and configurable positioning.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(positionExample());

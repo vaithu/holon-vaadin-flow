@@ -12,6 +12,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
@@ -48,7 +49,7 @@ public class ButtonGroupDemoView extends Div {
                 "vertical orientations, icon-only buttons, mixed icon+text, disabled entries, and " +
                 "a custom corner radius via the --btn-group-radius CSS property.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(iconOnlyExample());

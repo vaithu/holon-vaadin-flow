@@ -21,10 +21,20 @@ import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.ValueProvider;
 
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -41,6 +51,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
     private final List<String>                                    fragments  = new ArrayList<>();
     private final Map<String, ValueProvider<T, ?>>                properties = new LinkedHashMap<>();
     private final Map<String, SerializableBiConsumer<T, String>>  functions  = new LinkedHashMap<>();
+    private final Set<String>                                     styleSheets = new LinkedHashSet<>();
 
     @Override
     public LitRendererBuilder<T> span(Consumer<SpanElement> configurator) {
@@ -149,8 +160,55 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
     }
 
     @Override
+    public LitRendererBuilder<T> styleSheet(String... cssFileNames) {
+        if (cssFileNames != null) {
+            styleSheets.addAll(Arrays.asList(cssFileNames));
+        }
+        return this;
+    }
+
+    /**
+     * Class tokens of the library mapped to the stylesheet that defines them. Every module of the library may add a
+     * {@value #STYLESHEETS_RESOURCE} file ({@code class-token=stylesheet.css} per line), so this module does not
+     * have to know the stylesheets of the modules that depend on it.
+     */
+    private static final String STYLESHEETS_RESOURCE = "META-INF/holon/lit-renderer-stylesheets.properties";
+
+    private static Map<String, String> librarySheets;
+
+    private static synchronized Map<String, String> librarySheets() {
+        if (librarySheets == null) {
+            Map<String, String> sheets = new LinkedHashMap<>();
+            try {
+                Enumeration<URL> urls = DefaultLitRendererBuilder.class.getClassLoader()
+                        .getResources(STYLESHEETS_RESOURCE);
+                while (urls.hasMoreElements()) {
+                    Properties properties = new Properties();
+                    try (InputStream in = urls.nextElement().openStream()) {
+                        properties.load(in);
+                    }
+                    properties.forEach((token, css) -> sheets.put(String.valueOf(token), String.valueOf(css)));
+                }
+            } catch (IOException e) {
+                // A registry that cannot be read only means no automatic loading; stylesheet(...) still works.
+            }
+            librarySheets = sheets;
+        }
+        return librarySheets;
+    }
+
+    @Override
     public LitRenderer<T> build() {
         String template = String.join("", fragments);
+        Set<String> needed = new LinkedHashSet<>(styleSheets);
+        librarySheets().forEach((token, css) -> {
+            if (template.contains(token)) {
+                needed.add(css);
+            }
+        });
+        if (!needed.isEmpty()) {
+            StyleSheetSupport.require(needed.toArray(new String[0]));
+        }
         LitRenderer<T> renderer = LitRenderer.of(template);
         properties.forEach(renderer::withProperty);
         // Use the unambiguous SerializableConsumer overload to avoid requiring jackson-databind
@@ -487,26 +545,33 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         private String triggerAriaLabel = "More actions";
         private final List<Item> items = new ArrayList<>();
 
-        private record Item(String iconName, String label, String theme, String functionName) {}
+        private record Item(String iconName, String label, String theme, String functionName, String hiddenBinding) {}
 
         @Override public ActionMenuElement triggerIcon(String iconName)       { this.triggerIcon = iconName;      return this; }
         @Override public ActionMenuElement triggerAriaLabel(String ariaLabel) { this.triggerAriaLabel = ariaLabel; return this; }
 
         @Override
         public ActionMenuElement withItem(String label, String functionName) {
-            items.add(new Item(null, label, null, functionName));
+            items.add(new Item(null, label, null, functionName, null));
             return this;
         }
 
         @Override
         public ActionMenuElement withItem(String iconName, String label, String functionName) {
-            items.add(new Item(iconName, label, null, functionName));
+            items.add(new Item(iconName, label, null, functionName, null));
             return this;
         }
 
         @Override
         public ActionMenuElement withItem(String iconName, String label, String theme, String functionName) {
-            items.add(new Item(iconName, label, theme, functionName));
+            items.add(new Item(iconName, label, theme, functionName, null));
+            return this;
+        }
+
+        @Override
+        public ActionMenuElement withItem(String iconName, String label, String theme, String functionName,
+                String hiddenBinding) {
+            items.add(new Item(iconName, label, theme, functionName, hiddenBinding));
             return this;
         }
 
@@ -528,7 +593,12 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
             for (Item item : items) {
                 sb.append("<vaadin-button theme=\"tertiary");
                 if (item.theme() != null) sb.append(' ').append(item.theme());
-                sb.append('"')
+                sb.append('"');
+                if (item.hiddenBinding() != null) {
+                    sb.append(" ?hidden=\"").append(item.hiddenBinding()).append('"');
+                }
+                sb
+
                         // Close the panel, then invoke the registered server function with no args.
                         .append(" @click=\"${(e) => { e.currentTarget.closest('details')")
                         .append(".removeAttribute('open'); ").append(item.functionName()).append("(); }}\">");

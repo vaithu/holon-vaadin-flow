@@ -30,10 +30,10 @@
    Bordered modifier — wraps the whole panel in a card-like container
    -------------------------------------------------------------------------- */
 .entity-form-panel--bordered {
-    border        : 1px solid var(--color-border, #e4e4e7);
+    border        : var(--border-default);
     border-radius : var(--radius-md, 0.5rem);
     padding       : var(--space-4, 1rem);
-    background    : var(--color-surface, #fff);
+    background    : var(--surface-0);
 }
 
 /* When bordered, the title acts as a section header inside the card:
@@ -41,7 +41,7 @@
 .entity-form-panel--bordered .entity-form-panel__title {
     margin-top    : calc(var(--space-4, 1rem) * -0.25);
     padding-bottom: var(--space-3, 0.75rem);
-    border-bottom : 1px solid var(--color-border, #e4e4e7);
+    border-bottom : var(--border-default);
 }
 
 /* --------------------------------------------------------------------------
@@ -49,8 +49,8 @@
    -------------------------------------------------------------------------- */
 .entity-form-panel__title {
     font-size   : var(--font-size-lg, 1.125rem);
-    font-weight : var(--font-weight-semibold, 600);
-    color       : var(--color-foreground, #18181b);
+    font-weight : var(--type-wt-h4);
+    color       : var(--text-primary);
     line-height : 1.4;
     /* No bottom border by default — only added in --bordered context above */
 }
@@ -75,12 +75,96 @@
     flex-wrap      : wrap;
     gap            : var(--space-2, 0.5rem);
     padding-top    : var(--space-3, 0.75rem);
-    border-top     : 1px solid var(--color-border, #e4e4e7);
+    border-top     : var(--border-default);
     width          : 100%;
     box-sizing     : border-box;
 }
 
 /* ── Button visual order via CSS `order` ─────────────────────────────────── */
+
+/* Footer button skin — shared sizing and interaction polish */
+.entity-form-panel__footer > .entity-form-panel__btn-save,
+.entity-form-panel__footer > .entity-form-panel__btn-save-new,
+.entity-form-panel__footer > .entity-form-panel__btn-clear,
+.entity-form-panel__footer > .entity-form-panel__btn-cancel {
+    min-height    : 2.5rem;
+    padding       : 0 1rem;
+    border-radius : 0.5rem;
+    font-weight   : 600;
+    letter-spacing: 0.01em;
+    transition    : transform 120ms ease,
+                    box-shadow 120ms ease,
+                    background-color 120ms ease,
+                    border-color 120ms ease,
+                    color 120ms ease;
+}
+
+.entity-form-panel__footer > .entity-form-panel__btn-save:hover,
+.entity-form-panel__footer > .entity-form-panel__btn-save-new:hover,
+.entity-form-panel__footer > .entity-form-panel__btn-clear:hover,
+.entity-form-panel__footer > .entity-form-panel__btn-cancel:hover {
+    transform : translateY(-1px);
+}
+
+.entity-form-panel__footer > .entity-form-panel__btn-save:focus-within,
+.entity-form-panel__footer > .entity-form-panel__btn-save-new:focus-within,
+.entity-form-panel__footer > .entity-form-panel__btn-clear:focus-within,
+.entity-form-panel__footer > .entity-form-panel__btn-cancel:focus-within {
+    box-shadow : var(--shadow-focus);
+}
+
+/* Save — primary action */
+.entity-form-panel__btn-save {
+    box-shadow       : var(--shadow-xs);
+}
+
+.entity-form-panel__btn-save::part(base) {
+    background-color : var(--brand-500);
+    border           : 1px solid var(--brand-500);
+    color            : var(--text-inverse);
+}
+
+.entity-form-panel__btn-save:hover::part(base) {
+    background-color : var(--brand-600);
+    border-color     : var(--brand-600);
+}
+
+.entity-form-panel__btn-save-new::part(base) {
+    background-color : var(--surface-0);
+    border           : 1px solid var(--border-default);
+    color            : var(--text-primary);
+}
+
+.entity-form-panel__btn-save-new:hover::part(base) {
+    background-color : var(--surface-2);
+    border-color     : var(--border-strong);
+}
+
+/* Clear / Reset — warm warning tone because it wipes the form */
+.entity-form-panel__btn-clear::part(base) {
+    background-color : var(--warn-light);
+    border           : 1px solid var(--warn);
+    color            : var(--warn-dark);
+}
+
+.entity-form-panel__btn-clear:hover::part(base) {
+    background-color : var(--surface-3);
+    border-color     : var(--warn-dark);
+    color            : var(--warn-dark);
+}
+
+/* Cancel — cooler neutral tone because it aborts the current action */
+.entity-form-panel__btn-cancel::part(base) {
+    background-color : var(--surface-2);
+    border           : 1px solid var(--border-default);
+    color            : var(--text-secondary);
+}
+
+.entity-form-panel__btn-cancel:hover::part(base) {
+    background-color : var(--surface-3);
+    border-color     : var(--border-strong);
+    color            : var(--text-primary);
+}
 
 /* Save — DOM-first for keyboard Enter, visually rightmost */
 .entity-form-panel__btn-save     { order: 10; }
@@ -235,9 +319,9 @@
 .entity-form-panel--readonly vaadin-date-picker[readonly]::part(input-field),
 .entity-form-panel--readonly vaadin-date-time-picker[readonly]::part(input-field),
 .entity-form-panel--readonly vaadin-select[readonly]::part(input-field) {
-    background    : var(--color-surface-muted, #f4f4f5) !important;
+    background    : var(--surface-2) !important;
     border-color  : transparent !important;
-    box-shadow    : inset 0 0 0 1px var(--color-border, #e4e4e7) !important;
+    box-shadow    : inset 0 0 0 1px var(--border-default) !important;
     cursor        : default;
 }
 
@@ -250,7 +334,7 @@
 .entity-form-panel--readonly vaadin-combo-box[readonly]:focus-within::part(input-field),
 .entity-form-panel--readonly vaadin-date-picker[readonly]:focus-within::part(input-field),
 .entity-form-panel--readonly vaadin-select[readonly]:focus-within::part(input-field) {
-    box-shadow : inset 0 0 0 1px var(--color-border, #e4e4e7) !important;
+    box-shadow : inset 0 0 0 1px var(--border-default) !important;
 }
 
 /* ── TextArea in a CSS-grid panel always spans the full row ── */

@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui;
 
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -34,7 +35,7 @@ public class DemoExample extends ResponsiveDiv {
 
         var codePane = new Div(pre);
 
-        Div container = ResponsiveDiv.flex().column().gapM().marginS().build();
+        Div container = Responsive.flex().column().gapM().marginS().build();
 
         // Keep the builder reference so we can access getContentContainer() after configuration.
         // withContainer() creates an internal SyncableContentContainer (copying CSS classes from
@@ -44,7 +45,7 @@ public class DemoExample extends ResponsiveDiv {
                 .withLazyTab("Preview", () -> preview)
                 .withLazyTab("Code", () -> codePane);
 
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .add(heading, lazyTabs.getTabs(), lazyTabs.getContentContainer());
     }
 

@@ -40,7 +40,7 @@ public class PaginationDemoView extends Div {
                 "and PaginationEllipsis (gap indicator). " +
                 "All click handling is done via Vaadin's ClickNotifier — no routing is enforced.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(withEllipsisExample());

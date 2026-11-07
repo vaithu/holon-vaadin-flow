@@ -1,12 +1,13 @@
 package com.iyensoft.vaadin.flow.components;
 
-import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.builders.FormStepCardBuilder;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 
 import java.io.Serial;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A form step card — a styled {@link Panel} that represents one step in a multi-step form.
@@ -51,6 +52,7 @@ public class FormStepCard extends Panel {
 
     private StepState currentState;
     private Span      badge;
+    private Span      counter;
     private int       stepNumber;
 
     /** Constructor — also used directly by {@link com.iyensoft.vaadin.flow.components.builders.FormStepCardBuilder}. */
@@ -84,8 +86,69 @@ public class FormStepCard extends Panel {
 
     /** Called by builders to hand off the badge span after DOM assembly. */
     public void initBadge(Span badge, int stepNumber) {
+        initStepMeta(badge, null, stepNumber);
+    }
+
+    /**
+     * Called by builders to hand off the badge and "STEP N OF M" counter spans after DOM assembly.
+     *
+     * @param badge      the numbered/check-marked badge span
+     * @param counter    the "STEP N OF M" counter span; may be {@code null}
+     * @param stepNumber the initial step number
+     */
+    public void initStepMeta(Span badge, Span counter, int stepNumber) {
         this.badge      = badge;
+        this.counter    = counter;
         this.stepNumber = stepNumber;
+    }
+
+    /**
+     * Updates the step number and total-step count shown in the badge and the
+     * "STEP N OF M" counter, without rebuilding the card.
+     *
+     * <p>Called automatically by {@link EntityCreationForm} whenever its step list
+     * changes (initial {@code .steps(...)} / {@code .step(...)} build-time calls, and
+     * runtime {@link EntityCreationForm#addStep(FormStepCard)} calls), so callers normally
+     * no longer need to pass {@code stepNumber}/{@code totalSteps} explicitly to
+     * {@link com.iyensoft.vaadin.flow.components.builders.FormStepCardBuilder} — the values
+     * set there only matter if the card is used standalone, outside an {@link EntityCreationForm}.</p>
+     *
+     * @param stepNumber 1-based position of this step among its siblings
+     * @param totalSteps total number of steps in the form
+     * @return this (fluent)
+     */
+    public FormStepCard renumber(int stepNumber, int totalSteps) {
+        this.stepNumber = stepNumber;
+        if (badge != null) {
+            badge.setText(currentState == StepState.DONE ? "✓" : String.valueOf(stepNumber));
+        }
+        if (counter != null) {
+            counter.setText("STEP " + stepNumber + " OF " + totalSteps);
+        }
+        return this;
+    }
+
+    /**
+     * Recursively walks this step's content looking for {@link EntityFormPanel} instances,
+     * so a caller never has to separately track "which panel belongs to which step" —
+     * see {@link FormViewUtils#wireProgressTracking(EntityCreationForm, String, String)} and
+     * {@link FormViewUtils#autoWireStepTransitions(EntityCreationForm)}, which use this to
+     * auto-discover the panels of every step in a form.
+     *
+     * @return the {@link EntityFormPanel}s found in this step's content, in DOM order
+     *         (empty if the step has no panel content, e.g. a purely informational step)
+     */
+    public List<EntityFormPanel<?>> findContentPanels() {
+        List<EntityFormPanel<?>> result = new ArrayList<>();
+        collectPanels(this, result);
+        return result;
+    }
+
+    private static void collectPanels(Component component, List<EntityFormPanel<?>> out) {
+        if (component instanceof EntityFormPanel<?> panel) {
+            out.add(panel);
+        }
+        component.getChildren().forEach(child -> collectPanels(child, out));
     }
 
     /**

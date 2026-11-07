@@ -25,6 +25,10 @@ import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.core.query.QueryFilter;
+import com.iyensoft.vaadin.flow.components.ChipGroup;
+import com.iyensoft.vaadin.flow.internal.components.masterdetail.MobileDetailHost;
+import com.iyensoft.vaadin.flow.internal.components.masterdetail.PushMobileDetailHost;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.UrlSelectionSync;
 import com.vaadin.flow.component.Component;
@@ -57,8 +61,8 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
     /** Viewport mode; when mobile the detail panel is not added to the DOM at build time. */
     private ViewMode viewMode;
 
-    /** Optional Sheet to wrap the detail panel in on mobile. */
-    private Sheet mobileSheet;
+    /** Optional host of the detail on mobile (Sheet overlay or pushed screen). */
+    private MobileDetailHost mobileHost;
 
     /** Optional override for the CSS part name used by SelectionHighlighter. */
     private String highlightPartName;
@@ -113,20 +117,9 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
     }
 
     @Override
-    public C withMobileSheet(Sheet sheet) {
-        this.mobileSheet = sheet;
+    public C withMobileDetail() {
+        this.mobileHost = new PushMobileDetailHost();
         return getConfigurator();
-    }
-
-    @Override
-    public C withMobileSheet(Sheet.Side side) {
-        this.mobileSheet = Sheet.builder(side).fullscreenOnMobile(true).build();
-        return getConfigurator();
-    }
-
-    /** Returns the configured mobile Sheet, or {@code null} if none. */
-    private Sheet getMobileSheet() {
-        return mobileSheet;
     }
 
     @Override
@@ -142,7 +135,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
 
     @Override
     public C lazyDetail(Consumer<MasterDetailConfigurator.DetailOptions<T>> setup) {
-        if (!isMobile() || mobileSheet == null) {
+        if (!isMobile() || mobileHost == null) {
             // Non-mobile or no Sheet: execute setup eagerly at build time.
             DefaultDetailOptions<T> opts = new DefaultDetailOptions<>(new Div());
             setup.accept(opts);
@@ -157,7 +150,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         // in heap for the entire session lifetime — a significant leak at scale.
         // After first tap, setupRef and nodeRef are nulled so the consumer lambda and the
         // DefaultDetailOptions (and any view-level captures) are immediately eligible for GC.
-        final Sheet localSheet = mobileSheet;
+        final MobileDetailHost localHost = mobileHost;
         final MasterDetailLayout<T> layout = getComponent();
         final List<SerializableConsumer<Object>> dispatchers = new ArrayList<>();
         final boolean[] initialized = { false };
@@ -175,29 +168,28 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
                 collectSyncAware(nodeRef[0].getDiv(), dispatchers);
                 dispatchers.addAll(nodeRef[0].getSyncHandlers());
 
-                // Distribute to Sheet slots (same logic as wireMobileSheet).
+                // Distribute to the mobile host slots (same logic as wireMobileDetail).
                 MaterialHeader dh = nodeRef[0].getDetailHeader();
                 Footer df   = nodeRef[0].getDetailFooter();
                 List<Component> body = nodeRef[0].getBodyComponents();
                 if (dh != null) {
-                    dh.addToTrailing(localSheet.getCloseButton());
-                    localSheet.setHeader(dh);
-                    localSheet.addClassName("mdl-rich-header");
+                    localHost.decorateHeader(dh);
+                    localHost.setHeader(dh);
                 }
                 if (!body.isEmpty()) {
-                    localSheet.setContent(body.toArray(new Component[0]));
+                    localHost.setContent(body.toArray(new Component[0]));
                 }
                 if (df != null) {
-                    localSheet.setFooter(df);
+                    localHost.setFooter(df);
                 }
 
-                layout.add(localSheet);
+                localHost.attach(layout);
                 // Release one-shot state so GC can collect early.
                 nodeRef[0] = null;
                 setupRef[0] = null;
             }
             dispatchers.forEach(h -> h.accept(item));
-            localSheet.open();
+            localHost.open();
         });
         return getConfigurator();
     }
@@ -288,9 +280,8 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         DefaultDetailOptions<T> opts = new DefaultDetailOptions<>(new Div());
         configure.accept(opts);
         if (isMobile()) {
-            Sheet sheet = getMobileSheet();
-            if (sheet != null) {
-                wireMobileSheet(opts, sheet);
+            if (mobileHost != null) {
+                wireMobileDetail(opts, mobileHost);
             } else {
                 // No Sheet: register explicit handlers only; nothing is attached to DOM.
                 opts.getSyncHandlers().forEach(h ->
@@ -303,20 +294,11 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
     }
 
     /**
-     * Wires a fully-configured detail panel into a mobile {@link Sheet}.
-     *
-     * <p>Maps the three logical slots of the detail panel to the three Sheet slots:</p>
-     * <ul>
-     *   <li>detail {@code MaterialHeader}  → {@code sheet.setHeader(...)} + injects the Sheet's
-     *       own close button so the user can dismiss the Sheet</li>
-     *   <li>body components (non-{@code MaterialHeader}, non-Footer children) →
-     *       {@code sheet.setContent(...)}</li>
-     *   <li>detail {@code Footer}  → {@code sheet.setFooter(...)}</li>
-     * </ul>
-     *
-     * <p>If no detail header was configured the Sheet keeps its built-in back/close header.</p>
+     * Wires a fully-configured detail panel into the mobile detail host (Sheet overlay or
+     * pushed screen): detail {@code MaterialHeader} → header, body components → content,
+     * detail {@code Footer} → footer. The host adds its own close/back affordance to the header.
      */
-    private void wireMobileSheet(DefaultDetailOptions<T> opts, Sheet sheet) {
+    private void wireMobileDetail(DefaultDetailOptions<T> opts, MobileDetailHost host) {
         List<SerializableConsumer<Object>> dispatchers = new ArrayList<>();
         collectSyncAware(opts.getDiv(), dispatchers);
         dispatchers.addAll(opts.getSyncHandlers());
@@ -326,21 +308,19 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         List<Component> body = opts.getBodyComponents();
 
         if (detailHeader != null) {
-            // Preserve close UX: inject the Sheet's own close button into the custom header.
-            detailHeader.addToTrailing(sheet.getCloseButton());
-            sheet.setHeader(detailHeader);
-            sheet.addClassName("mdl-rich-header");
+            host.decorateHeader(detailHeader);
+            host.setHeader(detailHeader);
         }
         if (!body.isEmpty()) {
-            sheet.setContent(body.toArray(new Component[0]));
+            host.setContent(body.toArray(new Component[0]));
         }
         if (detailFooter != null) {
-            sheet.setFooter(detailFooter);
+            host.setFooter(detailFooter);
         }
 
         dispatchers.forEach(h -> getComponent().addSyncDispatcher(item -> h.accept(item)));
-        getComponent().addSyncDispatcher(__ -> sheet.open());
-        getComponent().add(sheet);
+        getComponent().addSyncDispatcher(__ -> host.open());
+        host.attach(getComponent());
     }
 
     // ── AbstractComponentConfigurator plumbing ────────────────────────────────
@@ -437,6 +417,8 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         private final MasterDetailConfigurator.ContextualItemIndexProvider<T> contextualItemIndexProvider;
         private SerializableFunction<T, ?> selectionKeyExtractor;
         private ListingBundle<?> builtBundle;
+        private DefaultChipsOptions chipsOptions;
+        private QueryFilter activeChipFilter;
 
         DefaultMasterOptions(Div div, MasterDetailLayout<T> layout,
                              Class<T> beanType, PropertySet<?> propertySet,
@@ -467,8 +449,38 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
             return this;
         }
 
+        @Override
+        public MasterDetailConfigurator.MasterOptions<T> chips(
+                Consumer<MasterDetailConfigurator.ChipsOptions> configure) {
+            DefaultChipsOptions chips = new DefaultChipsOptions();
+            configure.accept(chips);
+            this.chipsOptions = chips;
+            return this;
+        }
+
+        /** Builds the chip rail and places it right below the header, or first when there is none. */
+        private void addChipRail() {
+            ChipGroup group = chipsOptions.build(this::onChipSelected);
+            int index = div.getChildren().findFirst().filter(c -> c instanceof MaterialHeader).isPresent() ? 1 : 0;
+            div.addComponentAtIndex(index, group);
+        }
+
+        private void onChipSelected(QueryFilter filter) {
+            this.activeChipFilter = filter;
+            if (builtBundle != null) {
+                builtBundle.listing().getDataProvider().refreshAll();
+            }
+        }
+
         @SuppressWarnings("unchecked")
         private MasterDetailConfigurator.ListingOptions<T> createListingOptions() {
+            MasterDetailConfigurator.ListingOptions<T> opts = newListingOptions();
+            opts.withQuickFilter(() -> activeChipFilter);
+            return opts;
+        }
+
+        @SuppressWarnings("unchecked")
+        private MasterDetailConfigurator.ListingOptions<T> newListingOptions() {
             if (propertySet != null) {
                 return (MasterDetailConfigurator.ListingOptions<T>)
                         new DefaultPropertyBoxListingOptions(propertySet);
@@ -547,6 +559,9 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
                 typedBundle.listing().addItemClickListener(event ->
                         layout.selectItem(event.getItem()));
             }
+            if (chipsOptions != null) {
+                addChipRail();
+            }
             layout.add(div);
         }
 
@@ -584,6 +599,47 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
                 if ("Id".equals(name) || "Identifier".equals(name)) return true;
             }
             return "id".equalsIgnoreCase(field.getName());
+        }
+    }
+
+    // ── Inner: DefaultChipsOptions ────────────────────────────────────────────
+
+    private static final class DefaultChipsOptions implements MasterDetailConfigurator.ChipsOptions {
+
+        private final List<String> labels = new ArrayList<>();
+        private final List<QueryFilter> filters = new ArrayList<>();
+        private java.util.function.ToLongFunction<QueryFilter> counter;
+
+        @Override
+        public MasterDetailConfigurator.ChipsOptions counter(java.util.function.ToLongFunction<QueryFilter> counter) {
+            this.counter = counter;
+            return this;
+        }
+
+        @Override
+        public MasterDetailConfigurator.ChipsOptions all(String label) {
+            return chip(label, null);
+        }
+
+        @Override
+        public MasterDetailConfigurator.ChipsOptions chip(String label, QueryFilter filter) {
+            labels.add(Objects.requireNonNull(label));
+            filters.add(filter);
+            return this;
+        }
+
+        ChipGroup build(Consumer<QueryFilter> onSelect) {
+            ChipGroup group = ChipGroup.create().wrap();
+            for (int i = 0; i < labels.size(); i++) {
+                boolean active = i == 0;
+                if (counter != null) {
+                    group.addChip(labels.get(i), counter.applyAsLong(filters.get(i)), active);
+                } else {
+                    group.addChip(labels.get(i), active);
+                }
+            }
+            group.onSelect(event -> onSelect.accept(filters.get(group.getChips().indexOf(event.getChip()))));
+            return group;
         }
     }
 

@@ -9,6 +9,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -26,7 +27,7 @@ public class DoubleLabelDemoView extends Div {
                 + "Supports alignment (left/center), sizing (fixed/grow), and border removal modifiers. "
                 + "Styled via double-label.css.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(defaultExample());
         examples.add(alignLeftExample());

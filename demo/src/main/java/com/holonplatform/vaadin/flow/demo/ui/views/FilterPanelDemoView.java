@@ -7,6 +7,7 @@ import com.holonplatform.vaadin.flow.components.css.BadgeShape;
 import com.holonplatform.vaadin.flow.components.css.BadgeSize;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
 import com.iyensoft.vaadin.flow.components.Sheet;
@@ -194,7 +195,7 @@ public class FilterPanelDemoView extends Div {
                 "a single QueryFilter (AND by default) and fires a FilterChangeListener that can " +
                 "drive either a Holon Datastore query or an in-memory Predicate.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(standaloneExample());
         examples.add(inMemoryFilteringExample());
@@ -488,7 +489,7 @@ public class FilterPanelDemoView extends Div {
         var panel = DynamicFilterPanel.of(Order.class);
 
         // ── Inline wrapper: visible from tablet+, hidden on mobile (CSS only) ─
-        var inlineWrapper = ResponsiveDiv.flex()
+        var inlineWrapper = Responsive.flex()
                 .column().noGap()
                 .hidden()                      // mobile: hidden via .hidden CSS class
                 .show(ViewMode.TABLET)          // tablet+: visible via md:block
@@ -517,7 +518,7 @@ public class FilterPanelDemoView extends Div {
             sheet.open();
         });
 
-        var triggerRow = ResponsiveDiv.flex()
+        var triggerRow = Responsive.flex()
                 .row().alignCenter().gapS()
                 .hide(ViewMode.TABLET)           // tablet+: hidden (panel shown inline instead)
                 .add(triggerBtn, badge)
@@ -540,7 +541,7 @@ public class FilterPanelDemoView extends Div {
                     : n + " of " + ORDERS.size() + " orders shown");
         });
 
-        var container = ResponsiveDiv.flex().column().gapS()
+        var container = Responsive.flex().column().gapS()
                 .add(triggerRow, inlineWrapper, countLabel, listing.getComponent())
                 .build();
 
@@ -552,7 +553,7 @@ public class FilterPanelDemoView extends Div {
 
                         // Inline wrapper: hidden on mobile, visible from tablet+ via CSS only.
                         // No server-side viewport detection needed.
-                        var inlineWrapper = ResponsiveDiv.flex().column().noGap()
+                        var inlineWrapper = Responsive.flex().column().noGap()
                             .hidden()               // default: hidden (mobile)
                             .show(ViewMode.TABLET)  // md+: visible
                             .add(panel)
@@ -576,7 +577,7 @@ public class FilterPanelDemoView extends Div {
                             sheet.setContent(panel);  // moves panel into the sheet
                             sheet.open();
                         });
-                        var triggerRow = ResponsiveDiv.flex().row().alignCenter().gapS()
+                        var triggerRow = Responsive.flex().row().alignCenter().gapS()
                             .hide(ViewMode.TABLET)   // md+: hidden
                             .add(triggerBtn, badge)
                             .build();
@@ -624,7 +625,7 @@ public class FilterPanelDemoView extends Div {
             "yearBuilt → SM (@Min -9999 = 5 chars)  •  " +
             "description (@Column 255) / notes → full width");
 
-        var wrapper = ResponsiveDiv.flex().column().gapS().add(panel, hint).build();
+        var wrapper = Responsive.flex().column().gapS().add(panel, hint).build();
 
         return new DemoExample(
                 "Column-Length–Aware Input Widths (@Column / @Size / @Min / @Max)",

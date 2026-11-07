@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.TotalsCard;
 import com.iyensoft.vaadin.flow.components.TotalsRow;
@@ -53,7 +54,7 @@ public class TotalsCardDemoView extends Div {
                 "needed. Values can also be individually muted for purely informational rows. Fully " +
                 "driven by CSS; no inline styles required.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(variantsExample());

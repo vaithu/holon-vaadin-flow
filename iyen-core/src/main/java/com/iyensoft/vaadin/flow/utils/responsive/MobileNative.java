@@ -16,16 +16,20 @@ import com.vaadin.flow.component.applayout.AppLayout;
  *       constants, which is why the viewport lives here as a constant. {@code viewport-fit=cover}
  *       activates the {@code env(safe-area-inset-*)} values every fixed bar relies on.</li>
  *   <li><b>Shell, once per layout.</b> {@link #install(AppLayout)} loads {@code mobile-native.css}
- *       (global scroll, touch and input behaviour), loads {@code native-look.css} and sets {@code data-platform}, starts the {@link WindowSizeTracker} that keeps
- *       {@code ViewModeContext} in sync, and marks bottom-navbar layouts. {@code Components.appShell()}
+ *       (global scroll, touch and input behaviour), loads {@code native-look.css} and sets {@code data-platform},
+ *       loads {@code view-modes.css} and calls
+ *       {@link WindowSizeTracker#enable(com.vaadin.flow.component.Component)} so the layout always carries
+ *       the current {@code vm-*} class and {@code data-view-prefix} attribute — which is what lets views respond
+ *       in CSS alone — and marks bottom-navbar layouts. {@code Components.appShell()}
  *       calls it for you; a hand-written {@code AppLayout} calls it from its constructor.</li>
  *   <li><b>Components, always.</b> Fixed bars, floating buttons, sheets and dialogs carry their own
  *       safe-area and {@code dvh} rules in their own stylesheets, so they behave correctly wherever a
  *       view uses them.</li>
  * </ol>
  *
- * <p>Views themselves need nothing. See {@code documentation/mobile-native.md} for the checklist to
- * follow when adding new CSS.</p>
+ * <p>This class detects nothing by itself: it installs stylesheets and attributes, and delegates the
+ * viewport classification to {@link ViewModeContext}. See {@code docs/mobile-native.md} for which of
+ * the three responsive mechanisms to use in a view, and the checklist to follow when adding new CSS.</p>
  *
  * @since 12.0.1
  */
@@ -52,6 +56,15 @@ public final class MobileNative {
      * phones and touch devices, driven by {@code <html data-platform>}.
      */
     public static final String NATIVE_LOOK_STYLESHEET = "native-look.css";
+
+    /**
+     * CSS half of the {@link com.holonplatform.vaadin.flow.components.support.ViewMode} contract,
+     * served from {@code context://}. Declares the {@code only-mobile} / {@code only-desktop}
+     * visibility helpers that respond to the {@code vm-*} class this installer keeps on the layout,
+     * plus the pre-hydration fallback that prevents both branches flashing before the browser has
+     * reported its viewport.
+     */
+    public static final String VIEW_MODES_STYLESHEET = "view-modes.css";
 
     /**
      * Class added to an {@code AppLayout} whose touch-optimised navbar moves to the bottom of the screen
@@ -111,6 +124,7 @@ public final class MobileNative {
         }
         StyleSheetSupport.require(layout, STYLESHEET);
         StyleSheetSupport.require(layout, NATIVE_LOOK_STYLESHEET);
+        StyleSheetSupport.require(layout, VIEW_MODES_STYLESHEET);
         WindowSizeTracker.enable(layout);
         layout.addAttachListener(event -> {
             event.getUI().getPage().executeJs(PLATFORM_JS);

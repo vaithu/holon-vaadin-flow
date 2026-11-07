@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Chip;
 import com.iyensoft.vaadin.flow.components.ChipGroup;
@@ -39,7 +40,7 @@ public class ChipDemoView extends Div {
                 "ChipGroup manages a set of mutually exclusive chips and fires a SelectionEvent " +
                 "whenever the active chip changes."));
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(
                 chipGroupWithCountsExample(),
                 chipGroupSimpleExample(),

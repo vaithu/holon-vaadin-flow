@@ -57,9 +57,9 @@
  *    Uses semantic tokens with hard-coded fallbacks.
  * ===================================================================== */
 
-.color-bg-base        { background-color: var(--color-surface, #ffffff); }
+.color-bg-base        { background-color: var(--surface-0, #ffffff); }
 .color-bg-transparent { background-color: transparent; }
-.color-bg-contrast    { background-color: var(--color-foreground, #09090b); }
+.color-bg-contrast    { background-color: var(--text-primary, #09090b); }
 .color-bg-contrast-90 { background-color: rgb(9 9 11 / 0.90); }
 .color-bg-contrast-80 { background-color: rgb(9 9 11 / 0.80); }
 .color-bg-contrast-70 { background-color: rgb(9 9 11 / 0.70); }
@@ -71,15 +71,15 @@
 .color-bg-contrast-10 { background-color: rgb(9 9 11 / 0.10); }
 .color-bg-contrast-5  { background-color: rgb(9 9 11 / 0.05); }
 
-.color-bg-primary    { background-color: var(--color-primary, #2563eb); }
+.color-bg-primary    { background-color: var(--brand-500, #2563eb); }
 .color-bg-primary-50 { background-color: rgb(37 99 235 / 0.50); }
 .color-bg-primary-10 { background-color: rgb(37 99 235 / 0.10); }
 
-.color-bg-error    { background-color: var(--color-error, #dc2626); }
+.color-bg-error    { background-color: var(--err, #dc2626); }
 .color-bg-error-50 { background-color: rgb(220 38 38 / 0.50); }
 .color-bg-error-10 { background-color: rgb(220 38 38 / 0.10); }
 
-.color-bg-success    { background-color: var(--color-success, #16a34a); }
+.color-bg-success    { background-color: var(--ok, #16a34a); }
 .color-bg-success-50 { background-color: rgb(22 163 74 / 0.50); }
 .color-bg-success-10 { background-color: rgb(22 163 74 / 0.10); }
 
@@ -87,26 +87,26 @@
  * 5. Text color
  * ===================================================================== */
 
-.color-text-header           { color: var(--color-foreground, #09090b); }
-.color-text-body             { color: var(--color-foreground, #09090b); }
-.color-text-secondary        { color: var(--color-muted-foreground, #71717a); }
-.color-text-tertiary         { color: var(--color-muted-foreground-light, #a1a1aa); }
-.color-text-disabled         { color: var(--color-disabled-foreground, #d4d4d8); }
-.color-text-primary          { color: var(--color-primary, #2563eb); }
+.color-text-header           { color: var(--text-primary, #09090b); }
+.color-text-body             { color: var(--text-primary, #09090b); }
+.color-text-secondary        { color: var(--text-secondary, #71717a); }
+.color-text-tertiary         { color: var(--text-tertiary, #a1a1aa); }
+.color-text-disabled         { color: var(--text-disabled, #d4d4d8); }
+.color-text-primary          { color: var(--brand-500, #2563eb); }
 .color-text-primary-contrast { color: #ffffff; }
-.color-text-error            { color: var(--color-error, #dc2626); }
+.color-text-error            { color: var(--err, #dc2626); }
 .color-text-error-contrast   { color: #ffffff; }
-.color-text-success          { color: var(--color-success, #16a34a); }
+.color-text-success          { color: var(--ok, #16a34a); }
 .color-text-success-contrast { color: #ffffff; }
 
 /* =====================================================================
  * 6. Border color (for outlined buttons)
  * ===================================================================== */
 
-.border-color-contrast   { border-color: var(--color-border, #e4e4e7); }
+.border-color-contrast   { border-color: var(--zinc-200, #e4e4e7); }
 .border-color-primary-50 { border-color: rgb(37 99 235 / 0.50); }
 .border-color-error-50   { border-color: rgb(220 38 38 / 0.50); }
-.border-color-warning    { border-color: var(--color-warning, #d97706); }
+.border-color-warning    { border-color: var(--warn, #d97706); }
 .border-color-success-50 { border-color: rgb(22 163 74 / 0.50); }
 
 /* =====================================================================
@@ -198,7 +198,7 @@
 }
 
 .form-header--bordered {
-    border-block-end: 1px solid var(--color-border, #e4e4e7);
+    border-block-end: 1px solid var(--zinc-200, #e4e4e7);
 }
 
 /* =====================================================================
@@ -219,8 +219,8 @@
  * 16. Border utilities
  * ===================================================================== */
 
-.border-bottom          { border-block-end: 1px solid var(--color-border, #e4e4e7); }
-.border-all             { border: 1px solid var(--color-border, #e4e4e7); }
+.border-bottom          { border-block-end: 1px solid var(--zinc-200, #e4e4e7); }
+.border-all             { border: 1px solid var(--zinc-200, #e4e4e7); }
 .border-color-contrast-10 { border-color: rgb(9 9 11 / 0.10); }
 
 /* =====================================================================

@@ -131,10 +131,6 @@
 }
 
 @media (max-width: 640px) {
-  .iyen-panel {
-    margin: var(--lumo-space-s);
-  }
-
   .iyen-panel > .panel-content {
     gap: var(--lumo-space-xs);
     padding: var(--lumo-space-s);

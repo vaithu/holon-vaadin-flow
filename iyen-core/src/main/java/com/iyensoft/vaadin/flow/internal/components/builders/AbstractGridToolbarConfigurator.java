@@ -38,6 +38,7 @@ public abstract class AbstractGridToolbarConfigurator<C extends GridToolbarConfi
     @Override public C filterPanel(DynamicFilterPanel<?> panel) { getComponent().setFilterEnabled(true); getComponent().setFilterPanel(panel); return getConfigurator(); }
     @Override public C filterActiveCount(int count) { getComponent().setFilterEnabled(true); getComponent().setFilterActiveCount(count); return getConfigurator(); }
     @Override public C primaryAction(Component action) { getComponent().setPrimaryAction(action); return getConfigurator(); }
+    @Override public C afterSearch(Component... components) { getComponent().setAfterSearch(components); return getConfigurator(); }
     @Override public C selectionGrid(Grid<?> grid) { getComponent().setSelectionGrid(grid); return getConfigurator(); }
     @Override public C selectionListing(BeanListing<?> listing) { getComponent().setSelectionListing(listing); return getConfigurator(); }
     @Override public C selectionListing(PropertyListing listing) { getComponent().setSelectionListing(listing); return getConfigurator(); }

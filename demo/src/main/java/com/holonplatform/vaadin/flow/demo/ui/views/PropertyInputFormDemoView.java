@@ -16,6 +16,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -87,7 +88,7 @@ public class PropertyInputFormDemoView extends Div {
                 + "BeanPropertyInputForm auto-introspects a Java bean class and provides "
                 + "setBean()/getBean() for direct bean binding.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(formLayoutExample());
         examples.add(verticalLayoutExample());

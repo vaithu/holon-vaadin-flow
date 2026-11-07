@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.BulkItemPickerDialog;
 import com.iyensoft.vaadin.flow.components.BulkPickerItem;
@@ -60,7 +61,7 @@ public class BulkItemPickerDemoView extends Div {
                 "The search field debounces 300 ms before triggering any provider. " +
                 "In paged mode a Previous / Next bar and 'Page X of Y · N items' counter appear at the bottom of the list.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(eagerExample());
         examples.add(pagedWithCountExample());
         examples.add(pagedWithoutCountExample());

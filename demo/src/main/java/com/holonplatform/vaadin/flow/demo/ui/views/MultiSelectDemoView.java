@@ -12,6 +12,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.stream.Collectors;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -42,7 +43,7 @@ public class MultiSelectDemoView extends Div {
                 + "List (MultiSelectListBox) presents a scrollable list. "
                 + "Enum builders auto-populate from enum constants.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(multiOptionExample());
         examples.add(multiListExample());

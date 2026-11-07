@@ -12,6 +12,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.vaadin.flow.component.button.Button;
@@ -40,11 +41,11 @@ import java.util.List;
  *   <li>Pre-populated form — editing an existing entity via {@code setBean()}</li>
  *   <li>{@code configure()} — exclude fields, read-only fields, custom validators</li>
  *   <li>PropertySet mode — form driven by {@link PropertySet}</li>
- *   <li>Div grid mode (bean) — {@code beanDiv}, 3 columns, {@code stretchLastRow(true)}</li>
- *   <li>Div grid mode (bean) — {@code beanDiv}, 2 columns, {@code stretchLastRow(false)}</li>
+ *   <li>Grid layout (bean) — {@code bean(...).layout(GRID)}, 3 columns, {@code stretchLastRow(true)}</li>
+ *   <li>Grid layout (bean) — {@code bean(...).layout(GRID)}, 2 columns, {@code stretchLastRow(false)}</li>
  *   <li>Cancel in Dialog — EntityFormPanel inside a {@link Dialog}</li>
  *   <li>Components API — using {@code Components.entityFormPanel()} shortcut</li>
- *   <li>Div grid mode (PropertySet) — {@code propertiesDiv}, responsive columns</li>
+ *   <li>Grid layout (PropertySet) — {@code properties(...).layout(GRID)}, responsive columns</li>
  *   <li>Column-length–aware widths — {@code @Column}/{@code @Size}/{@code @Min}/{@code @Max}</li>
  *   <li>No-footer / wizard mode — {@code noFooter()} + external {@code validate()}</li>
  *   <li>Read-only mode (builder flag) — {@code .readOnly()} on the builder</li>
@@ -305,7 +306,7 @@ public class EntityFormPanelDemoView extends Div {
     public EntityFormPanelDemoView() {
         addClassName("app-view");
 
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .margin(ResponsiveDiv.MarginSize.M)
                 .build();
 
@@ -315,7 +316,7 @@ public class EntityFormPanelDemoView extends Div {
                 "provides a standard footer with Save, Save & New, Clear and Cancel buttons. " +
                 "ENTER-key navigation, inline validation, and auto-focus are all enabled by default.");
 
-        var container = ResponsiveDiv.flex().column().gapM().add(
+        var container = Responsive.flex().column().gapM().add(
                 title, desc,
                 basicBeanModeExample(),
                 saveAndNewExample(),
@@ -630,7 +631,8 @@ public class EntityFormPanelDemoView extends Div {
     private DemoExample divGridThreeColumnsExample() {
         var result = resultSpan();
 
-        var panel = EntityFormPanel.<Employee>beanDiv(Employee.class)
+        var panel = EntityFormPanel.<Employee>bean(Employee.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("firstName", "lastName", "department", "email", "notes")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                 .stretchLastRow(true)
@@ -660,7 +662,8 @@ public class EntityFormPanelDemoView extends Div {
                 // - firstName, lastName and email are required, so the built-in red star is shown
                 // - the same fields also validate inline
 
-                EntityFormPanel<Employee> panel = EntityFormPanel.<Employee>beanDiv(Employee.class)
+                EntityFormPanel<Employee> panel = EntityFormPanel.<Employee>bean(Employee.class)
+                    .layout(EntityFormPanel.LayoutMode.GRID)
                     .properties("firstName", "lastName", "department", "email", "notes")
                     .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                     .stretchLastRow(true)
@@ -677,7 +680,7 @@ public class EntityFormPanelDemoView extends Div {
                     .build();
 
                 // Equivalent facade shortcut:
-                Components.<Employee>entityFormPanelDiv(Employee.class)
+                Components.<Employee>entityFormPanel(Employee.class, EntityFormPanel.LayoutMode.GRID)
                     .properties("firstName", "lastName", "department", "email", "notes")
                     .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                     .stretchLastRow(true)
@@ -694,7 +697,7 @@ public class EntityFormPanelDemoView extends Div {
     private DemoExample divGridTwoColumnsExample() {
         var result = resultSpan();
 
-        var panel = Components.<Employee>entityFormPanelDiv(Employee.class)
+        var panel = Components.<Employee>entityFormPanel(Employee.class, EntityFormPanel.LayoutMode.GRID)
                 .properties("firstName", "lastName", "department", "email", "notes")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(2))
                 .stretchLastRow(false)
@@ -722,7 +725,7 @@ public class EntityFormPanelDemoView extends Div {
                 // - firstName and email are required, so the built-in red star is shown
                 // - the same fields also validate inline
 
-                Components.<Employee>entityFormPanelDiv(Employee.class)
+                Components.<Employee>entityFormPanel(Employee.class, EntityFormPanel.LayoutMode.GRID)
                     .properties("firstName", "lastName", "department", "email", "notes")
                     .responsiveSteps(steps -> steps.mobile(1).desktop(2))
                     .stretchLastRow(false)
@@ -915,13 +918,14 @@ public class EntityFormPanelDemoView extends Div {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Example 11 — propertiesDiv: PropertySet mode with Div CSS-grid layout
+    // Example 11 — PropertySet GRID layout with responsive columns
     // ─────────────────────────────────────────────────────────────────────────
 
     private DemoExample propertiesDivExample() {
         var result = resultSpan();
 
-        var panel = EntityFormPanel.propertiesDiv(CONTACT_SET)
+        var panel = EntityFormPanel.properties(CONTACT_SET)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .responsiveSteps(steps -> steps.mobile(1).tablet(2).desktop(4))
                 .stretchLastRow(true)
                 .saveButton(
@@ -930,7 +934,7 @@ public class EntityFormPanelDemoView extends Div {
                             String name  = pb.getValue(PROP_NAME);
                             String email = pb.getValue(PROP_EMAIL);
                             showSuccess("Saved: " + name);
-                            result.setText("✓ propertiesDiv — %s <%s>".formatted(name, email));
+                            result.setText("✓ GRID layout — %s <%s>".formatted(name, email));
                         })
                 .clearButton(btn -> btn.text("Reset"))
                 .cancelButton(btn -> btn.text("Cancel"),
@@ -938,11 +942,12 @@ public class EntityFormPanelDemoView extends Div {
                 .build();
 
         var wrapper = new Div(panel, result);
-        return new DemoExample("11 — propertiesDiv (PropertySet + Div CSS-grid, 4 cols desktop)", wrapper, """
-                // Same as properties() but uses a CSS-grid Div instead of FormLayout.
-                // Combine with responsiveSteps() and stretchLastRow() as with beanDiv().
+        return new DemoExample("11 — PropertySet GRID layout (4 cols desktop)", wrapper, """
+                // Same as properties() but uses GRID layout instead of FormLayout.
+                // Combine with responsiveSteps() and stretchLastRow() as with bean(...).layout(GRID).
 
-                EntityFormPanel<PropertyBox> panel = EntityFormPanel.propertiesDiv(CONTACT_SET)
+                EntityFormPanel<PropertyBox> panel = EntityFormPanel.properties(CONTACT_SET)
+                    .layout(EntityFormPanel.LayoutMode.GRID)
                     .responsiveSteps(steps -> steps.mobile(1).tablet(2).desktop(4))
                     .stretchLastRow(true)
                     .saveButton(
@@ -953,7 +958,8 @@ public class EntityFormPanelDemoView extends Div {
                     .build();
 
                 // Varargs variant:
-                EntityFormPanel.propertiesDiv(PROP_NAME, PROP_EMAIL, PROP_PHONE)
+                EntityFormPanel.properties(PROP_NAME, PROP_EMAIL, PROP_PHONE)
+                    .layout(EntityFormPanel.LayoutMode.GRID)
                     .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                     .saveButton(btn -> btn.primary().text("Save"), pb -> datastore.save(TARGET, pb))
                     .clearButton(btn -> btn.text("Reset"))
@@ -1038,7 +1044,8 @@ public class EntityFormPanelDemoView extends Div {
         // .readOnly() implies noFooter() — saveButton/clearButton are not required.
         // All inputs are set to readonly on build; the footer is suppressed entirely.
         // Description is explicitly bound to a TextArea so the full text is visible.
-        var panel = EntityFormPanel.<ProductDetail>beanDiv(ProductDetail.class)
+        var panel = EntityFormPanel.<ProductDetail>bean(ProductDetail.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("description", "brand", "category",
                              "barcode", "hsCode", "unitOfMeasure", "weightDimensions")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(2))
@@ -1057,7 +1064,8 @@ public class EntityFormPanelDemoView extends Div {
                 ProductDetail sensor = loadFromDatabase(id);
 
                 EntityFormPanel<ProductDetail> panel =
-                    EntityFormPanel.<ProductDetail>beanDiv(ProductDetail.class)
+                    EntityFormPanel.<ProductDetail>bean(ProductDetail.class)
+                        .layout(EntityFormPanel.LayoutMode.GRID)
                         .properties("description", "brand", "category",
                                     "barcode", "hsCode", "unitOfMeasure", "weightDimensions")
                         .responsiveSteps(steps -> steps.mobile(1).desktop(2))
@@ -1092,7 +1100,8 @@ public class EntityFormPanelDemoView extends Div {
         EntityFormPanel<ProductDetail>[] panelRef   = new EntityFormPanel[1];
         Button[]                          toggleRef  = new Button[1];
 
-        EntityFormPanel<ProductDetail> panel = EntityFormPanel.<ProductDetail>beanDiv(ProductDetail.class)
+        EntityFormPanel<ProductDetail> panel = EntityFormPanel.<ProductDetail>bean(ProductDetail.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("description", "brand", "category",
                              "barcode", "hsCode", "unitOfMeasure", "weightDimensions")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(2))
@@ -1132,7 +1141,8 @@ public class EntityFormPanelDemoView extends Div {
         return new DemoExample("15 — setReadOnly(boolean): runtime edit ↔ view toggle", wrapper, """
                 // Build the panel normally (with footer buttons).
                 EntityFormPanel<ProductDetail> panel =
-                    EntityFormPanel.<ProductDetail>beanDiv(ProductDetail.class)
+                    EntityFormPanel.<ProductDetail>bean(ProductDetail.class)
+                        .layout(EntityFormPanel.LayoutMode.GRID)
                         .properties("description", "brand", "category",
                                     "barcode", "hsCode", "unitOfMeasure", "weightDimensions")
                         .responsiveSteps(steps -> steps.mobile(1).desktop(2))

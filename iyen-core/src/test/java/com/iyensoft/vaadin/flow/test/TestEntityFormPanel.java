@@ -58,7 +58,8 @@ public class TestEntityFormPanel {
 
     @Test
     void divStretchLastRow_balancesFinalRowAcrossAvailableColumns() {
-        EntityFormPanel<RowBean> panel = EntityFormPanel.beanDiv(RowBean.class)
+        EntityFormPanel<RowBean> panel = EntityFormPanel.bean(RowBean.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("first", "second", "third", "fourth", "fifth")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                 .stretchLastRow(true)
@@ -80,7 +81,8 @@ public class TestEntityFormPanel {
 
     @Test
     void divStretchLastRow_disabledKeepsDefaultSingleColumnSpans() {
-        EntityFormPanel<RowBean> panel = EntityFormPanel.beanDiv(RowBean.class)
+        EntityFormPanel<RowBean> panel = EntityFormPanel.bean(RowBean.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("first", "second", "third", "fourth", "fifth")
                 .responsiveSteps(steps -> steps.mobile(1).desktop(3))
                 .saveButton(btn -> btn.text("Save"), bean -> { })
@@ -99,7 +101,8 @@ public class TestEntityFormPanel {
 
     @Test
     void divInitializerAndPostProcessor_areApplied() {
-        EntityFormPanel<RowBean> panel = EntityFormPanel.beanDiv(RowBean.class)
+        EntityFormPanel<RowBean> panel = EntityFormPanel.bean(RowBean.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("first", "second")
                 .initializer(layout -> layout.addClassName("custom-grid"))
                 .withPostProcessor((layout, property, input) -> {
@@ -120,7 +123,8 @@ public class TestEntityFormPanel {
 
     @Test
     void requiredFieldsKeepTheirRequiredIndicator() {
-        EntityFormPanel<RowBean> panel = EntityFormPanel.beanDiv(RowBean.class)
+        EntityFormPanel<RowBean> panel = EntityFormPanel.bean(RowBean.class)
+                .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("first", "second")
                 .configure(fb -> fb.property("first").ifPresent(p -> fb.configure(inner -> inner.required(p))))
                 .saveButton(btn -> btn.text("Save"), bean -> { })
@@ -142,7 +146,7 @@ public class TestEntityFormPanel {
     }
 
             @Test
-            void autoRequiredIndicators_toggleBeanValidationAnnotations() {
+            void autoRequiredIndicators_toggleCreateValidationAnnotations() {
             BeanPropertyInputForm<AnnotatedBean> form = BeanPropertyInputForm.formLayout(AnnotatedBean.class).build();
 
             form.setAutoRequiredIndicators(true);

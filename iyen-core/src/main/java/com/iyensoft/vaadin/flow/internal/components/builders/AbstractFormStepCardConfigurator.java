@@ -1,6 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
 import com.iyensoft.vaadin.flow.components.Components;
@@ -114,10 +115,14 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
             headerBuilder.subtitle(subtitleSpan);
         }
 
-        Span counter = new Span("STEP " + stepNumber + " OF " + totalSteps);
-        counter.addClassName("fsc__counter");
+        Span counter = null;
+        if (!ViewModeContext.getCurrent().isMobile()) {
+            counter = new Span("STEP " + stepNumber + " OF " + totalSteps);
+            counter.addClassName("fsc__counter");
+            headerBuilder.trailing(counter);
+        }
 
-        headerBuilder.actions(counter).add();
+        headerBuilder.add();
 
         if (!contentComponents.isEmpty()) {
             panelConfigurator.content(contentComponents.toArray(Component[]::new));
@@ -132,7 +137,7 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
         }
 
         card.setState(state);
-        card.initBadge(badge, stepNumber);
+        card.initStepMeta(badge, counter, stepNumber);
 
     }
 

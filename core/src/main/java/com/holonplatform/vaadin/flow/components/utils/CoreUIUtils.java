@@ -63,8 +63,52 @@ public final class CoreUIUtils {
         }
     }
 
+    /**
+     * Puts the texts that Vaadin builds into a {@link MenuBar} in the language of the user. Vaadin has no message keys
+     * for them: without this call the overflow button of the menu bar is announced in English whatever the language.
+     *
+     * @param menuBar the menu bar (not null)
+     * @return the same menu bar
+     */
+    public static MenuBar localizeMenuBar(MenuBar menuBar) {
+        menuBar.setI18n(new MenuBar.MenuBarI18n()
+                .setMoreOptions(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize("More items",
+                        "menu_bar.more_options")));
+        return menuBar;
+    }
+
+    /**
+     * Puts the texts that Vaadin builds into a {@link com.vaadin.flow.component.sidenav.SideNav} in the language of the
+     * user (the toggle that opens and closes the child items of an entry).
+     *
+     * @param sideNav the side navigation (not null)
+     * @return the same side navigation
+     */
+    public static com.vaadin.flow.component.sidenav.SideNav localizeSideNav(
+            com.vaadin.flow.component.sidenav.SideNav sideNav) {
+        sideNav.setI18n(new com.vaadin.flow.component.sidenav.SideNav.SideNavI18n()
+                .setToggle(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize("Toggle child items",
+                        "side_nav.toggle")));
+        return sideNav;
+    }
+
+    /**
+     * Puts the texts that Vaadin builds into a {@link com.vaadin.flow.component.breadcrumbs.Breadcrumbs} in the
+     * language of the user (the label of the button that opens the items that do not fit).
+     *
+     * @param breadcrumbs the breadcrumbs (not null)
+     * @return the same breadcrumbs
+     */
+    public static com.vaadin.flow.component.breadcrumbs.Breadcrumbs localizeBreadcrumbs(
+            com.vaadin.flow.component.breadcrumbs.Breadcrumbs breadcrumbs) {
+        breadcrumbs.setI18n(new com.vaadin.flow.component.breadcrumbs.Breadcrumbs.BreadcrumbsI18n()
+                .setMoreItems(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize("More items",
+                        "breadcrumbs.more_items")));
+        return breadcrumbs;
+    }
+
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
-        MenuBar menuBar = new MenuBar();
+        MenuBar menuBar = localizeMenuBar(new MenuBar());
         menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE);
         MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);

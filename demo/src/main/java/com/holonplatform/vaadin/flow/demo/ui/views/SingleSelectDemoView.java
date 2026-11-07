@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -44,7 +45,7 @@ public class SingleSelectDemoView extends Div {
                 + "Select (simple dropdown), RadioButtonGroup (options), and ListBox (list). "
                 + "Enum-aware builders automatically populate items from enum constants.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(filterableExample());
         examples.add(simpleSelectExample());

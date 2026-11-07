@@ -47,20 +47,15 @@
 .highlight {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--color-border, #dde0e5);
-    border-radius: var(--radius-xl, 16px);
+    background: var(--surface-0, #ffffff);
+    border: 1px solid var(--zinc-200, #e4e9f0);
+    border-radius: var(--radius-lg, 10px);
     box-shadow: var(--shadow-xs);
-    padding: 1.25rem 1rem;
+    padding: 11px 14px;   /* the mockups' stat card */
     position: relative;
     width: 100%;
     box-sizing: border-box;
     overflow: hidden;
-}
-
-@media (min-width: 640px) {
-    .highlight {
-        padding: 1.5rem 1.25rem;
-    }
 }
 
 /* ── Accent border (coloured left stripe) ─────────────────────────────────── */
@@ -81,6 +76,13 @@
 .highlight--accent-green  { border-left-color: var(--highlight-color-green);  }
 .highlight--accent-red    { border-left-color: var(--highlight-color-red);    }
 .highlight--accent-blue   { border-left-color: var(--highlight-color-blue);   }
+
+/* ── Value colour (status variants): only the large value changes ───────── */
+
+.highlight--value-success .highlight__value { color: var(--ok-dark, #1e7a53); }
+.highlight--value-warning .highlight__value { color: var(--warn, #b8860b); }
+.highlight--value-error   .highlight__value { color: var(--err, #c0392b); }
+.highlight--value-info    .highlight__value { color: var(--brand-500, #1576d3); }
 
 /* ── Card header ──────────────────────────────────────────────────────────── */
 
@@ -107,15 +109,23 @@
 
 .highlight__body {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: 0.5rem;
     flex: 1;
 }
 
-@media (min-width: 640px) {
-    .highlight__body {
-        gap: 1rem;
-    }
+/* ── Prefix icon: small, muted, on the label line (the mockups' stat-card icon) ── */
+
+.highlight__prefix {
+    align-self: flex-start;
+    color: var(--text-tertiary, #8a96a6);
+}
+
+.highlight__prefix vaadin-icon {
+    --vaadin-icon-size: 14px;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
 }
 
 /* ── Column: vertical stack inside the body ───────────────────────────────── */
@@ -125,19 +135,18 @@
     flex-direction: column;
     flex-grow: 1;
     min-width: 0;
-    padding-block: 0.25rem;
 }
 
 /* ── Heading: small muted label ───────────────────────────────────────────── */
 
 .highlight__heading {
     margin: 0;
-    font-size: 0.6875rem;   /* 11px */
+    font-size: 0.656rem;    /* 10.5px */
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--color-muted, #6b7280);
+    color: var(--text-tertiary, #8a96a6);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -168,9 +177,10 @@
 /* ── Value: the prominent number / text ───────────────────────────────────── */
 
 .highlight__value {
+    font-family: var(--font-mono, monospace);
     font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-top: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -188,7 +198,9 @@
 /* ── Details: flex-wrap row below the value ───────────────────────────────── */
 
 .highlight__details {
-    margin-top: 0.375rem;
+    margin-top: 2px;
+    font-size: 0.656rem;    /* 10.5px */
+    color: var(--text-secondary, #5b6878);
 }
 
 /* ── Value-first variant: swap heading ↔ value-row visual order ───────────── */
@@ -255,16 +267,8 @@
 
 .highlight__chart {
     margin-top: 0.75rem;
-    margin-left:   -1rem;
-    margin-right:  -1rem;
-    margin-bottom: -1.25rem;
+    margin-left:   -14px;
+    margin-right:  -14px;
+    margin-bottom: -11px;
     line-height: 0;   /* collapse any inline-block gap */
-}
-
-@media (min-width: 640px) {
-    .highlight__chart {
-        margin-left:   -1.25rem;
-        margin-right:  -1.25rem;
-        margin-bottom: -1.5rem;
-    }
 }

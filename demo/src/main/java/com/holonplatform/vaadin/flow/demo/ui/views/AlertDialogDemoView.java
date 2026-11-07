@@ -16,6 +16,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -56,7 +57,7 @@ public class AlertDialogDemoView extends Div {
                 "Supports header icon badge, scrollable body, secondary action, loading state, " +
                 "size presets, centered layout, stacked/mobile-fullscreen buttons, and full ARIA semantics.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicExample());
         examples.add(variantsExample());
@@ -103,7 +104,6 @@ public class AlertDialogDemoView extends Div {
 
     private DemoExample variantsExample() {
         var preview = new Div();
-        preview.addClassNames("demo-stack", "demo-stack--row");
 
         for (Alert.Variant variant : Alert.Variant.values()) {
             String label = capitalize(variant.name());
@@ -162,7 +162,6 @@ public class AlertDialogDemoView extends Div {
 
     private DemoExample headerIconExample() {
         var preview = new Div();
-        preview.addClassNames("demo-stack", "demo-stack--row");
 
         preview.add(
                 new Button("Destructive icon",
@@ -228,7 +227,6 @@ public class AlertDialogDemoView extends Div {
 
     private DemoExample centeredLayoutExample() {
         var preview = new Div();
-        preview.addClassNames("demo-stack", "demo-stack--row");
 
         preview.add(
                 new Button("Centered success",
@@ -269,7 +267,6 @@ public class AlertDialogDemoView extends Div {
 
     private DemoExample sizePresetsExample() {
         var preview = new Div();
-        preview.addClassNames("demo-stack", "demo-stack--row");
 
         for (AlertDialog.Size size : AlertDialog.Size.values()) {
             String label = size.name();
@@ -581,7 +578,6 @@ public class AlertDialogDemoView extends Div {
 
     private DemoExample singleActionExample() {
         var preview = new Div();
-        preview.addClassNames("demo-stack", "demo-stack--row");
 
         preview.add(
                 new Button("\"Got it\" acknowledge",

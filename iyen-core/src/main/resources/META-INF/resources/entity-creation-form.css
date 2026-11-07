@@ -33,13 +33,24 @@
 /* ── Main column ───────────────────────────────────────────
    Sits directly inside .ecf — there is deliberately no extra
    "body" wrapper element: it would only have carried the
-   padding below, at the cost of one more DOM level to lay out. */
-.ecf__main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lumo-space-m);
+   padding below, at the cost of one more DOM level to lay out.
+   NOTE: EntityCreationForm creates this element with the shared
+   "d-body" class (see EntityCreationForm#mainCol), not "ecf__main" —
+   scoped under ".ecf" here so the extra bottom padding never leaks
+   onto ".d-body" usages elsewhere in the app. */
+.ecf .d-body {
   width: 100%;
-  padding-bottom: 88px; /* reserve space for sticky action bar */
+  padding-bottom: 88px; /* reserve space for the fixed desktop sticky action bar */
+}
+
+/* Mobile: StickyActionBar switches to position: static (a normal in-flow block,
+   see sticky-action-bar.css) instead of floating over the content, so no extra
+   bottom clearance is needed here — reserving it anyway would just leave a
+   blank gap between the last field and the bar. */
+@media (max-width: 639px) {
+  .ecf .d-body {
+    padding-bottom: 0;
+  }
 }
 
 /* ── Draft badge variants (data-badge-variant attribute) ── */

@@ -23,6 +23,7 @@ import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.Mobi
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.StatusVariant;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
@@ -194,7 +195,7 @@ public class LitRendererBuilderDemoView extends Div {
 
         // ── Legacy sub-builders ──
         add(new H2("Semantic Sub-Builders"));
-        var legacy = ResponsiveDiv.flex().column().gapL().build();
+        var legacy = Responsive.flex().column().gapL().build();
         legacy.add(documentRowExample());
         legacy.add(mobileListItemExample());
         legacy.add(avatarLayoutExample());
@@ -207,7 +208,7 @@ public class LitRendererBuilderDemoView extends Div {
                 "gridCell() provides N stacked rows with start/end slots. "
                 + "CellStyle gives a type-safe API — no CSS class strings required. "
                 + "An optional media element (avatar/image/icon) takes the full left side."));
-        var gcExamples = ResponsiveDiv.flex().column().gapL().build();
+        var gcExamples = Responsive.flex().column().gapL().build();
         gcExamples.add(gcBasicTwoRowExample());
         gcExamples.add(gcAvatarMediaExample());
         gcExamples.add(gcDynamicPillExample());

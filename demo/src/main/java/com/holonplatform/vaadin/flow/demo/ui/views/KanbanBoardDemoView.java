@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -209,7 +210,7 @@ public class KanbanBoardDemoView extends Div {
                 "i18n button labels (KanbanI18n), column count providers, " +
                 "move validation (beforeMove hook), and programmatic moveItem / getColumnOf APIs.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(simpleSprintBoardExample());
         examples.add(bugTrackerBoardExample());

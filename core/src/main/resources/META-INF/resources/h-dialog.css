@@ -139,7 +139,7 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     padding-block-end: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
-    border-block-start: 1px solid var(--color-border, #e4e4e7);
+    border-block-start: 1px solid var(--zinc-200, #e4e4e7);
 }
 
 /* ==========================================================================
@@ -182,7 +182,7 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
 
         /* Subtle border — shadcn/ui ring-1 ring-black/5 equivalent */
-        border: 1px solid var(--color-border, #e4e4e7);
+        border: 1px solid var(--zinc-200, #e4e4e7);
 
         padding-block-end: 0;
 

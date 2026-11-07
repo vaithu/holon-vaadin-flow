@@ -1,0 +1,293 @@
+/* Styles for ResponsiveDivDemoView — demo-rdiv-* classes only.
+   ResponsiveDiv's own rdiv-* classes (flex/grid/gap/card/elevated/...) are
+   provided by the component library theme; this file only styles the
+   demo-specific content blocks placed inside those containers. */
+
+/* ── Pattern 1: Stack → Inline hero ──────────────────────────────────── */
+.demo-rdiv-hero {
+  background: #f8fafc;
+  border: 1px solid #e4e9f0;
+  border-radius: 10px;
+  padding: 24px;
+}
+.demo-rdiv-text-block h3 {
+  margin: 0 0 8px;
+  color: #0f1b2d;
+}
+.demo-rdiv-text-block p {
+  margin: 0;
+  color: #5b6878;
+}
+.demo-rdiv-image-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 140px;
+  background: #eef1f6;
+  border: 1px dashed #c7d0db;
+  border-radius: 8px;
+  padding: 16px;
+  color: #8a96a6;
+  font-size: 12px;
+  text-align: center;
+}
+.demo-rdiv-image-block vaadin-icon {
+  width: 32px;
+  height: 32px;
+  color: #8a96a6;
+}
+
+/* ── Pattern 2: Feature card grid ────────────────────────────────────── */
+.demo-rdiv-feature-card {
+  background: #fff;
+  border: 1px solid #e4e9f0;
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(15, 27, 45, .04);
+}
+.demo-rdiv-feature-card vaadin-icon {
+  width: 24px;
+  height: 24px;
+  color: #1576d3;
+  margin-bottom: 8px;
+}
+.demo-rdiv-feature-card h4 {
+  margin: 0 0 6px;
+  color: #0f1b2d;
+}
+.demo-rdiv-feature-card p {
+  margin: 0;
+  color: #5b6878;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── Pattern 3: Asymmetric split ─────────────────────────────────────── */
+.demo-rdiv-article,
+.demo-rdiv-sidebar {
+  background: #fff;
+  border: 1px solid #e4e9f0;
+  border-radius: 8px;
+  padding: 18px;
+}
+.demo-rdiv-article h3 {
+  margin: 0 0 10px;
+  color: #0f1b2d;
+}
+.demo-rdiv-article p {
+  margin: 0 0 10px;
+  color: #5b6878;
+}
+.demo-rdiv-sidebar h4 {
+  margin: 0 0 8px;
+  color: #0f1b2d;
+}
+.demo-rdiv-sidebar p {
+  margin: 0 0 6px;
+  color: #8a96a6;
+  font-size: 12px;
+}
+.demo-rdiv-sidebar-link {
+  display: block;
+  margin-top: 8px;
+  color: #1576d3;
+  font-size: 13px;
+  cursor: pointer;
+}
+.demo-rdiv-sidebar-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Pattern 4: Responsive gap boxes ─────────────────────────────────── */
+.demo-rdiv-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.demo-rdiv-box--primary   { background: #1576d3; }
+.demo-rdiv-box--secondary { background: #5b6878; }
+.demo-rdiv-box--success   { background: #2e9a6a; }
+.demo-rdiv-box--warning   { background: #b8860b; }
+
+/* ── Pattern 5: Show / hide nav ───────────────────────────────────────── */
+.demo-rdiv-nav-wrapper {
+  background: #0f1b2d;
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+.demo-rdiv-mobile-nav,
+.demo-rdiv-desktop-nav {
+  color: #fff;
+}
+.demo-rdiv-mobile-nav vaadin-icon {
+  width: 20px;
+  height: 20px;
+}
+.demo-rdiv-desktop-nav span {
+  font-size: 13px;
+  cursor: pointer;
+}
+.demo-rdiv-desktop-nav span:hover {
+  color: #8ec1f5;
+}
+
+/* ── Pattern 6: Wrap row filter bar ──────────────────────────────────── */
+.demo-rdiv-filter-bar {
+  background: #f8fafc;
+  border: 1px solid #e4e9f0;
+  border-radius: 8px;
+  padding: 16px;
+}
+.demo-rdiv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+.demo-rdiv-field span:first-child {
+  color: #8a96a6;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.demo-rdiv-field-input {
+  background: #fff;
+  border: 1px solid #e4e9f0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: #5b6878;
+  font-size: 13px;
+}
+
+/* ── Pattern 7: Card surface stats ───────────────────────────────────── */
+.demo-rdiv-card-section {
+  margin-bottom: 4px;
+}
+.demo-rdiv-card-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #8a96a6;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.demo-rdiv-stat-icon {
+  width: 22px;
+  height: 22px;
+  color: #1576d3;
+}
+.demo-rdiv-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f1b2d;
+}
+.demo-rdiv-stat-label {
+  color: #5b6878;
+  font-size: 12.5px;
+}
+.demo-rdiv-stat-sub {
+  color: #8a96a6;
+  font-size: 11px;
+}
+
+/* ── Pattern 8: Scoped chain toolbar ─────────────────────────────────── */
+.demo-rdiv-toolbar {
+  background: #0f1b2d;
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: #fff;
+}
+.demo-rdiv-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #c7d0db;
+  font-size: 12.5px;
+}
+.demo-rdiv-search vaadin-icon {
+  width: 16px;
+  height: 16px;
+}
+.demo-rdiv-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.demo-rdiv-actions vaadin-icon {
+  width: 18px;
+  height: 18px;
+  color: #c7d0db;
+  cursor: pointer;
+}
+.demo-rdiv-actions vaadin-icon:hover {
+  color: #fff;
+}
+
+/* ── Pattern 9: Combined dashboard ───────────────────────────────────── */
+.demo-rdiv-dashboard {
+  background: #f3f5f8;
+  border-radius: 10px;
+  padding: 20px;
+}
+.demo-rdiv-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f1b2d;
+}
+.demo-rdiv-kpi-label {
+  color: #5b6878;
+  font-size: 12.5px;
+}
+.demo-rdiv-kpi-trend--up {
+  color: #2e9a6a;
+  font-size: 11px;
+  font-weight: 600;
+}
+.demo-rdiv-kpi-trend--down {
+  color: #c0392b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.demo-rdiv-chart-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  background: #eef1f6;
+  border-radius: 8px;
+}
+.demo-rdiv-chart-placeholder vaadin-icon {
+  width: 40px;
+  height: 40px;
+  color: #1576d3;
+}
+.demo-rdiv-feed-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: #5b6878;
+  font-size: 12.5px;
+  border-bottom: 1px solid #eef1f6;
+}
+.demo-rdiv-feed-item:last-child {
+  border-bottom: none;
+}
+.demo-rdiv-feed-item vaadin-icon {
+  width: 8px;
+  height: 8px;
+  color: #1576d3;
+}
+

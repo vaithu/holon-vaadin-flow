@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -42,7 +43,7 @@ public class ValidatableInputDemoView extends Div {
                 + ".withValidator() methods. Validation runs on getValue() or on every "
                 + "value change when setValidateOnValueChange(true) is enabled.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(basicValidationExample());
         examples.add(multipleValidatorsExample());

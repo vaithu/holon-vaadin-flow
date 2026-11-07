@@ -276,3 +276,54 @@ vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
     font-size: 0.78rem;
     color: var(--text-secondary, #5b6878);
 }
+
+/* ── Material 3 compact app bar: overflow icon button + headline ─────────────
+ * 24dp icon in a 48dp circular target, on-surface-variant colour, 4dp edge inset;
+ * headline-small (24sp / 32sp, regular weight). */
+.material-header__overflow {
+    width: 3rem;
+    height: 3rem;
+    min-width: 3rem;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--material-header-on-container-variant);
+    background: transparent;
+    --lumo-icon-size: 1.5rem;
+}
+
+.material-header__overflow vaadin-icon,
+.material-header__overflow::part(prefix) {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.material-header__overflow:hover {
+    background: color-mix(in srgb, var(--material-header-on-container-variant) 8%, transparent);
+}
+
+.material-header__overflow:active,
+.material-header__overflow[focus-ring] {
+    background: color-mix(in srgb, var(--material-header-on-container-variant) 12%, transparent);
+}
+
+@media (max-width: 639px) {
+    .material-header__trailing:has(.material-header__overflow):not(:has(> :is(vaadin-button, button):not(.material-header__overflow))) {
+        top: 4px;
+        right: 4px;
+    }
+    .material-header__content {
+        padding-inline-end: 3.25rem;
+    }
+    .material-header__headline-slot > :is(h1, h2, h3, h4, .material-header__headline) {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.75rem;
+    }
+    .material-header__subtitle {
+        font-family: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.125rem;
+    }
+}

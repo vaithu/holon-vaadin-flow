@@ -117,6 +117,7 @@ public final class PropertyListingBundleBuilder {
     private int defaultPageSize = 10;
     private String searchPlaceholder;
     private boolean includeFilterPanel;
+    private java.util.function.Supplier<QueryFilter> quickFilter;
     private FetchCallback fetchCallback;
     private FilteredFetchCallback filteredFetchCallback;
     /**
@@ -244,6 +245,12 @@ public final class PropertyListingBundleBuilder {
      */
     public PropertyListingBundleBuilder withFilterPanel() {
         this.includeFilterPanel = true;
+        return this;
+    }
+
+    /** Adds an always-on filter AND-ed with the filter panel's filter; see {@code ListingBundleConfigurer}. */
+    public PropertyListingBundleBuilder withQuickFilter(java.util.function.Supplier<QueryFilter> filter) {
+        this.quickFilter = java.util.Objects.requireNonNull(filter);
         return this;
     }
 
@@ -414,6 +421,52 @@ public final class PropertyListingBundleBuilder {
     }
 
     /**
+     * Adds a custom action that is offered only for the rows where {@code visibleFor} is true.
+     *
+     * @see ListingBundleConfigurer#withRowAction(VaadinIcon, String, java.util.function.Predicate, Consumer)
+     */
+    public PropertyListingBundleBuilder withRowAction(VaadinIcon icon, String label,
+                                                      java.util.function.Predicate<PropertyBox> visibleFor,
+                                                      Consumer<PropertyBox> handler) {
+        rowActions.add(ListingBundleConfigurer.RowAction.of(icon,
+                Objects.requireNonNull(label, "label must not be null"),
+                Objects.requireNonNull(visibleFor, "visibleFor must not be null"),
+                Objects.requireNonNull(handler, "handler must not be null"), false));
+        return this;
+    }
+
+    /**
+     * Like {@link #withRowAction(VaadinIcon, String, java.util.function.Predicate, Consumer)}, styled as destructive.
+     */
+    public PropertyListingBundleBuilder withDestructiveRowAction(VaadinIcon icon, String label,
+                                                                 java.util.function.Predicate<PropertyBox> visibleFor,
+                                                                 Consumer<PropertyBox> handler) {
+        rowActions.add(ListingBundleConfigurer.RowAction.of(icon,
+                Objects.requireNonNull(label, "label must not be null"),
+                Objects.requireNonNull(visibleFor, "visibleFor must not be null"),
+                Objects.requireNonNull(handler, "handler must not be null"), true));
+        return this;
+    }
+
+    /** The binding that hides an action's entry on the rows where it does not apply; null when it applies to all. */
+    private static String hiddenBinding(ListingBundleConfigurer.RowAction<?> action, int index) {
+        return action.visibleFor() == null ? null : "${!item.rowAction" + index + "}";
+    }
+
+    /** Registers the per-row properties that {@link #hiddenBinding} and the whole-menu hide binding read. */
+    private static void registerRowActionVisibility(LitRendererBuilder<PropertyBox> builder,
+                                                    List<ListingBundleConfigurer.RowAction<PropertyBox>> actions) {
+        for (int i = 0; i < actions.size(); i++) {
+            java.util.function.Predicate<PropertyBox> visibleFor = actions.get(i).visibleFor();
+            if (visibleFor != null) {
+                builder.withProperty("rowAction" + i, visibleFor::test);
+            }
+        }
+        builder.withProperty("rowActionsAny", item -> actions.stream()
+                .anyMatch(action -> action.visibleFor() == null || action.visibleFor().test(item)));
+    }
+
+    /**
      * Switches the action column to render one icon button per action directly in the row
      * (e.g. [✏][🗑]) instead of the default ⋮ dropdown. Both variants are O(1) server-side.
      *
@@ -577,9 +630,14 @@ public final class PropertyListingBundleBuilder {
             }
             final FetchCallback fCb = this.fetchCallback;
             final FilteredFetchCallback fFiltCb = this.filteredFetchCallback;
+            final java.util.function.Supplier<QueryFilter> fQuick = this.quickFilter;
             CallbackDataProvider.FetchCallback<PropertyBox, Void> wrappedFetch = q -> {
                 String text = fSearchEnabled ? fSearch.getValue() : "";
                 QueryFilter qf = fPanel != null ? fPanel.getQueryFilter().orElse(null) : null;
+                QueryFilter quick = fQuick != null ? fQuick.get() : null;
+                if (quick != null) {
+                    qf = qf == null ? quick : qf.and(quick);
+                }
                 QuerySort sort = toQuerySort(q.getSortOrders());
                 queryContextTracker.update(new ListingQueryContext(text, qf, sort));
                 if (fFiltCb != null) {
@@ -658,21 +716,17 @@ public final class PropertyListingBundleBuilder {
                                         List<ListingBundleConfigurer.RowAction<PropertyBox>> actions) {
         LitRendererBuilder<PropertyBox> builder = LitRendererBuilder.<PropertyBox>create()
                 .actionMenu(menu -> {
+                    // A row where no action applies shows no menu at all.
+                    menu.attribute("?hidden", "${!item.rowActionsAny}");
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
-                        String functionName = "action" + i;
-                        if (action.icon() != null) {
-                            String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
-                            if (action.destructive()) {
-                                menu.withItem(iconName, action.label(), "error", functionName);
-                            } else {
-                                menu.withItem(iconName, action.label(), functionName);
-                            }
-                        } else {
-                            menu.withItem(action.label(), functionName);
-                        }
+                        String iconName = action.icon() == null ? null
+                                : "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                        menu.withItem(iconName, action.label(), action.destructive() ? "error" : null, "action" + i,
+                                hiddenBinding(action, i));
                     }
                 });
+        registerRowActionVisibility(builder, actions);
         for (int i = 0; i < actions.size(); i++) {
             final ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
             builder.withFunction("action" + i, (item, key) -> action.handler().accept(item));
@@ -706,7 +760,11 @@ public final class PropertyListingBundleBuilder {
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
                         String functionName = "action" + i;
+                        final String hidden = hiddenBinding(action, i);
                         row.vaadinButton(b -> {
+                            if (hidden != null) {
+                                b.attribute("?hidden", hidden);
+                            }
                             if (action.icon() != null) {
                                 String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
                                 b.theme(action.destructive() ? "icon tertiary error" : "icon tertiary")
@@ -722,6 +780,7 @@ public final class PropertyListingBundleBuilder {
                     }
                 });
 
+        registerRowActionVisibility(builder, actions);
         // Register one withFunction per action — each handler receives the row item directly.
         for (int i = 0; i < actions.size(); i++) {
             final ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);

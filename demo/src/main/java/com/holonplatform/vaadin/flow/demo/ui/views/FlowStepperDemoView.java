@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.FlowStepper;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
@@ -39,7 +40,7 @@ public class FlowStepperDemoView extends Div {
                 "This demo now mirrors the new customer mockups: a desktop layout with the full step rail " +
                 "and a mobile layout that compresses the stepper into a pill row on small screens.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(desktopMockupExample());
         examples.add(mobileMockupExample());
@@ -54,7 +55,7 @@ public class FlowStepperDemoView extends Div {
         var stepper = new FlowStepper(List.of("Contact", "Company", "Address", "Terms", "Review"), 0);
         stepper.setClickNavigation(FlowStepper.ClickNavigation.COMPLETED);
 
-        var preview = ResponsiveDiv.flex().column().gapM().build();
+        var preview = Responsive.flex().column().gapM().build();
         preview.add(mockupHeader(
                 "Desktop CRM mockup",
                 "Full-width workspace with a linear step rail",
@@ -81,7 +82,7 @@ public class FlowStepperDemoView extends Div {
         var stepper = new FlowStepper(List.of("Contact", "Company", "Address", "Terms", "Review"), 1);
         stepper.setClickNavigation(FlowStepper.ClickNavigation.ALL);
 
-        var preview = ResponsiveDiv.flex().column().gapM().build();
+        var preview = Responsive.flex().column().gapM().build();
         preview.add(mockupHeader(
                 "Mobile CRM mockup",
                 "Compact chip row for smaller screens",
@@ -183,7 +184,7 @@ public class FlowStepperDemoView extends Div {
 
     private Div mockupSummary(String leftTitle, String leftText, String middleTitle, String middleText,
             String rightTitle, String rightText) {
-        var grid = ResponsiveDiv.grid().mobile(1).desktop(3).gapM().build();
+        var grid = Responsive.grid().mobile(1).desktop(3).gapM().build();
         grid.add(mockupCard(leftTitle, leftText));
         grid.add(mockupCard(middleTitle, middleText));
         grid.add(mockupCard(rightTitle, rightText));

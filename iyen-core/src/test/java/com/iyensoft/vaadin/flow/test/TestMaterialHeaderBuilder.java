@@ -65,7 +65,7 @@ class TestMaterialHeaderBuilder {
     }
 
     @Test
-    void trailing_singleButtonAndNonButtonsStayInlineOnMobile() {
+    void trailing_singleButtonCollapsesAndNonButtonsStayInlineOnMobile() {
         Button only = new Button("Edit");
         Span badge = new Span("Draft");
         MaterialHeader header = Components.materialHeader()
@@ -73,9 +73,9 @@ class TestMaterialHeaderBuilder {
                 .trailing(only, badge)
                 .build();
 
-        assertSame(header.getTrailingSlot(), only.getParent().orElseThrow());
+        assertTrue(only.getParent().isEmpty());
+        assertEquals(1, header.getOverflowMenu().getItems().size());
         assertSame(header.getTrailingSlot(), badge.getParent().orElseThrow());
-        assertNull(header.getOverflowMenu());
     }
 
     @Test

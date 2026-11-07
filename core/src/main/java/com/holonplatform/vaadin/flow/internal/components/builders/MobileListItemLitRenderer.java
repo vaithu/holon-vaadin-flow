@@ -62,6 +62,7 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
 
     private PropertyBinding rootVariantClass;   // root: "mli" / "mli exception" / "mli on" ...
     private PropertyBinding number;             // mli-top left:  mli-num
+    private PropertyBinding avatar;             // leading round avatar: mli-av
     private PropertyBinding when;               // mli-top right: mli-when
     private PropertyBinding vendor;             // mli-vendor (full-width body)
     private PropertyBinding chipLabel;          // mli-meta: primary chip text
@@ -90,8 +91,14 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
             ValueProvider<T, LitRendererBuilder.MobileListItemBuilder.RowVariant> variantProvider) {
         this.rootVariantClass = bind(item -> {
             LitRendererBuilder.MobileListItemBuilder.RowVariant v = variantProvider.apply(item);
-            return v != null ? v.toRootClass() : "mli";
+            return (v != null ? v.toRootClass() : "mli") + (avatar != null ? " mli-has-av" : "");
         });
+        return this;
+    }
+
+    @Override
+    public MobileListItemLitRenderer<T> withAvatar(ValueProvider<T, String> initialsProvider) {
+        this.avatar = bind(initialsProvider);
         return this;
     }
 
@@ -190,12 +197,16 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
         if (rootVariantClass != null) {
             sb.append("<div class=\"${item.").append(rootVariantClass.key()).append("}\"");
         } else {
-            sb.append("<div class=\"mli\"");
+            sb.append("<div class=\"").append(avatar != null ? "mli mli-has-av" : "mli").append("\"");
         }
         if (itemClickFn != null) {
             sb.append(" @click=\"${").append(itemClickFn).append("}\"");
         }
         sb.append(">");
+
+        if (avatar != null) {
+            sb.append("<div class=\"mli-av\" aria-hidden=\"true\">${item.").append(avatar.key()).append("}</div>");
+        }
 
         // ── Top row: number + when ────────────────────────────────────────
         if (number != null || when != null) {

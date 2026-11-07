@@ -7,6 +7,7 @@ import com.iyensoft.vaadin.flow.components.KeyValueItem.Category;
 import com.iyensoft.vaadin.flow.components.KeyValueItem.DeltaDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueItem.PillVariant;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -164,7 +165,7 @@ public class KeyValueListDemoView extends Div {
             .set("white-space", "pre");
         var codePane = new Div(pre);
 
-        Div container = ResponsiveDiv.flex().column().gapM().marginS().build();
+        Div container = Responsive.flex().column().gapM().marginS().build();
 
         var lazyTabs = Components.lazyTabs()
             .withContainer(container)

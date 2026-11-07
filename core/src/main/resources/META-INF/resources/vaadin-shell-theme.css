@@ -81,8 +81,8 @@ vaadin-app-layout {
 .section-heading {
   display: block;
   padding: 12px 16px;
-  border-bottom: 1px solid #eef1f6;
-  color: #0f1b2d;
+  border-bottom: 1px solid var(--line-soft, var(--zinc-100));
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -159,6 +159,27 @@ vaadin-app-layout {
   --shell-content-padding:   1.75rem 2rem;
 }
 
+/* Desktop type scale.  Lumo's defaults (m = 1rem) put every component's own text
+   — field values, side-nav items, tabs, menu items — at 16px next to a 14px body
+   and 13px grid cells, so one screen shows three sizes.  Align Lumo's scale to the
+   brand body size.  Touch / narrow screens get the platform scale from
+   native-look.css, so this block is the exact complement of its media query. */
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --lumo-font-size-xxs:  0.6875rem;  /* 11px */
+    --lumo-font-size-xs:   0.75rem;    /* 12px */
+    --lumo-font-size-s:    0.8125rem;  /* 13px */
+    --lumo-font-size-m:    0.875rem;   /* 14px — body */
+    --lumo-font-size-l:    1rem;       /* 16px */
+    --lumo-font-size-xl:   1.125rem;   /* 18px */
+    --lumo-font-size-xxl:  1.375rem;   /* 22px */
+    --lumo-font-size-xxxl: 1.75rem;    /* 28px */
+    --lumo-line-height-xs: 1.25;
+    --lumo-line-height-s:  1.4;
+    --lumo-line-height-m:  1.5;
+  }
+}
+
 
 /* ══════════════════════════════════════════════════════════════
    2. APP LAYOUT  (vaadin-app-layout)
@@ -170,7 +191,7 @@ vaadin-app-layout::part(navbar) {
   background:    var(--surface-0);
   border-bottom: 1px solid var(--zinc-200);
   min-height:    var(--shell-topbar-height);
-  padding:       0 1.25rem;
+  padding-right: var(--lumo-space-xs);
   box-shadow:    none;
   /* Override focus / link colour scoped to the topbar */
   --lumo-primary-text-color: var(--brand-700);
@@ -182,7 +203,6 @@ vaadin-app-layout::part(navbar) {
 vaadin-app-layout::part(content) {
   background: var(--surface-1);
 }
-
 
 /* Side navigation (vaadin-side-nav + vaadin-side-nav-item) is styled
    exclusively in menu.css — see the NOTE in the file header above. */
@@ -421,40 +441,45 @@ vaadin-menu-bar-button[focus-ring] {
    ══════════════════════════════════════════════════════════════ */
 :root {
   --vaadin-grid-cell-background:          var(--surface-0);
-  --vaadin-grid-header-cell-background:   var(--surface-1);
+  --vaadin-grid-header-cell-background:   var(--surface-2);
   --vaadin-grid-row-background-selected:  var(--brand-50);
   --vaadin-grid-row-color-selected:       var(--brand-700);
-  --vaadin-grid-border-color:             var(--zinc-200);
+  --vaadin-grid-border-color:             var(--zinc-100);
+  --vaadin-grid-cell-padding:             10px 14px;
 }
 
-/* ── Outer frame — card feel ── */
+/* ── Outer frame — the mockups' table card ── */
 vaadin-grid {
   overflow      : hidden;
+  border        : 1px solid var(--zinc-200);
+  border-radius : var(--radius-lg);
+  box-shadow    : var(--shadow-xs);
 }
 
-/* ── Header — compact uppercase labels ── */
+/* ── Header — compact uppercase labels (cell padding comes from --vaadin-grid-cell-padding) ── */
 vaadin-grid::part(header-cell) {
-  background     : var(--surface-1, #f8fafc);
-  font-size      : 0.6875rem;
+  background     : var(--surface-2, #f8fafc);
+  font-size      : 0.656rem;
   font-weight    : 600;
-  letter-spacing : 0.06em;
+  letter-spacing : 0.04em;
   text-transform : uppercase;
-  color          : var(--text-secondary, #6b7280);
-  border-bottom  : 1px solid var(--zinc-200, #e4e4e7);
-  padding-block  : 0.625rem;
+  color          : var(--text-tertiary, #8a96a6);
+  border-bottom  : 1px solid var(--zinc-100, #eef1f6);
+  padding-block  : 0;
+  min-height     : 0;
 }
 
 /* ── Body cells — hairline row separators; NO transition (prevents selection flicker) ── */
 vaadin-grid::part(body-cell) {
   border-bottom : 1px solid var(--zinc-100, #f4f4f5);
-  font-size     : var(--font-size-base, 0.8125rem);
+  font-size     : 0.78rem;   /* 12.5px — the mockups' table rows */
 }
 
 /* ── Full-row hover — set the CSS variable that every cell reads for background ──
    vaadin-grid::part(row):hover covers all cells in the row at once.
    Per-cell hover via ::part(body-cell):hover only covered the single hovered cell.  */
 vaadin-grid::part(row):hover {
-  --vaadin-grid-cell-background : color-mix(in srgb, var(--brand-400, #60a5fa) 5%, var(--surface-0, #ffffff));
+  --vaadin-grid-cell-background : var(--surface-2, #f8fafc);
 }
 
 /* ── Footer ── */
@@ -532,10 +557,6 @@ vaadin-checkbox.switch[checked]::part(checkbox)::after {
     --shell-content-padding: 1rem;
   }
 
-  vaadin-app-layout::part(navbar) {
-    padding: 0 1rem;
-  }
-
   /* Drawer width and side-nav padding on mobile are handled by menu.css. */
 
   html {
@@ -592,6 +613,24 @@ vaadin-checkbox.switch[checked]::part(checkbox)::after {
   --vaadin-input-field-disabled-background:   var(--surface-2);
   --vaadin-input-field-disabled-text-color:   var(--text-disabled);   /* Aura */
   --vaadin-input-field-disabled-value-color:  var(--text-disabled);   /* Lumo */
+}
+
+/* Read-only fields — Lumo draws a dashed edge on top of the grey fill; the fill
+   alone already says "not editable", and dashes read as a rendering glitch. */
+vaadin-text-field[readonly]::part(input-field)::after,
+vaadin-number-field[readonly]::part(input-field)::after,
+vaadin-integer-field[readonly]::part(input-field)::after,
+vaadin-big-decimal-field[readonly]::part(input-field)::after,
+vaadin-password-field[readonly]::part(input-field)::after,
+vaadin-email-field[readonly]::part(input-field)::after,
+vaadin-date-picker[readonly]::part(input-field)::after,
+vaadin-time-picker[readonly]::part(input-field)::after,
+vaadin-date-time-picker-date-picker[readonly]::part(input-field)::after,
+vaadin-date-time-picker-time-picker[readonly]::part(input-field)::after,
+vaadin-combo-box[readonly]::part(input-field)::after,
+vaadin-select[readonly]::part(input-field)::after {
+  border-style: solid;
+  border-color: transparent;
 }
 
 /* Label — static neutral colour, never changes on focus or invalid state.

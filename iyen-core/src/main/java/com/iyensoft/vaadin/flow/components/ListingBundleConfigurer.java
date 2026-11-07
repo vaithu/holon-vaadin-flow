@@ -21,6 +21,7 @@ import com.vaadin.flow.data.renderer.Renderer;
 import java.io.Serializable;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -52,19 +53,27 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * @param handler    callback invoked with the row item when this action is selected
      * @param destructive when {@code true} the button is styled with the {@code error} theme
      *                    (red colour) — use for irreversible actions such as Delete
+     * @param visibleFor  optional condition: the action is offered only for the rows where it is true
+     *                    ({@code null} = offered on every row)
      */
-    record RowAction<T>(VaadinIcon icon, String label, Consumer<T> handler, boolean destructive) {
+    record RowAction<T>(VaadinIcon icon, String label, Consumer<T> handler, boolean destructive,
+            Predicate<T> visibleFor) {
         /** Convenience factory — no icon, non-destructive. */
         public static <T> RowAction<T> of(String label, Consumer<T> handler) {
-            return new RowAction<>(null, label, handler, false);
+            return new RowAction<>(null, label, handler, false, null);
         }
         /** Convenience factory — with icon, non-destructive. */
         public static <T> RowAction<T> of(VaadinIcon icon, String label, Consumer<T> handler) {
-            return new RowAction<>(icon, label, handler, false);
+            return new RowAction<>(icon, label, handler, false, null);
         }
         /** Convenience factory — with icon and explicit destructive flag. */
         public static <T> RowAction<T> of(VaadinIcon icon, String label, Consumer<T> handler, boolean destructive) {
-            return new RowAction<>(icon, label, handler, destructive);
+            return new RowAction<>(icon, label, handler, destructive, null);
+        }
+        /** Convenience factory — offered only for the rows where {@code visibleFor} is true. */
+        public static <T> RowAction<T> of(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler,
+                boolean destructive) {
+            return new RowAction<>(icon, label, handler, destructive, visibleFor);
         }
     }
 
@@ -147,6 +156,13 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
     C advancedSearchLabel(String label);
 
     C retainFilterValues(boolean retain);
+
+    /**
+     * Adds an always-on filter, AND-ed with the filter panel's filter and passed to the fetch callback.
+     * The supplier is read on every fetch; call {@code refreshAll()} on the data provider after the
+     * returned filter changes. Used by quick-filter chips.
+     */
+    C withQuickFilter(java.util.function.Supplier<com.holonplatform.core.query.QueryFilter> filter);
 
     // ── Misc ──────────────────────────────────────────────────────────────────
 
@@ -261,6 +277,23 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * @param handler called with the row item when the action is selected
      */
     C withRowAction(String label, Consumer<T> handler);
+
+    /**
+     * Adds a custom action that is offered only for the rows where {@code visibleFor} is true, so each row shows
+     * the actions that apply to it. A row where no action applies shows no actions at all.
+     *
+     * @param icon       icon shown to the left of the label
+     * @param label      display text
+     * @param visibleFor the rows that get this action
+     * @param handler    called with the row item when the action is selected
+     */
+    C withRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
+
+    /**
+     * Like {@link #withRowAction(VaadinIcon, String, Predicate, Consumer)}, for an action that is hard to undo: it is
+     * styled with the {@code error} theme.
+     */
+    C withDestructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
 
     // ── High-performance mode ─────────────────────────────────────────────────
 

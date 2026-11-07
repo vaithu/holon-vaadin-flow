@@ -178,6 +178,17 @@ public interface LitRendererBuilder<T> {
      */
     LitRendererBuilder<T> withFunction(String name, SerializableBiConsumer<T, String> handler);
 
+    /**
+     * Makes sure the given context stylesheets are loaded in the UI when the renderer is built. Stylesheets of the
+     * library's own classes are found by themselves from the template (for example {@code st-badge} loads
+     * {@code status-badge.css}); use this for a class that appears only in a property value, which the template
+     * cannot show.
+     *
+     * @param cssFileNames context-relative file names, e.g. {@code "status-badge.css"}
+     * @return this builder
+     */
+    LitRendererBuilder<T> styleSheet(String... cssFileNames);
+
     // -----------------------------------------------------------------------
     // Build
     // -----------------------------------------------------------------------
@@ -343,6 +354,21 @@ public interface LitRendererBuilder<T> {
          * variant (e.g. {@code "error"} for a destructive action such as "Delete").
          */
         ActionMenuElement withItem(String iconName, String label, String theme, String functionName);
+
+        /**
+         * Add an action item that is shown only for the rows where {@code hiddenBinding} is false, so each row offers
+         * the actions that apply to it. The label may be a template binding too, for an action whose text depends on
+         * the row.
+         *
+         * @param iconName      the leading icon, or {@code null}
+         * @param label         the label, or a binding such as {@code "${item.deactivateLabel}"}
+         * @param theme         the {@code vaadin-button} theme variant, or {@code null}
+         * @param functionName  the registered server function to invoke
+         * @param hiddenBinding a boolean template binding such as {@code "${!item.canUnlock}"}; the item is hidden
+         *                      while it is true
+         */
+        ActionMenuElement withItem(String iconName, String label, String theme, String functionName,
+                String hiddenBinding);
     }
 
     // -----------------------------------------------------------------------
@@ -554,6 +580,14 @@ public interface LitRendererBuilder<T> {
          * Use with {@link #withFunction(String, SerializableBiConsumer)}.
          */
         MobileListItemBuilder<T> onItemClick(String functionName);
+
+        // ── Avatar (mli-av) ──────────────────────────────────────────────────
+
+        /**
+         * Leading round avatar showing the given text (typically initials).
+         * Rendered as {@code <div class="mli-av">} and marks the root with {@code mli-has-av}.
+         */
+        MobileListItemBuilder<T> withAvatar(ValueProvider<T, String> initialsProvider);
 
         // ── Top row (mli-top) ────────────────────────────────────────────────
 

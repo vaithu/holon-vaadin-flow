@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.TransferItem;
 import com.iyensoft.vaadin.flow.components.TransferList;
@@ -38,7 +39,7 @@ public class TransferListDemoView extends Div {
                 "in both directions. Click items to highlight (row-select) them before transferring. " +
                 "Styled exclusively via transfer-list.css — no inline styles.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
         examples.add(basicExample());
         examples.add(preSelectedExample());
         examples.add(customTitlesExample());

@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.details.DetailsVariant;
@@ -33,7 +34,7 @@ public class AccordionDemoView extends Div {
         addClassName("app-view");
 
         // ── Page header ───────────────────────────────────────────────────────
-        var header = ResponsiveDiv.flex()
+        var header = Responsive.flex()
                 .column().gapXS()
                 .add(
                     new H1("Accordion"),
@@ -45,7 +46,7 @@ public class AccordionDemoView extends Div {
                 .build();
 
         // ── Examples — each DemoExample renders as an rdiv-card ───────────────
-        var examples = ResponsiveDiv.flex()
+        var examples = Responsive.flex()
                 .column().gapL()
                 .add(
                     basicExample(),

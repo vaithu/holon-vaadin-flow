@@ -15,6 +15,7 @@ import com.vaadin.flow.router.Route;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
@@ -100,7 +101,7 @@ public class PageSizeSelectorDemoView extends Div {
                 "When paired with ItemListingPaginationBar the page numbers are automatically " +
                 "recomputed whenever the page size changes.");
 
-        var examples = ResponsiveDiv.flex().column().gapL().build();
+        var examples = Responsive.flex().column().gapL().build();
 
         examples.add(standaloneExample());
         examples.add(combinedWithBarExample());

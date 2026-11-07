@@ -20,7 +20,7 @@ import jakarta.validation.constraints.Size;
  * Factory that creates the "New Customer" 5-step WizardFrame demo.
  * Uses the fluent WizardFrame.builder() API -- no manual CSS classes, no raw Vaadin components.
  */
-final class WizardMockupFactory {
+public final class WizardMockupFactory {
 
     private WizardMockupFactory() {}
 
@@ -158,7 +158,7 @@ final class WizardMockupFactory {
 
     // ── Factory method ───────────────────────────────────────────────────────
 
-    static WizardFrame create() {
+    public static WizardFrame create() {
         // Step 1 — Contact details
         EntityFormPanel<ContactBean> step1 = EntityFormPanel.bean(ContactBean.class)
                 .title("Contact Information")

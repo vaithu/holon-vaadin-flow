@@ -80,11 +80,6 @@
 
 /* ── Header area ────────────────────────────────────────────────────────── */
 
-.arb .iyen-header {
-    padding:  14px 16px 10px;
-    position: static;
-}
-
 /* Heading: icon badge + title */
 .arb__heading {
     display:     flex;
@@ -115,11 +110,6 @@
     display:     flex;
     align-items: center;
     gap:         10px;
-    flex-wrap:   wrap;
-}
-
-.arb .iyen-header__actions {
-    align-items: center;
     flex-wrap:   wrap;
 }
 

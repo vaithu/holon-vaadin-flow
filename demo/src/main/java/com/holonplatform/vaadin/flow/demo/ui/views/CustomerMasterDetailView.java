@@ -8,6 +8,7 @@ import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.Mobi
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
 import com.iyensoft.vaadin.flow.components.ArAgingBar;
@@ -62,7 +63,7 @@ public class CustomerMasterDetailView extends Div {
     public CustomerMasterDetailView(ProductService productService) {
         this.productService = productService;
         addClassName("customer-master-detail");
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .slotOnce(ViewMode.MOBILE, () -> buildLayout(ViewMode.MOBILE))
                 .slotOnce(ViewMode.DESKTOP, () -> buildLayout(ViewMode.DESKTOP))
                 .fullHeight().build();
@@ -70,19 +71,19 @@ public class CustomerMasterDetailView extends Div {
 
     private MasterDetailLayout<Product> buildLayout(ViewMode mode) {
         MasterDetailLayout<Product> layout = Components.masterDetail(Product.class)
-                .viewMode(mode).withMobileSheet(Sheet.Side.RIGHT)
+                .viewMode(mode).withMobileDetail()
                 .withUrlSync(product -> String.valueOf(product.getId()), id -> productService.findById(Long.parseLong(id)))
                 .withInitialItem(productService::findFirst)
                 .withAutoSelect()
                 .master(master -> master
-                        .materialHeader(header -> header.headline("Customers").details(masterBadges()).actions(Components.button().preset(ButtonPreset.NEW).build()))
+                        .materialHeader(header -> header.headline("Customers").details(masterBadges()).trailing(Components.button().preset(ButtonPreset.NEW).build()))
 
                         .listing(listing -> listing.autoCreateColumns(false).columns("id", "name", "category", "price", "active")
                                 .mobileViewHeader(Components.hl().addToStart(new Span("Customer")).addToEnd(new Span("Open AR")).build())
                                 .mobileViewColumn(mobileColumn()).search("Search customer #, name, VAT...").withFilterPanel()
                                 .fetch((query, text, filter, sort) -> productService.fetch(query.getOffset(), query.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
-                .lazyDetail(detail -> detail.materialHeader(header -> header.breadcrumb(breadcrumb()).leading(detailAvatar()).headline(detailHeading()).details(detailTags()).actions(detailActions()))
+                .lazyDetail(detail -> detail.materialHeader(header -> header.breadcrumb(breadcrumb()).leading(detailAvatar()).headline(detailHeading()).details(detailTags()).trailing(detailActions()))
 
                         .withDetailSync(this::syncDetail).content(detailTabs())).build();
         return layout;

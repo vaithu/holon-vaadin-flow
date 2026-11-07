@@ -258,9 +258,9 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     /**
-     * Adds components to the trailing area. On a mobile {@link ViewMode} two or more labelled
+     * Adds components to the trailing area. On a mobile {@link ViewMode} labelled
      * {@link Button}s collapse into the ⋮ menu (selecting an item fires the button's click); other
-     * components, a single button, and every component on desktop stay inline.
+     * components and every component on desktop stay inline.
      */
     public void addToTrailing(Component... components) {
         trailingComponents.addAll(Arrays.asList(components));
@@ -276,7 +276,7 @@ public class MaterialHeader extends Div implements HasTheme {
                 .forEach(trailingSlot::remove);
 
         long buttons = trailingComponents.stream().filter(MaterialHeader::isCollapsible).count();
-        boolean collapse = viewMode.isMobile() && buttons >= 2;
+        boolean collapse = viewMode.isMobile() && buttons >= 1;
         if (collapse) {
             ensureOverflowMenu();
         }

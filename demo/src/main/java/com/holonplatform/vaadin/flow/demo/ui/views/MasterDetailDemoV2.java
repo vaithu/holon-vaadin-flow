@@ -93,7 +93,7 @@ public class MasterDetailDemoV2 extends Div {
 
     public MasterDetailDemoV2(ProductService productService) {
         this.productService = productService;
-        ResponsiveDiv.configure(this)
+        Responsive.configure(this)
                 .slotOnce(ViewMode.MOBILE, () -> buildLayout(ViewMode.MOBILE))
                 .slotOnce(ViewMode.DESKTOP, () -> buildLayout(ViewMode.DESKTOP))
                 .fullHeight()
@@ -119,7 +119,7 @@ public class MasterDetailDemoV2 extends Div {
 
         MasterDetailLayout<Product> layout = Components.masterDetail(Product.class)
                 .viewMode(viewMode)
-                .withMobileSheet(Sheet.Side.RIGHT)
+                .withMobileDetail()
                 // ignored on desktop
                 /*
                  * URL sync — desktop only at runtime:
@@ -137,7 +137,7 @@ public class MasterDetailDemoV2 extends Div {
                         .materialHeader(h -> h
                                 .headline("All Products")
                                 .details(masterBadges())
-                                .actions(masterActions()))
+                                .trailing(masterActions()))
                         .listing(l -> l
                                 .autoCreateColumns(false)
                                 .columns("id", "name", "category", "price", "active")
@@ -155,7 +155,7 @@ public class MasterDetailDemoV2 extends Div {
                                 .leading(detailAvatar())
                                 .headline(detailHeading())
                                 .details(detailStatus())
-                                .actions(
+                                .trailing(
                                         detailActions(viewMode)
                                 )
                         )
