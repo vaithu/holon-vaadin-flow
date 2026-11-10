@@ -3473,6 +3473,91 @@ public interface Components {
         return CarouselConfigurator.configure(carousel);
     }
 
+    // -----------------------------------------------------------------------
+    // Dashboard
+    // -----------------------------------------------------------------------
+
+    /**
+     * Get a {@link DashboardBuilder} to create a responsive {@link Dashboard} of widgets and
+     * sections, laid out on a {@code RowBuilder} 12-column grid.
+     *
+     * <p>Usage:
+     * <pre>{@code
+     * Dashboard dashboard = Components.dashboard()
+     *     .columns(1).columns(ViewMode.TABLET, 2).columns(ViewMode.DESKTOP, 4)
+     *     .add(Components.dashboardWidget().title("Revenue").size(WidgetSize.LARGE).content(chart).build())
+     *     .addSection("Operations", ordersWidget, stockWidget)
+     *     .build();
+     * }</pre>
+     *
+     * @return a new {@link DashboardBuilder}
+     */
+    static DashboardBuilder dashboard() {
+        return DashboardBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardWidgetBuilder} to create a {@link DashboardWidget}. Any component
+     * (Chart.js chart, Grid, {@link HeroStrip}, card...) can be passed as content; pick the
+     * footprint with a {@link WidgetSize} preset.
+     *
+     * <pre>{@code
+     * Components.dashboardWidget().title("Cash position").size(WidgetSize.LARGE).content(chart).build()
+     * }</pre>
+     *
+     * @return a new {@link DashboardWidgetBuilder}
+     */
+    static DashboardWidgetBuilder dashboardWidget() {
+        return DashboardWidgetBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardSectionBuilder} to create a {@link DashboardSection}, a titled group of
+     * widgets inside a {@link Dashboard}.
+     *
+     * <pre>{@code
+     * Components.dashboardSection().title("Team").itemKey("team").add(onCall, deploys).build()
+     * }</pre>
+     *
+     * @return a new {@link DashboardSectionBuilder}
+     */
+    static DashboardSectionBuilder dashboardSection() {
+        return DashboardSectionBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardConfigurator.BaseDashboardConfigurator} to configure an existing
+     * {@link Dashboard} instance.
+     *
+     * @param dashboard the dashboard to configure (not null)
+     * @return a new {@link DashboardConfigurator.BaseDashboardConfigurator}
+     */
+    static DashboardConfigurator.BaseDashboardConfigurator configure(Dashboard dashboard) {
+        return DashboardConfigurator.configure(dashboard);
+    }
+
+    /**
+     * Get a {@link DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator} to configure an
+     * existing {@link DashboardWidget} instance.
+     *
+     * @param widget the widget to configure (not null)
+     * @return a new {@link DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator}
+     */
+    static DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator configure(DashboardWidget widget) {
+        return DashboardWidgetConfigurator.configure(widget);
+    }
+
+    /**
+     * Get a {@link DashboardSectionConfigurator.BaseDashboardSectionConfigurator} to configure an
+     * existing {@link DashboardSection} instance.
+     *
+     * @param section the section to configure (not null)
+     * @return a new {@link DashboardSectionConfigurator.BaseDashboardSectionConfigurator}
+     */
+    static DashboardSectionConfigurator.BaseDashboardSectionConfigurator configure(DashboardSection section) {
+        return DashboardSectionConfigurator.configure(section);
+    }
+
     // ------- localization
 
     /**

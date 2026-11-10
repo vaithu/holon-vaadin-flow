@@ -801,7 +801,7 @@ public class ItemLineEditor<T> extends Composite<Div> implements HasComponent, H
     /**
      * Lazily activates the mobile representations ({@link #mobileFormsContainer}, and
      * {@link #cardsContainer} if configured) the first time — and only the first time — the client
-     * reports matching the {@code (max-width: 640px)} media query used by {@code item-line-editor.css}
+     * reports matching the {@code (max-width: 639px)} media query used by {@code item-line-editor.css}
      * (a single {@code matchMedia} listener installed once here, re-dispatched as a lightweight custom
      * DOM event so the server can react without polling). Until that happens, {@link #refreshAll()}
      * skips building the mobile fallback entirely for this instance — see {@link #mobileEverActive}.
@@ -822,7 +822,7 @@ public class ItemLineEditor<T> extends Composite<Div> implements HasComponent, H
 
         getContent().getElement().executeJs("""
                 const root = this;
-                const mq = window.matchMedia('(max-width: 640px)');
+                const mq = window.matchMedia('(max-width: 639px)');
                 const notify = () => root.dispatchEvent(
                         new CustomEvent('ile-mobile-change', { detail: { mobile: mq.matches } }));
                 mq.addEventListener('change', notify);

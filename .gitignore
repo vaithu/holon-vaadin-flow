@@ -8,6 +8,7 @@
 *.iml
 *.iws
 *.png
+!spring-boot/src/test/resources/e2e-snapshots/**/*.png
 *.err
 *.html
 .vscode

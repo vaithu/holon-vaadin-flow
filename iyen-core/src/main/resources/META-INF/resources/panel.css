@@ -130,7 +130,7 @@
   padding: var(--lumo-space-m);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .iyen-panel {
     margin: var(--lumo-space-s);
   }

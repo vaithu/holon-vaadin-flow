@@ -17,3 +17,15 @@ holon:
   vaadin:
     localization-context: 
       i18nprovider: false
+
+---
+# Dashboard demo under Playwright: no floating dev-mode tooling in screenshots
+spring:
+  config:
+    activate:
+      on-profile: e2e
+
+vaadin:
+  devmode:
+    devTools:
+      enabled: false

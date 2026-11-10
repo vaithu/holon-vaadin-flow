@@ -414,7 +414,7 @@ vaadin-button.filter-panel__apply[focus-ring] {
      │   connector (adv.mode)  │
      └─────────────────────────┘
    ========================================================================== */
-@media (max-width: 559px) {
+@media (max-width: 639px) {
 
     .filter-panel {
         padding : var(--space-3, 0.75rem) var(--space-2, 0.5rem);

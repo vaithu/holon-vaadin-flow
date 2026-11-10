@@ -150,7 +150,7 @@
 /* Below 640 px: always hide the desktop table — replaced either by the custom card list
    (when .ile-has-mobile-cards is set by setMobileCard(...)) or, by default, the generic
    per-row FormLayout fallback. */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
     .ile-table {
         display: none;
     }

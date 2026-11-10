@@ -67,6 +67,12 @@
 			<groupId>com.holon-platform.vaadin</groupId>
 			<artifactId>holon-vaadin-flow-chartjs</artifactId>
 		</dependency>
+		<!-- Dashboard demo views (dashboard-demo/*) -->
+		<dependency>
+			<groupId>com.iyensoft.vaadin</groupId>
+			<artifactId>iyen-core</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<!-- Vaadin dev-mode server  required so DevModeServletContextListener can find vaadin-dev-server.
 		     Without this, Vaadin 25 throws "'vaadin-dev-server' not found" at startup in dev mode. -->
 		<dependency>

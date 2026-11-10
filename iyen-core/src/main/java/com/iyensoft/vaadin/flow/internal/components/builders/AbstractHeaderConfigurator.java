@@ -113,6 +113,61 @@ public abstract class AbstractHeaderConfigurator<C extends HeaderConfigurator<C>
     }
 
     @Override
+    public C suffix(Component... components) {
+        getComponent().setHeadingSuffix(components);
+        return getConfigurator();
+    }
+
+    @Override
+    public C primaryAction(String text, VaadinIcon icon, Runnable onClick) {
+        return addAction(Components.button().text(text).primary().build(), icon, onClick, "iyen-header__cta");
+    }
+
+    @Override
+    public C secondaryAction(String text, VaadinIcon icon, Runnable onClick) {
+        return addAction(Components.button().text(text).secondary().build(), icon, onClick, "iyen-header__secondary");
+    }
+
+    private C addAction(Button button, VaadinIcon icon, Runnable onClick, String className) {
+        if (icon != null) button.setIcon(icon.create());
+        if (onClick != null) button.addClickListener(e -> onClick.run());
+        button.addClassName(className);
+        getComponent().addActions(button);
+        return getConfigurator();
+    }
+
+    @Override
+    public C back(Runnable onBack) {
+        String label = LocalizationProvider.localize("Back", "header.back");
+        Button back = Components.button().icon(VaadinIcon.ANGLE_LEFT).icon().tertiary()
+                .ariaLabel(label).withClickListener(e -> onBack.run()).build();
+        back.setTooltipText(label);
+        back.addClassName("iyen-header__back");
+        getComponent().setPrefix(back);
+        return getConfigurator();
+    }
+
+    @Override
+    public C link(String text, Runnable onClick) {
+        Button link = Components.button().text(text).tertiary().build();
+        link.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        link.addClassName("iyen-header__link");
+        if (onClick != null) link.addClickListener(e -> onClick.run());
+        getComponent().addActions(link);
+        return getConfigurator();
+    }
+
+    @Override
+    public C iconAction(VaadinIcon icon, String label, Runnable onClick) {
+        Button button = Components.button().icon(icon).icon().tertiary().ariaLabel(label).build();
+        button.setTooltipText(label);
+        button.addClassName("iyen-header__icon");
+        if (onClick != null) button.addClickListener(e -> onClick.run());
+        getComponent().addActions(button);
+        return getConfigurator();
+    }
+
+    @Override
     public Layout getColumnLayout() {
         return getComponent().getColumnLayout();
     }

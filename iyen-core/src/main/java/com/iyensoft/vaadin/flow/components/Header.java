@@ -49,6 +49,7 @@ public class Header extends Layout implements HasTheme {
     private Breadcrumb breadcrumb;
     private Layout details;
     private Layout actions;
+    private Layout headingSuffix;
     private Tabs tabs;
     private Component heading;
     private HeadingLevel headingLevel = HeadingLevel.H2;
@@ -161,6 +162,23 @@ public class Header extends Layout implements HasTheme {
             this.breadcrumb.setVisible(true);
             addComponentAsFirst(this.breadcrumb);
         }
+    }
+
+    /**
+     * Sets components rendered inline right after the heading (count pill, status badge, …).
+     * Rendered inside {@code .iyen-header__suffix}.
+     */
+    public void setHeadingSuffix(Component... components) {
+        if (isEmpty(components)) {
+            headingSuffix = null;
+        } else {
+            headingSuffix = ensureSlot(headingSuffix, "iyen-header__suffix");
+            headingSuffix.removeAll();
+            for (Component c : components) {
+                if (c != null) headingSuffix.add(c);
+            }
+        }
+        refreshColumn();
     }
 
     public void setDetails(Component... components) {
@@ -446,6 +464,9 @@ public class Header extends Layout implements HasTheme {
         columnLine.removeAll();
         if (heading != null) {
             columnLine.add(heading);
+        }
+        if (headingSuffix != null) {
+            columnLine.add(headingSuffix);
         }
         if (actions != null) {
             columnLine.add(actions);

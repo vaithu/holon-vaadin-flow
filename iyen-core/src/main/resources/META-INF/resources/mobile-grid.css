@@ -202,7 +202,7 @@ vaadin-grid-cell-content:has(> .mobile-grid-header) {
    Responsive tweaks (optional)
    ===================================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .mobile-grid-column {
     gap: var(--lumo-space-s);
   }

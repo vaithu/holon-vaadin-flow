@@ -313,7 +313,7 @@
 }
 
 /* Tablet (481-768 px): tighten padding + gap */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .hstrip--responsive {
         padding: 12px 14px;
         gap:     8px;

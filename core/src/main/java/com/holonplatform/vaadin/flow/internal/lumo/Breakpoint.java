@@ -5,22 +5,31 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import com.holonplatform.vaadin.flow.components.support.Breakpoints;
+
 public enum Breakpoint {
-    SMALL("sm"),
-    MEDIUM("md"),
-    LARGE("lg"),
-    XLARGE("xl"),
-    XXLARGE("2xl");
+    SMALL("sm", Breakpoints.SM),
+    MEDIUM("md", Breakpoints.MD),
+    LARGE("lg", Breakpoints.LG),
+    XLARGE("xl", Breakpoints.XL),
+    XXLARGE("2xl", Breakpoints.XXL);
 
     private final String prefix;
+    private final int minWidth;
 
-    Breakpoint(String prefix) {
+    Breakpoint(String prefix, int minWidth) {
         this.prefix = prefix;
+        this.minWidth = minWidth;
     }
 
     /** Returns the short prefix: "sm", "md", "lg", "xl", "2xl". */
     public String getPrefix() {
         return prefix;
+    }
+
+    /** Returns the CSS {@code min-width} (px) from which this prefix applies. */
+    public int getMinWidth() {
+        return minWidth;
     }
 
     public FlexRowBreakpoint getFlexRowBreakpoint() {

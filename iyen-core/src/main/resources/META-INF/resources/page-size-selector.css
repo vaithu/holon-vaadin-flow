@@ -36,7 +36,7 @@
 /* ── Mobile ≤ 600 px ──────────────────────────────────────────────────────
    Hide "Show" and "entries" text — the ComboBox value is self-explanatory.
    This recovers horizontal space for the search field on narrow screens.  */
-@media (max-width: 600px) {
+@media (max-width: 639px) {
     .page-size-selector__label {
         display : none;
     }

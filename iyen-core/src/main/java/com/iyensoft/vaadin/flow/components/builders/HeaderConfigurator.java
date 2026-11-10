@@ -11,10 +11,13 @@ import com.iyensoft.vaadin.flow.internal.components.builders.DefaultHeaderConfig
 import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.Breadcrumb;
 import com.iyensoft.vaadin.flow.components.BreadcrumbItem;
+import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Header;
 import com.iyensoft.vaadin.flow.enums.HeaderVariant;
 import com.iyensoft.vaadin.flow.enums.HeadingLevel;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
@@ -59,6 +62,59 @@ public interface HeaderConfigurator<C extends HeaderConfigurator<C>> extends Com
     C details(Component... components);
 
     C actions(Component... components);
+
+    /**
+     * Components rendered inline right after the heading, e.g. a status badge.
+     */
+    C suffix(Component... components);
+
+    /**
+     * Shows a muted count pill after the heading (e.g. {@code "48 total"}).
+     */
+    default C count(String text) {
+        return suffix(Components.span().text(text).styleName("iyen-header__count").build());
+    }
+
+    /**
+     * Appends a call-to-action button that keeps its full-size primary look
+     * (plain {@link #actions} are normalised to small buttons).
+     */
+    C primaryAction(String text, VaadinIcon icon, Runnable onClick);
+
+    /**
+     * Appends an outlined secondary button at full size (e.g. {@code "Save draft"}).
+     */
+    C secondaryAction(String text, VaadinIcon icon, Runnable onClick);
+
+    /**
+     * Prefixes the header with a tertiary back chevron (the native phone top-bar pattern).
+     */
+    C back(Runnable onBack);
+
+    /**
+     * Appends a text link action (e.g. {@code "Edit"}, {@code "+ Add address"}), styled {@code .iyen-header__link}.
+     */
+    C link(String text, Runnable onClick);
+
+    /**
+     * Appends a tertiary icon-only action with an accessible label and tooltip
+     * (toolbar icons such as Filter / Export / Search), styled {@code .iyen-header__icon}.
+     */
+    C iconAction(VaadinIcon icon, String label, Runnable onClick);
+
+    /**
+     * Muted one-line subtitle under the heading (styled {@code .iyen-header__subtitle}).
+     */
+    default C subtitle(String text) {
+        return details(Components.span().text(text).styleName("iyen-header__subtitle").build());
+    }
+
+    /**
+     * Back chevron that navigates to the given route target.
+     */
+    default C back(Class<? extends Component> target) {
+        return back(() -> UI.getCurrent().navigate(target));
+    }
 
     C edit(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator);
 

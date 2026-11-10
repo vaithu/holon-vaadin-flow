@@ -89,7 +89,7 @@
     text-align: right;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
     .iyen-footer__main {
         grid-template-columns: 1fr;
     }

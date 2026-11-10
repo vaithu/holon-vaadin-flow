@@ -434,7 +434,8 @@ public final class PropertyListingBundleBuilder {
      * @see ListingBundleConfigurer#withListingPostProcessor(Consumer)
      */
     public PropertyListingBundleBuilder withListingPostProcessor(Consumer<ItemListing<PropertyBox, ?>> postProcessor) {
-        this.postProcessor = Objects.requireNonNull(postProcessor, "postProcessor must not be null");
+        Objects.requireNonNull(postProcessor, "postProcessor must not be null");
+        this.postProcessor = this.postProcessor == null ? postProcessor : this.postProcessor.andThen(postProcessor);
         return this;
     }
 

@@ -202,7 +202,7 @@
    so they never overflow the page margin
    ============================================================================= */
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
     .carousel__previous {
         left: 0.25rem;
     }

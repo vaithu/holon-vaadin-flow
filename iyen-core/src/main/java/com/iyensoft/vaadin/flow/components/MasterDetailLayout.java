@@ -154,6 +154,11 @@ public class MasterDetailLayout<T> extends Div {
         this.masterBundle = bundle;
     }
 
+    /** The master listing bundle, if the master side was built from a {@code ListingBundle}. */
+    public Optional<ListingBundle<T>> getMasterBundle() {
+        return Optional.ofNullable(masterBundle);
+    }
+
     /** Stores the row highlighter for selection visual feedback. */
     public void setMasterHighlighter(SelectionHighlighter<T> highlighter) {
         this.masterHighlighter = highlighter;

@@ -14,6 +14,7 @@ import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.support.BreakPoint;
+import com.holonplatform.vaadin.flow.components.support.Breakpoints;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -830,12 +831,16 @@ public class UIUtils {
         return addDummyDiv("200px");
     }
 
-    public static final int MOBILE_BREAKPOINT = 480;
+    /**
+     * @deprecated use {@link Breakpoints#MD}; mobile now means "below the {@code md} tier", the same
+     *             threshold the stylesheets use.
+     */
+    @Deprecated
+    public static final int MOBILE_BREAKPOINT = Breakpoints.MD;
 
-
-
+    /** @see Breakpoints#isMobile(int) */
     public static boolean isMobile(int width) {
-        return width < MOBILE_BREAKPOINT;
+        return Breakpoints.isMobile(width);
     }
 
     public static void successNotification(String text) {
@@ -1658,29 +1663,26 @@ public class UIUtils {
         return new Image(String.format("images/%s", imageName), altText);
     }
 
+    /** Returns the {@link BreakPoint} tier that contains {@code width}, on the shared {@link Breakpoints} scale. */
     public static BreakPoint getBreakPoint(int width) {
-        if (width < 576) {
+        if (width < Breakpoints.SM) {
             return BREAKPOINT_XS;
-        } else if (width < 768) {
+        } else if (width < Breakpoints.MD) {
             return BREAKPOINT_SM;
-        } else if (width < 992) {
+        } else if (width < Breakpoints.LG) {
             return BREAKPOINT_MD;
-        } else if (width < 1200) {
+        } else if (width < Breakpoints.XL) {
             return BREAKPOINT_LG;
-        } else if (width < 1400) {
+        } else if (width < Breakpoints.XXL) {
             return BREAKPOINT_XL;
         } else {
             return BREAKPOINT_XXL;
         }
     }
 
+    /** @see Breakpoints#viewMode(int) */
     public static ViewMode getViewMode(int width) {
-
-        return switch (getBreakPoint(width)) {
-            case BREAKPOINT_XS, BREAKPOINT_SM -> ViewMode.MOBILE;
-            case BREAKPOINT_MD -> ViewMode.TABLET;
-            default -> ViewMode.DESKTOP;
-        };
+        return Breakpoints.viewMode(width);
     }
 
     public static ViewMode getViewMode(int width, int height) {
@@ -1699,23 +1701,14 @@ public class UIUtils {
      * @param height      viewport height in pixels
      * @param orientation the current {@code ScreenOrientationType}, or {@code null} if not available
      * @return the corresponding {@link ViewMode}
+     * @see Breakpoints#viewMode(int, int, Boolean)
      */
     public static ViewMode getViewMode(int width, int height,
             com.vaadin.flow.component.screenorientation.ScreenOrientationType orientation) {
-
-        // Use the shorter side for the mobile check: a landscape phone has a large width
-        // (e.g. 844px) but a small height, so checking width alone would misclassify it as TABLET.
-        if (Math.min(width, height) <= 600) {
-            boolean landscape = (orientation != null && (orientation.isLandscape() || orientation.isPortrait()))
-                    ? orientation.isLandscape()
-                    : width > height;
-            return landscape ? ViewMode.MOBILE_LANDSCAPE : ViewMode.MOBILE_PORTRAIT;
-        } else if (width <= 1024) {
-            return ViewMode.TABLET;
-
-        } else {
-            return ViewMode.DESKTOP;
-        }
+        Boolean landscape = (orientation != null && (orientation.isLandscape() || orientation.isPortrait()))
+                ? orientation.isLandscape()
+                : null;
+        return Breakpoints.viewMode(width, height, landscape);
     }
 
 
@@ -1735,27 +1728,29 @@ public class UIUtils {
         return div.getChildren().anyMatch(UIUtils::isGrid);
     }
 
+    /**
+     * Resolves the {@link ViewMode} for a known width, or for the UI's current window size when
+     * {@code width} is not positive.
+     *
+     * @param ui    the UI whose window size is used as fallback (may be {@code null})
+     * @param width viewport width in CSS pixels, or {@code 0} if unknown
+     * @return the view mode, or empty if the client has not reported its size yet
+     * @deprecated use {@link Breakpoints#viewMode(int)} for a known width, or
+     *             {@code WindowSizeTracker} / {@code ViewModeContext} to follow resizes
+     */
+    @Deprecated
     public static Optional<ViewMode> findScreenSize(UI ui, int width) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
-        final ViewMode[] viewMode = new ViewMode[1];
-        ui.getPage().addBrowserWindowResizeListener(browserWindowResizeEvent -> {
-
-            if (getViewMode(browserWindowResizeEvent.getWidth()) == ViewMode.MOBILE) {
-                viewMode[0] = ViewMode.MOBILE;
-            } else if (getViewMode(browserWindowResizeEvent.getWidth()) == ViewMode.DESKTOP) {
-                viewMode[0] = ViewMode.DESKTOP;
-            }
-
-        });
-
-        if (width != 0 && getViewMode(width) == ViewMode.MOBILE) {
-            viewMode[0] = ViewMode.MOBILE;
-        } else if (getViewMode(width) == ViewMode.DESKTOP) {
-            viewMode[0] = ViewMode.DESKTOP;
+        if (width > 0) {
+            return Optional.of(getViewMode(width));
         }
-
-        return Optional.ofNullable(viewMode[0]);
-
+        if (ui != null) {
+            com.vaadin.flow.component.page.WindowSize size =
+                    com.vaadin.flow.signals.Signal.untracked(() -> ui.getPage().windowSizeSignal().get());
+            if (size != null && size.width() > 0) {
+                return Optional.of(getViewMode(size.width(), size.height()));
+            }
+        }
+        return com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext.getCurrent();
     }
 
     public static final class Buttons {

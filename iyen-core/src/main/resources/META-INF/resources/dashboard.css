@@ -1,0 +1,165 @@
+/* -----------------------------------------------------------------------
+ * Dashboard
+ *
+ * Grid primitives (.row, .col-span-*, md:/lg:/xl: variants, .grid-flow-dense)
+ * come from layout.css via RowBuilder / ColumnBuilder. This file only adds
+ * dashboard-specific spacing, row sizing, cards and edit-mode affordances.
+ *
+ * Tunables (set via Dashboard#setGap / setMinimumRowHeight / setPadding):
+ *   --dashboard-gap             gap between items         (default 1rem)
+ *   --dashboard-row-min-height  minimum grid row height   (default auto)
+ *   --dashboard-padding         dashboard inner padding   (default 0)
+ * ----------------------------------------------------------------------- */
+
+.dashboard {
+  display: block;
+  box-sizing: border-box;
+  padding: var(--dashboard-padding, 0);
+}
+
+.dashboard__grid {
+  gap: var(--dashboard-gap, 1rem);
+  grid-auto-rows: minmax(var(--dashboard-row-min-height, auto), auto);
+}
+
+.dashboard__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.dashboard__cell > .dashboard-widget,
+.dashboard__cell > .dashboard-section {
+  flex: 1 1 auto;
+}
+
+/* --- Widget ------------------------------------------------------------ */
+
+.dashboard-widget {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--surface, var(--surface-0, var(--lumo-base-color, #ffffff)));
+  border: 1px solid var(--lumo-contrast-10pct, rgba(15, 23, 42, 0.1));
+  border-radius: var(--lumo-border-radius-l, 0.75rem);
+  box-shadow: var(--lumo-box-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.06));
+}
+
+.dashboard-widget__header {
+  padding: var(--lumo-space-s, 0.5rem) var(--lumo-space-m, 1rem);
+  border-bottom: 1px solid var(--lumo-contrast-5pct, rgba(15, 23, 42, 0.05));
+  min-width: 0;
+}
+
+.dashboard-widget__title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--lumo-font-size-m, 1rem);
+  font-weight: 600;
+  line-height: var(--lumo-line-height-s, 1.375);
+  color: var(--lumo-header-text-color, inherit);
+}
+
+.dashboard-widget__header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--lumo-space-xs, 0.25rem);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.dashboard-widget__header-content:empty {
+  display: none;
+}
+
+.dashboard-widget__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--lumo-space-m, 1rem);
+  box-sizing: border-box;
+}
+
+/* Self-framed content (e.g. a HeroStrip) is shown without the widget card around it. */
+.dashboard-widget:has(> .dashboard-widget__content > .hstrip:only-child) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.dashboard-widget__content:has(> .hstrip:only-child) {
+  padding: 0;
+}
+
+/* --- Section ----------------------------------------------------------- */
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumo-space-s, 0.5rem);
+  min-width: 0;
+}
+
+.dashboard-section__header {
+  min-width: 0;
+  padding-block: var(--lumo-space-xs, 0.25rem);
+}
+
+.dashboard-section__title {
+  margin: 0;
+  font-size: var(--lumo-font-size-l, 1.125rem);
+  font-weight: 600;
+  color: var(--lumo-header-text-color, inherit);
+}
+
+.dashboard-section__header-content:empty {
+  display: none;
+}
+
+/* --- Edit mode --------------------------------------------------------- */
+
+.dashboard__toolbar {
+  padding: 0 0 var(--lumo-space-xs, 0.25rem);
+}
+
+.dashboard--editable .dashboard__cell:not(.dashboard__cell--section) > .dashboard-widget {
+  outline: 1px dashed var(--lumo-contrast-30pct, rgba(15, 23, 42, 0.3));
+  outline-offset: 2px;
+}
+
+.dashboard--editable .dashboard__cell[draggable="true"],
+.dashboard--editable .dashboard-section__header[draggable="true"] {
+  cursor: grab;
+}
+
+.dashboard--editable .dashboard-section__header {
+  border-radius: var(--lumo-border-radius-m, 0.5rem);
+  outline: 1px dashed var(--lumo-contrast-20pct, rgba(15, 23, 42, 0.2));
+  padding-inline: var(--lumo-space-s, 0.5rem);
+}
+
+.dashboard .v-dragged {
+  opacity: 0.5;
+}
+
+.dashboard .v-drag-over-target > .dashboard-widget,
+.dashboard .dashboard-section__header.v-drag-over-target {
+  outline: 2px solid var(--lumo-primary-color, var(--primary, #1576d3));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard__cell > .dashboard-widget {
+    transition: outline-color 120ms ease, opacity 120ms ease;
+  }
+}

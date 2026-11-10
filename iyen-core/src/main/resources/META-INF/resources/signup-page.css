@@ -225,7 +225,7 @@
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
 /* Container queries: adapt to the component's own width (works when embedded). */
-@container signup (max-width: 991px) {
+@container signup (max-width: 1023px) {
   .iyen-signup__brand-side {
     display: none;
   }
@@ -234,7 +234,7 @@
   }
 }
 
-@container signup (max-width: 640px) {
+@container signup (max-width: 639px) {
   .iyen-signup__form-side {
     padding: 1.5rem 1rem;
   }
@@ -250,7 +250,7 @@
 }
 
 /* Viewport fallback for browsers without container query support. */
-@media (max-width: 991px) {
+@media (max-width: 1023px) {
   .iyen-signup__brand-side {
     display: none;
   }
@@ -259,7 +259,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .iyen-signup__form-side {
     padding: 1.5rem 1rem;
   }

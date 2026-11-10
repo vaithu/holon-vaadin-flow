@@ -30,6 +30,7 @@ import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.FormResponsiveStepBuilder;
 import com.holonplatform.vaadin.flow.components.builders.PropertyInputFormBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
+import com.holonplatform.vaadin.flow.components.support.Breakpoints;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Focusable;
@@ -350,8 +351,9 @@ public class EntityFormPanel<T> extends Div {
                 form.getElements()
                         .findFirst()
                         .ifPresent(input -> {
-                            if (input.getComponent() instanceof Focusable<?> f) {
-                                f.focus();
+                            // preventScroll: keep page heroes/sticky bars in place on attach.
+                            if (input.getComponent() instanceof Focusable<?>) {
+                                input.getComponent().getElement().executeJs("this.focus({preventScroll: true})");
                             }
                         }));
 
@@ -578,19 +580,18 @@ public class EntityFormPanel<T> extends Div {
 
     private static String prefixForResponsiveStep(FormLayout.ResponsiveStep step) {
         final int minWidth = UIUtils.parseMinWidth(step);
-        return switch (minWidth) {
-            case 0 -> null;
-            case 576 -> ViewMode.MOBILE.getPrefix();
-            case 768 -> ViewMode.TABLET.getPrefix();
-            case 992 -> ViewMode.DESKTOP.getPrefix();
-            case 1200 -> ViewMode.LARGE_DESKTOP.getPrefix();
-            case 1400 -> ViewMode.ULTRA_WIDE.getPrefix();
-            default -> minWidth < 768 ? ViewMode.MOBILE.getPrefix()
-                    : minWidth < 992 ? ViewMode.TABLET.getPrefix()
-                    : minWidth < 1200 ? ViewMode.DESKTOP.getPrefix()
-                    : minWidth < 1400 ? ViewMode.LARGE_DESKTOP.getPrefix()
-                    : ViewMode.ULTRA_WIDE.getPrefix();
+        if (minWidth <= 0) {
+            return null;
+        }
+        // Explicit cases keep custom steps written for the former Bootstrap scale on the same tier.
+        final ViewMode mode = switch (minWidth) {
+            case 576 -> ViewMode.MOBILE;
+            case 992 -> ViewMode.DESKTOP;
+            case 1200 -> ViewMode.LARGE_DESKTOP;
+            case 1400 -> ViewMode.ULTRA_WIDE;
+            default -> Breakpoints.viewMode(minWidth);
         };
+        return mode.getPrefix();
     }
 
     private static int spanFor(int columns) {
@@ -995,6 +996,41 @@ public class EntityFormPanel<T> extends Div {
      */
     public boolean isReadOnly() {
         return hasClassName("entity-form-panel--readonly");
+    }
+
+    /**
+     * Wires {@link BeanBuilder#onValueChange} and {@link BeanBuilder#checklist}. When either is set and a bean was
+     * supplied via {@code withBean}, every input change is written through to that bean.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void bindLive(Class<T> beanClass, T draft, Consumer<T> listener, ChecklistPanel checklist) {
+        if (listener == null && checklist == null) return;
+        var beanSet = com.holonplatform.core.beans.BeanPropertySet.create(beanClass);
+        List<Runnable> checklistUpdaters = new ArrayList<>();
+        form.getBindings().forEach(binding -> {
+            Property<?> property = binding.getProperty();
+            Input input = binding.getElement();
+            if (checklist != null && input.isRequired()) {
+                String label = Optional.ofNullable(input.getComponent().getElement().getProperty("label"))
+                        .filter(l -> !l.isBlank())
+                        .or(() -> com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize(property))
+                        .orElse(toSentenceCase(property.getName()));
+                ChecklistPanel.ChecklistItem item = checklist.addItem(label, ChecklistPanel.ItemState.PENDING);
+                Runnable update = () -> item.setState(input.isEmpty()
+                        ? ChecklistPanel.ItemState.PENDING : ChecklistPanel.ItemState.DONE);
+                checklistUpdaters.add(update);
+            }
+            input.addValueChangeListener(e -> {
+                checklistUpdaters.forEach(Runnable::run);
+                if (draft != null) {
+                    beanSet.write(property.getName(), input.getValue(), draft);
+                }
+                if (listener != null) {
+                    listener.accept(draft != null ? draft : getBean(false));
+                }
+            });
+        });
+        checklistUpdaters.forEach(Runnable::run);
     }
 
     // -----------------------------------------------------------------------
@@ -1404,6 +1440,49 @@ public class EntityFormPanel<T> extends Div {
          * @return this
          */
         BeanBuilder<T> withBean(T bean);
+
+        /**
+         * Live binding: invoked with the edited bean after every input change.
+         *
+         * <p>When {@link #withBean(Object)} is set the changed values are written straight into
+         * that instance, so several card forms (each with its own {@link #properties}) can edit
+         * one shared draft bean. Use it to drive live previews or dependent UI.</p>
+         *
+         * @param listener receives the up-to-date bean (never validated)
+         * @return this
+         */
+        BeanBuilder<T> onValueChange(Consumer<T> listener);
+
+        /**
+         * Mirrors every required input of this form into the given checklist: one item per field,
+         * {@code DONE} when filled, {@code PENDING} otherwise, updated live.
+         *
+         * @param checklist the checklist to populate (may be shared between several forms)
+         * @return this
+         */
+        BeanBuilder<T> checklist(ChecklistPanel checklist);
+
+        /**
+         * Applies {@code action} to the generated input of {@code fieldName} (e.g. read-only,
+         * a CSS class such as {@code ep-mono}); ignored when the field is not rendered.
+         */
+        default BeanBuilder<T> field(String fieldName, Consumer<Input<?>> action) {
+            return this.<Component>withPostProcessor((layout, property, input) -> {
+                if (property.getName().equals(fieldName)) {
+                    action.accept(input);
+                }
+            });
+        }
+
+        /** Lets the given fields span the whole form row (FORM layout). */
+        default BeanBuilder<T> fullRow(String... fieldNames) {
+            java.util.Set<String> names = java.util.Set.of(fieldNames);
+            return this.<Component>withPostProcessor((layout, property, input) -> {
+                if (names.contains(property.getName()) && layout instanceof FormLayout fl) {
+                    fl.setColspan(input.getComponent(), 12);
+                }
+            });
+        }
 
         /**
          * Build the {@link EntityFormPanel}.
@@ -1903,6 +1982,28 @@ public class EntityFormPanel<T> extends Div {
         }
 
         @Override
+        public BeanBuilder<T> onValueChange(Consumer<T> listener) {
+            this.valueChangeListener = Objects.requireNonNull(listener, "listener must not be null");
+            return this;
+        }
+
+        @Override
+        public BeanBuilder<T> checklist(ChecklistPanel checklist) {
+            this.checklist = Objects.requireNonNull(checklist, "checklist must not be null");
+            return this;
+        }
+
+        private EntityFormPanel<T> finish(EntityFormPanel<T> panel) {
+            if (readOnly) panel.setReadOnly(true);
+            if (initialBean != null) panel.setBean(initialBean);
+            panel.bindLive(beanClass, initialBean, valueChangeListener, checklist);
+            return panel;
+        }
+
+        private Consumer<T> valueChangeListener;
+        private ChecklistPanel checklist;
+
+        @Override
         public EntityFormPanel<T> build() {
             if (!noFooter) {
                 if (saveBtnConfig == null || saveAction == null) {
@@ -1966,9 +2067,7 @@ public class EntityFormPanel<T> extends Div {
                     columnLengthAwareWidth ? beanClass : null,
                     autoLabels
                 );
-                if (readOnly) panel.setReadOnly(true);
-                if (initialBean != null) panel.setBean(initialBean);
-                return panel;
+                return finish(panel);
                 }
 
                 // Build the BeanPropertyInputForm with default ENTER navigation enabled.
@@ -2031,9 +2130,7 @@ public class EntityFormPanel<T> extends Div {
                     autoLabels
             );
             panel.setAutoRequiredIndicators(autoRequiredIndicators);
-            if (readOnly) panel.setReadOnly(true);
-            if (initialBean != null) panel.setBean(initialBean);
-            return panel;
+            return finish(panel);
         }
     }
 

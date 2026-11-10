@@ -11,14 +11,22 @@ import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.utils.responsive.WindowSizeTracker;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
+import com.vaadin.flow.component.grid.ColumnTextAlign;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.ItemClickEvent;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializablePredicate;
+import com.vaadin.flow.function.SerializableSupplier;
 
 import java.io.Serializable;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -165,6 +173,10 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     C viewModeSupplier(Supplier<ViewMode> supplier);
 
+    /**
+     * Render each row as a single mobile card. Unless {@link #autoCreateColumns(boolean)} is set explicitly, the card
+     * replaces the auto-generated data columns ({@code columns(...)} then only drives search and sorting).
+     */
     C mobileViewColumn(Renderer<T> renderer);
 
     C mobileViewHeader(String text);
@@ -172,6 +184,126 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
     C mobileViewHeader(Component component);
     C mobileViewHeader(String column1, String column2);
 
+
+    // ── In-memory source, quick-filter chips and range summary ───────────────
+
+    /**
+     * Binds the listing to an in-memory collection. The framework performs free-text search
+     * (case-insensitive {@code contains} on {@code searchText}), the active {@link #chip(String,
+     * SerializablePredicate) chip} filter, column sorting and paging — no fetch callback needed.
+     *
+     * <pre>{@code
+     * Components.listing(Customer.class)
+     *     .items(Customers::all, c -> c.getName() + " " + c.getVat())
+     *     .chip("All", c -> true)
+     *     .chip("Overdue", c -> "Overdue".equals(c.getStatus()))
+     *     .build();
+     * }</pre>
+     *
+     * @param items      supplier of the current items (re-read on every refresh)
+     * @param searchText text the search field is matched against, per item
+     */
+    default C items(SerializableSupplier<? extends Collection<T>> items, SerializableFunction<T, String> searchText) {
+        throw new UnsupportedOperationException("items() is supported by bean listings only");
+    }
+
+    /**
+     * Adds a quick-filter chip evaluated in memory — use together with {@link #items}. The first
+     * chip registered is active initially; each chip shows the number of items it matches.
+     * The chip row is available through {@link ListingBundle#chips()}.
+     */
+    default C chip(String label, SerializablePredicate<T> filter) {
+        throw new UnsupportedOperationException("chip(label, predicate) is supported by bean listings only");
+    }
+
+    /** Adds several in-memory chips at once, in map iteration order (use a {@link java.util.LinkedHashMap}). */
+    default C chips(java.util.Map<String, SerializablePredicate<T>> chips) {
+        C self = null;
+        for (var entry : chips.entrySet()) {
+            self = chip(entry.getKey(), entry.getValue());
+        }
+        return self != null ? self : withListingPostProcessor(listing -> { });
+    }
+
+    /**
+     * Adds a quick-filter chip backed by a {@link QueryFilter} — use with the filtered
+     * {@code fetch(...)} callbacks: the active chip's filter is AND-ed into the filter passed to
+     * the callback. Use {@code null} for an unfiltered "All" chip. Counts come from
+     * {@link #chipCounter}.
+     */
+    default C chip(String label, QueryFilter filter) {
+        throw new UnsupportedOperationException("chip(label, filter) is supported by bean listings only");
+    }
+
+    /** Counts the items matching a {@link QueryFilter} chip (receives {@code null} for "All"). */
+    default C chipCounter(SerializableFunction<QueryFilter, Long> counter) {
+        throw new UnsupportedOperationException("chipCounter() is supported by bean listings only");
+    }
+
+    /**
+     * Shows "Showing <b>1–10</b> of <b>42</b> {noun}" above the grid and "1–10 of 42" in the
+     * footer, kept in sync with search, chips and paging. The total is known with {@link #items};
+     * with {@code fetch(...)} it comes from {@link #chipCounter}.
+     */
+    default C rangeSummary(String noun) {
+        throw new UnsupportedOperationException("rangeSummary() is supported by bean listings only");
+    }
+
+    // ── Column presentation (applied after the grid is built) ─────────────────
+
+    /** Renders the column's cells with a component per row. */
+    default C columnRenderer(String column, SerializableFunction<T, ? extends Component> renderer) {
+        return withColumn(column, col -> col.setRenderer(new ComponentRenderer<>(renderer::apply)));
+    }
+
+    /** Fixed column width — the column does not grow. */
+    default C columnWidth(String column, String width) {
+        return withColumn(column, col -> col.setAutoWidth(false).setFlexGrow(0).setWidth(width));
+    }
+
+    /** The column takes the remaining space, never narrower than {@code minWidth}. */
+    default C columnGrow(String column, String minWidth) {
+        return withColumn(column, col -> col.setAutoWidth(false).setFlexGrow(1).setWidth(minWidth));
+    }
+
+    /** Cell text alignment. */
+    default C columnAlign(String column, ColumnTextAlign align) {
+        return withColumn(column, col -> col.setTextAlign(align));
+    }
+
+    /** CSS part name(s) per cell, e.g. tone classes for amounts; {@code null} = none. */
+    default C columnPartName(String column, SerializableFunction<T, String> partName) {
+        return withColumn(column, col -> col.setPartNameGenerator(partName::apply));
+    }
+
+    /**
+     * Hides the given columns while the window is narrower than {@code mode} (and on phones),
+     * re-evaluated on every resize — drop the least important columns instead of truncating all.
+     */
+    default C hiddenBelow(ViewMode mode, String... columns) {
+        return withListingPostProcessor(listing -> {
+            Grid<T> grid = listing.getGrid();
+            WindowSizeTracker.enable(grid, current -> {
+                boolean visible = current.ordinal() >= mode.ordinal() && (mode.isMobile() || !current.isMobile());
+                for (String column : columns) {
+                    Grid.Column<T> col = grid.getColumnByKey(column);
+                    if (col != null) {
+                        col.setVisible(visible);
+                    }
+                }
+            });
+        });
+    }
+
+    /** Applies {@code action} to the column with the given key, if present, after the grid is built. */
+    default C withColumn(String column, Consumer<Grid.Column<T>> action) {
+        return withListingPostProcessor(listing -> {
+            Grid.Column<T> col = listing.getGrid().getColumnByKey(column);
+            if (col != null) {
+                action.accept(col);
+            }
+        });
+    }
 
     // ── Post-processor ────────────────────────────────────────────────────────
 
@@ -182,7 +314,8 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      *
      * <p>Use this as an escape hatch for low-level {@code Grid} / {@code ItemListing}
      * customisation not covered by the fluent API — e.g. custom column renderers,
-     * conditional cell styles, frozen columns, or programmatic sort defaults.</p>
+     * conditional cell styles, frozen columns, or programmatic sort defaults.
+     * May be called repeatedly: post-processors run in registration order.</p>
      *
      * <pre>{@code
      * Components.listing(Product.class)

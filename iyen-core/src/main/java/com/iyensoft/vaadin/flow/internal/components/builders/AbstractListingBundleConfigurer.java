@@ -40,12 +40,17 @@ import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializablePredicate;
+import com.vaadin.flow.function.SerializableSupplier;
+import com.iyensoft.vaadin.flow.components.ChipGroup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * Shared state and implementation for all listing bundle configurers.
@@ -84,6 +89,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private boolean retainFilterValues = true;
     private boolean multiSelect;
     private boolean autoCreateColumns = true;
+    private boolean autoCreateColumnsExplicit;
     private boolean paginatedMode;
     private Renderer<T> mobileColumnRenderer;
     private boolean mobileViewColumn;
@@ -96,6 +102,12 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private Empty noResultsState;
     private String gridHeaderTitle;
     private Component[] gridHeaderContextComponents;
+    private SerializableSupplier<? extends Collection<T>> itemsSupplier;
+    private SerializableFunction<T, String> itemSearchText;
+    private final Map<String, SerializablePredicate<T>> chipPredicates = new LinkedHashMap<>();
+    private final Map<String, Optional<QueryFilter>> chipFilters = new LinkedHashMap<>();
+    private SerializableFunction<QueryFilter, Long> chipCounter;
+    private String rangeNoun;
 
     protected AbstractListingBundleConfigurer(Class<T> beanType) {
         this.beanType = Objects.requireNonNull(beanType, "beanType must not be null");
@@ -250,6 +262,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     @Override
     public C autoCreateColumns(boolean autoCreate) {
         this.autoCreateColumns = autoCreate;
+        this.autoCreateColumnsExplicit = true;
         return getConfigurator();
     }
 
@@ -291,7 +304,39 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
 
     @Override
     public C withListingPostProcessor(Consumer<ItemListing<T, ?>> postProcessor) {
-        this.postProcessor = Objects.requireNonNull(postProcessor);
+        Objects.requireNonNull(postProcessor);
+        this.postProcessor = this.postProcessor == null ? postProcessor : this.postProcessor.andThen(postProcessor);
+        return getConfigurator();
+    }
+
+    @Override
+    public C items(SerializableSupplier<? extends Collection<T>> items, SerializableFunction<T, String> searchText) {
+        this.itemsSupplier = Objects.requireNonNull(items, "items must not be null");
+        this.itemSearchText = Objects.requireNonNull(searchText, "searchText must not be null");
+        return getConfigurator();
+    }
+
+    @Override
+    public C chip(String label, SerializablePredicate<T> filter) {
+        chipPredicates.put(Objects.requireNonNull(label), Objects.requireNonNull(filter));
+        return getConfigurator();
+    }
+
+    @Override
+    public C chip(String label, QueryFilter filter) {
+        chipFilters.put(Objects.requireNonNull(label), Optional.ofNullable(filter));
+        return getConfigurator();
+    }
+
+    @Override
+    public C chipCounter(SerializableFunction<QueryFilter, Long> counter) {
+        this.chipCounter = Objects.requireNonNull(counter);
+        return getConfigurator();
+    }
+
+    @Override
+    public C rangeSummary(String noun) {
+        this.rangeNoun = Objects.requireNonNull(noun);
         return getConfigurator();
     }
 
@@ -377,6 +422,8 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     protected ListingBundle<T> buildBundle() {
         // When autoCreateColumns is explicitly false, columns() is for querying only —
         // no grid columns are auto-generated; only manually-added columns are rendered.
+        // A mobile card column replaces the data columns unless autoCreateColumns was set explicitly.
+        final boolean autoCreateColumns = autoCreateColumnsExplicit ? this.autoCreateColumns : !mobileViewColumn;
         var lb = BeanListing.builder(beanType, autoCreateColumns);
         if (autoCreateColumns && !columns.isEmpty()) lb.visibleColumns(columns);
         if (!hiddenColumns.isEmpty()) lb.hiddenColumns(hiddenColumns);
@@ -472,7 +519,20 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         sb.withPaginationBar(bar);
         ListingQueryContextTracker queryContextTracker = new ListingQueryContextTracker();
 
-        if (fetchCallback != null || filteredFetchCallback != null || columnAwareFilteredFetchCallback != null) {
+        // ── Quick-filter chips + range summary state ──────────────────────────
+        final boolean inMemory = itemsSupplier != null;
+        final List<String> chipLabels = new ArrayList<>(chipPredicates.keySet());
+        chipFilters.keySet().stream().filter(l -> !chipLabels.contains(l)).forEach(chipLabels::add);
+        final String[] activeChip = { chipLabels.isEmpty() ? null : chipLabels.get(0) };
+        final Map<String, SerializablePredicate<T>> fChipPredicates = Map.copyOf(chipPredicates);
+        final Map<String, Optional<QueryFilter>> fChipFilters = Map.copyOf(chipFilters);
+        final SerializableFunction<QueryFilter, Long> fChipCounter = chipCounter;
+        final Span rangeSummary = rangeNoun != null ? new Span() : null;
+        final Span rangeFooter = rangeNoun != null ? new Span() : null;
+        final String fNoun = rangeNoun;
+
+        if (fetchCallback != null || filteredFetchCallback != null || columnAwareFilteredFetchCallback != null
+                || inMemory) {
             if (includeFilterPanel && filteredFetchCallback == null && columnAwareFilteredFetchCallback == null) {
                 log.warn("ListingBundleConfigurer: withFilterPanel() is active but the fetch callback does not accept a QueryFilter. " +
                         "Use .fetch((q, text, filter, sort) -> ...) so the filter is applied to your query.");
@@ -485,15 +545,38 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             CallbackDataProvider.FetchCallback<T, Void> wrappedFetch = q -> {
                 String text = fSearchEnabled ? fSearch.getValue() : "";
                 QueryFilter qf = fPanel != null ? fPanel.getQueryFilter().orElse(null) : null;
+                QueryFilter chipQf = activeChip[0] == null ? null
+                        : fChipFilters.getOrDefault(activeChip[0], Optional.empty()).orElse(null);
+                if (chipQf != null) qf = qf == null ? chipQf : qf.and(chipQf);
                 QuerySort sort = toQuerySort(q.getSortOrders(), fBeanType);
                 queryContextTracker.update(new ListingQueryContext(text, qf, sort));
-                if (fColAware != null)
-                    return fColAware.fetch(q, text, qf, sort, fColumns);
-                if (fFiltered != null)
-                    return fFiltered.fetch(q, text, qf, sort);
-                return fCallback.fetch(q, text, sort);
+                List<T> rows;
+                long total = -1;
+                if (inMemory) {
+                    List<T> all = inMemoryRows(text, activeChip[0], fChipPredicates);
+                    total = all.size();
+                    rows = all.stream().sorted(inMemoryComparator(q.getSortOrders()))
+                            .skip(q.getOffset()).limit(q.getLimit()).toList();
+                } else {
+                    Stream<T> fetched;
+                    if (fColAware != null) fetched = fColAware.fetch(q, text, qf, sort, fColumns);
+                    else if (fFiltered != null) fetched = fFiltered.fetch(q, text, qf, sort);
+                    else fetched = fCallback.fetch(q, text, sort);
+                    if (rangeSummary == null) return fetched;
+                    rows = fetched.limit(q.getLimit()).toList();
+                    if (fChipCounter != null) total = fChipCounter.apply(qf);
+                }
+                if (rangeSummary != null) {
+                    // The selector fetches pageSize + 1 rows (look-ahead); only pageSize are shown.
+                    int shown = Math.min(rows.size(), Math.max(1, q.getLimit() - 1));
+                    updateRange(rangeSummary, rangeFooter, fNoun, q.getOffset(), shown, total);
+                }
+                return rows.stream();
             };
-            sb.withLazyFetch(wrappedFetch, null);
+            Supplier<Integer> countSupplier = inMemory
+                    ? () -> inMemoryRows(fSearchEnabled ? fSearch.getValue() : "", activeChip[0], fChipPredicates).size()
+                    : null;
+            sb.withLazyFetch(wrappedFetch, countSupplier);
         }
 
         if (fSearchEnabled) sb.withSearchField(fSearch);
@@ -511,12 +594,80 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             selector.setItemCountListener(bundle::onDataFetched);
         }
 
+        // ── Quick-filter chips + range summary ────────────────────────────────
+        if (rangeSummary != null) {
+            rangeSummary.addClassName("listing-summary");
+            bundle.addAboveGrid(Components.div().styleName("listing-head").add(rangeSummary).build());
+            rangeFooter.addClassName("listing-range");
+            bundle.footer().addComponentAsFirst(rangeFooter);
+        }
+        if (!chipLabels.isEmpty()) {
+            ChipGroup chips = Components.chipGroup();
+            List<T> all = inMemory ? List.copyOf(itemsSupplier.get()) : List.of();
+            for (String label : chipLabels) {
+                boolean active = label.equals(activeChip[0]);
+                Long count = null;
+                if (fChipPredicates.containsKey(label)) {
+                    count = all.stream().filter(fChipPredicates.get(label)).count();
+                } else if (fChipCounter != null) {
+                    count = fChipCounter.apply(fChipFilters.get(label).orElse(null));
+                }
+                if (count != null) chips.addChip(label, count, active);
+                else chips.addChip(label, active);
+            }
+            chips.onSelect(e -> {
+                activeChip[0] = e.getLabel();
+                selector.resetToPage1();
+            });
+            chips.addClassName("listing-chips");
+            bundle.setChips(chips.build());
+        }
+
         // ── Post-processor ────────────────────────────────────────────────────
         if (postProcessor != null) {
             postProcessor.accept(listing);
         }
 
         return bundle;
+    }
+
+    private List<T> inMemoryRows(String text, String chip, Map<String, SerializablePredicate<T>> chipPredicates) {
+        String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        SerializablePredicate<T> chipFilter = chip == null ? null : chipPredicates.get(chip);
+        return itemsSupplier.get().stream()
+                .filter(t -> chipFilter == null || chipFilter.test(t))
+                .filter(t -> needle.isEmpty() || Optional.ofNullable(itemSearchText.apply(t)).orElse("")
+                        .toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
+    }
+
+    /** Comparator honouring grid sort orders by reading the sorted bean properties. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Comparator<T> inMemoryComparator(List<QuerySortOrder> orders) {
+        Comparator<T> cmp = (a, b) -> 0;
+        if (orders == null) return cmp;
+        BeanPropertySet<T> set = BeanPropertySet.create(beanType);
+        for (QuerySortOrder order : orders) {
+            String name = order.getSorted();
+            if (set.getProperty(name).isEmpty()) continue;
+            Comparator<T> c = Comparator.comparing(
+                    t -> (Comparable) set.read(name, t), Comparator.nullsLast(Comparator.naturalOrder()));
+            cmp = cmp.thenComparing(order.getDirection() == com.vaadin.flow.data.provider.SortDirection.DESCENDING
+                    ? c.reversed() : c);
+        }
+        return cmp;
+    }
+
+    private static void updateRange(Span summary, Span footer, String noun, int offset, int shown, long total) {
+        String range = shown == 0 ? "0" : (offset + 1) + "–" + (offset + shown);
+        String of = total >= 0 ? " of " + total : "";
+        summary.getElement().setProperty("innerHTML", "Showing <b>" + range + "</b>"
+                + (total >= 0 ? " of <b>" + total + "</b>" : "") + " " + escapeHtml(noun));
+        footer.setText(range + of);
+    }
+
+    private static String escapeHtml(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     /**

@@ -386,6 +386,32 @@ public final class ListingBundle<T> extends Div {
         return headerTitle;
     }
 
+    private ChipGroup chips;
+
+    /**
+     * Quick-filter chips configured via {@link ListingBundleConfigurer#chip}, if any.
+     */
+    public Optional<ChipGroup> chips() {
+        return Optional.ofNullable(chips);
+    }
+
+    /** Attaches the quick-filter chip row directly above the grid (set by the builder). */
+    public void setChips(ChipGroup chips) {
+        this.chips = chips;
+        addAboveGrid(chips);
+    }
+
+    /**
+     * Inserts a component between the toolbar and the grid (e.g. chips, range summary).
+     * Successive calls stack top-to-bottom in call order.
+     */
+    public void addAboveGrid(Component component) {
+        if (component == null) return;
+        int index = getElement().indexOfChild(listing.getComponent().getElement());
+        if (index < 0) add(component);
+        else getElement().insertChild(index, component.getElement());
+    }
+
     /**
      * Builds and caches the footer {@link Div} with the page-size selector on the left
      * and the pagination bar on the right.

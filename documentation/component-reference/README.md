@@ -2,7 +2,9 @@
 
 Generated reference files for components detected in this workspace.
 
-**Total components:** 76
+**Total components:** 80
+
+> Responsive work: see [breakpoints.md](./breakpoints.md) for the single breakpoint scale shared by CSS and Java.
 
 | Component | Package | Reference |
 |---|---|---|
@@ -30,6 +32,9 @@ Generated reference files for components detected in this workspace.
 | `Chip` | `com.iyensoft.vaadin.flow.components` | [chip.md](./chip.md) |
 | `ChipGroup` | `com.iyensoft.vaadin.flow.components` | [chip-group.md](./chip-group.md) |
 | `ComponentView` | `com.iyensoft.vaadin.flow.components` | [component-view.md](./component-view.md) |
+| `Dashboard` | `com.iyensoft.vaadin.flow.components` | [dashboard.md](./dashboard.md) |
+| `DashboardSection` | `com.iyensoft.vaadin.flow.components` | [dashboard-section.md](./dashboard-section.md) |
+| `DashboardWidget` | `com.iyensoft.vaadin.flow.components` | [dashboard-widget.md](./dashboard-widget.md) |
 | `DoubleLabel` | `com.holonplatform.vaadin.flow` | [double-label.md](./double-label.md) |
 | `DynamicFilterPanel` | `com.iyensoft.vaadin.flow.components` | [dynamic-filter-panel.md](./dynamic-filter-panel.md) |
 | `Empty` | `com.iyensoft.vaadin.flow.components` | [empty.md](./empty.md) |
@@ -37,6 +42,7 @@ Generated reference files for components detected in this workspace.
 | `EmptyDescription` | `com.iyensoft.vaadin.flow.components` | [empty-description.md](./empty-description.md) |
 | `EmptyTitle` | `com.iyensoft.vaadin.flow.components` | [empty-title.md](./empty-title.md) |
 | `EntityFormPanel` | `com.iyensoft.vaadin.flow.components` | [entity-form-panel.md](./entity-form-panel.md) |
+| Entity page theme (`entity-pages.css`) | `META-INF/resources` | [entity-pages.md](./entity-pages.md) |
 | `FlexBoxLayout` | `com.holonplatform.vaadin.flow.components` | [flex-box-layout.md](./flex-box-layout.md) |
 | `FlowStepper` | `com.iyensoft.vaadin.flow.components` | [flow-stepper.md](./flow-stepper.md) |
 | `Footer` | `com.iyensoft.vaadin.flow.components` | [footer.md](./footer.md) |

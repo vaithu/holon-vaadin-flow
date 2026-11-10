@@ -1,0 +1,168 @@
+/* Dashboard demo pages (test-scope only). */
+
+.demo-page {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--lumo-space-m, 1rem);
+  font-family: var(--lumo-font-family, system-ui, sans-serif);
+  color: var(--lumo-body-text-color, #1e293b);
+  background: var(--lumo-contrast-5pct, #f5f7fa);
+  min-height: 100vh;
+}
+
+.demo-page__header {
+  margin-bottom: var(--lumo-space-m, 1rem);
+}
+
+.demo-page__title {
+  margin: 0;
+  font-size: var(--lumo-font-size-xxl, 1.75rem);
+  line-height: 1.2;
+}
+
+.demo-page__description {
+  margin: 0;
+  max-width: 60rem;
+  color: var(--lumo-secondary-text-color, #475569);
+}
+
+.demo-page__back {
+  font-size: var(--lumo-font-size-s, 0.875rem);
+}
+
+.demo-controls {
+  margin-bottom: var(--lumo-space-m, 1rem);
+}
+
+/* --- Breakpoint badge: exactly one tier visible per viewport range ------ */
+
+.demo-bp {
+  display: inline-flex;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--lumo-font-size-s, 0.875rem);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--lumo-primary-contrast-color, #fff);
+  background: var(--lumo-primary-color, #1676f3);
+}
+
+.demo-bp__tier { display: none; }
+
+@media (max-width: 639.98px) { .demo-bp__tier--base { display: inline; } }
+@media (min-width: 640px) and (max-width: 767.98px) { .demo-bp__tier--sm { display: inline; } }
+@media (min-width: 768px) and (max-width: 1023.98px) { .demo-bp__tier--md { display: inline; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .demo-bp__tier--lg { display: inline; } }
+@media (min-width: 1280px) and (max-width: 1535.98px) { .demo-bp__tier--xl { display: inline; } }
+@media (min-width: 1536px) { .demo-bp__tier--2xl { display: inline; } }
+
+/* --- Launcher reference table ------------------------------------------ */
+
+.demo-table-wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.demo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lumo-font-size-s, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-table th,
+.demo-table td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--lumo-contrast-10pct, rgba(15, 23, 42, 0.1));
+}
+
+.demo-table thead th {
+  color: var(--lumo-secondary-text-color, #475569);
+  font-weight: 600;
+}
+
+/* --- Editable scenario ------------------------------------------------- */
+
+.demo-log-panel {
+  margin-top: var(--lumo-space-l, 1.5rem);
+}
+
+.demo-log-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--lumo-font-size-l, 1.125rem);
+}
+
+.demo-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--lumo-font-size-s, 0.875rem);
+}
+
+.demo-log__entry {
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--lumo-border-radius-m, 0.5rem);
+  background: var(--lumo-base-color, #fff);
+  border: 1px solid var(--lumo-contrast-10pct, rgba(15, 23, 42, 0.1));
+}
+
+.demo-log__empty {
+  color: var(--lumo-secondary-text-color, #475569);
+}
+
+/* --- Launcher previews ------------------------------------------------- */
+
+.demo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lumo-space-l, 1.5rem);
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: var(--lumo-space-m, 1rem);
+}
+
+.demo-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+
+.demo-frame__caption {
+  font-size: var(--lumo-font-size-s, 0.875rem);
+  font-weight: 600;
+  color: var(--lumo-secondary-text-color, #475569);
+}
+
+.demo-frame__viewport {
+  overflow: auto;
+  max-width: 100%;
+  border-radius: var(--lumo-border-radius-l, 0.75rem);
+  border: 1px solid var(--lumo-contrast-20pct, rgba(15, 23, 42, 0.2));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  background: var(--lumo-base-color, #fff);
+}
+
+.demo-preview--overview .demo-frame__viewport {
+  overflow: hidden;
+}
+
+.demo-frame__iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+}
+
+.demo-reference {
+  margin-top: var(--lumo-space-l, 1.5rem);
+}
+
+.demo-reference h2 {
+  font-size: var(--lumo-font-size-l, 1.125rem);
+}
+
+.demo-reference .demo-table td {
+  text-align: center;
+}

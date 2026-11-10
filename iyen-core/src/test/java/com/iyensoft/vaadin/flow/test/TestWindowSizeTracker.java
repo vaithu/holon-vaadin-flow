@@ -64,13 +64,23 @@ class TestWindowSizeTracker extends AbstractSessionTest {
 
     @Test
     void trackCallsConsumerImmediatelyWithDesktopMode() {
-        UI ui = mockUiWithWindowSize(1280, 900);
+        UI ui = mockUiWithWindowSize(1100, 800);
         List<ViewMode> received = new ArrayList<>();
 
         WindowSizeTracker.track(ui, new Div(), received::add);
 
         assertEquals(1, received.size());
         assertEquals(ViewMode.DESKTOP, received.getFirst());
+    }
+
+    @Test
+    void trackCallsConsumerImmediatelyWithLargeDesktopMode() {
+        UI ui = mockUiWithWindowSize(1280, 900);
+        List<ViewMode> received = new ArrayList<>();
+
+        WindowSizeTracker.track(ui, new Div(), received::add);
+
+        assertEquals(ViewMode.LARGE_DESKTOP, received.getFirst());
     }
 
     @Test
@@ -97,8 +107,8 @@ class TestWindowSizeTracker extends AbstractSessionTest {
 
     @Test
     void trackCallsConsumerImmediatelyWithMobileLandscapeMode() {
-        // width=600 falls exactly on the boundary (<= 600) and width > height → landscape
-        UI ui = mockUiWithWindowSize(600, 375);
+        // landscape phone: wider than md, but the short side is phone-sized → still mobile
+        UI ui = mockUiWithWindowSize(844, 390);
         List<ViewMode> received = new ArrayList<>();
 
         WindowSizeTracker.track(ui, new Div(), received::add);

@@ -2,7 +2,22 @@
    layout.css — Application-owned layout utility classes
    Replaces dependency on Lumo/Vaadin CSS utility layer.
    Mobile-first: base = mobile, @media (min-width:640px) = desktop
+
+   Shared breakpoint scale (Java: Breakpoints / ViewMode):
+     sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536
+   Start a tier with (min-width: N), target below it with (max-width: N-1).
+   480px is allowed as a compact-phone refinement only.
+   Media queries cannot read var(); the tokens below are for sizing.
    ============================================================ */
+
+:root {
+    --breakpoint-xs: 0px;
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+}
 
 /* --- Display --- */
 .flex  { display: flex; }

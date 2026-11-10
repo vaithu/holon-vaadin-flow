@@ -238,6 +238,20 @@ AIAssistant assistant = AIAssistant.builder(provider,
 `ChartDataResolver` is application-supplied and is expected to delegate to a Holon
 `Datastore`/`BeanDatastoreHelper` group-by aggregate query — never raw SQL handed to the LLM.
 
+**Runnable demo.** A complete, self-contained example lives in the test sources:
+
+| File | What it shows |
+|------|---------------|
+| [`ChartJsAIDemoView`](src/test/java/com/holonplatform/vaadin/flow/ai/chart/demo/ChartJsAIDemoView.java) | Chart + `MessageList`/`MessageInput` + `ChartJsAIController` wired into an `AIOrchestrator`. Add `@Route` and call `startOrchestrator(provider)` to run it in an app. |
+| [`InMemorySalesChartDataResolver`](src/test/java/com/holonplatform/vaadin/flow/ai/chart/demo/InMemorySalesChartDataResolver.java) | A `ChartDataResolver` over sample data, with the equivalent Holon `Datastore` aggregate query in its Javadoc. |
+| [`ChartJsAIControllerDemoTest`](src/test/java/com/holonplatform/vaadin/flow/ai/chart/demo/ChartJsAIControllerDemoTest.java) | Simulates the LLM tool calls (`"total sales per region as a bar chart"`, `"orders per tier as a pie chart"`, …) and asserts both the rendered chart and the whitelist guard rails. Runs without an LLM, a session or a browser. |
+
+Run it with:
+
+```bash
+mvn -pl ai-assistant test -Dtest=ChartJsAIControllerDemoTest
+```
+
 ---
 
 ## Step 5 — Let the AI fill a form from pasted text (`BeanPropertyInputFormAIController`)

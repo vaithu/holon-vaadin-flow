@@ -355,7 +355,7 @@
  * Fullscreen on mobile (.sheet--fullscreen-mobile)
  * ----------------------------------------------------------------------- */
 
-@media (max-width: 599px) {
+@media (max-width: 639px) {
 
     /* BOTTOM — stretch to full viewport height, drop rounded corners */
     .sheet--bottom.sheet--fullscreen-mobile > .sheet__panel {
@@ -389,7 +389,7 @@
  * (Compact < 600dp, Medium 600–840dp, Expanded ≥ 840dp).
  * ----------------------------------------------------------------------- */
 
-@media (min-width: 600px) {
+@media (min-width: 640px) {
     .sheet--bottom > .sheet__panel {
         max-width: 48rem;
         margin: 0 auto;

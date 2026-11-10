@@ -406,7 +406,7 @@
 }
 
 /* ── Responsive: mobile ≤ 600 px ── */
-@media (max-width: 600px) {
+@media (max-width: 639px) {
     .listing-header .iyen-header__row {
         gap       : 0.375rem;
     }
@@ -438,7 +438,7 @@
 }
 
 /* ── Responsive: tablet ≤ 900 px ── */
-@media (max-width: 900px) and (min-width: 601px) {
+@media (min-width: 640px) and (max-width: 1023px) {
     .listing-header .iyen-header__actions > .listing-header__search {
         flex      : 1 1 160px;
         max-width : 280px;
