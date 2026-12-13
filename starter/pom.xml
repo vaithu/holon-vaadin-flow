@@ -34,6 +34,12 @@
 			<artifactId>holon-vaadin-flow-spring-boot</artifactId>
 		</dependency>
 
+		<!-- Screen builders (Components.entityList/entityDetail/entityForm) -->
+		<dependency>
+			<groupId>com.iyensoft.vaadin</groupId>
+			<artifactId>iyen-core</artifactId>
+		</dependency>
+
 		<!-- Spring Boot Actuator + Prometheus (Week 2: Production Observability) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

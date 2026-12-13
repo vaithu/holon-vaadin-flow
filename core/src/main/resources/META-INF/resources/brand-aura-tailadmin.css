@@ -1,0 +1,142 @@
+/*
+ * brand-aura-tailadmin.css  (https://angular-demo.tailadmin.com/)
+ * TailAdmin reference: indigo actions, white navigation/cards, cool gray canvas and Outfit.
+ * Spacing, typography and component tokens are applied with the palette, not just Aura's accent.
+ *
+ *   @StyleSheet(Aura.STYLESHEET)
+ *   @StyleSheet("context://vaadin-shell-theme.css")
+ *   @StyleSheet("context://brand-aura-tailadmin.css")
+ *   @StyleSheet("context://app-shell.css")
+ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-dark: #7592FF;
+  --aura-accent-color-light: #575BF9;
+  --aura-app-layout-inset: 0px;
+  --aura-app-layout-radius: 0px;
+  --aura-app-layout-border-width: 0px;
+  --aura-background-color-dark: #101828;
+  --aura-background-color-light: #F9FAFB;
+  --aura-base-radius: 8;
+  --aura-base-font-size: 14;
+  --aura-font-family: 'Outfit', var(--aura-font-family-system);
+  --aura-surface-level: 2;
+}
+
+html {
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-checkbox-font-weight: 400;
+  --vaadin-radio-button-font-weight: 400;
+  --vaadin-message-name-font-weight: 500;
+  --vaadin-grid-header-font-weight: 400;
+
+  --font-display: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+
+  --brand-text: light-dark(#575bf9, #9cb9ff);
+  --btn-primary-bg: #575bf9;
+  --btn-primary-bg-hover: #3641f5;
+  --on-brand: #ffffff;
+  --brand-50: light-dark(#edf3fe, #1d2939);
+
+  --zinc-100: light-dark(#f2f4f7, #1d2939);
+  --zinc-200: light-dark(#e4e7ec, #1d2939);
+  --zinc-300: light-dark(#d0d5dd, #344054);
+  --zinc-400: #98a2b3;
+  --zinc-500: light-dark(#667085, #98a2b3);
+
+  --surface-0: light-dark(#ffffff, #101828);
+  --surface-1: light-dark(#f9fafb, #0c111d);
+  --surface-2: light-dark(#f9fafb, #1d2939);
+
+  --text-primary: light-dark(#101828, #f2f4f7);
+  --text-secondary: light-dark(#667085, #98a2b3);
+  --text-tertiary: var(--zinc-400);
+
+  --comp-border-color: var(--zinc-300);
+  --comp-border-hover: var(--zinc-400);
+  --comp-shadow-inset: none;
+  --radius: 16px;
+  --radius-md: 8px;
+  --btn-h-md: 44px;
+  --field-h-md: 44px;
+  --vaadin-input-field-padding: 10px 14px;
+  --vaadin-input-field-value-line-height: 22px;
+  --vaadin-input-field-placeholder-color: var(--zinc-400);
+  --vaadin-grid-background: var(--surface-0);
+  --vaadin-text-color: var(--text-primary);
+  --vaadin-text-color-secondary: var(--text-secondary);
+  --vaadin-background-color: var(--surface-0);
+  --shell-topbar-height: 64px;
+  --shell-appbar-height: 63px;
+  --shell-navbar-box-sizing: border-box;
+  --vaadin-app-layout-navbar-padding-top: 0px;
+  --vaadin-app-layout-navbar-padding-bottom: 0px;
+  --shell-search-width: 430px;
+  --shell-search-height: 44px;
+  --shell-search-margin: 0;
+  --shell-search-align: start;
+  --shell-navbar-padding: 24px;
+  --shell-action-size: 44px;
+  --shell-action-appearance: outlined;
+  --shell-action-border: 1px solid var(--zinc-300);
+  --shell-action-radius: 12px;
+  --shell-action-color: var(--text-secondary);
+  --sidebar-scheme: themed;
+  --sidebar-background: var(--surface-0);
+  --sidebar-border: 1px solid var(--zinc-200);
+  --sidebar-fg: var(--text-primary);
+  --sidebar-brand-fg: var(--text-primary);
+  --sidebar-muted: var(--zinc-400);
+  --sidebar-radius: 8px;
+  --sidebar-hover-bg: var(--surface-2);
+  --sidebar-active-bg: var(--brand-50);
+  --sidebar-active-fg: var(--brand-text);
+  --sidebar-active-border: transparent;
+  --sidebar-item-weight: 400;
+  --sidebar-brand-weight: 600;
+  --sidebar-brand-padding: 20px;
+  --sidebar-sections-padding: 12px 20px;
+  --sidebar-item-height: 40px;
+  --sidebar-section-border: 0;
+  --sidebar-label-size: 12px;
+  --sidebar-label-weight: 400;
+  --sidebar-label-spacing: 0;
+  --sidebar-icon-color: var(--text-secondary);
+  --grid-header-background: var(--surface-0);
+  --grid-header-font-size: 12px;
+  --grid-header-font-weight: 400;
+  --grid-header-text-transform: none;
+  --grid-header-letter-spacing: 0;
+  --grid-header-color: var(--text-secondary);
+  --grid-body-font-size: 14px;
+  --grid-body-color: var(--text-primary);
+  --vaadin-grid-cell-padding: 12px 20px;
+  --grid-search-width: 320px;
+  --grid-search-background: var(--surface-0);
+  --grid-search-border-color: var(--comp-border-color);
+  --grid-search-radius: 8px;
+  --grid-search-font-size: 14px;
+  --entity-list-padding: 24px;
+  --entity-list-card-radius: 16px;
+  --button-primary-shadow: none;
+  --button-outline-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 0 0 1px var(--zinc-300);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --shell-nav-width: 278px;
+    --entity-list-card-background: var(--surface-0);
+    --grid-body-row-height: 81px;
+    --grid-header-row-height: 41px;
+    --grid-toolbar-padding: 16px 20px;
+    --grid-search-height: 44px;
+  }
+}

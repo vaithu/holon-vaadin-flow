@@ -43,7 +43,7 @@
     bottom:         0;
     left:           var(--ssb-left, 0);
     right:          0;
-    z-index:        50;
+    z-index:        var(--z-sticky, 50);
 
     display:        flex;
     align-items:    center;

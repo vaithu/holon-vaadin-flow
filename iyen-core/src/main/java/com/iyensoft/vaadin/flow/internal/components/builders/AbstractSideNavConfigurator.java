@@ -6,10 +6,13 @@ import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.SideNavConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.SideNavItemBuilder;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.function.SerializableRunnable;
+import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
@@ -33,8 +36,9 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     protected boolean searchEnabled     = false;
     protected String  searchPlaceholder = "Search...";
     protected boolean collapseEnabled   = false;
-    protected ShellColor colorTheme;
     protected Component footerComponent;
+    private SerializableRunnable populator;
+    private static final String FILTER_EXPANDED = AbstractSideNavConfigurator.class.getName() + ".filterExpanded";
 
     public AbstractSideNavConfigurator(SideNav sideNav) {
         super(sideNav);
@@ -107,12 +111,6 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     }
 
     @Override
-    public C colorTheme(ShellColor color) {
-        this.colorTheme = java.util.Objects.requireNonNull(color, "color");
-        return getConfigurator();
-    }
-
-    @Override
     public List<SideNavItem> getItems() {
         return sideNav.getItems();
     }
@@ -148,6 +146,49 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     }
 
     @Override
+    public C populateOnDrawerOpen(SerializableRunnable populator) {
+        this.populator = java.util.Objects.requireNonNull(populator, "populator");
+        return getConfigurator();
+    }
+
+    private void populate() {
+        if (populator != null) {
+            SerializableRunnable run = populator;
+            populator = null;
+            run.run();
+        }
+    }
+
+    // AppLayout switches the drawer to an overlay below 800px, where it starts closed. isDrawerOpened() cannot be
+    // used here: its server-side default is true until the client reports otherwise.
+    private static boolean isOverlayDrawer(Component host) {
+        var details = host.getUI().map(ui -> ui.getInternals().getExtendedClientDetails()).orElse(null);
+        return details != null && details.getWindowInnerWidth() < 800;
+    }
+
+    private void populateWhenDrawerOpens(Component host) {
+        AppLayout layout = null;
+        for (Optional<Component> p = host.getParent(); p.isPresent(); p = p.get().getParent()) {
+            if (p.get() instanceof AppLayout) {
+                layout = (AppLayout) p.get();
+                break;
+            }
+        }
+        if (layout == null || !isOverlayDrawer(host)) {
+            populate();
+            return;
+        }
+        AppLayout drawerOwner = layout;
+        Registration[] registration = new Registration[1];
+        registration[0] = drawerOwner.getElement().addPropertyChangeListener("drawerOpened", e -> {
+            if (drawerOwner.isDrawerOpened()) {
+                registration[0].remove();
+                populate();
+            }
+        });
+    }
+
+    @Override
     public void filter(String filter) {
         String f = (filter == null) ? "" : filter.toLowerCase();
         for (SideNavItem item : getItems()) {
@@ -164,6 +205,11 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     }
 
     protected boolean filterItemRecursive(SideNavItem item, String filter) {
+        if (filter.isEmpty()) {
+            LazySideNavItems.restoreAfterFilter(item);
+        } else {
+            LazySideNavItems.ensureLoadedIfMatches(item, filter);
+        }
         boolean labelMatches = item.getLabel() != null && item.getLabel().toLowerCase().contains(filter);
         boolean childMatches = false;
         for (SideNavItem child : item.getItems()) {
@@ -171,31 +217,16 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
         }
         boolean visible = filter.isEmpty() || labelMatches || childMatches;
         item.setVisible(visible);
-        if (childMatches) item.setExpanded(true);
+        if (childMatches && !filter.isEmpty() && !item.isExpanded()) {
+            item.setExpanded(true);
+            ComponentUtil.setData(item, FILTER_EXPANDED, Boolean.TRUE);
+        }
         return visible;
     }
 
     public Div buildWrapper() {
         var host = Components.div().styleName("sidenav-host").build();
         host.addAttachListener(e -> e.getUI().getPage().addStyleSheet("context://menu.css"));
-        if (colorTheme != null) {
-            host.addClassName(colorTheme.cssClassName());
-            // Mirror the theme class onto the ancestor <vaadin-app-layout>, if any.
-            //
-            // The drawer's own width and background are painted from
-            // --sidenav-width / --sidenav-bg, which are read off the app-layout
-            // element (::part(drawer) lives in ITS shadow root, so it resolves
-            // custom properties against the app-layout host, not against this
-            // wrapper). Without this mirror a theme set on the SideNav builder
-            // would style the nav but leave the drawer at the default 225px
-            // width — clipping or letterboxing a 275-285px surface theme.
-            //
-            // Same technique already used by the collapse toggle below.
-            String themeClass = colorTheme.cssClassName();
-            host.addAttachListener(e -> e.getUI().getPage().executeJs(
-                    "var al=$0.closest('vaadin-app-layout');" +
-                    "if(al)al.classList.add($1);", host.getElement(), themeClass));
-        }
         if (searchEnabled) {
             Input<String> searchField = Components.input.string()
                     .placeholder(searchPlaceholder)
@@ -208,6 +239,9 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
             host.add(searchField.getComponent());
         }
         host.add(sideNav);
+        if (populator != null) {
+            host.addAttachListener(e -> populateWhenDrawerOpens(host));
+        }
         if (footerComponent != null) {
             var footer = Components.div().styleName("sidenav-footer").build();
             footer.add(footerComponent);

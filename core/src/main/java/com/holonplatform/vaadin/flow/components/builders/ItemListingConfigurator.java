@@ -150,7 +150,7 @@ public interface ItemListingConfigurator<T, P, L extends ItemListing<T, P>, C ex
      * one with its own state node kept in the user session. On large listings this
      * is by far the most expensive kind of column. Prefer
      * {@link #withColumn(ValueProvider)} for plain values, and
-     * {@link com.holonplatform.vaadin.flow.components.Components#litRenderer()} to
+     * {@link LitRendererBuilder#create()} to
      * render rich cell contents on the client side, which requires no server-side
      * component per row. Reserve this method for columns which really need
      * server-side interactive components, for example action buttons.
@@ -162,7 +162,7 @@ public interface ItemListingConfigurator<T, P, L extends ItemListing<T, P>, C ex
      * @return An {@link ItemListingColumnBuilder} which allow further column
      * configuration and provides the {@link ItemListingColumnBuilder#add()}
      * method to content the column to the listing
-     * @see com.holonplatform.vaadin.flow.components.Components#litRenderer()
+     * @see LitRendererBuilder#create()
      */
     ItemListingColumnBuilder<T, P, L, C> withComponentColumn(ValueProvider<T, Component> valueProvider);
 

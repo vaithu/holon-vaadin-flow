@@ -175,7 +175,7 @@ public final class ViewModeContext {
         // peek(), not get(): a snapshot must not register a dependency when it happens to run inside
         // somebody else's effect, and must work outside a reactive context entirely.
         ViewMode mode = getSignal(ui).peek();
-        return mode == null ? FALLBACK : mode;
+        return mode == null ? fallback(ui) : mode;
     }
 
     // ── Binding ───────────────────────────────────────────────────────────────
@@ -232,7 +232,18 @@ public final class ViewModeContext {
         Signal<ViewMode> signal = getSignal(ui);
         return Signal.effect(owner, () -> {
             ViewMode mode = signal.get();
-            onModeChange.accept(mode == null ? FALLBACK : mode);
+            onModeChange.accept(mode == null ? fallback(ui) : mode);
         });
+    }
+
+    /**
+     * The mode to assume until the browser reports its viewport. A phone user agent starts as
+     * mobile, so the first render is not a desktop layout that is swapped out a moment later.
+     */
+    private static ViewMode fallback(UI ui) {
+        var session = ui.getSession();
+        String ua = session == null || session.getBrowser() == null ? null
+                : session.getBrowser().getBrowserApplication();
+        return ua != null && ua.matches(".*(Mobi|iPhone|iPod).*") ? ViewMode.MOBILE_PORTRAIT : FALLBACK;
     }
 }

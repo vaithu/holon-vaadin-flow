@@ -1,12 +1,12 @@
 package com.iyensoft.vaadin.flow.test;
 
-import com.holonplatform.vaadin.flow.components.Badge;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMobileGridColumnBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.MobileGridColumnBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
@@ -268,31 +268,6 @@ class TestDefaultMobileGridColumnBuilder {
         assertThat(primary().getChildren()
                 .anyMatch(c -> c instanceof Avatar))
                 .isTrue();
-    }
-
-    /* -------------------------------------------------
-     * configurePrimary / Secondary / Tertiary
-     * ------------------------------------------------- */
-
-    @Test
-    void configurePrimary_appliesConfigurator() {
-        builder.configurePrimary(cfg -> cfg.styleName("primary-custom"));
-
-        assertThat(primary().getClassNames()).contains("primary-custom");
-    }
-
-    @Test
-    void configureSecondary_appliesConfigurator() {
-        builder.configureSecondary(cfg -> cfg.styleName("secondary-custom"));
-
-        assertThat(secondary().getClassNames()).contains("secondary-custom");
-    }
-
-    @Test
-    void configureTertiary_appliesConfigurator() {
-        builder.configureTertiary(cfg -> cfg.styleName("tertiary-custom"));
-
-        assertThat(tertiary().getClassNames()).contains("tertiary-custom");
     }
 
     /* -------------------------------------------------

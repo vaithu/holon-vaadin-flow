@@ -26,6 +26,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import org.vaadin.lineawesome.LineAwesomeIcon;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
@@ -65,22 +66,28 @@ import java.util.function.Supplier;
  * <p>Composition:</p>
  * <pre>
  * Sheet  (.sheet + .sheet--{side} [.sheet--fullscreen-mobile])
- *  œ€€ Backdrop     (.sheet__backdrop)        dimmed overlay, click-to-close
- *  ”€€ Panel        (.sheet__panel)           the sliding surface
- *       œ€€ Handle  (.sheet__handle)          drag indicator (BOTTOM only, visual)
- *       œ€€ Header  (.sheet__header)          {@link MaterialHeader} with nav buttons + title
- *           œ€€ leading  â†’ back Button (.sheet__btn-back)
- *           œ€€ content  â†’ SheetTitle headline + SheetDescription details
- *           ”€€ trailing â†’ close Button (.sheet__btn-close)
- *       œ€€ Content (.sheet__content)         arbitrary user content
- *       ”€€ Footer  (.sheet__footer)          optional action / meta row
+ *   Backdrop     (.sheet__backdrop)        dimmed overlay, click-to-close
+ *  Panel        (.sheet__panel)           the sliding surface
+ *        Handle  (.sheet__handle)          drag indicator (BOTTOM only, visual)
+ *        Header  (.sheet__header)          {@link MaterialHeader} with nav buttons + title
+ *            leading   back Button (.sheet__btn-back)
+ *            content   SheetTitle headline + SheetDescription details
+ *           trailing  close Button (.sheet__btn-close)
+ *        Content (.sheet__content)         arbitrary user content
+ *       Footer  (.sheet__footer)          optional action / meta row
  * </pre>
  *
- * <p>Both nav buttons are shown by default and can be hidden via
- * {@link #setShowBackButton(boolean)} / {@link #setShowCloseButton(boolean)}.</p>
+ * <p>The close button is shown by default; the back button is opt-in (used for nested flows, see
+ * {@link SheetStack}). Toggle them via {@link #setShowCloseButton(boolean)} /
+ * {@link #setShowBackButton(boolean)}.</p>
  *
- * <p>On mobile viewports the sheet can be expanded to cover the full screen via
- * {@link #setFullscreenOnMobile(boolean)}.</p>
+ * <p>Optional presentation switches (all off by default):</p>
+ * <ul>
+ *   <li>{@link #setFullscreenOnMobile(boolean)} — cover the whole viewport below 600&nbsp;px</li>
+ *   <li>{@link #setDocked(boolean)} — {@link Mode#STANDARD} side sheet that sits in the layout and
+ *       lets the page content reflow instead of floating on top of it</li>
+ *   <li>{@link #setDivided(boolean)} — hairlines under the header and above the footer</li>
+ * </ul>
  *
  * <p>Preferred usage via builder:</p>
  * <pre>{@code
@@ -171,6 +178,39 @@ public class Sheet extends Div {
             })($0, $1, $2);
             """;
 
+    private static final String JS_ENABLE_SWIPE_DISMISS = """
+            (function(sheetEl, handle, panel) {
+                if (handle.__swipeBound) return;
+                handle.__swipeBound = true;
+                let startY = 0, startT = 0, dy = 0, dragging = false;
+                handle.addEventListener('pointerdown', function(ev) {
+                    dragging = true;
+                    startY = ev.clientY;
+                    startT = ev.timeStamp;
+                    dy = 0;
+                    panel.style.transition = 'none';
+                    handle.setPointerCapture(ev.pointerId);
+                });
+                handle.addEventListener('pointermove', function(ev) {
+                    if (!dragging) return;
+                    dy = Math.max(0, ev.clientY - startY);
+                    panel.style.transform = 'translateY(' + dy + 'px)';
+                });
+                const end = function(ev) {
+                    if (!dragging) return;
+                    dragging = false;
+                    try { handle.releasePointerCapture(ev.pointerId); } catch (e) {}
+                    const velocity = dy / Math.max(1, ev.timeStamp - startT);
+                    const dismiss = dy > panel.getBoundingClientRect().height * 0.3 || (dy > 24 && velocity > 0.6);
+                    panel.style.transition = '';
+                    panel.style.transform = '';
+                    if (dismiss && sheetEl.$server) sheetEl.$server.closeFromSwipe();
+                };
+                handle.addEventListener('pointerup', end);
+                handle.addEventListener('pointercancel', end);
+            })($0, $1, $2);
+            """;
+
     // -----------------------------------------------------------------------
     // Mode
     // -----------------------------------------------------------------------
@@ -191,6 +231,8 @@ public class Sheet extends Div {
     public enum Side {
         /** Slides up from the bottom  primary mobile pattern (action sheet / bottom drawer). */
         BOTTOM("sheet--bottom"),
+        /** Slides down from the top edge (shadcn {@code side="top"}); always modal. */
+        TOP("sheet--top"),
         /** Slides in from the left  navigation drawer. */
         LEFT("sheet--left"),
         /** Slides in from the right  detail panel / filter panel. */
@@ -208,14 +250,16 @@ public class Sheet extends Div {
     // DOM structure
     // -----------------------------------------------------------------------
 
-    private final Div    handle;
+    private Div handle;
     /** Custom or default Material 3 header; set via {@link #setHeader(MaterialHeader)} or built lazily by {@link #ensureHeader()}. */
     private MaterialHeader materialHeader;
-    private final Button backButton;
-    private final Button closeButton;
+    private Button backButton;
+    private boolean showBackButton;
+    private Button closeButton;
+    private boolean showCloseButton = true;
     private final Div    contentSlot;
     private final Div    panel;
-    private final Div    resizeHandle;
+    private Div resizeHandle;
 
     // -----------------------------------------------------------------------
     // State
@@ -239,6 +283,7 @@ public class Sheet extends Div {
     private Supplier<Component[]> lazyContentSupplier;
     private Runnable onOpenCallback;
     private Runnable onCloseCallback;
+    private BooleanSupplier closeGuard;
     private IntConsumer onResizeCallback;
     private Footer footer;
 
@@ -249,7 +294,6 @@ public class Sheet extends Div {
     /** Creates a {@link Side#BOTTOM} sheet with no content. */
     public Sheet() {
         this(Side.BOTTOM);
-        setShowBackButton(true);
     }
 
     /**
@@ -268,31 +312,6 @@ public class Sheet extends Div {
         this.panel = Components.div().styleName("sheet__panel").build();
 
         // Handle  drag indicator (visual only, BOTTOM sheets on mobile)
-        this.handle = Components.div().styleName("sheet__handle").build();
-
-        // Resize handle  draggable inner-edge divider (Mode.STANDARD, LEFT/RIGHT only)
-        this.resizeHandle = Components.div().styleName("sheet__resize-handle").build();
-        this.resizeHandle.getElement().setAttribute("data-min-width", String.valueOf(minWidthPx));
-        this.resizeHandle.getElement().setAttribute("data-max-width", String.valueOf(maxWidthPx));
-        this.resizeHandle.setVisible(false);
-
-        // Back button  closes the sheet (mirrors hardware back button)
-        this.backButton = Components.button().icon(LineAwesomeIcon.ARROW_LEFT_SOLID.create())
-                .styleName("sheet__btn-back")
-                .ariaLabel(LocalizationProvider.localize("Back", "sheet.back_aria"))
-                .withClickListener(e -> close()).build();
-        this.backButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ICON);
-        // M3 side sheets show a single dismiss affordance by default; the back button is opt-in
-        // for nested navigation flows (see SheetStack, which enables it for non-root sheets).
-        this.backButton.setVisible(false);
-
-        // Close button  closes the sheet and cleans up history entry
-        this.closeButton = Components.button().icon(LineAwesomeIcon.TIMES_SOLID.create())
-                .styleName("sheet__btn-close")
-                .ariaLabel(LocalizationProvider.localize("Close", "sheet.close_aria"))
-                .withClickListener(e -> close()).build();
-        this.closeButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ICON);
-
         // Header (leading = back, content = title+description, trailing = close) is created
         // lazily, via ensureHeader(), only once actually needed (title/description set, or
         // back/close shown) — avoids building a full MaterialHeader + nested layouts for
@@ -314,9 +333,6 @@ public class Sheet extends Div {
         setMode(Mode.MODAL);
         syncHeaderVisibility();
 
-        // Bind the drag-to-resize behaviour once; it is a no-op unless the resize handle
-        // is visible (Mode.STANDARD + LEFT/RIGHT).
-        getElement().executeJs(JS_ENABLE_RESIZE, getElement(), resizeHandle.getElement(), panel.getElement());
     }
     // -----------------------------------------------------------------------
     // Static factories
@@ -370,6 +386,7 @@ public class Sheet extends Div {
      */
     public void close() {
         if (!isOpen()) return;
+        if (closeGuard != null && !closeGuard.getAsBoolean()) return;
         if (historyEntryPushed) {
             getElement().executeJs(JS_CLEAN_HISTORY, ensureId());
         }
@@ -407,6 +424,12 @@ public class Sheet extends Div {
         doInternalClose();
     }
 
+    /** Called from JS when the user swipes the bottom-sheet handle down far enough to dismiss it. */
+    @ClientCallable
+    public void closeFromSwipe() {
+        close();
+    }
+
     // -----------------------------------------------------------------------
     // Side API
     // -----------------------------------------------------------------------
@@ -418,9 +441,12 @@ public class Sheet extends Div {
         this.currentSide = side;
         if (side != null) {
             addClassName(side.getCssClass());
-            handle.setVisible(side == Side.BOTTOM);
             updateResizeHandleVisibility();
         }
+        if (mode != null) {
+            setMode(mode);
+        }
+        rebuildPanel();
     }
 
     /**
@@ -461,7 +487,7 @@ public class Sheet extends Div {
      */
     public void setMode(Mode mode) {
         this.mode = mode;
-        boolean standard = mode == Mode.STANDARD;
+        boolean standard = mode == Mode.STANDARD && isSideEdge();
         setClassName("sheet--standard", standard);
         this.resizable = standard;
         this.historyEnabled = !standard;
@@ -501,7 +527,9 @@ public class Sheet extends Div {
      */
     public void setMinResizeWidth(int minWidthPx) {
         this.minWidthPx = minWidthPx;
-        resizeHandle.getElement().setAttribute("data-min-width", String.valueOf(minWidthPx));
+        if (resizeHandle != null) {
+            resizeHandle.getElement().setAttribute("data-min-width", String.valueOf(minWidthPx));
+        }
     }
 
     /** @return the minimum drag-resize width in pixels (default {@code 256}) */
@@ -515,7 +543,9 @@ public class Sheet extends Div {
      */
     public void setMaxResizeWidth(int maxWidthPx) {
         this.maxWidthPx = maxWidthPx;
-        resizeHandle.getElement().setAttribute("data-max-width", String.valueOf(maxWidthPx));
+        if (resizeHandle != null) {
+            resizeHandle.getElement().setAttribute("data-max-width", String.valueOf(maxWidthPx));
+        }
     }
 
     /** @return the maximum drag-resize width in pixels (default {@code 400}) */
@@ -536,7 +566,17 @@ public class Sheet extends Div {
     }
 
     private void updateResizeHandleVisibility() {
-        resizeHandle.setVisible(resizable && currentSide != null && currentSide != Side.BOTTOM);
+        boolean needed = resizable && isSideEdge();
+        if (needed && resizeHandle == null) {
+            resizeHandle = Components.div().styleName("sheet__resize-handle").build();
+            resizeHandle.getElement().setAttribute("data-min-width", String.valueOf(minWidthPx));
+            resizeHandle.getElement().setAttribute("data-max-width", String.valueOf(maxWidthPx));
+            panel.add(resizeHandle);
+            getElement().executeJs(JS_ENABLE_RESIZE, getElement(), resizeHandle.getElement(), panel.getElement());
+        } else if (!needed && resizeHandle != null) {
+            panel.remove(resizeHandle);
+            resizeHandle = null;
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -632,7 +672,17 @@ public class Sheet extends Div {
      * <p>Passing {@code null} restores the default compact sheet header.</p>
      */
     public void setHeader(MaterialHeader header) {
-        this.materialHeader = header != null ? header : createDefaultHeader();
+        if (header != null) {
+            this.materialHeader = header;
+        } else {
+            this.materialHeader = createDefaultHeader();
+            if (currentTitle != null) {
+                materialHeader.setHeadline(currentTitle);
+            }
+            if (currentDescription != null) {
+                materialHeader.setDetails(currentDescription);
+            }
+        }
         this.customHeaderVisible = header != null;
         rebuildPanel();
         syncHeaderVisibility();
@@ -688,7 +738,7 @@ public class Sheet extends Div {
 
     /**
      * Controls whether the panel (and backdrop) start below the application header on
-     * non-mobile screens (â‰¥ 768 px), keeping the AppBar and its navigation buttons visible.
+     * non-mobile screens (&ge; 768 px), keeping the AppBar and its navigation buttons visible.
      *
      * <ul>
      *   <li>{@code false} (default)  panel covers the full viewport height, including
@@ -698,7 +748,7 @@ public class Sheet extends Div {
      *       Vaadin {@code AppLayout} sets this automatically. For custom AppBars, declare
      *       it in your application CSS:
      *       <pre>:root &#123; --vaadin-app-layout-navbar-offset-top: 64px; &#125;</pre>
-     *       Has no effect on mobile (â‰¤ 767 px) or on {@link Side#BOTTOM} sheets.</li>
+     *       Has no effect on mobile (&le; 767 px) or on {@link Side#BOTTOM} sheets.</li>
      * </ul>
      *
      * @param belowHeader {@code true} to keep the AppBar visible above the sheet
@@ -721,6 +771,14 @@ public class Sheet extends Div {
 
     public boolean isHistoryEnabled() { return historyEnabled; }
 
+    /**
+     * Makes the sheet cover the whole viewport on compact screens (&lt; 600&nbsp;px), dropping its
+     * rounded corners (and the drag handle for {@link Side#BOTTOM}). Wider screens are unaffected.
+     * Default: {@code false} (LEFT/RIGHT sheets are 85vw wide on phones, BOTTOM sheets are up to
+     * 92dvh tall).
+     *
+     * @param fullscreen {@code true} to enable full-viewport mode on compact screens
+     */
     public void setFullscreenOnMobile(boolean fullscreen) {
         if (fullscreen) addClassName("sheet--fullscreen-mobile");
         else removeClassName("sheet--fullscreen-mobile");
@@ -731,34 +789,85 @@ public class Sheet extends Div {
     }
 
     /**
+     * Docks a {@link Mode#STANDARD} {@link Side#LEFT} / {@link Side#RIGHT} sheet into the layout so
+     * it <em>coexists</em> with the page content: the sheet takes its own width in the parent's
+     * flex row and the sibling content shrinks to make room (M3 standard side sheet), instead of
+     * floating on top of the page.
+     *
+     * <p>Requirements and behaviour:</p>
+     * <ul>
+     *   <li>The sheet must be a child of the layout that also holds the main content — add it
+     *       there yourself, e.g. {@code new HorizontalLayout(mainContent, sheet)} with a definite
+     *       height. If the sheet is not attached when {@link #open()} is called it falls back to
+     *       the UI root, where docking has no visible effect.</li>
+     *   <li>Only applies to {@link Mode#STANDARD} sheets on LEFT/RIGHT sides, and only on screens
+     *       &ge; 600&nbsp;px. On compact screens, or in {@link Mode#MODAL}, the flag is kept but
+     *       the sheet floats as usual.</li>
+     *   <li>Closed sheets collapse to zero width; the width is {@code --sheet-width}
+     *       (default 440&nbsp;px).</li>
+     * </ul>
+     *
+     * @param docked {@code true} to dock the sheet into the layout
+     */
+    public void setDocked(boolean docked) {
+        setClassName("sheet--docked", docked);
+    }
+
+    /** @return {@code true} if the sheet is configured to dock into the layout (see {@link #setDocked(boolean)}) */
+    public boolean isDocked() {
+        return getClassNames().contains("sheet--docked");
+    }
+
+    /**
+     * Shows hairline dividers under the header and above the footer. M3 shows them only when
+     * content scrolls or when explicitly wanted; default: {@code false}.
+     *
+     * @param divided {@code true} to draw the dividers
+     */
+    public void setDivided(boolean divided) {
+        setClassName("sheet--divided", divided);
+    }
+
+    /** @return {@code true} if header/footer dividers are shown */
+    public boolean isDivided() {
+        return getClassNames().contains("sheet--divided");
+    }
+
+    /**
      * Shows or hides the back navigation button.
-     * Default: {@code true} (visible).
+     * Default: {@code false} (hidden; opt-in for nested navigation flows).
      */
     public void setShowBackButton(boolean show) {
+        showBackButton = show;
         if (show) {
-            // Only build the default header once the button actually needs to be shown.
             ensureHeader();
+            materialHeader.addToLeading(getBackButton());
+        } else if (backButton != null) {
+            backButton.removeFromParent();
+            backButton = null;
         }
-        backButton.setVisible(show);
         syncHeaderVisibility();
     }
 
-    public boolean isShowBackButton() { return backButton.isVisible(); }
+    public boolean isShowBackButton() { return showBackButton; }
 
     /**
      * Shows or hides the close button.
      * Default: {@code true} (visible).
      */
     public void setShowCloseButton(boolean show) {
+        showCloseButton = show;
         if (show) {
-            // Only build the default header once the button actually needs to be shown.
             ensureHeader();
+            materialHeader.addToTrailing(getCloseButton());
+        } else if (closeButton != null) {
+            closeButton.removeFromParent();
+            closeButton = null;
         }
-        closeButton.setVisible(show);
         syncHeaderVisibility();
     }
 
-    public boolean isShowCloseButton() { return closeButton.isVisible(); }
+    public boolean isShowCloseButton() { return showCloseButton; }
 
     /**
      * Returns the Sheet's built-in close {@link Button}.
@@ -767,13 +876,31 @@ public class Sheet extends Div {
      * caller can embed this button inside the custom header so close functionality is
      * preserved.</p>
      */
-    public Button getCloseButton() { return closeButton; }
+    public Button getCloseButton() {
+        if (closeButton == null) {
+            closeButton = Components.button().icon(LineAwesomeIcon.TIMES_SOLID.create())
+                    .styleName("sheet__btn-close")
+                    .ariaLabel(LocalizationProvider.localize("Close", "sheet.close_aria"))
+                    .withClickListener(e -> close()).build();
+            closeButton.addThemeVariants(ButtonVariant.TERTIARY);
+        }
+        return closeButton;
+    }
 
     /**
      * Returns the Sheet's built-in back navigation {@link Button}, if the corresponding feature
      * is enabled (e.g. for per-user visibility/authorization control).
      */
-    public Button getBackButton() { return backButton; }
+    public Button getBackButton() {
+        if (backButton == null) {
+            backButton = Components.button().icon(LineAwesomeIcon.ARROW_LEFT_SOLID.create())
+                    .styleName("sheet__btn-back")
+                    .ariaLabel(LocalizationProvider.localize("Back", "sheet.back_aria"))
+                    .withClickListener(e -> close()).build();
+            backButton.addThemeVariants(ButtonVariant.TERTIARY);
+        }
+        return backButton;
+    }
 
     /**
      * Sets a lazy-content supplier invoked exactly once on the first {@link #open()} call.
@@ -789,9 +916,22 @@ public class Sheet extends Div {
 
     public void setOnClose(Runnable onClose) { this.onCloseCallback = onClose; }
 
+    /**
+     * Installs a guard asked before {@link #close()} closes the sheet (close button, backdrop, swipe, Escape).
+     * When it returns {@code false} the sheet stays open, so the owner can ask for confirmation first and call
+     * {@link #close()} again. Closing from the browser history is not guarded.
+     *
+     * @param closeGuard the guard, {@code null} for none
+     */
+    public void setCloseGuard(BooleanSupplier closeGuard) { this.closeGuard = closeGuard; }
+
     // -----------------------------------------------------------------------
     // Internal helpers
     // -----------------------------------------------------------------------
+
+    private boolean isSideEdge() {
+        return currentSide == Side.LEFT || currentSide == Side.RIGHT;
+    }
 
     private void doInternalClose() {
         removeClassName("sheet--open");
@@ -799,21 +939,23 @@ public class Sheet extends Div {
         if (onCloseCallback != null) onCloseCallback.run();
     }
 
-    /** Hides the header entirely when there is nothing to show inside it. */
+    /** Mounts the header only when it contains declared content or dismiss controls. */
     private void syncHeaderVisibility() {
         if (materialHeader == null) {
             return;
         }
-        materialHeader.setVisible(customHeaderVisible
-                || currentTitle != null || currentDescription != null
-                || backButton.isVisible() || closeButton.isVisible());
+        rebuildPanel();
     }
 
     private MaterialHeader createDefaultHeader() {
         MaterialHeader defaultHeader = new MaterialHeader();
         defaultHeader.addClassName("sheet__header");
-        defaultHeader.addToLeading(backButton);
-        defaultHeader.addToTrailing(closeButton);
+        if (showBackButton) {
+            defaultHeader.addToLeading(getBackButton());
+        }
+        if (showCloseButton) {
+            defaultHeader.addToTrailing(getCloseButton());
+        }
         return defaultHeader;
     }
 
@@ -827,8 +969,18 @@ public class Sheet extends Div {
 
     private void rebuildPanel() {
         panel.removeAll();
-        panel.add(handle);
-        if (materialHeader != null) {
+        if (currentSide == Side.BOTTOM) {
+            if (handle == null) {
+                handle = Components.div().styleName("sheet__handle").build();
+                getElement().executeJs(JS_ENABLE_SWIPE_DISMISS, getElement(), handle.getElement(),
+                        panel.getElement());
+            }
+            panel.add(handle);
+        } else {
+            handle = null;
+        }
+        if (materialHeader != null && (customHeaderVisible || currentTitle != null
+                || currentDescription != null || showBackButton || showCloseButton)) {
             panel.add(materialHeader);
         }
         panel.add(contentSlot);
@@ -836,7 +988,9 @@ public class Sheet extends Div {
             footer.addClassName("sheet__footer");
             panel.add(footer);
         }
-        panel.add(resizeHandle);
+        if (resizeHandle != null) {
+            panel.add(resizeHandle);
+        }
     }
 
     private String ensureId() {
@@ -847,4 +1001,3 @@ public class Sheet extends Div {
         });
     }
 }
-

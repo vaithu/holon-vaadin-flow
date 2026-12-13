@@ -1,0 +1,154 @@
+/*
+ * Velora: teal, misted surfaces and rounded geometric typography.
+ * Aura owns component styling. The optional desktop finish below supplies only
+ * the reference's atmospheric canvas and dark-teal app bar, not a new layout.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-light: #0e7683;
+  --aura-accent-color-dark: #82ded1;
+  --aura-background-color-light: #e8f2f1;
+  --aura-background-color-dark: #102b32;
+  --aura-base-font-size: 15;
+  --aura-base-radius: 16;
+  --aura-app-layout-radius: 0px;
+  --aura-contrast-level: 0.3;
+  --aura-surface-level: 3;
+  --aura-font-family: 'Outfit', var(--aura-font-family-system);
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-checkbox-font-weight: 400;
+  --vaadin-radio-button-font-weight: 400;
+  --vaadin-grid-header-font-weight: 500;
+
+  /* Bridge the existing Holon shell to the same Aura inputs. */
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+  --brand-text: light-dark(#0d6571, #a5e9df);
+  --btn-primary-bg: light-dark(#123e48, #82ded1);
+  --btn-primary-bg-hover: light-dark(#0e5661, #a5e9df);
+  --on-brand: light-dark(#ffffff, #102b32);
+  --surface-0: light-dark(#f7fbfa, #17363d);
+  --surface-1: var(--aura-background-color);
+  --surface-2: light-dark(#eaf4f3, #1d4248);
+  --text-primary: light-dark(#142f37, #e6f4f1);
+  --text-secondary: light-dark(#546f76, #afc9cb);
+  --text-tertiary: light-dark(#607b82, #9bb9bd);
+  --comp-border-color: light-dark(#ccdfdf, #3e6066);
+  --comp-border-hover: var(--aura-accent-color);
+  --comp-shadow: 0 2px 6px rgb(16 62 72 / 4%);
+  --radius: 1.75rem;
+  --radius-md: 1rem;
+  --vaadin-button-border-radius: 999px;
+  --button-primary-shadow: none;
+  --button-outline-shadow: 0 0 0 1px var(--comp-border-color);
+  --shadow-xs: 0 8px 28px rgb(16 62 72 / 5%);
+  --shadow-card: var(--shadow-xs);
+  --grid-header-background: var(--surface-0);
+  --grid-header-text-transform: none;
+  --grid-header-letter-spacing: 0;
+  --grid-header-color: var(--text-secondary);
+  --grid-header-font-weight: 500;
+  --grid-body-font-size: 0.875rem;
+  --grid-search-background: var(--surface-0);
+  --grid-search-border-color: var(--comp-border-color);
+  --grid-search-radius: var(--radius-md);
+  --entity-list-card-radius: var(--radius);
+
+  --velora-finish: soft;
+  --velora-chrome: #245461;
+  --velora-on-chrome: #f3fbfa;
+  --velora-chrome-muted: #d3e6e7;
+  --velora-glass: rgb(243 251 250 / 14%);
+  --velora-glass-border: rgb(243 251 250 / 32%);
+  --velora-mist: light-dark(#a6d3ce, #245461);
+  --velora-glow: light-dark(#e1e9d8, #284b47);
+  --velora-panel-glass: light-dark(rgb(247 251 250 / 65%), rgb(23 54 61 / 75%));
+
+  --sidebar-scheme: dark;
+  --sidebar-background: #2D626B;
+  --sidebar-surface: #2D626B;
+
+  --sidebar-fg: #E3F0EE;
+  --sidebar-brand-fg: #FFFFFF;
+  --sidebar-muted: #B5D2D1;
+  --sidebar-icon-color: #B5D2D1;
+
+  --sidebar-hover-bg: #39747C;
+  --sidebar-active-bg: #DDF2EC;
+  --sidebar-active-fg: #173F47;
+  --sidebar-active-border: transparent;
+  --sidebar-active-shadow: none;
+  --sidebar-radius: 12px;
+
+}
+
+@media (min-width: 768px) {
+  @container style(--velora-finish: soft) {
+    .app-view {
+      background-image:
+        radial-gradient(ellipse at 12% 0%, var(--velora-mist), transparent 55%),
+        radial-gradient(ellipse at 85% 12%, var(--velora-glow), transparent 50%);
+    }
+
+    vaadin-app-layout::part(navbar) {
+      background: var(--velora-chrome);
+      border-bottom-color: var(--velora-glass-border);
+    }
+
+    .material-app-bar {
+      --material-app-bar-container: transparent;
+      --material-app-bar-on-container: var(--velora-on-chrome);
+      --vaadin-button-text-color: var(--velora-on-chrome);
+      --vaadin-icon-color: var(--velora-on-chrome);
+    }
+
+    html .app-bar__nav-menubar vaadin-menu-bar-button {
+      --vaadin-button-color: var(--velora-chrome-muted);
+      color: var(--velora-chrome-muted);
+    }
+
+    html .app-bar__nav-menubar vaadin-menu-bar-button:is(:hover, [aria-expanded="true"], [active]) {
+      --vaadin-button-color: var(--velora-on-chrome);
+      color: var(--velora-on-chrome);
+      border-bottom-color: var(--velora-on-chrome);
+    }
+
+    html .app-bar__nav-menubar vaadin-menu-bar-button:hover {
+      background: var(--velora-glass);
+    }
+
+    .material-app-bar vaadin-text-field {
+      --vaadin-input-field-background: var(--velora-glass);
+      --vaadin-input-field-border-color: var(--velora-glass-border);
+      --vaadin-input-field-value-color: var(--velora-on-chrome);
+      --vaadin-input-field-placeholder-color: var(--velora-chrome-muted);
+      --comp-border-color: var(--velora-glass-border);
+      --vaadin-input-field-border-radius: var(--radius-md);
+    }
+
+    .material-app-bar vaadin-drawer-toggle {
+      --vaadin-button-background: var(--velora-glass);
+      --vaadin-button-text-color: var(--velora-on-chrome);
+      --vaadin-button-shadow: none;
+      color: var(--velora-on-chrome);
+      background: var(--velora-glass);
+    }
+
+    .material-header {
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+    }
+
+    .app-stat-card {
+      background: var(--velora-panel-glass);
+      border-color: var(--comp-border-color);
+    }
+  }
+}

@@ -47,16 +47,16 @@ import java.util.function.BooleanSupplier;
  * <p>Composition:</p>
  * <pre>
  * AlertDialog  (Dialog overlay)
- *  œ€€ Header      (.alert-dialog__header)
- *      œ€€ IconWrapper  (.alert-dialog__icon-wrapper)  [optional  Tailwind UI icon badge]
- *      ”€€ HeaderText
- *           œ€€ Title       (.alert-dialog__title)
- *           ”€€ Description (.alert-dialog__description)
- *  œ€€ Body        (.alert-dialog__body)               [optional  scrollable content slot]
- *  ”€€ Footer      (.alert-dialog__footer)
- *       œ€€ Cancel button          (.alert-dialog__cancel)
- *       œ€€ Secondary action button(.alert-dialog__secondary-action)  [optional]
- *       ”€€ Primary action button  (.alert-dialog__action)
+ *   Header      (.alert-dialog__header)
+ *       IconWrapper  (.alert-dialog__icon-wrapper)  [optional  Tailwind UI icon badge]
+ *      HeaderText
+ *            Title       (.alert-dialog__title)
+ *           Description (.alert-dialog__description)
+ *   Body        (.alert-dialog__body)               [optional  scrollable content slot]
+ *  Footer      (.alert-dialog__footer)
+ *        Cancel button          (.alert-dialog__cancel)
+ *        Secondary action button(.alert-dialog__secondary-action)  [optional]
+ *       Primary action button  (.alert-dialog__action)
  * </pre>
  *
  * <p>Preferred usage via builder:</p>
@@ -125,20 +125,27 @@ public class AlertDialog extends Dialog {
     // Sub-component slots
     // -----------------------------------------------------------------------
 
-    private final H4     titleEl;
-    private final Div    descriptionEl;
+    private H4     titleEl;
+    private Div    descriptionEl;
     private final Button cancelButton;
-    private final Button secondaryActionButton;
+    private Button secondaryActionButton;
     private final Button actionButton;
+    private Div header;
+    private Div headerText;
+    private final Div footer;
+    private final String titleId;
+    private final String descId;
+    private boolean retainSecondaryActionButton;
+    private boolean retainCloseButton;
 
-    /** Optional icon badge in the header  hidden by default. */
-    private final Div    iconWrapper;
+    /** Optional icon badge, created on first use. */
+    private Div    iconWrapper;
 
-    /** Optional scrollable body content slot  hidden by default. */
-    private final Div    bodyEl;
+    /** Optional scrollable body content slot, created on first use. */
+    private Div    bodyEl;
 
-    /** Optional header close (Ã—) button  hidden by default. */
-    private final Button closeButton;
+    /** Optional header close button, created on first use. */
+    private Button closeButton;
 
     /** Wrapper div  receives modifier classes such as .alert-dialog--closeable. */
     private final Div wrapper;
@@ -190,41 +197,14 @@ public class AlertDialog extends Dialog {
 
         // Unique ARIA IDs for this instance
         String instanceId  = "alert-dialog-" + INSTANCE_COUNTER.incrementAndGet();
-        String titleId     = instanceId + "-title";
-        String descId      = instanceId + "-desc";
+        this.titleId = instanceId + "-title";
+        this.descId = instanceId + "-desc";
 
         // ---- structure ----
         this.wrapper = Components.div().styleName("alert-dialog").build();
 
-        Div header = Components.div().styleName("alert-dialog__header").build();
-
-        // Optional icon badge (Tailwind UI colored-circle pattern)  hidden by default
-        this.iconWrapper = Components.div().styleName("alert-dialog__icon-wrapper").visible(false).build();
-
-        // Text column (title + description)
-        Div headerText = Components.div().styleName("alert-dialog__header-text").build();
-
-        this.titleEl = Components.h4().id(titleId).styleName("alert-dialog__title").visible(false).build();
-
-        this.descriptionEl = Components.div().id(descId).styleName("alert-dialog__description").visible(false).build();
-
-        headerText.add(titleEl, descriptionEl);
-        header.add(this.iconWrapper, headerText);
-
-        // Optional close button  absolutely positioned at wrapper root so it does
-        // not disturb the header layout.
-        this.closeButton = Components.button()
-                .icon(VaadinIcon.CLOSE)
-                .styleName("alert-dialog__close-btn")
-                .ariaLabel(LocalizationProvider.localize("Close", "alert_dialog.close_aria"))
-                .withClickListener(e -> close())
-                .build();
-
-        // Optional scrollable body content slot  hidden by default
-        this.bodyEl = Components.div().styleName("alert-dialog__body").visible(false).build();
-
         // Footer
-        Div footer = Components.div().styleName("alert-dialog__footer").build();
+        this.footer = Components.div().styleName("alert-dialog__footer").build();
 
         this.cancelButton = Components.button()
                 .preset(ButtonPreset.CANCEL)
@@ -236,19 +216,7 @@ public class AlertDialog extends Dialog {
                     }
                 })
                 .build();
-
-        // Secondary action button (optional, hidden by default)
-        this.secondaryActionButton = Components.button()
-                .styleName("alert-dialog__secondary-action")
-                .visible(false)
-                .withClickListener(e -> {
-                    try {
-                        if (this.onSecondaryActionCallback != null) this.onSecondaryActionCallback.run();
-                    } finally {
-                        close();
-                    }
-                })
-                .build();
+        this.cancelButton.getElement().setAttribute("aria-label", this.cancelButton.getText());
 
         this.actionButton = Components.button()
                 .text(LocalizationProvider.localize("Continue", "alert_dialog.confirm_btn"))
@@ -269,8 +237,8 @@ public class AlertDialog extends Dialog {
                 })
                 .build();
 
-        footer.add(cancelButton, secondaryActionButton, actionButton);
-        this.wrapper.add(header, bodyEl, footer, this.closeButton);
+        footer.add(cancelButton, actionButton);
+        this.wrapper.add(footer);
         add(this.wrapper);
 
         // shadcn/ui AlertDialog is intentionally non-dismissible by default.
@@ -281,8 +249,6 @@ public class AlertDialog extends Dialog {
         // (per WAI-ARIA spec); aria-labelledby + aria-describedby for screen readers.
         getElement().setAttribute("role", "alertdialog");
         getElement().setAttribute("aria-modal", "true");
-        getElement().setAttribute("aria-labelledby", titleId);
-        getElement().setAttribute("aria-describedby", descId);
 
         // Mirror theme attribute to vaadin-dialog-overlay so that
         // vaadin-dialog-overlay[theme~="alert-dialog"]::part(*) selectors in
@@ -297,6 +263,63 @@ public class AlertDialog extends Dialog {
      */
     public static AlertDialogBuilder builder() {
         return AlertDialogBuilder.create();
+    }
+
+    private void updateHeader() {
+        if (titleEl != null || descriptionEl != null) {
+            if (headerText.getParent().isEmpty()) header().add(headerText);
+        } else if (headerText != null) {
+            header.remove(headerText);
+            headerText = null;
+        }
+        if (header == null) return;
+        if (header.getComponentCount() > 0) {
+            if (header.getParent().isEmpty()) wrapper.addComponentAsFirst(header);
+        } else {
+            wrapper.remove(header);
+            header = null;
+        }
+    }
+
+    private Div header() {
+        if (header == null) header = Components.div().styleName("alert-dialog__header").build();
+        return header;
+    }
+
+    private Div headerText() {
+        if (headerText == null) headerText = Components.div().styleName("alert-dialog__header-text").build();
+        return headerText;
+    }
+
+    private Button secondaryActionButton() {
+        if (secondaryActionButton == null) {
+            secondaryActionButton = Components.button()
+                    .styleName("alert-dialog__secondary-action")
+                    .withClickListener(e -> {
+                        try {
+                            if (onSecondaryActionCallback != null) onSecondaryActionCallback.run();
+                        } finally {
+                            close();
+                        }
+                    }).build();
+        }
+        return secondaryActionButton;
+    }
+
+    private void mountSecondaryActionButton() {
+        if (secondaryActionButton().getParent().isEmpty()) {
+            footer.addComponentAtIndex(footer.indexOf(actionButton), secondaryActionButton);
+        }
+    }
+
+    private Button closeButton() {
+        if (closeButton == null) {
+            closeButton = Components.button().icon(VaadinIcon.CLOSE)
+                    .styleName("alert-dialog__close-btn")
+                    .ariaLabel(LocalizationProvider.localize("Close", "alert_dialog.close_aria"))
+                    .withClickListener(e -> close()).build();
+        }
+        return closeButton;
     }
 
     // -----------------------------------------------------------------------
@@ -314,9 +337,13 @@ public class AlertDialog extends Dialog {
      */
     public void setHeaderIcon(Component icon) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
+        if (this.iconWrapper == null) {
+            this.iconWrapper = Components.div().styleName("alert-dialog__icon-wrapper").build();
+            header().addComponentAsFirst(this.iconWrapper);
+        }
         this.iconWrapper.removeAll();
         this.iconWrapper.add(icon);
-        this.iconWrapper.setVisible(true);
+        updateHeader();
         this.wrapper.addClassName("alert-dialog--has-icon");
     }
 
@@ -416,22 +443,29 @@ public class AlertDialog extends Dialog {
      * Adds arbitrary components to the scrollable body content slot that sits
      * between the header (title/description) and the footer (buttons).
      *
-     * <p>The body slot is hidden until the first call to this method.
+     * <p>The body slot is created on the first call to this method.
      * It is independently scrollable when its content overflows.</p>
      *
      * @param components the components to content (not null)
      */
     public void addBodyContent(Component... components) {
+        ObjectUtils.argumentNotNull(components, "Body content must be not null");
+        if (components.length == 0) return;
+        if (this.bodyEl == null) {
+            this.bodyEl = Components.div().styleName("alert-dialog__body").build();
+            this.wrapper.addComponentAtIndex(this.wrapper.indexOf(this.footer), this.bodyEl);
+        }
         this.bodyEl.add(components);
-        this.bodyEl.setVisible(true);
     }
 
     /**
-     * Removes all components from the body content slot and hides the slot.
+     * Discards the body content slot.
      */
     public void clearBodyContent() {
-        this.bodyEl.removeAll();
-        this.bodyEl.setVisible(false);
+        if (this.bodyEl != null) {
+            this.wrapper.remove(this.bodyEl);
+            this.bodyEl = null;
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -557,7 +591,12 @@ public class AlertDialog extends Dialog {
      * @param visible {@code true} (default) to show the cancel button
      */
     public void setCancelButtonVisible(boolean visible) {
-        this.cancelButton.setVisible(visible);
+        if (visible) {
+            if (this.cancelButton.getParent().isEmpty()) this.footer.addComponentAsFirst(this.cancelButton);
+            this.cancelButton.setVisible(true);
+        } else {
+            this.footer.remove(this.cancelButton);
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -576,8 +615,9 @@ public class AlertDialog extends Dialog {
      */
     public void setSecondaryAction(String text, Runnable onAction) {
         this.secondaryActionLocalizable = null;
-        this.secondaryActionButton.setText(text);
+        secondaryActionButton().setText(text);
         this.onSecondaryActionCallback = onAction;
+        mountSecondaryActionButton();
         this.secondaryActionButton.setVisible(true);
     }
 
@@ -589,17 +629,22 @@ public class AlertDialog extends Dialog {
      */
     public void setSecondaryAction(Localizable localizable, Runnable onAction) {
         this.secondaryActionLocalizable = localizable;
-        LocalizationProvider.localize(localizable).ifPresent(this.secondaryActionButton::setText);
+        LocalizationProvider.localize(localizable).ifPresent(secondaryActionButton()::setText);
         this.onSecondaryActionCallback = onAction;
+        mountSecondaryActionButton();
         this.secondaryActionButton.setVisible(true);
     }
 
     /**
-     * Hides the secondary action button (default state).
+     * Removes the secondary action button (default state).
      */
     public void clearSecondaryAction() {
-        this.secondaryActionButton.setVisible(false);
+        if (this.secondaryActionButton != null) {
+            this.footer.remove(this.secondaryActionButton);
+            if (!retainSecondaryActionButton) this.secondaryActionButton = null;
+        }
         this.onSecondaryActionCallback = null;
+        this.secondaryActionLocalizable = null;
     }
 
     // -----------------------------------------------------------------------
@@ -621,8 +666,14 @@ public class AlertDialog extends Dialog {
      */
     public void setCloseButtonVisible(boolean visible) {
         if (visible) {
+            if (closeButton().getParent().isEmpty()) this.wrapper.add(this.closeButton);
+            this.closeButton.setVisible(true);
             this.wrapper.addClassName("alert-dialog--closeable");
         } else {
+            if (this.closeButton != null) {
+                this.wrapper.remove(this.closeButton);
+                if (!retainCloseButton) this.closeButton = null;
+            }
             this.wrapper.removeClassName("alert-dialog--closeable");
         }
     }
@@ -638,7 +689,7 @@ public class AlertDialog extends Dialog {
      */
     public void setCloseButtonIcon(Component icon) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
-        this.closeButton.setIcon(icon);
+        closeButton().setIcon(icon);
         setCloseButtonVisible(true);   // showing the button is the expected intent
     }
 
@@ -652,7 +703,7 @@ public class AlertDialog extends Dialog {
      * @return the title text
      */
     public String getDialogTitle() {
-        return titleEl.isVisible() ? titleEl.getText() : null;
+        return titleEl != null ? titleEl.getText() : null;
     }
 
     /**
@@ -677,8 +728,19 @@ public class AlertDialog extends Dialog {
     }
 
     private void applyTitle(String text) {
-        titleEl.setText(text);
-        titleEl.setVisible(text != null && !text.isBlank());
+        if (text == null || text.isBlank()) {
+            if (titleEl != null) headerText.remove(titleEl);
+            titleEl = null;
+            getElement().removeAttribute("aria-labelledby");
+        } else {
+            if (titleEl == null) {
+                titleEl = Components.h4().id(titleId).styleName("alert-dialog__title").build();
+                headerText().addComponentAsFirst(titleEl);
+            }
+            titleEl.setText(text);
+            getElement().setAttribute("aria-labelledby", titleId);
+        }
+        updateHeader();
     }
 
     // -----------------------------------------------------------------------
@@ -691,7 +753,7 @@ public class AlertDialog extends Dialog {
      * @return the description text
      */
     public String getDialogDescription() {
-        return descriptionEl.isVisible() ? descriptionEl.getText() : null;
+        return descriptionEl != null ? descriptionEl.getText() : null;
     }
 
     // -----------------------------------------------------------------------
@@ -708,12 +770,14 @@ public class AlertDialog extends Dialog {
     }
 
     /**
-     * Returns the dialog's secondary action {@link Button}.
+     * Returns the dialog's secondary action {@link Button}, creating it for customization if needed.
+     * Declare the action with {@code setSecondaryAction(...)} to mount it.
      *
      * @return the secondary action button
      */
     public Button getSecondaryActionButton() {
-        return secondaryActionButton;
+        retainSecondaryActionButton = true;
+        return secondaryActionButton();
     }
 
     /**
@@ -726,12 +790,14 @@ public class AlertDialog extends Dialog {
     }
 
     /**
-     * Returns the dialog's header close (Ã—) {@link Button}.
+     * Returns the dialog's header close {@link Button}, creating it for customization if needed.
+     * Use {@code setCloseButtonVisible(true)} to mount it.
      *
      * @return the close button
      */
     public Button getCloseButton() {
-        return closeButton;
+        retainCloseButton = true;
+        return closeButton();
     }
 
     /**
@@ -755,8 +821,19 @@ public class AlertDialog extends Dialog {
     }
 
     private void applyDescription(String text) {
-        descriptionEl.setText(text);
-        descriptionEl.setVisible(text != null && !text.isBlank());
+        if (text == null || text.isBlank()) {
+            if (descriptionEl != null) headerText.remove(descriptionEl);
+            descriptionEl = null;
+            getElement().removeAttribute("aria-describedby");
+        } else {
+            if (descriptionEl == null) {
+                descriptionEl = Components.div().id(descId).styleName("alert-dialog__description").build();
+                headerText().add(descriptionEl);
+            }
+            descriptionEl.setText(text);
+            getElement().setAttribute("aria-describedby", descId);
+        }
+        updateHeader();
     }
 
     // -----------------------------------------------------------------------
@@ -771,7 +848,7 @@ public class AlertDialog extends Dialog {
      */
     public void setCancelText(String text) {
         this.cancelLocalizable = null;
-        cancelButton.setText(text);
+        applyCancelText(text);
     }
 
     /**
@@ -781,7 +858,12 @@ public class AlertDialog extends Dialog {
      */
     public void setCancelText(Localizable localizable) {
         this.cancelLocalizable = localizable;
-        LocalizationProvider.localize(localizable).ifPresent(cancelButton::setText);
+        LocalizationProvider.localize(localizable).ifPresent(this::applyCancelText);
+    }
+
+    private void applyCancelText(String text) {
+        cancelButton.setText(text);
+        cancelButton.getElement().setAttribute("aria-label", cancelButton.getText());
     }
 
     /**
@@ -836,9 +918,9 @@ public class AlertDialog extends Dialog {
      *
      * <p>When the action button is clicked the supplier is evaluated:</p>
      * <ul>
-     *   <li>{@code true}  â†’ the dialog is closed (success path).</li>
-     *   <li>{@code false} â†’ the dialog <em>stays open</em> (e.g. validation failed).</li>
-     *   <li>throws        â†’ exception propagates; dialog stays open so the user can retry.</li>
+     *   <li>{@code true}   the dialog is closed (success path).</li>
+     *   <li>{@code false}  the dialog <em>stays open</em> (e.g. validation failed).</li>
+     *   <li>throws         exception propagates; dialog stays open so the user can retry.</li>
      * </ul>
      *
      * <p>Typical pattern:</p>
@@ -848,10 +930,10 @@ public class AlertDialog extends Dialog {
      *     .onConfirm(() -> {
      *         try {
      *             accountService.delete(currentUser);
-     *             return true;   // success â†’ close the dialog
+     *             return true;   // success  close the dialog
      *         } catch (ServiceException ex) {
      *             Notification.show("Delete failed: " + ex.getMessage());
-     *             return false;  // failure â†’ stay open so the user can retry
+     *             return false;  // failure  stay open so the user can retry
      *         }
      *     })
      *     .build()
@@ -886,7 +968,7 @@ public class AlertDialog extends Dialog {
      */
     public void setVariant(Alert.Variant variant) {
         // Clear any previously applied semantic theme variant (DESTRUCTIVE / SUCCESS)
-        actionButton.removeThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SUCCESS);
+        actionButton.removeThemeVariants(ButtonVariant.ERROR, ButtonVariant.SUCCESS);
         // Clear any previously applied CSS modifier class (WARNING / INFO)
         if (this.currentActionVariantClass != null) {
             actionButton.removeClassName(this.currentActionVariantClass);
@@ -895,11 +977,11 @@ public class AlertDialog extends Dialog {
         if (variant == null || variant == Alert.Variant.DEFAULT) return;
         switch (variant) {
             case DESTRUCTIVE ->
-                // Shell theme: vaadin-button[theme~="error"][theme~="primary"] â†’ filled --err red
-                actionButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+                // Shell theme: vaadin-button[theme~="error"][theme~="primary"]  filled --err red
+                actionButton.addThemeVariants(ButtonVariant.ERROR);
             case SUCCESS ->
-                // Shell theme: vaadin-button[theme~="success"][theme~="primary"] â†’ filled --ok green
-                actionButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
+                // Shell theme: vaadin-button[theme~="success"][theme~="primary"]  filled --ok green
+                actionButton.addThemeVariants(ButtonVariant.SUCCESS);
             case WARNING -> {
                 // No standard Vaadin WARNING+PRIMARY shell rule  handled by CSS with
                 // .alert-dialog ancestor to reach specificity 0,4,0 > shell hover 0,3,1
@@ -936,11 +1018,8 @@ public class AlertDialog extends Dialog {
         super.onAttach(attachEvent);
         if (titleLocalizable != null)            LocalizationProvider.localize(titleLocalizable).ifPresent(this::applyTitle);
         if (descriptionLocalizable != null)      LocalizationProvider.localize(descriptionLocalizable).ifPresent(this::applyDescription);
-        if (cancelLocalizable != null)           LocalizationProvider.localize(cancelLocalizable).ifPresent(cancelButton::setText);
+        if (cancelLocalizable != null)           LocalizationProvider.localize(cancelLocalizable).ifPresent(this::applyCancelText);
         if (confirmLocalizable != null)          LocalizationProvider.localize(confirmLocalizable).ifPresent(actionButton::setText);
-        if (secondaryActionLocalizable != null)  LocalizationProvider.localize(secondaryActionLocalizable).ifPresent(secondaryActionButton::setText);
+        if (secondaryActionLocalizable != null) LocalizationProvider.localize(secondaryActionLocalizable).ifPresent(secondaryActionButton()::setText);
     }
 }
-
-
-

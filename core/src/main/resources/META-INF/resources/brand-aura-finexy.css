@@ -1,0 +1,213 @@
+/*
+ * Finexy: warm off-white canvas, white rounded cards, burnt-orange accent and
+ * near-black pill controls (primary buttons, selected tabs, checkboxes).
+ * Tables sit flat in a card under a soft grey header band.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-light: #cc4a1a;
+  --aura-accent-color-dark: #ff7a45;
+  --aura-background-color-light: #f4f4f2;
+  --aura-background-color-dark: #151515;
+  --aura-base-font-size: 15;
+  --aura-base-radius: 8;
+  --aura-contrast-level: 0.2;
+  --aura-surface-level: 2;
+  --aura-font-family: 'Inter', var(--aura-font-family-system);
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-grid-header-font-weight: 400;
+
+  --vaadin-checkbox-background: light-dark(#1a1a1a, #f5f5f5);
+  --vaadin-checkbox-checkmark-color: light-dark(#ffffff, #1a1a1a);
+
+  /* Bridge the Holon shell to the same inputs. */
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-display);
+  --app-font-family-monospace: var(--font-display);
+  --brand-text: light-dark(#cc4a1a, #ff7a45);
+  --btn-primary-bg: light-dark(#1a1a1a, #f5f5f5);
+  --btn-primary-bg-hover: light-dark(#000000, #ffffff);
+  --on-brand: light-dark(#ffffff, #1a1a1a);
+  --surface-0: light-dark(#ffffff, #1e1e1e);
+  --surface-1: var(--aura-background-color);
+  --surface-2: light-dark(#f4f4f2, #262626);
+  --text-primary: light-dark(#1a1a1a, #f2f2f2);
+  --text-secondary: light-dark(#5c5c5a, #b4b4b4);
+  --text-tertiary: light-dark(#7d7d7a, #9a9a9a);
+  --comp-border-color: light-dark(#e8e8e5, #333333);
+  --comp-border-hover: light-dark(#d2d2ce, #4a4a4a);
+  --comp-shadow: none;
+  --radius: 1.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+  --vaadin-button-border-radius: var(--radius-full);
+  --button-primary-shadow: none;
+  --button-outline-shadow: none;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-card: none;
+  --grid-header-background: light-dark(#f4f4f2, #262626);
+  --grid-header-text-transform: none;
+  --grid-header-letter-spacing: 0;
+  --grid-header-color: var(--text-secondary);
+  --grid-body-font-size: 0.875rem;
+  --grid-search-background: var(--surface-0);
+  --grid-search-border-color: var(--comp-border-color);
+  --grid-search-radius: var(--radius-md);
+  --entity-list-card-radius: var(--radius);
+
+  --dialog-radius: 1.5rem;
+  --dialog-shadow: 0 24px 64px rgb(0 0 0 / 20%);
+  --dialog-close-radius: var(--radius-full);
+  --dialog-action-radius: var(--radius-full);
+  --dialog-action-height: 2.75rem;
+
+  /* Light sidebar with a black pill for the active item. */
+  --sidebar-scheme: themed;
+  --sidebar-background: var(--aura-background-color);
+  --sidebar-radius: var(--radius-full);
+  --sidebar-hover-bg: light-dark(#ebebe8, #2a2a2a);
+  --sidebar-active-bg: light-dark(#1a1a1a, #f5f5f5);
+  --sidebar-active-fg: light-dark(#ffffff, #1a1a1a);
+  --sidebar-active-border: transparent;
+  --sidebar-item-weight: 500;
+
+  --finexy-finish: soft;
+  --finexy-ink: light-dark(#1a1a1a, #f5f5f5);
+  --finexy-on-ink: light-dark(#ffffff, #1a1a1a);
+  --finexy-row-hover: light-dark(#faf6f3, #262321);
+  --finexy-card: light-dark(#ffffff, #1e1e1e);
+}
+
+@container style(--finexy-finish: soft) {
+
+  .entity-list .entity-list__card,
+  .app-stat-card,
+  .material-header {
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    background: var(--finexy-card);
+  }
+
+  .iyen-panel.fsc {
+    border-color: transparent;
+    background: var(--finexy-card);
+    opacity: 1;
+  }
+
+  .iyen-panel.fsc .material-header {
+    border-radius: 0;
+    background: transparent;
+  }
+
+  vaadin-grid:not([theme~="no-border"]):not(.grid--bare) {
+    --vaadin-grid-border-width: 0;
+    --vaadin-grid-border-radius: var(--radius-lg);
+    --vaadin-grid-background: var(--finexy-card);
+    --vaadin-grid-row-hover-background-color: var(--finexy-row-hover);
+    --vaadin-grid-row-selected-background-color: var(--finexy-row-hover);
+    box-shadow: none;
+    --vaadin-grid-cell-padding: 0.75rem 1rem;
+  }
+
+  /* Soft grey band with rounded ends */
+  vaadin-grid::part(header-cell) {
+    background: light-dark(#f4f4f2, #262626);
+    border-bottom: 0;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  vaadin-grid::part(body-cell) {
+    background: var(--vaadin-grid-cell-background-color, transparent);
+    border-bottom: 1px solid light-dark(#eeeeeb, #2a2a2a);
+    min-height: 3rem;
+  }
+
+  vaadin-checkbox:not([checked])::part(checkbox) {
+    background: var(--finexy-card);
+    border-color: var(--comp-border-hover);
+    border-radius: 50%;
+  }
+
+  vaadin-checkbox[checked]::part(checkbox),
+  vaadin-checkbox[indeterminate]::part(checkbox) {
+    background: var(--finexy-ink);
+    border-color: var(--finexy-ink);
+    border-radius: 50%;
+  }
+
+  /* Segmented control: white track, black selected pill, like the top navigation. */
+  .chip-group {
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: var(--radius-full);
+    background: var(--finexy-card);
+  }
+
+  .chip-group > .chip-btn--active {
+    background: var(--finexy-ink);
+    color: var(--finexy-on-ink);
+  }
+
+  vaadin-radio-button[checked]::part(radio) {
+    background: var(--finexy-ink);
+    border-color: var(--finexy-ink);
+  }
+
+  vaadin-switch {
+    --vaadin-switch-background: light-dark(#d9d9d5, #3a3a3a);
+    --vaadin-switch-border-color: transparent;
+    --vaadin-switch-border-radius: var(--radius-full);
+    --vaadin-switch-marker-color: #fff;
+    --vaadin-switch-marker-border-radius: var(--radius-full);
+  }
+
+  vaadin-switch[checked] {
+    --vaadin-switch-background: var(--finexy-ink);
+    --vaadin-switch-marker-color: var(--finexy-on-ink);
+  }
+
+  vaadin-text-field,
+  vaadin-combo-box,
+  vaadin-select,
+  vaadin-date-picker,
+  vaadin-number-field,
+  vaadin-big-decimal-field,
+  vaadin-text-area {
+    --vaadin-input-field-border-radius: var(--radius-md);
+    --vaadin-input-field-background: var(--finexy-card);
+    --vaadin-input-field-border-width: 1px;
+    --vaadin-input-field-border-color: light-dark(#dcdcd8, #3a3a3a);
+    --vaadin-input-field-height: 2.75rem;
+    --vaadin-input-field-label-font-weight: 500;
+    --vaadin-input-field-label-color: var(--text-secondary);
+  }
+
+  vaadin-text-field:hover,
+  vaadin-combo-box:hover,
+  vaadin-select:hover,
+  vaadin-date-picker:hover,
+  vaadin-number-field:hover,
+  vaadin-big-decimal-field:hover,
+  vaadin-text-area:hover {
+    --vaadin-input-field-border-color: light-dark(#bdbdb8, #555);
+  }
+
+  vaadin-tab[selected] {
+    color: var(--finexy-on-ink);
+    background: var(--finexy-ink);
+    border-radius: var(--radius-full);
+  }
+}

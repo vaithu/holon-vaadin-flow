@@ -73,7 +73,7 @@ class TestPanelBuilder {
     @Test
     void builder_header_content_footer_composesPanel() {
         Button primary = new Button("Primary");
-        primary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        primary.addThemeVariants(ButtonVariant.PRIMARY);
         Button secondary = new Button("Secondary");
 
         Footer footer = new Footer();

@@ -34,6 +34,8 @@ import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.provider.QuerySortOrder;
 import com.vaadin.flow.data.renderer.LitRenderer;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.iyensoft.vaadin.flow.internal.components.builders.ListingQueryContextTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -153,10 +155,17 @@ public final class PropertyListingBundleBuilder {
      * Both are O(1) server-side (LitRenderer-based); this only changes the visual style.
      */
     private boolean highPerformanceActions;
+    /** The trigger of the actions dropdown; null keeps the renderer's default (vertical dots). */
+    private VaadinIcon rowActionsIcon;
     /**
      * Optional post-processor applied to the built listing before assembling the bundle.
      */
     private Consumer<ItemListing<PropertyBox, ?>> postProcessor;
+    private SerializableFunction<PropertyBox, ListingBundle.RowVariant> rowVariants;
+    private SerializableSupplier<Map<String, String>> summaryFooter;
+    private final Map<ListingBundle.RowVariant, Highlight.AccentColor> rowAccents =
+            new EnumMap<>(ListingBundle.RowVariant.class);
+    private Highlight.AccentColor summaryFooterAccent;
     private Consumer<com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder> toolbarCustomizer;
     /**
      * Optional empty state shown when dataset is genuinely empty (no search/filter).
@@ -477,6 +486,16 @@ public final class PropertyListingBundleBuilder {
         return this;
     }
 
+    /**
+     * Sets the icon of the button that opens the per-row actions dropdown; the default is the vertical dots.
+     *
+     * @see ListingBundleConfigurer#withRowActionsIcon(VaadinIcon)
+     */
+    public PropertyListingBundleBuilder withRowActionsIcon(VaadinIcon icon) {
+        this.rowActionsIcon = Objects.requireNonNull(icon, "icon must not be null");
+        return this;
+    }
+
     // ── Post-processor ─────────────────────────────────────────────────────
 
     /**
@@ -488,6 +507,35 @@ public final class PropertyListingBundleBuilder {
      */
     public PropertyListingBundleBuilder withListingPostProcessor(Consumer<ItemListing<PropertyBox, ?>> postProcessor) {
         this.postProcessor = Objects.requireNonNull(postProcessor, "postProcessor must not be null");
+        return this;
+    }
+
+    /** @see ListingBundleConfigurer#rowVariants(SerializableFunction) */
+    public PropertyListingBundleBuilder rowVariants(
+            SerializableFunction<PropertyBox, ListingBundle.RowVariant> generator) {
+        rowVariants = Objects.requireNonNull(generator, "row variant generator must not be null");
+        return this;
+    }
+
+    /** @see ListingBundleConfigurer#rowAccent(ListingBundle.RowVariant, Highlight.AccentColor) */
+    public PropertyListingBundleBuilder rowAccent(ListingBundle.RowVariant variant, Highlight.AccentColor accent) {
+        Objects.requireNonNull(variant, "row variant must not be null");
+        if (variant == ListingBundle.RowVariant.STANDARD) {
+            throw new IllegalArgumentException("Row accents require SECTION, SUBTOTAL or TOTAL");
+        }
+        rowAccents.put(variant, accent);
+        return this;
+    }
+
+    /** @see ListingBundleConfigurer#summaryFooterAccent(Highlight.AccentColor) */
+    public PropertyListingBundleBuilder summaryFooterAccent(Highlight.AccentColor accent) {
+        summaryFooterAccent = accent;
+        return this;
+    }
+
+    /** @see ListingBundleConfigurer#summaryFooter(SerializableSupplier) */
+    public PropertyListingBundleBuilder summaryFooter(SerializableSupplier<Map<String, String>> supplier) {
+        summaryFooter = Objects.requireNonNull(supplier, "summary footer supplier must not be null");
         return this;
     }
 
@@ -672,6 +720,10 @@ public final class PropertyListingBundleBuilder {
                                                                                            gridHeaderTitle, paginatedMode,
                                                                                            emptyState, noResultsState,
                                                                                            queryContextTracker);
+        if (rowVariants != null) bundle.rowVariants(rowVariants);
+        rowAccents.forEach(bundle::rowAccent);
+        bundle.summaryFooterAccent(summaryFooterAccent);
+        if (summaryFooter != null) bundle.summaryFooter(summaryFooter);
 
         // Wire item-count listener for empty-state visibility after each fetch.
         if (selector != null && (emptyState != null || noResultsState != null)) {
@@ -712,12 +764,16 @@ public final class PropertyListingBundleBuilder {
      * {@link LitRendererBuilder#actionMenu(Consumer)}; no per-row {@code MenuBar}
      * or {@code ComponentRenderer} instance is created.
      */
-    private static void addActionColumn(Grid<PropertyBox> grid,
+    private void addActionColumn(Grid<PropertyBox> grid,
                                         List<ListingBundleConfigurer.RowAction<PropertyBox>> actions) {
         LitRendererBuilder<PropertyBox> builder = LitRendererBuilder.<PropertyBox>create()
                 .actionMenu(menu -> {
                     // A row where no action applies shows no menu at all.
                     menu.attribute("?hidden", "${!item.rowActionsAny}");
+                    menu.triggerAriaLabel(LocalizationProvider.localize("More actions", "listing_bundle.more_actions_aria"));
+                    if (rowActionsIcon != null) {
+                        menu.triggerIcon("vaadin:" + rowActionsIcon.name().toLowerCase().replace('_', '-'));
+                    }
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
                         String iconName = action.icon() == null ? null

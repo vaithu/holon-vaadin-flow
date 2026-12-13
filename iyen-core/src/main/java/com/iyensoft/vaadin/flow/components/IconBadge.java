@@ -150,7 +150,7 @@ public class IconBadge extends Div {
     // -----------------------------------------------------------------------
 
     private final Div iconSlot;
-    private final Span textSlot;
+    private Span textSlot;
     private Alert.Variant currentVariant;
     private String currentSizeClass;
     private String currentText = "";
@@ -188,15 +188,11 @@ public class IconBadge extends Div {
     public IconBadge(Component icon, Alert.Variant variant, Size size) {
         addClassName("icon-badge");
         this.iconSlot = new Div();
-        this.textSlot = new Span();
 
         iconSlot.addClassName("icon-badge__icon");
         iconSlot.add(icon);
 
-        textSlot.addClassName("icon-badge__text");
-        textSlot.setVisible(false);
-
-        add(iconSlot, textSlot);
+        add(iconSlot);
         getElement().setAttribute("aria-hidden", "true");
         setVariant(variant);
         setSize(size != null ? size : Size.DEFAULT);
@@ -325,9 +321,20 @@ public class IconBadge extends Div {
     public void setText(String text) {
         String normalized = text != null && !text.isBlank() ? text : "";
         this.currentText = normalized;
-        textSlot.setText(normalized);
-        textSlot.setVisible(!normalized.isEmpty());
-
+        if (normalized.isEmpty()) {
+            if (textSlot != null) {
+                remove(textSlot);
+                textSlot = null;
+            }
+        } else {
+            if (textSlot == null) {
+                // created on first use: most badges are icon-only
+                textSlot = new Span();
+                textSlot.addClassName("icon-badge__text");
+                add(textSlot);
+            }
+            textSlot.setText(normalized);
+        }
         if (normalized.isEmpty()) {
             removeClassName("icon-badge--has-text");
             getElement().setAttribute("aria-hidden", "true");

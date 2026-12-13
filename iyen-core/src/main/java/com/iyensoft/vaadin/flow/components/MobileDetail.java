@@ -15,12 +15,15 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+import com.iyensoft.vaadin.flow.components.builders.MobileScreenBuilder;
 import com.iyensoft.vaadin.flow.components.builders.MobileSectionBuilder;
 import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
 import com.iyensoft.vaadin.flow.components.builders.MobileTilesBuilder;
@@ -30,7 +33,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -39,6 +42,8 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.server.VaadinRequest;
+import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.VaadinSession;
 
 /**
@@ -73,6 +78,24 @@ public final class MobileDetail {
         NEUTRAL, SUCCESS, WARNING, DANGER, INFO
     }
 
+    /**
+     * Maps an accent colour to the tone that draws it: the status colours and their stripe counterparts (green,
+     * red, orange) keep their meaning, other accents read as informational and none is neutral.
+     * @param accent the accent colour, may be null
+     * @return the tone
+     */
+    public static Tone toneOf(Highlight.AccentColor accent) {
+        if (accent == null) {
+            return Tone.NEUTRAL;
+        }
+        return switch (accent) {
+            case SUCCESS, GREEN -> Tone.SUCCESS;
+            case WARNING, ORANGE -> Tone.WARNING;
+            case ERROR, RED -> Tone.DANGER;
+            default -> Tone.INFO;
+        };
+    }
+
     private MobileDetail() {
     }
 
@@ -97,9 +120,12 @@ public final class MobileDetail {
 
     // ---------------------------------------------------------------- platform
 
+    private static final String SESSION_PLATFORM_KEY = MobileDetail.class.getName() + ".platform";
+
     /**
-     * The platform of the current UI: the override when set, else derived from the user agent. iPadOS
-     * reports a Mac user agent and is treated as Android here; use the override for that case.
+     * The platform of the current UI: the override when set, else derived from the current request's user agent,
+     * else the platform the client reported for this session (see {@code MobileNative}; covers iPadOS, which
+     * sends a Mac user agent). No cookie is used.
      */
     public static Platform platform() {
         UI ui = UI.getCurrent();
@@ -109,10 +135,38 @@ public final class MobileDetail {
                 return override;
             }
         }
+        String ua = userAgent();
+        if (ua != null && ua.matches(".*(iPhone|iPad|iPod).*")) {
+            return Platform.IOS;
+        }
+        if (ua != null && ua.matches(".*Android.*")) {
+            return Platform.ANDROID;
+        }
         VaadinSession session = VaadinSession.getCurrent();
-        String ua = session == null || session.getBrowser() == null ? null
+        Object reported = session == null ? null : session.getAttribute(SESSION_PLATFORM_KEY);
+        return reported instanceof Platform p ? p : Platform.ANDROID;
+    }
+
+    /**
+     * Records the platform the client detected for the current session (server-side, no cookie).
+     * @param platform the detected platform
+     */
+    public static void reportPlatform(Platform platform) {
+        VaadinSession session = VaadinSession.getCurrent();
+        if (session != null) {
+            session.setAttribute(SESSION_PLATFORM_KEY, platform);
+        }
+    }
+
+    // Read from the current request: the session caches the user agent of its first request only.
+    private static String userAgent() {
+        VaadinRequest request = VaadinRequest.getCurrent();
+        if (request != null && request.getHeader("User-Agent") != null) {
+            return request.getHeader("User-Agent");
+        }
+        VaadinSession session = VaadinSession.getCurrent();
+        return session == null || session.getBrowser() == null ? null
                 : session.getBrowser().getBrowserApplication();
-        return ua != null && ua.matches(".*(iPhone|iPad|iPod).*") ? Platform.IOS : Platform.ANDROID;
     }
 
     /**
@@ -122,6 +176,14 @@ public final class MobileDetail {
      */
     public static void platformOverride(UI ui, Platform platform) {
         ComponentUtil.setData(Objects.requireNonNull(ui), PLATFORM_KEY, platform);
+    }
+
+    /**
+     * @param ui the UI (not null)
+     * @return {@code true} if a platform override is set for the UI
+     */
+    public static boolean hasPlatformOverride(UI ui) {
+        return ComponentUtil.getData(Objects.requireNonNull(ui), PLATFORM_KEY) != null;
     }
 
     // -------------------------------------------------------------------- root
@@ -197,7 +259,7 @@ public final class MobileDetail {
     /** Round icon-only tertiary button with an accessible label. */
     public static Button iconButton(VaadinIcon icon, String ariaLabel, Runnable onClick) {
         Button b = new Button(new Icon(icon));
-        b.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        b.addThemeVariants(ButtonVariant.TERTIARY);
         b.addClassName("md-icon-btn");
         b.setAriaLabel(ariaLabel);
         if (onClick != null) {
@@ -287,8 +349,7 @@ public final class MobileDetail {
 
     /** A row with a title, helper text and an on/off switch. */
     public static Div switchRow(String title, String helper, boolean value, Consumer<Boolean> onChange) {
-        Checkbox cb = new Checkbox(value);
-        cb.addClassName("md-switch");
+        Switch cb = new Switch(value);
         cb.setAriaLabel(title);
         cb.addValueChangeListener(e -> onChange.accept(e.getValue()));
         Div text = new Div(new Span(title), new Span(helper));
@@ -333,16 +394,27 @@ public final class MobileDetail {
     public static Div filter(String[] options, String selected, Consumer<String> onSelect) {
         Div group = new Div();
         group.addClassNames("md-filter", platform() == Platform.IOS ? "md-filter--segmented" : "md-filter--chips");
+        for (Button b : options(group, options, selected)) {
+            b.addClickListener(e -> {
+                group.getChildren().forEach(c -> c.getElement().getClassList().set("md-filter__option--on", c == b));
+                onSelect.accept(b.getText());
+            });
+        }
+        return group;
+    }
+
+    private static List<Button> options(Div group, String[] options, String selected) {
+        List<Button> buttons = new ArrayList<>();
         for (String option : options) {
             Button b = new Button(option);
             b.addClassName("md-filter__option");
             if (option.equals(selected)) {
                 b.addClassName("md-filter__option--on");
             }
-            b.addClickListener(e -> onSelect.accept(option));
             group.add(b);
+            buttons.add(b);
         }
-        return group;
+        return buttons;
     }
 
     /** Extended floating action button (Android's add control). */
@@ -366,8 +438,8 @@ public final class MobileDetail {
     public static Div stickyActions(Button secondary, Button primary) {
         secondary.addClassName("md-sticky__secondary");
         primary.addClassName("md-sticky__primary");
-        primary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        secondary.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        primary.addThemeVariants(ButtonVariant.PRIMARY);
+        secondary.addThemeVariants(ButtonVariant.TERTIARY);
         Div bar = new Div(secondary, primary);
         bar.addClassName("md-sticky");
         return bar;
@@ -382,6 +454,14 @@ public final class MobileDetail {
     }
 
     // ------------------------------------------------------- screen structure
+
+    /**
+     * Creates a builder for a complete phone screen (root, top bar, body, bottom bars, FAB).
+     * @return a new {@link MobileScreenBuilder}
+     */
+    public static MobileScreenBuilder phone() {
+        return MobileScreenBuilder.create();
+    }
 
     /**
      * One phone screen: the scrolling body that leaves room for the bars.
@@ -477,7 +557,7 @@ public final class MobileDetail {
     public static Button primaryAction(String label, VaadinIcon icon, Runnable onClick) {
         Button button = new Button(label, new Icon(icon), e -> onClick.run());
         button.addClassName("md-add");
-        button.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+        button.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         return button;
     }
 

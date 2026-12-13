@@ -530,15 +530,15 @@ public final class CollaborationFormSupport<T> implements Serializable {
             if (on) {
                 btn.setText(LocalizationProvider.localize("Stop sharing", "collab.stop_sharing"));
                 btn.setIcon(VaadinIcon.USER.create());
-                btn.removeThemeVariants(ButtonVariant.LUMO_TERTIARY);
-                btn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                btn.removeThemeVariants(ButtonVariant.TERTIARY);
+                btn.addThemeVariants(ButtonVariant.PRIMARY);
                 btn.removeClassName(CLASS_INACTIVE);
                 btn.addClassName(CLASS_ACTIVE);
             } else {
                 btn.setText(LocalizationProvider.localize("Collaborate", "collab.collaborate"));
                 btn.setIcon(VaadinIcon.USERS.create());
-                btn.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
-                btn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+                btn.removeThemeVariants(ButtonVariant.PRIMARY);
+                btn.addThemeVariants(ButtonVariant.TERTIARY);
                 btn.removeClassName(CLASS_ACTIVE);
                 btn.addClassName(CLASS_INACTIVE);
             }

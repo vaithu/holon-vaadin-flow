@@ -1,0 +1,14 @@
+/* The ellipsis menu of the header of the entity detail (the list's actions column is the bundle's LitRenderer menu).
+   An entry shows its icon beside the label; an action that is hard to undo reads as an error. */
+.entity-menu__entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.entity-menu__icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+vaadin-menu-bar-item.entity-menu__item--danger {
+  color: var(--err-text);
+}

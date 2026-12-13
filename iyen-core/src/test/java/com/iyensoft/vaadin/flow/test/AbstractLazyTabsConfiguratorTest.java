@@ -194,7 +194,7 @@ public class AbstractLazyTabsConfiguratorTest {
     void setsOrientationAutoSelectAndVariants() {
         testee.orientation(Tabs.Orientation.VERTICAL)
                 .autoselect(true)
-                .withThemeVariants(TabsVariant.LUMO_MINIMAL);
+                .withThemeVariants(TabsVariant.SMALL);
 
         assertEquals(Tabs.Orientation.VERTICAL, testee.getTabs().getOrientation());
         assertTrue(testee.getTabs().isAutoselect(), "Autoselect should be true");

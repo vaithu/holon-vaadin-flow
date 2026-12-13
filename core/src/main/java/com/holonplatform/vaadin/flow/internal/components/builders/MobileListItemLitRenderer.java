@@ -255,8 +255,10 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
                         .append(amount.key()).append("}</div>");
             }
             if (statusLabel != null) {
-                sb.append("<span class=\"${item.").append(statusClass.key())
-                        .append("}\">${item.").append(statusLabel.key()).append("}</span>");
+                // rendered only for a row that has a status text: no empty element otherwise
+                sb.append("${item.").append(statusLabel.key()).append(" ? html`<span class=\"${item.")
+                        .append(statusClass.key()).append("}\">${item.").append(statusLabel.key())
+                        .append("}</span>` : ''}");
             }
             sb.append("</div>");
         }

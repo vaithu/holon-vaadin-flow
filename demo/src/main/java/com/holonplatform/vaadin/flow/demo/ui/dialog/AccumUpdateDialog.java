@@ -261,13 +261,13 @@ public class AccumUpdateDialog extends Dialog {
                 (zeroes.length() > 0 ? ("\nSome IDs did not match:" + zeroes) : ""),
                 5000, Notification.Position.MIDDLE
             );
-            n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            n.addThemeVariants(NotificationVariant.SUCCESS);
 
         } catch (Exception ex) {
             try { connection.rollback(); } catch (Exception ignored) {}
             Notification n = Notification.show("Failed to execute updates: " + ex.getMessage(),
                     6000, Notification.Position.MIDDLE);
-            n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            n.addThemeVariants(NotificationVariant.ERROR);
             ex.printStackTrace();
         } finally {
             try { connection.setAutoCommit(oldAuto); } catch (Exception ignored) {}
@@ -278,7 +278,7 @@ public class AccumUpdateDialog extends Dialog {
 
     private void notifyWarn(String msg) {
         Notification n = Notification.show(msg, 4000, Notification.Position.MIDDLE);
-        n.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+        n.addThemeVariants(NotificationVariant.INFO);
     }
 
     private static boolean isValidHex(String s) {

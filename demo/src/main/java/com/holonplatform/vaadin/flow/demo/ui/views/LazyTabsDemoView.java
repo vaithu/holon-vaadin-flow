@@ -227,8 +227,8 @@ public class LazyTabsDemoView extends Div {
                 .withLazyTab("Alerts",  0, () -> new AlertsPanel())
 
                 // Counter + TabVariant (e.g. icon on top):
-                .withLazyTab("Inbox", 5, TabVariant.LUMO_ICON_ON_TOP, () -> new InboxPanel())
-                .withEagerTab("Home", VaadinIcon.HOME.create(), TabVariant.LUMO_ICON_ON_TOP,
+                .withLazyTab("Inbox", 5, () -> new InboxPanel())
+                .withEagerTab("Home", VaadinIcon.HOME.create(),
                         new HomePanel())
                 """);
     }

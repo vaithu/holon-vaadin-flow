@@ -13,7 +13,7 @@
 /* When rendered inside a row-based parent */
 .mobile-grid-column.flex-row {
   flex-direction: row;
-  gap: var(--lumo-space-m);
+  gap: var(--app-space-m);
 }
 
 /* =====================================================
@@ -32,7 +32,7 @@
 
 .mobile-grid-primary {
   align-items: center;
-  gap: var(--lumo-space-xs);
+  gap: var(--app-space-xs);
 }
 
 /* ---------- Secondary ----------
@@ -61,9 +61,9 @@
 /* ---------- Primary text ---------- */
 
 .mobile-grid-primary-text {
-  font-size: var(--lumo-font-size-m);
+  font-size: var(--app-font-size-m);
   font-weight: 500;
-  color: var(--lumo-header-text-color);
+  color: var(--app-header-text-color);
 
   overflow: hidden;
   white-space: nowrap;
@@ -73,15 +73,15 @@
 /* ---------- Secondary text ---------- */
 
 .mobile-grid-secondary-text {
-  font-size: var(--lumo-font-size-s);
+  font-size: var(--app-font-size-s);
   font-weight: 600; /* semibold */
-  color: var(--lumo-body-text-color);
+  color: var(--app-body-text-color);
 
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 
-  margin-bottom: var(--lumo-space-s);
+  margin-bottom: var(--app-space-s);
 }
 
 /* ---------- Tertiary value ---------- */
@@ -95,8 +95,8 @@
 /* ---------- Tertiary date ---------- */
 
 .mobile-grid-tertiary-date {
-  font-size: var(--lumo-font-size-xs);
-  color: var(--lumo-tertiary-text-color);
+  font-size: var(--app-font-size-xs);
+  color: var(--app-tertiary-text-color);
 }
 
 /* =====================================================
@@ -109,11 +109,11 @@
 }
 
 .mobile-grid-positive {
-  color: var(--lumo-success-text-color);
+  color: var(--app-success-text-color);
 }
 
 .mobile-grid-negative {
-  color: var(--lumo-error-text-color);
+  color: var(--app-error-text-color);
 }
 
 /* =====================================================
@@ -124,11 +124,11 @@
 .mobile-grid-header {
   align-items: center;
   justify-content: space-between;
-  gap: var(--lumo-space-s);
+  gap: var(--app-space-s);
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: var(--lumo-space-xs) var(--lumo-space-s);
+  padding: var(--app-space-xs) var(--app-space-s);
   background: transparent;
 }
 
@@ -153,7 +153,7 @@ vaadin-grid-cell-content:has(> .mobile-grid-header) {
    holding .mobile-grid-header — so the gray background spans the full
    row width instead of stopping at a single column. Scoped to grids
    rendered inside a ListingBundle.
-   Uses a flat opaque gray (not an alpha-based --lumo-contrast-* token)
+   Uses a flat opaque gray (not an alpha-based --app-contrast-* token)
    so the sticky header stays fully opaque and doesn't let scrolled
    body rows show through underneath it.
    position/z-index are re-asserted (not just inherited from the grid's
@@ -161,7 +161,7 @@ vaadin-grid-cell-content:has(> .mobile-grid-header) {
    positioning's stacking priority during fast scroll, letting the next
    body row's content briefly render on top of the header row. */
 .listing-bundle vaadin-grid::part(header-cell) {
-  background: var(--surface-2, #f8fafc);
+  background: var(--grid-header-background, var(--surface-2, #f8fafc));
   border-bottom: 1px solid var(--zinc-100, #eef1f6);
   position: sticky;
   top: 0;
@@ -177,8 +177,8 @@ vaadin-grid-cell-content:has(> .mobile-grid-header) {
    ===================================================== */
 
 .mobile-grid-image {
-  width: var(--lumo-size-m);
-  height: var(--lumo-size-m);
+  width: var(--app-size-m);
+  height: var(--app-size-m);
   flex-shrink: 0;
 }
 
@@ -204,19 +204,26 @@ vaadin-grid-cell-content:has(> .mobile-grid-header) {
 
 @media (max-width: 600px) {
   .mobile-grid-column {
-    gap: var(--lumo-space-s);
+    gap: var(--app-space-s);
   }
 
   .mobile-grid-primary-text {
-    font-size: var(--lumo-font-size-s);
+    font-size: var(--app-font-size-s);
   }
 
   .mobile-grid-tertiary-value {
-    font-size: var(--lumo-font-size-s);
+    font-size: var(--app-font-size-s);
   }
 }
 
 /* Target vaadin-grid-cell-content that contains the specific mobile grid layout */
 vaadin-grid-cell-content:has(> .mobile-grid-column.flex-row) {
   padding-left: 0 !important;
+}
+
+/* Square outer frame: the base theme rounds the grid's border. Phone styles in native-look.css
+   set their own radius with a more specific selector, so they are unaffected. */
+.listing-bundle vaadin-grid:not([theme~="no-border"]):not(.grid--bare),
+vaadin-grid.listing-bundle-grid:not([theme~="no-border"]):not(.grid--bare) {
+  border-radius: 0;
 }

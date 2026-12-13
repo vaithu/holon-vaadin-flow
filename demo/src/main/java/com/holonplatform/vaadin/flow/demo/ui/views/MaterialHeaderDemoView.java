@@ -127,7 +127,7 @@ public class MaterialHeaderDemoView extends Div {
         var preview = new Div(
                 caption("Desktop mode: buttons keep their icons and render as they are"), desktop,
                 caption("Mobile mode: the same trailing(...) call becomes a menu, icons kept"), mobile);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)")
+        preview.getStyle().set("display", "grid").set("gap", "var(--app-space-m)")
                 .set("grid-template-columns", "minmax(0, 1fr)");
 
         return new DemoExample("Icon buttons: desktop vs mobile", preview, """
@@ -163,7 +163,7 @@ public class MaterialHeaderDemoView extends Div {
 
     private static Span caption(String text) {
         var span = new Span(text);
-        span.getStyle().set("font-size", "var(--lumo-font-size-s)").set("color", "var(--lumo-secondary-text-color)");
+        span.getStyle().set("font-size", "var(--app-font-size-s)").set("color", "var(--app-secondary-text-color)");
         return span;
     }
 
@@ -173,7 +173,7 @@ public class MaterialHeaderDemoView extends Div {
         var noMode = onDesktopOnMobileHeader("No mode set: both are added (by design)", null);
 
         var preview = new Div(current, noMode);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)")
+        preview.getStyle().set("display", "grid").set("gap", "var(--app-space-m)")
                 .set("grid-template-columns", "minmax(0, 1fr)");
 
         return new DemoExample("onDesktop / onMobile", preview, """

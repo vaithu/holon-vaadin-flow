@@ -1,13 +1,14 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.core.i18n.Localizable;
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.holonplatform.vaadin.flow.components.builders.TabConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -86,10 +87,10 @@ public abstract class AbstractTabConfigurator<C extends TabConfigurator<C>>
     /**
      * Helper method for creating a badge.
      */
-    private Span createBadge(int value) {
-        Span badge = new Span(String.valueOf(value));
+    private Badge createBadge(int value) {
+        Badge badge = new Badge(String.valueOf(value));
+        badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.CONTRAST);
         badge.addClassName("tab__badge");
-        badge.getElement().getThemeList().add("badge small contrast");
         return badge;
     }
 
@@ -101,7 +102,7 @@ public abstract class AbstractTabConfigurator<C extends TabConfigurator<C>>
 
     @Override
     public C iconOnTop() {
-        getComponent().addThemeVariants(TabVariant.LUMO_ICON_ON_TOP);
+        getComponent().addThemeName("icon-on-top");
         return getConfigurator();
     }
 

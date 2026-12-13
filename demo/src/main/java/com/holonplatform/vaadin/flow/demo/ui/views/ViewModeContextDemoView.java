@@ -122,7 +122,7 @@ public class ViewModeContextDemoView extends Div {
                         + "bar's collapsed actions both update from the same ViewModeContext signal.");
 
         var preview = new Div(modeLabel, appBar, hint);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+        preview.getStyle().set("display", "grid").set("gap", "var(--app-space-m)");
 
         return new DemoExample("Live-resize app bar — ViewModeContext.bind()", preview, """
                 MaterialAppBar appBar = Components.materialAppBar()
@@ -207,7 +207,7 @@ public class ViewModeContextDemoView extends Div {
 
     private static Button action(VaadinIcon icon, String label) {
         var button = new Button(icon.create());
-        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        button.addThemeVariants(ButtonVariant.TERTIARY);
         button.setAriaLabel(label);
         return button;
     }

@@ -3,7 +3,7 @@ package com.iyensoft.vaadin.flow.components.i18n;
 import com.holonplatform.core.i18n.Localizable;
 
 /**
- * Localizable message constants for {@link com.iyensoft.vaadin.flow.components.ResetPasswordPage}.
+ * Localizable message constants for {@link com.iyensoft.vaadin.flow.components.ForgotPasswordPage}.
  *
  * <p>Each constant carries an English default message plus a message localization key. The actual
  * translation is resolved at runtime through the Holon platform localization: either a Vaadin

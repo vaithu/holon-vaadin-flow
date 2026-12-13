@@ -76,7 +76,7 @@ public class CreateRoomDialog extends Dialog {
 
         // Accessible close button
         Button closeBtn = new Button(VaadinIcon.CLOSE.create(), e -> close());
-        closeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        closeBtn.addThemeVariants(ButtonVariant.TERTIARY);
         closeBtn.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Close dialog", ChatI18N.INVITE_CLOSE_ARIA));
         getHeader().add(closeBtn);
@@ -156,7 +156,7 @@ public class CreateRoomDialog extends Dialog {
 
         Button create = new Button(LocalizationProvider.localize("Create room", ChatI18N.CREATE_ROOM_CREATE_BTN),
                 e -> handleCreate());
-        create.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        create.addThemeVariants(ButtonVariant.PRIMARY);
         create.addClassName("create-room-dialog__submit");
 
         HorizontalLayout footer = new HorizontalLayout(cancel, create);
@@ -201,7 +201,7 @@ public class CreateRoomDialog extends Dialog {
 
             Notification n = Notification.show(
                     LocalizationProvider.localize("Room \u201c{0}\u201d created!", ChatI18N.CREATE_ROOM_CREATED_NOTIFICATION, name));
-            n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            n.addThemeVariants(NotificationVariant.SUCCESS);
             n.setPosition(Notification.Position.BOTTOM_END);
             n.setDuration(3000);
 
@@ -211,7 +211,7 @@ public class CreateRoomDialog extends Dialog {
             Notification err = Notification.show(
                     LocalizationProvider.localize("Error creating room: {0}", ChatI18N.CREATE_ROOM_ERROR_NOTIFICATION,
                             ex.getMessage()));
-            err.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            err.addThemeVariants(NotificationVariant.ERROR);
             err.setDuration(5000);
         }
     }

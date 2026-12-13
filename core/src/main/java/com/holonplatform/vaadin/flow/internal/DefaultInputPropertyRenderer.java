@@ -215,7 +215,6 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 	 */
 	protected Input<LocalTime> renderLocalTime(Property<? extends T> property) {
 		final LocalTimeInputBuilder builder = Input.localTime().label(property).readOnly(property.isReadOnly());
-		// TIME_INPUT_STEP configuration can be applied via property configuration if needed
 		return builder.build();
 	}
 

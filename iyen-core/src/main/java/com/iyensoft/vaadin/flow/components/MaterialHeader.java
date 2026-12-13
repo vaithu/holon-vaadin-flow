@@ -84,7 +84,41 @@ public class MaterialHeader extends Div implements HasTheme {
         setWidthFull();
         getElement().setAttribute("role", "region");
         contentSlot.add(headlineSlot, bodySlot);
-        bodySlot.add(detailsSlot, tagsSlot);
+        updateBodySpacing();
+    }
+
+    /** Details and tags join the body only while they hold something, so empty slots never reach the DOM. */
+    private void syncBodySlots() {
+        mountOrUnmountIn(bodySlot, tagsSlot, tagsSlot.getComponentCount() > 0, bodySlot.getComponentCount());
+        mountOrUnmountIn(bodySlot, detailsSlot, detailsSlot.getComponentCount() > 0,
+                tagsSlot.getParent().isPresent() ? bodySlot.indexOf(tagsSlot) : bodySlot.getComponentCount());
+        updateBodySpacing();
+    }
+
+    /**
+     * The empty details and tags slots used to sit in the body grid and each added a row gap. Absent slots now
+     * leave that spacing as bottom padding so the header keeps its height.
+     */
+    private void updateBodySpacing() {
+        int subtitle = bodySlot.getChildren()
+                .anyMatch(c -> c.getClassNames().contains("material-header__subtitle")) ? 1 : 0;
+        int mounted = (detailsSlot.getParent().isPresent() ? 1 : 0) + (tagsSlot.getParent().isPresent() ? 1 : 0);
+        int extra = (subtitle + 1) - Math.max(subtitle + mounted - 1, 0);
+        bodySlot.getClassNames().remove("material-header__body--gap-1");
+        bodySlot.getClassNames().remove("material-header__body--gap-2");
+        if (extra > 0) {
+            bodySlot.addClassName("material-header__body--gap-" + Math.min(extra, 2));
+        }
+    }
+
+    private static void mountOrUnmountIn(Div parent, Div slot, boolean mounted, int index) {
+        if (mounted) {
+            if (slot.getParent().isEmpty()) {
+                parent.addComponentAtIndex(index, slot);
+            }
+        } else if (slot.getParent().isPresent()) {
+            parent.remove(slot);
+        }
     }
 
     public void setVariant(Variant variant) {
@@ -166,8 +200,10 @@ public class MaterialHeader extends Div implements HasTheme {
         if (subtitle != null) {
             subtitle.addClassName("material-header__subtitle");
             bodySlot.addComponentAtIndex(0, subtitle);
+            updateBodySpacing();
             ensureContentMounted();
         } else {
+            updateBodySpacing();
             ensureTopLevelSlotsMounted();
         }
     }
@@ -236,8 +272,10 @@ public class MaterialHeader extends Div implements HasTheme {
         detailsSlot.removeAll();
         if (components != null) {
             detailsSlot.add(components);
-            ensureContentMounted();
-        } else {
+        }
+        syncBodySlots();
+        ensureContentMounted();
+        if (components == null) {
             ensureTopLevelSlotsMounted();
         }
     }
@@ -246,8 +284,10 @@ public class MaterialHeader extends Div implements HasTheme {
         tagsSlot.removeAll();
         if (components != null) {
             tagsSlot.add(components);
-            ensureContentMounted();
-        } else {
+        }
+        syncBodySlots();
+        ensureContentMounted();
+        if (components == null) {
             ensureTopLevelSlotsMounted();
         }
     }
@@ -287,7 +327,7 @@ public class MaterialHeader extends Div implements HasTheme {
                 MenuItem item = overflowMenu.addItem(menuLabel(button), event -> fireClick(button));
                 menuIcon(button).ifPresent(icon -> {
                     icon.getStyle().set("width", "1.125rem").set("height", "1.125rem")
-                            .set("margin-inline-end", "var(--lumo-space-s, 0.5rem)");
+                            .set("margin-inline-end", "var(--app-space-s, 0.5rem)");
                     item.addComponentAsFirst(icon);
                 });
                 item.setEnabled(button.isEnabled());
@@ -345,7 +385,7 @@ public class MaterialHeader extends Div implements HasTheme {
             return;
         }
         overflowButton = new Button(VaadinIcon.ELLIPSIS_V.create());
-        overflowButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
         overflowButton.addClassName("material-header__overflow");
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_header.more_actions_aria"));
         trailingSlot.add(overflowButton);
@@ -425,10 +465,15 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     public Div getDetailsSlot() {
+        mountOrUnmountIn(bodySlot, detailsSlot, true,
+                tagsSlot.getParent().isPresent() ? bodySlot.indexOf(tagsSlot) : bodySlot.getComponentCount());
+        updateBodySpacing();
         return detailsSlot;
     }
 
     public Div getTagsSlot() {
+        mountOrUnmountIn(bodySlot, tagsSlot, true, bodySlot.getComponentCount());
+        updateBodySpacing();
         return tagsSlot;
     }
 

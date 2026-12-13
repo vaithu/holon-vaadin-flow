@@ -20,7 +20,7 @@ import com.holonplatform.vaadin.flow.internal.components.builders.DocumentRowLit
 import com.holonplatform.vaadin.flow.internal.components.builders.GenericGridCellLitRenderer;
 import com.holonplatform.vaadin.flow.internal.components.builders.MobileListItemLitRenderer;
 import com.holonplatform.vaadin.flow.internal.components.builders.MobileGridColumnLitRenderer;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.ValueProvider;
@@ -78,16 +78,16 @@ import java.util.function.Consumer;
  * LitRenderer<Order> renderer = LitRendererBuilder.<Order>create()
  *     .actionMenu(menu -> menu
  *         .withItem("vaadin:edit", "Edit", "edit")
- *         .withItem("vaadin:trash", "Delete", "error", "delete"))
+ *         .withItem("vaadin:trash", "Delete", "error", "remove"))
  *     .withFunction("edit", (order, ignored) -> openEditor(order))
- *     .withFunction("delete", (order, ignored) -> deleteOrder(order))
+ *     .withFunction("remove", (order, ignored) -> deleteOrder(order))
  *     .build();
  * }</pre>
  *
  * @param <T> the type of the data item
  * @since 10.0.0
  */
-public interface LitRendererBuilder<T> {
+public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<T>> {
 
     // -----------------------------------------------------------------------
     // Template elements
@@ -179,15 +179,22 @@ public interface LitRendererBuilder<T> {
     LitRendererBuilder<T> withFunction(String name, SerializableBiConsumer<T, String> handler);
 
     /**
-     * Makes sure the given context stylesheets are loaded in the UI when the renderer is built. Stylesheets of the
-     * library's own classes are found by themselves from the template (for example {@code st-badge} loads
-     * {@code status-badge.css}); use this for a class that appears only in a property value, which the template
-     * cannot show.
+     * Makes sure the given context stylesheets are loaded in the UI when the renderer is built.
+     * Stylesheets for library classes are discovered automatically; use this for classes that
+     * appear only in property values and cannot be found in the template.
      *
      * @param cssFileNames context-relative file names, e.g. {@code "status-badge.css"}
      * @return this builder
      */
     LitRendererBuilder<T> styleSheet(String... cssFileNames);
+
+    /**
+     * Register a function which receives a value from the client, see
+     * {@link LitElement#onValueChange(String)}. The value is sent by the browser: validate it and
+     * check permissions in the handler. The name must be alphanumeric and not a JavaScript reserved
+     * word such as {@code delete}.
+     */
+    LitRendererBuilder<T> withValueFunction(String name, SerializableBiConsumer<T, String> handler);
 
     // -----------------------------------------------------------------------
     // Build
@@ -221,7 +228,14 @@ public interface LitRendererBuilder<T> {
     /**
      * {@code <div>} element configurator supporting nested children.
      */
-    interface DivElement extends BaseElement<DivElement> {
+    interface DivElement extends BaseElement<DivElement>, LitComponents<DivElement> {
+        DivElement avatar(Consumer<AvatarElement> configurator);
+        DivElement vaadinButton(Consumer<ButtonElement> configurator);
+        DivElement checkbox(Consumer<CheckboxElement> configurator);
+        DivElement progressBar(Consumer<ProgressBarElement> configurator);
+        DivElement actionMenu(Consumer<ActionMenuElement> configurator);
+        DivElement horizontalLayout(Consumer<LayoutElement> configurator);
+        DivElement verticalLayout(Consumer<LayoutElement> configurator);
         DivElement text(String textOrBinding);
         DivElement span(Consumer<SpanElement> configurator);
         DivElement div(Consumer<DivElement> configurator);
@@ -233,7 +247,9 @@ public interface LitRendererBuilder<T> {
     /**
      * Layout element ({@code <vaadin-horizontal-layout>} / {@code <vaadin-vertical-layout>}) configurator.
      */
-    interface LayoutElement extends BaseElement<LayoutElement> {
+    interface LayoutElement extends BaseElement<LayoutElement>, LitComponents<LayoutElement> {
+        LayoutElement horizontalLayout(Consumer<LayoutElement> configurator);
+        LayoutElement verticalLayout(Consumer<LayoutElement> configurator);
         LayoutElement theme(String theme);
         LayoutElement span(Consumer<SpanElement> configurator);
         LayoutElement div(Consumer<DivElement> configurator);
@@ -315,9 +331,9 @@ public interface LitRendererBuilder<T> {
      * LitRenderer<Order> renderer = LitRendererBuilder.<Order>create()
      *     .actionMenu(menu -> menu
      *         .withItem("vaadin:edit", "Edit", "edit")
-     *         .withItem("vaadin:trash", "Delete", "error", "delete"))
+     *         .withItem("vaadin:trash", "Delete", "error", "remove"))
      *     .withFunction("edit", (order, ignored) -> openEditor(order))
-     *     .withFunction("delete", (order, ignored) -> deleteOrder(order))
+     *     .withFunction("remove", (order, ignored) -> deleteOrder(order))
      *     .build();
      * }</pre>
      *
@@ -356,16 +372,13 @@ public interface LitRendererBuilder<T> {
         ActionMenuElement withItem(String iconName, String label, String theme, String functionName);
 
         /**
-         * Add an action item that is shown only for the rows where {@code hiddenBinding} is false, so each row offers
-         * the actions that apply to it. The label may be a template binding too, for an action whose text depends on
-         * the row.
+         * Add an action item that is shown only when {@code hiddenBinding} is false.
          *
-         * @param iconName      the leading icon, or {@code null}
-         * @param label         the label, or a binding such as {@code "${item.deactivateLabel}"}
-         * @param theme         the {@code vaadin-button} theme variant, or {@code null}
-         * @param functionName  the registered server function to invoke
-         * @param hiddenBinding a boolean template binding such as {@code "${!item.canUnlock}"}; the item is hidden
-         *                      while it is true
+         * @param iconName icon for the action, or {@code null}
+         * @param label action label, which may be a template binding
+         * @param theme button theme variant, or {@code null}
+         * @param functionName registered server function
+         * @param hiddenBinding boolean template binding; the action is hidden when true
          */
         ActionMenuElement withItem(String iconName, String label, String theme, String functionName,
                 String hiddenBinding);
@@ -581,11 +594,8 @@ public interface LitRendererBuilder<T> {
          */
         MobileListItemBuilder<T> onItemClick(String functionName);
 
-        // ── Avatar (mli-av) ──────────────────────────────────────────────────
-
         /**
          * Leading round avatar showing the given text (typically initials).
-         * Rendered as {@code <div class="mli-av">} and marks the root with {@code mli-has-av}.
          */
         MobileListItemBuilder<T> withAvatar(ValueProvider<T, String> initialsProvider);
 
@@ -977,6 +987,9 @@ public interface LitRendererBuilder<T> {
 
         GridCellBuilder<T> withFunction(String name, SerializableBiConsumer<T, String> handler);
 
+        /** Register a function which receives a value from the client. */
+        GridCellBuilder<T> withValueFunction(String name, SerializableBiConsumer<T, String> handler);
+
         // ── Build ─────────────────────────────────────────────────────────────
 
         LitRenderer<T> build();
@@ -1105,6 +1118,9 @@ public interface LitRendererBuilder<T> {
 
         // ── Start slot — raw HTML ─────────────────────────────────────────────
 
+        /** Any components in the start slot. Bind data registered with {@code withProperty}. */
+        GridCellRowBuilder<T> start(Consumer<LitElement> content);
+
         /** Raw Lit HTML fragment in the start slot (escape hatch). */
         GridCellRowBuilder<T> startHtml(String rawHtml);
 
@@ -1203,6 +1219,9 @@ public interface LitRendererBuilder<T> {
         GridCellRowBuilder<T> endIcon(ValueProvider<T, String> iconProvider, CellStyle.IconStyle style);
 
         // ── End slot — raw HTML ───────────────────────────────────────────────
+
+        /** Any components in the end slot. Bind data registered with {@code withProperty}. */
+        GridCellRowBuilder<T> end(Consumer<LitElement> content);
 
         /** Raw Lit HTML fragment in the end slot (escape hatch). */
         GridCellRowBuilder<T> endHtml(String rawHtml);

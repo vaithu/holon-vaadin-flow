@@ -1,0 +1,21 @@
+{
+ "users": 300,
+ "requests": 163486,
+ "failed": 21,
+ "failKinds": {
+  "403 heartbeat": 21
+ },
+ "appErrors": 0,
+ "listLoadMs": {
+  "p50": 32,
+  "p95": 66,
+  "p99": 92,
+  "max": 141
+ },
+ "actionMs": {
+  "p50": 4,
+  "p95": 11,
+  "p99": 42,
+  "max": 140
+ }
+}

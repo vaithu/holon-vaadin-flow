@@ -79,10 +79,10 @@ public class TimelineStepper extends Component implements HasSize, HasEnabled {
      * <p>Each constant maps to the lowercase JSON value expected by the
      * {@code <timeline-stepper>} web component:</p>
      * <ul>
-     *   <li>{@link #INFO}    â†’ {@code "info"}</li>
-     *   <li>{@link #SUCCESS} â†’ {@code "success"}</li>
-     *   <li>{@link #WARNING} â†’ {@code "warning"}</li>
-     *   <li>{@link #ERROR}   â†’ {@code "error"}</li>
+     *   <li>{@link #INFO}     {@code "info"}</li>
+     *   <li>{@link #SUCCESS}  {@code "success"}</li>
+     *   <li>{@link #WARNING}  {@code "warning"}</li>
+     *   <li>{@link #ERROR}    {@code "error"}</li>
      * </ul>
      */
     public enum Severity {

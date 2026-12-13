@@ -97,6 +97,7 @@ public class CustomerMasterDetailView extends Div {
 
     private LitRenderer<Product> mobileColumn() {
         return LitRendererBuilder.<Product>mobileListItem().withRootVariant(CustomerMasterDetailView::rowVariant)
+                .withAvatar(CustomerMasterDetailView::initials)
                 .withNumber(CustomerMasterDetailView::customerNumber).withWhen(CustomerMasterDetailView::whenLabel)
                 .withVendor(Product::getName).withChip(CustomerMasterDetailView::chipLabel, CustomerMasterDetailView::chipVariant)
                 .withMetaRef(product -> region(product) + " · " + contacts(product) + " contacts")
@@ -147,6 +148,12 @@ public class CustomerMasterDetailView extends Div {
                  Components.iconBadge().size(Size.SM).variant(Variant.INFO).text("T1 Strategic").build(),
                  Components.iconBadge().size(Size.SM).variant(Variant.INFO).text(region(product)).build());
         if (product.getId() % 4 == 0) tags.add(Components.iconBadge().size(Size.SM).variant(Variant.WARNING).text("VIP").build());
+    }
+
+    private static String initials(Product product) {
+        String[] w = product.getName().trim().split("\\s+");
+        return w.length > 1 ? ("" + w[0].charAt(0) + w[1].charAt(0)).toUpperCase()
+                : w[0].substring(0, Math.min(2, w[0].length())).toUpperCase();
     }
 
     private static String customerNumber(Product product) {return "C-2026-" + String.format("%04d", product.getId());}
@@ -296,7 +303,7 @@ public class CustomerMasterDetailView extends Div {
     private static <T> Grid<T> grid(Class<T> type, String... properties) {
         Grid<T> grid = new Grid<>(type, false);
         for (String property : properties) grid.addColumn(item -> value(item, property)).setHeader(title(property)).setAutoWidth(true).setFlexGrow(1);
-        grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_NO_BORDER, GridVariant.LUMO_ROW_STRIPES);
+        grid.addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
         grid.setAllRowsVisible(true);
         grid.addClassName("customer-data-grid");
         return grid;

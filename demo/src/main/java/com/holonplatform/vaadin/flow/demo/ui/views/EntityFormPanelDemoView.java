@@ -1177,12 +1177,12 @@ public class EntityFormPanelDemoView extends Div {
 
     private static void showSuccess(String msg) {
         var n = Notification.show(msg, 3000, Notification.Position.BOTTOM_START);
-        n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        n.addThemeVariants(NotificationVariant.SUCCESS);
     }
 
     private static void showInfo(String msg) {
         var n = Notification.show(msg, 2500, Notification.Position.BOTTOM_START);
-        n.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+        n.addThemeVariants(NotificationVariant.INFO);
     }
 }
 

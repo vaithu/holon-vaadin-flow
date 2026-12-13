@@ -122,7 +122,7 @@ public class ChartOfAccountsDemoView extends Div {
         titleRow.add(chevron);
 
         var newBtn = new Button("+ New Account");
-        newBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        newBtn.addThemeVariants(ButtonVariant.PRIMARY);
         newBtn.addClassName("coa-new-btn");
 
         header.add(titleRow, newBtn);

@@ -2,10 +2,10 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.holonplatform.vaadin.flow.internal.lumo.Background;
-import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
-import com.holonplatform.vaadin.flow.internal.lumo.ColumnSpan;
-import com.holonplatform.vaadin.flow.internal.lumo.GridColumns;
+import com.holonplatform.vaadin.flow.internal.utility.Background;
+import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
+import com.holonplatform.vaadin.flow.internal.utility.GridColumns;
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
 import com.iyensoft.vaadin.flow.components.KeyValuePairs;
 import com.vaadin.flow.component.Unit;

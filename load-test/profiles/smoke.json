@@ -1,0 +1,14 @@
+{
+  "users": 2,
+  "rampUpSec": 2,
+  "durationSec": 20,
+  "thinkTimeMs": [500, 1500],
+  "scenarios": ["crm-customers", "quotations"],
+  "thresholds": {
+    "errorRateMax": 0.05,
+    "steps": {
+      "crm-customers.open-list": { "p95": 8000 },
+      "quotations.open-list": { "p95": 8000 }
+    }
+  }
+}

@@ -129,10 +129,10 @@ vaadin-dialog[theme~="alert-modal"]::part(content) {
 
         padding-block-start: 0;
         background: transparent;
-        animation: none; /* prevent Lumo default open/close animations on desktop */
+        animation: none; /* prevent the theme default open/close animations on desktop */
     }
 
-    /* Desktop: suppress Lumo's default close animation explicitly */
+    /* Desktop: suppress the theme's default close animation explicitly */
     vaadin-dialog-overlay[theme~="alert-modal"][opening]::part(overlay),
     vaadin-dialog-overlay[theme~="alert-modal"][closing]::part(overlay) {
         animation: none;

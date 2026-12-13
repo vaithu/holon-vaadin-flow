@@ -162,6 +162,18 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     }
 
     @Override
+    public C docked(boolean docked) {
+        getComponent().setDocked(docked);
+        return getConfigurator();
+    }
+
+    @Override
+    public C divided(boolean divided) {
+        getComponent().setDivided(divided);
+        return getConfigurator();
+    }
+
+    @Override
     public C belowHeader(boolean belowHeader) {
         getComponent().setBelowHeader(belowHeader);
         return getConfigurator();

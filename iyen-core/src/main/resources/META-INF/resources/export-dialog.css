@@ -1,0 +1,200 @@
+/* ============================================================
+   ExportDialog
+   BEM: .exp / .exp__* / .exp__*--*
+
+   Styled with the Vaadin base (--vaadin-*) and Aura (--aura-*)
+   style properties only, so it follows the active Aura
+   preset and its light and dark schemes. Dialog sizing uses
+   the documented --vaadin-dialog-* properties.
+   ============================================================ */
+
+vaadin-dialog[theme~="export-dialog"] {
+  --vaadin-dialog-min-width: min(92vw, 35rem);
+  --vaadin-dialog-max-width: min(92vw, 35rem);
+}
+
+@media (min-width: 640px) {
+  vaadin-dialog[theme~="export-dialog"]::part(footer) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--vaadin-gap-s);
+  }
+}
+
+.exp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-xl);
+}
+
+.exp__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-s);
+  min-width: 0;
+}
+
+.exp__label {
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--vaadin-text-color);
+}
+
+.exp__range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--vaadin-gap-s);
+}
+
+/* ── Format cards ───────────────────────────────────────── */
+
+.exp__formats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--vaadin-gap-m);
+}
+
+.exp__format {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-xs);
+  padding: var(--vaadin-padding-m);
+  cursor: var(--vaadin-clickable-cursor);
+  background: var(--vaadin-background-color);
+  border: 1px solid var(--vaadin-border-color-secondary);
+  border-radius: var(--vaadin-radius-l);
+}
+
+.exp__format:focus-visible {
+  outline: var(--vaadin-focus-ring-width) solid var(--vaadin-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.exp__format--selected {
+  border-color: var(--aura-accent-border-color);
+}
+
+.exp__format-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--vaadin-gap-s);
+}
+
+.exp__format-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--vaadin-text-color-secondary);
+  background: var(--vaadin-background-container);
+  border-radius: var(--vaadin-radius-m);
+}
+
+.exp__format-icon vaadin-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.exp__format--selected .exp__format-icon {
+  color: var(--aura-accent-text-color);
+}
+
+.exp__format-radio {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--vaadin-border-color);
+  border-radius: 50%;
+}
+
+.exp__format--selected .exp__format-radio {
+  border: 5px solid var(--aura-accent-color);
+}
+
+.exp__format-name {
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--vaadin-text-color);
+}
+
+.exp__format-desc {
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+/* ── Columns ────────────────────────────────────────────── */
+
+.exp__columns-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vaadin-gap-s);
+}
+
+.exp__column-count {
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+.exp__select-all {
+  margin-inline-start: auto;
+}
+
+.exp__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--vaadin-gap-s) var(--vaadin-gap-l);
+  padding: var(--vaadin-padding-m);
+  background: var(--vaadin-background-container);
+  border-radius: var(--vaadin-radius-l);
+}
+
+/* ── Switch rows ────────────────────────────────────────── */
+
+.exp__switch {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vaadin-gap-m);
+}
+
+.exp__switch-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.exp__switch-label {
+  font-weight: var(--aura-font-weight-medium);
+  color: var(--vaadin-text-color);
+}
+
+.exp__switch-desc {
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+/* ── Footer ─────────────────────────────────────────────── */
+
+.exp__size {
+  margin-inline-end: auto;
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+.exp__download {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .exp__format-name,
+  .exp__switch-label {
+    font-size: var(--native-body-size);
+  }
+
+  .exp__format-desc,
+  .exp__switch-desc,
+  .exp__column-count,
+  .exp__size {
+    font-size: var(--native-caption-size);
+  }
+
+  .exp__columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

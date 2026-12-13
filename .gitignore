@@ -58,6 +58,13 @@ demo-out.txt
 # Playwright output
 test-results/
 playwright-report/
+!demo/e2e/card-affordance.spec.ts-snapshots/*.png
+!demo/e2e/component-family-interactions.spec.ts-snapshots/*.png
+!demo/e2e/customers-composition.spec.ts-snapshots/*.png
+!demo/e2e/access-control-editor.spec.ts-snapshots/*.png
+!demo/e2e/jewellery-screens.spec.ts-snapshots/*.png
+!demo/e2e/media-presentation-themes.spec.ts-snapshots/*.png
+!demo/e2e/native-look-widths.spec.ts-snapshots/*.png
 
 # Avoid ignoring Maven wrapper jar file (.jar files are usually ignored)
 !/.mvn/wrapper/maven-wrapper.jar
@@ -65,6 +72,9 @@ playwright-report/
 # Vaadin
 node_modules/
 frontend/
+!iyen-core/src/main/resources/META-INF/frontend/
+iyen-core/src/main/resources/META-INF/frontend/*
+!iyen-core/src/main/resources/META-INF/frontend/workflow-diagram.js
 package.json
 webpack.config.js
 webpack.generated.js
@@ -73,5 +83,3 @@ package-lock.json
 
 **/src/main/frontend/
 **/src/main/bundles/
-
-

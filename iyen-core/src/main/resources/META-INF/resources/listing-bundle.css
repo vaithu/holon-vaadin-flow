@@ -1,0 +1,95 @@
+/* Semantic report rows are opt-in; ordinary listings retain their existing appearance. */
+vaadin-grid.listing-bundle-grid {
+    --listing-section-color: var(--text-secondary);
+    --listing-subtotal-color: var(--text-strong);
+    --listing-total-color: var(--text-strong);
+    --listing-summary-color: var(--text-strong);
+}
+
+vaadin-grid.listing-bundle-grid::part(listing-section) {
+    background: var(--surface-2);
+    color: var(--listing-section-color);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+vaadin-grid.listing-bundle-grid::part(listing-subtotal) {
+    background: var(--surface-1);
+    color: var(--listing-subtotal-color);
+    font-weight: 600;
+    border-top: var(--border-default);
+}
+
+vaadin-grid.listing-bundle-grid::part(listing-total),
+vaadin-grid.listing-bundle-grid::part(listing-summary) {
+    background: var(--surface-2);
+    font-weight: 700;
+    border-top: var(--border-default);
+}
+
+vaadin-grid.listing-bundle-grid::part(listing-total) {
+    color: var(--listing-total-color);
+}
+
+vaadin-grid.listing-bundle-grid::part(listing-summary) {
+    color: var(--listing-summary-color);
+}
+
+/* Sort / Show-Hide columns dialogs */
+.sort-dialog,
+.sort-dialog__rows,
+.columns-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+/* Room for the field outline, which the dialog content area would otherwise clip */
+.sort-dialog {
+    padding: 0.25rem;
+}
+
+.sort-dialog > vaadin-button {
+    align-self: flex-start;
+}
+
+.sort-dialog__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: end;
+}
+
+.sort-dialog__row > vaadin-combo-box {
+    width: 100%;
+    min-width: 0;
+}
+
+.sort-dialog__row > vaadin-combo-box:first-child {
+    grid-column: 1 / -1;
+}
+
+vaadin-button.sort-dialog__remove {
+    margin: 0 0 0.25rem;
+}
+
+vaadin-button.sort-dialog__clear {
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .sort-dialog__row {
+        grid-template-columns: minmax(0, 1fr) 9rem auto;
+    }
+
+    .sort-dialog__row > vaadin-combo-box:first-child {
+        grid-column: auto;
+    }
+
+    vaadin-button.sort-dialog__clear {
+        width: auto;
+        margin-inline-end: auto;
+    }
+}

@@ -82,7 +82,7 @@
   display: block;
   font-size: 0.875rem;
   line-height: 1.5;
-  opacity: 0.9;
+  opacity: 1;
   margin: 0;
 }
 
@@ -136,7 +136,7 @@
   color:            var(--err-dark, #b91c1c);
 }
 .alert--destructive .alert__icon {
-  color: var(--err, #dc2626);
+  color: var(--err-text);
 }
 .alert--destructive .alert__title {
   color: var(--err-dark, #b91c1c);
@@ -149,7 +149,7 @@
   color:            var(--warn-dark, #a16207);
 }
 .alert--warning .alert__icon {
-  color: var(--warn, #ca8a04);
+  color: var(--warn-text);
 }
 
 /* --- SUCCESS --- */
@@ -159,17 +159,17 @@
   color:            var(--ok-dark, #166534);
 }
 .alert--success .alert__icon {
-  color: var(--ok, #16a34a);
+  color: var(--ok-text);
 }
 
 /* --- INFO --- */
 .alert--info {
   background-color: var(--info-light, #eff6ff);
   border-color:     color-mix(in srgb, var(--info, #2563eb) 20%, var(--info-light, #eff6ff));
-  color:            var(--info-dark, #1d4ed8);
+  color:            var(--info-text);
 }
 .alert--info .alert__icon {
-  color: var(--info, #2563eb);
+  color: var(--info-text);
 }
 
 /* ============================================================
@@ -193,12 +193,12 @@
 
 .alert--destructive.alert--left-border {
   background-color: var(--err-light, #fef2f2);
-  border-left-color: var(--err-accent, #ef4444);
+  border-left-color: var(--err-fill, #b42318);
 }
 
 .alert--warning.alert--left-border {
-  background-color: var(--warn-bg, #fffbeb);
-  border-left-color: var(--warn-accent, #f59e0b);
+  background-color: var(--warn-light);
+  border-left-color: light-dark(#b54708, #fdb022);
 }
 
 .alert--success.alert--left-border {
@@ -211,14 +211,14 @@
 
 /* ============================================================
    Left-border row action buttons — colour + sizing via official
-   --vaadin-button-* style properties (Vaadin 25 Aura/Lumo API).
+   --vaadin-button-* style properties (Vaadin 25 Aura API).
    These properties are set on the host vaadin-button element so
-   both Aura and Lumo themes pick them up without any ::part() hacks.
+   both Aura themes pick them up without any ::part() hacks.
    ============================================================ */
 
 /* Destructive (red) Reorder button */
 .alert--destructive.alert--left-border .alert__action > vaadin-button {
-  --vaadin-button-background:    var(--err-accent, #ef4444);
+  --vaadin-button-background:    var(--err-fill, #b42318);
   --vaadin-button-text-color:    white;
   --vaadin-button-border:        none;
   --vaadin-button-height:        1.5rem;
@@ -231,8 +231,8 @@
 
 /* Warning (orange) Reorder button */
 .alert--warning.alert--left-border .alert__action > vaadin-button {
-  --vaadin-button-background:    var(--warn-accent, #f59e0b);
-  --vaadin-button-text-color:    white;
+  --vaadin-button-background:    light-dark(#b54708, #fdb022);
+  --vaadin-button-text-color:    light-dark(#ffffff, #1c1917);
   --vaadin-button-border:        none;
   --vaadin-button-height:        1.5rem;
   --vaadin-button-padding:       0 0.625rem;
@@ -256,10 +256,11 @@
   color:         white;
 }
 .alert--destructive.alert--left-border .alert__action > button {
-  background-color: var(--err-accent, #ef4444);
+  background-color: var(--err-fill, #b42318);
 }
 .alert--warning.alert--left-border .alert__action > button {
-  background-color: var(--warn-accent, #f59e0b);
+  background-color: light-dark(#b54708, #fdb022);
+  color: light-dark(#ffffff, #1c1917);
 }
 
 /* ============================================================
@@ -308,42 +309,3 @@
   border-left-width: 3px;
 }
 
-/* ============================================================
-   Dark mode overrides — invert to dark-surface tints
-   ============================================================ */
-@media (prefers-color-scheme: dark) {
-  .alert--default {
-    background-color: var(--surface-2, #1e293b);
-    border-color:     var(--zinc-700, #3f3f46);
-    color:            var(--text-primary, #f1f5f9);
-  }
-
-  .alert--destructive {
-    background-color: color-mix(in srgb, var(--err, #dc2626) 15%, #0f172a);
-    border-color:     color-mix(in srgb, var(--err, #dc2626) 40%, transparent);
-    color:            color-mix(in srgb, var(--err, #dc2626) 70%, #ffffff);
-  }
-  .alert--destructive .alert__icon  { color: color-mix(in srgb, var(--err, #dc2626) 80%, #ffffff); }
-  .alert--destructive .alert__title { color: color-mix(in srgb, var(--err, #dc2626) 70%, #ffffff); }
-
-  .alert--warning {
-    background-color: color-mix(in srgb, var(--warn, #ca8a04) 15%, #0f172a);
-    border-color:     color-mix(in srgb, var(--warn, #ca8a04) 40%, transparent);
-    color:            color-mix(in srgb, var(--warn, #ca8a04) 70%, #ffffff);
-  }
-  .alert--warning .alert__icon { color: color-mix(in srgb, var(--warn, #ca8a04) 80%, #ffffff); }
-
-  .alert--success {
-    background-color: color-mix(in srgb, var(--ok, #16a34a) 15%, #0f172a);
-    border-color:     color-mix(in srgb, var(--ok, #16a34a) 40%, transparent);
-    color:            color-mix(in srgb, var(--ok, #16a34a) 70%, #ffffff);
-  }
-  .alert--success .alert__icon { color: color-mix(in srgb, var(--ok, #16a34a) 80%, #ffffff); }
-
-  .alert--info {
-    background-color: color-mix(in srgb, var(--info, #2563eb) 15%, #0f172a);
-    border-color:     color-mix(in srgb, var(--info, #2563eb) 40%, transparent);
-    color:            color-mix(in srgb, var(--info, #2563eb) 70%, #ffffff);
-  }
-  .alert--info .alert__icon { color: color-mix(in srgb, var(--info, #2563eb) 80%, #ffffff); }
-}

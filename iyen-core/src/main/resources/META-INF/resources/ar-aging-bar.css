@@ -49,10 +49,10 @@
 .arb--danger  { border-color: var(--danger,  #c0392b); }
 .arb--info    { border-color: var(--primary, #1576d3); }
 
-.arb--success .arb__icon { background: var(--success-soft, #e6f5ee); color: var(--success, #2e9a6a); }
-.arb--warning .arb__icon { background: var(--warn-soft,    #fbf3dc); color: var(--warn,    #b8860b); }
-.arb--danger  .arb__icon { background: var(--danger-soft,  #fbe7e4); color: var(--danger,  #c0392b); }
-.arb--info    .arb__icon { background: var(--primary-soft, #e6f1fb); color: var(--primary, #1576d3); }
+.arb--success .arb__icon { background: var(--ok-light); color: var(--ok-text); }
+.arb--warning .arb__icon { background: var(--warn-light); color: var(--warn-text); }
+.arb--danger  .arb__icon { background: var(--err-light); color: var(--err-text); }
+.arb--info    .arb__icon { background: var(--brand-50); color: var(--brand-text); }
 
 /* ── Panel overrides ────────────────────────────────────────────────────── */
 
@@ -95,8 +95,8 @@
     width:           20px;
     height:          20px;
     border-radius:   5px;
-    background:      var(--primary-soft, #e6f1fb);
-    color:           var(--primary,      #1576d3);
+    background:      var(--brand-50);
+    color:           var(--brand-text);
     display:         inline-flex;
     align-items:     center;
     justify-content: center;
@@ -188,7 +188,7 @@
     justify-content: space-between;
     padding:         0 16px 10px;
     gap:             8px;
-  margin: var(--lumo-space-m);
+  margin: var(--app-space-m);
 }
 
 /* Individual stat span */

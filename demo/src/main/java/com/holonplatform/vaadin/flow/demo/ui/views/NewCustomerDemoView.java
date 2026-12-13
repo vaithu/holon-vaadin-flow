@@ -3,12 +3,14 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.utils.NotificationUtil;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
+import jakarta.persistence.Column;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Size;
 import com.vaadin.flow.component.HasValidation;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
@@ -37,7 +39,7 @@ import java.util.Set;
  *                            form, no {@code .stepNumber()}/{@code .totalSteps()} needed</li>
  *   <li>Step form bodies   → {@link EntityFormPanel} per step (bean-mode, {@code .noFooter()})</li>
  *   <li>Custom inputs      → {@code Input.*} passed via {@code .bind(fieldName, input)}</li>
- *   <li>Toggle rows        → {@code Input.boolean_().asSwitch()} in extra step content</li>
+ *   <li>Toggle rows        → {@code Input.switch_()} in extra step content</li>
  *   <li>Chip pickers       → {@link ChipGroup} in extra step content</li>
  *   <li>Assignment rows    → {@link AssignmentPickerRow} in extra step content</li>
  *   <li>Multi-select tags  → Vaadin {@code MultiSelectComboBox} in extra step content</li>
@@ -139,6 +141,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                         breadcrumbPage
                 )
                 .sticky(true)
+                .sectioned(true)
                 .title("New customer")
                 .subtitle(FormViewUtils.requiredFieldsHint())
                 .badge("Unsaved draft")
@@ -175,7 +178,8 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                             saved = true;
                             f.setDraftBadge("Saved", EntityCreationForm.DraftBadgeVariant.SUCCESS);
                             f.setStatus("Saved · just now", StickyActionBar.Variant.SUCCESS);
-                            NotificationUtil.notificationSuccess("Customer saved!");
+                            Components.notification().success().duration(3000).topEnd().closeButton(true)
+                                    .text("Customer saved!").open();
                         } else {
                             f.setDraftBadge("Save failed", EntityCreationForm.DraftBadgeVariant.ERROR);
                             f.setStatus("Please fix validation errors before saving",
@@ -257,10 +261,10 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
 
 
     private EntityFormPanel<OrganizationBean> buildOrgPanel(Input<String> accountNameInput) {
-        return EntityFormPanel.bean(OrganizationBean.class)
-                .properties("accountName", "legalName", "accountId",
+        return EntityFormPanel.bean(OrganizationBean.class).columnLengthAwareWidth(true)
+                .properties("accountName", "accountId", "legalName",
                              "type", "industry", "segment",
-                             "website", "phone", "employees")
+                             "phone", "website", "employees")
                 .autoLabels(true)
                 .bind("accountName", accountNameInput)
                 .bind("legalName", Input.string().label("Legal name")
@@ -290,10 +294,10 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     private EntityFormPanel<ContactBean> buildContactPanel() {
-        return EntityFormPanel.bean(ContactBean.class)
+        return EntityFormPanel.bean(ContactBean.class).columnLengthAwareWidth(true)
                 .properties("firstName", "lastName", "jobTitle",
-                             "emailWork", "emailPersonal", "phoneMobile",
-                             "language", "timezone")
+                             "emailWork", "language", "emailPersonal",
+                             "phoneMobile", "timezone")
                 .autoLabels(true)
                 .bind("firstName", Input.string().label("First name").withValue("Klaus").build())
                 .bind("lastName",  Input.string().label("Last name").withValue("Weber").build())
@@ -323,7 +327,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     private EntityFormPanel<AddressBean> buildAddressPanel() {
-        return EntityFormPanel.bean(AddressBean.class)
+        return EntityFormPanel.bean(AddressBean.class).columnLengthAwareWidth(true)
                 .properties("street", "postalCode", "city", "country")
                 .autoLabels(true)
                 .bind("street",     Input.string().label("Street").withValue("Maximilianstraße 14").build())
@@ -344,9 +348,9 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     private EntityFormPanel<FinancialBean> buildFinancialPanel() {
-        return EntityFormPanel.bean(FinancialBean.class)
-                .properties("taxId", "currency", "paymentTerms",
-                             "paymentMethod", "creditLimit", "taxExemption",
+        return EntityFormPanel.bean(FinancialBean.class).columnLengthAwareWidth(true)
+                .properties("taxId", "taxExemption", "currency",
+                             "creditLimit", "paymentTerms", "paymentMethod",
                              "billingEmail")
                 .autoLabels(true)
                 .bind("taxId", Input.string().label("Tax ID / VAT")
@@ -378,7 +382,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     private EntityFormPanel<TagsBean> buildTagsPanel() {
-        return EntityFormPanel.<TagsBean>bean(TagsBean.class)
+        return EntityFormPanel.<TagsBean>bean(TagsBean.class).columnLengthAwareWidth(true)
                 .properties("leadSource", "campaign", "firstContactDate", "notes")
                 .autoLabels(true)
                 .bind("leadSource", Input.singleSelect(String.class).label("Lead source")
@@ -423,11 +427,13 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     private Component buildAssignmentContent() {
         AssignmentPickerRow ownerRow = Components.assignmentPickerRow("Maria Schmidt", "Account Executive · me");
         ownerRow.setColorIndex(1);
-        ownerRow.addActionClickListener(ignored -> NotificationUtil.notificationWarning("Open person picker for Account Owner"));
+        ownerRow.addActionClickListener(ignored -> Components.notification().warning().autoClose(false).topEnd()
+                .text("Open person picker for Account Owner").open());
 
         AssignmentPickerRow csmRow = Components.assignmentPickerRow("Tom Bergmann", "Senior CSM");
         csmRow.setColorIndex(4);
-        csmRow.addActionClickListener(ignored -> NotificationUtil.notificationWarning("Open person picker for CSM"));
+        csmRow.addActionClickListener(ignored -> Components.notification().warning().autoClose(false).topEnd()
+                .text("Open person picker for CSM").open());
 
         ChipGroup tierGroup = ChipGroup.create().wrap()
                 .addChip("Free").addChip("Starter").addChip("★ Gold", true).addChip("Platinum");
@@ -461,8 +467,15 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     // ─────────────────────────────────────────────────────────────────────────
 
     public static class OrganizationBean {
-        private String accountName, legalName, accountId, type, industry, segment, website, phone;
-        private Integer employees;
+        @Size(max = 60) private String accountName;
+        @Size(max = 80) private String legalName;
+        @Size(max = 12) private String accountId;
+        @Size(max = 20) private String type;
+        @Size(max = 30) private String industry;
+        @Size(max = 20) private String segment;
+        @Size(max = 100) private String website;
+        @Size(max = 20) private String phone;
+        @Max(99999) private Integer employees;
         public String getAccountName()          { return accountName; }
         public void setAccountName(String v)    { this.accountName = v; }
         public String getLegalName()            { return legalName; }
@@ -484,7 +497,14 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     public static class ContactBean {
-        private String firstName, lastName, jobTitle, emailWork, emailPersonal, phoneMobile, language, timezone;
+        @Size(max = 30) private String firstName;
+        @Size(max = 30) private String lastName;
+        @Size(max = 30) private String jobTitle;
+        @Size(max = 100) private String emailWork;
+        @Size(max = 100) private String emailPersonal;
+        @Size(max = 20) private String phoneMobile;
+        @Size(max = 20) private String language;
+        @Size(max = 30) private String timezone;
         public String getFirstName()            { return firstName; }
         public void setFirstName(String v)      { this.firstName = v; }
         public String getLastName()             { return lastName; }
@@ -504,7 +524,10 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     public static class AddressBean {
-        private String street, postalCode, city, country;
+        @Size(max = 120) private String street;
+        @Size(max = 10) private String postalCode;
+        @Size(max = 30) private String city;
+        @Size(max = 30) private String country;
         public String getStreet()               { return street; }
         public void setStreet(String v)         { this.street = v; }
         public String getPostalCode()           { return postalCode; }
@@ -516,7 +539,13 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     public static class FinancialBean {
-        private String taxId, currency, paymentTerms, paymentMethod, creditLimit, taxExemption, billingEmail;
+        @Size(max = 20) private String taxId;
+        @Size(max = 10) private String currency;
+        @Size(max = 20) private String paymentTerms;
+        @Size(max = 30) private String paymentMethod;
+        @Size(max = 15) private String creditLimit;
+        @Size(max = 40) private String taxExemption;
+        @Size(max = 120) private String billingEmail;
         public String getTaxId()                { return taxId; }
         public void setTaxId(String v)          { this.taxId = v; }
         public String getCurrency()             { return currency; }
@@ -534,8 +563,11 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
     }
 
     public static class TagsBean {
-        private String leadSource, campaign, notes;
-        private LocalDate firstContactDate;
+        @Size(max = 40) private String leadSource;
+        @Size(max = 30) private String campaign;
+        @Size(max = 500) private String notes;
+        // Only read by the width-tier resolver: a date needs one column, not a full row.
+        @Column(length = 10) private LocalDate firstContactDate;
         public String getLeadSource()               { return leadSource; }
         public void setLeadSource(String v)         { this.leadSource = v; }
         public String getCampaign()                 { return campaign; }

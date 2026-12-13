@@ -11,7 +11,7 @@
 }
 
 .iyen-footer--bordered {
-   border-block-start: var(--border-default, 1px solid #e4e4e7);
+   border-block-start: var(--border-default, 1px solid var(--zinc-200, #e4e4e7));
 }
 
 .iyen-footer.footer--no-border,

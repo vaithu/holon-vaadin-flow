@@ -108,7 +108,7 @@ import java.util.function.Consumer;
  * {@code .tertiary()}, {@code .primary()}, or similar theme methods on these two buttons.</p>
  *
  * <p>All styling is handled by {@code entity-form-panel.css}; no inline styles
- * or Lumo tokens are used in Java code.
+ * or theme tokens are used in Java code.
  *
  * <h3>Layout-aware example</h3>
  * <pre>{@code
@@ -220,6 +220,7 @@ public class EntityFormPanel<T> extends Div {
                     T value = valueSupplier.get();
                     saveAction.accept(value);
                 } catch (Validator.ValidationException ignored) {
+                    focusFirstInvalidField();
                 }
             });
             footer.add(saveBtn);
@@ -232,6 +233,7 @@ public class EntityFormPanel<T> extends Div {
                         saveAndNewAction.accept(value);
                         form.clear();
                     } catch (Validator.ValidationException ignored) {
+                        focusFirstInvalidField();
                     }
                 });
                 footer.add(saveAndNewBtn);
@@ -429,12 +431,38 @@ public class EntityFormPanel<T> extends Div {
      * @return {@code true} if the form passed validation, {@code false} otherwise
      */
     public boolean validate() {
+        return validate(true);
+    }
+
+    /**
+     * Like {@link #validate()}, choosing whether a failure scrolls to and focuses the first
+     * invalid field (callers validating several panels focus only the first failing one).
+     */
+    public boolean validate(boolean focusFirstInvalid) {
         try {
             form.getValue();
             return true;
         } catch (Validator.ValidationException e) {
+            if (focusFirstInvalid) {
+                focusFirstInvalidField();
+            }
             return false;
         }
+    }
+
+    /**
+     * Scrolls to and focuses the first field (in DOM order) flagged invalid, so a failed
+     * Save brings the user straight to the problem.
+     */
+    private void focusFirstInvalidField() {
+        getElement().executeJs(
+                "const root = this;"
+                        + "requestAnimationFrame(() => {"
+                        + "  const f = root.querySelector('[invalid]');"
+                        + "  if (!f) return;"
+                        + "  f.scrollIntoView({behavior: 'smooth', block: 'center'});"
+                        + "  if (typeof f.focus === 'function') f.focus({preventScroll: true});"
+                        + "});");
     }
 
     /**

@@ -2,15 +2,15 @@
  * segmented-tabs.css
  * Custom Tabs theme variant: "segmented" (iOS-style segmented control)
  *
- * Ported from a Vaadin 24 Lumo custom theme file (previously loaded from
+ * Ported from a Vaadin 24 the theme custom theme file (previously loaded from
  * frontend/themes/<name>/styles.css via the @Theme annotation). No selector,
  * part name, state attribute, or CSS custom property changed between Vaadin 24
  * and Vaadin 25.2 — vaadin-tabs::part(tabs), vaadin-tab[selected],
- * vaadin-tab[focus-ring], and all --lumo-* / --vaadin-focus-ring-* tokens used
+ * vaadin-tab[focus-ring], and all --app-* / --vaadin-focus-ring-* tokens used
  * below are unchanged. Only the *loading mechanism* changed.
  *
  * ── Loading (Java) ──────────────────────────────────────────────────────────
- *   @StyleSheet(Lumo.STYLESHEET)              // theme first
+ *   @StyleSheet(Aura.STYLESHEET)              // theme first
  *   @StyleSheet("context://segmented-tabs.css") // then this variant, after the theme
  *   public class Application implements AppShellConfigurator { ... }
  *
@@ -31,14 +31,14 @@ vaadin-tabs[theme~="segmented"] {
 }
 
 vaadin-tabs[theme~="segmented"]::part(tabs) {
-    background-color: var(--lumo-contrast-5pct);
-    border-radius: var(--lumo-border-radius-m);
+    background-color: var(--app-contrast-5pct);
+    border-radius: var(--app-border-radius-m);
     margin: 0;
-    padding: calc(var(--lumo-space-xs) / 2);
+    padding: calc(var(--app-space-xs) / 2);
 }
 
 vaadin-tabs[theme~="segmented"] vaadin-tab {
-    border-radius: var(--lumo-border-radius-m);
+    border-radius: var(--app-border-radius-m);
 }
 
 vaadin-tabs[theme~="segmented"] vaadin-tab::after,
@@ -47,16 +47,16 @@ vaadin-tabs[theme~="segmented"] vaadin-tab::before {
 }
 
 vaadin-tabs[theme~="segmented"] vaadin-tab[selected] {
-    background-color: var(--lumo-base-color);
-    box-shadow: var(--lumo-box-shadow-xs);
+    background-color: var(--app-base-color);
+    box-shadow: var(--app-box-shadow-xs);
 }
 
 vaadin-tabs[theme~="segmented"] vaadin-tab[focus-ring] {
-    box-shadow: 0 0 0 var(--vaadin-focus-ring-width, 2px) var(--vaadin-focus-ring-color, var(--lumo-primary-color-50pct));
+    box-shadow: 0 0 0 var(--vaadin-focus-ring-width, 2px) var(--vaadin-focus-ring-color, var(--app-primary-color-50pct));
     z-index: 1;
 }
 
 vaadin-tabs[theme~="segmented"] vaadin-tab[focus-ring][selected] {
-    box-shadow: var(--lumo-box-shadow-xs), 0 0 0 var(--vaadin-focus-ring-width, 2px) var(--vaadin-focus-ring-color, var(--lumo-primary-color-50pct));
+    box-shadow: var(--app-box-shadow-xs), 0 0 0 var(--vaadin-focus-ring-width, 2px) var(--vaadin-focus-ring-color, var(--app-primary-color-50pct));
 }
 

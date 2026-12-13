@@ -10,6 +10,61 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TestHighlight {
 
+    private static Object slot(Highlight highlight, String name) throws Exception {
+        var field = Highlight.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(highlight);
+    }
+
+    @Test
+    void optionalSlotsAreCreatedOnlyWhenDeclaredAndDiscardedWhenCleared() throws Exception {
+        var highlight = new Highlight("Revenue", "$42,000");
+        String[] slots = {"cardHeader", "cardHeaderIcon", "cardHeaderAction", "prefix", "suffix",
+                "subheading", "details", "sparkline", "footer", "progressLabel", "progressBar"};
+        for (String name : slots) assertNull(slot(highlight, name), name);
+        highlight.setCardHeader(new Span("Icon"), null);
+        assertNotNull(slot(highlight, "cardHeaderIcon"));
+        assertNull(slot(highlight, "cardHeaderAction"));
+        highlight.setCardHeader(null, new Span("Action"));
+        assertNull(slot(highlight, "cardHeaderIcon"));
+        assertNotNull(slot(highlight, "cardHeaderAction"));
+        highlight.setPrefix(new Span("Prefix"));
+        highlight.setSuffix(new Span("Suffix"));
+        highlight.setSubheading("Monthly");
+        highlight.setDetails(new Span("Details"));
+        highlight.setSparkline(new Span("Chart"));
+        highlight.setCardHeader(null, null);
+        highlight.setPrefix();
+        highlight.setSuffix();
+        highlight.setSubheading("");
+        highlight.setDetails();
+        highlight.setSparkline(null);
+        for (String name : slots) assertNull(slot(highlight, name), name);
+        assertEquals(1, highlight.getChildren().count());
+        highlight.setSubheading("Restored");
+        assertNotNull(slot(highlight, "subheading"));
+    }
+
+    @Test
+    void progressLabelDoesNotCreateAHiddenProgressBar() throws Exception {
+        var highlight = new Highlight("Revenue", "$42,000");
+        highlight.setProgressLabel("Ready");
+        assertNotNull(slot(highlight, "progressLabel"));
+        assertNull(slot(highlight, "progressBar"));
+        highlight.setProgressLabel("");
+        assertNull(slot(highlight, "progressLabel"));
+        assertNull(slot(highlight, "footer"));
+        highlight.setProgress(0.4);
+        assertNotNull(slot(highlight, "progressBar"));
+        assertNull(slot(highlight, "progressLabel"));
+        highlight.setProgressLabel("40%");
+        var footer = (com.vaadin.flow.component.Component) slot(highlight, "footer");
+        assertSame(slot(highlight, "progressLabel"), footer.getChildren().findFirst().orElseThrow());
+        highlight.setProgressLabel("");
+        assertNotNull(slot(highlight, "footer"));
+        assertEquals(1, footer.getChildren().count());
+    }
+
     @Test
     void testBasicConstructor() {
         var h = new Highlight("Revenue", "$42,000");

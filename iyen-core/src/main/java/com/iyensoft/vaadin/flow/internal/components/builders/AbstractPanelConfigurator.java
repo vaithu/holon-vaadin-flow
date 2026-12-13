@@ -48,12 +48,6 @@ public abstract class AbstractPanelConfigurator<C extends PanelConfigurator<C>>
     }
 
     @Override
-    public C card() {
-        getComponent().addClassName("rdiv-card");
-        return getConfigurator();
-    }
-
-    @Override
     public C padding(boolean padding) {
         if (padding) {
             getComponent().removeClassName("iyen-panel--no-padding");

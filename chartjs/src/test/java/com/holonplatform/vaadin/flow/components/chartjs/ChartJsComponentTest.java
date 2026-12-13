@@ -7,6 +7,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class ChartJsComponentTest {
 
 	@Test
+	void shouldDeclareAccessibleChartSummaryWithoutMakingItACommand() {
+		ChartJsComponent component = ChartJs.builder()
+			.type(ChartType.BAR)
+			.categories("Metal")
+			.series("EUR", 100)
+			.ariaLabel("Price composition: metal EUR 100")
+			.build();
+		assertEquals("img", component.getElement().getAttribute("role"));
+		assertEquals("Price composition: metal EUR 100", component.getElement().getAttribute("aria-label"));
+		assertFalse(component.getElement().hasAttribute("tabindex"));
+		assertEquals(0, component.getChildren().count());
+	}
+
+	@Test
 	void shouldApplyBuilderConfigurationToElementProperties() {
 		ChartJsData data = ChartJsData.create()
 			.categories("A")
@@ -103,6 +117,30 @@ class ChartJsComponentTest {
 		assertTrue(optionsJson.contains("\"subtitle\":{\"display\":true,\"text\":\"FY 2026\"}"));
 	}
 
+	private static java.util.Map<String, Object> point(int x, int y) {
+		java.util.Map<String, Object> point = new java.util.LinkedHashMap<>();
+		point.put("x", x);
+		point.put("y", y);
+		return point;
+	}
+
+	@Test
+	void shouldSerializeObjectPointsAndMixedDatasetTypes() {
+		ChartJsDataset scatter = ChartJsDataset.builder()
+			.name("Observed")
+			.type(ChartType.LINE)
+			.dataPoints(java.util.List.of(
+				point(1, 12),
+				point(2, 18)))
+			.build();
+		ChartJsComponent component = ChartJs.builder(ChartType.BAR,
+			ChartJsData.builder().dataset(scatter).build()).build();
+
+		assertEquals(
+			"{\"labels\":[],\"datasets\":[{\"label\":\"Observed\",\"type\":\"line\",\"data\":[{\"x\":1,\"y\":12},{\"x\":2,\"y\":18}]}]}",
+			component.getElement().getProperty("dataJson"));
+	}
+
 	@Test
 	void shouldNotHaveServerSideLightDomChildrenByDefault() {
 		ChartJsComponent component = ChartJs.builder()
@@ -132,8 +170,6 @@ class ChartJsComponentTest {
 	}
 
 }
-
-
 
 
 

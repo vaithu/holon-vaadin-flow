@@ -2,7 +2,7 @@ package com.iyensoft.vaadin.flow.test;
 
 import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
-import com.holonplatform.vaadin.flow.internal.lumo.ColumnSpan;
+import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;

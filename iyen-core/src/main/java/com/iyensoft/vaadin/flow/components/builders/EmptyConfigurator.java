@@ -146,6 +146,22 @@ public interface EmptyConfigurator<C extends EmptyConfigurator<C>>
      */
     C action(Component... actions);
 
+    /**
+     * Sets a monospace diagnostic line under the description, e.g. the failed request or the missing scope.
+     *
+     * @param text the detail text supplied by the application
+     * @return this configurator for chaining
+     */
+    C detail(String text);
+
+    /**
+     * Tints the icon with a status colour ({@code SUCCESS}, {@code WARNING}, {@code ERROR} or {@code INFO}).
+     *
+     * @param tone the status tone, or {@code null} for neutral
+     * @return this configurator for chaining
+     */
+    C tone(com.iyensoft.vaadin.flow.components.Highlight.AccentColor tone);
+
     // -----------------------------------------------------------------------
     // Configure factory
     // -----------------------------------------------------------------------

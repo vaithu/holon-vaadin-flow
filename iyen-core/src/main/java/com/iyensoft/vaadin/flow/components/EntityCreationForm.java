@@ -1,7 +1,11 @@
 package com.iyensoft.vaadin.flow.components;
 
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormBuilder;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -10,6 +14,7 @@ import com.vaadin.flow.component.html.H4;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * A full-page multi-step entity creation form — a generic, reusable layout that
@@ -143,6 +148,8 @@ public class EntityCreationForm extends Div {
     public EntityCreationForm() {
 
         this.pageHead = new MaterialHeader();
+        pageHead.setViewMode(ViewModeContext.getCurrent());
+        ViewModeContext.bind(pageHead, pageHead::setViewMode);
         pageHead.setSticky(false);
 
         this.mainCol = Components.div().styleName("d-body").build();
@@ -191,6 +198,24 @@ public class EntityCreationForm extends Div {
      * @param actions action components; {@code null} or empty = no-op
      * @return this (fluent)
      */
+    /**
+     * Sets the back navigation of the header, shown on phones only (iOS "‹ label" link, Android arrow).
+     * @param label  the label of the screen the user returns to
+     * @param action the navigation to run (not null)
+     * @return this
+     */
+    public EntityCreationForm setBackAction(String label, Runnable action) {
+        Objects.requireNonNull(action, "action must not be null");
+        Button back = new Button(label, VaadinIcon.ANGLE_LEFT.create(), e -> action.run());
+        back.addThemeVariants(ButtonVariant.TERTIARY);
+        back.addClassName("ecf__back");
+        if (label != null) {
+            back.setAriaLabel(label);
+        }
+        pageHead.addToLeading(back);
+        return this;
+    }
+
     public EntityCreationForm setPageHeaderActions(java.util.List<Component> actions) {
         if (pageHead != null && actions != null && !actions.isEmpty()) {
             pageHead.addToTrailing(actions.toArray(Component[]::new));
@@ -295,6 +320,25 @@ public class EntityCreationForm extends Div {
     }
 
     // ── Steps ─────────────────────────────────────────────────────────────
+
+    /**
+     * Chooses how the steps are presented. Step state, badge and counter are unchanged;
+     * only the chrome differs.
+     *
+     * <ul>
+     *   <li>{@code true}: always sectioned, one surface with each step as a sub-header</li>
+     *   <li>{@code false}: always separate cards</li>
+     *   <li>{@code null} (default): cards on desktop, sectioned on phones</li>
+     * </ul>
+     *
+     * @param sectioned the presentation, or {@code null} for the responsive default
+     * @return this (fluent)
+     */
+    public EntityCreationForm setSectioned(Boolean sectioned) {
+        getClassNames().set("ecf--sectioned", Boolean.TRUE.equals(sectioned));
+        getClassNames().set("ecf--cards", Boolean.FALSE.equals(sectioned));
+        return this;
+    }
 
     /**
      * Appends a {@link FormStepCard} to the main content column at runtime.

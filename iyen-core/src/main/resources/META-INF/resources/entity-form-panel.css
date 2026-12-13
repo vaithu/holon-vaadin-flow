@@ -277,7 +277,7 @@
 /* --------------------------------------------------------------------------
    Read-only mode — entity-form-panel--readonly
 
-   Strategy: instead of fighting Lumo's hard-coded `border-style: dashed`
+   Strategy: instead of fighting the theme's hard-coded `border-style: dashed`
    inside the shadow DOM (which external ::part() rules lose in the cascade),
    we make the native dashed border invisible and render a solid 1-px visual
    border via `box-shadow` — a property we fully control from outside.
@@ -303,7 +303,7 @@
 
 /*
  * Main override:
- *   1. White background       — replaces the grey Lumo readonly fill
+ *   1. White background       — replaces the grey the theme readonly fill
  *   2. border-color: transparent — hides the dashed border visually
  *      (we cannot override border-style from outside, but transparent hides it)
  *   3. box-shadow inset ring  — renders our own solid 1-px border

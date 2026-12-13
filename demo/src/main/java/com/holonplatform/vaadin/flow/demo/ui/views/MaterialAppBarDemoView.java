@@ -107,12 +107,12 @@ public class MaterialAppBarDemoView extends Div {
                 .build();
 
         var toggle = new Button("Switch to desktop mode", VaadinIcon.ARROWS_LONG_RIGHT.create());
-        toggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        toggle.addThemeVariants(ButtonVariant.TERTIARY);
         toggle.addClickListener(event -> appBar.setViewMode(
                 appBar.getViewMode() == ViewMode.MOBILE ? ViewMode.DESKTOP : ViewMode.MOBILE));
 
         var preview = new Div(appBar, toggle);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+        preview.getStyle().set("display", "grid").set("gap", "var(--app-space-m)");
 
         return new DemoExample("ViewMode-driven responsiveness", preview, """
                 MaterialAppBar appBar = Components.materialAppBar()
@@ -163,14 +163,14 @@ public class MaterialAppBarDemoView extends Div {
                 .build();
 
         var toggle = new Button("Toggle scroll state", VaadinIcon.ARROW_DOWN.create());
-        toggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        toggle.addThemeVariants(ButtonVariant.TERTIARY);
         toggle.addClickListener(event -> {
             boolean scrolled = appBar.getClassNames().contains("material-app-bar--scrolled");
             appBar.setScrolled(!scrolled);
         });
 
         var preview = new Div(appBar, toggle);
-        preview.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+        preview.getStyle().set("display", "grid").set("gap", "var(--app-space-m)");
 
         return new DemoExample("Large flexible, centered, and scrolled", preview, """
                 MaterialAppBar appBar = Components.materialAppBar()
@@ -187,7 +187,7 @@ public class MaterialAppBarDemoView extends Div {
 
     private static Button action(VaadinIcon icon, String label) {
         var button = new Button(icon.create());
-        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        button.addThemeVariants(ButtonVariant.TERTIARY);
         button.setAriaLabel(label);
         return button;
     }

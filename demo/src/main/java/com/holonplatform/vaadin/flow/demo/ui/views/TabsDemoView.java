@@ -367,7 +367,7 @@ public class TabsDemoView extends Div {
         return new DemoExample("Custom \"segmented\" theme variant (iOS-style segmented control)", tabs, """
                 // "segmented" is a custom theme variant (not a built-in TabsVariant), defined in
                 // segmented-tabs.css and loaded application-wide via:
-                //   @StyleSheet(Lumo.STYLESHEET)
+                //   @StyleSheet(Aura.STYLESHEET)
                 //   @StyleSheet("context://segmented-tabs.css")
                 // on the Application class implementing AppShellConfigurator.
                 //

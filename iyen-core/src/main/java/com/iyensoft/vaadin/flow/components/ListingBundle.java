@@ -20,25 +20,30 @@ import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 
 import com.holonplatform.core.internal.utils.FormatUtils;
-import com.iyensoft.vaadin.flow.components.utils.UIUtils;
+import com.holonplatform.core.i18n.Localizable;
+import com.holonplatform.vaadin.flow.components.SingleSelect;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
+import com.vaadin.flow.component.grid.FooterRow;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.SortDirection;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializablePredicate;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.iyensoft.vaadin.flow.internal.components.builders.ListingQueryContextTracker;
 import org.vaadin.lineawesome.LineAwesomeIcon;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -90,7 +95,17 @@ import java.util.Optional;
 @StyleSheet("context://document-row-lit-renderer.css")
 @StyleSheet("context://mobile-list-lit-renderer.css")
 @StyleSheet("context://action-menu-lit-renderer.css")
+@StyleSheet("context://listing-bundle.css")
+@StyleSheet("context://filter-panel.css")
 public final class ListingBundle<T> extends Div {
+
+    /** Semantic presentation for ordinary, section, subtotal and intermediate total body rows. */
+    public enum RowVariant {
+        STANDARD, SECTION, SUBTOTAL, TOTAL
+    }
+
+    private SerializableSupplier<Map<String, String>> summaryFooterSupplier;
+    private FooterRow summaryFooterRow;
 
     // Sort dialog constants
     private static final String SORT_DIR_ASCENDING = "Ascending";
@@ -128,6 +143,8 @@ public final class ListingBundle<T> extends Div {
      */
     private final Empty noResultsState;
     private final ListingQueryContextTracker queryContextTracker;
+    /** Tells whether something outside the toolbar filters the data, e.g. a chip rail. Null when nothing does. */
+    private java.util.function.BooleanSupplier externalFilter;
 
     public ListingBundle(ItemListing<T, ?> listing,
                          ItemListingPaginationBar<T, ?> bar,
@@ -205,10 +222,28 @@ public final class ListingBundle<T> extends Div {
         gridToolbar.viewModeToggle(true);
 
         // Now add the actual implementations in the options menu
+        if (gridToolbar.isFilterEnabled()) {
+            // The funnel button opens the filter panel in the mode it was configured with; "Advanced Search" opens the
+            // same panel with a per-row AND / OR connector and NOT toggle.
+            if (filterPanel != null) {
+                final boolean configuredMode = filterPanel.isAdvancedMode();
+                gridToolbar.getFilterButton().addClickListener(e -> filterPanel.setAdvancedMode(configuredMode));
+                gridToolbar.addOptionsMenuAction(LineAwesomeIcon.FILTER_SOLID.create(), "Advanced Search",
+                                                 "grid_toolbar.options_advanced_search",
+                                                 () -> {
+                                                     filterPanel.setAdvancedMode(true);
+                                                     gridToolbar.openFilterDialog();
+                                                 });
+            }
+        }
+
         if (gridToolbar.isRefreshEnabled()) {
             gridToolbar.addOptionsMenuAction(LineAwesomeIcon.SYNC_SOLID.create(), "Refresh",
                                              "grid_toolbar.options_refresh",
-                                             () -> listing.getDataProvider().refreshAll());
+                                             () -> {
+                                                 refreshSummaryFooter();
+                                                 listing.getDataProvider().refreshAll();
+                                             });
         }
 
         if (gridToolbar.isSortEnabled()) {
@@ -273,6 +308,115 @@ public final class ListingBundle<T> extends Div {
     }
 
     /**
+     * Styles body rows semantically. Replaces the grid's row part-name generator, not column part generators.
+     * Cells remain ordinary Grid cells, including on touch devices.
+     */
+    public ListingBundle<T> rowVariants(SerializableFunction<T, RowVariant> generator) {
+        Objects.requireNonNull(generator, "row variant generator must not be null");
+        this.variantPartNames = item -> switch (Objects.requireNonNull(generator.apply(item),
+                "row variant must not be null")) {
+            case STANDARD -> "";
+            case SECTION -> "listing-section";
+            case SUBTOTAL -> "listing-subtotal";
+            case TOTAL -> "listing-total";
+        };
+        applyRowPartNames();
+        return this;
+    }
+
+    /**
+     * Adds a part name to the body rows that satisfy {@code marked}, next to any row variant part name. The predicate
+     * is read when a row is rendered, so changing what it tests and refreshing the rows is enough to move the mark.
+     */
+    public ListingBundle<T> markRows(String partName, SerializablePredicate<T> marked) {
+        Objects.requireNonNull(partName, "part name must not be null");
+        Objects.requireNonNull(marked, "predicate must not be null");
+        this.markedPartName = partName;
+        this.markedRows = marked;
+        applyRowPartNames();
+        return this;
+    }
+
+    private void applyRowPartNames() {
+        final SerializableFunction<T, String> variants = variantPartNames;
+        final SerializablePredicate<T> marked = markedRows;
+        final String markedPart = markedPartName;
+        grid().setPartNameGenerator(item -> {
+            String variant = variants == null ? "" : variants.apply(item);
+            if (marked != null && marked.test(item)) {
+                return variant.isEmpty() ? markedPart : variant + " " + markedPart;
+            }
+            return variant;
+        });
+    }
+
+    private SerializableFunction<T, String> variantPartNames;
+    private SerializablePredicate<T> markedRows;
+    private String markedPartName;
+
+    /** Colors a semantic body row type; null restores its neutral presentation. */
+    public ListingBundle<T> rowAccent(RowVariant variant, Highlight.AccentColor accent) {
+        Objects.requireNonNull(variant, "row variant must not be null");
+        if (variant == RowVariant.STANDARD) {
+            throw new IllegalArgumentException("Row accents require SECTION, SUBTOTAL or TOTAL");
+        }
+        setAccent("--listing-" + variant.name().toLowerCase(java.util.Locale.ROOT) + "-color", accent);
+        return this;
+    }
+
+    /** Colors the final footer independently of intermediate body totals. */
+    public ListingBundle<T> summaryFooterAccent(Highlight.AccentColor accent) {
+        setAccent("--listing-summary-color", accent);
+        return this;
+    }
+
+    private void setAccent(String property, Highlight.AccentColor accent) {
+        if (accent == null) {
+            grid().getStyle().remove(property);
+            return;
+        }
+        String token = switch (accent) {
+            case SUCCESS -> "--ok-dark";
+            case WARNING -> "--warn-text";
+            case ERROR -> "--err-text";
+            case INFO -> "--brand-text";
+            default -> throw new IllegalArgumentException("Listing accents require SUCCESS, WARNING, ERROR or INFO");
+        };
+        grid().getStyle().set(property,
+                "color-mix(in srgb, var(" + token + ") 85%, var(--text-primary))");
+    }
+
+    /**
+     * Installs one report-wide Grid footer, independent of pagination, sorting and search.
+     * Reconfiguring replaces its values rather than appending another footer row.
+     */
+    public ListingBundle<T> summaryFooter(SerializableSupplier<Map<String, String>> supplier) {
+        summaryFooterSupplier = Objects.requireNonNull(supplier, "summary footer supplier must not be null");
+        refreshSummaryFooter();
+        return this;
+    }
+
+    /** Re-reads the service summary. Also called by the toolbar Refresh action and {@link #refreshOn}. */
+    public void refreshSummaryFooter() {
+        if (summaryFooterSupplier == null) return;
+        Map<String, String> values = Map.copyOf(Objects.requireNonNull(summaryFooterSupplier.get(),
+                "summary footer values must not be null"));
+        values.keySet().forEach(key -> {
+            if (grid().getColumnByKey(key) == null) {
+                throw new IllegalArgumentException("Unknown summary footer column: " + key);
+            }
+        });
+        if (summaryFooterRow == null) {
+            summaryFooterRow = grid().appendFooterRow();
+        }
+        for (var column : grid().getColumns()) {
+            column.setFooterPartName("listing-summary");
+            String key = column.getKey();
+            summaryFooterRow.getCell(column).setText(key == null ? "" : values.getOrDefault(key, ""));
+        }
+    }
+
+    /**
      * Returns the criteria used by the most recent managed fetch.
      */
     public ListingQueryContext queryContext() {
@@ -313,6 +457,25 @@ public final class ListingBundle<T> extends Div {
     public ItemListingPageSizeSelector<T, ?> selector() {return selector;}
 
     /**
+     * Refreshes managed data from the first page when external criteria change.
+     * Resets a previously discovered zero-row count; the effect pauses while detached.
+     *
+     * @return this bundle
+     */
+    public ListingBundle<T> refreshOn(com.vaadin.flow.signals.Signal<?>... dependencies) {
+        var signals = List.of(dependencies);
+        if (signals.isEmpty()) {
+            throw new IllegalArgumentException("At least one refresh signal is required");
+        }
+        com.vaadin.flow.signals.Signal.effect(this, () -> {
+            signals.forEach(com.vaadin.flow.signals.Signal::get);
+            refreshSummaryFooter();
+            selector.resetToPage1();
+        });
+        return this;
+    }
+
+    /**
      * Adds an item click listener to the grid and applies a pointer cursor CSS class
      * so the user gets visual feedback that rows are clickable.
      *
@@ -324,6 +487,16 @@ public final class ListingBundle<T> extends Div {
     }
 
     // ── Empty state ────────────────────────────────────────────────────────
+
+    /**
+     * Declares a filter that lives outside the bundle (a chip rail, the search field of the host screen), so that
+     * an empty result under it shows the no-results state instead of the empty-dataset state.
+     *
+     * @param externalFilter true while that filter is active
+     */
+    public void setExternalFilter(java.util.function.BooleanSupplier externalFilter) {
+        this.externalFilter = externalFilter;
+    }
 
     /**
      * Called by {@link ItemListingPageSizeSelector} after each managed fetch with the
@@ -369,7 +542,8 @@ public final class ListingBundle<T> extends Div {
     private boolean isFiltered() {
         boolean searchActive = gridToolbar != null && !gridToolbar.getSearchField().getValue().isBlank();
         boolean filterActive = filterPanel != null && filterPanel.isAnyActive();
-        return searchActive || filterActive;
+        boolean externalActive = externalFilter != null && externalFilter.getAsBoolean();
+        return searchActive || filterActive || externalActive;
     }
 
     // ── Layout helpers ─────────────────────────────────────────────────────
@@ -444,18 +618,11 @@ public final class ListingBundle<T> extends Div {
     }
 
     private void openSortDialog(ItemListing<T, ?> listing, List<Grid.Column<T>> availableColumns) {
-        var dialog = new Dialog();
-        dialog.setHeaderTitle(LocalizationProvider.localize("Sort", "listing_bundle.sort_dialog.title"));
-        dialog.setWidth("min(500px, 90vw)");
+        var sortRows = Components.div().styleName("sort-dialog__rows").build();
 
-        var sortRows = Components.verticalLayout()
-                .padding(false)
-                .spacing(true)
-                .fullWidth()
-                .build();
-
-        // Each sort row: column combo + direction combo + remove button
-        record SortRow(ComboBox<String> columnCombo, ComboBox<String> directionCombo, Div container) {
+        // Each sort row: column select + direction select + remove button
+        record SortRow(SingleSelect<String> columnSelect, SingleSelect<String> directionSelect,
+                       ListDataProvider<String> columnItems, Component container) {
         }
         var rows = new ArrayList<SortRow>();
         final boolean[] refreshing = {false};
@@ -466,17 +633,20 @@ public final class ListingBundle<T> extends Div {
             refreshing[0] = true;
             try {
                 var selectedKeys = rows.stream()
-                        .map(r -> r.columnCombo().getValue())
+                        .map(r -> r.columnSelect().getValue())
                         .filter(v -> v != null && !v.isBlank())
                         .toList();
                 for (var r : rows) {
-                    String currentValue = r.columnCombo().getValue();
+                    String currentValue = r.columnSelect().getValue();
                     var available = availableColumns.stream()
                             .map(Grid.Column::getKey)
                             .filter(key -> key.equals(currentValue) || !selectedKeys.contains(key))
                             .toList();
-                    r.columnCombo().setItems(available);
-                    r.columnCombo().setValue(currentValue);
+                    var items = (List<String>) r.columnItems().getItems();
+                    items.clear();
+                    items.addAll(available);
+                    r.columnItems().refreshAll();
+                    r.columnSelect().setValue(currentValue);
                 }
             } finally {
                 refreshing[0] = false;
@@ -485,45 +655,49 @@ public final class ListingBundle<T> extends Div {
 
         // Creates a new sort row, optionally pre-filled with column key + direction
         java.util.function.BiConsumer<String, String> addRowWithValues = (colKey, direction) -> {
-            var colCombo = new ComboBox<String>(
-                    LocalizationProvider.localize("Column", "listing_bundle.sort_dialog.column_label"));
-            colCombo.setItems(availableColumns.stream()
-                                      .map(Grid.Column::getKey)
-                                      .toList());
-            colCombo.setItemLabelGenerator(item -> FormatUtils.toSentenceCase(item));
-            colCombo.addClassName("flex-grow-1");
+            var columnItems = new ListDataProvider<>(new ArrayList<>(
+                    availableColumns.stream().map(Grid.Column::getKey).toList()));
+            var colCombo = Components.input.singleSelect(String.class)
+                    .label("Column", "listing_bundle.sort_dialog.column_label")
+                    .dataSource(columnItems)
+                    .itemLabelGenerator(FormatUtils::toSentenceCase)
+                    .withValueChangeListener(ev -> {
+                        // Update available columns when selection changes (skip if refresh in progress)
+                        if (!refreshing[0]) refreshAvailableColumns.run();
+                    })
+                    .build();
 
-            var dirCombo = new ComboBox<String>(
-                    LocalizationProvider.localize("Direction", "listing_bundle.sort_dialog.direction_label"));
-            dirCombo.setItems(SORT_DIR_ASCENDING, SORT_DIR_DESCENDING);
-            dirCombo.setItemLabelGenerator(item -> SORT_DIR_DESCENDING.equals(item)
-                                                   ? LocalizationProvider.localize("Descending", "listing_bundle.sort_dialog.descending")
-                                                   : LocalizationProvider.localize("Ascending", "listing_bundle.sort_dialog.ascending"));
+            var dirCombo = Components.input.singleSelect(String.class)
+                    .label("Direction", "listing_bundle.sort_dialog.direction_label")
+                    .dataSource(new ListDataProvider<>(List.of(SORT_DIR_ASCENDING, SORT_DIR_DESCENDING)))
+                    .itemLabelGenerator(item -> SORT_DIR_DESCENDING.equals(item)
+                                                ? LocalizationProvider.localize("Descending", "listing_bundle.sort_dialog.descending")
+                                                : LocalizationProvider.localize("Ascending", "listing_bundle.sort_dialog.ascending"))
+                    .build();
             dirCombo.setValue(direction != null ? direction : SORT_DIR_ASCENDING);
-            dirCombo.addClassName("flex-grow-1");
 
+            final SortRow[] self = new SortRow[1];
             var removeBtn = Components.button()
-                    .icon(VaadinIcon.CLOSE)
-                    .error()
+                    .icon(VaadinIcon.TRASH)
+                    .tertiary()
                     .ariaLabel("Remove sort level", "listing_bundle.sort_dialog.remove_aria")
                     .tooltip("Remove sort level", "listing_bundle.sort_dialog.remove_tooltip")
                     .styleName("filter-panel__remove")
+                    .styleName("sort-dialog__remove")
+                    .onClick(ev -> {
+                        rows.remove(self[0]);
+                        sortRows.remove(self[0].container());
+                        refreshAvailableColumns.run();
+                    })
                     .build();
 
-            // Direction + remove: always side by side (avoids lonely × on mobile)
-            var dirGroup = Responsive.flex()
-                    .row().gapS().alignEnd().fullWidth()
-                    .add(dirCombo, removeBtn)
+            // Layout (column | direction | remove) is a CSS grid, see listing-bundle.css
+            var row = Components.div().styleName("sort-dialog__row")
+                    .add(colCombo.getComponent(), dirCombo.getComponent(), removeBtn)
                     .build();
 
-            // Full sort row: stacked on mobile, single row on tablet+
-            var row = Responsive.flex()
-                    .column().gapS().fullWidth()
-                    .tablet().row().gapM().alignEnd().end()
-                    .add(colCombo, dirGroup)
-                    .build();
-
-            var sortRow = new SortRow(colCombo, dirCombo, row);
+            var sortRow = new SortRow(colCombo, dirCombo, columnItems, row);
+            self[0] = sortRow;
             rows.add(sortRow);
             sortRows.add(row);
 
@@ -536,17 +710,6 @@ public final class ListingBundle<T> extends Div {
                     refreshing[0] = false;
                 }
             }
-
-            // Update available columns when selection changes (skip if refresh in progress)
-            colCombo.addValueChangeListener(ev -> {
-                if (!refreshing[0]) refreshAvailableColumns.run();
-            });
-
-            removeBtn.addClickListener(ev -> {
-                rows.remove(sortRow);
-                sortRows.remove(row);
-                refreshAvailableColumns.run();
-            });
         };
 
         Runnable addRow = () -> addRowWithValues.accept(null, null);
@@ -573,40 +736,16 @@ public final class ListingBundle<T> extends Div {
                 .onClick(e -> addRow.run())
                 .build();
 
-        var content = Components.verticalLayout()
-                .padding(false)
+        var content = Components.div().styleName("sort-dialog")
                 .add(sortRows, addSortBtn)
                 .build();
-        dialog.add(content);
 
         Grid<T> grid = listing.getGrid();
-
-        // Footer
-        var applyBtn = Components.button()
-                .text("Apply", "listing_bundle.sort_dialog.apply")
-                .primary()
-                .onClick(e -> {
-                    List<GridSortOrder<T>> sortOrders = new ArrayList<>();
-                    for (var row : rows) {
-                        String colKey = row.columnCombo().getValue();
-                        String dir = row.directionCombo().getValue();
-                        if (colKey != null && !colKey.isBlank()) {
-                            Grid.Column<T> col = grid.getColumnByKey(colKey);
-                            if (col != null) {
-                                SortDirection sortDir = SORT_DIR_DESCENDING.equals(dir)
-                                                        ? SortDirection.DESCENDING : SortDirection.ASCENDING;
-                                sortOrders.add(new GridSortOrder<>(col, sortDir));
-                            }
-                        }
-                    }
-                    grid.sort(sortOrders);
-                    dialog.close();
-                })
-                .build();
 
         var clearBtn = Components.button()
                 .text("Clear sort", "listing_bundle.sort_dialog.clear")
                 .tertiary()
+                .styleName("sort-dialog__clear")
                 .onClick(e -> {
                     // Reset grid sorting to initial state
                     grid.sort(List.of());
@@ -614,8 +753,8 @@ public final class ListingBundle<T> extends Div {
                     refreshing[0] = true;
                     try {
                         for (var row : rows) {
-                            row.columnCombo().clear();
-                            row.directionCombo().setValue("Ascending");
+                            row.columnSelect().clear();
+                            row.directionSelect().setValue(SORT_DIR_ASCENDING);
                         }
                     } finally {
                         refreshing[0] = false;
@@ -623,36 +762,51 @@ public final class ListingBundle<T> extends Div {
                 })
                 .build();
 
-        var closeBtn = UIUtils.Buttons.createCloseButton();
-        closeBtn.addClickListener(e -> dialog.close());
-
-        dialog.getFooter().add(clearBtn, closeBtn, applyBtn);
-        dialog.open();
+        Components.dialog.create()
+                .withTitle(Localizable.builder().message("Sort").messageCode("listing_bundle.sort_dialog.title").build())
+                .width("min(500px, 90vw)")
+                .withComponent(content)
+                .withFooter(clearBtn)
+                .withActionButton(b -> b
+                        .text("Apply", "listing_bundle.sort_dialog.apply")
+                        .primary()
+                        .withClickListener(e -> {
+                            List<GridSortOrder<T>> sortOrders = new ArrayList<>();
+                            for (var row : rows) {
+                                String colKey = row.columnSelect().getValue();
+                                String dir = row.directionSelect().getValue();
+                                if (colKey != null && !colKey.isBlank()) {
+                                    Grid.Column<T> col = grid.getColumnByKey(colKey);
+                                    if (col != null) {
+                                        SortDirection sortDir = SORT_DIR_DESCENDING.equals(dir)
+                                                                ? SortDirection.DESCENDING : SortDirection.ASCENDING;
+                                        sortOrders.add(new GridSortOrder<>(col, sortDir));
+                                    }
+                                }
+                            }
+                            grid.sort(sortOrders);
+                        }))
+                .build()
+                .open();
     }
 
     private void openShowHideColumnsDialog(List<Grid.Column<T>> managedColumns) {
-        var dialog = new Dialog();
-        dialog.setHeaderTitle(LocalizationProvider.localize("Show/Hide Columns", "listing_bundle.columns_dialog.title"));
-        dialog.setWidth("min(400px, 90vw)");
-
-        var content = Components.verticalLayout()
-                .padding(false)
-                .spacing(true)
-                .build();
+        var content = Components.div().styleName("columns-dialog").build();
 
         managedColumns.forEach(col -> {
-            var cb = new Checkbox(FormatUtils.toSentenceCase(col.getKey()));
+            var cb = Components.input.boolean_()
+                    .label(FormatUtils.toSentenceCase(col.getKey()))
+                    .withValueChangeListener(e -> col.setVisible(Boolean.TRUE.equals(e.getValue())))
+                    .build();
             cb.setValue(col.isVisible());
-            cb.addValueChangeListener(e -> col.setVisible(e.getValue()));
-            content.add(cb);
+            content.add(cb.getComponent());
         });
 
-        dialog.add(content);
-
-        var closeBtn = UIUtils.Buttons.createCloseButton();
-        closeBtn.setText(LocalizationProvider.localize("Close", "listing_bundle.columns_dialog.close"));
-        closeBtn.addClickListener(e -> dialog.close());
-        dialog.getFooter().add(closeBtn);
-        dialog.open();
+        Components.dialog.create()
+                .withTitle(Localizable.builder().message("Show/Hide Columns").messageCode("listing_bundle.columns_dialog.title").build())
+                .width("min(400px, 90vw)")
+                .withComponent(content)
+                .build()
+                .open();
     }
 }

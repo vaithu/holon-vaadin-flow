@@ -208,7 +208,7 @@ public class AvatarDemoView extends Div {
         // Combined with size
         row.add(AvatarBuilder.create("LG")
                 .variant(Alert.Variant.SUCCESS)
-                .withThemeVariants(AvatarVariant.LUMO_LARGE)
+                .withThemeVariants(AvatarVariant.LARGE)
                 .build());
 
         return new DemoExample("IconBadge-style tinted background — shared variant API", row, """
@@ -235,7 +235,7 @@ public class AvatarDemoView extends Div {
                 // Combine with size:
                 AvatarBuilder.create("Eve")
                     .variant(Alert.Variant.SUCCESS)
-                    .withThemeVariants(AvatarVariant.LUMO_LARGE)
+                    .withThemeVariants(AvatarVariant.LARGE)
                     .build();
                 """);
     }
@@ -338,18 +338,18 @@ public class AvatarDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        row.add(AvatarBuilder.create("XS").withThemeVariants(AvatarVariant.LUMO_XSMALL).build());
-        row.add(AvatarBuilder.create("SM").withThemeVariants(AvatarVariant.LUMO_SMALL).build());
+        row.add(AvatarBuilder.create("XS").withThemeVariants(AvatarVariant.XSMALL).build());
+        row.add(AvatarBuilder.create("SM").withThemeVariants(AvatarVariant.SMALL).build());
         row.add(AvatarBuilder.create("MD").build());
-        row.add(AvatarBuilder.create("LG").withThemeVariants(AvatarVariant.LUMO_LARGE).build());
-        row.add(AvatarBuilder.create("XL").withThemeVariants(AvatarVariant.LUMO_XLARGE).build());
+        row.add(AvatarBuilder.create("LG").withThemeVariants(AvatarVariant.LARGE).build());
+        row.add(AvatarBuilder.create("XL").withThemeVariants(AvatarVariant.XLARGE).build());
 
         return new DemoExample("Size variants", row, """
-                AvatarBuilder.create("XS").withThemeVariants(AvatarVariant.LUMO_XSMALL).build();
-                AvatarBuilder.create("SM").withThemeVariants(AvatarVariant.LUMO_SMALL).build();
+                AvatarBuilder.create("XS").withThemeVariants(AvatarVariant.XSMALL).build();
+                AvatarBuilder.create("SM").withThemeVariants(AvatarVariant.SMALL).build();
                 AvatarBuilder.create("MD").build();   // default
-                AvatarBuilder.create("LG").withThemeVariants(AvatarVariant.LUMO_LARGE).build();
-                AvatarBuilder.create("XL").withThemeVariants(AvatarVariant.LUMO_XLARGE).build();
+                AvatarBuilder.create("LG").withThemeVariants(AvatarVariant.LARGE).build();
+                AvatarBuilder.create("XL").withThemeVariants(AvatarVariant.XLARGE).build();
                 """);
     }
 

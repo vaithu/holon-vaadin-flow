@@ -6,7 +6,6 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.AppShellLayout;
-import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.html.Div;
@@ -53,9 +52,8 @@ public class AppShellLayoutDemoView extends Div {
         examples.add(minimalExample());
         examples.add(withSearchExample());
         examples.add(withNotificationsAndLanguagesExample());
+        examples.add(themeToggleExample());
         examples.add(fullFeaturedExample());
-        examples.add(colorThemesExample());
-        examples.add(surfaceThemesExample());
         examples.add(customizeEndExample());
 
         add(title, desc, examples);
@@ -151,7 +149,31 @@ public class AppShellLayoutDemoView extends Div {
                 """);
     }
 
-    // ── Example 4: Full-featured ───���──────────────────────────────────────────
+    // ── Example 4: Theme toggle ──────────────────────────────────────────────
+
+    private DemoExample themeToggleExample() {
+        var nav = SideNavBuilder.create()
+                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                .buildWrapper();
+
+        var shell = Components.appShell()
+                .navbarBrand("Theme toggle")
+                .themeToggle()
+                .nav(nav)
+                .build();
+
+        return new DemoExample("Optional dark/light theme toggle", preview(shell), """
+                AppShellLayout shell = Components.appShell()
+                        .navbarBrand("Theme toggle")
+                        .themeToggle()
+                        .nav(SideNavBuilder.create()
+                                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                                .buildWrapper())
+                        .build();
+                """);
+    }
+
+    // ── Example 5: Full-featured ───���──────────────────────────────────────────
 
     private DemoExample fullFeaturedExample() {
         var drawerHeader = buildDrawerHeader("My Application");
@@ -206,61 +228,6 @@ public class AppShellLayoutDemoView extends Div {
                 """);
     }
 
-    // ── Example 5: Color themes ────────────────────────────────────────────────
-
-    private DemoExample colorThemesExample() {
-        var nav = SideNavBuilder.create()
-                .withNavItem("Dashboard", "/dashboard", VaadinIcon.DASHBOARD.create()).add()
-                .withNavItem("Customers", "/customers", VaadinIcon.USERS.create()).add()
-                .withNavItem("Reports",   "/reports",   VaadinIcon.CHART.create()).add()
-                .buildWrapper();
-
-        var shell = Components.appShell()
-                .navbarBrandLogo(brandLogo("A"))
-                .navbarBrand("Insight")
-                .colorTheme(ShellColor.INDIGO)
-                .nav(nav)
-                .build();
-
-        return new DemoExample("Color themes — ShellColor.INDIGO", preview(shell), """
-                AppShellLayout shell = Components.appShell()
-                        .navbarBrandLogo(logoTile)
-                        .navbarBrand("Insight")
-                        .colorTheme(ShellColor.INDIGO)   // BLUE, INDIGO, TEAL, RED,
-                                                          // CYAN, AMBER, PINK, SLATE
-                        .nav(nav)
-                        .build();
-                """);
-    }
-
-    // ── Example 5b: Surface themes ─────────────────────────────────────────────
-
-    private DemoExample surfaceThemesExample() {
-        var nav = SideNavBuilder.create()
-                .withNavItem("Dashboard", "/dashboard", VaadinIcon.DASHBOARD.create()).add()
-                .withNavItem("Customers", "/customers", VaadinIcon.USERS.create()).add()
-                .withNavItem("Reports",   "/reports",   VaadinIcon.CHART.create()).add()
-                .withNavItem("Settings",  "/settings",  VaadinIcon.COG.create()).add()
-                .buildWrapper();
-
-        var shell = Components.appShell()
-                .navbarBrandLogo(brandLogo("A"))
-                .navbarBrand("Acme")
-                .colorTheme(ShellColor.MODERN_SAAS)
-                .nav(nav)
-                .build();
-
-        return new DemoExample("Surface themes — ShellColor.MODERN_SAAS", preview(shell), """
-                AppShellLayout shell = Components.appShell()
-                        .navbarBrandLogo(logoTile)
-                        .navbarBrand("Acme")
-                        .colorTheme(ShellColor.MODERN_SAAS)   // MODERN_SAAS, MATERIAL, ENTERPRISE,
-                                                               // GRADIENT, COLLAPSIBLE_DARK, PREMIUM_BLUE
-                        .nav(nav)
-                        .build();
-                """);
-    }
-
     // ── Example 6: Escape hatch (customizeEnd) ────────────────────────────────
 
     private DemoExample customizeEndExample() {
@@ -275,12 +242,12 @@ public class AppShellLayoutDemoView extends Div {
                     // Add any component not covered by the builder
                     var extra = new Span("PRO");
                     extra.getStyle()
-                            .set("font-size", "var(--lumo-font-size-xs)")
+                            .set("font-size", "var(--app-font-size-xs)")
                             .set("font-weight", "600")
-                            .set("color",       "var(--lumo-primary-color)")
+                            .set("color",       "var(--app-primary-color)")
                             .set("padding",     "2px 6px")
-                            .set("border",      "1px solid var(--lumo-primary-color)")
-                            .set("border-radius", "var(--lumo-border-radius-m)");
+                            .set("border",      "1px solid var(--app-primary-color)")
+                            .set("border-radius", "var(--app-border-radius-m)");
                     appBar.addToTrailing(extra);
                 })
                 .build();
@@ -292,7 +259,7 @@ public class AppShellLayoutDemoView extends Div {
                         .customizeEnd(appBar -> {
                             // Inject any custom component into the end slot
                             var badge = new Span("PRO");
-                            badge.getStyle().set("color", "var(--lumo-primary-color)");
+                            badge.getStyle().set("color", "var(--app-primary-color)");
                             appBar.addToTrailing(badge);
                         })
                         .build();
@@ -310,8 +277,8 @@ public class AppShellLayoutDemoView extends Div {
         wrapper.getStyle()
                 .set("height", "320px")
                 .set("overflow", "hidden")
-                .set("border", "1px solid var(--lumo-contrast-20pct)")
-                .set("border-radius", "var(--lumo-border-radius-l)")
+                .set("border", "1px solid var(--app-contrast-20pct)")
+                .set("border-radius", "var(--app-border-radius-l)")
                 .set("position", "relative");
         return wrapper;
     }
@@ -329,12 +296,4 @@ public class AppShellLayoutDemoView extends Div {
         return header;
     }
 
-    /**
-     * Plain-text logo tile passed to {@code navbarBrandLogo(...)}; recolored
-     * automatically by {@code shell-color-themes.css} via {@code --brand-500}
-     * once a {@link com.iyensoft.vaadin.flow.components.ShellColor} is applied.
-     */
-    private static Span brandLogo(String initial) {
-        return new Span(initial);
-    }
 }

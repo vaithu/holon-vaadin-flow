@@ -4,11 +4,11 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
-import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSideNavConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
+import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.router.RouteParameters;
 
 import java.util.List;
@@ -41,14 +41,16 @@ public interface SideNavConfigurator<C extends SideNavConfigurator<C>>
     C label(Localizable label);
 
     /**
-     * Applies a predefined {@link ShellColor} theme to the navigation host,
-     * recoloring the active item background/text/border, active icon, badges,
-     * and collapse-toggle hover state. Applied to the {@code sidenav-host}
-     * wrapper Div produced by {@code SideNavBuilder.buildWrapper()}.
+     * Defers adding the navigation items until the app layout drawer is first opened. On a phone, where the drawer
+     * starts closed, a user who never opens it costs no navigation components at all. Without an enclosing
+     * {@code AppLayout} the populator runs on attach.
+     * <p>
+     * The populator is the code that calls {@code withNavItem(...)} and {@code withItem(...)} on this configurator.
      *
-     * @param color the color theme to apply (not null)
+     * @param populator adds the items (not null); runs at most once
+     * @return this configurator
      */
-    C colorTheme(ShellColor color);
+    C populateOnDrawerOpen(SerializableRunnable populator);
 
     List<SideNavItem> getItems();
 

@@ -7,7 +7,7 @@
   --matrix-text: var(--text, #0f1b2d);
   --matrix-muted: var(--text-mute, #5b6878);
   --matrix-accent: var(--success, #2e9a6a);
-  --matrix-accent-soft: var(--success-soft, #e6f5ee);
+  --matrix-accent-soft: var(--ok-light);
 }
 
 .matrix .mx-table {
@@ -92,7 +92,7 @@
 
 .matrix .mx-table .val.b,
 .matrix .mx-table .val .star { color: var(--matrix-accent); font-weight: 600; }
-.matrix .mx-table .val.w { color: var(--danger, #c0392b); font-weight: 600; }
+.matrix .mx-table .val.w { color: var(--err-text); font-weight: 600; }
 .matrix .mx-table .val .dash { color: var(--matrix-muted); }
 
 .matrix .mx-table .row-best td { background: color-mix(in srgb, var(--matrix-accent) 6%, transparent); }

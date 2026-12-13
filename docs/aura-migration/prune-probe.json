@@ -1,0 +1,6271 @@
+{
+ "routes": {
+  "/": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/VaadinIcon": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/access-control": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "alert.css",
+    "entity-form-panel.css",
+    "panel.css",
+    "material-header.css",
+    "comparison-matrix.css",
+    "access-control-editor.css",
+    "access-control-editor-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/accordion": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/alert": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "alert.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/alert-dialog": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/alert-modal": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/app-shell-layout": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "utilities.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "shell-color-themes.css",
+    "buttons.css",
+    "chip.css",
+    "material-app-bar.css",
+    "layout.css",
+    "bottom-tab-bar.css"
+   ],
+   "noise": 0
+  },
+  "/ar-aging-bar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "material-header.css",
+    "panel.css",
+    "ar-aging-bar.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/badge": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/avatar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/balance-sheet": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "layout.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "panel.css",
+    "hero-strip.css",
+    "highlight.css",
+    "alert.css",
+    "preview.css",
+    "component-view.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/bean-input-form": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/bean-listing": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "grid-toolbar.css",
+    "layout.css",
+    "filter-panel.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/bills-master-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "mobile-list-lit-renderer.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/bpmn": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/breadcrumb": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/bulk-item-picker-dialog": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/button": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/button-group": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "button-group.css",
+    "layout.css",
+    "utilities.css",
+    "buttons.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/calendar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/carousel": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "carousel.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/chart-of-accounts": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "chart-of-accounts.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/card": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/chip": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/chartjs": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.002744140625
+  },
+  "/collaboration-form-support": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "alert.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/component-view": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css"
+   ],
+   "noise": 0
+  },
+  "/context-menu": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/comparison-matrix": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "comparison-matrix.css",
+    "comparison-matrix-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/crm-customers-md": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "layout.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "key-value-item.css",
+    "panel.css",
+    "hero-strip.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "mobile-detail.css"
+   ],
+   "noise": 0.16113461538461538
+  },
+  "/crm-customers": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "highlight.css",
+    "material-header.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.27918589743589745
+  },
+  "/crm-customer-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "key-value-item.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0.3088974358974359
+  },
+  "/crm-customers-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "avatar-picker.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/customer-master-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "customer-master-detail.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "timeline.css",
+    "totals-card.css",
+    "material-header.css",
+    "panel.css",
+    "ar-aging-bar.css",
+    "entity-form-panel.css",
+    "hero-strip.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/customer-master-detail-material": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "totals-card.css",
+    "panel.css",
+    "material-header.css",
+    "ar-aging-bar.css",
+    "entity-form-panel.css",
+    "hero-strip.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "customer-master-detail-material.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/customers-mobile-preview": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "mobile-detail.css",
+    "native-look.css"
+   ],
+   "noise": 0
+  },
+  "/customers": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "entity-form-panel.css",
+    "panel.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "customer-master-detail-material.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.0290703125
+  },
+  "/customers-mobile": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "mobile-detail.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07554487179487179
+  },
+  "/details": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/dialog": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/div": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/double-label": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "double-label.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/empty": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "empty.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/empty-entities": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.13182692307692306
+  },
+  "/fab": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "fab.css",
+    "fab-menu.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/empty-entity-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.13182692307692306
+  },
+  "/entity-form-panel": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "entity-form-panel.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/footer": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "footer.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/flow-stepper": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "stepper.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/filter-panel": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "filter-panel.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/form-layout": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/grid-toolbar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/hero-strip": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "hero-strip.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/icon-badge": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/input-group": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "input-group.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/highlight": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "highlight.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/integerfield": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/input-otp": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "input-otp.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/inputs": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/invoice-approval": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "notfound-page.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/invoices": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "highlight.css",
+    "material-header.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.0634345703125
+  },
+  "/invoice-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "key-value-item.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0
+  },
+  "/invoices-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/item-listing-matrix": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "item-listing-matrix.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/item-groups": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "layout.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "key-value-item.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "hero-strip.css",
+    "alert.css",
+    "status-badge.css",
+    "component-view.css",
+    "item-groups-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/key-value-list": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "key-value-item.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/key-value-pairs": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "key-value-pair.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/kanban-board": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "kanban-board.css",
+    "filter-panel.css",
+    "timeline.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/label": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/layout": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/lazy-component": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00041346153846153844
+  },
+  "/lazy-tabs": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.0002421875
+  },
+  "/list-item": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/line-item-editor": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "totals-card.css",
+    "empty.css",
+    "line-item-editor.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/listing-bundle-configurator": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css"
+   ],
+   "noise": 0
+  },
+  "/listing-bundle": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "h-dialog.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/lit-renderer-builder": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "grid-cell.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/live-chat": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/master-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "master-detail-v2.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/master-detail-configurator": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "footer.css",
+    "h-dialog.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/master-detail-v2": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "key-value-item.css",
+    "panel.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/material-app-bar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "material-app-bar.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/material-header": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "material-header.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/menu-bar": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/multi-select": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/native-button": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/native-look-demo": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "customer-master-detail.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/notification": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/new-customer-crm": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "assignment-picker-row.css",
+    "avatar-picker.css",
+    "entity-creation-form.css",
+    "new-customer-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/numberfield": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/orders-master-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "document-row-lit-renderer.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "material-header.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/page-size-selector": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "filter-panel.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/pagination": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/panel": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "layout.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "footer.css",
+    "material-header.css",
+    "panel.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/pawn-item-grid": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "filter-panel.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/popover": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/preview": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "alert.css",
+    "preview.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/price-list": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "price-list.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/product-crud": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "alert.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/product-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0.26193589743589746
+  },
+  "/products": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.175150641025641
+  },
+  "/products-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/property-input-form": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/property-listing": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/quotations-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "empty.css",
+    "line-item-editor.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/quotation-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "key-value-item.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0
+  },
+  "/quotations": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "highlight.css",
+    "material-header.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0
+  },
+  "/reset-password": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "reset-password-page.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/responsive-div-slot": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "tag.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/responsive-div": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "responsive-div-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/ribbons": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "ribbon.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.003068359375
+  },
+  "/responsive-layouts": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "responsive-layouts-demo.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/row-column-builder": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "utilities.css",
+    "highlight.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/sales-invoice-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "key-value-item.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0.19756730769230768
+  },
+  "/sales-invoices": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "highlight.css",
+    "material-header.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.18884615384615386
+  },
+  "/sales-invoices-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "empty.css",
+    "line-item-editor.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/responsive-layouts-preview": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "responsive-layouts-demo.css"
+   ],
+   "noise": 0
+  },
+  "/sales-order-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "ar-aging-bar.css",
+    "key-value-item.css",
+    "totals-card.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css",
+    "highlight.css"
+   ],
+   "noise": 0.23346484375
+  },
+  "/sales-orders": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "panel.css",
+    "ar-aging-bar.css",
+    "highlight.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0.29349679487179486
+  },
+  "/sales-orders-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/scroller": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/select": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/sheet": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/separator": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "separator.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/sidenav": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "utilities.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.07393910256410256
+  },
+  "/sign-in": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "language-selector.css",
+    "signin-page.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/sign-up": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "language-selector.css",
+    "signup-page.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.00016796875
+  },
+  "/signals": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/split-layout": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/status-badge": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "status-badge.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/single-select": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/suppliers-new": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "layout.css",
+    "form-utils.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "sticky-action-bar.css",
+    "entity-form-panel.css",
+    "material-header.css",
+    "panel.css",
+    "form-step-card.css",
+    "avatar-picker.css",
+    "entity-creation-form.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/supplier-detail": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-detail.css",
+    "entity-menu.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "panel.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "material-header.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "status-badge.css",
+    "hero-strip.css",
+    "key-value-item.css",
+    "shell-color-themes.css",
+    "entity-list.css",
+    "fab.css",
+    "empty.css"
+   ],
+   "noise": 0.1398525390625
+  },
+  "/suppliers": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "action-menu-lit-renderer.css",
+    "utilities.css",
+    "layout.css",
+    "buttons.css",
+    "chip.css",
+    "entity-list.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "h-dialog.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "highlight.css",
+    "material-header.css",
+    "crm-customers.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css",
+    "fab.css"
+   ],
+   "noise": 0
+  },
+  "/tab-sheet": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/tabs": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/tag": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "tag.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/title": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/timeline-stepper": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "timeline.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/threshold-breakdown-listing": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "threshold-alert-listing.css",
+    "threshold-breakdown-listing.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "layout.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "pagination.css",
+    "page-size-selector.css",
+    "empty.css",
+    "grid-toolbar.css",
+    "toolbar.css",
+    "mobile-grid.css",
+    "master-detail-v2.css",
+    "document-row-lit-renderer.css",
+    "mobile-list-lit-renderer.css",
+    "action-menu-lit-renderer.css",
+    "listing-bundle.css",
+    "filter-panel.css",
+    "panel.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0.003068359375
+  },
+  "/tooltip": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/totals-card": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "totals-card.css",
+    "layout.css",
+    "utilities.css",
+    "totals-gauge.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/transfer-list": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "transfer-list.css",
+    "layout.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/two-step-verification": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "input-otp.css",
+    "two-step-verification-page.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/vaadin-layouts": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/validatable-input": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/viewmode-context": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "material-app-bar.css",
+    "material-header.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/view-component": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "layout.css",
+    "utilities.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/viewmode": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "highlight.css",
+    "layout.css",
+    "alert.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/wizard-desktop": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "footer.css",
+    "key-value-item.css",
+    "entity-form-panel.css",
+    "layout.css",
+    "stepper.css",
+    "material-header.css",
+    "panel.css",
+    "wizard-frame.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  },
+  "/wizard-mobile": {
+   "css": [
+    "vaadin-shell-theme.css",
+    "brand-aura-lime.css",
+    "app-shell.css",
+    "buttons.css",
+    "chip.css",
+    "utilities.css",
+    "menu.css",
+    "mobile-native.css",
+    "native-look.css",
+    "view-modes.css",
+    "footer.css",
+    "key-value-item.css",
+    "entity-form-panel.css",
+    "layout.css",
+    "stepper.css",
+    "material-header.css",
+    "panel.css",
+    "wizard-frame.css",
+    "bottom-tab-bar.css",
+    "material-app-bar.css",
+    "shell-color-themes.css"
+   ],
+   "noise": 0
+  }
+ },
+ "probes": {
+  "action-menu-lit-renderer.css": {
+   "loadedOn": 14,
+   "tested": [
+    {
+     "route": "/orders-master-detail",
+     "ratio": 0.00001,
+     "where": "light-390",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/invoice-detail",
+    "/orders-master-detail"
+   ]
+  },
+  "buttons.css": {
+   "loadedOn": 51,
+   "tested": [
+    {
+     "route": "/app-shell-layout",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/grid-toolbar",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.00017,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/app-shell-layout",
+    "/grid-toolbar",
+    "/quotation-detail"
+   ]
+  },
+  "chart-of-accounts.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/chart-of-accounts",
+     "ratio": 0.10322,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/chart-of-accounts"
+   ]
+  },
+  "chip.css": {
+   "loadedOn": 50,
+   "tested": [
+    {
+     "route": "/chip",
+     "ratio": 0.1223,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/app-shell-layout",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/grid-toolbar",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/chip",
+    "/app-shell-layout",
+    "/grid-toolbar"
+   ]
+  },
+  "crm-customers.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/quotations",
+     "ratio": 0.21383,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/suppliers",
+     "ratio": 0.22672,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/quotations",
+    "/suppliers"
+   ]
+  },
+  "customer-master-detail-material.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.14956,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/customer-master-detail-material"
+   ]
+  },
+  "customer-master-detail.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/native-look-demo",
+     "ratio": 0.5739,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail",
+     "ratio": 0.30313,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/customer-master-detail",
+    "/native-look-demo"
+   ]
+  },
+  "document-row-lit-renderer.css": {
+   "loadedOn": 15,
+   "tested": [
+    {
+     "route": "/product-crud",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/item-groups",
+    "/product-crud"
+   ]
+  },
+  "double-label.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/double-label",
+     "ratio": 0.11547,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/double-label"
+   ]
+  },
+  "grid-cell.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/lit-renderer-builder",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/lit-renderer-builder"
+   ]
+  },
+  "h-dialog.css": {
+   "loadedOn": 12,
+   "tested": [
+    {
+     "route": "/bills-master-detail",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/product-crud",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/listing-bundle",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/bills-master-detail",
+    "/listing-bundle",
+    "/product-crud"
+   ]
+  },
+  "item-listing-matrix.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/item-listing-matrix",
+     "ratio": 0.09788,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/item-listing-matrix"
+   ]
+  },
+  "kanban-board.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/kanban-board",
+     "ratio": 0.17053,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/kanban-board"
+   ]
+  },
+  "layout.css": {
+   "loadedOn": 117,
+   "tested": [
+    {
+     "route": "/form-layout",
+     "ratio": 0.12687,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/app-shell-layout",
+     "ratio": 0.06883,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/layout",
+     "ratio": 0.163,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/app-shell-layout",
+    "/form-layout",
+    "/layout"
+   ]
+  },
+  "mobile-detail.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/customers-mobile-preview",
+     "ratio": 0.18184,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/customers-mobile-preview"
+   ]
+  },
+  "mobile-list-lit-renderer.css": {
+   "loadedOn": 15,
+   "tested": [
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/product-crud",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/item-groups",
+    "/product-crud"
+   ]
+  },
+  "mobile-native.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/price-list",
+     "ratio": 0,
+     "where": "",
+     "noise": 0.00017,
+     "changed": false
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0.00017,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/",
+    "/form-layout",
+    "/price-list"
+   ]
+  },
+  "native-look.css": {
+   "loadedOn": 126,
+   "tested": [
+    {
+     "route": "/native-look-demo",
+     "ratio": 0.82446,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/",
+     "ratio": 0.78638,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0.21256,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/native-look-demo",
+    "/",
+    "/form-layout"
+   ]
+  },
+  "notification.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "price-list.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/price-list",
+     "ratio": 0.05476,
+     "where": "dark-390",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/price-list"
+   ]
+  },
+  "segmented-tabs.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "sticky-save-bar.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "utilities.css": {
+   "loadedOn": 117,
+   "tested": [
+    {
+     "route": "/VaadinIcon",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/hero-strip",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/VaadinIcon",
+    "/hero-strip",
+    "/quotations-new"
+   ]
+  },
+  "view-modes.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/price-list",
+     "ratio": 0.00017,
+     "where": "light-1280",
+     "noise": 0.00017,
+     "changed": false
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/",
+    "/form-layout",
+    "/price-list"
+   ]
+  },
+  "access-control-editor.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/access-control",
+     "ratio": 0.18633,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/access-control"
+   ]
+  },
+  "alert-dialog.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "alert-modal.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "alert.css": {
+   "loadedOn": 8,
+   "tested": [
+    {
+     "route": "/alert",
+     "ratio": 0.31044,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.25372,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/alert",
+    "/access-control",
+    "/balance-sheet"
+   ]
+  },
+  "app-bar.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "ar-aging-bar.css": {
+   "loadedOn": 3,
+   "tested": [
+    {
+     "route": "/ar-aging-bar",
+     "ratio": 0.27729,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/ar-aging-bar",
+    "/customer-master-detail",
+    "/customer-master-detail-material"
+   ]
+  },
+  "assignment-picker-row.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/new-customer-crm"
+   ]
+  },
+  "avatar-picker.css": {
+   "loadedOn": 3,
+   "tested": [
+    {
+     "route": "/crm-customers-new",
+     "ratio": 0.16985,
+     "where": "light-390",
+     "noise": 0.00017,
+     "changed": true
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.2397,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/suppliers-new",
+     "ratio": 0.16866,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/crm-customers-new",
+    "/new-customer-crm",
+    "/suppliers-new"
+   ]
+  },
+  "bottom-tab-bar.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/",
+     "ratio": 0.01563,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0.02401,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/price-list",
+     "ratio": 0.02472,
+     "where": "dark-390",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/",
+    "/form-layout",
+    "/price-list"
+   ]
+  },
+  "bulk-item-picker-dialog.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "button-group.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/button-group",
+     "ratio": 0.00813,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/button-group"
+   ]
+  },
+  "carousel.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/carousel",
+     "ratio": 0.06097,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/carousel"
+   ]
+  },
+  "checklist-panel.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "comparison-matrix.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/comparison-matrix",
+     "ratio": 0.15561,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/comparison-matrix",
+    "/access-control"
+   ]
+  },
+  "component-view.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.45592,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/item-groups"
+   ]
+  },
+  "empty.css": {
+   "loadedOn": 12,
+   "tested": [
+    {
+     "route": "/empty",
+     "ratio": 0.07855,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/line-item-editor",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/empty",
+    "/customer-master-detail-material",
+    "/line-item-editor"
+   ]
+  },
+  "entity-creation-form.css": {
+   "loadedOn": 8,
+   "tested": [
+    {
+     "route": "/crm-customers-new",
+     "ratio": 0.00883,
+     "where": "light-1280",
+     "noise": 0.00017,
+     "changed": true
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0.00872,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.00813,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/crm-customers-new",
+    "/new-customer-crm",
+    "/quotations-new"
+   ]
+  },
+  "entity-detail.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.14094,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.13414,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/invoice-detail",
+    "/quotation-detail"
+   ]
+  },
+  "entity-form-panel.css": {
+   "loadedOn": 14,
+   "tested": [
+    {
+     "route": "/entity-form-panel",
+     "ratio": 0.0751,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/entity-form-panel",
+    "/access-control",
+    "/quotations-new"
+   ]
+  },
+  "entity-list.css": {
+   "loadedOn": 4,
+   "tested": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.1602,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.14885,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations",
+     "ratio": 0.21999,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/invoice-detail",
+    "/quotation-detail",
+    "/quotations"
+   ]
+  },
+  "entity-menu.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.13414,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/invoice-detail",
+    "/quotation-detail"
+   ]
+  },
+  "fab-menu.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/fab",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/fab"
+   ]
+  },
+  "fab.css": {
+   "loadedOn": 5,
+   "tested": [
+    {
+     "route": "/fab",
+     "ratio": 0.14766,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.13844,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.25184,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/fab",
+    "/invoice-detail",
+    "/quotation-detail"
+   ]
+  },
+  "filter-panel.css": {
+   "loadedOn": 18,
+   "tested": [
+    {
+     "route": "/filter-panel",
+     "ratio": 0.11164,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/filter-panel",
+    "/balance-sheet",
+    "/invoice-detail"
+   ]
+  },
+  "footer.css": {
+   "loadedOn": 4,
+   "tested": [
+    {
+     "route": "/footer",
+     "ratio": 0.19471,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/panel",
+     "ratio": 0.06668,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.07445,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/footer",
+    "/panel",
+    "/wizard-desktop"
+   ]
+  },
+  "form-section.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "form-step-card.css": {
+   "loadedOn": 8,
+   "tested": [
+    {
+     "route": "/crm-customers-new",
+     "ratio": 0.12433,
+     "where": "light-390",
+     "noise": 0.00017,
+     "changed": true
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.06916,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0.05903,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/crm-customers-new",
+    "/new-customer-crm",
+    "/quotations-new"
+   ]
+  },
+  "form-utils.css": {
+   "loadedOn": 8,
+   "tested": [
+    {
+     "route": "/crm-customers-new",
+     "ratio": 0.00019,
+     "where": "light-1280",
+     "noise": 0.00017,
+     "changed": false
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.07402,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0.0001,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/crm-customers-new",
+    "/new-customer-crm",
+    "/quotations-new"
+   ]
+  },
+  "grid-toolbar.css": {
+   "loadedOn": 17,
+   "tested": [
+    {
+     "route": "/grid-toolbar",
+     "ratio": 0.10203,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.05386,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/master-detail-v2",
+     "ratio": 0.24804,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/grid-toolbar",
+    "/balance-sheet",
+    "/master-detail-v2"
+   ]
+  },
+  "hero-strip.css": {
+   "loadedOn": 7,
+   "tested": [
+    {
+     "route": "/hero-strip",
+     "ratio": 0.40975,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.15723,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.08866,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/hero-strip",
+    "/balance-sheet",
+    "/customer-master-detail-material"
+   ]
+  },
+  "highlight.css": {
+   "loadedOn": 6,
+   "tested": [
+    {
+     "route": "/highlight",
+     "ratio": 0.05072,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.09313,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations",
+     "ratio": 0.22577,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/highlight",
+    "/balance-sheet",
+    "/quotations"
+   ]
+  },
+  "input-group.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/input-group",
+     "ratio": 0.01123,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/input-group"
+   ]
+  },
+  "input-otp.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/input-otp",
+     "ratio": 0.11586,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/two-step-verification",
+     "ratio": 0.10884,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/input-otp",
+    "/two-step-verification"
+   ]
+  },
+  "item-listing-matrix-view.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "key-value-item.css": {
+   "loadedOn": 7,
+   "tested": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/key-value-list",
+     "ratio": 0.25467,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.25184,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/invoice-detail",
+    "/key-value-list",
+    "/quotation-detail"
+   ]
+  },
+  "key-value-pair.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/key-value-pairs",
+     "ratio": 0.06724,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/key-value-pairs"
+   ]
+  },
+  "language-selector.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/sign-in",
+     "ratio": 0,
+     "where": "",
+     "noise": 0.00017,
+     "changed": false
+    },
+    {
+     "route": "/sign-up",
+     "ratio": 0.00323,
+     "where": "dark-1280",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/sign-in",
+    "/sign-up"
+   ]
+  },
+  "line-item-editor.css": {
+   "loadedOn": 3,
+   "tested": [
+    {
+     "route": "/line-item-editor",
+     "ratio": 0.09793,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/quotations-new",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/sales-invoices-new",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/line-item-editor",
+    "/quotations-new",
+    "/sales-invoices-new"
+   ]
+  },
+  "listing-bundle.css": {
+   "loadedOn": 14,
+   "tested": [
+    {
+     "route": "/listing-bundle",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.03445,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/listing-bundle",
+    "/balance-sheet",
+    "/invoice-detail"
+   ]
+  },
+  "live-preview-card.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "master-detail-v2.css": {
+   "loadedOn": 15,
+   "tested": [
+    {
+     "route": "/master-detail-v2",
+     "ratio": 0.13202,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0.24202,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/master-detail-v2",
+    "/balance-sheet",
+    "/item-groups"
+   ]
+  },
+  "material-app-bar.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/material-app-bar",
+     "ratio": 0.08553,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/",
+     "ratio": 0.10855,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0.07881,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/material-app-bar",
+    "/",
+    "/form-layout"
+   ]
+  },
+  "material-header.css": {
+   "loadedOn": 26,
+   "tested": [
+    {
+     "route": "/material-header",
+     "ratio": 0.09751,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.13252,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0.2315,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/material-header",
+    "/access-control",
+    "/item-groups"
+   ]
+  },
+  "menu.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/context-menu",
+     "ratio": 0.04451,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/menu-bar",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "noise": 0.00017,
+     "changed": true
+    },
+    {
+     "route": "/",
+     "ratio": 0.07483,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/context-menu",
+    "/menu-bar",
+    "/"
+   ]
+  },
+  "mobile-grid.css": {
+   "loadedOn": 14,
+   "tested": [
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.00071,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25378,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/orders-master-detail",
+     "ratio": 0.0052,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/invoice-detail",
+    "/orders-master-detail"
+   ]
+  },
+  "notfound-page.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/invoice-approval",
+     "ratio": 0.10064,
+     "where": "dark-390",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/invoice-approval"
+   ]
+  },
+  "page-size-selector.css": {
+   "loadedOn": 17,
+   "tested": [
+    {
+     "route": "/page-size-selector",
+     "ratio": 0.03707,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/page-size-selector",
+    "/balance-sheet",
+    "/invoice-detail"
+   ]
+  },
+  "pagination.css": {
+   "loadedOn": 18,
+   "tested": [
+    {
+     "route": "/pagination",
+     "ratio": 0.06809,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/pagination",
+    "/balance-sheet",
+    "/item-groups"
+   ]
+  },
+  "panel.css": {
+   "loadedOn": 21,
+   "tested": [
+    {
+     "route": "/panel",
+     "ratio": 0.09369,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoices-new",
+     "ratio": 0.04275,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/panel",
+    "/access-control",
+    "/invoices-new"
+   ]
+  },
+  "preview.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/preview",
+     "ratio": 0.07691,
+     "where": "dark-390",
+     "noise": 0.00017,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.44061,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/preview",
+    "/balance-sheet"
+   ]
+  },
+  "reset-password-page.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/reset-password",
+     "ratio": 0.31004,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/reset-password"
+   ]
+  },
+  "ribbon.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/ribbons",
+     "ratio": 0.13522,
+     "where": "dark-390",
+     "noise": 0.00307,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/ribbons"
+   ]
+  },
+  "separator.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/separator",
+     "ratio": 0.04727,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/separator"
+   ]
+  },
+  "sheet.css": {
+   "loadedOn": 0,
+   "tested": []
+  },
+  "shell-color-themes.css": {
+   "loadedOn": 125,
+   "tested": [
+    {
+     "route": "/",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/form-layout",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/price-list",
+     "ratio": 0.00017,
+     "where": "light-1280",
+     "noise": 0.00017,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/",
+    "/form-layout",
+    "/price-list"
+   ]
+  },
+  "signin-page.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/sign-in",
+     "ratio": 0.08584,
+     "where": "light-390",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/sign-in"
+   ]
+  },
+  "signup-page.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/sign-up",
+     "ratio": 0.0824,
+     "where": "light-390",
+     "noise": 0.00017,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/sign-up"
+   ]
+  },
+  "status-badge.css": {
+   "loadedOn": 4,
+   "tested": [
+    {
+     "route": "/status-badge",
+     "ratio": 0.12913,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.03175,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0.09496,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/status-badge",
+    "/invoice-detail",
+    "/item-groups"
+   ]
+  },
+  "stepper.css": {
+   "loadedOn": 3,
+   "tested": [
+    {
+     "route": "/flow-stepper",
+     "ratio": 0.07013,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.05071,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/wizard-mobile",
+     "ratio": 0.05071,
+     "where": "light-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/flow-stepper",
+    "/wizard-desktop",
+    "/wizard-mobile"
+   ]
+  },
+  "sticky-action-bar.css": {
+   "loadedOn": 9,
+   "tested": [
+    {
+     "route": "/sales-invoices-new",
+     "ratio": 0.02532,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.01234,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.00996,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/access-control",
+    "/new-customer-crm",
+    "/sales-invoices-new"
+   ]
+  },
+  "tag.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/tag",
+     "ratio": 0.09425,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/responsive-div-slot",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/tag",
+    "/responsive-div-slot"
+   ]
+  },
+  "threshold-alert-listing.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/threshold-breakdown-listing",
+     "ratio": 0.08472,
+     "where": "light-390",
+     "noise": 0.00307,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/threshold-breakdown-listing"
+   ]
+  },
+  "threshold-breakdown-listing.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/threshold-breakdown-listing",
+     "ratio": 0.08987,
+     "where": "light-390",
+     "noise": 0.00307,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/threshold-breakdown-listing"
+   ]
+  },
+  "timeline.css": {
+   "loadedOn": 3,
+   "tested": [
+    {
+     "route": "/timeline-stepper",
+     "ratio": 0.00017,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/customer-master-detail",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/kanban-board",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/timeline-stepper",
+    "/customer-master-detail",
+    "/kanban-board"
+   ]
+  },
+  "toolbar.css": {
+   "loadedOn": 14,
+   "tested": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.14094,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    },
+    {
+     "route": "/orders-master-detail",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/balance-sheet",
+    "/invoice-detail",
+    "/orders-master-detail"
+   ]
+  },
+  "totals-card.css": {
+   "loadedOn": 4,
+   "tested": [
+    {
+     "route": "/totals-card",
+     "ratio": 0.21288,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail",
+     "ratio": 0.07608,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.0307,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/totals-card",
+    "/customer-master-detail",
+    "/customer-master-detail-material"
+   ]
+  },
+  "totals-gauge.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/totals-card",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/totals-card"
+   ]
+  },
+  "transfer-list.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/transfer-list",
+     "ratio": 0.05942,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/transfer-list"
+   ]
+  },
+  "two-step-verification-page.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/two-step-verification",
+     "ratio": 0.3101,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/two-step-verification"
+   ]
+  },
+  "wizard-frame.css": {
+   "loadedOn": 2,
+   "tested": [
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.05692,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    },
+    {
+     "route": "/wizard-mobile",
+     "ratio": 0.05692,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/wizard-desktop",
+    "/wizard-mobile"
+   ]
+  },
+  "access-control-editor-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/access-control",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/access-control"
+   ]
+  },
+  "comparison-matrix-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/comparison-matrix",
+     "ratio": 0.74573,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/comparison-matrix"
+   ]
+  },
+  "item-groups-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/item-groups",
+     "ratio": 0.13361,
+     "where": "light-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/item-groups"
+   ]
+  },
+  "new-customer-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0,
+     "where": "",
+     "noise": 0,
+     "changed": false
+    }
+   ],
+   "pick": [
+    "/new-customer-crm"
+   ]
+  },
+  "responsive-div-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/responsive-div",
+     "ratio": 0.36587,
+     "where": "dark-1280",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/responsive-div"
+   ]
+  },
+  "responsive-layouts-demo.css": {
+   "loadedOn": 1,
+   "tested": [
+    {
+     "route": "/responsive-layouts-preview",
+     "ratio": 0.00621,
+     "where": "dark-390",
+     "noise": 0,
+     "changed": true
+    }
+   ],
+   "pick": [
+    "/responsive-layouts-preview"
+   ]
+  }
+ },
+ "verify": {
+  "grid-cell.css": {
+   "routes": 1,
+   "errors": 0,
+   "changed": []
+  },
+  "fab-menu.css": {
+   "routes": 1,
+   "errors": 0,
+   "changed": []
+  },
+  "totals-gauge.css": {
+   "routes": 1,
+   "errors": 0,
+   "changed": []
+  },
+  "access-control-editor-demo.css": {
+   "routes": 1,
+   "errors": 0,
+   "changed": []
+  },
+  "new-customer-demo.css": {
+   "routes": 1,
+   "errors": 0,
+   "changed": []
+  },
+  "timeline.css": {
+   "routes": 3,
+   "errors": 0,
+   "changed": []
+  },
+  "document-row-lit-renderer.css": {
+   "routes": 15,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/orders-master-detail",
+     "ratio": 0.14671,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/lit-renderer-builder",
+     "ratio": 0.0581,
+     "where": "dark-390",
+     "changed": true
+    }
+   ]
+  },
+  "buttons.css": {
+   "routes": 51,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.16045,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/master-detail-v2",
+     "ratio": 0.08313,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/transfer-list",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/quotations",
+     "ratio": 0.06547,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/button",
+     "ratio": 0.03533,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/button-group",
+     "ratio": 0.00345,
+     "where": "light-390",
+     "changed": true
+    }
+   ]
+  },
+  "utilities.css": {
+   "routes": 117,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.25184,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/quotations",
+     "ratio": 0.22338,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/bills-master-detail",
+     "ratio": 0.20691,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/orders-master-detail",
+     "ratio": 0.18443,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/master-detail-v2",
+     "ratio": 0.17714,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail-material",
+     "ratio": 0.15702,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/icon-badge",
+     "ratio": 0.13727,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/customer-master-detail",
+     "ratio": 0.11428,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/footer",
+     "ratio": 0.09848,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/bean-input-form",
+     "ratio": 0.09579,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.08819,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/wizard-mobile",
+     "ratio": 0.08819,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/badge",
+     "ratio": 0.05183,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/viewmode",
+     "ratio": 0.04599,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/tag",
+     "ratio": 0.01627,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/row-column-builder",
+     "ratio": 0.01371,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/highlight",
+     "ratio": 0.00759,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/list-item",
+     "ratio": 0.00585,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/bean-listing",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/fab",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/flow-stepper",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/input-group",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/signals",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/status-badge",
+     "ratio": 0.00071,
+     "where": "light-1280",
+     "changed": true
+    }
+   ]
+  },
+  "mobile-native.css": {
+   "routes": 125,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/suppliers",
+     "ratio": 0.20554,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.13414,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/lazy-component",
+     "ratio": 0.07452,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/bills-master-detail",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/kanban-board",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/list-item",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/lit-renderer-builder",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/master-detail",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/native-button",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/new-customer-crm",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/price-list",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/threshold-breakdown-listing",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/accordion",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/avatar",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/comparison-matrix",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/empty",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/flow-stepper",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/input-otp",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/layout",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/menu-bar",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/responsive-div",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/row-column-builder",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/signals",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/suppliers-new",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/tabs",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/wizard-mobile",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    }
+   ]
+  },
+  "view-modes.css": {
+   "routes": 125,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/quotation-detail",
+     "ratio": 0.25184,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/quotations",
+     "ratio": 0.22338,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/suppliers",
+     "ratio": 0.20554,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/balance-sheet",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/bean-input-form",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/breadcrumb",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/bulk-item-picker-dialog",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/div",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/icon-badge",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/input-group",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/kanban-board",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/lit-renderer-builder",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/master-detail-v2",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/title",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/threshold-breakdown-listing",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/viewmode-context",
+     "ratio": 0.00469,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/alert-dialog",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/bills-master-detail",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/bean-listing",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/calendar",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/chart-of-accounts",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/crm-customers-new",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/empty",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/fab",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/footer",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/entity-form-panel",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/highlight",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/inputs",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/item-groups",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/key-value-list",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/material-app-bar",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/native-look-demo",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/products-new",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/responsive-div",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/sales-orders-new",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/single-select",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/status-badge",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/validatable-input",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/wizard-desktop",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/lazy-component",
+     "ratio": 0.00088,
+     "where": "dark-390",
+     "changed": true
+    }
+   ]
+  },
+  "shell-color-themes.css": {
+   "routes": 125,
+   "errors": 0,
+   "changed": [
+    {
+     "route": "/VaadinIcon",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/access-control",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/alert-dialog",
+     "ratio": 0.07394,
+     "where": "light-390",
+     "changed": true
+    },
+    {
+     "route": "/app-shell-layout",
+     "ratio": 0.20091,
+     "where": "light-1280",
+     "changed": true
+    },
+    {
+     "route": "/card",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    },
+    {
+     "route": "/invoice-detail",
+     "ratio": 0.25386,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/lazy-component",
+     "ratio": 0.00092,
+     "where": "dark-390",
+     "changed": true
+    },
+    {
+     "route": "/tooltip",
+     "ratio": 0.00307,
+     "where": "dark-1280",
+     "changed": true
+    }
+   ]
+  }
+ }
+}

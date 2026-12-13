@@ -4,7 +4,6 @@ import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.Components;
-import com.holonplatform.vaadin.flow.components.css.CSSUtility;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -134,7 +133,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
 
     private DemoExample desktopExample() {
         Div masterDiv = new Div();
-        masterDiv.addClassNames("card", CSSUtility.Common.FLEX_GROW_1);
+        masterDiv.addClassNames("card", "flex-grow-1");
         masterDiv.add(
                 new H3("Customers"),
                 new Paragraph("Alice Johnson"),
@@ -143,24 +142,24 @@ public class MasterDetailConfiguratorDemoView extends Div {
         );
 
         Div detailDiv = new Div();
-        detailDiv.addClassNames("card", CSSUtility.Common.FLEX_GROW_1);
+        detailDiv.addClassNames("card", "flex-grow-1");
         detailDiv.add(
                 new H3("Details"),
                 new Paragraph("Select a customer on the left to view their profile.")
         );
 
         MasterDetailLayout<DemoOrder> layout = MasterDetailBuilder.create(DemoOrder.class)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .desktop(masterDiv, detailDiv)
                 .build();
 
         return new DemoExample("desktop(Div, Div) — explicit side-by-side panels", layout, """
                  MasterDetailLayout<DemoOrder> layout = MasterDetailBuilder.create(DemoOrder.class)
-                        .styleName(CSSUtility.Common.D_FLEX)
-                        .styleName(CSSUtility.Common.FLEX_ROW)
-                        .styleName(CSSUtility.Common.GAP_3)
+                        .styleName("d-flex")
+                        .styleName("flex-row")
+                        .styleName("gap-3")
                         .desktop(masterDiv, detailDiv)
                         .build();
                 """);
@@ -206,9 +205,9 @@ public class MasterDetailConfiguratorDemoView extends Div {
                 .selectedIndex(0);
 
         MasterDetailLayout<DemoOrder> layout = MasterDetailBuilder.create(DemoOrder.class)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .master(m -> m
                     .listing(l -> l
                         .columns("id", "customer", "product", "amount", "status")
@@ -225,13 +224,13 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         }))
                     .selectionKey(DemoOrder::getId)
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     .withDetailSync((DemoOrder o) ->
                             selectionLabel.setText("Order #" + o.getId() + " — " + o.getCustomer()))
                     .materialHeader(h -> h.headline("Order Details"))
                     .content(selectionLabel, signalLabel, tabs.buildHorizontal())
-                    .styleName("card", CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("card", "flex-grow-1"))
                 .build();
 
         // selectionSignal() — reactive binding; no imperative handler needed for this label
@@ -246,19 +245,20 @@ public class MasterDetailConfiguratorDemoView extends Div {
         // Runtime operation buttons — call these post-build from button handlers or after a save.
         // For initial selection prefer withAutoSelect(), which drives selectFirst/restoreFromUrl itself.
         var selectFirstBtn = new Button("selectFirst(DESKTOP)", e -> layout.selectFirst(ViewMode.DESKTOP));
-        selectFirstBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        selectFirstBtn.addThemeVariants(ButtonVariant.SMALL);
         var clearBtn = new Button("clearSelection()", e -> layout.clearSelection());
-        clearBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        clearBtn.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
         var notifyBtn = new Button("notifyDataChanged()", e -> layout.notifyDataChanged());
-        notifyBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST, ButtonVariant.LUMO_TERTIARY);
+        notifyBtn.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+        notifyBtn.addThemeName("contrast");
 
         var opsRow = new Div(new Span("Runtime ops:"), selectFirstBtn, clearBtn, notifyBtn);
-        opsRow.addClassNames(CSSUtility.Common.D_FLEX, CSSUtility.Common.GAP_2,
-                CSSUtility.Common.ALIGN_ITEMS_CENTER, CSSUtility.Common.MB_2);
+        opsRow.addClassNames("d-flex", "gap-2",
+                "align-items-center", "mb-2");
 
         var container = new Div(opsRow, layout);
-        container.addClassName(CSSUtility.Common.D_FLEX);
-        container.addClassName(CSSUtility.Common.FLEX_COLUMN);
+        container.addClassName("d-flex");
+        container.addClassName("flex-column");
 
         return new DemoExample(
                 "Live sync — typed builder, listing(), LazyTabs, selectionSignal(), runtime ops", container, """
@@ -344,18 +344,18 @@ public class MasterDetailConfiguratorDemoView extends Div {
 
     private DemoExample fluentNodeExample() {
         Button addBtn = new Button("New", VaadinIcon.PLUS.create());
-        addBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+        addBtn.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         Button filterBtn = new Button("Filter", VaadinIcon.FILTER.create());
-        filterBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+        filterBtn.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
 
         Button saveBtn = new Button("Save");
-        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveBtn.addThemeVariants(ButtonVariant.PRIMARY);
         Button cancelBtn = new Button("Cancel");
 
         MasterDetailLayout<DemoOrder> layout = MasterDetailBuilder.create(DemoOrder.class)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .master(m -> m
                     .materialHeader(h -> h
                         .headline("Products")
@@ -369,7 +369,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .footer(f -> f
                         .details(new Span("4 products")))
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     .materialHeader(h -> h
                         .headline("Wireless Mouse")
@@ -383,7 +383,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .footer(f -> f
                         .actions(new Button("View History"), new Button("Export"))
                         .withoutBorder())
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .build();
 
         return new DemoExample(
@@ -428,16 +428,16 @@ public class MasterDetailConfiguratorDemoView extends Div {
         var activeSpan   = new Span("—");
 
         MasterDetailLayout<Product> layout = MasterDetailBuilder.create(Product.class)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .master(m -> m
                     .listing(l -> l
                         .columns("id", "name", "category", "price", "active")
                         .fetch((q, text, sort) -> productService.fetch(q.getOffset(), q.getLimit(), text)))
                     .selectionKey(Product::getId)
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     // Each call registers an independent handler — all fire on every row click
                     .withDetailSync((Product p) -> nameSpan.setText(p.getName()))
@@ -451,7 +451,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         labelRow("Price",    priceSpan),
                         labelRow("Status",   activeSpan)
                     )
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .build();
 
         return new DemoExample(
@@ -491,8 +491,8 @@ public class MasterDetailConfiguratorDemoView extends Div {
     private DemoExample configureExistingLayoutExample() {
         // Live demo: configure(existingLayout, beanType)
         var existingLayout = new MasterDetailLayout<DemoOrder>();
-        existingLayout.addClassNames(CSSUtility.Common.D_FLEX, CSSUtility.Common.FLEX_ROW,
-                CSSUtility.Common.GAP_3);
+        existingLayout.addClassNames("d-flex", "flex-row",
+                "gap-3");
 
         var detailLabel = new Span("← Select an order");
 
@@ -504,13 +504,13 @@ public class MasterDetailConfiguratorDemoView extends Div {
                                 .skip(q.getOffset()).limit(q.getLimit())))
                     .selectionKey(DemoOrder::getId)
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     .withDetailSync((DemoOrder o) -> detailLabel.setText(
                             "Order #" + o.getId() + ": " + o.getCustomer() + " — " + o.getProduct()))
                     .materialHeader(h -> h.headline("Selected Order"))
                     .content(detailLabel)
-                    .styleName(CSSUtility.Common.FLEX_GROW_1));
+                    .styleName("flex-grow-1"));
 
         return new DemoExample(
                 "configure(existingLayout) — reconfigure pattern; withUrlSync deep-link (code snippet)",
@@ -664,9 +664,9 @@ public class MasterDetailConfiguratorDemoView extends Div {
         var detailStatus = new Span("—");
 
         MasterDetailLayout<PropertyBox> layout = Components.masterDetail(ORDER_SET)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .master(m -> m
                     .listing(l -> l
                         .columnHeader("customer", "Customer")
@@ -684,7 +684,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                             return stream.skip(q.getOffset()).limit(q.getLimit());
                         }))
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     .withDetailSync((PropertyBox pb) -> {
                         detailName.setText(pb.getValue(ORDER_CUSTOMER));
@@ -697,7 +697,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                             labelRow("Customer", detailName),
                             labelRow("Amount",   detailAmount),
                             labelRow("Status",   detailStatus))
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .build();
 
         return new DemoExample(
@@ -769,9 +769,9 @@ public class MasterDetailConfiguratorDemoView extends Div {
         var accentDesc  = new Span();
 
         MasterDetailLayout<DemoOrder> layout = MasterDetailBuilder.create(DemoOrder.class)
-                .styleName(CSSUtility.Common.D_FLEX)
-                .styleName(CSSUtility.Common.FLEX_ROW)
-                .styleName(CSSUtility.Common.GAP_3)
+                .styleName("d-flex")
+                .styleName("flex-row")
+                .styleName("gap-3")
                 .withAccentColorProvider(order -> switch (order.getStatus()) {
                     case "DELIVERED"  -> MasterDetailAccent.SUCCESS.cssClass();
                     case "SHIPPED"    -> MasterDetailAccent.INFO.cssClass();
@@ -796,7 +796,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                         }))
                     .selectionKey(DemoOrder::getId)
                     .card()
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .detail(d -> d
                     .withDetailSync((DemoOrder o) -> {
                         statusLabel.setText("Status: " + o.getStatus());
@@ -805,7 +805,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     })
                     .materialHeader(h -> h.headline("Order Detail"))
                     .content(hintLabel, statusLabel, accentDesc)
-                    .styleName(CSSUtility.Common.FLEX_GROW_1))
+                    .styleName("flex-grow-1"))
                 .build();
 
         return new DemoExample(
@@ -857,7 +857,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
 
     private static Div labelRow(String label, Span value) {
         var row = new Div(new Span(label + ": "), value);
-        row.addClassNames(CSSUtility.Common.D_FLEX, CSSUtility.Common.GAP_2);
+        row.addClassNames("d-flex", "gap-2");
         return row;
     }
 }

@@ -174,7 +174,7 @@ public class ClipboardAwareFileReceiver extends Component implements AIFileRecei
     private void showFeedback(String message) {
         getUI().ifPresent(ui -> ui.access(() -> {
             Notification notification = Notification.show(message, 3000, Notification.Position.BOTTOM_START);
-            notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+            notification.addThemeVariants(NotificationVariant.INFO);
         }));
     }
 

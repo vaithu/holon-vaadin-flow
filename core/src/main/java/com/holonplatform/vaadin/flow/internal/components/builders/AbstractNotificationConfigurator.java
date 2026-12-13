@@ -177,7 +177,7 @@ public abstract class AbstractNotificationConfigurator<C extends NotificationCon
 
     private Button createCloseBtn() {
         final Button closeButton = ButtonBuilder.create()
-                .icon(new Icon("lumo", "cross"))
+                .icon(new Icon("vaadin", "close"))
                 .styleName("btn--tertiary-inline")
                 .styleName("notification__close-btn")
                 .ariaLabel(LocalizationProvider.localize("Close", "notification.close_aria"))

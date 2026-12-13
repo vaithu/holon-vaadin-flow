@@ -21,6 +21,7 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
+import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.SingleSelect;
 import com.holonplatform.vaadin.flow.components.ValidatableSingleSelect;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
@@ -64,9 +65,9 @@ public interface OptionsSingleSelectConfigurator<T, ITEM, B extends OptionsSingl
 	 * <p>Most commonly used to switch between the default horizontal layout and a
 	 * vertical layout:</p>
 	 * <pre>{@code
-	 * Components.input.singleOptionSelect(Status.class)
+	 * Input.singleOptionSelect(Status.class)
 	 *     .items(Status.values())
-	 *     .withThemeVariants(RadioGroupVariant.LUMO_VERTICAL)
+	 *     .withThemeVariants(RadioGroupVariant.HELPER_ABOVE_FIELD)
 	 *     .build();
 	 * }</pre>
 	 *

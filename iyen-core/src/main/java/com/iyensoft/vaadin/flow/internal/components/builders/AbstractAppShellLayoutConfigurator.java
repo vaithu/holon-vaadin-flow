@@ -1,7 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
-import com.iyensoft.vaadin.flow.components.ShellColor;
 import com.iyensoft.vaadin.flow.components.builders.AppShellLayoutConfigurator;
 import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.Component;
@@ -21,7 +20,7 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.theme.lumo.Lumo;
+import com.holonplatform.vaadin.flow.components.utils.ColorSchemeSupport;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,9 +41,6 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
     private String brandVersion;
     private Class<? extends Component> brandView;
     private Component brandLogo;
-
-    // color theme
-    private ShellColor colorTheme;
 
     // search
     private String searchPlaceholder;
@@ -116,15 +112,6 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         this.brandView    = homeView;
         return getConfigurator();
     }
-
-    // ── Color theme ─────────────────────────────────────────────────────────────────
-
-    @Override
-    public C colorTheme(ShellColor color) {
-        this.colorTheme = Objects.requireNonNull(color, "color");
-        return getConfigurator();
-    }
-
 
     // ── Search ─────────────────────────────────────────────────────────────────────
 
@@ -236,10 +223,6 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
     // ── Core wiring ────────────────────────────────────────────────────────────────
 
     protected void applyTo(AppLayout layout) {
-        if (colorTheme != null) {
-            layout.getElement().getClassList().add(colorTheme.cssClassName());
-        }
-
         var appBar = new MaterialAppBar();
 
         // DrawerToggle — always first in the leading slot when a drawer is configured.
@@ -258,8 +241,6 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             brandWrap.addClassName("app-bar__brand");
 
             if (brandLogo != null) {
-                com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport
-                        .require(brandLogo, "shell-color-themes.css");
                 brandLogo.addClassName("app-bar__brand-logo");
                 brandWrap.add(brandLogo);
             }
@@ -316,7 +297,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
 
             var inMenuBarMode = new boolean[]{false};
             var layoutToggleBtn = new Button(VaadinIcon.GRID.create());
-            layoutToggleBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+            layoutToggleBtn.addThemeVariants(ButtonVariant.TERTIARY);
             layoutToggleBtn.addClassName("app-bar__action-btn");
             layoutToggleBtn.addClassName("app-bar__layout-toggle");
             layoutToggleBtn.getElement().setAttribute("title", "Switch to top navigation bar");
@@ -344,7 +325,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         // 2. Notification bell
         if (showNotifications) {
             var notifBtn = new Button(VaadinIcon.BELL.create());
-            notifBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+            notifBtn.addThemeVariants(ButtonVariant.TERTIARY);
             notifBtn.addClassName("app-bar__action-btn");
 
             var notifWrap = new Div(notifBtn);
@@ -363,7 +344,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         // 3. Language selector
         if (!languageItems.isEmpty()) {
             var langBtn = new Button(VaadinIcon.GLOBE.create());
-            langBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+            langBtn.addThemeVariants(ButtonVariant.TERTIARY);
             langBtn.addClassName("app-bar__action-btn");
             var menu = new ContextMenu(langBtn);
             menu.setOpenOnClick(true);
@@ -374,25 +355,16 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         // 4. Theme toggle
         if (themeToggle) {
             var themeBtn = new Button(VaadinIcon.MOON.create());
-            themeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+            themeBtn.addThemeVariants(ButtonVariant.TERTIARY);
             themeBtn.addClassName("app-bar__action-btn");
 
             themeBtn.addClickListener(e -> {
                 var ui = e.getSource().getUI().orElseThrow();
-                var themeList = ui.getElement().getThemeList();
-                if (themeList.contains(Lumo.DARK)) {
-                    themeList.remove(Lumo.DARK);
-                    themeBtn.setIcon(VaadinIcon.MOON.create());
-                    ui.getPage().executeJs(
-                            "document.documentElement.style.colorScheme='light';" +
-                            "try{localStorage.setItem('vaadin-theme','light')}catch(_){}");
-                } else {
-                    themeList.add(Lumo.DARK);
-                    themeBtn.setIcon(VaadinIcon.SUN.create());
-                    ui.getPage().executeJs(
-                            "document.documentElement.style.colorScheme='dark';" +
-                            "try{localStorage.setItem('vaadin-theme','dark')}catch(_){}");
-                }
+                boolean dark = !ColorSchemeSupport.isDark(ui);
+                ColorSchemeSupport.setDark(ui, dark);
+                themeBtn.setIcon((dark ? VaadinIcon.SUN : VaadinIcon.MOON).create());
+                ui.getPage().executeJs("try{localStorage.setItem('vaadin-theme',$0)}catch(_){}",
+                        dark ? "dark" : "light");
             });
 
             themeBtn.addAttachListener(e -> e.getUI().getPage().executeJs(
@@ -400,13 +372,13 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                     (function(){
                       var t='';
                       try{t=localStorage.getItem('vaadin-theme')||''}catch(_){}
-                      if(!t) t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+                      if(!t) t='auto';
                       return t;
                     })()
                     """).then(String.class, theme -> {
-                if (Lumo.DARK.equals(theme)) {
-                    e.getUI().getElement().getThemeList().add(Lumo.DARK);
-                    e.getUI().getPage().executeJs("document.documentElement.style.colorScheme='dark'");
+                String scheme = java.util.Set.of("light", "dark", "auto", "mixed").contains(theme) ? theme : "auto";
+                ColorSchemeSupport.setScheme(e.getUI(), scheme);
+                if (ColorSchemeSupport.DARK.equals(scheme) || "mixed".equals(scheme)) {
                     themeBtn.setIcon(VaadinIcon.SUN.create());
                 }
             }));
@@ -454,7 +426,7 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
 
     private static MenuBar buildNavMenuBar(SideNav nav) {
         var menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
-        menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY);
+        menuBar.addThemeVariants(MenuBarVariant.TERTIARY);
         for (SideNavItem item : nav.getItems()) {
             addNavMenuItem(menuBar, item);
         }

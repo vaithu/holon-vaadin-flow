@@ -7,7 +7,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 public class DefaultDeleteButtonBuilder extends AbstractButtonConfigurator<ButtonBuilder> implements ButtonBuilder{
     public DefaultDeleteButtonBuilder() {
         super(new Button());
-        withThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
+        withThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.ERROR);
         title("Delete", "delete.code");
     }
 

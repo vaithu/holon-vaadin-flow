@@ -6,7 +6,7 @@ import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.Responsive;

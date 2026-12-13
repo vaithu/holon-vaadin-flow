@@ -71,7 +71,7 @@ public abstract class AbstractTabSheetConfigurator<C extends TabSheetConfigurato
 
     @Override
     public C bordered() {
-        getComponent().addThemeVariants(TabSheetVariant.LUMO_BORDERED);
+        getComponent().addThemeName("bordered");
         return getConfigurator();
     }
 

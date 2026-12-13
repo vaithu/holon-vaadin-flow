@@ -8,6 +8,7 @@ Chart.js integration module for Vaadin Flow.
 - `ChartJsConfig`: immutable configuration record
 - `ChartType`: supported Chart.js chart types
 - Frontend bridge at `META-INF/resources/frontend/chartjs/holon-chartjs.js`
+- Chart.js 4.6.3 loaded lazily from jsDelivr at runtime
 
 ## Example
 
@@ -87,6 +88,40 @@ var chart = ChartJsSeriesMapper.applyMatrix(
   - shared-tooltip style interaction (`mode = index`, `intersect = false`)
 
 You can still override any default through the typed options builder.
+For Chart.js options not covered by a shortcut, use `nestedProperty(path, value)`.
+This JSON-based API supports static configuration; JavaScript callbacks and
+custom plugin registration require a client-side extension.
+
+## Accessibility and drill-down
+
+Declare an informative accessible summary with `.ariaLabel("Revenue: Jan 12, Feb 19, Mar 7")`.
+The component exposes `role="img"` and does not become a keyboard command or clickable
+drill-down automatically. Provide a separately labelled button or link for a real action,
+and include important values in the summary rather than only naming the chart type.
+
+## Object data and mixed charts
+
+Use `dataPoints(...)` for scatter, bubble, and other object-shaped data, and
+`type(...)` to override the chart type for an individual dataset in a mixed
+chart:
+
+```java
+var points = ChartJsDataset.builder()
+    .name("Observed")
+    .type(ChartType.LINE)
+    .dataPoints(List.of(
+        Map.of("x", 1, "y", 12),
+        Map.of("x", 2, "y", 18)))
+    .build();
+
+var chart = ChartJs.builder(ChartType.BAR,
+        ChartJsData.builder().dataset(points).build())
+    .options(ChartJsOptions.builder()
+        .nestedProperty("scales.y.beginAtZero", true)
+        .build())
+    .height("320px")
+    .build();
+```
 
 ## Vaadin Charts Migration Cheat-Sheet
 
@@ -115,9 +150,6 @@ Use this quick mapping when moving from Vaadin Charts APIs to this `chartjs` mod
 ```bash
 mvn -pl chartjs -am test
 ```
-
-
-
 
 
 

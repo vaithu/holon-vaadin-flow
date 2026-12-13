@@ -2,11 +2,17 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.SheetStack;
 import com.vaadin.flow.component.button.Button;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import com.vaadin.flow.component.grid.Grid;
+import java.util.ArrayList;
+import java.util.List;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -14,13 +20,11 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 
 
 /**
@@ -51,15 +55,16 @@ public class SheetDemoView extends Div {
                 "Mobile-first slide-in panel inspired by shadcn/ui Sheet. " +
                 "Unlike Drawer (which adds touch gestures and drag-to-dismiss), " +
                 "Sheet focuses on a clean CSS slide transition with an optional close/back button in the header. " +
-                "Supports BOTTOM, LEFT, and RIGHT sides; " +
+                "Supports BOTTOM, TOP, LEFT, and RIGHT sides; " +
                 "browser History API integration; lazy content loading; and full-screen mobile expansion.");
 
         var examples = Responsive.flex().column().gapL().build();
 
+        examples.add(fullSlotsExample());
         examples.add(bottomExample());
         examples.add(rightExample());
         examples.add(leftExample());
-        examples.add(fullSlotsExample());
+        examples.add(topExample());
         examples.add(lazyContentExample());
         examples.add(stackedSheetsExample());
 
@@ -140,33 +145,144 @@ public class SheetDemoView extends Div {
     }
 
     private DemoExample fullSlotsExample() {
-        var nameField    = new TextField("Full Name");
-        var emailField   = new TextField("Email");
-        var notesField   = new TextArea("Notes");
-        notesField.setMaxHeight("120px");
+        var customers = new ArrayList<>(List.of(
+                new Customer("Amelia Rhodes", "amelia@northwind.example", "+1 415 555 0134", "Active",
+                        "Prefers email. Renewal due in March."),
+                new Customer("Daniel Okafor", "daniel@contoso.example", "+1 212 555 0172", "Lead",
+                        "Asked for a volume discount quote."),
+                new Customer("Priya Raman", "priya@fabrikam.example", "+44 20 7946 0958", "Active",
+                        "Primary contact for the EMEA account."),
+                new Customer("Lucas Meyer", "lucas@tailspin.example", "+49 30 901820", "Churned",
+                        "Cancelled after pricing change.")));
 
-        var formDiv = new Div(nameField, emailField, notesField);
+        var grid = new Grid<Customer>();
+        grid.addColumn(Customer::getName).setHeader("Name").setAutoWidth(true).setFlexGrow(1);
+        grid.addColumn(Customer::getEmail).setHeader("Email").setAutoWidth(true).setFlexGrow(1);
+        grid.addColumn(Customer::getStatus).setHeader("Status").setAutoWidth(true);
+        grid.setItems(customers);
+        grid.setAllRowsVisible(true);
 
-        var sheet = Sheet.builder(Sheet.Side.RIGHT)
-                .title("Edit Contact")
-                .description("Update the contact's information below. Changes are saved on close.")
-                .content(formDiv)
-                .onOpen(nameField::focus)
-                .onClose(() -> Notification.show("Saved: " + nameField.getValue()))
+        var editing = new Customer[1];
+        var sheetRef = new Sheet[1];
+
+        var panel = EntityFormPanel.<Customer>bean(Customer.class)
+                .properties("name", "email", "phone", "status", "notes")
+                .saveButton(btn -> btn.primary().text("Save changes"), saved -> {
+                    var target = editing[0];
+                    if (target == null) {
+                        return;
+                    }
+                    target.setName(saved.getName());
+                    target.setEmail(saved.getEmail());
+                    target.setPhone(saved.getPhone());
+                    target.setStatus(saved.getStatus());
+                    target.setNotes(saved.getNotes());
+                    grid.getDataProvider().refreshItem(target);
+                    Notification.show("Saved " + target.getName());
+                    sheetRef[0].close();
+                })
+                .clearButton(btn -> btn.text("Reset"))
+                .cancelButton(btn -> btn.text("Cancel"), () -> sheetRef[0].close())
                 .build();
 
-        var triggerBtn = new Button("Open Edit Sheet", LumoIcon.EDIT.create());
+        var sheet = Sheet.builder(Sheet.Side.RIGHT)
+                .title("Edit customer")
+                .description("Changes appear in the table as soon as you save.")
+                .content(panel)
+                .divided(true)
+                .build();
+        sheetRef[0] = sheet;
+
+        grid.addItemClickListener(e -> {
+            editing[0] = e.getItem();
+            panel.setBean(editing[0]);
+            sheet.setTitle(editing[0].getName());
+            sheet.open();
+        });
+
+        var wrapper = new Div(new Paragraph("Click a customer to edit their details in a sheet."), grid);
+
+        return new DemoExample("Real-time use case — edit customer details (Binder, validation, footer actions)",
+                wrapper, """
+                EntityFormPanel<Customer> panel = EntityFormPanel.<Customer>bean(Customer.class)
+                    .properties("name", "email", "phone", "status", "notes")
+                    .saveButton(btn -> btn.primary().text("Save changes"), saved -> {
+                        copy(saved, editing);
+                        grid.getDataProvider().refreshItem(editing);   // table updates live
+                        sheet.close();
+                    })
+                    .clearButton(btn -> btn.text("Reset"))
+                    .cancelButton(btn -> btn.text("Cancel"), () -> sheet.close())
+                    .build();
+
+                Sheet sheet = Sheet.builder(Sheet.Side.RIGHT)
+                    .title("Edit customer")
+                    .content(panel)          // buttons live in the panel
+                    .divided(true)
+                    .build();
+
+                grid.addItemClickListener(e -> {
+                    panel.setBean(editing = e.getItem());
+                    sheet.setTitle(editing.getName());
+                    sheet.open();
+                });
+                """);
+    }
+
+    private DemoExample topExample() {
+        var query = new TextField();
+        query.setPlaceholder("Search customers, orders, invoices…");
+        query.setWidthFull();
+        var sheet = Sheet.builder(Sheet.Side.TOP)
+                .title("Search")
+                .content(query)
+                .onOpen(query::focus)
+                .build();
+
+        var triggerBtn = new Button("Open Top Sheet", VaadinIcon.SEARCH.create());
         triggerBtn.addClickListener(e -> sheet.open());
 
-        return new DemoExample("Title + Description + onOpen/onClose callbacks", triggerBtn, """
-                Sheet sheet = Sheet.builder(Sheet.Side.RIGHT)
-                    .title("Edit Contact")
-                    .description("Update the contact's information below.")
-                    .content(nameField, emailField, notesField)
-                    .onOpen(() -> nameField.focus())
-                    .onClose(() -> saveChanges())
+        return new DemoExample("Top (shadcn side=\"top\" — search / announcement)", triggerBtn, """
+                Sheet sheet = Sheet.builder(Sheet.Side.TOP)
+                    .title("Search")
+                    .content(searchField)
+                    .onOpen(searchField::focus)
                     .build();
                 """);
+    }
+
+    /** Editable customer used by the edit-sheet example. */
+    public static class Customer {
+        @NotBlank(message = "Name is required")
+        private String name;
+        @NotBlank(message = "Email is required")
+        @Email(message = "Enter a valid email address")
+        private String email;
+        private String phone;
+        @NotBlank(message = "Status is required")
+        private String status;
+        private String notes;
+
+        public Customer() {}
+
+        public Customer(String name, String email, String phone, String status, String notes) {
+            this.name = name;
+            this.email = email;
+            this.phone = phone;
+            this.status = status;
+            this.notes = notes;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        public String getPhone() { return phone; }
+        public void setPhone(String phone) { this.phone = phone; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getNotes() { return notes; }
+        public void setNotes(String notes) { this.notes = notes; }
     }
 
     private DemoExample lazyContentExample() {

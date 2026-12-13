@@ -24,7 +24,7 @@ import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultDivConfigurator;
-import com.holonplatform.vaadin.flow.internal.lumo.*;
+import com.holonplatform.vaadin.flow.internal.utility.*;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;

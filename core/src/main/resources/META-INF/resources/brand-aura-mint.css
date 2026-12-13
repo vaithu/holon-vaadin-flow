@@ -1,0 +1,154 @@
+/*
+ * Fresh Mint: built exactly like the Acme golden brand (same token set, same surfaces,
+ * hairlines, light sidebar, button and grid sizing); only the palette and font differ.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-light: #009966;
+  --aura-accent-color-dark: #34d399;
+  --aura-background-color-light: #f4f7f6;
+  --aura-background-color-dark: #18181b;
+  --aura-base-font-size: 13;
+  --aura-base-radius: 8;
+  --aura-app-layout-inset: 0px;
+  --aura-app-layout-radius: 0px;
+  --aura-contrast-level: 0.4;
+  --aura-surface-level: 1;
+  --aura-font-family: 'Atkinson Hyperlegible Next', var(--aura-font-family-system);
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-checkbox-font-weight: 500;
+  --vaadin-radio-button-font-weight: 500;
+  --vaadin-grid-header-font-weight: 600;
+
+  --font-display: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-display);
+  --app-font-family-monospace: var(--font-display);
+
+  --brand-text: light-dark(#007a52, #6ee7b7);
+  --btn-primary-bg: light-dark(#009966, #34d399);
+  --btn-primary-bg-hover: light-dark(#007a52, #6ee7b7);
+  --on-brand: light-dark(#ffffff, #052e1f);
+  --surface-0: light-dark(#ffffff, #202026);
+  --surface-1: var(--aura-background-color);
+  --surface-2: light-dark(#f8fafb, #27272a);
+  --text-primary: light-dark(#102019, #ecf3ef);
+  --text-secondary: light-dark(#52605a, #b3c0b9);
+  --text-tertiary: light-dark(#85918b, #8a9892);
+  --comp-border-color: light-dark(#e2e9e5, #34343a);
+  --comp-border-hover: var(--aura-accent-color);
+  --comp-shadow: 0 1px 2px rgb(16 32 25 / 4%), 0 1px 1px rgb(16 32 25 / 3%);
+  --radius: 10px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --vaadin-button-border-radius: 7px;
+  --button-primary-shadow: var(--shadow-xs);
+  --button-outline-shadow: var(--shadow-xs);
+  --shadow-xs: 0 1px 2px rgb(16 32 25 / 4%), 0 1px 1px rgb(16 32 25 / 3%);
+  --shadow-card: var(--shadow-xs);
+  --grid-header-background: var(--surface-2);
+  --grid-header-text-transform: uppercase;
+  --grid-header-letter-spacing: 0.04em;
+  --grid-header-color: var(--text-secondary);
+  --grid-header-font-weight: 600;
+  --grid-header-font-size: 0.65625rem;
+  --grid-body-font-size: 0.78125rem;
+  --grid-search-background: var(--surface-2);
+  --grid-search-border-color: var(--comp-border-color);
+  --grid-search-radius: 8px;
+  --entity-list-card-radius: var(--radius);
+  --zinc-100: light-dark(#eef3f0, #27272a);
+  --zinc-200: light-dark(#e2e9e5, #34343a);
+
+  --btn-h-md: 34px;
+  --vaadin-button-text-color: var(--text-primary);
+  --vaadin-button-font-size: 0.8125rem;
+  --vaadin-button-padding: 0 14px;
+  --vaadin-grid-cell-padding: 10px 14px;
+
+  --sidebar-scheme: light;
+  --sidebar-bg: linear-gradient(var(--surface-0), var(--surface-0));
+  --sidebar-background: var(--surface-0);
+  --sidebar-surface: var(--surface-0);
+  --sidebar-fg: var(--text-secondary);
+  --sidebar-brand-fg: var(--text-primary);
+  --sidebar-muted: var(--text-tertiary);
+  --sidebar-icon-color: var(--text-secondary);
+  --sidebar-hover-bg: var(--surface-2);
+  --sidebar-active-bg: light-dark(#e3f5ed, rgb(52 211 153 / 18%));
+  --sidebar-active-fg: var(--brand-text);
+  --sidebar-active-border: var(--aura-accent-color);
+  --sidebar-active-shadow: none;
+  --sidebar-radius: 9px;
+}
+
+html body {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+html vaadin-button {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+html vaadin-button[theme~="primary"] {
+  --vaadin-button-text-color: var(--on-brand);
+}
+
+html vaadin-button[theme~="tertiary"] {
+  --vaadin-button-text-color: var(--text-secondary);
+  color: var(--text-secondary);
+}
+
+html vaadin-button[theme~="tertiary"]:not([disabled]):hover {
+  --vaadin-button-background: var(--surface-2);
+  --vaadin-button-text-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+html vaadin-button:not([theme~="icon"]) {
+  padding: 0 14px !important;
+  gap: 6px;
+}
+
+html vaadin-button:not([theme~="icon"]) > vaadin-icon {
+  width: 14px;
+  height: 14px;
+}
+
+html vaadin-grid {
+  --vaadin-grid-cell-background-color: var(--surface-0);
+  --vaadin-grid-row-hover-background-color: var(--surface-2);
+  --vaadin-grid-row-selected-background-color: var(--sidebar-active-bg);
+  font-size: 0.78125rem;
+}
+
+html vaadin-grid::part(selected-row-cell) {
+  color: var(--text-primary);
+}
+
+html vaadin-grid::part(selected-row-cell first-column-cell) {
+  box-shadow: inset 3px 0 0 var(--aura-accent-color);
+}
+
+html .chip-btn {
+  background: var(--surface-0);
+  border-color: var(--comp-border-color);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+html .chip-btn--active {
+  background: var(--brand-50);
+  border-color: var(--aura-accent-color);
+}

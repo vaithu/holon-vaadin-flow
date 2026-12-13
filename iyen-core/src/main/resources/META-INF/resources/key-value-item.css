@@ -1,4 +1,4 @@
-﻿/*
+/*
  * key-value-item.css  -  Nexus theme
  *
  * Pixel-perfect implementation of the Nexus key-value design pattern.
@@ -48,12 +48,7 @@
     display:          flex;
     flex-direction:   column;
     background:       var(--surface-0, #ffffff);
-    border:           1px solid var(--slate-200, #e2e8f0);
-    border-radius:    0.875rem;   /* 14px - matches Nexus card radius */
     overflow:         hidden;     /* clips accent bars to the card corners */
-    box-shadow:
-        0 1px 3px rgb(0 0 0 / 0.06),
-        0 1px 2px rgb(0 0 0 / 0.04);
     max-width:        40rem;      /* 640px cap - prevents values flying to far-right edge */
     width:            100%;
 }
@@ -138,7 +133,7 @@
 /* Required asterisk */
 .kv-key[data-required="true"]::after {
     content:             " *";
-    color:               var(--err, #dc2626);
+    color:               var(--err-text);
     margin-inline-start: 0.125rem;
 }
 
@@ -279,6 +274,11 @@
     transition: background-color 120ms ease;
 }
 
+.kv-item.kv-clickable:focus-visible {
+    outline: 2px solid var(--brand-text);
+    outline-offset: -2px;
+}
+
 .kv-item.kv-clickable:hover {
     background-color: rgb(0 0 0 / 0.025);
 }
@@ -312,9 +312,9 @@
     flex-shrink:   0;
 }
 
-.kv-pill.success { background: #f0fdf4; color: #15803d; }
-.kv-pill.warning { background: #fffbeb; color: #b45309; }
-.kv-pill.danger  { background: #fef2f2; color: #b91c1c; }
+.kv-pill.success { background: var(--ok-light, #f0fdf4); color: var(--ok-text, #15803d); }
+.kv-pill.warning { background: var(--warn-light, #fffbeb); color: var(--warn-text, #b45309); }
+.kv-pill.danger  { background: var(--err-light, #fef2f2); color: #b91c1c; }
 .kv-pill.neutral { background: rgb(0 0 0 / 0.06); color: #475569; }
 
 /* =======================================================================
@@ -329,7 +329,7 @@
 }
 
 .kv-delta.up   { color: var(--ok, #16a34a); }
-.kv-delta.down { color: var(--err,  #dc2626); }
+.kv-delta.down { color: var(--err-text); }
 
 /* =======================================================================
  * 11. IDENTITY VALUE (.kv-identity > .kv-avatar + span)
@@ -379,14 +379,16 @@
     vertical-align:  middle;
 }
 
-.kv-copy-btn { background: rgb(0 0 0 / 0.06); color: #64748b; }
-.kv-edit-btn { background: transparent;        color: #94a3b8; }
+.kv-copy-btn { background: rgb(0 0 0 / 0.06); color: var(--text-secondary, #64748b); }
+.kv-edit-btn { background: transparent;        color: var(--text-tertiary, #94a3b8); }
 
 .kv-item.kv-copyable:hover .kv-copy-btn,
-.kv-item.kv-editable:hover .kv-edit-btn { opacity: 1; }
+.kv-item.kv-editable:hover .kv-edit-btn,
+.kv-item.kv-copyable:focus-within .kv-copy-btn,
+.kv-item.kv-editable:focus-within .kv-edit-btn { opacity: 1; }
 
-.kv-copy-btn:hover { background: #ede9fe; color: #6d28d9; }
-.kv-edit-btn:hover { background: transparent; color: #6d28d9; }
+.kv-copy-btn:hover { background: var(--violet-light, #ede9fe); color: var(--violet-text, #6d28d9); }
+.kv-edit-btn:hover { background: transparent; color: var(--violet-text, #6d28d9); }
 
 /* =======================================================================
  * 13. SUMMARY VARIANT (.kv-list.kv-summary)
@@ -454,7 +456,7 @@
 
 .kv-list--inventory .kv-item {
     display: grid;
-    grid-template-columns: 8.125rem minmax(0, 1fr);
+    grid-template-columns: var(--kv-inventory-key-width, 8.125rem) minmax(0, 1fr);
     gap: 0.875rem;
     align-items: baseline;
     padding: 0.375rem 0;
@@ -623,7 +625,7 @@
 
 .kv-list--fields .kv-item.kv-clickable:hover { background-color: rgb(0 0 0 / 0.04); }
 
-.kv-list--fields .kv-key[data-required="true"]::after { color: var(--err, #dc2626); }
+.kv-list--fields .kv-key[data-required="true"]::after { color: var(--err-text); }
 
 @media (max-width: 639px) {
     .kv-list--fields {

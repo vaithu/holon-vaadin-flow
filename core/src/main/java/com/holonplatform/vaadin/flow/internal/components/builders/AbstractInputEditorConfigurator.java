@@ -34,19 +34,19 @@ public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorCo
         StyleSheetSupport.require(horizontalLayout, "utilities.css");
         saveBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("lumo", "checkmark", com.holonplatform.vaadin.flow.internal.lumo.Text.SUCCESS.getClassName()))
+                .icon(smallIcon("vaadin", "check", com.holonplatform.vaadin.flow.internal.utility.Text.SUCCESS.getClassName()))
                 .onClick(event -> showEditButtons(true))
                 .build();
 
         editBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("lumo", "edit", com.holonplatform.vaadin.flow.internal.lumo.Text.PRIMARY.getClassName()))
+                .icon(smallIcon("vaadin", "edit", com.holonplatform.vaadin.flow.internal.utility.Text.PRIMARY.getClassName()))
                 .onClick(event -> showEditButtons(false))
                 .build();
 
         cancelBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("lumo", "cross", com.holonplatform.vaadin.flow.internal.lumo.Text.ERROR.getClassName()))
+                .icon(smallIcon("vaadin", "close", com.holonplatform.vaadin.flow.internal.utility.Text.ERROR.getClassName()))
                 .onClick(event -> showEditButtons(true))
                 .build();
 

@@ -115,6 +115,12 @@ public abstract class AbstractChartJsConfigurator<C extends ChartJsConfigurator<
     // ── ChartJsConfigurator methods ───────────────────────────────────────────
 
     @Override
+    public C ariaLabel(String label) {
+        getComponent().setAriaLabel(label);
+        return getConfigurator();
+    }
+
+    @Override
     public C type(ChartType chartType) {
         getComponent().setType(chartType);
         return getConfigurator();

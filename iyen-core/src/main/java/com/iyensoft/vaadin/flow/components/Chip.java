@@ -47,7 +47,7 @@ public class Chip extends Component implements ClickNotifier<Chip> {
     private static final String CSS_LG     = "chip-btn--lg";
 
     private final Span labelSpan = new Span();
-    private final Span countSpan = new Span();
+    private Span countSpan;
     private boolean    countAttached;
 
     /** Stored localizable label; re-resolved on locale change. */
@@ -111,6 +111,9 @@ public class Chip extends Component implements ClickNotifier<Chip> {
      * @return this
      */
     public Chip withCount(long count) {
+        if (countSpan == null) {
+            countSpan = new Span();
+        }
         countSpan.setText(String.valueOf(count));
         if (!countAttached) {
             countSpan.addClassName(CSS_COUNT);
@@ -186,4 +189,3 @@ public class Chip extends Component implements ClickNotifier<Chip> {
         return this;
     }
 }
-

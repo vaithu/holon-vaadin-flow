@@ -22,6 +22,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.shared.Registration;
 
 /**
  * Runtime equivalent of the {@link StyleSheet} annotation, for code that cannot carry one.
@@ -56,12 +57,21 @@ public final class StyleSheetSupport {
         if (target == null || cssFileNames == null || cssFileNames.length == 0) {
             return;
         }
-        target.getUI().ifPresent(ui -> load(ui, cssFileNames));
-        // AttachEvent#getUI() unwraps an Optional and throws when the component tree the
-        // listener fired for is not attached to a UI (notably in unit tests), so resolve the
-        // UI defensively from the event source instead.
-        target.addAttachListener(event -> event.getSource().getUI()
-                .ifPresent(ui -> load(ui, cssFileNames)));
+        if (target.getUI().isPresent()) {
+            load(target.getUI().get(), cssFileNames);
+            return;
+        }
+        // One-shot: a permanent listener costs an event-bus entry, wrapper and Registration on every component
+        // for the lifetime of the UI. Components are attached to a single UI, so the first attach is enough.
+        // AttachEvent#getUI() unwraps an Optional and throws when the component tree the listener fired for is
+        // not attached to a UI (notably in unit tests), so resolve the UI defensively from the event source.
+        Registration[] self = new Registration[1];
+        self[0] = target.addAttachListener(event -> event.getSource().getUI().ifPresent(ui -> {
+            load(ui, cssFileNames);
+            if (self[0] != null) {
+                self[0].remove();
+            }
+        }));
     }
 
     /**

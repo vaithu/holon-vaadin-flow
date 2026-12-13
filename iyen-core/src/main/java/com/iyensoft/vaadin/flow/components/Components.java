@@ -65,6 +65,7 @@ import com.vaadin.flow.component.ClickNotifier;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HtmlContainer;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
@@ -79,7 +80,6 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.listbox.MultiSelectListBox;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.Scroller.ScrollDirection;
@@ -103,6 +103,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
+import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableFunction;
 
 /**
@@ -198,10 +199,6 @@ public interface Components {
         return FormLayoutConfigurator.configure(layout);
     }
 
-    static FlexLayoutConfigurator.BaseFlexLayoutConfigurator configure(FlexLayout layout) {
-        return FlexLayoutConfigurator.configure(layout);
-    }
-
     static DivConfigurator.BaseDivConfigurator configure(Div div) {
         return DivConfigurator.configure(div);
     }
@@ -283,10 +280,6 @@ public interface Components {
         return TabSheetBuilder.create();
     }
 
-    static TitleBuilder titlePanel() {
-        return TitleBuilder.create();
-    }
-
     static TitleConfigurator.BaseTitleConfigurator titlePanel(HorizontalLayout layout) {
         return TitleConfigurator.configure(layout);
     }
@@ -297,14 +290,6 @@ public interface Components {
 
     static SplitLayoutBuilder splitLayout() {
         return SplitLayoutBuilder.create();
-    }
-
-    static FlexBoxLayoutConfigurator.BaseFlexBoxLayoutConfigurator configure(FlexBoxLayout layout) {
-        return FlexBoxLayoutConfigurator.configure(layout);
-    }
-
-    static FlexBoxLayoutBuilder flexBoxLayout() {
-        return FlexBoxLayoutBuilder.create();
     }
 
     /**
@@ -541,6 +526,54 @@ public interface Components {
      */
     static MaterialAppBarBuilder materialAppBar() {
         return MaterialAppBarBuilder.create();
+    }
+
+    /**
+     * Gets an empty bottom tab bar for the main destinations on phones (iOS tab bar / Material 3 navigation bar).
+     *
+     * @return a new {@link BottomTabBar}
+     */
+    static BottomTabBar bottomTabBar() {
+        return new BottomTabBar();
+    }
+
+    /**
+     * Gets a context menu whose items are created when it opens, not when it is declared. Use it for the menus of a
+     * shell or header (notifications, language, user), which most users never open: it holds no items until then.
+     *
+     * @param target  the component that opens the menu (not null)
+     * @param content fills the menu; called every time the menu is about to open (not null)
+     * @return a new {@link LazyContextMenu}
+     */
+    static LazyContextMenu lazyContextMenu(Component target, SerializableConsumer<ContextMenu> content) {
+        return new LazyContextMenu(target, content);
+    }
+
+    /**
+     * Gets the application navigation drawer, rendered in the browser from a menu declared once as data. It costs
+     * one server-side element per UI however large the menu, where a {@code SideNav} costs a component per item.
+     *
+     * @param model the menu, declared once and shared by every UI (not null)
+     * @return a new {@link AppSideNav}
+     * @see NavModel
+     */
+    static AppSideNav appSideNav(NavModel model) {
+        return new AppSideNav(model);
+    }
+
+    /**
+     * Creates a desktop-only action that switches an app layout between drawer and top-menu navigation.
+     * Add the returned button to the {@link MaterialAppBar} trailing actions.
+     *
+     * @param layout the app layout whose drawer is toggled
+     * @param appBar the app bar that hosts the top menu
+     * @param nav the drawer navigation component to hide or show
+     * @param model the shared navigation model used to build the top menu
+     * @return the toggle action
+     */
+    static DesktopMenuBarToggle desktopMenuBarToggle(
+            AppLayout layout, MaterialAppBar appBar, Component nav, NavModel model) {
+        return new DesktopMenuBarToggle(layout, appBar, nav, model);
     }
 
     /**
@@ -1061,6 +1094,26 @@ public interface Components {
         return StepperConfigurator.configure(stepper);
     }
 
+    /**
+     * Creates a read-only workflow map with positioned nodes and directed links.
+     * Suitable for an entity detail panel or a process explanation.
+     *
+     * @return a new workflow diagram builder
+     */
+    static WorkflowDiagramBuilder workflowDiagram() {
+        return WorkflowDiagramBuilder.create();
+    }
+
+    /**
+     * Configures an existing workflow diagram.
+     *
+     * @param diagram the diagram to configure
+     * @return its configurator
+     */
+    static WorkflowDiagramConfigurator.BaseWorkflowDiagramConfigurator configure(WorkflowDiagram diagram) {
+        return WorkflowDiagramConfigurator.configure(diagram);
+    }
+
     // -----------------------------------------------------------------------
     // Fab (Material Design 3 Floating Action Button)
     // -----------------------------------------------------------------------
@@ -1242,6 +1295,10 @@ public interface Components {
         return ComparisonMatrixBuilder.create(matrix);
     }
 
+    static AccessControlEditorBuilder accessControlEditor() {
+        return AccessControlEditorBuilder.create();
+    }
+
     static <T, P> ItemListingMatrixView<T, P> itemListingMatrixView(
             com.holonplatform.vaadin.flow.components.ItemListing<T, P> listing) {
         return new ItemListingMatrixView<>(listing);
@@ -1358,18 +1415,59 @@ public interface Components {
     }
 
     // -----------------------------------------------------------------------
-    // ResetPasswordPage (generic split reset-password layout, TailAdmin inspired)
+    // ForgotPasswordPage (generic split reset-password layout, TailAdmin inspired)
     // -----------------------------------------------------------------------
 
     /**
-     * Get a {@link ResetPasswordPageBuilder} to create a {@link ResetPasswordPage} — a generic,
+     * Get a {@link ForgotPasswordPageBuilder} to create a {@link ForgotPasswordPage} — a generic,
      * theme-agnostic split reset-password ("forgot password") layout.
      *
      * <pre>{@code
-     * ResetPasswordPage page = Components.resetPasswordPage()
+     * ForgotPasswordPage page = Components.forgotPasswordPage()
      *     .heading("Forgot Your Password?")
      *     .brandingTitle("Acme")
      *     .withResetPasswordListener(e -> sendResetLink(e.getEmail()))
+     *     .build();
+     * }</pre>
+     *
+     * @return a new {@link ForgotPasswordPageBuilder}
+     */
+    static ForgotPasswordPageBuilder forgotPasswordPage() {
+        return ForgotPasswordPageBuilder.create();
+    }
+
+    /**
+     * Get a {@link ForgotPasswordPageBuilder} to build the given {@link ForgotPasswordPage} instance.
+     *
+     * @param forgotPasswordPage the reset-password page to build (not null)
+     * @return a new {@link ForgotPasswordPageBuilder}
+     */
+    static ForgotPasswordPageBuilder forgotPasswordPage(ForgotPasswordPage forgotPasswordPage) {
+        return ForgotPasswordPageBuilder.create(forgotPasswordPage);
+    }
+
+    /**
+     * Get a {@link ForgotPasswordPageConfigurator} to configure an existing {@link ForgotPasswordPage}
+     * instance.
+     *
+     * @param forgotPasswordPage the reset-password page to configure (not null)
+     * @return a {@link ForgotPasswordPageConfigurator.BaseForgotPasswordPageConfigurator}
+     */
+    static ForgotPasswordPageConfigurator.BaseForgotPasswordPageConfigurator configure(
+            ForgotPasswordPage forgotPasswordPage) {
+        return ForgotPasswordPageConfigurator.configure(forgotPasswordPage);
+    }
+
+    // -----------------------------------------------------------------------
+    // ResetPasswordPage (new-password form)
+    // -----------------------------------------------------------------------
+
+    /**
+     * Get a {@link ResetPasswordPageBuilder} to create a {@link ResetPasswordPage}.
+     *
+     * <pre>{@code
+     * ResetPasswordPage page = Components.resetPasswordPage()
+     *     .withPasswordResetListener(e -> updatePassword(e.getPassword()))
      *     .build();
      * }</pre>
      *
@@ -1380,21 +1478,20 @@ public interface Components {
     }
 
     /**
-     * Get a {@link ResetPasswordPageBuilder} to build the given {@link ResetPasswordPage} instance.
+     * Get a {@link ResetPasswordPageBuilder} to configure an existing page.
      *
-     * @param resetPasswordPage the reset-password page to build (not null)
-     * @return a new {@link ResetPasswordPageBuilder}
+     * @param resetPasswordPage the page to build (not null)
+     * @return a new builder
      */
     static ResetPasswordPageBuilder resetPasswordPage(ResetPasswordPage resetPasswordPage) {
         return ResetPasswordPageBuilder.create(resetPasswordPage);
     }
 
     /**
-     * Get a {@link ResetPasswordPageConfigurator} to configure an existing {@link ResetPasswordPage}
-     * instance.
+     * Get a configurator for an existing {@link ResetPasswordPage}.
      *
-     * @param resetPasswordPage the reset-password page to configure (not null)
-     * @return a {@link ResetPasswordPageConfigurator.BaseResetPasswordPageConfigurator}
+     * @param resetPasswordPage the page to configure (not null)
+     * @return a configurator
      */
     static ResetPasswordPageConfigurator.BaseResetPasswordPageConfigurator configure(
             ResetPasswordPage resetPasswordPage) {
@@ -1544,13 +1641,13 @@ public interface Components {
     }
 
     /**
-     * Creates a new {@link ItemLineEditorBuilder} for the given row bean type — a generic,
+     * Creates a new {@link LineItemEditorBuilder} for the given row bean type — a generic,
      * domain-agnostic editable line-item list (invoice lines, quotation lines, shopping cart
      * lines, pawn-ticket appraisal items, purchase-order lines, etc.), driven by pluggable
-     * {@link ItemLineEditor.Column} definitions.
+     * {@link LineItemEditor.Column} definitions.
      *
      * <pre>{@code
-     * ItemLineEditor<InvoiceLine> editor = Components.itemLineEditor(InvoiceLine.class)
+     * LineItemEditor<InvoiceLine> editor = Components.lineItemEditor(InvoiceLine.class)
      *     .title("Invoice Items")
      *     .rowFactory(InvoiceLine::new)
      *     .addColumn(Column.of("description", "Description", line -> descriptionField(line)).flexGrow(2))
@@ -1563,10 +1660,24 @@ public interface Components {
      *
      * @param <T> the row bean type
      * @param itemType the row bean class (not null)
-     * @return a new {@link ItemLineEditorBuilder}
+     * @return a new {@link LineItemEditorBuilder}
      */
-    static <T> ItemLineEditorBuilder<T> itemLineEditor(Class<T> itemType) {
-        return ItemLineEditorBuilder.create(itemType);
+    static <T> LineItemEditorBuilder<T> lineItemEditor(Class<T> itemType) {
+        return LineItemEditorBuilder.create(itemType);
+    }
+
+    /**
+     * Creates a builder of document lines whose columns, taxes and discounts come from configuration and change with
+     * the {@link com.iyensoft.vaadin.flow.lines.LineContext} (country, document type, customer…).
+     *
+     * @param schemaProvider resolves the columns of a context
+     * @param taxEngine      computes the taxes
+     * @return a new {@link com.iyensoft.vaadin.flow.lines.LineEditorBuilder}
+     */
+    static com.iyensoft.vaadin.flow.lines.LineEditorBuilder lineEditor(
+            com.iyensoft.vaadin.flow.lines.LineSchemaProvider schemaProvider,
+            com.iyensoft.vaadin.flow.lines.TaxEngine taxEngine) {
+        return com.iyensoft.vaadin.flow.lines.LineEditor.builder(schemaProvider, taxEngine);
     }
 
     /**
@@ -1687,20 +1798,8 @@ public interface Components {
         return hl();
     }
 
-    static DefaultCloseButtonBuilder closeButton() {
-        return new DefaultCloseButtonBuilder();
-    }
-
-    static DefaultOptionsButtonBuilder optionsButton() {
-        return new DefaultOptionsButtonBuilder();
-    }
-
     static DefaultFormFooter formFooter() {
         return new DefaultFormFooter();
-    }
-
-    static FlexLayoutBuilder flexLayout() {
-        return FlexLayoutBuilder.create();
     }
 
     /**
@@ -1771,6 +1870,15 @@ public interface Components {
     interface dialog {
 
         /**
+         * Get a builder to create a plain dialog with title, body and footer slots.
+         *
+         * @return A new {@link DialogBuilder.PlainDialogBuilder}
+         */
+        static DialogBuilder.PlainDialogBuilder create() {
+            return DialogBuilder.create();
+        }
+
+        /**
          * Get a builder to create a generic message dialog.
          *
          * @return A new {@link MessageDialogBuilder}
@@ -1837,7 +1945,7 @@ public interface Components {
         static void showSave(boolean okToCancelDialog, String text) {
             save(okToCancelDialog)
                     .okButtonConfigurator(baseButtonConfigurator -> {
-                        baseButtonConfigurator.withThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                        baseButtonConfigurator.withThemeVariants(ButtonVariant.PRIMARY);
                         baseButtonConfigurator.text("Save", "save.code");
                     }).text(text)
                     .open();
@@ -3772,6 +3880,42 @@ public interface Components {
     }
 
     /**
+     * Declares a lazy threshold listing, using an alert or compact breakdown presentation.
+     * The builder owns the bundle, Lit renderers, responsive layout and optional summary.
+     *
+     * @return a new threshold listing builder
+     */
+    static ThresholdAlertListing.Builder thresholdListing() {
+        return new ThresholdAlertListing.Builder();
+    }
+
+    /**
+     * Adds an alert-row presentation to a database-backed listing bundle.
+     *
+     * <pre>{@code
+     * var rows = Components.listing(ThresholdAlertListing.Row.class)
+     *     .columns("code")
+     *     .fetch((query, search, sort) -> service.fetchRows(
+     *         query.getOffset(), query.getLimit(), search))
+     *     .virtualScroll()
+     *     .build();
+     * var alerts = Components.thresholdAlertListing(rows, "code", this::handleAlertAction);
+     * }</pre>
+     *
+     * @param listing the listing bundle that owns fetching and search
+     * @param columnKey the key of the column rendered as alert rows
+     * @param actionHandler receives the row and whether its primary or secondary action was activated
+     * @return the alert listing
+     */
+    static ThresholdAlertListing thresholdAlertListing(
+            ListingBundle<ThresholdAlertListing.Row> listing,
+            String columnKey,
+            com.vaadin.flow.function.SerializableBiConsumer<ThresholdAlertListing.Row,
+                    ThresholdAlertListing.Action> actionHandler) {
+        return ThresholdAlertListing.of(listing, columnKey, actionHandler);
+    }
+
+    /**
      * Creates a fluent {@link PropertyListingBundleBuilder} from an explicit set of
      * Holon {@link Property} objects.
      *
@@ -4055,35 +4199,6 @@ public interface Components {
             list.addItem(item);
         }
         return list;
-    }
-
-    // -----------------------------------------------------------------------
-    // LineItemGrid
-    // -----------------------------------------------------------------------
-
-    /**
-     * Creates a new {@link com.iyensoft.vaadin.flow.components.LineItemGrid.Builder}
-     * for a keyboard-centric inline document line-item spreadsheet.
-     *
-     * <p>All rows are rendered without virtual scrolling so the browser's native Tab order
-     * covers every cell. {@code Enter} moves to the same column in the next row (Excel
-     * behaviour). On mobile viewports the table switches automatically to a card-list view
-     * with a {@link com.iyensoft.vaadin.flow.components.Sheet} edit panel.</p>
-     *
-     * <pre>{@code
-     * LineItemGrid grid = Components.lineItemGrid()
-     *     .title("Invoice Lines")
-     *     .withItemSuggestion("Laptop", "SKU-001", 1299.00)
-     *     .withTaxOption("GST 10%", 0.10)
-     *     .withInitialRows(2)
-     *     .build();
-     * }</pre>
-     *
-     * @return a new {@link com.iyensoft.vaadin.flow.components.LineItemGrid.Builder}
-     * @since 10.0.0
-     */
-    static LineItemGrid.Builder lineItemGrid() {
-        return LineItemGrid.builder();
     }
 
     static DivBuilder div() {
@@ -4461,6 +4576,50 @@ public interface Components {
      */
     static EntityCreationFormBuilder entityCreationForm() {
         return EntityCreationFormBuilder.create();
+    }
+
+    // Entity screens
+
+    /**
+     * Creates an {@link EntityListBuilder}: a complete, responsive entity list screen (phone and desktop).
+     * <pre>{@code
+     * Components.entityList(Product.class, productService)
+     *         .title("Products")
+     *         .columns("sku", "name", "price")
+     *         .build();
+     * }</pre>
+     *
+     * @param <T>      the entity type
+     * @param beanType the entity class
+     * @param source   the paged data source
+     * @return a new {@link EntityListBuilder}
+     */
+    static <T> EntityListBuilder<T> entityList(Class<T> beanType, EntityListBuilder.DataSource<T> source) {
+        return EntityListBuilder.create(beanType, source);
+    }
+
+    /**
+     * Creates an {@link EntityDetailBuilder}: a complete, responsive master-detail screen whose master is the
+     * given list declaration.
+     *
+     * @param <T>  the entity type
+     * @param list the list declaration that provides the master
+     * @return a new {@link EntityDetailBuilder}
+     */
+    static <T> EntityDetailBuilder<T> entityDetail(EntityListBuilder<T> list) {
+        return EntityDetailBuilder.create(list);
+    }
+
+    /**
+     * Creates an {@link EntityFormBuilder}: a complete, responsive "create an entity" screen.
+     *
+     * @param <T>     the entity type
+     * @param type    the entity class
+     * @param factory creates an empty entity
+     * @return a new {@link EntityFormBuilder}
+     */
+    static <T> EntityFormBuilder<T> entityForm(Class<T> type, java.util.function.Supplier<T> factory) {
+        return EntityFormBuilder.create(type, factory);
     }
 
 }

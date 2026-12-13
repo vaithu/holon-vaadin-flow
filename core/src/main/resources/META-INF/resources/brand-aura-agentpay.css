@@ -1,0 +1,147 @@
+/*
+ * AgentPay: ink canvas, charcoal surfaces, quiet neutral navigation and cobalt actions.
+ * Dark mode follows the reference; light mode retains the same shapes and hierarchy.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-light: #315efb;
+  --aura-accent-color-dark: #5280ff;
+  --aura-background-color-light: #f5f6f8;
+  --aura-background-color-dark: #090a0c;
+  --aura-app-layout-inset: 0px;
+  --aura-app-layout-radius: 0px;
+  --aura-app-layout-border-width: 0px;
+  --aura-base-font-size: 15;
+  --aura-base-radius: 8;
+  --aura-surface-level: 1;
+  --aura-font-family: 'Inter', var(--aura-font-family-system);
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-grid-header-font-weight: 500;
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --brand-text: light-dark(#315efb, #87a4ff);
+  --btn-primary-bg: #315efb;
+  --btn-primary-bg-hover: #264dd9;
+  --on-brand: #ffffff;
+  --surface-0: light-dark(#ffffff, #14171c);
+  --surface-2: light-dark(#eff1f5, #1a1e24);
+  --surface-3: light-dark(#e8ebf0, #232830);
+  --text-primary: light-dark(#161b24, #f1f3f8);
+  --text-secondary: light-dark(#596271, #a2aab8);
+  --text-tertiary: light-dark(#687181, #858e9d);
+  --text-dim: var(--text-tertiary);
+  --vaadin-text-color: var(--text-primary);
+  --vaadin-text-color-secondary: var(--text-secondary);
+  --vaadin-background-color: var(--surface-0);
+  --vaadin-border-color: light-dark(#d5d9e1, #2b3038);
+  --vaadin-border-color-secondary: light-dark(#e3e6ec, #252930);
+  --comp-border-color: var(--vaadin-border-color);
+  --comp-border-hover: light-dark(#a6afbe, #475161);
+  --line: var(--comp-border-color);
+  --line-soft: var(--vaadin-border-color-secondary);
+  --zinc-100: var(--vaadin-border-color-secondary);
+  --zinc-200: var(--comp-border-color);
+  --zinc-300: var(--comp-border-hover);
+  --zinc-400: var(--text-tertiary);
+  --zinc-500: var(--text-secondary);
+
+  --ok: light-dark(#16875e, #40cc9b);
+  --ok-light: light-dark(#e4f6ed, #17392f);
+  --ok-text: light-dark(#126b49, #53d5a7);
+  --warn: light-dark(#a66a0c, #edb34d);
+  --warn-light: light-dark(#fff3d9, #3c3320);
+  --warn-text: light-dark(#885407, #f1bd5d);
+  --err: light-dark(#cc3d48, #ff717b);
+  --err-light: light-dark(#ffebee, #40252c);
+  --err-text: light-dark(#b32936, #ff858e);
+  --success: var(--ok);
+  --warning: var(--warn);
+  --error: var(--err);
+
+  --radius: 1.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-card: none;
+  --comp-shadow: none;
+  --comp-shadow-inset: none;
+  --button-primary-shadow: none;
+  --button-outline-shadow: none;
+  --vaadin-button-border-radius: var(--radius-md);
+  --btn-h-md: 40px;
+  --field-h-md: 40px;
+  --vaadin-input-field-background: var(--surface-0);
+  --vaadin-input-field-border-color: var(--comp-border-color);
+  --vaadin-input-field-border-width: 1px;
+  --vaadin-input-field-border-radius: var(--radius-md);
+  --vaadin-input-field-placeholder-color: var(--text-tertiary);
+
+  --sidebar-scheme: themed;
+  --sidebar-background: light-dark(#ffffff, #0f1115);
+  --sidebar-border: 1px solid var(--comp-border-color);
+  --sidebar-fg: var(--text-secondary);
+  --sidebar-brand-fg: var(--text-primary);
+  --sidebar-muted: var(--text-tertiary);
+  --sidebar-icon-color: var(--text-tertiary);
+  --sidebar-hover-bg: var(--surface-0);
+  --sidebar-active-bg: var(--surface-2);
+  --sidebar-active-fg: var(--text-primary);
+  --sidebar-active-border: var(--comp-border-color);
+  --sidebar-radius: var(--radius-md);
+  --sidebar-item-weight: 500;
+  --sidebar-brand-weight: 600;
+  --sidebar-label-weight: 600;
+  --sidebar-label-size: 0.6875rem;
+  --sidebar-label-spacing: 0.04em;
+  --sidebar-section-border: 0;
+  --sidebar-sections-padding: 0.75rem;
+  --shell-action-color: var(--text-secondary);
+  --shell-action-border: 1px solid var(--comp-border-color);
+  --shell-action-radius: var(--radius-sm);
+  --shell-search-background: var(--surface-0);
+
+  --vaadin-grid-background: var(--surface-0);
+  --vaadin-grid-cell-background-color: var(--surface-0);
+  --vaadin-grid-cell-padding: 0.875rem 1rem;
+  --grid-header-background: var(--surface-1);
+  --grid-header-color: var(--text-tertiary);
+  --grid-header-font-size: 0.8125rem;
+  --grid-header-font-weight: 500;
+  --grid-header-text-transform: none;
+  --grid-header-letter-spacing: 0;
+  --grid-body-font-size: 0.875rem;
+  --grid-body-color: var(--text-primary);
+  --grid-search-background: var(--surface-0);
+  --grid-search-border-color: var(--comp-border-color);
+  --grid-search-radius: var(--radius-md);
+  --entity-list-card-background: var(--surface-0);
+  --entity-list-card-radius: var(--radius-lg);
+  --dialog-radius: var(--radius-lg);
+  --dialog-action-radius: var(--radius-md);
+  --dialog-close-radius: var(--radius-sm);
+  --dialog-shadow: 0 24px 64px rgb(0 0 0 / 35%);
+
+  --brand-surface-finish: framed;
+  --brand-navigation-surface: canvas;
+  --brand-card-border-width: 1px;
+  --brand-metric-label-color: var(--text-secondary);
+  --brand-metric-label-size: 0.8125rem;
+  --brand-metric-label-spacing: 0;
+  --brand-metric-value-size: 2rem;
+  --brand-metric-details-size: 0.8125rem;
+  --brand-navigation-border: 1px solid var(--comp-border-color);
+  --brand-metric-layout: stacked;
+}

@@ -52,6 +52,33 @@ class TestSheet {
         assertEquals("sheet--right",  Sheet.Side.RIGHT.getCssClass());
     }
 
+    @Test
+    void bottomSheet_staysModalEvenInStandardMode() {
+        Sheet sheet = new Sheet(Sheet.Side.BOTTOM);
+        sheet.setMode(Sheet.Mode.STANDARD);
+        assertFalse(sheet.getClassNames().contains("sheet--standard"));
+        assertFalse(sheet.isResizable());
+    }
+
+    @Test
+    void topSheet_isModalAndNotResizable() {
+        Sheet sheet = new Sheet(Sheet.Side.TOP);
+        sheet.setMode(Sheet.Mode.STANDARD);
+        assertTrue(sheet.getClassNames().contains("sheet--top"));
+        assertFalse(sheet.getClassNames().contains("sheet--standard"));
+        assertFalse(sheet.isResizable());
+    }
+
+    @Test
+    void setHeader_null_keepsTitleAndDescription() {
+        Sheet sheet = new Sheet();
+        sheet.setTitle("Title");
+        sheet.setDescription("Desc");
+        sheet.setHeader(null);
+        assertNotNull(sheet.getSheetTitle());
+        assertNotNull(sheet.getSheetDescription());
+    }
+
     // =========================================================================
     // Constructor — default state
     // =========================================================================
@@ -582,9 +609,9 @@ class TestSheet {
     // =========================================================================
 
     @Test
-    void showBackButton_defaultIsTrue() {
+    void showBackButton_defaultIsFalse() {
         Sheet sheet = new Sheet();
-        assertTrue(sheet.isShowBackButton());
+        assertFalse(sheet.isShowBackButton());
     }
 
     @Test

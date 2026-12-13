@@ -1,0 +1,35 @@
+/*
+ * brand-aura-enterprise.css  (docs/06-enterprise-sidenav.html)
+ * Navy enterprise look: slate page, steel-blue accent, tight 4px corners, Arial.
+ *
+ *   @StyleSheet(Aura.STYLESHEET)
+ *   @StyleSheet("context://vaadin-shell-theme.css")
+ *   @StyleSheet("context://brand-aura-enterprise.css")
+ *   @StyleSheet("context://app-shell.css")
+ */
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-dark: #6EA4E8;
+  --aura-accent-color-light: #24579A;
+  --aura-app-layout-inset: 0px;
+  --sidebar-bg: linear-gradient(#172B4D, #172B4D);
+  --sidebar-scheme: dark;
+  --sidebar-surface: #172B4D;
+  --sidebar-fg: #DBE5F2;
+  --sidebar-brand-fg: #FFFFFF;
+  --sidebar-muted: #8DA5C3;
+  --sidebar-radius: 4px;
+  --sidebar-hover-bg: #203B63;
+  --sidebar-active-bg: #24579A;
+  --sidebar-active-fg: #FFFFFF;
+  --aura-background-color-dark: #14233D;
+  --aura-background-color-light: #F1F5F9;
+  --aura-base-radius: 4;
+  --aura-base-font-size: 14;
+  --aura-font-family: Arial, var(--aura-font-family-system);
+  --aura-surface-level: 2;
+  --font-display: Arial, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+}

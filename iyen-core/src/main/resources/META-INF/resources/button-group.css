@@ -25,7 +25,7 @@
  * Why --vaadin-button-border-radius?
  *   In Vaadin 25 Aura theme the button border-radius is driven by the
  *   --vaadin-button-border-radius CSS custom property on the <vaadin-button>
- *   host element (documented Aura + Lumo API). ::part(base) does not target
+ *   host element (documented Aura API). ::part(base) does not target
  *   the Aura visual surface and is not used here.
  */
 
@@ -47,7 +47,7 @@
 }
 
 /* -----------------------------------------------------------------------
- * Border-radius — use the documented Vaadin Aura/Lumo API.
+ * Border-radius — use the documented Vaadin Aura API.
  *
  * --vaadin-button-border-radius overrides the internal theme value on the
  * host element. Default is 0 (fully square). Override --btn-group-radius

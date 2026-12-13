@@ -35,10 +35,4 @@ public interface BooleanInputConfigurator<C extends BooleanInputConfigurator<C>>
 		HasTooltipConfigurator<C>, HasHelperTextConfigurator<C>, DeferrableLocalizationConfigurator<C>,
 		ClickNotifierConfigurator<Checkbox, ClickEvent<Checkbox>, C> {
 
-	/**
-	 * Render this boolean input as a "switch" (toggle) style {@link Checkbox}, applying the
-	 * <code>switch</code> CSS class name instead of the default checkbox appearance.
-	 * @return this
-	 */
-    C asSwitch();
 }

@@ -2,8 +2,10 @@ package com.iyensoft.vaadin.flow.components;
 
 import java.io.Serial;
 
+import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.iyensoft.vaadin.flow.components.builders.BulkItemPickerDialogBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.button.Button;
@@ -27,17 +29,17 @@ import java.util.function.Function;
  *
  * <h3>Layout</h3>
  * <pre>
- * Œ€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+ * €
  *   Add Items in Bulk                               [Ã—]
- * œ€€€€€€€€€€€€€€€€€€€€€€€€€€¬€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¤
+ * ¬¤
  *   [ðŸ” Search itemsâ€¦    ]    Selected Items  [2]  Total:
- *   €€€€€€€€€€€€€€€€€€€€€     €€€€€€€€€€€€€€€€€€€€€€€€€€
+ *   €
  *   Coffee Table        [âœ“]   [Item 5] Coffee Table  -1+
  *   Sofa                [âœ“]   [Item 7] Sofa          -1+
  *   Storage Cabinet     [ ]
- * œ€€€€€€€€€€€€€€€€€€€€€€€€€€´€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¤
+ * ´¤
  *                                [Cancel]  [Add Items]
- * ”€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜
+ * ˜
  * </pre>
  *
  * <h3>Usage</h3>
@@ -53,7 +55,7 @@ import java.util.function.Function;
  * }</pre>
  *
  * <p>All visual styling is defined in {@code bulk-item-picker-dialog.css}.
- * No inline styles or Lumo tokens are used in Java.</p>
+ * No inline styles or theme tokens are used in Java.</p>
  *
  * @see BulkPickerItem
  * @see BulkPickerEntry
@@ -66,12 +68,16 @@ public class BulkItemPickerDialog extends Dialog {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    // €€ Internal state €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Internal state
 
-    /** Eagerly loaded catalogue (used when no itemProvider is set). */
+    /**
+     * Eagerly loaded catalogue (used when no itemProvider is set).
+     */
     private final List<BulkPickerItem> allItems = new ArrayList<>();
 
-    /** id â†’ quantity for selected items; insertion-ordered for stable display */
+    /**
+     * id  quantity for selected items; insertion-ordered for stable display
+     */
     private final LinkedHashMap<String, Integer> selectedQty = new LinkedHashMap<>();
 
     /**
@@ -88,7 +94,7 @@ public class BulkItemPickerDialog extends Dialog {
      */
     private Function<String, List<BulkPickerItem>> itemProvider;
 
-    // €€ Paged provider (offset / limit / count  Spring Data style) €€€€€€€€€€€
+    //  Paged provider (offset / limit / count  Spring Data style) €
 
     /**
      * Paginated fetch callback. Receives a {@link BulkPickerFetchQuery} with
@@ -104,22 +110,32 @@ public class BulkItemPickerDialog extends Dialog {
      */
     private Function<String, Long> pagedCountProvider;
 
-    /** Current 0-based page index in paged mode. Reset to 0 on every search change. */
+    /**
+     * Current 0-based page index in paged mode. Reset to 0 on every search change.
+     */
     private int currentPage = 0;
 
-    /** Number of items per page. Default: {@value #DEFAULT_PAGE_SIZE}. */
+    /**
+     * Number of items per page. Default: {@value #DEFAULT_PAGE_SIZE}.
+     */
     private int pageSize = DEFAULT_PAGE_SIZE;
 
-    /** Cached total-item count for the last query. Avoids re-counting on page navigation. */
+    /**
+     * Cached total-item count for the last query. Avoids re-counting on page navigation.
+     */
     private long totalCount = 0;
 
-    /** The query string that produced {@link #totalCount}. Null = uncached. */
+    /**
+     * The query string that produced {@link #totalCount}. Null = uncached.
+     */
     private String cachedCountQuery = null;
 
-    /** Default page size when none is specified. */
+    /**
+     * Default page size when none is specified.
+     */
     private static final int DEFAULT_PAGE_SIZE = 20;
 
-    // €€ UI references (mutated by setter API) €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  UI references (mutated by setter API) €
 
     private final H3 titleHeading;
     private final TextField searchField;
@@ -131,21 +147,25 @@ public class BulkItemPickerDialog extends Dialog {
     private final Button addItemsBtn;
     private final Button cancelBtn;
 
-    /** Pagination bar  only visible in paged provider mode. */
+    /**
+     * Pagination bar  only visible in paged provider mode.
+     */
     private final Div paginationBar;
     private final Button prevBtn;
     private final Button nextBtn;
     private final Span pageInfoSpan;
 
-    // €€ Callbacks €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Callbacks €
 
     private Consumer<List<BulkPickerEntry>> confirmCallback;
     private Runnable cancelCallback;
 
-    /** Debounce delay in milliseconds applied to the search field value change. */
+    /**
+     * Debounce delay in milliseconds applied to the search field value change.
+     */
     private static final int SEARCH_DEBOUNCE_MS = 300;
 
-    // €€ Constructor €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Constructor €
 
     /**
      * Creates an empty {@code BulkItemPickerDialog} with default labels.
@@ -160,24 +180,19 @@ public class BulkItemPickerDialog extends Dialog {
         setCloseOnEsc(true);
         setCloseOnOutsideClick(false);
 
-        // €€ Header €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Header
         titleHeading = Components.h3()
                 .text(LocalizationProvider.localize("Add Items in Bulk", "bulk_picker.title"))
                 .styleName("h-dialog__title").build();
 
         Div headerText = Components.div().add(titleHeading).styleName("h-dialog__header-text").build();
 
-        Button closeBtn = Components.button()
-                .icon(VaadinIcon.CLOSE)
-                .styleName("h-dialog__close-btn")
-                .tertiaryInline()
-                .ariaLabel(LocalizationProvider.localize("Close dialog", "bulk_picker.close_aria"))
-                .withClickListener(e -> handleCancel())
-                .build();
+        Button closeBtn = UIUtils.Buttons.createCloseButton();
+        closeBtn.addClickListener(event -> handleCancel());
 
         getHeader().add(headerText, closeBtn);
 
-        // €€ Left panel €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Left panel
         searchField = new TextField();
         searchField.setPlaceholder(LocalizationProvider.localize(
                 "Type to search or scan the barcode of the item", "bulk_picker.search_placeholder"));
@@ -198,7 +213,7 @@ public class BulkItemPickerDialog extends Dialog {
 
         itemListDiv = Components.div().styleName("bip__item-list").build();
 
-        // €€ Pagination bar (hidden until a paged provider is set) €€€€€€€€€€€€€
+        //  Pagination bar (hidden until a paged provider is set) €
         prevBtn = Components.button()
                 .icon(VaadinIcon.ANGLE_LEFT)
                 .styleName("bip__pagination-btn")
@@ -225,7 +240,7 @@ public class BulkItemPickerDialog extends Dialog {
 
         Div leftPanel = Components.div().add(searchField, itemListDiv, paginationBar).styleName("bip__left").build();
 
-        // €€ Right panel €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Right panel €
         rightTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Selected Items", "bulk_picker.selected_title"))
                 .styleName("bip__right-title").build();
@@ -234,7 +249,7 @@ public class BulkItemPickerDialog extends Dialog {
 
         totalQtySpan = Components.span()
                 .text(LocalizationProvider.localize("Total Quantity: {0}", "bulk_picker.total_qty")
-                        .replace("{0}", "0"))
+                              .replace("{0}", "0"))
                 .styleName("bip__total-qty").build();
 
         Div rightHeader = Components.div().add(rightTitleSpan, countBadge, totalQtySpan).styleName("bip__right-header").build();
@@ -245,18 +260,18 @@ public class BulkItemPickerDialog extends Dialog {
 
         Div rightPanel = Components.div().add(rightHeader, selectedListDiv).styleName("bip__right").build();
 
-        // €€ Body split €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Body split
         Div divider = Components.div().styleName("bip__divider").build();
 
         Div body = Components.div().add(leftPanel, divider, rightPanel).styleName("bip").build();
 
         add(body);
 
-        // €€ Footer €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Footer
         cancelBtn = Components.button()
                 .text(LocalizationProvider.localize("Cancel", "bulk_picker.cancel_btn"))
                 .styleName("h-dialog__cancel-btn")
-                .tertiary()
+                .link()
                 .withClickListener(e -> handleCancel())
                 .build();
 
@@ -275,7 +290,7 @@ public class BulkItemPickerDialog extends Dialog {
         addDialogCloseActionListener(e -> handleCancel());
     }
 
-    // €€ Public API €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Public API
 
     /**
      * Replaces the full item catalogue shown in the left panel (eager mode).
@@ -319,7 +334,7 @@ public class BulkItemPickerDialog extends Dialog {
      *     productService.searchByNameOrSku(query, 50));
      * }</pre>
      *
-     * @param provider {@code (query) â†’ List<BulkPickerItem>}  called with the
+     * @param provider {@code (query)  List<BulkPickerItem>}  called with the
      *                 current search text on every debounced keystroke (not null)
      */
     public void setItemProvider(Function<String, List<BulkPickerItem>> provider) {
@@ -336,7 +351,7 @@ public class BulkItemPickerDialog extends Dialog {
         refreshSelectedList();
     }
 
-    // €€ Paged provider API €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Paged provider API
 
     /**
      * Sets a paginated item provider using Spring Data-style offset/limit semantics.
@@ -485,22 +500,30 @@ public class BulkItemPickerDialog extends Dialog {
     // Action buttons access (e.g. for per-user visibility/authorization control)
     // -----------------------------------------------------------------------
 
-    /** Returns the "Add items" confirmation {@link Button}. */
+    /**
+     * Returns the "Add items" confirmation {@link Button}.
+     */
     public Button getAddItemsButton() {
         return addItemsBtn;
     }
 
-    /** Returns the "Cancel" {@link Button}. */
+    /**
+     * Returns the "Cancel" {@link Button}.
+     */
     public Button getCancelButton() {
         return cancelBtn;
     }
 
-    /** Returns the pagination "Previous page" {@link Button}. */
+    /**
+     * Returns the pagination "Previous page" {@link Button}.
+     */
     public Button getPreviousPageButton() {
         return prevBtn;
     }
 
-    /** Returns the pagination "Next page" {@link Button}. */
+    /**
+     * Returns the pagination "Next page" {@link Button}.
+     */
     public Button getNextPageButton() {
         return nextBtn;
     }
@@ -524,7 +547,7 @@ public class BulkItemPickerDialog extends Dialog {
         return addListener(ConfirmEvent.class, listener);
     }
 
-    // €€ Static factory €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Static factory
 
     /**
      * Returns a new Holon fluent {@link BulkItemPickerDialogBuilder}.
@@ -544,14 +567,14 @@ public class BulkItemPickerDialog extends Dialog {
         return BulkItemPickerDialogBuilder.create();
     }
 
-    // €€ Rendering helpers €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Rendering helpers €
 
     private void refreshItemList() {
         itemListDiv.removeAll();
         String rawQuery = searchField.getValue() == null ? "" : searchField.getValue().trim();
 
         if (pagedFetchProvider != null) {
-            // €€ Paged / offset-limit mode €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+            //  Paged / offset-limit mode
             int offset = currentPage * pageSize;
             List<BulkPickerItem> items = pagedFetchProvider.apply(
                     new BulkPickerFetchQuery(rawQuery, offset, pageSize));
@@ -563,7 +586,7 @@ public class BulkItemPickerDialog extends Dialog {
             } else if (pagedCountProvider == null) {
                 // Estimate: if a full page was returned, at least one more page exists.
                 totalCount = (long) offset + items.size()
-                        + (items.size() == pageSize ? 1 : 0);
+                             + (items.size() == pageSize ? 1 : 0);
             }
 
             items.forEach(item -> itemListDiv.add(buildItemRow(item)));
@@ -571,14 +594,14 @@ public class BulkItemPickerDialog extends Dialog {
             updatePaginationBar();
 
         } else if (itemProvider != null) {
-            // €€ Simple lazy provider (no pagination) €€€€€€€€€€€€€€€€€€€€€€€€€
+            //  Simple lazy provider (no pagination) €
             List<BulkPickerItem> items = itemProvider.apply(rawQuery);
             items.forEach(item -> itemListDiv.add(buildItemRow(item)));
             if (items.isEmpty()) itemListDiv.add(buildEmptySpan(rawQuery));
             paginationBar.setVisible(false);
 
         } else {
-            // €€ Eager / in-memory mode €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+            //  Eager / in-memory mode
             String filter = rawQuery.toLowerCase(Locale.ROOT);
             List<BulkPickerItem> items = allItems.stream()
                     .filter(item -> matchesFilter(item, filter))
@@ -589,7 +612,9 @@ public class BulkItemPickerDialog extends Dialog {
         }
     }
 
-    /** Updates the pagination bar label and Prev/Next enabled states. */
+    /**
+     * Updates the pagination bar label and Prev/Next enabled states.
+     */
     private void updatePaginationBar() {
         long totalPages;
         if (pagedCountProvider != null) {
@@ -597,7 +622,7 @@ public class BulkItemPickerDialog extends Dialog {
         } else {
             // Without a count, "there's a next page" only if a full page was returned.
             totalPages = totalCount > (long) (currentPage + 1) * pageSize
-                    ? (long) currentPage + 2 : (long) currentPage + 1;
+                         ? (long) currentPage + 2 : (long) currentPage + 1;
         }
         totalPages = Math.max(1L, totalPages);
 
@@ -605,31 +630,35 @@ public class BulkItemPickerDialog extends Dialog {
         nextBtn.setEnabled((long) (currentPage + 1) * pageSize < totalCount);
 
         String info = pagedCountProvider != null
-                ? "Page " + (currentPage + 1) + " of " + totalPages
-                  + "  Â·  " + totalCount + " items"
-                : "Page " + (currentPage + 1);
+                      ? "Page " + (currentPage + 1) + " of " + totalPages
+                        + "  Â·  " + totalCount + " items"
+                      : "Page " + (currentPage + 1);
         pageInfoSpan.setText(info);
         paginationBar.setVisible(true);
     }
 
-    /** Moves to the next or previous page and re-fetches. */
+    /**
+     * Moves to the next or previous page and re-fetches.
+     */
     private void navigatePage(int delta) {
         currentPage = Math.max(0, currentPage + delta);
         refreshItemList();
     }
 
-    /** Builds an empty-state {@link Span} for the item list. */
+    /**
+     * Builds an empty-state {@link Span} for the item list.
+     */
     private static Span buildEmptySpan(String rawQuery) {
         String text = rawQuery.isEmpty()
-                ? LocalizationProvider.localize("No items available", "bulk_picker.empty_items")
-                : LocalizationProvider.localize("No items match your search", "bulk_picker.no_results");
+                      ? LocalizationProvider.localize("No items available", "bulk_picker.empty_items")
+                      : LocalizationProvider.localize("No items match your search", "bulk_picker.no_results");
         return Components.span().text(text).styleName("bip__empty").build();
     }
 
     private static boolean matchesFilter(BulkPickerItem item, String filter) {
         if (filter.isBlank()) return true;
         return item.name().toLowerCase(Locale.ROOT).contains(filter)
-                || item.sku().toLowerCase(Locale.ROOT).contains(filter);
+               || item.sku().toLowerCase(Locale.ROOT).contains(filter);
     }
 
     private Div buildItemRow(BulkPickerItem item) {
@@ -716,7 +745,7 @@ public class BulkItemPickerDialog extends Dialog {
         totalQtySpan.setText(template.replace("{0}", String.valueOf(total)));
     }
 
-    // €€ Interaction handlers €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Interaction handlers
 
     private void toggleItem(BulkPickerItem item) {
         if (selectedQty.containsKey(item.id())) {
@@ -748,7 +777,7 @@ public class BulkItemPickerDialog extends Dialog {
         close();
     }
 
-    // €€ Utilities €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Utilities €
 
     private BulkPickerItem findById(String id) {
         // In provider mode allItems is empty; use the cache of previously selected items.
@@ -767,7 +796,8 @@ public class BulkItemPickerDialog extends Dialog {
                 .toList();
     }
 
-    // €€ Events €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Events
+
     /**
      * Fired when the user clicks "Add Items".
      * Contains the resulting list of {@link BulkPickerEntry} objects.

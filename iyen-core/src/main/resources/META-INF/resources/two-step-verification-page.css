@@ -6,11 +6,12 @@
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
   background-color: var(--surface-0, #ffffff);
   color: #1a2231;
-  font-family: var(--lumo-font-family, "Inter", system-ui, sans-serif);
+  font-family: var(--app-font-family, "Inter", system-ui, sans-serif);
 }
 
 /* Demo / embedded usage: constrain height instead of full viewport. */
@@ -48,7 +49,7 @@
 
 .iyen-verify__subtitle {
   margin: -0.5rem 0 0;
-  color: #667085;
+  color: var(--text-tertiary, #667085);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -62,7 +63,7 @@
 }
 
 .iyen-verify__code-label {
-  color: #344054;
+  color: var(--text-primary, #344054);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -72,7 +73,7 @@
 }
 
 .iyen-verify__link {
-  color: #465fff;
+  color: var(--brand-text);
   font-size: 0.875rem;
   cursor: pointer;
 }
@@ -102,10 +103,10 @@
 .iyen-verify__error {
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--err-light, #fef3f2);
+  color: var(--err-text, #b42318);
   font-size: 0.875rem;
-  border: 1px solid #fecdca;
+  border: 1px solid var(--err-border, #fecdca);
 }
 
 /* ── Confirmation message ──────────────────────────────────────────────── */
@@ -113,17 +114,17 @@
 .iyen-verify__confirmation {
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  background: #ecfdf3;
-  color: #027a48;
+  background: var(--ok-light, #ecfdf3);
+  color: var(--ok-text, #027a48);
   font-size: 0.875rem;
-  border: 1px solid #a6f4c5;
+  border: 1px solid var(--ok-border, #a6f4c5);
 }
 
 /* ── Resend row ────────────────────────────────────────────────────────── */
 
 .iyen-verify__resend {
   text-align: center;
-  color: #667085;
+  color: var(--text-tertiary, #667085);
   font-size: 0.875rem;
 }
 

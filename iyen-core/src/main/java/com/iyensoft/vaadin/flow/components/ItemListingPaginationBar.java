@@ -24,6 +24,9 @@ import com.iyensoft.vaadin.flow.components.*;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.shared.Registration;
@@ -164,6 +167,9 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
      */
     private boolean unknownTotal = false;
 
+    /** Page to return to if a typed-in page proves empty; {@code -1} when no jump is awaiting verification. */
+    private int jumpFallbackPage = -1;
+
     private StatusTextProvider statusTextProvider = DEFAULT_STATUS_TEXT_PROVIDER;
     private boolean autoRefreshOnDataChange;
     private DataProvider<T, ?> observedDataProvider;
@@ -298,6 +304,15 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
                 ? (currentPage - 1) * getPageSize()
                 : 0);
         renderPages();
+    }
+
+    /**
+     * Opens a page remembered from earlier, such as the one the user left to open a row. The page count may still be
+     * unknown (the look-ahead fetch corrects it), so the page is not clamped to it and no count is run.
+     */
+    public void restorePage(int page) {
+        this.totalPages = Math.max(totalPages, Math.max(1, page));
+        goToPage(page);
     }
 
     /** Navigates to the first page. */
@@ -688,6 +703,11 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
         next.setDisabled(!hasNextPage);
         next.addClickListener(e -> { if (hasNextPage) goToPage(currentPage + 1); });
         content.add(new PaginationItem(next));
+
+        // Direct jumps need the managed fetch to verify the page, which only exists when a listener is registered
+        if (!pageChangeListeners.isEmpty()) {
+            content.add(createGoToItem(true));
+        }
     }
 
     /**
@@ -731,6 +751,82 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
         next.setDisabled(currentPage >= totalPages);
         next.addClickListener(e -> { if (currentPage < totalPages) goToPage(currentPage + 1); });
         content.add(new PaginationItem(next));
+
+        if (totalPages > SHOW_ALL_THRESHOLD) {
+            content.add(createGoToItem(false));
+        }
+    }
+
+    private PaginationItem createGoToItem(boolean unknownPageCount) {
+        PaginationItem item = new PaginationItem(createGoToPageField(unknownPageCount));
+        item.addClassName("pagination__item--goto");
+        return item;
+    }
+
+    /**
+     * Numeric field that jumps straight to the typed page on Enter or blur. With an unknown total the page is
+     * opened optimistically and rolled back by {@link #pageFetched(int)} if it turns out to be empty.
+     */
+    private IntegerField createGoToPageField(boolean unknownPageCount) {
+        IntegerField field = new IntegerField();
+        field.addClassName("pagination__goto");
+        field.setMin(1);
+        if (!unknownPageCount) {
+            field.setMax(totalPages);
+        }
+        field.setPlaceholder(LocalizationProvider.localize("Go to", "pagination.goto"));
+        field.setAriaLabel(LocalizationProvider.localize("Go to page", "pagination.goto_aria"));
+        field.setValueChangeMode(ValueChangeMode.ON_CHANGE);
+        field.addValueChangeListener(e -> {
+            Integer target = e.getValue();
+            if (!e.isFromClient() || target == null) {
+                return;
+            }
+            if (target < 1) {
+                notifyInvalidPage(target);
+            } else if (unknownPageCount) {
+                jumpToUnverifiedPage(target);
+            } else {
+                goToPage(target);
+            }
+        });
+        return field;
+    }
+
+    private void jumpToUnverifiedPage(int page) {
+        if (page == currentPage) {
+            return;
+        }
+        jumpFallbackPage = currentPage;
+        restorePage(page);
+    }
+
+    /**
+     * Called by {@link ItemListingPageSizeSelector} after each look-ahead fetch with the number of rows on the page.
+     * If the page the user typed in turns out to be empty, it tells the user and returns to the page they came from.
+     */
+    void pageFetched(int rowCount) {
+        if (jumpFallbackPage < 1) {
+            return;
+        }
+        final int fallback = jumpFallbackPage;
+        final int rejected = currentPage;
+        jumpFallbackPage = -1;
+        if (rowCount > 0 || rejected <= 1) {
+            return;
+        }
+        // Navigate after the current fetch completes rather than re-entrantly from inside it
+        getUI().ifPresent(ui -> ui.beforeClientResponse(this, ctx -> {
+            notifyInvalidPage(rejected);
+            hasNextPage = true;
+            totalPages = fallback + 1;
+            goToPage(fallback);
+        }));
+    }
+
+    private void notifyInvalidPage(int page) {
+        Notification.show(LocalizationProvider.localize("Page {0} does not exist", "pagination.page_not_found", page),
+                3000, Notification.Position.BOTTOM_CENTER);
     }
 
     /**

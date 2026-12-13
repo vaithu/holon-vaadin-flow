@@ -13,7 +13,7 @@ and dark-mode text near-invisible (fixed dark text colours from the desktop rend
 - Large title (34 bold iOS, 28 regular Android); filter chips on one scrolling row, iOS segmented control; counts hidden.
 - Search field: grey fill, 36px, pill on Android; options cog hidden.
 - Grid reads as a list: header row and selection column hidden, no cell borders; iOS rows sit in a 10px-radius card with chevrons.
-- Rows are two lines: name and amount, then secondary line and status. Text uses `--lumo-body-text-color`, so dark mode works.
+- Rows are two lines: name and amount, then secondary line and status. Text uses `--app-body-text-color`, so dark mode works.
 - Selectors are scoped (`.master-view`, `.listing-bundle`) to beat `mobile-list-lit-renderer.css`, which loads later.
 
 **Decisions:** the reference number (`.mli-num`) and "when" label are hidden in the phone list to match the two-line row; they remain on desktop and in the detail.

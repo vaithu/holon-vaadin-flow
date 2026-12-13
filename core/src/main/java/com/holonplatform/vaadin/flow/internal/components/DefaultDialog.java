@@ -49,7 +49,7 @@ import java.util.stream.Stream;
  *     .h-dialog__header-text         groups title + description (shadcn DialogHeader)
  *       .h-dialog__title             optional title (H4)
  *       .h-dialog__description       optional description (Paragraph)
- *     .h-dialog__close-btn           Ã— close button (shadcn DialogClose)
+ *     .h-dialog__close-btn            close button (shadcn DialogClose)
  *   .h-dialog__body                  scrollable content area (Div)
  *   .h-dialog__footer                built-in Vaadin footer slot
  *     .h-dialog__cancel-btn          left-aligned cancel/deny button
@@ -84,10 +84,11 @@ public class DefaultDialog extends Dialog {
      * Groups title + description in the header  mirrors shadcn/ui {@code DialogHeader}.
      * Placed between the optional icon and the close button in the header flex row.
      */
-    private final Div headerText;
+    private Div headerText;
 
-    /** Header Ã— close button  optional, visible by default. */
+    /** Header  close button  optional, visible by default. */
     private final Button closeButton;
+    private boolean closeButtonVisible = true;
 
     // -----------------------------------------------------------------------
     // i18n state
@@ -120,21 +121,15 @@ public class DefaultDialog extends Dialog {
         getElement().getClassList().add("h-dialog");
         getElement().getThemeList().add("h-dialog");
 
-        // Header text wrapper  groups title + description in a flex-col (shadcn/ui DialogHeader)
-        this.headerText = CoreUIUtils.div("h-dialog__header-text");
-        getHeader().add(this.headerText);
-
-        // Close button  lives at the dialog root (NOT in the header slot) so it does not
-        // affect the title/description layout. Absolutely positioned via CSS at top-right
-        // of the overlay, mirroring the shadcn/ui DialogClose pattern.
+        // Close button lives in the header slot, after the title text, and is pushed to the
+        // end of the flex row by CSS. It is attached only while it is shown.
         this.closeButton = ButtonBuilder.create()
                 .icon(VaadinIcon.CLOSE)
                 .styleName("h-dialog__close-btn")
                 .ariaLabel(LocalizationProvider.localize("Close", "dialog.close_aria"))
                 .withClickListener(e -> attemptClose())
                 .build();
-        add(this.closeButton);
-
+        getHeader().add(this.closeButton);
         // Scrollable body content area
         this.body = CoreUIUtils.div("h-dialog__body");
         add(body);
@@ -180,7 +175,7 @@ public class DefaultDialog extends Dialog {
             if (onCloseCondition.getAsBoolean()) {
                 performClose();
             }
-            // false â†’ guard rejected  stay open
+            // false  guard rejected  stay open
         } else {
             performClose();
         }
@@ -242,7 +237,7 @@ public class DefaultDialog extends Dialog {
     // -----------------------------------------------------------------------
 
     /**
-     * Shows or hides the header close (Ã—) button.
+     * Shows or hides the header close () button.
      *
      * <p>Defaults to {@code true} (visible). Set to {@code false} for confirmation
      * dialogs that require an explicit action-button choice (delete, question, etc.)
@@ -251,14 +246,21 @@ public class DefaultDialog extends Dialog {
      * @param visible {@code true} to show the button, {@code false} to hide it
      */
     public void setCloseButtonVisible(boolean visible) {
-        this.closeButton.setVisible(visible);
+        this.closeButtonVisible = visible;
+        if (visible) {
+            if (this.closeButton.getParent().isEmpty()) {
+                getHeader().add(this.closeButton);
+            }
+        } else if (this.closeButton.getParent().isPresent()) {
+            getHeader().remove(this.closeButton);
+        }
     }
 
     /**
      * @return {@code true} if the header close button is currently visible
      */
     public boolean isCloseButtonVisible() {
-        return this.closeButton.isVisible();
+        return this.closeButtonVisible;
     }
 
     /**
@@ -273,7 +275,7 @@ public class DefaultDialog extends Dialog {
     }
 
     /**
-     * Replaces the default Ã— glyph in the header close button with the given icon component.
+     * Replaces the default  glyph in the header close button with the given icon component.
      *
      * <p>Useful when the application provides its own icon library (e.g. Material Symbols,
      * Lucide, or a custom SVG span). The button's close-on-click wiring is always preserved.</p>
@@ -313,24 +315,38 @@ public class DefaultDialog extends Dialog {
         LocalizationProvider.localize(localizable).ifPresent(this::applyTitle);
     }
 
+    /** Creates the title/description wrapper on first use, keeping it before the close button. */
+    private Div headerText() {
+        if (this.headerText == null) {
+            this.headerText = CoreUIUtils.div("h-dialog__header-text");
+            if (this.closeButtonVisible) {
+                getHeader().remove(this.closeButton);
+                getHeader().add(this.headerText, this.closeButton);
+            } else {
+                getHeader().add(this.headerText);
+            }
+        }
+        return this.headerText;
+    }
+
     private void applyTitle(String text) {
         // Remove any existing title element from the header-text wrapper
-        headerText.getChildren()
+        headerText().getChildren()
                 .filter(c -> c.getClassNames().contains("h-dialog__title"))
                 .findFirst()
-                .ifPresent(headerText::remove);
+                .ifPresent(headerText()::remove);
 
         if (text != null && !text.isBlank()) {
             H4 titleEl = new H4(text);
             titleEl.addClassName("h-dialog__title");
 
             // Insert before description if description already present (title always first)
-            boolean hasDesc = headerText.getChildren()
+            boolean hasDesc = headerText().getChildren()
                     .anyMatch(c -> c.getClassNames().contains("h-dialog__description"));
             if (hasDesc) {
-                headerText.addComponentAsFirst(titleEl);
+                headerText().addComponentAsFirst(titleEl);
             } else {
-                headerText.add(titleEl);
+                headerText().add(titleEl);
             }
 
             // Auto-set ARIA accessible name from title (shadcn/ui aria-labelledby equivalent)
@@ -342,7 +358,7 @@ public class DefaultDialog extends Dialog {
      * @return the current dialog title text, or {@code null} if no title is set
      */
     public String getDialogTitle() {
-        return headerText.getChildren()
+        return headerText().getChildren()
                 .filter(c -> c.getClassNames().contains("h-dialog__title"))
                 .findFirst()
                 .map(c -> ((H4) c).getText())
@@ -374,15 +390,15 @@ public class DefaultDialog extends Dialog {
     }
 
     private void applyDescription(String text) {
-        headerText.getChildren()
+        headerText().getChildren()
                 .filter(c -> c.getClassNames().contains("h-dialog__description"))
                 .findFirst()
-                .ifPresent(headerText::remove);
+                .ifPresent(headerText()::remove);
 
         if (text != null && !text.isBlank()) {
             Paragraph desc = new Paragraph(text);
             desc.addClassName("h-dialog__description");
-            headerText.add(desc); // always after title (end of headerText wrapper)
+            headerText().add(desc); // always after title (end of headerText wrapper)
         }
     }
 
@@ -390,7 +406,7 @@ public class DefaultDialog extends Dialog {
      * @return the current dialog description text, or {@code null} if none is set
      */
     public String getDialogDescription() {
-        return headerText.getChildren()
+        return headerText().getChildren()
                 .filter(c -> c.getClassNames().contains("h-dialog__description"))
                 .findFirst()
                 .map(c -> ((Paragraph) c).getText())
@@ -447,7 +463,7 @@ public class DefaultDialog extends Dialog {
      * <ul>
      *   <li>The {@code h-dialog--centered} theme modifier is added to the overlay.</li>
      *   <li>The header close button is hidden  centred modals rely solely on footer actions.</li>
-     *   <li>CSS centres the header (icon â†’ title â†’ description) and the footer buttons.</li>
+     *   <li>CSS centres the header (icon  title  description) and the footer buttons.</li>
      * </ul>
      *
      * @param centered {@code true} to activate the centred variant
@@ -541,7 +557,7 @@ public class DefaultDialog extends Dialog {
      *
      * <ul>
      *   <li>Mobile  (< 640 px) : dialog fills 95 % of viewport width / height.</li>
-     *   <li>Desktop (â‰¥ 640 px) : dialog is capped at 900 Ã— 600 px.</li>
+     *   <li>Desktop (â‰¥ 640 px) : dialog is capped at 900  600 px.</li>
      * </ul>
      */
     public void makeDialogResponsive() {

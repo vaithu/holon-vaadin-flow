@@ -62,7 +62,7 @@
 
 .st-badge--success {
     background: var(--ok-light, #e6f5ee);
-    color:      var(--ok, #2e9a6a);
+    color:      var(--ok-text, #1f7a52);
 }
 
 /* ── Variant: warning (amber) ────────────────────────────────────────────
@@ -71,7 +71,7 @@
 
 .st-badge--warning {
     background: var(--warn-light, #fbf3dc);
-    color:      var(--warn, #b8860b);
+    color:      var(--warn-text, #8a5a00);
 }
 
 /* ── Variant: danger (red) ───────────────────────────────────────────────
@@ -80,7 +80,7 @@
 
 .st-badge--danger {
     background: var(--err-light, #fbe7e4);
-    color:      var(--err, #c0392b);
+    color:      var(--err-text, #b42318);
 }
 
 /* ── Variant: info (blue) ────────────────────────────────────────────────

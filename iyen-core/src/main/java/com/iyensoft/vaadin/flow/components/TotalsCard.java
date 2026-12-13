@@ -80,7 +80,7 @@ import java.util.function.IntConsumer;
  *     .build();
  * }</pre>
  *
- * <p>All visual styling is handled by {@code totals-card.css}; no inline styles or Lumo tokens
+ * <p>All visual styling is handled by {@code totals-card.css}; no inline styles or theme tokens
  * are used. Colours are exposed as overridable CSS custom properties (e.g. {@code --totals-card-grand-color}).
  */
 @StyleSheet("context://totals-card.css")
@@ -209,6 +209,21 @@ public class TotalsCard extends Div {
         rows.add(row);
         removeEmptyState();
         rowsContainer().add(row);
+    }
+
+    /**
+     * Inserts a row at the given position.
+     *
+     * @param index the position, from {@code 0} to {@code getRows().size()}
+     * @param row   the row to insert (not null)
+     */
+    public void addRow(int index, TotalsRow row) {
+        if (row == null) {
+            return;
+        }
+        rows.add(index, row);
+        removeEmptyState();
+        rowsContainer().addComponentAtIndex(index, row);
     }
 
     /**

@@ -14,21 +14,33 @@
  *   .avp__sub          — subtitle caption (muted)
  *   .avp__actions      — action buttons row (Initials / Upload logo)
  *
- * Token dependencies (Lumo, with fallbacks):
- *   --lumo-space-s, --lumo-space-m
- *   --lumo-border-radius-m
- *   --lumo-contrast-5pct
- *   --lumo-font-size-m, --lumo-font-size-s
- *   --lumo-secondary-text-color
+ * Token dependencies (the theme, with fallbacks):
+ *   --app-space-s, --app-space-m
+ *   --app-border-radius-m
+ *   --app-contrast-5pct
+ *   --app-font-size-m, --app-font-size-s
+ *   --app-secondary-text-color
  */
 
 .avp {
     display:       flex;
+    flex-wrap:     wrap;
     align-items:   center;
-    gap:           var(--lumo-space-m, 1rem);
-    padding:       var(--lumo-space-m, 1rem);
-    background:    var(--lumo-contrast-5pct, rgba(0, 0, 0, 0.05));
-    border-radius: var(--lumo-border-radius-m, 0.25rem);
+    gap:           var(--app-space-m, 1rem);
+    padding:       var(--app-space-m, 1rem);
+    background:    var(--app-contrast-5pct, rgba(0, 0, 0, 0.05));
+    border-radius: var(--app-border-radius-m, 0.25rem);
+}
+
+.avp__feedback {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+}
+
+.avp__feedback--error {
+    color: var(--err-text);
 }
 
 .avp__avatar {
@@ -48,15 +60,15 @@
 
 .avp__name {
     font-weight: 600;
-    font-size:   var(--lumo-font-size-m, 1rem);
+    font-size:   var(--app-font-size-m, 1rem);
     overflow:      hidden;
     text-overflow: ellipsis;
     white-space:   nowrap;
 }
 
 .avp__sub {
-    font-size: var(--lumo-font-size-s, 0.875rem);
-    color:     var(--lumo-secondary-text-color, #6b7280);
+    font-size: var(--app-font-size-s, 0.875rem);
+    color:     var(--app-secondary-text-color, #6b7280);
     overflow:      hidden;
     text-overflow: ellipsis;
     white-space:   nowrap;
@@ -65,7 +77,7 @@
 .avp__actions {
     display:     flex;
     align-items: center;
-    gap:         var(--lumo-space-s, 0.5rem);
+    gap:         var(--app-space-s, 0.5rem);
     flex-shrink: 0;
 }
 
@@ -96,4 +108,3 @@
         justify-content: flex-start;
     }
 }
-

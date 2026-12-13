@@ -28,7 +28,7 @@
 
 @media (min-width: 640px) {
     .price-list {
-        max-width: 640px;   /* equivalent to LumoUtility.MaxWidth.SCREEN_SMALL */
+        max-width: 640px;   /* equivalent to utility class */
     }
 }
 

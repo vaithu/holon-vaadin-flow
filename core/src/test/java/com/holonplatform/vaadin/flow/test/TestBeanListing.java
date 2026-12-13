@@ -447,11 +447,11 @@ public class TestBeanListing {
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test1"));
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test2"));
 
-        listing = BeanListing.builder(TestBean.class).withThemeVariants(GridVariant.LUMO_COMPACT).build();
+        listing = BeanListing.builder(TestBean.class).withThemeVariants(GridVariant.ROW_STRIPES).build();
         assertTrue(listing.getComponent() instanceof Grid);
 
         assertTrue(
-                ((Grid<?>) listing.getComponent()).getThemeNames().contains(GridVariant.LUMO_COMPACT.getVariantName()));
+                ((Grid<?>) listing.getComponent()).getThemeNames().contains(GridVariant.ROW_STRIPES.getVariantName()));
 
     }
 

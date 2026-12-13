@@ -73,4 +73,16 @@ class TestComparisonMatrixBuilder {
         assertSame(matrix, Components.comparisonMatrix(matrix).build());
         assertTrue(matrix.getClassNames().contains("custom"));
     }
+
+    @Test
+    void categoryBandSpansEveryColumnAndKeepsFollowingRowsAligned() {
+        ComparisonMatrix matrix = Components.comparisonMatrix().column("Owner").column("Member").build();
+        TableRow group = matrix.addGroup("CRM records");
+        matrix.addRow("View contacts", "Full", "Own");
+        assertEquals("3", group.getHeaderCells().getFirst().getElement().getAttribute("colspan"));
+        assertTrue(group.getClassNames().contains("mx-group"));
+        assertEquals(2, matrix.getTable().getBodyRows().size());
+        assertEquals(2, matrix.getTable().getBodyRows().get(1).getDataCells().size());
+        assertThrows(IllegalStateException.class, () -> matrix.addColumn("Viewer"));
+    }
 }

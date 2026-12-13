@@ -18,7 +18,6 @@ package com.iyensoft.vaadin.flow.internal.components.entity;
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
-import com.holonplatform.vaadin.flow.components.utils.NotificationUtil;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.AlertDialog;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -26,7 +25,10 @@ import com.iyensoft.vaadin.flow.components.EntityCreationForm;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
 import com.iyensoft.vaadin.flow.components.FormViewUtils;
 import com.iyensoft.vaadin.flow.components.StickyActionBar;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -50,6 +52,8 @@ import com.vaadin.flow.router.BeforeLeaveObserver;
 public abstract class EntityCreationView extends Div implements BeforeLeaveObserver {
 
     private boolean finished;
+    /** Set once the user has typed into any field; the leave guard only asks when there is something to lose. */
+    private boolean dirty;
     private EntityCreationForm form;
 
     protected EntityCreationView() {
@@ -65,42 +69,66 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
         }
         ViewMode mode = ViewModeContext.getCurrent();
 
-        var save = FormViewUtils.mirroredButton("Save " + entityLabel(), true);
-        var discard = FormViewUtils.mirroredButton("Discard", false);
-        var saveAnother = FormViewUtils.mirroredButton("Save & add another", false);
+        var save = FormViewUtils.mirroredButton(t("Save {0}", "entity_form.save", entityLabel()), true);
+        var discard = FormViewUtils.mirroredButton(t("Discard", "entity_form.discard"), false);
+        var saveAnother = FormViewUtils.mirroredButton(t("Save & add another", "entity_form.save_and_add_another"), false);
 
-        var crumb = new BreadcrumbsItem("New " + entityLabel());
+        var crumb = new BreadcrumbsItem(heading());
         String progressLabel = progressLabel();
+
+        // a phone has no breadcrumb: back goes to the list, and "Save & add another" is left to the desktop
+        boolean phone = mode.isMobile();
+        FormViewUtils.MirroredButton[] barActions = phone
+                ? new FormViewUtils.MirroredButton[] { discard, save }
+                : new FormViewUtils.MirroredButton[] { discard, saveAnother, save };
+
+        FormViewUtils.MirroredButton[] headerActions = editing()
+                ? new FormViewUtils.MirroredButton[] { discard, save }
+                : new FormViewUtils.MirroredButton[] { discard, saveAnother, save };
+        if (editing() && !phone) {
+            barActions = headerActions;
+        }
 
         form = Components.entityCreationForm()
                 .viewMode(mode)
                 .breadcrumb(listCrumb(), crumb)
+                .onBack(listCrumb().getText(), () -> getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1)))
                 .sticky(true)
-                .title("New " + entityLabel())
+                .title(heading())
                 .subtitle(FormViewUtils.requiredFieldsHint())
-                .badge("Unsaved draft")
-                .headerAction(discard, saveAnother, save)
+                .badge(editing() ? t("Editing", "entity_form.editing") : t("Unsaved draft", "entity_form.unsaved_draft"))
+                .headerAction((Object[]) headerActions)
                 .steps(steps().toArray(FormStepCard[]::new))
-                .status("Draft — not saved yet", StickyActionBar.Variant.WARNING)
+                .status(t("Draft — not saved yet", "entity_form.draft_status"), StickyActionBar.Variant.WARNING)
                 .progress(progressLabel, 0)
-                .barAction(discard, saveAnother, save)
+                .barAction(barActions)
                 .withBuildPostProcessor(f -> {
                     Runnable syncHeader = () -> {
                         String name = displayName();
-                        String text = name != null && !name.isBlank() ? name : "New " + entityLabel();
+                        String text = name != null && !name.isBlank() ? name : heading();
                         f.setHeader(text);
                         crumb.setText(text);
                     };
                     syncHeader.run();
                     onNameChange(syncHeader);
 
-                    FormViewUtils.wireProgressTracking(f, progressLabel, "Unsaved changes");
+                    FormViewUtils.wireProgressTracking(f, progressLabel, t("Unsaved changes", "entity_form.unsaved_changes"));
+                    f.getSteps().forEach(step -> step.findContentPanels().forEach(panel ->
+                            panel.getForm().getElements().forEach(input ->
+                                    input.addValueChangeListener(e -> {
+                                        if (e.isUserOriginated()) {
+                                            dirty = true;
+                                        }
+                                    }))));
                     var transitions = FormViewUtils.autoWireStepTransitions(f);
                     FormViewUtils.updateProgress(f, progressLabel);
 
                     save.onClick(() -> submit(f, transitions.validateAll(), false));
                     saveAnother.onClick(() -> submit(f, transitions.validateAll(), true));
                     discard.onClick(this::confirmDiscard);
+                    save.shortcut(Key.KEY_S, KeyModifier.CONTROL);
+                    saveAnother.shortcut(Key.KEY_S, KeyModifier.CONTROL, KeyModifier.SHIFT);
+                    discard.shortcut(Key.KEY_D, KeyModifier.ALT);
                 })
                 .build();
 
@@ -111,6 +139,20 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
      * Lower-case singular name used in titles and button texts, e.g. {@code "customer"}.
      */
     protected abstract String entityLabel();
+
+    /**
+     * Whether an existing entity is edited rather than a new one created. Edit mode titles the page "Edit x" and
+     * leaves out "Save &amp; add another". Defaults to {@code false}.
+     * @return true when editing
+     */
+    protected boolean editing() {
+        return false;
+    }
+
+    private String heading() {
+        return editing() ? t("Edit {0}", "entity_form.edit", entityLabel())
+                : t("New {0}", "entity_form.new", entityLabel());
+    }
 
     /**
      * Breadcrumb entry that leads back to the list screen.
@@ -133,7 +175,7 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
      * Text shown in the progress bar.
      */
     protected String progressLabel() {
-        return "Profile";
+        return t("Profile", "entity_form.progress_default");
     }
 
     /**
@@ -150,10 +192,25 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
     }
 
     /**
-     * Resets the form for the next entry after "Save &amp; add another". The default reloads the page.
+     * Resets the form for the next entry after "Save &amp; add another". The default reloads the page; subclasses
+     * should rebuild their steps and call {@link #rebuildCreation()} to start over in place.
      */
     protected void reset() {
         getUI().ifPresent(ui -> ui.getPage().reload());
+    }
+
+    /**
+     * Replaces the current form with a fresh one built from {@link #steps()}, without leaving the page. Subclasses
+     * must have prepared new steps before calling it.
+     */
+    protected final void rebuildCreation() {
+        if (form != null) {
+            remove(form);
+            form = null;
+        }
+        dirty = false;
+        finished = false;
+        configureCreation();
     }
 
     /**
@@ -163,21 +220,36 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
         getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1));
     }
 
+    /**
+     * Tells the view that leaving is intended, so the leave guard does not ask about unsaved changes. Call it before
+     * navigating away on the user's explicit choice, for example when a dialog already offered to open another record.
+     */
+    protected final void leaveWithoutAsking() {
+        finished = true;
+    }
+
     private void submit(EntityCreationForm f, boolean valid, boolean another) {
         if (!valid) {
-            f.setDraftBadge("Save failed", EntityCreationForm.DraftBadgeVariant.ERROR);
-            f.setStatus("Please fix validation errors before saving", StickyActionBar.Variant.ERROR);
+            f.setDraftBadge(t("Save failed", "entity_form.save_failed"), EntityCreationForm.DraftBadgeVariant.ERROR);
+            f.setStatus(t("Please fix validation errors before saving", "entity_form.fix_errors"), StickyActionBar.Variant.ERROR);
             return;
         }
         if (!save()) {
-            f.setDraftBadge("Save failed", EntityCreationForm.DraftBadgeVariant.ERROR);
-            f.setStatus("The " + entityLabel() + " could not be saved", StickyActionBar.Variant.ERROR);
+            f.setDraftBadge(t("Save failed", "entity_form.save_failed"), EntityCreationForm.DraftBadgeVariant.ERROR);
+            f.setStatus(t("The {0} could not be saved", "entity_form.could_not_save", entityLabel()), StickyActionBar.Variant.ERROR);
             return;
         }
         finished = true;
-        f.setDraftBadge("Saved", EntityCreationForm.DraftBadgeVariant.SUCCESS);
-        f.setStatus("Saved · just now", StickyActionBar.Variant.SUCCESS);
-        NotificationUtil.notificationSuccess(Character.toUpperCase(entityLabel().charAt(0)) + entityLabel().substring(1) + " saved");
+        f.setDraftBadge(t("Saved", "entity_form.saved"), EntityCreationForm.DraftBadgeVariant.SUCCESS);
+        f.setStatus(t("Saved · just now", "entity_form.saved_now"), StickyActionBar.Variant.SUCCESS);
+        Components.notification()
+                .success()
+                .duration(3000)
+                .topEnd()
+                .closeButton(true)
+                .text(t("{0} saved", "entity_form.entity_saved",
+                        Character.toUpperCase(entityLabel().charAt(0)) + entityLabel().substring(1)))
+                .open();
         if (another) {
             reset();
         } else {
@@ -186,12 +258,18 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
     }
 
     private void confirmDiscard() {
+        if (!dirty) {
+            // nothing typed, nothing to lose: leave without asking
+            finished = true;
+            getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1));
+            return;
+        }
         AlertDialog.builder()
-                .title("Discard changes?")
-                .description("All unsaved changes will be lost. This cannot be undone.")
+                .title(t("Discard changes?", "entity_form.discard_title"))
+                .description(t("All unsaved changes will be lost. This cannot be undone.", "entity_form.discard_description"))
                 .headerIcon(VaadinIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
-                .cancelText("Keep editing")
-                .confirmText("Discard")
+                .cancelText(t("Keep editing", "entity_form.keep_editing"))
+                .confirmText(t("Discard", "entity_form.discard"))
                 .variant(Alert.Variant.DESTRUCTIVE)
                 .onConfirm(() -> {
                     finished = true;
@@ -203,18 +281,22 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
 
     @Override
     public void beforeLeave(BeforeLeaveEvent event) {
-        if (!finished) {
+        if (!finished && dirty) {
             BeforeLeaveEvent.ContinueNavigationAction action = event.postpone();
             AlertDialog.builder()
-                    .title("Leave without saving?")
-                    .description("You have unsaved changes. If you leave now, all changes will be lost.")
+                    .title(t("Leave without saving?", "entity_form.leave_title"))
+                    .description(t("You have unsaved changes. If you leave now, all changes will be lost.", "entity_form.leave_description"))
                     .headerIcon(VaadinIcon.WARNING.create(), Alert.Variant.WARNING)
-                    .cancelText("Keep editing")
-                    .confirmText("Leave anyway")
+                    .cancelText(t("Keep editing", "entity_form.keep_editing"))
+                    .confirmText(t("Leave anyway", "entity_form.leave_anyway"))
                     .variant(Alert.Variant.DESTRUCTIVE)
                     .onConfirm(action::proceed)
                     .build()
                     .open();
         }
+    }
+
+    private static String t(String fallback, String code, Object... arguments) {
+        return UIUtils.translate(fallback, code, arguments);
     }
 }

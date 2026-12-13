@@ -17,9 +17,12 @@ import com.vaadin.flow.component.grid.ItemClickEvent;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.renderer.Renderer;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializableSupplier;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -118,6 +121,25 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
     C columns(String... cols);
 
     C hidden(String... cols);
+
+    /**
+     * Gives body rows a semantic presentation without changing their data or merging cells.
+     * The generator must return a non-null variant; use STANDARD for ordinary rows.
+     */
+    C rowVariants(SerializableFunction<T, ListingBundle.RowVariant> generator);
+
+    /** Colors SECTION, SUBTOTAL or TOTAL text using SUCCESS, WARNING, ERROR or INFO; null restores neutral. */
+    C rowAccent(ListingBundle.RowVariant variant, Highlight.AccentColor accent);
+
+    /** Colors final summary text using SUCCESS, WARNING, ERROR or INFO; null restores neutral. */
+    C summaryFooterAccent(Highlight.AccentColor accent);
+
+    /**
+     * Supplies a report-wide summary, keyed by column key, independently of fetched pages and search.
+     * Missing keys render blank. Unknown column keys and null values are rejected.
+     * Values are read at build time and by {@link ListingBundle#refreshSummaryFooter()}.
+     */
+    C summaryFooter(SerializableSupplier<Map<String, String>> supplier);
 
     // ── Data fetch ────────────────────────────────────────────────────────────
 
@@ -315,6 +337,16 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * }</pre>
      */
     C withHighPerformanceActions();
+
+    /**
+     * Sets the icon of the button that opens the per-row actions dropdown. The default is the vertical dots; use
+     * {@link VaadinIcon#ELLIPSIS_H} for the horizontal ones. Has no effect with {@link #withHighPerformanceActions()},
+     * which shows one button per action.
+     *
+     * @param icon the icon of the trigger
+     * @return this
+     */
+    C withRowActionsIcon(VaadinIcon icon);
 
     // ── Empty state ───────────────────────────────────────────────────────────
 

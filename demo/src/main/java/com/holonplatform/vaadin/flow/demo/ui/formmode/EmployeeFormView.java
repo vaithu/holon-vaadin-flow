@@ -1,0 +1,16 @@
+package com.holonplatform.vaadin.flow.demo.ui.formmode;
+
+import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+/** Page host of "New employee" (no id) and "Edit employee" (with an id): one class, one definition. */
+@PageTitle("Employee")
+@Route(value = "form-mode-employees/form/:id?", layout = DemoMainLayout.class)
+public final class EmployeeFormView extends EntityFormView<DemoEmployee> {
+
+    public EmployeeFormView(DemoStore<DemoEmployee> store) {
+        super(FormModeDemoConfig.employeeForm(store));
+    }
+}

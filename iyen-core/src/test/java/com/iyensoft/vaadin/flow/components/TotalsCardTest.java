@@ -44,6 +44,28 @@ class TotalsCardTest {
         assertThat(findNestedChildren(card, Empty.class)).isEmpty();
     }
 
+    @Test
+    void rowAccent_defaultsToTheVariant_andAnExplicitAccentWins() {
+        TotalsRow discount = new TotalsRow("Discount", "−€10", TotalsRow.Variant.DISCOUNT);
+        assertThat(discount.getAccent()).isEqualTo(Highlight.AccentColor.SUCCESS);
+        assertThat(new TotalsRow("Total", "€90", TotalsRow.Variant.GRAND_TOTAL).getAccent())
+                .isEqualTo(Highlight.AccentColor.INFO);
+        assertThat(new TotalsRow("VAT", "€9", TotalsRow.Variant.TAX).getAccent()).isNull();
+
+        discount.setAccent(Highlight.AccentColor.WARNING);
+        assertThat(discount.getAccent()).isEqualTo(Highlight.AccentColor.WARNING);
+        assertThat(discount.hasClassName("totals-card__row--accent-warning")).isTrue();
+
+        discount.setAccent(null);
+        assertThat(discount.getAccent()).isNull();
+        assertThat(discount.hasClassName("totals-card__row--accent-warning")).isFalse();
+        assertThat(discount.hasClassName("totals-card__row--accent-neutral")).isTrue();
+
+        discount.clearAccent();
+        assertThat(discount.getAccent()).isEqualTo(Highlight.AccentColor.SUCCESS);
+        assertThat(discount.hasClassName("totals-card__row--accent-neutral")).isFalse();
+    }
+
     private static <T extends Component> List<T> findNestedChildren(Component root, Class<T> type) {
         return root.getChildren()
                 .flatMap(child -> java.util.stream.Stream.concat(

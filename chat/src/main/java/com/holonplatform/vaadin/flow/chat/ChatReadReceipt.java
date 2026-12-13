@@ -42,7 +42,7 @@ public class ChatReadReceipt implements Serializable {
     public ChatReadReceipt() {
     }
 
-    // €€ Factory €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Factory
 
     /**
      * Creates or refreshes a read receipt with a new UUID primary key.
@@ -56,7 +56,7 @@ public class ChatReadReceipt implements Serializable {
         return r;
     }
 
-    // €€ Getters / Setters €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Getters / Setters
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }

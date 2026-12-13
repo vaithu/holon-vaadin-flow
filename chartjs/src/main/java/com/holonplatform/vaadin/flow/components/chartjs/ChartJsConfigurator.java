@@ -60,6 +60,15 @@ public interface ChartJsConfigurator<C extends ChartJsConfigurator<C>>
 
     C chartSubTitle(String subtitle);
 
+    /**
+     * Declares an accessible summary of the chart and its important values.
+     * Charts are informational images, not implicit drill-down controls.
+     *
+     * @param label the accessible chart summary
+     * @return this configurator
+     */
+    C ariaLabel(String label);
+
     C responsive(boolean responsive);
 
     C maintainAspectRatio(boolean maintainAspectRatio);

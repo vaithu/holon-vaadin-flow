@@ -162,7 +162,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     /** The mockup's segmented filter rail, rendered by the framework's chip styling. */
     private Component masterFilters() {
         return Components.chipGroup()
-                .addChip("All", (int) productService.count(null), true)
+                .addChip("All", (int) productService.count((String) null), true)
                 .addChip("★ T1", 28)
                 .addChip("★ T2", 64)
                 .addChip("Trial", 18)
@@ -532,7 +532,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
                     .headerSuffix(Components.button().text("View 360 →").tertiaryInline().small().build())
                     .fullWidth()
                     .build();
-            card.addThemeVariants(CardVariant.LUMO_HORIZONTAL, CardVariant.LUMO_OUTLINED);
+            card.addThemeVariants(CardVariant.HORIZONTAL, CardVariant.OUTLINED);
             return card;
         }
     }

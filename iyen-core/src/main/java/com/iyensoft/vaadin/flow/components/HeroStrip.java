@@ -153,7 +153,15 @@ public class HeroStrip extends Div {
         /** Mint green — positive metric. */
         OK("ok"),
         /** Amber — attention needed. */
-        ALERT("alert");
+        ALERT("alert"),
+        /** Mint green — same as {@link Alert.Variant#SUCCESS}. */
+        SUCCESS("success"),
+        /** Amber — same as {@link Alert.Variant#WARNING}. */
+        WARNING("warning"),
+        /** Soft red — same as {@link Alert.Variant#DESTRUCTIVE}. */
+        DESTRUCTIVE("destructive"),
+        /** Sky blue — same as {@link Alert.Variant#INFO}. */
+        INFO("info");
 
         @Serial
         private static final long serialVersionUID = 1L;
@@ -401,6 +409,18 @@ public class HeroStrip extends Div {
         return this;
     }
 
+    /**
+     * Makes the first metric a full-width headline above the supporting metrics on narrow screens.
+     * Desktop retains the compact metric row.
+     * @param summary whether to use the headline-summary composition
+     * @return this
+     */
+    public HeroStrip setSummary(boolean summary) {
+        setClassName("hstrip--summary", summary);
+        applyMetricsColumns();
+        return this;
+    }
+
     // ── Variant API ────────────────────────────────────────────────────────
 
     /**
@@ -568,6 +588,8 @@ public class HeroStrip extends Div {
      */
     private void applyMetricsColumns() {
         if (metricsDiv == null) return;
+        int supporting = hasClassName("hstrip--summary") ? cellList.size() - 1 : cellList.size();
+        metricsDiv.getStyle().set("--hstrip-metric-columns", String.valueOf(Math.max(1, Math.min(3, supporting))));
         if (!responsive) {
             if (wideFirstCell && cellList.size() > 1) {
                 metricsDiv.getStyle().set("grid-template-columns",

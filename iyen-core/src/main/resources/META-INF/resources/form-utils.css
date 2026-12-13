@@ -20,9 +20,9 @@
 }
 
 .futil__field-label {
-  font-size:   var(--lumo-font-size-s);
+  font-size:   var(--app-font-size-s);
   font-weight: 500;
-  color:       var(--lumo-secondary-text-color);
+  color:       var(--app-secondary-text-color);
 }
 
 /* ── Toggle row (label + description + switch) ───────────────────────────── */
@@ -31,9 +31,9 @@
   display:         flex;
   justify-content: space-between;
   align-items:     center;
-  padding:         var(--lumo-space-s) 0;
-  border-bottom:   1px solid var(--lumo-contrast-10pct);
-  gap:             var(--lumo-space-m);
+  padding:         var(--app-space-s) 0;
+  border-bottom:   1px solid var(--app-contrast-10pct);
+  gap:             var(--app-space-m);
 }
 
 .futil__toggle-row:last-child {
@@ -41,14 +41,14 @@
 }
 
 .futil__toggle-label {
-  font-size:   var(--lumo-font-size-m);
+  font-size:   var(--app-font-size-m);
   font-weight: 500;
 }
 
 .futil__toggle-sub {
   display:   block;
-  font-size: var(--lumo-font-size-s);
-  color:     var(--lumo-secondary-text-color);
+  font-size: var(--app-font-size-s);
+  color:     var(--app-secondary-text-color);
 }
 
 /* ── Required-fields hint ────────────────────────────────────────────────── */
@@ -58,6 +58,6 @@
  */
 
 .futil__required-star {
-  color:       var(--lumo-error-color, #ef4444);
+  color:       var(--app-error-color, #ef4444);
   font-weight: 600;
 }

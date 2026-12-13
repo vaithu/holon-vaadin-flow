@@ -86,7 +86,9 @@ public final class Responsive {
         }
 
         public ResponsiveDiv build() {
-            return builder.build();
+            ResponsiveDiv row = builder.build();
+            row.addClassName("responsive-stat-row");
+            return row;
         }
     }
 

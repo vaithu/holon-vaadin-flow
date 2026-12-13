@@ -10,22 +10,22 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  background: var(--lumo-contrast-5pct, #f5f5f5);
+  background: var(--app-contrast-5pct, #f5f5f5);
 }
 
 /* ── Title row (inside Header heading slot) ────────────── */
 .ecf__head-title {
   display: flex;
   align-items: center;
-  gap: var(--lumo-space-s);
-  font-size: var(--lumo-font-size-l);
+  gap: var(--app-space-s);
+  font-size: var(--app-font-size-l);
   font-weight: 600;
-  color: var(--lumo-header-text-color, var(--lumo-body-text-color));
+  color: var(--app-header-text-color, var(--app-body-text-color));
 }
 
 .ecf__head-sub {
-  font-size: var(--lumo-font-size-s);
-  color: var(--lumo-secondary-text-color);
+  font-size: var(--app-font-size-s);
+  color: var(--app-secondary-text-color);
 }
 
 /* ── Header actions — handled by Header component ─────── */
@@ -53,6 +53,63 @@
   }
 }
 
+/* ── Sectioned presentation ──────────────────────────────────
+   The steps keep their state, badge and counter but render as sub-headers of ONE
+   surface instead of separate cards. Always on with .ecf--sectioned; on phones it is
+   the default unless the form opted out with .ecf--cards (setSectioned(false)). */
+.ecf--sectioned .d-body {
+  background: var(--surface-0);
+  /*border: 1px solid var(--app-contrast-10pct);*/
+  /*border-radius: var(--app-border-radius-l);*/
+  overflow: hidden;
+  gap: 0;
+}
+
+.ecf--sectioned .d-body > .fsc {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  opacity: 1;
+}
+
+.ecf--sectioned .d-body > .fsc + .fsc {
+  border-top: 1px solid var(--app-contrast-10pct);
+}
+
+.ecf--sectioned .d-body > .fsc > .panel-header {
+  border-bottom: none;
+  background: var(--surface-2, var(--bg, transparent));
+}
+
+@media (max-width: 639px) {
+  .ecf:not(.ecf--cards) .d-body {
+    background: var(--surface-0);
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    opacity: 1;
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc + .fsc {
+    border-top: 1px solid var(--app-contrast-10pct);
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc > .panel-header {
+    border-bottom: none;
+    background: var(--surface-2, var(--bg, transparent));
+  }
+}
+
+/* Back navigation is a phone control (native-look.css shows it); desktop uses the breadcrumb. */
+.ecf__back {
+  display: none;
+}
+
 /* ── Draft badge variants (data-badge-variant attribute) ── */
 /*
  * The badge chip next to the title communicates save state.
@@ -66,19 +123,19 @@
  */
 
 .ecf .material-header__headline-slot .chip-btn[data-badge-variant="warning"] {
-  background:    var(--warn-50,  #fffbeb);
-  color:         var(--warn-700, #a16207);
-  border-color:  var(--warn-300, #fcd34d);
+  background:   var(--warn-light);
+  color:        var(--warn-text);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
 }
 
 .ecf .material-header__headline-slot .chip-btn[data-badge-variant="error"] {
-  background:    var(--err-50,  #fef2f2);
-  color:         var(--err-700, #b91c1c);
-  border-color:  var(--err-300, #fca5a5);
+  background:   var(--err-light);
+  color:        var(--err-text);
+  border-color: color-mix(in srgb, var(--err) 30%, transparent);
 }
 
 .ecf .material-header__headline-slot .chip-btn[data-badge-variant="success"] {
-  background:    var(--ok-50,  #f0fdf4);
-  color:         var(--ok-700, #15803d);
-  border-color:  var(--ok-200, #bbf7d0);
+  background:   var(--ok-light);
+  color:        var(--ok-text);
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
 }

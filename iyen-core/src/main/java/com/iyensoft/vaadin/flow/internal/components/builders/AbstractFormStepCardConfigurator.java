@@ -117,7 +117,8 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
 
         Span counter = null;
         if (!ViewModeContext.getCurrent().isMobile()) {
-            counter = new Span("STEP " + stepNumber + " OF " + totalSteps);
+            counter = new Span(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
+                    String.valueOf(stepNumber), String.valueOf(totalSteps)));
             counter.addClassName("fsc__counter");
             headerBuilder.trailing(counter);
         }

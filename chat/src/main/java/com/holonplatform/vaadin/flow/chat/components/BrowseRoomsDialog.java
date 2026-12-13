@@ -171,21 +171,21 @@ public class BrowseRoomsDialog extends Dialog {
 
     private Button buildJoinButton(ChatRoom room, Div row) {
         Button btn = new Button(LocalizationProvider.localize("Join", ChatI18N.BROWSE_ROOMS_JOIN_BTN));
-        btn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+        btn.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         btn.addClassName("browse-rooms-dialog__join-btn");
         btn.addClickListener(e -> {
             try {
                 chatService.joinRoom(localUserId, room.getId());
                 Notification n = Notification.show(
                         LocalizationProvider.localize("Joined #{0}", ChatI18N.BROWSE_ROOMS_JOINED, room.getName()));
-                n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                n.addThemeVariants(NotificationVariant.SUCCESS);
                 n.setDuration(2500);
                 row.replace(btn, buildLeaveButton(room, row));
                 if (onMembershipChanged != null) onMembershipChanged.accept(room.getId());
             } catch (Exception ex) {
                 Notification.show(LocalizationProvider.localize(
                         "Could not join: {0}", ChatI18N.BROWSE_ROOMS_JOIN_ERROR, ex.getMessage()))
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        .addThemeVariants(NotificationVariant.ERROR);
             }
         });
         return btn;
@@ -193,7 +193,7 @@ public class BrowseRoomsDialog extends Dialog {
 
     private Button buildLeaveButton(ChatRoom room, Div row) {
         Button btn = new Button(LocalizationProvider.localize("Leave", ChatI18N.BROWSE_ROOMS_LEAVE_BTN));
-        btn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        btn.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.SMALL, ButtonVariant.TERTIARY);
         btn.addClassName("browse-rooms-dialog__leave-btn");
         btn.addClickListener(e -> {
             try {
@@ -206,7 +206,7 @@ public class BrowseRoomsDialog extends Dialog {
             } catch (Exception ex) {
                 Notification.show(LocalizationProvider.localize(
                         "Could not leave: {0}", ChatI18N.BROWSE_ROOMS_LEAVE_ERROR, ex.getMessage()))
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        .addThemeVariants(NotificationVariant.ERROR);
             }
         });
         return btn;

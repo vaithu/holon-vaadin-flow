@@ -34,8 +34,8 @@ public class DefaultDetailListBuilder<I, R>
         super(detailList, title);
         this.detailList = detailList;
         this.listingBuilder = BeanListing.builder(Objects.requireNonNull(rowType, "Row type must not be null"), false)
-                .withThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_NO_BORDER,
-                        GridVariant.LUMO_ROW_STRIPES)
+                .withThemeVariants(GridVariant.NO_BORDER,
+                        GridVariant.ROW_STRIPES)
                 .allRowsVisible(true)
                 .fullWidth();
         detailList.setWidthFull();

@@ -37,11 +37,11 @@ import com.vaadin.flow.component.icon.Icon;
  * <p>Composition:</p>
  * <pre>
  * AlertModal  (Dialog overlay)
- *  ”€€ Alert
- *       œ€€ Icon            (optional  {@link #setIcon(Icon)})
- *       œ€€ AlertTitle      ({@link #setTitle(String)} / {@link #setTitle(Localizable)})
- *       œ€€ AlertDescription({@link #setDescription(String)})
- *       ”€€ AlertAction     ({@link #setAction(Component...)})
+ *  Alert
+ *        Icon            (optional  {@link #setIcon(Icon)})
+ *        AlertTitle      ({@link #setTitle(String)} / {@link #setTitle(Localizable)})
+ *        AlertDescription({@link #setDescription(String)})
+ *       AlertAction     ({@link #setAction(Component...)})
  * </pre>
  *
  * <p>Preferred usage via builder:</p>

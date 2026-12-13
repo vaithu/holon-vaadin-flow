@@ -64,14 +64,14 @@ public interface PropertyListingConfigurator<C extends PropertyListingConfigurat
 	 * <strong>Performance note:</strong> a component column creates a <em>server-side</em> {@link Component} instance
 	 * for every rendered cell, each one with its own state node kept in the user session. On large listings this is by
 	 * far the most expensive kind of column. Prefer {@link #withColumn(VirtualProperty)} for plain values, and
-	 * {@link com.holonplatform.vaadin.flow.components.Components#litRenderer()} to render rich cell contents on the
+	 * {@link LitRendererBuilder#create()} to render rich cell contents on the
 	 * client side, which requires no server-side component per row. Reserve this method for columns which really need
 	 * server-side interactive components, for example action buttons.
 	 * </p>
 	 * @param property The virtual property which represent the column.
 	 * @return An {@link ItemListingColumnBuilder} which allow further column configuration and provides the
 	 *         {@link ItemListingColumnBuilder#add()} method to content the column to the listing
-	 * @see com.holonplatform.vaadin.flow.components.Components#litRenderer()
+	 * @see LitRendererBuilder#create()
 	 */
 	ItemListingColumnBuilder<PropertyBox, Property<?>, PropertyListing, C> withComponentColumn(
 			VirtualProperty<? extends Component> property);

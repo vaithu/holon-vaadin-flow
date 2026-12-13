@@ -526,6 +526,12 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
         XL("h-dialog--xl"),
 
         /**
+         * 68 rem (1088 px) — very wide content, dense data tables, side-by-side panels.
+         * Between Tailwind {@code max-w-5xl} and {@code max-w-6xl}.
+         */
+        XXL("h-dialog--xxl"),
+
+        /**
          * 95 vw — nearly full-screen for complex, data-dense layouts.
          * Equivalent to Tailwind {@code max-w-[95vw]}.
          */

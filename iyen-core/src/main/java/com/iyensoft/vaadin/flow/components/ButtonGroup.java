@@ -43,7 +43,7 @@ import com.vaadin.flow.component.html.Div;
  * </pre>
  *
  * <p>All styling is handled by {@code button-group.css}. No inline styles or
- * Lumo tokens are used.
+ * theme tokens are used.
  *
  * <p><strong>Orientation:</strong>
  * <pre>{@code

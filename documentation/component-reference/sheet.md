@@ -2,6 +2,10 @@
 
 A mobile-first slide-in panel inspired by shadcn/ui {@code Sheet}.
 
+With the framework's mobile presentation, the close control stays beside the title and description,
+including on narrow phones. The panel is one scrollable surface: its header, content and footer scroll
+together rather than pinning actions or the title. Desktop sheets retain their independent body scroller.
+
 ## Class
 
 - **Package:** `com.iyensoft.vaadin.flow.components`

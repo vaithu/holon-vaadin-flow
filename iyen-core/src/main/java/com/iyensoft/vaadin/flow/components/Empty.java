@@ -21,6 +21,7 @@ import com.iyensoft.vaadin.flow.components.builders.EmptyBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 
 /**
@@ -32,10 +33,10 @@ import com.vaadin.flow.component.icon.Icon;
  * <p>Composition:</p>
  * <pre>
  * Empty
- *  œ€€ Icon / Illustration  (optional  {@link #setIcon(Icon)})
- *  œ€€ EmptyTitle           ({@link #setTitle(EmptyTitle)} / {@link #setTitle(String)} / {@link #setTitle(Localizable)})
- *  œ€€ EmptyDescription     ({@link #setDescription(EmptyDescription)} / {@link #setDescription(String)})
- *  ”€€ EmptyAction          ({@link #setAction(EmptyAction)} / {@link #setAction(Component...)})
+ *   Icon / Illustration  (optional  {@link #setIcon(Icon)})
+ *   EmptyTitle           ({@link #setTitle(EmptyTitle)} / {@link #setTitle(String)} / {@link #setTitle(Localizable)})
+ *   EmptyDescription     ({@link #setDescription(EmptyDescription)} / {@link #setDescription(String)})
+ *  EmptyAction          ({@link #setAction(EmptyAction)} / {@link #setAction(Component...)})
  * </pre>
  *
  * <p>Preferred usage via builder:</p>
@@ -48,7 +49,7 @@ import com.vaadin.flow.component.icon.Icon;
  *     .build();
  * }</pre>
  *
- * <p>All visual styling is handled by {@code empty.css}; no inline styles or Lumo tokens are used.</p>
+ * <p>All visual styling is handled by {@code empty.css}; no inline styles or theme tokens are used.</p>
  *
  * @see EmptyBuilder
  * @see EmptyTitle
@@ -71,6 +72,8 @@ public class Empty extends Div {
     private EmptyTitle currentTitle;
     private EmptyDescription currentDescription;
     private EmptyAction currentAction;
+    private Span currentDetail;
+    private Highlight.AccentColor tone;
 
     // -----------------------------------------------------------------------
     // Constructor
@@ -243,6 +246,73 @@ public class Empty extends Div {
      */
     public void setDescription(Localizable localizable) {
         setDescription(new EmptyDescription(localizable));
+    }
+
+    // -----------------------------------------------------------------------
+    // Detail API
+    // -----------------------------------------------------------------------
+
+    /**
+     * Sets a monospace diagnostic line under the description, such as the failed request or the missing scope.
+     * The application supplies the text. Passing {@code null} or blank removes it.
+     *
+     * @param text the detail text, or {@code null} to remove
+     */
+    public void setDetail(String text) {
+        if (currentDetail != null) {
+            contentSlot.remove(currentDetail);
+            currentDetail = null;
+        }
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        currentDetail = new Span(text);
+        currentDetail.addClassName("empty__detail");
+        int index = (currentTitle != null ? 1 : 0) + (currentDescription != null ? 1 : 0);
+        contentSlot.addComponentAtIndex(index, currentDetail);
+    }
+
+    /**
+     * Returns the detail line text, or {@code null} if not set.
+     *
+     * @return the detail text
+     */
+    public String getDetail() {
+        return currentDetail == null ? null : currentDetail.getText();
+    }
+
+    // -----------------------------------------------------------------------
+    // Tone API
+    // -----------------------------------------------------------------------
+
+    /**
+     * Tints the icon with a status colour: {@code SUCCESS}, {@code WARNING}, {@code ERROR} or {@code INFO}.
+     * {@code null} keeps the neutral tint. An {@code ERROR} state is announced as an alert.
+     *
+     * @param tone the status tone, or {@code null} for neutral
+     */
+    public void setTone(Highlight.AccentColor tone) {
+        if (tone != null && tone != Highlight.AccentColor.SUCCESS && tone != Highlight.AccentColor.WARNING
+                && tone != Highlight.AccentColor.ERROR && tone != Highlight.AccentColor.INFO) {
+            throw new IllegalArgumentException("An empty state takes SUCCESS, WARNING, ERROR or INFO: " + tone);
+        }
+        if (this.tone != null) {
+            removeClassName("empty--" + this.tone.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        this.tone = tone;
+        if (tone != null) {
+            addClassName("empty--" + tone.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        getElement().setAttribute("role", tone == Highlight.AccentColor.ERROR ? "alert" : "status");
+    }
+
+    /**
+     * Returns the status tone, or {@code null} when neutral.
+     *
+     * @return the tone
+     */
+    public Highlight.AccentColor getTone() {
+        return tone;
     }
 
     // -----------------------------------------------------------------------

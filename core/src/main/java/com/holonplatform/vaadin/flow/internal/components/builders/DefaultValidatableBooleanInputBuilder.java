@@ -132,10 +132,4 @@ public class DefaultValidatableBooleanInputBuilder extends AbstractBooleanInputB
 		return this;
 	}
 
-	@Override
-	public ValidatableBooleanInputBuilder asSwitch() {
-		getComponent().addClassName("switch");
-		return this;
-	}
-
 }

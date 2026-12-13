@@ -402,6 +402,7 @@ public class Fab extends Button {
      */
     public Fab extended(String label) {
         setText(label);
+        getElement().setAttribute("aria-label", label);
         setExtended(true);
         return this;
     }
@@ -445,4 +446,3 @@ public class Fab extends Button {
         }
     }
 }
-

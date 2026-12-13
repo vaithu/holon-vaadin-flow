@@ -98,6 +98,13 @@ public abstract class AbstractHighlightConfigurator<C extends HighlightConfigura
     }
 
     @Override
+    public C bindValue(com.vaadin.flow.signals.Signal<String> value) {
+        java.util.Objects.requireNonNull(value);
+        com.vaadin.flow.signals.Signal.effect(getComponent(), () -> getComponent().setValue(value.get()));
+        return getConfigurator();
+    }
+
+    @Override
     public C value(Localizable localizable) {
         getComponent().setValue(localizable);
         return getConfigurator();
@@ -204,7 +211,6 @@ public abstract class AbstractHighlightConfigurator<C extends HighlightConfigura
         return Optional.empty();
     }
 }
-
 
 
 

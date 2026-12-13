@@ -2,7 +2,7 @@
  * separator.css
  *
  * All visual styling for the Separator component.
- * Follows shadcn/ui Separator design — no inline styles, no Lumo tokens.
+ * Follows shadcn/ui Separator design — no inline styles, no the theme tokens.
  *
  * BEM blocks:
  *   .separator                  — root element

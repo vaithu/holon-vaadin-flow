@@ -6,7 +6,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultLayoutConfigurator;
-import com.holonplatform.vaadin.flow.internal.lumo.*;
+import com.holonplatform.vaadin.flow.internal.utility.*;
 import com.iyensoft.vaadin.flow.components.Layout;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;

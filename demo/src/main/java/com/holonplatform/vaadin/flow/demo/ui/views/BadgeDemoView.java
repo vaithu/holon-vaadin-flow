@@ -1,11 +1,9 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.Badge;
-import com.holonplatform.vaadin.flow.components.css.BadgeColor;
-import com.holonplatform.vaadin.flow.components.css.BadgeShape;
-import com.holonplatform.vaadin.flow.components.css.BadgeSize;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -26,15 +24,14 @@ public class BadgeDemoView extends Div {
         var title = new H1("Badge");
 
         var desc = new Paragraph(
-                "A small label chip rendered as a themed <span>. "
-                + "Supports color variants (NORMAL, SUCCESS, ERROR, CONTRAST, PRIMARY), "
-                + "sizes (default, S), and shapes (default, PILL).");
+                "A native Vaadin badge for compact status, count, and label indicators. "
+                + "Supports success, warning, error, contrast, filled, and small variants.");
 
         var examples = Responsive.flex().column().gapL().build();
 
         examples.add(defaultExample());
         examples.add(colorsExample());
-        examples.add(pillExample());
+        examples.add(statusExample());
         examples.add(smallExample());
 
         add(title, desc, examples);
@@ -50,45 +47,62 @@ public class BadgeDemoView extends Div {
     private DemoExample colorsExample() {
         var layout = new HorizontalLayout();
         layout.setSpacing(true);
-        layout.add(
-                new Badge("Normal", BadgeColor.NORMAL),
-                new Badge("Success", BadgeColor.SUCCESS),
-                new Badge("Error", BadgeColor.ERROR),
-                new Badge("Contrast", BadgeColor.CONTRAST),
-                new Badge("Primary", BadgeColor.NORMAL_PRIMARY)
-        );
+        var normal = new Badge("Normal");
+        var success = new Badge("Success");
+        success.addThemeVariants(BadgeVariant.SUCCESS);
+        var warning = new Badge("Warning");
+        warning.addThemeVariants(BadgeVariant.WARNING);
+        var error = new Badge("Error");
+        error.addThemeVariants(BadgeVariant.ERROR);
+        var contrast = new Badge("Contrast");
+        contrast.addThemeVariants(BadgeVariant.CONTRAST);
+        var filled = new Badge("Filled");
+        filled.addThemeVariants(BadgeVariant.FILLED);
+        layout.add(normal, success, warning, error, contrast, filled);
 
         return new DemoExample("Color Variants", layout, """
-                new Badge("Normal",   BadgeColor.NORMAL)
-                new Badge("Success",  BadgeColor.SUCCESS)
-                new Badge("Error",    BadgeColor.ERROR)
-                new Badge("Contrast", BadgeColor.CONTRAST)
-                new Badge("Primary",  BadgeColor.NORMAL_PRIMARY)""");
+                var normal = new Badge("Normal");
+                var success = new Badge("Success");
+                success.addThemeVariants(BadgeVariant.SUCCESS);
+                var warning = new Badge("Warning");
+                warning.addThemeVariants(BadgeVariant.WARNING);
+                var error = new Badge("Error");
+                error.addThemeVariants(BadgeVariant.ERROR);
+                var contrast = new Badge("Contrast");
+                contrast.addThemeVariants(BadgeVariant.CONTRAST);
+                var filled = new Badge("Filled");
+                filled.addThemeVariants(BadgeVariant.FILLED);""");
     }
 
-    private DemoExample pillExample() {
+    private DemoExample statusExample() {
         var layout = new HorizontalLayout();
         layout.setSpacing(true);
-        layout.add(
-                new Badge("Pill Success", BadgeColor.SUCCESS, BadgeSize.M, BadgeShape.PILL),
-                new Badge("Pill Error", BadgeColor.ERROR, BadgeSize.M, BadgeShape.PILL)
-        );
+        var success = new Badge("Success");
+        success.addThemeVariants(BadgeVariant.SUCCESS, BadgeVariant.FILLED);
+        var error = new Badge("Error");
+        error.addThemeVariants(BadgeVariant.ERROR, BadgeVariant.FILLED);
+        layout.add(success, error);
 
-        return new DemoExample("Pill Shape", layout, """
-                new Badge("Pill Success", BadgeColor.SUCCESS, BadgeSize.M, BadgeShape.PILL)
-                new Badge("Pill Error",   BadgeColor.ERROR,   BadgeSize.M, BadgeShape.PILL)""");
+        return new DemoExample("Filled Status Variants", layout, """
+                var success = new Badge("Success");
+                success.addThemeVariants(BadgeVariant.SUCCESS, BadgeVariant.FILLED);
+                var error = new Badge("Error");
+                error.addThemeVariants(BadgeVariant.ERROR, BadgeVariant.FILLED);""");
     }
 
     private DemoExample smallExample() {
         var layout = new HorizontalLayout();
         layout.setSpacing(true);
-        layout.add(
-                new Badge("Small", BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.NORMAL),
-                new Badge("Small Pill", BadgeColor.CONTRAST, BadgeSize.S, BadgeShape.PILL)
-        );
+        var smallFilled = new Badge("Small Filled");
+        smallFilled.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
+        var smallContrast = new Badge("Small Contrast");
+        smallContrast.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.CONTRAST);
+        layout.add(smallFilled, smallContrast);
 
         return new DemoExample("Small Size", layout, """
-                new Badge("Small",      BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.NORMAL)
-                new Badge("Small Pill", BadgeColor.CONTRAST,       BadgeSize.S, BadgeShape.PILL)""");
+                var smallFilled = new Badge("Small Filled");
+                smallFilled.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
+                var smallContrast = new Badge("Small Contrast");
+                smallContrast.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.CONTRAST);""");
     }
 }

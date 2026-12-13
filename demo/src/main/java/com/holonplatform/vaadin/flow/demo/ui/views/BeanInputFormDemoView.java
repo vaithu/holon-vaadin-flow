@@ -1172,12 +1172,12 @@ public class BeanInputFormDemoView extends Div {
 
     private static void showSuccess(String message) {
         var n = Notification.show(message, 2000, Notification.Position.BOTTOM_END);
-        n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        n.addThemeVariants(NotificationVariant.SUCCESS);
     }
 
     private static void showError(String message) {
         var n = Notification.show(message, 3000, Notification.Position.BOTTOM_END);
-        n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        n.addThemeVariants(NotificationVariant.ERROR);
     }
 }
 

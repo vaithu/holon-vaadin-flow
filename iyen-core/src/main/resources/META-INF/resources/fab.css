@@ -29,7 +29,7 @@
    ----------------------------------------------------------------------- */
 
 /*
- * NOTE on specificity: Fab extends vaadin-button, and the active theme (Lumo/Aura) applies its
+ * NOTE on specificity: Fab extends vaadin-button, and the active theme (Aura) applies its
  * own `:host` background/color rules directly on the <vaadin-button> host element (Button has no
  * inner <button> wrapper, so there is no `::part()` to target instead). Those theme rules share
  * the exact same specificity as a plain class selector here, so — depending on stylesheet
@@ -48,8 +48,8 @@
     padding: 0;
     border-radius: var(--fab-corner-radius, 16px);
     box-shadow: var(--fab-elevation, 0 1px 3px 1px rgba(0, 0, 0, 0.15), 0 1px 2px 0 rgba(0, 0, 0, 0.30)) !important;
-    background-color: var(--fab-surface-color, var(--lumo-contrast-5pct, #f4f4f5)) !important;
-    color: var(--fab-surface-icon-color, var(--lumo-primary-text-color, #1a73e8)) !important;
+    background-color: var(--fab-surface-color, var(--app-contrast-5pct, #f4f4f5)) !important;
+    color: var(--fab-surface-icon-color, var(--app-primary-text-color, #1a73e8)) !important;
     transition: box-shadow 150ms ease-in-out, transform 100ms ease-in-out;
     cursor: pointer;
 }
@@ -101,17 +101,17 @@
    ----------------------------------------------------------------------- */
 
 .fab--primary {
-    background-color: var(--fab-primary-color, var(--lumo-primary-color, #1a73e8)) !important;
-    color: var(--fab-primary-icon-color, var(--lumo-primary-contrast-color, #ffffff)) !important;
+    background-color: var(--fab-primary-color, var(--app-primary-color, #1a73e8)) !important;
+    color: var(--fab-primary-icon-color, var(--app-primary-contrast-color, #ffffff)) !important;
 }
 
 .fab--secondary {
-    background-color: var(--fab-secondary-color, var(--lumo-contrast-10pct, #e4e4e7)) !important;
-    color: var(--fab-secondary-icon-color, var(--lumo-body-text-color, #27272a)) !important;
+    background-color: var(--fab-secondary-color, var(--app-contrast-10pct, #e4e4e7)) !important;
+    color: var(--fab-secondary-icon-color, var(--app-body-text-color, #27272a)) !important;
 }
 
 .fab--tertiary {
-    background-color: var(--fab-tertiary-color, var(--lumo-success-color, #16a34a)) !important;
+    background-color: var(--fab-tertiary-color, var(--app-success-color, #16a34a)) !important;
     color: var(--fab-tertiary-icon-color, #ffffff) !important;
 }
 

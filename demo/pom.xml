@@ -13,11 +13,46 @@
     <name>${project.groupId}:${project.artifactId}</name>
     <description>Holon Vaadin Flow  interactive component showcase</description>
 
+    <properties>
+        <spring-ai.version>2.1.0</spring-ai.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
+
+        <!-- AI assistant: permission-gated, confirm-before-write tools over Spring AI -->
+        <dependency>
+            <groupId>com.holon-platform.vaadin</groupId>
+            <artifactId>holon-vaadin-flow-ai-assistant</artifactId>
+        </dependency>
+
+        <!-- Spring AI with a local Ollama model: no API key, nothing leaves the machine -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Production database driver (the default profile uses H2) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
 
@@ -39,22 +74,28 @@
             <artifactId>iyen-core</artifactId>
         </dependency>
 
-       <!-- &lt;!&ndash; BPMN 2.0 designer / viewer (bpmn-js integration) &ndash;&gt;
+        <!-- BPMN 2.0 designer / viewer (bpmn-js integration) -->
         <dependency>
             <groupId>com.iyensoft.vaadin</groupId>
             <artifactId>iyen-bpmn</artifactId>
         </dependency>
 
-        &lt;!&ndash; Flowable process execution for the BPMN designer (deploy, run, task inbox) &ndash;&gt;
+        <!-- Flowable process execution for the BPMN designer (deploy, run, task inbox) -->
         <dependency>
             <groupId>com.iyensoft.vaadin</groupId>
             <artifactId>iyen-bpmn-flowable</artifactId>
-        </dependency>-->
+        </dependency>
 
         <!-- Chart.js integration -->
         <dependency>
             <groupId>com.holon-platform.vaadin</groupId>
             <artifactId>holon-vaadin-flow-chartjs</artifactId>
+        </dependency>
+
+        <!-- Quill rich text editor -->
+        <dependency>
+            <groupId>com.holon-platform.vaadin</groupId>
+            <artifactId>holon-vaadin-flow-quill</artifactId>
         </dependency>
 
         <!-- Calendar integration -->
@@ -106,6 +147,14 @@
             <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
 
+        <!-- Executable structure rules for entity screens (EntityScreenStructureTest) -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>1.4.1</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- H2 in-memory database (demo persistence) -->
         <dependency>
             <groupId>com.h2database</groupId>
@@ -152,7 +201,18 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
+                    <mainClass>com.holonplatform.vaadin.flow.demo.DemoApplication</mainClass>
+                    <layers>
+                        <enabled>true</enabled>
+                    </layers>
                     <nativeImage>
                         <buildArgs>
                             <!-- Vaadin 25 compatibility -->

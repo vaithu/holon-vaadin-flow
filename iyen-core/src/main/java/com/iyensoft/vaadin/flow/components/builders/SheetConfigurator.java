@@ -236,6 +236,27 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
     C fullscreenOnMobile(boolean fullscreen);
 
     /**
+     * Docks a {@link Sheet.Mode#STANDARD} left/right sheet into its parent layout so the page
+     * content reflows beside it instead of being covered. Default: {@code false}.
+     *
+     * <p>The sheet must be added to the same flex layout as the main content by the caller; only
+     * applies from 600&nbsp;px up. See {@link Sheet#setDocked(boolean)}.</p>
+     *
+     * @param docked {@code true} to dock the sheet into the layout
+     * @return this configurator for chaining
+     */
+    C docked(boolean docked);
+
+    /**
+     * Shows hairline dividers under the header and above the footer. Default: {@code false}.
+     *
+     * @param divided {@code true} to draw the dividers
+     * @return this configurator for chaining
+     * @see Sheet#setDivided(boolean)
+     */
+    C divided(boolean divided);
+
+    /**
      * Controls whether the panel (and backdrop) start below the application header on
      * non-mobile screens (≥ 768 px), so the AppBar and its navigation buttons remain visible.
      *
@@ -259,9 +280,9 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
      * <p>The back button calls {@code history.back()} and closes the sheet via the existing
      * History API bridge (same behaviour as the hardware back button on Android).</p>
      *
-     * <p>Default: {@code true} (visible).</p>
+     * <p>Default: {@code false} (hidden; opt-in for nested navigation flows).</p>
      *
-     * @param show {@code false} to hide the back button
+     * @param show {@code true} to show the back button
      * @return this configurator for chaining
      */
     C backButton(boolean show);

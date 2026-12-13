@@ -215,7 +215,7 @@ class TestAvatarBuilder {
     @Test
     void builder_withThemeVariants_applyVariant() {
         Avatar avatar = AvatarBuilder.create("XS")
-                .withThemeVariants(AvatarVariant.LUMO_XSMALL).build();
+                .withThemeVariants(AvatarVariant.XSMALL).build();
         // Vaadin AvatarVariant applies theme attribute; the Avatar should carry the part
         var themes = avatar.getElement().getThemeList();
         assertTrue(themes.contains("xsmall"));
@@ -224,7 +224,7 @@ class TestAvatarBuilder {
     @Test
     void builder_withThemeVariants_large() {
         Avatar avatar = AvatarBuilder.create("LG")
-                .withThemeVariants(AvatarVariant.LUMO_LARGE).build();
+                .withThemeVariants(AvatarVariant.LARGE).build();
         assertTrue(avatar.getElement().getThemeList().contains("large"));
     }
 

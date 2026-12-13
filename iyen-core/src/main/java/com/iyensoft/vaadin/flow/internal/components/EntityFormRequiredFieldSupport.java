@@ -121,12 +121,25 @@ public final class EntityFormRequiredFieldSupport {
             final String customMessage = meta.customMessage();
             beanFormBuilder.property(meta.fieldName()).ifPresent(p -> {
                 if (customMessage != null) {
-                    beanFormBuilder.configure(f -> f.required((Property) p, Localizable.of(customMessage)));
+                    beanFormBuilder.configure(f -> f.required((Property) p, localizable(customMessage)));
                 } else {
                     beanFormBuilder.configure(f -> f.required((Property) p));
                 }
             });
         }
+    }
+
+    /**
+     * The message of a constraint as the form shows it. A message written as {@code {some.key}} is a message code, as
+     * Holon core reads it for its own constraints: it is looked up in the language of the session, and shows the key
+     * itself when the key is missing. Any other text is shown as it is.
+     */
+    private static Localizable localizable(String constraintMessage) {
+        if (constraintMessage.length() > 2 && constraintMessage.startsWith("{") && constraintMessage.endsWith("}")) {
+            String code = constraintMessage.substring(1, constraintMessage.length() - 1);
+            return Localizable.of(code, code);
+        }
+        return Localizable.of(constraintMessage);
     }
 
     /**

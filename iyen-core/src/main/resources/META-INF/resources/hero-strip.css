@@ -37,6 +37,14 @@
  */
 
 .hstrip {
+    /* Status/brand tints for text on the dark gradients, derived from the brand tokens */
+    --hstrip-ok:     color-mix(in srgb, var(--ok, #2e9a6a) 40%, #fff);
+    --hstrip-warn:   color-mix(in srgb, var(--warn, #b8860b) 40%, #fff);
+    --hstrip-err:    color-mix(in srgb, var(--err, #c0392b) 40%, #fff);
+    --hstrip-info:   color-mix(in srgb, var(--info, #1576d3) 40%, #fff);
+    --hstrip-brand:  color-mix(in srgb, var(--brand-400, #6f7afc) 55%, #fff);
+    --hstrip-accent: color-mix(in srgb, var(--warn, #b8860b) 75%, #fff);
+
     border-radius:  10px;
     padding:        14px 18px;
     display:        flex;
@@ -65,9 +73,10 @@
 .hstrip--warning { background: linear-gradient(135deg, #b8860b 0%, #8a6300 100%); }
 .hstrip--danger  { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); }
 .hstrip--violet  { background: linear-gradient(135deg, #5a4ec4 0%, #7e6ee8 100%); }
-.hstrip--dark    { background: linear-gradient(135deg, #0f1b2d 0%, #1a3554 100%); }
+/* The dark strip follows the brand: --hstrip-dark-from/-to are derived in brand-aura-common.css. */
+.hstrip--dark    { background: linear-gradient(135deg, var(--hstrip-dark-from, #0f1b2d) 0%, var(--hstrip-dark-to, #1a3554) 100%); }
 .hstrip--dark::after {
-    background: radial-gradient(circle at 80% 50%, rgba(111,122,252,.22), transparent 60%);
+    background: radial-gradient(circle at 80% 50%, color-mix(in srgb, var(--brand-400, #6f7afc) 22%, transparent), transparent 60%);
 }
 
 /* Header row (thumbnail + name/meta) */
@@ -99,7 +108,7 @@
     position:       absolute;
     top:            -4px;
     right:          -4px;
-    background:     #d4a017;
+    background:     var(--hstrip-accent);
     color:          #fff;
     font-size:      8px;
     font-weight:    700;
@@ -125,7 +134,7 @@
 }
 
 .hstrip__name-star {
-    color:     #d4a017;
+    color:     var(--hstrip-accent);
     font-size: 13px;
 }
 
@@ -157,12 +166,12 @@
     letter-spacing: .02em;
 }
 
-.hstrip__tag--ok     { background: rgba(46,154,106,.22);  color: #a7f3d0; }
-.hstrip__tag--pri    { background: rgba(212,160,23,.22);  color: #fde68a; }
-.hstrip__tag--prim   { background: rgba(21,118,211,.28);  color: #c5e0f4; }
-.hstrip__tag--violet { background: rgba(111,122,252,.22); color: #c8ccfb; }
-.hstrip__tag--warn   { background: rgba(184,134,11,.22);  color: #fde68a; }
-.hstrip__tag--hot    { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #7c4a02; }
+.hstrip__tag--ok     { background: color-mix(in srgb, var(--ok, #2e9a6a) 28%, transparent);          color: var(--hstrip-ok); }
+.hstrip__tag--pri    { background: color-mix(in srgb, var(--warn, #b8860b) 28%, transparent);        color: var(--hstrip-warn); }
+.hstrip__tag--prim   { background: color-mix(in srgb, var(--brand-500, #1576d3) 35%, transparent);   color: var(--hstrip-brand); }
+.hstrip__tag--violet { background: color-mix(in srgb, var(--brand-400, #6f7afc) 28%, transparent);   color: var(--hstrip-brand); }
+.hstrip__tag--warn   { background: color-mix(in srgb, var(--warn, #b8860b) 28%, transparent);        color: var(--hstrip-warn); }
+.hstrip__tag--hot    { background: linear-gradient(135deg, var(--hstrip-warn), var(--hstrip-accent)); color: var(--brand-900, #1a1a1a); }
 
 /* Metrics grid */
 .hstrip__metrics {
@@ -247,7 +256,7 @@
     width:         6px;
     height:        6px;
     border-radius: 50%;
-    background:    #fbbf24;
+    background:    var(--hstrip-warn);
     display:       inline-block;
     flex-shrink:   0;
     animation:     hstrip-pulse 1.4s ease-in-out infinite;
@@ -276,8 +285,12 @@
 }
 
 /* ValueVariant modifiers */
-.hstrip__value--ok    { color: #a7f3d0; } /* mint green  */
-.hstrip__value--alert { color: #fbbf24; } /* amber       */
+.hstrip__value--ok          { color: var(--hstrip-ok); }
+.hstrip__value--alert       { color: var(--hstrip-warn); }
+.hstrip__value--success     { color: var(--hstrip-ok); }
+.hstrip__value--warning     { color: var(--hstrip-warn); }
+.hstrip__value--destructive { color: var(--hstrip-err); }
+.hstrip__value--info        { color: var(--hstrip-info); }
 
 /* Sub-label */
 .hstrip__sub {
@@ -299,6 +312,28 @@
  *   <= 480px : forced 2-column grid
  *   <= 320px : forced 1-column (very small phones)
  * ========================================================================= */
+
+/* Headline summaries are a narrow-screen composition; desktop keeps the metric row. */
+.hstrip.hstrip--summary .hstrip__metrics {
+    align-items: start;
+}
+
+@media (max-width: 600px) {
+    .hstrip.hstrip--summary .hstrip__metrics {
+        grid-template-columns: repeat(var(--hstrip-metric-columns), minmax(0, 1fr)) !important;
+    }
+    .hstrip.hstrip--summary .hstrip__cell {
+        border: 0;
+        padding-right: 0;
+    }
+    .hstrip.hstrip--summary .hstrip__cell:first-child {
+        grid-column: 1 / -1;
+        padding-bottom: 1rem;
+    }
+    .hstrip.hstrip--summary .hstrip__cell:first-child .hstrip__value {
+        font-size: 2rem;
+    }
+}
 
 .hstrip--responsive .hstrip__metrics {
     /* override the inline grid-template-columns set by Java */
@@ -328,6 +363,34 @@
 
     .hstrip--responsive .hstrip__value {
         font-size: 16px;
+    }
+}
+
+/* ============================================================================
+ * Narrow screens (<= 600 px): every strip wraps its cells into an even
+ * 2-column grid; a lone last cell spans the full row.
+ * ========================================================================= */
+@media (max-width: 600px) {
+    .hstrip .hstrip__metrics {
+        grid-template-columns: 1fr 1fr !important;
+        align-items:           start;
+        row-gap:               14px;
+    }
+
+    .hstrip .hstrip__cell,
+    .hstrip .hstrip__cell--horizontal {
+        border-right:  none;
+        padding-right: 0;
+        min-width:     0;
+    }
+
+    .hstrip .hstrip__metrics > .hstrip__cell:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .hstrip .hstrip__value {
+        font-size:     16px;
+        overflow-wrap: anywhere;
     }
 }
 

@@ -214,6 +214,9 @@ public class KeyValueListDemoView extends Div {
     private Component pattern01() {
         var list = new KeyValueList();
         list.addItem(KeyValueItem.of("Full name", "Marcus Whitfield"));
+        var action = KeyValueItem.of("Account history", "View activity").setClickable(true);
+        action.addClickListener(event -> com.vaadin.flow.component.notification.Notification.show("Account history opened"));
+        list.addItem(action);
         list.addItem(
             KeyValueItem.of("Account number", "AC-4471-9902")
                 .setValueMono(true)

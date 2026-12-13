@@ -69,10 +69,30 @@ public class InputOTPSlot extends Div {
         // TextFieldVariant.ALIGN_CENTER is the correct theme-level hook.
         this.input.addThemeVariants(TextFieldVariant.ALIGN_CENTER);
 
-        // Select-all on focus so that typing always replaces the current character
-        // and auto-advance works even when the slot is already filled.
-        this.input.addFocusListener(e ->
-                input.getElement().executeJs("this.inputElement.select()"));
+        // Both the select-on-focus and the move to the next slot run in the browser. They used to be server
+        // commands (a focus listener and InputOTP.onSlotFilled), so they arrived a round trip after the keystroke:
+        // a fast typist, a paste or an automated fill() was overtaken by the late focus and select commands, and a
+        // digit landed in the wrong slot or was dropped.
+        input.getElement().executeJs("""
+                (function(el) {
+                    if (el.__otpClientSide) return;
+                    el.__otpClientSide = true;
+                    // select the character on focus, so that typing replaces it even when the slot is filled
+                    el.addEventListener('focusin', function() {
+                        if (el.inputElement) el.inputElement.select();
+                    });
+                    // move on to the next slot as soon as a character is entered
+                    el.addEventListener('input', function() {
+                        var typed = el.inputElement ? el.inputElement.value : el.value;
+                        if (!typed) return;
+                        var root = el.closest('.input-otp');
+                        if (!root) return;
+                        var slots = Array.from(root.querySelectorAll('.input-otp__slot-input'));
+                        var next = slots[slots.indexOf(el) + 1];
+                        if (next) next.focus();
+                    });
+                })(this);
+                """);
 
         // Auto-advance / notify on user-driven value change only
         this.input.addValueChangeListener(e -> {

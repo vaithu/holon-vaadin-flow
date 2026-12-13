@@ -20,7 +20,7 @@
  *   .fab-menu__item-label      — LabelPlacement.SIDE label chip, fades in independently of the icon
  *   .fab-menu__trigger         — the main trigger (a .fab element underneath)
  *
- * No inline styles are used; all layout/animation lives here.
+ * Layout and animation live here; the open stack is shifted client-side to avoid clipping.
  */
 
 /* -----------------------------------------------------------------------
@@ -101,6 +101,10 @@
 
 .fab-menu__items {
     position: absolute;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--fab-margin, 16px));
+    max-height: calc(100dvh - 2 * var(--fab-margin, 16px));
+    overflow: auto;
     right: 0;
     bottom: calc(56px + var(--fab-menu-gap, 16px));
     display: flex;
@@ -111,8 +115,23 @@
     z-index: var(--fab-menu-items-z-index, 100);
 }
 
+.fab-menu--pos-top-start:not(.fab-menu--horizontal) .fab-menu__items,
+.fab-menu--pos-top-end:not(.fab-menu--horizontal) .fab-menu__items {
+    bottom: auto;
+    top: calc(56px + var(--fab-menu-gap, 16px));
+}
+
 .fab-menu__item {
     flex-shrink: 0;
+    --fab-surface-color: var(--surface-0);
+    --fab-secondary-color: var(--surface-0);
+}
+
+.fab-menu__item[disabled] {
+    opacity: 1;
+    background-color: var(--surface-0) !important;
+    color: var(--text-secondary) !important;
+    box-shadow: none !important;
 }
 
 .fab-menu__items > * {
@@ -222,5 +241,3 @@
 .fab-menu--open .fab-menu__trigger::part(icon) {
     transform: rotate(90deg);
 }
-
-

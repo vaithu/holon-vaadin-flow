@@ -53,4 +53,42 @@ public interface AITool {
      */
     String execute(JsonNode arguments);
 
+    /**
+     * The permission the current user must hold for this tool to run, checked by
+     * {@link DatastoreAIController} before {@link #execute(JsonNode)} — a model can be talked
+     * into calling any registered tool, so authorization never rests on the prompt.
+     * <p>
+     * Mandatory for a {@link #isWrite() write} tool; optional (default {@code null}, no check)
+     * for a read-only one.
+     *
+     * @return the required permission, or {@code null} if none
+     */
+    default String getRequiredPermission() {
+        return null;
+    }
+
+    /**
+     * Whether the tool changes data or has side effects. A write tool needs a
+     * {@link #getRequiredPermission() permission} and, unless confirmation is explicitly
+     * disabled on the controller, the user's confirmation of {@link #describeAction(JsonNode)}
+     * before it runs.
+     *
+     * @return {@code true} for a tool that changes state (default {@code false})
+     */
+    default boolean isWrite() {
+        return false;
+    }
+
+    /**
+     * A short sentence shown to the user when asking to confirm a write, stating exactly what
+     * will happen, e.g. {@code "Set customer C-2026-1001 status to ON_HOLD"}. Build it from the
+     * arguments, not from model prose, so the user confirms the real action.
+     *
+     * @param arguments the tool call arguments (not null)
+     * @return the action description
+     */
+    default String describeAction(JsonNode arguments) {
+        return getName() + " " + arguments;
+    }
+
 }

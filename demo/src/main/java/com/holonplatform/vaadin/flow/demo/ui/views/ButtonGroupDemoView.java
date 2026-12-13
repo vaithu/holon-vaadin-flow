@@ -99,7 +99,7 @@ public class ButtonGroupDemoView extends Div {
 
         return new DemoExample("Icon-only buttons", group, """
                 // Add the btn--icon class (from buttons.css) to each button for
-                // square sizing. No Lumo variants are used.
+                // square sizing. No theme variants are used.
                 var bold   = new Button(VaadinIcon.BOLD.create());
                 bold.addClassName("btn--icon");
                 var italic = new Button(VaadinIcon.ITALIC.create());

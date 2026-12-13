@@ -58,18 +58,18 @@
     /* Surface colours — active references brand tokens, not hardcoded blue */
     --pg-bg-rest:     var(--surface-0, transparent);
     --pg-bg-hover:    var(--surface-2, #f1f5f9);
-    --pg-bg-active:   var(--brand-600, #d97706);   /* ← brand token */
+    --pg-bg-active:   var(--btn-primary-bg, var(--aura-accent-color));
     --pg-bg-disabled: transparent;
 
     /* Text colours */
     --pg-color-rest:     var(--text-secondary, #374151);
     --pg-color-hover:    var(--text-primary, #111827);
-    --pg-color-active:   var(--text-inverse, #ffffff);
+    --pg-color-active:   var(--on-brand, var(--aura-accent-contrast-color));
     --pg-color-disabled: var(--text-tertiary, #9ca3af);
 
     /* Border */
     --pg-border-rest:     transparent;
-    --pg-border-active:   var(--brand-600, #d97706); /* ← brand token */
+    --pg-border-active:   var(--pg-bg-active);
     --pg-border-disabled: transparent;
 }
 
@@ -172,7 +172,7 @@
 .pagination__link:focus-visible,
 .pagination__previous:focus-visible,
 .pagination__next:focus-visible {
-    outline        : 2px solid var(--brand-500, #2563eb);
+    outline        : 2px solid var(--vaadin-focus-ring-color);
     outline-offset : 2px;
 }
 
@@ -274,8 +274,7 @@
     display         : flex;
     align-items     : center;
     justify-content : space-between;
-    padding-top     : 0.625rem;
-    padding-left    : 0.625rem;
+    padding    : 0.625rem;
     gap             : 1rem;
 }
 
@@ -299,7 +298,7 @@
 }
 
 .listing-filter-trigger:hover {
-    background : color-mix(in srgb, var(--lumo-primary-color-10pct, rgba(37,99,235,0.10)) 55%, transparent);
+    background : color-mix(in srgb, var(--app-primary-color-10pct, rgba(37,99,235,0.10)) 55%, transparent);
 }
 
 .listing-filter-indicator {
@@ -310,24 +309,24 @@
     height           : 1rem;
     padding          : 0 0.25rem;
     border-radius    : 999px;
-    background       : var(--lumo-primary-color, #2563eb);
-    color            : var(--lumo-base-color, #ffffff);
+    background       : var(--app-primary-color, #2563eb);
+    color            : var(--app-base-color, #ffffff);
     font-size        : 0.625rem;
     font-weight      : 700;
     line-height      : 1rem;
     text-align       : center;
     box-sizing       : border-box;
     pointer-events   : none;
-    box-shadow       : 0 0 0 2px var(--lumo-base-color, #ffffff);
+    box-shadow       : 0 0 0 2px var(--app-base-color, #ffffff);
 }
 
 .listing-menu-item--filter-active {
-    background-color : color-mix(in srgb, var(--lumo-primary-color-10pct, rgba(37,99,235,0.10)) 80%, transparent);
+    background-color : color-mix(in srgb, var(--app-primary-color-10pct, rgba(37,99,235,0.10)) 80%, transparent);
     font-weight      : 600;
 }
 
 .listing-menu-item--filter-active:hover {
-    background-color : color-mix(in srgb, var(--brand-500, #2563eb) 20%, transparent);
+    background-color : color-mix(in srgb, var(--pg-bg-active) 20%, transparent);
 }
 
 /* Menu item icons */
@@ -440,9 +439,6 @@
     max-width        : 100%;
     /* Card appearance */
     background-color : var(--surface-0, #ffffff);
-    border           : 1px solid rgb(0 0 0 / 0.08);
-    box-shadow       : 0 1px 3px rgb(0 0 0 / 0.06),
-                       0 1px 2px rgb(0 0 0 / 0.04);
 
     /* Clip grid rows to the card corners */
     overflow         : hidden;
@@ -458,6 +454,36 @@
     cursor: pointer;
 }
 
+
+/* --------------------------------------------------------------------------
+   "Go to page" field — pinned to the end of the bar while the pager stays centred
+   -------------------------------------------------------------------------- */
+.listing-pagination-bar {
+    position: relative;
+}
+.listing-pagination-bar .pagination__item--goto {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.listing-pagination-bar .pagination__goto {
+    --vaadin-input-field-height: var(--pg-size);
+    width: 5.5rem;
+    padding: 0;
+}
+
+/* Not enough room beside a centred pager: let the field flow after it, and shrink it */
+@media (max-width: 720px) {
+    .listing-pagination-bar .pagination__item--goto {
+        position: static;
+        transform: none;
+        margin-inline-start: 0.25rem;
+    }
+    .listing-pagination-bar .pagination__goto {
+        width: 4.5rem;
+    }
+}
 
 /* ==========================================================================
    Compact pagination — small screens (≤ 480 px)
@@ -491,4 +517,3 @@
         font-size: 0.875rem;
     }
 }
-

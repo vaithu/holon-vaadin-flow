@@ -51,7 +51,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * }</pre>
  *
  * <p>All visual styling is defined in {@code input-group.css}. No inline styles
- * or Lumo tokens are used.
+ * or theme tokens are used.
  *
  * @see InputGroup
  */

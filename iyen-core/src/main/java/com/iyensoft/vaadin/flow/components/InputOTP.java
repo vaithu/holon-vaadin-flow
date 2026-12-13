@@ -89,7 +89,7 @@ import java.util.List;
  * <p>Each slot uses {@code ValueChangeMode.EAGER} so focus auto-advances to the next slot
  * immediately after a character is entered (server round-trip; acceptable for OTP entry speed).
  *
- * <p>All visual styling is defined in {@code input-otp.css}.  No inline styles or Lumo
+ * <p>All visual styling is defined in {@code input-otp.css}.  No inline styles or the theme
  * tokens are used.
  *
  * @see InputOTPGroup
@@ -428,11 +428,8 @@ public class InputOTP extends Div {
         clearError();
         notifyValueChange();
 
-        // Auto-advance focus to the next slot
-        int idx = allSlots.indexOf(slot);
-        if (idx >= 0 && idx + 1 < allSlots.size()) {
-            allSlots.get(idx + 1).focus();
-        }
+        // The focus moves to the next slot in the browser (see InputOTPSlot): a server command would arrive a round
+        // trip late and could move the focus back over what was typed in the meantime.
 
         // Check if all slots are now filled; if so, run validator then onComplete
         boolean allFilled = allSlots.stream().noneMatch(s -> s.getSlotValue().isEmpty());

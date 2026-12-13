@@ -28,7 +28,7 @@ import MagicString from 'magic-string';
 import checker from 'vite-plugin-checker';
 import postcssLit from './target/plugins/rollup-plugin-postcss-lit-custom/rollup-plugin-postcss-lit.js';
 import vaadinI18n from './target/plugins/rollup-plugin-vaadin-i18n/rollup-plugin-vaadin-i18n.js';
-
+import serviceWorkerPlugin from './target/plugins/vite-plugin-service-worker/index.ts';
 export { default as useLocalWebComponents } from './target/plugins/vite-plugin-local-web-components/index.ts';
 
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -143,7 +143,8 @@ const hasCommercialBanner = existsSync(commercialBannerComponent);
 // version. Vite uses this as the cssTarget as well, and an ES year would map to
 // browsers that are much older than these, which makes Lightning CSS rewrite
 // light-dark() into custom properties that only follow the operating system
-// preference.
+// preference. Keep the old browser check in IndexHtmlRequestHandler in line
+// with this list.
 const target = ['chrome152', 'edge152', 'firefox140', 'safari17.6', 'ios17.6'];
 
 // Block debug and trace logs.
@@ -323,6 +324,19 @@ function statsExtracterPlugin(): PluginOption {
           '\n'
         );
         frontendFiles[`index.ts`] = createHash('sha256').update(fileBuffer, 'utf8').digest('hex');
+      }
+      // A service worker in the frontend folder replaces the default one. It is
+      // built separately from the modules collected above, so hash it on its own.
+      if (settings.offlineEnabled) {
+        ['sw.ts', 'sw.js']
+          .filter((file) => existsSync(path.resolve(frontendFolder, file)))
+          .forEach((file) => {
+            const fileBuffer = readFileSync(path.resolve(frontendFolder, file), { encoding: 'utf-8' }).replace(
+              /\r\n/g,
+              '\n'
+            );
+            frontendFiles[file] = createHash('sha256').update(fileBuffer, 'utf8').digest('hex');
+          });
       }
       if (hasCommercialBanner) {
         const fileBuffer = readFileSync(commercialBannerComponent, { encoding: 'utf-8' }).replace(/\r\n/g, '\n');
@@ -597,7 +611,7 @@ export const vaadinConfig: UserConfigFn = (env) => {
     plugins: [
       productionMode && brotli(),
       devMode && showRecompileReason(),
-      
+      serviceWorkerPlugin({ srcPath: settings.clientServiceWorkerSource }),
       !devMode && statsExtracterPlugin(),
       !productionMode && preserveUsageStats(),
       themePlugin({ devMode }),
@@ -766,11 +780,13 @@ export const vaadinConfig: UserConfigFn = (env) => {
           // Vite is always spawned with the project root as its working
           // directory, which is this directory, so "." resolves to the same
           // tsconfig. The dev server instead locates the tsc binary with
-          // Node's require relative to this root, which only accepts an
-          // absolute path and otherwise silently falls back to running a bare
-          // "tsc" through a shell, which logs "tsc: command not found" and
-          // leaves the dev server without type checking.
-          root: env.command === 'build' ? '.' : dirname
+          // Node's require relative to this root. We point it at the alias
+          // Flow ships TypeScript under (@typescript/native) so the checker
+          // spawns the native compiler through its bin/tsc entry point.
+          // The separate typescript alias provides the classic TS6 compiler
+          // API for tools such as eslint.
+          root: env.command === 'build' ? '.' : dirname,
+          typescriptPath: '@typescript/native',
         }
       }),
       productionMode && visualizer({ brotliSize: true, filename: bundleSizeFile })

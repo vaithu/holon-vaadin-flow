@@ -115,7 +115,7 @@
 .apr__action {
     font-size:   var(--font-size-sm, 0.75rem);
     font-weight: var(--font-weight-medium, 500);
-    color:       var(--brand-500, #1576d3);
+    color:       var(--brand-text);
     cursor:      pointer;
     flex-shrink: 0;
     white-space: nowrap;

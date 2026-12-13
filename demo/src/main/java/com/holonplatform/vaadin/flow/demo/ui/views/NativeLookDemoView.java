@@ -100,9 +100,9 @@ public class NativeLookDemoView extends Div {
         var actions = new Div();
         actions.addClassName("customer-native-actions");
         var print = new Button("Print");
-        print.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        print.addThemeVariants(ButtonVariant.TERTIARY);
         var send = new Button("Send update");
-        send.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        send.addThemeVariants(ButtonVariant.PRIMARY);
         actions.add(print, send);
 
         header.add(avatar, identity, tags, actions);
@@ -142,9 +142,9 @@ public class NativeLookDemoView extends Div {
         var actions = new Div();
         actions.addClassName("customer-native-actions");
         var cancel = new Button("Cancel");
-        cancel.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        cancel.addThemeVariants(ButtonVariant.TERTIARY);
         var create = new Button("Create customer");
-        create.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        create.addThemeVariants(ButtonVariant.PRIMARY);
         actions.add(cancel, create);
 
         section.add(form, actions);

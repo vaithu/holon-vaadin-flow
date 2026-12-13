@@ -15,13 +15,13 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.builders.LitElement;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.ValueProvider;
-
-import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -52,6 +52,32 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
     private final Map<String, ValueProvider<T, ?>>                properties = new LinkedHashMap<>();
     private final Map<String, SerializableBiConsumer<T, String>>  functions  = new LinkedHashMap<>();
     private final Set<String>                                     styleSheets = new LinkedHashSet<>();
+
+    private final Map<String, SerializableBiConsumer<T, String>>  valueFunctions = new LinkedHashMap<>();
+
+    @Override
+    public LitRendererBuilder<T> element(String tag, Consumer<LitElement> configurator) {
+        fragments.add(LitElementImpl.render(tag, configurator));
+        return this;
+    }
+
+    @Override
+    public LitRendererBuilder<T> when(String condition, Consumer<LitElement> content) {
+        fragments.add(LitElementImpl.when0(condition, content));
+        return this;
+    }
+
+    @Override
+    public LitRendererBuilder<T> forEach(String listPath, Consumer<LitElement> content) {
+        fragments.add(LitElementImpl.forEach0(listPath, content));
+        return this;
+    }
+
+    @Override
+    public LitRendererBuilder<T> withValueFunction(String name, SerializableBiConsumer<T, String> handler) {
+        valueFunctions.put(name, handler);
+        return this;
+    }
 
     @Override
     public LitRendererBuilder<T> span(Consumer<SpanElement> configurator) {
@@ -169,8 +195,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
     /**
      * Class tokens of the library mapped to the stylesheet that defines them. Every module of the library may add a
-     * {@value #STYLESHEETS_RESOURCE} file ({@code class-token=stylesheet.css} per line), so this module does not
-     * have to know the stylesheets of the modules that depend on it.
+     * {@value #STYLESHEETS_RESOURCE} file ({@code class-token=stylesheet.css} per line).
      */
     private static final String STYLESHEETS_RESOURCE = "META-INF/holon/lit-renderer-stylesheets.properties";
 
@@ -190,7 +215,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
                     properties.forEach((token, css) -> sheets.put(String.valueOf(token), String.valueOf(css)));
                 }
             } catch (IOException e) {
-                // A registry that cannot be read only means no automatic loading; stylesheet(...) still works.
+                // Explicit styleSheet(...) calls remain available if the registry cannot be read.
             }
             librarySheets = sheets;
         }
@@ -216,6 +241,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         // clicked item — client-side args are not forwarded (pass "" as the string arg).
         functions.forEach((name, fn) ->
                 renderer.withFunction(name, (SerializableConsumer<T>) item -> fn.accept(item, "")));
+        LitValueFunctions.register(renderer, valueFunctions);
         return renderer;
     }
 
@@ -269,7 +295,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
     // ── DivElement ──────────────────────────────────────────────────────────
 
-    private static class DivElementImpl
+    static class DivElementImpl
             extends AbstractElementImpl<DivElementImpl>
             implements DivElement {
 
@@ -277,6 +303,57 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         private final List<String> children = new ArrayList<>();
 
         @Override public DivElement text(String textOrBinding) { this.text = textOrBinding; return this; }
+
+        @Override
+        public DivElement element(String tag, Consumer<LitElement> c) {
+            children.add(LitElementImpl.render(tag, c)); return this;
+        }
+
+        @Override
+        public DivElement when(String condition, Consumer<LitElement> c) {
+            children.add(LitElementImpl.when0(condition, c)); return this;
+        }
+
+        @Override
+        public DivElement forEach(String listPath, Consumer<LitElement> c) {
+            children.add(LitElementImpl.forEach0(listPath, c)); return this;
+        }
+
+        @Override
+        public DivElement horizontalLayout(Consumer<LayoutElement> c) {
+            var el = new LayoutElementImpl("vaadin-horizontal-layout"); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement verticalLayout(Consumer<LayoutElement> c) {
+            var el = new LayoutElementImpl("vaadin-vertical-layout"); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement avatar(Consumer<AvatarElement> c) {
+            var el = new AvatarElementImpl(); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement vaadinButton(Consumer<ButtonElement> c) {
+            var el = new ButtonElementImpl(); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement checkbox(Consumer<CheckboxElement> c) {
+            var el = new CheckboxElementImpl(); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement progressBar(Consumer<ProgressBarElement> c) {
+            var el = new ProgressBarElementImpl(); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public DivElement actionMenu(Consumer<ActionMenuElement> c) {
+            var el = new ActionMenuElementImpl(); c.accept(el); children.add(el.render()); return this;
+        }
+
 
         @Override
         public DivElement span(Consumer<SpanElement> configurator) {
@@ -324,6 +401,32 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         LayoutElementImpl(String tagName) { this.tagName = tagName; }
 
         @Override public LayoutElement theme(String theme) { this.theme = theme; return this; }
+
+        @Override
+        public LayoutElement element(String tag, Consumer<LitElement> c) {
+            children.add(LitElementImpl.render(tag, c)); return this;
+        }
+
+        @Override
+        public LayoutElement when(String condition, Consumer<LitElement> c) {
+            children.add(LitElementImpl.when0(condition, c)); return this;
+        }
+
+        @Override
+        public LayoutElement forEach(String listPath, Consumer<LitElement> c) {
+            children.add(LitElementImpl.forEach0(listPath, c)); return this;
+        }
+
+        @Override
+        public LayoutElement horizontalLayout(Consumer<LayoutElement> c) {
+            var el = new LayoutElementImpl("vaadin-horizontal-layout"); c.accept(el); children.add(el.render()); return this;
+        }
+
+        @Override
+        public LayoutElement verticalLayout(Consumer<LayoutElement> c) {
+            var el = new LayoutElementImpl("vaadin-vertical-layout"); c.accept(el); children.add(el.render()); return this;
+        }
+
 
         @Override
         public LayoutElement span(Consumer<SpanElement> configurator) {
@@ -541,6 +644,10 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
             extends AbstractElementImpl<ActionMenuElementImpl>
             implements ActionMenuElement {
 
+        /** Makes the ids and anchor names of the menus of different renderers differ. */
+        private static final java.util.concurrent.atomic.AtomicInteger MENU_SEQUENCE =
+                new java.util.concurrent.atomic.AtomicInteger();
+
         private String triggerIcon = "vaadin:ellipsis-dots-v";
         private String triggerAriaLabel = "More actions";
         private final List<Item> items = new ArrayList<>();
@@ -576,20 +683,21 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         }
 
         String render() {
-            var sb = new StringBuilder("<details class=\"holon-action-menu\"");
+            String id = "holon-am-" + MENU_SEQUENCE.incrementAndGet() + "-${index}";
+            String anchor = "--" + id;
+            var sb = new StringBuilder("<div class=\"holon-action-menu\"");
             appendCommonAttrs(sb);
             sb.append('>');
 
-            // Trigger — clicking it closes any other open action menu on the page.
-            sb.append("<summary class=\"holon-action-menu__trigger\" aria-label=\"")
+            sb.append("<button type=\"button\" class=\"holon-action-menu__trigger\" aria-haspopup=\"menu\" aria-label=\"")
                     .append(triggerAriaLabel).append('"')
-                    .append(" @click=\"${(e) => { const d = e.currentTarget.parentElement; " +
-                            "document.querySelectorAll('details.holon-action-menu[open]')" +
-                            ".forEach((o) => { if (o !== d) { o.removeAttribute('open'); } }); }}\">")
+                    .append(" popovertarget=\"").append(id).append('"')
+                    .append(" style=\"anchor-name: ").append(anchor).append("\">")
                     .append("<vaadin-icon icon=\"").append(triggerIcon).append("\"></vaadin-icon>")
-                    .append("</summary>");
+                    .append("</button>");
 
-            sb.append("<div class=\"holon-action-menu__panel\">");
+            sb.append("<div class=\"holon-action-menu__panel\" role=\"menu\" popover id=\"").append(id).append('"')
+                    .append(" style=\"position-anchor: ").append(anchor).append("\">");
             for (Item item : items) {
                 sb.append("<vaadin-button theme=\"tertiary");
                 if (item.theme() != null) sb.append(' ').append(item.theme());
@@ -597,11 +705,9 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
                 if (item.hiddenBinding() != null) {
                     sb.append(" ?hidden=\"").append(item.hiddenBinding()).append('"');
                 }
-                sb
-
-                        // Close the panel, then invoke the registered server function with no args.
-                        .append(" @click=\"${(e) => { e.currentTarget.closest('details')")
-                        .append(".removeAttribute('open'); ").append(item.functionName()).append("(); }}\">");
+                sb.append(" role=\"menuitem\"")
+                        .append(" @click=\"${(e) => { e.currentTarget.closest('[popover]').hidePopover(); ")
+                        .append(item.functionName()).append("(); }}\">");
                 if (item.iconName() != null) {
                     sb.append("<vaadin-icon icon=\"").append(item.iconName())
                             .append("\" slot=\"prefix\"></vaadin-icon>");
@@ -611,7 +717,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
             }
             sb.append("</div>");
 
-            return sb.append("</details>").toString();
+            return sb.append("</div>").toString();
         }
     }
 }

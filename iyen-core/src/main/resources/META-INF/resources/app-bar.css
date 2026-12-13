@@ -102,7 +102,7 @@
     -ms-overflow-style: none;
     padding-block-end: 0;
     /* top separator */
-    border-top: 1px solid var(--lumo-contrast-10pct);
+    border-top: 1px solid var(--app-contrast-10pct);
 }
 
 .app-bar__bottom::-webkit-scrollbar { display: none; }
@@ -232,7 +232,7 @@ vaadin-button.app-bar__action-btn[focus-ring] {
     text-align:     center;
     white-space:    nowrap;
     pointer-events: none;
-    z-index:        10;
+    z-index:        var(--z-dropdown, 10);
 
     box-shadow: 0 0 0 2px var(--surface-0, #ffffff);
 }
@@ -278,7 +278,7 @@ vaadin-button.app-bar__action-btn[focus-ring] {
     box-shadow:                       none;
     padding:                          0;
     gap:                              0;
-    /* Lumo custom properties forwarded to internal parts */
+    /* the theme custom properties forwarded to internal parts */
     --vaadin-menu-bar-background:     transparent;
     --vaadin-menu-bar-border-color:   transparent;
     --vaadin-menu-bar-shadow:         none;
@@ -292,7 +292,7 @@ vaadin-button.app-bar__action-btn[focus-ring] {
     --vaadin-button-border-color:  transparent;
     --vaadin-button-border-width:  0;
     --vaadin-button-shadow:        none;
-    --vaadin-button-color:         var(--lumo-secondary-text-color);
+    --vaadin-button-color:         var(--app-secondary-text-color);
 
     border-radius:    0;
     border-bottom:    2px solid transparent;
@@ -302,7 +302,7 @@ vaadin-button.app-bar__action-btn[focus-ring] {
     font-weight:      500;
     letter-spacing:   0.01em;
     white-space:      nowrap;
-    color:            var(--lumo-secondary-text-color);
+    color:            var(--app-secondary-text-color);
     transition:
         color         120ms ease,
         border-color  120ms ease,
@@ -313,26 +313,36 @@ vaadin-button.app-bar__action-btn[focus-ring] {
 
 /* Hover state */
 .app-bar__nav-menubar vaadin-menu-bar-button:hover {
-    --vaadin-button-background: var(--lumo-contrast-5pct);
-    background:   var(--lumo-contrast-5pct);
-    color:        var(--lumo-primary-text-color);
-    border-bottom-color: var(--lumo-primary-color-50pct, rgba(74,144,226,.5));
+    --vaadin-button-background: var(--app-contrast-5pct);
+    background:   var(--app-contrast-5pct);
+    color:        var(--app-primary-text-color);
+    border-bottom-color: var(--app-primary-color-50pct, rgba(74,144,226,.5));
 }
 
 /* Active / open (submenu open) */
 .app-bar__nav-menubar vaadin-menu-bar-button[aria-expanded="true"],
 .app-bar__nav-menubar vaadin-menu-bar-button[active] {
     background:          transparent;
-    color:               var(--lumo-primary-color);
-    border-bottom-color: var(--lumo-primary-color);
+    color:               var(--app-primary-color);
+    border-bottom-color: var(--app-primary-color);
     font-weight:         600;
 }
 
 /* Keyboard focus ring */
 .app-bar__nav-menubar vaadin-menu-bar-button[focus-ring] {
-    box-shadow: inset 0 0 0 2px var(--lumo-primary-color-50pct) !important;
-    border-radius: var(--lumo-border-radius-s);
+    box-shadow: inset 0 0 0 2px var(--app-primary-color-50pct) !important;
+    border-radius: var(--app-border-radius-s);
     outline: none;
+}
+
+/* Dropdown items sit on the overlay surface, not on the bar: use the text colour. */
+html .app-bar__nav-menubar vaadin-menu-bar-item {
+    color: var(--vaadin-text-color);
+}
+
+/* Top-level bar labels follow the tab button colour. */
+html .app-bar__nav-menubar vaadin-menu-bar-button vaadin-menu-bar-item {
+    color: inherit;
 }
 
 /* Overflow ("more") button — same tab look */
@@ -450,7 +460,8 @@ vaadin-menu-bar-button:hover .app-bar__nav-chevron {
 
 @media (min-width: 640px) {
     .app-bar__search {
-        width: clamp(200px, 40vw, 520px);
+        width: 100%;
+        max-width: 40rem;
     }
 }
 

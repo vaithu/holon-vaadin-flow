@@ -85,7 +85,7 @@ vaadin-app-layout::part(content) {
   }
 
   /* iOS Safari zooms any focused input below 16px, then leaves the page
-     zoomed and offset. vaadin-shell-theme.css sets --lumo-font-size-m to
+     zoomed and offset. vaadin-shell-theme.css sets --app-font-size-m to
      13px, so every field triggered it. Slotted <input>/<textarea> live in
      the light DOM, so a plain element selector reaches them (dialogs and
      overlays included). */
@@ -162,8 +162,8 @@ vaadin-app-layout:not(.nav-bottom)::part(content) {
    @media (hover: hover).
    ══════════════════════════════════════════════════════════════ */
 @media (hover: none) {
-  vaadin-grid::part(row):hover {
-    --vaadin-grid-cell-background: var(--surface-0);
+  vaadin-grid {
+    --vaadin-grid-row-hover-background-color: var(--surface-0);
   }
 }
 

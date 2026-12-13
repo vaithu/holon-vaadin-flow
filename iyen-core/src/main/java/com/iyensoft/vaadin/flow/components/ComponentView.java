@@ -1,6 +1,5 @@
 package com.iyensoft.vaadin.flow.components;
 
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Main;
@@ -16,10 +15,6 @@ public class ComponentView extends Main {
         H2 h2 = new H2(text);
         h2.addClassName("component-view__heading");
         add(h2);
-    }
-
-    public void addPreview(Component... components) {
-        add(new Preview(components));
     }
 
 }

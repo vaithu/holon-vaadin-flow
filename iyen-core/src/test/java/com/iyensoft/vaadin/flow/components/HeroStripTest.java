@@ -8,6 +8,34 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class HeroStripTest {
+    @Test
+    void summaryUsesOneHeadlineAndBoundedSupportingColumns() {
+        HeroStrip strip = Components.heroStrip().summary()
+                .cell(cell -> cell.header("Total").content("100"))
+                .cell(cell -> cell.header("Available").content("4"))
+                .cell(cell -> cell.header("Reserved").content("1"))
+                .cell(cell -> cell.header("Inspection").content("1")).build();
+        var metrics = findNestedChildren(strip, com.vaadin.flow.component.html.Div.class).stream()
+                .filter(component -> component.hasClassName("hstrip__metrics")).findFirst().orElseThrow();
+        assertThat(strip.hasClassName("hstrip--summary")).isTrue();
+        assertThat(metrics.getStyle().get("--hstrip-metric-columns")).isEqualTo("3");
+        strip.setSummary(false);
+        assertThat(strip.hasClassName("hstrip--summary")).isFalse();
+    }
+
+    @Test
+    void metricCountProvidesBoundedPhoneColumnsWithoutChangingDesktopColumns() {
+        HeroStrip strip = Components.heroStrip()
+                .cell(cell -> cell.header("Price").content("100"))
+                .cell(cell -> cell.header("Weight").content("20"))
+                .cell(cell -> cell.header("Purity").content("18"))
+                .cell(cell -> cell.header("Stock").content("5")).build();
+        var metrics = findNestedChildren(strip, com.vaadin.flow.component.html.Div.class).stream()
+                .filter(component -> component.hasClassName("hstrip__metrics")).findFirst().orElseThrow();
+        assertThat(metrics.getStyle().get("--hstrip-metric-columns")).isEqualTo("3");
+        assertThat(metrics.getStyle().get("grid-template-columns")).isEqualTo("repeat(4, 1fr)");
+    }
+
 
     @Test
     void setCells_empty_addsConfiguredEmptyStateOnlyWhenRequired() {

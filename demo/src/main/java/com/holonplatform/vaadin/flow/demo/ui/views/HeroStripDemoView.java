@@ -381,7 +381,7 @@ public class HeroStripDemoView extends Div {
         preview.getStyle().set("display", "flex").set("flex-direction", "column").set("gap", "16px");
 
         var equalLabel = new Paragraph("Default — 5 equally-wide columns:");
-        equalLabel.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0");
+        equalLabel.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0");
         preview.add(equalLabel);
         preview.add(
             Components.heroStrip()
@@ -395,7 +395,7 @@ public class HeroStripDemoView extends Div {
         );
 
         var wideLabel = new Paragraph("With .wideFirstColumn() — first cell gets 1.4fr (Customers detail-panel mockup):");
-        wideLabel.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0");
+        wideLabel.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0");
         preview.add(wideLabel);
         preview.add(
             Components.heroStrip()
@@ -442,7 +442,7 @@ public class HeroStripDemoView extends Div {
         // Non-responsive (default) — labelled
         var nonResponsiveLabel = new com.vaadin.flow.component.html.Paragraph(
                 "Default (resize window to see it break on narrow screens):");
-        nonResponsiveLabel.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0");
+        nonResponsiveLabel.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0");
         preview.add(nonResponsiveLabel);
         preview.add(
             Components.heroStrip()
@@ -458,7 +458,7 @@ public class HeroStripDemoView extends Div {
         // Responsive — labelled
         var responsiveLabel = new com.vaadin.flow.component.html.Paragraph(
                 "With .responsive() — cells wrap cleanly at tablet and mobile widths:");
-        responsiveLabel.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0");
+        responsiveLabel.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0");
         preview.add(responsiveLabel);
         preview.add(
             Components.heroStrip()
@@ -507,21 +507,21 @@ public class HeroStripDemoView extends Div {
         preview.getStyle().set("display", "flex").set("flex-direction", "column").set("gap", "12px");
 
         var infoText = new Paragraph(
-                "✨ With the refactored CSS, HeroStrip now adapts to Lumo theme colors and supports dark mode. " +
-                "The INFO variant automatically uses var(--lumo-primary-color) instead of hardcoded #1576d3. " +
+                "✨ With the refactored CSS, HeroStrip now adapts to theme colors and supports dark mode. " +
+                "The INFO variant automatically uses var(--app-primary-color) instead of hardcoded #1576d3. " +
                 "Try toggling dark mode in your browser settings to see it adapt!"
         );
-        infoText.getStyle().set("font-size", "13px").set("color", "var(--lumo-secondary-text-color)");
+        infoText.getStyle().set("font-size", "13px").set("color", "var(--app-secondary-text-color)");
         preview.add(infoText);
 
-        // INFO variant — uses Lumo primary color (will adapt to theme)
+        // INFO variant — uses primary color (will adapt to theme)
         var strip1 = Components.heroStrip()
                 .variant(HeroStrip.Variant.INFO)
-                .header(h -> h.name("Theme-Aware Strip").meta("Uses var(--lumo-primary-color)"))
+                .header(h -> h.name("Theme-Aware Strip").meta("Uses var(--app-primary-color)"))
                 .tag("✨ Dynamic", HeroStrip.TagVariant.PRIM)
                 .tag(" Theme-aware", HeroStrip.TagVariant.OK)
                 .cell(c -> c.header("Current theme").content("Light").footer("adapts automatically"))
-                .cell(c -> c.header("Primary color").content("#1576d3").footer("uses Lumo token"))
+                .cell(c -> c.header("Primary color").content("#1576d3").footer("uses theme token"))
                 .build();
         preview.add(strip1);
 
@@ -549,12 +549,12 @@ public class HeroStripDemoView extends Div {
                  * Before (hardcoded colors):
                  * .hstrip--info { background: linear-gradient(135deg, #1576d3 0%, #0a5fb8 60%, #0a4a93 100%); }
                  *
-                 * After (Lumo tokens + dark mode):
+                 * After (theme tokens + dark mode):
                  * .hstrip--info {
                  *     background: linear-gradient(
                  *         135deg,
-                 *         var(--lumo-primary-color) 0%,
-                 *         color-mix(in srgb, var(--lumo-primary-color) 70%, #003366) 100%
+                 *         var(--app-primary-color) 0%,
+                 *         color-mix(in srgb, var(--app-primary-color) 70%, #003366) 100%
                  *     );
                  * }
                  *
@@ -567,11 +567,11 @@ public class HeroStripDemoView extends Div {
 
                 // Build a theme-aware HeroStrip using INFO variant
                 Components.heroStrip()
-                    .variant(HeroStrip.Variant.INFO)  // ← uses Lumo primary color
+                    .variant(HeroStrip.Variant.INFO)  // ← uses primary color
                     .header(h -> h.name("Theme-Aware").meta("Adapts to light/dark mode"))
                     .tag("✨ Dynamic", HeroStrip.TagVariant.PRIM)
-                    .cell(c -> c.header("Theme").content("Auto").footer("adapts to Lumo"))
-                    .cell(c -> c.header("Color").content("#1576d3").footer("from Lumo token"))
+                    .cell(c -> c.header("Theme").content("Auto").footer("adapts to the theme"))
+                    .cell(c -> c.header("Color").content("#1576d3").footer("from theme token"))
                     .build();
 
                 // CSS custom properties (NEW):
@@ -603,7 +603,7 @@ public class HeroStripDemoView extends Div {
 
         // Label
         var label = new Paragraph("With icons — horizontal layout (icon left, content right):");
-        label.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0");
+        label.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0");
         preview.add(label);
 
         // Icon + horizontal layout — matches the Composite Items detail mockup
@@ -626,7 +626,7 @@ public class HeroStripDemoView extends Div {
                 "Responsive mode enabled — cells wrap to 2 columns on mobile (≤480px) and 1 column on very small screens. " +
                 "All existing features (pulse, valueVariant, wide-first-column) still work."
         );
-        description.getStyle().set("font-size", "12px").set("color", "var(--lumo-secondary-text-color)").set("margin", "0").set("margin-top", "8px");
+        description.getStyle().set("font-size", "12px").set("color", "var(--app-secondary-text-color)").set("margin", "0").set("margin-top", "8px");
         preview.add(description);
 
         return new DemoExample("Icon-based horizontal layout (Mockup Design)", preview, """

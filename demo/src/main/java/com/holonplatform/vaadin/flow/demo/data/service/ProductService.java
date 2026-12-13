@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  * auto-configured via {@code holon-datastore-jpa-spring-boot}.
  */
 @Service
-public class ProductService {
+public class ProductService implements com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.DataSource<Product> {
 
     private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
@@ -189,6 +189,12 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Override
+    public long count(QueryFilter filter) {
+        return count(null, filter);
+    }
+
+    @Transactional(readOnly = true)
     public long count(String text, QueryFilter filter) {
         var q = helper.getDatastore().query(TARGET);
         if (text != null && !text.isBlank()) {
@@ -207,6 +213,7 @@ public class ProductService {
      * Applies the given {@link QuerySort} if non-null, otherwise falls back to name ascending.
      */
     @Transactional(readOnly = true)
+    @Override
     public Stream<Product> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
         var q = helper.getDatastore()
                 .query(TARGET)

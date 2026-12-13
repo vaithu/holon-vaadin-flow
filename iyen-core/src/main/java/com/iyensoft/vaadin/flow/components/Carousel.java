@@ -58,7 +58,7 @@ import java.text.MessageFormat;
  *     .build();
  * }</pre>
  *
- * <p>All styling is defined in {@code carousel.css}. No inline styles or Lumo tokens.</p>
+ * <p>All styling is defined in {@code carousel.css}. No inline styles or theme tokens.</p>
  *
  * @see CarouselContent
  * @see CarouselItem

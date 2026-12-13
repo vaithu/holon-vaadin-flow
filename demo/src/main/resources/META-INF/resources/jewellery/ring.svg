@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <radialGradient id="background"><stop stop-color="#f8f2e7"/><stop offset="1" stop-color="#d9cdb7"/></radialGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#73501e"/><stop offset=".25" stop-color="#f3d48b"/><stop offset=".5" stop-color="#ba893f"/><stop offset=".75" stop-color="#ffe9ad"/><stop offset="1" stop-color="#93672a"/></linearGradient>
+    <linearGradient id="stone" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d0e0df"/><stop offset="1" stop-color="#91a9ac"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v400H0z"/>
+  <ellipse cx="325" cy="324" rx="112" ry="15" fill="#806946" opacity=".22" filter="url(#shadow)"/>
+  <ellipse cx="320" cy="238" rx="76" ry="87" fill="none" stroke="url(#gold)" stroke-width="23" transform="rotate(-24 320 238)"/>
+  <ellipse cx="320" cy="238" rx="76" ry="87" fill="none" stroke="#fff1c1" stroke-width="3" opacity=".7" transform="rotate(-24 320 238)"/>
+  <path d="m272 147 17-28h63l20 28-51 49z" fill="url(#stone)" stroke="#fdfcf8" stroke-width="3"/>
+  <path d="m272 147 100 0m-83-28 32 77 31-77m-63 0 13 28 19-28 18 28 13-28" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/>
+  <path d="m283 157 6 18m70-18-8 18" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+</svg>

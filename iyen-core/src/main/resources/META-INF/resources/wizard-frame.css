@@ -22,10 +22,10 @@
 .wizard-frame__stepper {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: var(--z-raised, 5);
   background: var(--surface-0, #ffffff);
   padding: 0.6rem 1.5rem;
-  border-bottom: var(--border-default, 1px solid #e4e4e7);
+  border-bottom: var(--border-default, 1px solid var(--zinc-200, #e4e4e7));
 }
 
 /* The scrollable step content area: grows to fill remaining height. */
@@ -73,9 +73,9 @@
   .wizard-frame .iyen-footer {
     position: static;
     background: var(--surface-0, #ffffff);
-    z-index: 10;
+    z-index: var(--z-dropdown, 10);
     padding: 0.75rem 1rem;
-    border-block-start: var(--border-default, 1px solid #e4e4e7);
+    border-block-start: var(--border-default, 1px solid var(--zinc-200, #e4e4e7));
   }
 
   /* Stack: counter on top, button row below */

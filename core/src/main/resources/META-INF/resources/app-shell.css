@@ -60,7 +60,6 @@
    or nested sections that need the same treatment.
    ══════════════════════════════════════════════════════════════ */
 .app-view {
-  padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 2rem);
   background: var(--surface-1);
   min-height: 100%;
 }
@@ -248,11 +247,11 @@
 }
 
 .app-stat-change--up {
-  color: var(--ok);
+  color: var(--ok-text, var(--ok));
 }
 
 .app-stat-change--down {
-  color: var(--err);
+  color: var(--err-text, var(--err));
 }
 
 
@@ -377,4 +376,20 @@
 
 .app-page > .listing-bundle > .grid-toolbar .grid-toolbar__row {
   padding-inline: 28px;
+}
+
+/* The restore toggle in the bar is only needed while the drawer is closed or an overlay. */
+vaadin-app-layout[drawer-opened]:not([overlay]) .app-bar__drawer-restore {
+  display: none;
+}
+
+/* Aura shell: the drawer and the app bar share one surface (both transparent over the layout
+   background) and the bar is compact, so the side nav flows into the bar. */
+vaadin-app-layout > .material-app-bar {
+  --shell-appbar-height: 3rem;
+  --material-app-bar-container: transparent;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 0;
+  padding-inline: var(--vaadin-padding-m, 0.75rem);
 }

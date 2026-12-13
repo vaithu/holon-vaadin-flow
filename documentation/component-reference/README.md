@@ -6,6 +6,7 @@ Generated reference files for components detected in this workspace.
 
 | Component | Package | Reference |
 |---|---|---|
+| `AccessControlEditor` | `com.iyensoft.vaadin.flow.components` | [access-control-editor.md](./access-control-editor.md) |
 | `Alert` | `com.iyensoft.vaadin.flow.components` | [alert.md](./alert.md) |
 | `AlertAction` | `com.iyensoft.vaadin.flow.components` | [alert-action.md](./alert-action.md) |
 | `AlertDescription` | `com.iyensoft.vaadin.flow.components` | [alert-description.md](./alert-description.md) |
@@ -36,7 +37,6 @@ Generated reference files for components detected in this workspace.
 | `EmptyDescription` | `com.iyensoft.vaadin.flow.components` | [empty-description.md](./empty-description.md) |
 | `EmptyTitle` | `com.iyensoft.vaadin.flow.components` | [empty-title.md](./empty-title.md) |
 | `EntityFormPanel` | `com.iyensoft.vaadin.flow.components` | [entity-form-panel.md](./entity-form-panel.md) |
-| `FlexBoxLayout` | `com.holonplatform.vaadin.flow.components` | [flex-box-layout.md](./flex-box-layout.md) |
 | `FlowStepper` | `com.iyensoft.vaadin.flow.components` | [flow-stepper.md](./flow-stepper.md) |
 | `Footer` | `com.iyensoft.vaadin.flow.components` | [footer.md](./footer.md) |
 | `FormSection` | `com.iyensoft.vaadin.flow.components` | [form-section.md](./form-section.md) |
@@ -56,8 +56,7 @@ Generated reference files for components detected in this workspace.
 | `KeyValuePairs` | `com.iyensoft.vaadin.flow.components` | [key-value-pairs.md](./key-value-pairs.md) |
 | `Layout` | `com.iyensoft.vaadin.flow.components` | [layout.md](./layout.md) |
 | `LazyComponent` | `com.holonplatform.vaadin.flow` | [lazy-component.md](./lazy-component.md) |
-| `LineItemGrid` | `com.iyensoft.vaadin.flow.components` | [line-item-grid.md](./line-item-grid.md) |
-| `ListItem` | `com.holonplatform.vaadin.flow.components` | [list-item.md](./list-item.md) |
+| `ListItem` | `com.iyensoft.vaadin.flow.components` | [list-item.md](./list-item.md) |
 | `Pagination` | `com.iyensoft.vaadin.flow.components` | [pagination.md](./pagination.md) |
 | `PaginationContent` | `com.iyensoft.vaadin.flow.components` | [pagination-content.md](./pagination-content.md) |
 | `PaginationEllipsis` | `com.iyensoft.vaadin.flow.components` | [pagination-ellipsis.md](./pagination-ellipsis.md) |
@@ -65,14 +64,12 @@ Generated reference files for components detected in this workspace.
 | `PaginationLink` | `com.iyensoft.vaadin.flow.components` | [pagination-link.md](./pagination-link.md) |
 | `PaginationNext` | `com.iyensoft.vaadin.flow.components` | [pagination-next.md](./pagination-next.md) |
 | `PaginationPrevious` | `com.iyensoft.vaadin.flow.components` | [pagination-previous.md](./pagination-previous.md) |
-| `Preview` | `com.iyensoft.vaadin.flow.components` | [preview.md](./preview.md) |
 | `PriceListItem` | `com.holonplatform.vaadin.flow` | [price-list-item.md](./price-list-item.md) |
 | `ResponsiveDiv` | `com.iyensoft.vaadin.flow.components` | [responsive-div.md](./responsive-div.md) |
 | `Separator` | `com.iyensoft.vaadin.flow.components` | [separator.md](./separator.md) |
 | `Sheet` | `com.iyensoft.vaadin.flow.components` | [sheet.md](./sheet.md) |
 | `SheetDescription` | `com.iyensoft.vaadin.flow.components` | [sheet-description.md](./sheet-description.md) |
 | `SheetTitle` | `com.iyensoft.vaadin.flow.components` | [sheet-title.md](./sheet-title.md) |
-| `SplitViewFrame` | `com.holonplatform.vaadin.flow.components` | [split-view-frame.md](./split-view-frame.md) |
 | `StatusBadge` | `com.iyensoft.vaadin.flow.components` | [status-badge.md](./status-badge.md) |
 | `Tag` | `com.iyensoft.vaadin.flow.components` | [tag.md](./tag.md) |
 | `TimelineStepper` | `com.iyensoft.vaadin.flow.components` | [timeline-stepper.md](./timeline-stepper.md) |

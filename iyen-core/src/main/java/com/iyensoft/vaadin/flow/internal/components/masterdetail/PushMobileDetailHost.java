@@ -89,7 +89,7 @@ public final class PushMobileDetailHost implements MobileDetailHost {
 
     private Button backButton() {
         Button back = new Button(VaadinIcon.ARROW_LEFT.create());
-        back.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        back.addThemeVariants(ButtonVariant.TERTIARY);
         back.addClassName("mdl-push-back");
         back.getElement().setAttribute("aria-label", "Back");
         back.addClickListener(event -> back());

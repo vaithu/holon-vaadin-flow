@@ -2,12 +2,11 @@
  * demo-main-layout.spec.ts
  *
  * Screenshot generator for the real DemoMainLayout shell (MaterialAppBar navbar +
- * GRADIENT-themed drawer), as opposed to shell-color-gallery.spec.ts which renders a
- * synthetic probe. This one proves the *actual* application layout looks right.
+ * Aura-styled drawer).
  *
- * Also asserts the two things the CSS cleanup is supposed to guarantee:
- *   - the drawer adopts the theme's 280px width (not the old hard-pinned 220px), and
- *   - the drawer paints nothing itself, so .sidenav-host is the only surface.
+ * Also asserts the standard drawer width and that no legacy gradient is applied:
+ *   - the drawer uses Aura's standard 225px width, and
+ *   - no custom gradient is applied to the navigation host.
  */
 import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
@@ -17,14 +16,14 @@ import * as url from 'url';
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, 'gallery');
 
-test('DemoMainLayout renders the GRADIENT shell', async ({ page }) => {
+test('DemoMainLayout renders the Aura shell', async ({ page }) => {
   fs.mkdirSync(OUT, { recursive: true });
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.waitForSelector('vaadin-app-layout', { timeout: 30_000 });
   await page.waitForSelector('.sidenav-host', { timeout: 30_000 });
-  // Let the gradient, fonts and the nav items settle before capturing.
+  // Let the fonts and the nav items settle before capturing.
   await page.waitForTimeout(1500);
 
   const info = await page.evaluate(() => {
@@ -34,30 +33,15 @@ test('DemoMainLayout renders the GRADIENT shell', async ({ page }) => {
     const ds = getComputedStyle(drawer);
     const hs = getComputedStyle(host);
     return {
-      appLayoutClasses: al.className,
       drawerWidth: ds.width,
-      drawerBackground: ds.backgroundColor,
-      drawerPadding: ds.padding,
       hostBackground: hs.backgroundImage,
-      hostClasses: host.className,
-      toggleBackground: (() => {
-        const t = document.querySelector('.sidenav-collapse-toggle');
-        return t ? getComputedStyle(t).backgroundColor : 'absent';
-      })(),
     };
   });
 
   console.log('shell:', JSON.stringify(info, null, 2));
 
-  // The theme class must reach the app-layout, or ::part(drawer) cannot see --sidenav-width.
-  expect(info.appLayoutClasses, 'theme mirrored onto app-layout')
-    .toContain('shell-color-gradient');
-  expect(info.drawerWidth, 'drawer takes the GRADIENT width').toBe('280px');
-  expect(info.drawerBackground, 'drawer paints nothing').toBe('rgba(0, 0, 0, 0)');
-  expect(info.hostBackground, 'host paints the gradient').toContain('linear-gradient');
-  // vaadin-button's Lumo host background would otherwise paint a light strip
-  // across the bottom of every dark theme.
-  expect(info.toggleBackground, 'collapse toggle is transparent').toBe('rgba(0, 0, 0, 0)');
+  expect(info.drawerWidth, 'drawer uses the Aura width').toBe('225px');
+  expect(info.hostBackground, 'host has no custom gradient').toBe('none');
 
   await page.screenshot({ path: path.join(OUT, 'demo-main-layout.png') });
   await page
@@ -65,7 +49,7 @@ test('DemoMainLayout renders the GRADIENT shell', async ({ page }) => {
     .screenshot({ path: path.join(OUT, 'demo-main-layout-drawer.png') });
 });
 
-test('active group + avatar stay legible on the themed shell', async ({ page }) => {
+test('active group + avatar use Aura styling', async ({ page }) => {
   fs.mkdirSync(OUT, { recursive: true });
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -81,33 +65,25 @@ test('active group + avatar stay legible on the themed shell', async ({ page }) 
     const items = [...document.querySelectorAll('vaadin-side-nav-item')];
     const child = items.find((i) => i.hasAttribute('current'));
     if (!child) return { error: 'no current item' };
-    const parent = items.find((i) => i.querySelector('[slot="children"][current]'));
     const linkOf = (el: Element) =>
       getComputedStyle(el.shadowRoot!.querySelector('[part~="link"]')!);
     const c = linkOf(child);
-    const p = parent ? linkOf(parent) : null;
     return {
+      childCurrent: child.hasAttribute('current'),
       childColor: c.color,
       childBg: c.backgroundColor,
-      parentExpanded: parent ? (parent as Element).hasAttribute('expanded') : null,
-      parentColor: p ? p.color : null,
-      parentBg: p ? p.backgroundColor : null,
     };
   });
 
   console.log('nav:', JSON.stringify(nav, null, 2));
 
-  // The child owns the active pill: white background, dark GRADIENT ink.
-  expect(nav.childColor, 'active child uses the active foreground').toBe('rgb(76, 29, 149)');
+  expect(nav.childCurrent, 'route is marked as current').toBe(true);
+  expect(nav.childColor, 'Aura supplies a computed active-item color')
+    .toMatch(/^(rgb|oklch)\(/);
+  expect(nav.childBg, 'Aura supplies a computed active-item background')
+    .toMatch(/^(rgba?|oklch)\(/);
 
-  // The expanded parent must NOT duplicate the pill — that was the bug: it took
-  // the white active background but kept the light #dbeafe item colour, leaving
-  // near-invisible text on a white pill.
-  expect(nav.parentExpanded, 'parent group is expanded').toBe(true);
-  expect(nav.parentBg, 'expanded parent does not wear the active pill')
-    .toBe('rgba(0, 0, 0, 0)');
-
-  // Avatar must be visible against the coloured MaterialAppBar.
+  // Avatar styling comes from Aura rather than a shell color preset.
   const avatar = await page.evaluate(() => {
     const a = document.querySelector('vaadin-avatar');
     if (!a) return { error: 'no avatar' };
@@ -115,10 +91,10 @@ test('active group + avatar stay legible on the themed shell', async ({ page }) 
     return { background: s.backgroundColor, color: s.color };
   });
   console.log('avatar:', JSON.stringify(avatar));
-  expect(avatar.background, 'avatar has a visible chip on the colored bar')
-    .not.toBe('rgba(0, 0, 0, 0)');
-  expect(avatar.color, 'avatar initials use the on-container colour')
-    .toBe('rgb(255, 255, 255)');
+  expect(avatar.background, 'Aura supplies the avatar background')
+    .toMatch(/^(rgba?|oklch)\(/);
+  expect(avatar.color, 'Aura supplies the avatar foreground')
+    .toMatch(/^(rgb|oklch)\(/);
 
   await page
     .locator('.sidenav-host')

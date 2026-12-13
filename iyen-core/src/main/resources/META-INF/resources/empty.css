@@ -99,6 +99,37 @@
 }
 
 /* -----------------------------------------------------------------------
+ * Tones (Highlight.AccentColor SUCCESS / WARNING / ERROR / INFO) tint the icon tile; no tone is neutral.
+ * ----------------------------------------------------------------------- */
+
+.empty--success { --empty-tone: var(--ok-dark); }
+.empty--warning { --empty-tone: var(--warn-dark); }
+.empty--error   { --empty-tone: var(--err-dark); }
+.empty--info    { --empty-tone: var(--brand-500); }
+
+.empty[class*="empty--"] > .empty__icon {
+    color: var(--empty-tone);
+    background: color-mix(in srgb, var(--empty-tone) 14%, transparent);
+    border-radius: var(--native-radius-card);
+}
+
+/* -----------------------------------------------------------------------
+ * Detail — the application's diagnostic line (failed request, missing scope)
+ * ----------------------------------------------------------------------- */
+
+.empty__detail {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    opacity: 0.8;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* -----------------------------------------------------------------------
  * Action — mobile: vertical stack, full-width buttons
  * ----------------------------------------------------------------------- */
 

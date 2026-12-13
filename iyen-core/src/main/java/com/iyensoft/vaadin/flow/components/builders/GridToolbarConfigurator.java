@@ -72,6 +72,18 @@ public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
 
     C bulkAction(VaadinIcon icon, Localizable label, Runnable action);
 
+    /**
+     * A bulk action that is enabled only while a condition on the selection holds. The toolbar asks it each time the
+     * selection changes, so it must be cheap and must not query: read the selected items the listing already has.
+     *
+     * @param enabledWhen the condition; null means always enabled
+     */
+    C bulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action);
+
+    /** Like {@link #bulkAction(VaadinIcon, Localizable, java.util.function.BooleanSupplier, Runnable)}, destructive. */
+    C destructiveBulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen,
+            Runnable action);
+
     default C bulkAction(VaadinIcon icon, String label, Runnable action) {
         return bulkAction(icon, (label == null) ? null : Localizable.builder().message(label).build(), action);
     }

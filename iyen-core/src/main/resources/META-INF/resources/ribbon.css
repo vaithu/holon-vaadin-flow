@@ -31,7 +31,7 @@
 
 .ribbon-card__content {
   padding: 2.75rem 1.5rem 1.5rem;
-  color: #344054;
+  color: var(--text-primary, #344054);
   font-size: 0.9375rem;
   line-height: 1.6;
 }

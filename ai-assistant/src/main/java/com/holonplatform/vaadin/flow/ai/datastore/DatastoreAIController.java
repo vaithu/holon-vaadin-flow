@@ -1,8 +1,11 @@
 package com.holonplatform.vaadin.flow.ai.datastore;
 
 import com.vaadin.flow.component.ai.orchestrator.AIController;
+import com.vaadin.flow.component.ai.orchestrator.RequestListener;
 import com.vaadin.flow.component.ai.orchestrator.ResponseListener;
 import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.ToolException;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
@@ -44,10 +49,22 @@ public final class DatastoreAIController implements AIController {
 
     private static final Pattern TOOL_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
 
-    private final Map<String, AITool> tools;
+    private static final System.Logger LOG = System.getLogger(DatastoreAIController.class.getName());
 
-    private DatastoreAIController(Map<String, AITool> tools) {
+    private static final Predicate<String> DENY_ALL = permission -> false;
+
+    private final Map<String, AITool> tools;
+    private final Supplier<Predicate<String>> permissionResolver;
+    private final ActionConfirmer confirmer;
+
+    /** The permissions of the user who sent the current request, captured on the UI thread. */
+    private volatile Predicate<String> permissions = DENY_ALL;
+
+    private DatastoreAIController(Map<String, AITool> tools, Supplier<Predicate<String>> permissionResolver,
+            ActionConfirmer confirmer) {
         this.tools = Collections.unmodifiableMap(tools);
+        this.permissionResolver = permissionResolver;
+        this.confirmer = confirmer;
     }
 
     @Override
@@ -58,12 +75,37 @@ public final class DatastoreAIController implements AIController {
     }
 
     @Override
-    public void onResponse(ResponseListener.ResponseEvent event) {
-        // No per-turn state is captured by this controller; nothing to release/apply here.
-        // Subclass or wrap this controller if deferred UI updates are required.
+    public void onRequest(RequestListener.RequestEvent event) {
+        // Tools run on a background thread where the security context is not bound: snapshot who is asking now.
+        permissions = permissionResolver != null ? permissionResolver.get() : DENY_ALL;
     }
 
-    private static LLMProvider.ToolSpec toToolSpec(AITool tool) {
+    @Override
+    public void onResponse(ResponseListener.ResponseEvent event) {
+        permissions = DENY_ALL;
+    }
+
+    private String run(AITool tool, JsonNode arguments) {
+        final String permission = tool.getRequiredPermission();
+        if (permission != null && !permissions.test(permission)) {
+            LOG.log(System.Logger.Level.WARNING, "AI tool {0} denied: missing permission {1}", tool.getName(),
+                    permission);
+            throw new ToolException("The current user is not permitted to do this (" + tool.getName()
+                    + "). Tell the user they lack the permission; do not retry.");
+        }
+        if (tool.isWrite() && confirmer != null) {
+            final String action = tool.describeAction(arguments);
+            if (!confirmer.confirm(action)) {
+                LOG.log(System.Logger.Level.INFO, "AI action declined by the user: {0}", action);
+                throw new ToolException("The user declined this action. Do not retry it; acknowledge and ask "
+                        + "what they would like instead.");
+            }
+            LOG.log(System.Logger.Level.INFO, "AI action confirmed: {0}", action);
+        }
+        return tool.execute(arguments);
+    }
+
+    private LLMProvider.ToolSpec toToolSpec(AITool tool) {
         return new LLMProvider.ToolSpec() {
             @Override
             public String getName() {
@@ -81,8 +123,8 @@ public final class DatastoreAIController implements AIController {
             }
 
             @Override
-            public String execute(tools.jackson.databind.JsonNode arguments) {
-                return tool.execute(arguments);
+            public String execute(JsonNode arguments) {
+                return run(tool, arguments);
             }
         };
     }
@@ -102,6 +144,9 @@ public final class DatastoreAIController implements AIController {
     public static final class Builder {
 
         private final Map<String, AITool> tools = new LinkedHashMap<>();
+        private Supplier<Predicate<String>> permissionResolver;
+        private ActionConfirmer confirmer;
+        private boolean unconfirmed;
 
         private Builder() {
         }
@@ -129,17 +174,76 @@ public final class DatastoreAIController implements AIController {
         }
 
         /**
+         * Sets how the permissions of the current user are resolved. The supplier is called on the
+         * UI thread at the start of every request and must return a predicate that stays valid on
+         * a background thread, so capture the authentication inside it:
+         * <pre>{@code
+         * .withPermissions(() -> {
+         *     Authentication auth = authContext.getAuthentication().orElse(null);
+         *     return permission -> auth != null && auth.isPermitted(permission);
+         * })
+         * }</pre>
+         *
+         * @param resolver resolves the permission check of the current user (not null)
+         * @return this builder
+         */
+        public Builder withPermissions(Supplier<Predicate<String>> resolver) {
+            this.permissionResolver = Objects.requireNonNull(resolver, "resolver must not be null");
+            return this;
+        }
+
+        /**
+         * Sets how a write is confirmed by the user before it runs. Required when a
+         * {@link AITool#isWrite() write} tool is registered, unless
+         * {@link #withoutConfirmation()} is used.
+         *
+         * @param confirmer the confirmer (not null)
+         * @return this builder
+         */
+        public Builder withConfirmer(ActionConfirmer confirmer) {
+            this.confirmer = Objects.requireNonNull(confirmer, "confirmer must not be null");
+            return this;
+        }
+
+        /**
+         * Lets write tools run without asking the user. Only for actions that are safe to run
+         * unattended and undoable; the permission check still applies.
+         *
+         * @return this builder
+         */
+        public Builder withoutConfirmation() {
+            this.unconfirmed = true;
+            return this;
+        }
+
+        /**
          * Builds the controller.
          *
          * @return a new {@link DatastoreAIController}
-         * @throws IllegalStateException if no tool has been registered
+         * @throws IllegalStateException if no tool has been registered, if a tool requires a
+         *         permission but no permission resolver is set, if a write tool has no permission,
+         *         or if a write tool has no confirmer
          */
         public DatastoreAIController build() {
             if (tools.isEmpty()) {
                 throw new IllegalStateException(
                         "At least one AITool is required. Call .withTool(...) before .build().");
             }
-            return new DatastoreAIController(tools);
+            for (AITool tool : tools.values()) {
+                if (tool.isWrite() && tool.getRequiredPermission() == null) {
+                    throw new IllegalStateException(
+                            "Write tool [" + tool.getName() + "] must declare getRequiredPermission()");
+                }
+                if (tool.getRequiredPermission() != null && permissionResolver == null) {
+                    throw new IllegalStateException("Tool [" + tool.getName()
+                            + "] requires a permission: call .withPermissions(...)");
+                }
+                if (tool.isWrite() && confirmer == null && !unconfirmed) {
+                    throw new IllegalStateException("Write tool [" + tool.getName()
+                            + "] needs a confirmer: call .withConfirmer(...) or .withoutConfirmation()");
+                }
+            }
+            return new DatastoreAIController(tools, permissionResolver, confirmer);
         }
 
     }

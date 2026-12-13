@@ -1,8 +1,8 @@
 package com.iyensoft.vaadin.flow.test;
 
-import com.holonplatform.vaadin.flow.internal.lumo.Background;
-import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
-import com.holonplatform.vaadin.flow.internal.lumo.GridColumns;
+import com.holonplatform.vaadin.flow.internal.utility.Background;
+import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.GridColumns;
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
 import com.iyensoft.vaadin.flow.components.KeyValuePairs;
 import com.vaadin.flow.component.Unit;

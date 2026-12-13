@@ -14,19 +14,10 @@ import java.util.function.UnaryOperator;
  * any existing chain without breaking it:</p>
  *
  * <pre>{@code
- * Components.<Deal>listing(Deal.class)
- *     .fetch(svc::findAll)
- *     .columns("name", "stage", "amount")
- *     .applyIf(canSeeMargin, b -> b.columns("name", "stage", "amount", "margin"))
- *     .applyIf(canEdit,      b -> b.withEditAction(this::openEdit))
- *     .applyIf(canDelete,    b -> b.withDeleteAction(this::delete))
- *     .paginated()
- *     .build();
- *
- * EntityFormPanel.bean(Deal.class)
- *     .applyIf(isAdmin, b -> b.properties("name", "stage", "margin"))
- *     .applyUnless(isAdmin, b -> b.properties("name", "stage"))
- *     .saveButton(btn -> {}, this::save)
+ * ButtonBuilder.create()
+ *     .text("Save")
+ *     .applyIf(canSave, b -> b.enabled(true))
+ *     .applyUnless(isReadOnly, b -> b.enabled(false))
  *     .build();
  * }</pre>
  *

@@ -1,7 +1,7 @@
 .material-header {
-    --material-header-container: var(--lumo-base-color, #ffffff);
-    --material-header-on-container: var(--lumo-header-text-color, #1d1b20);
-    --material-header-on-container-variant: var(--lumo-secondary-text-color, #49454f);
+    --material-header-container: var(--app-base-color, #ffffff);
+    --material-header-on-container: var(--app-header-text-color, #1d1b20);
+    --material-header-on-container-variant: var(--app-secondary-text-color, #49454f);
     display: grid;
     grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
     align-items: center;
@@ -12,7 +12,10 @@
     box-sizing: border-box;
     color: var(--material-header-on-container);
     background: var(--material-header-container);
-    border-block-end: 1px solid var(--lumo-contrast-10pct, #e4e4e7);
+    border-block-end: 1px solid var(--app-contrast-10pct, #e4e4e7);
+    /* Inside a flex column (e.g. the entity list) the header must keep the height its
+       own rows need; shrinking it lets the subtitle and trailing button spill out. */
+    flex-shrink: 0;
 }
 
 .material-header__breadcrumb {
@@ -60,7 +63,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--lumo-space-m);
+  gap: var(--app-space-m);
 }
 
 .material-header__headline-slot,
@@ -72,6 +75,10 @@
     display: grid;
     gap: 0.25rem;
 }
+
+/* Spacing the removed empty details/tags grid items used to add. */
+.material-header__body--gap-1 { padding-bottom: 0.25rem; }
+.material-header__body--gap-2 { padding-bottom: 0.5rem; }
 
 .material-header__headline {
     min-width: 0;
@@ -124,9 +131,9 @@
 .material-header--sticky {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: var(--z-header, 20);
     isolation: isolate;
-    background-color: var(--surface-0, var(--lumo-base-color, #ffffff));
+    background-color: var(--surface-0, var(--app-base-color, #ffffff));
 }
 
 @media (max-width: 639px) {
@@ -197,19 +204,19 @@ vaadin-menu-bar-button[theme~="hdr-overflow"] {
     padding: 0;
     margin: 0;
     border-radius: 50%;
-    color: var(--material-header-on-container-variant, var(--lumo-secondary-text-color));
+    color: var(--material-header-on-container-variant, var(--app-secondary-text-color));
     background: transparent;
     outline: none;
     transition: background-color 0.15s ease;
 }
 
 vaadin-menu-bar-button[theme~="hdr-overflow"]:hover {
-    background: var(--lumo-contrast-5pct, rgba(0, 0, 0, 0.06));
+    background: var(--app-contrast-5pct, rgba(0, 0, 0, 0.06));
 }
 
 vaadin-menu-bar-button[theme~="hdr-overflow"][expanded],
 vaadin-menu-bar-button[theme~="hdr-overflow"]:active {
-    background: var(--lumo-contrast-10pct, rgba(0, 0, 0, 0.1));
+    background: var(--app-contrast-10pct, rgba(0, 0, 0, 0.1));
 }
 
 /* Focus ring — [focus-ring] is the host attribute Vaadin sets during keyboard
@@ -218,10 +225,10 @@ vaadin-menu-bar-button[theme~="hdr-overflow"]:active {
    which is what rendered as the odd halo/circle around this round button. */
 vaadin-menu-bar-button[theme~="hdr-overflow"][focus-ring] {
     outline: none !important;
-    background: var(--lumo-contrast-10pct, rgba(0, 0, 0, 0.1));
+    background: var(--app-contrast-10pct, rgba(0, 0, 0, 0.1));
     box-shadow:
-        0 0 0 2px var(--lumo-base-color, #ffffff),
-        0 0 0 4px var(--lumo-primary-color, #1676f3) !important;
+        0 0 0 2px var(--app-base-color, #ffffff),
+        0 0 0 4px var(--app-primary-color, #1676f3) !important;
 }
 
 vaadin-menu-bar-button[theme~="hdr-overflow"] > vaadin-menu-bar-item > vaadin-icon {
@@ -259,7 +266,7 @@ vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
 }
 
 .material-header__breadcrumb-content vaadin-breadcrumbs-item[current] {
-    color: var(--brand-500);
+    color: var(--brand-text);
     font-weight: 600;
 }
 
@@ -272,7 +279,6 @@ vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
 }
 
 .material-header__subtitle {
-    font-family: var(--font-mono, monospace);
     font-size: 0.78rem;
     color: var(--text-secondary, #5b6878);
 }
@@ -289,7 +295,7 @@ vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
     border-radius: 50%;
     color: var(--material-header-on-container-variant);
     background: transparent;
-    --lumo-icon-size: 1.5rem;
+    --vaadin-icon-size: 1.5rem;
 }
 
 .material-header__overflow vaadin-icon,

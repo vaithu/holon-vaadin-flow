@@ -33,7 +33,6 @@ import com.holonplatform.vaadin.flow.components.builders.HasDataProviderConfigur
 import com.holonplatform.vaadin.flow.components.builders.ItemListingConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.ItemListingConfigurator.*;
 import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
-import com.holonplatform.vaadin.flow.components.css.CSSUtility;
 import com.holonplatform.vaadin.flow.components.events.*;
 import com.holonplatform.vaadin.flow.components.events.ItemClickEvent;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
@@ -144,7 +143,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
     private final transient Map<P, ItemListingColumn<P, T, ?>> propertyColumns = new HashMap<>();
 
     /**
-     * Reverse lookup: column key â†’ property, kept in sync with {@code propertyColumns}.
+     * Reverse lookup: column key  property, kept in sync with {@code propertyColumns}.
      * Enables O(1) reverse lookup in {@link #getProperty(String)} instead of an O(n) stream scan.
      */
     private final transient Map<String, P> columnKeyToProperty = new HashMap<>();
@@ -409,7 +408,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
     }
 
     public void stretch() {
-        getGrid().addClassName(com.holonplatform.vaadin.flow.internal.lumo.AlignSelf.STRETCH.getClassName());
+        getGrid().addClassName(com.holonplatform.vaadin.flow.internal.utility.AlignSelf.STRETCH.getClassName());
     }
 
     @Override
@@ -777,8 +776,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
 
         com.vaadin.flow.component.page.Page.ExtendedClientDetailsReceiver receiver = details -> {
             if (!details.isTouchDevice()) {
-                getGrid().addClassNames(CSSUtility.Transform.Hover.SCALE_102,
-                        CSSUtility.Transition.TRANSITION);
+                getGrid().addClassNames("hover:scale-102", "transition");
             }
             getGrid().setPartNameGenerator(partNameGenerator);
         };

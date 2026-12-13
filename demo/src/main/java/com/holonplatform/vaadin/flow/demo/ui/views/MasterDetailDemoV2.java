@@ -4,7 +4,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.*;
@@ -25,7 +25,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -199,10 +198,10 @@ public class MasterDetailDemoV2 extends Div {
         } else {
             return new Component[]{
                     Components.menuBar()
-                            .withThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE)
+                            .withThemeVariants(MenuBarVariant.TERTIARY)
                             .withMenuItem(VaadinIcon.ELLIPSIS_V.create())
                             .withSubMenu(s ->
-                                                 s.withMenuItem(LumoIcon.EDIT.create(),"Edit", event -> {})
+                                                 s.withMenuItem(VaadinIcon.EDIT.create(),"Edit", event -> {})
                                                          .withMenuItem("Clone Product", event -> {})
                                                          .withMenuItem("Mark Inactive", event -> {})
 

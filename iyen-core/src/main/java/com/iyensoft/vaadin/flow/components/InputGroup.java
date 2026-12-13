@@ -82,7 +82,7 @@ import com.vaadin.flow.component.html.Div;
  * }</pre>
  *
  * <p>All visual styling is defined in {@code input-group.css}. No inline
- * styles or Lumo tokens are used.
+ * styles or theme tokens are used.
  *
  * @see InputGroupText
  */

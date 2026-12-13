@@ -105,7 +105,6 @@ Three separate places formatted numbers and dates with a locale that had nothing
 | --- | --- |
 | `UIUtils` | `ThreadLocal<DecimalFormat>` pinned to `Locale.US`; `ThreadLocal<DateTimeFormatter>`; bare `NumberFormat.getIntegerInstance()` / `getCurrencyInstance()` / `getInstance()` |
 | `AbstractItemListing.numberRenderer` | `Locale.getDefault()` |
-| `LineItemGrid.fmt` | hardcoded `Locale.US` |
 
 In a multi-tenant SaaS, `Locale.getDefault()` is an arbitrary *server* property. Every tenant got the
 server's grouping and decimal conventions, and in `UIUtils` every tenant got US conventions for
@@ -150,7 +149,7 @@ Worth recording so they are not "fixed" again:
 
 ## Known remaining items (not addressed here)
 
-- `ItemLineEditor` uses `setAllRowsVisible(true)` with an in-memory `setItems(rows)`. Fine for short
+- `LineItemEditor` uses `setAllRowsVisible(true)` with an in-memory `setItems(rows)`. Fine for short
   editable line-item lists, risky if the row count is ever unbounded.
 - Some builder inner classes in `EntityFormPanel` and `DynamicFilterPanel` eagerly allocate collections
   for optional features that most forms never use. Low individual cost, but multiplied by session count.

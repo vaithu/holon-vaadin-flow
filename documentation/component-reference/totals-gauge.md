@@ -5,7 +5,7 @@ percentage-driven ring fill (e.g. an offer amount at a given loan-to-value perce
 
 Typically embedded inside a [`TotalsCard`](totals-card.md) configured with
 `TotalsCard.Variant.APPRAISAL`, but it is a fully standalone component and can be used on its own.
-Fully driven by CSS (`totals-gauge.css`); no inline styles or Lumo tokens are used.
+Fully driven by CSS (`totals-gauge.css`); no inline styles or theme tokens are used.
 
 ## Class
 

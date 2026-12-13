@@ -107,7 +107,7 @@ public class InviteToGroupDialog extends Dialog {
         buildContent();
 
         Button closeBtn = new Button(VaadinIcon.CLOSE.create(), e -> close());
-        closeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        closeBtn.addThemeVariants(ButtonVariant.TERTIARY);
         closeBtn.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Close dialog", ChatI18N.INVITE_CLOSE_ARIA));
         getHeader().add(closeBtn);
@@ -263,7 +263,7 @@ public class InviteToGroupDialog extends Dialog {
             row.add(badge);
         } else {
             var inviteBtn = new Button(LocalizationProvider.localize("Invite", ChatI18N.INVITE_BTN));
-            inviteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
+            inviteBtn.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.PRIMARY);
             inviteBtn.getElement().setAttribute("aria-label",
                     LocalizationProvider.localize("Invite", ChatI18N.INVITE_BTN) + " " + user.name());
             inviteBtn.addClickListener(e -> {
@@ -307,7 +307,7 @@ public class InviteToGroupDialog extends Dialog {
         var sendBtn = new Button(
                 LocalizationProvider.localize("Send invitation", ChatI18N.INVITE_SEND_BTN),
                 VaadinIcon.PAPERPLANE.create());
-        sendBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        sendBtn.addThemeVariants(ButtonVariant.PRIMARY);
         sendBtn.setWidthFull();
         sendBtn.addClickListener(e -> {
             String userId = field.getValue().trim();
@@ -380,14 +380,14 @@ public class InviteToGroupDialog extends Dialog {
                     LocalizationProvider.localize(
                             "Invitation sent to {0}", ChatI18N.INVITE_SENT_NOTIFICATION, inviteeName),
                     3000, Notification.Position.BOTTOM_END);
-            n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            n.addThemeVariants(NotificationVariant.SUCCESS);
         } catch (Exception ex) {
             Notification n = Notification.show(
                     LocalizationProvider.localize(
                             "Could not send invitation: {0}", ChatI18N.INVITE_ERROR_NOTIFICATION,
                             ex.getMessage()),
                     4000, Notification.Position.BOTTOM_END);
-            n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            n.addThemeVariants(NotificationVariant.ERROR);
         }
     }
 

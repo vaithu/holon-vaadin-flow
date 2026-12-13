@@ -123,7 +123,8 @@ public class FormStepCard extends Panel {
             badge.setText(currentState == StepState.DONE ? "✓" : String.valueOf(stepNumber));
         }
         if (counter != null) {
-            counter.setText("STEP " + stepNumber + " OF " + totalSteps);
+            counter.setText(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
+                    String.valueOf(stepNumber), String.valueOf(totalSteps)));
         }
         return this;
     }

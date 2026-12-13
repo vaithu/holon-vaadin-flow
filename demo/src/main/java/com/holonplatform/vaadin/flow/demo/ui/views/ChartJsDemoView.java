@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJs;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsData;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsDataset;
+import com.holonplatform.vaadin.flow.components.chartjs.ChartJsOptions;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartType;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -77,6 +78,10 @@ public class ChartJsDemoView extends Div {
         examples.add(radarExample());
         examples.add(bubbleExample());
         examples.add(scatterExample());
+        examples.add(stackedBarExample());
+        examples.add(mixedChartExample());
+        examples.add(steppedAreaExample());
+        examples.add(multiAxisExample());
 
         add(title, desc, examples);
     }
@@ -462,6 +467,172 @@ public class ChartJsDemoView extends Div {
                     .height("300px").build();
                 """);
     }
+
+    // ── Gallery patterns: stacking, mixed types, area and multiple axes ──────
+
+    private DemoExample stackedBarExample() {
+        var chart = ChartJs.builder()
+                .type(ChartType.BAR)
+                .categories("Q1", "Q2", "Q3", "Q4")
+                .series(ChartJsDataset.builder().name("Hardware").data(42, 48, 51, 57)
+                        .backgroundColor(BLUE).build())
+                .series(ChartJsDataset.builder().name("Software").data(31, 36, 44, 49)
+                        .backgroundColor(GREEN).build())
+                .series(ChartJsDataset.builder().name("Services").data(18, 22, 24, 28)
+                        .backgroundColor(ORANGE).build())
+                .options(ChartJsOptions.builder()
+                        .title("Quarterly revenue by product line")
+                        .nestedProperty("indexAxis", "y")
+                        .nestedProperty("scales.x.stacked", true)
+                        .nestedProperty("scales.y.stacked", true)
+                        .nestedProperty("plugins.legend.position", "bottom")
+                        .build())
+                .height(CHART_HEIGHT).width("100%")
+                .build();
+
+        return new DemoExample("Stacked horizontal bars – axis and legend options", chart, """
+                ChartJs.builder()
+                    .type(ChartType.BAR)
+                    .categories("Q1", "Q2", "Q3", "Q4")
+                    .series(ChartJsDataset.builder().name("Hardware").data(42, 48, 51, 57).build())
+                    .series(ChartJsDataset.builder().name("Software").data(31, 36, 44, 49).build())
+                    .options(ChartJsOptions.builder()
+                        .nestedProperty("indexAxis", "y")
+                        .nestedProperty("scales.x.stacked", true)
+                        .nestedProperty("scales.y.stacked", true)
+                        .nestedProperty("plugins.legend.position", "bottom")
+                        .build())
+                    .height("300px").build();
+                """);
+    }
+
+    private DemoExample mixedChartExample() {
+        var data = ChartJsData.builder()
+                .categories("Jan", "Feb", "Mar", "Apr", "May", "Jun")
+                .dataset(ChartJsDataset.builder().name("Revenue")
+                        .data(42, 55, 48, 70, 76, 91).backgroundColor(BLUE).build())
+                .dataset(ChartJsDataset.builder().name("Target")
+                        .type(ChartType.LINE)
+                        .data(50, 54, 60, 65, 72, 80)
+                        .borderColor(RED_B).borderWidth(3).fill(false).build())
+                .build();
+        var chart = ChartJs.builder(ChartType.BAR, data)
+                .options(ChartJsOptions.builder()
+                        .title("Revenue against target")
+                        .nestedProperty("plugins.legend.position", "top")
+                        .build())
+                .height(CHART_HEIGHT).width("100%")
+                .build();
+
+        return new DemoExample("Mixed bar and line – per-dataset chart type", chart, """
+                ChartJsData data = ChartJsData.builder()
+                    .categories("Jan", "Feb", "Mar", "Apr", "May", "Jun")
+                    .dataset(ChartJsDataset.builder().name("Revenue")
+                        .data(42, 55, 48, 70, 76, 91).build())
+                    .dataset(ChartJsDataset.builder().name("Target")
+                        .type(ChartType.LINE)
+                        .data(50, 54, 60, 65, 72, 80)
+                        .borderWidth(3).fill(false).build())
+                    .build();
+
+                ChartJs.builder(ChartType.BAR, data)
+                    .title("Revenue against target")
+                    .height("300px").build();
+                """);
+    }
+
+    private DemoExample steppedAreaExample() {
+        var chart = ChartJs.builder()
+                .type(ChartType.LINE)
+                .categories("00:00", "04:00", "08:00", "12:00", "16:00", "20:00")
+                .series(ChartJsDataset.builder().name("Active sessions")
+                        .data(12, 12, 28, 28, 19, 19)
+                        .borderColor(BLUE_B).backgroundColor(BLUE)
+                        .borderWidth(3).fill(true)
+                        .property("stepped", true)
+                        .build())
+                .series(ChartJsDataset.builder().name("Capacity")
+                        .data(35, 35, 35, 35, 35, 35)
+                        .borderColor(RED_B).borderWidth(2)
+                        .fill(false).build())
+                .options(ChartJsOptions.builder()
+                        .title("Usage and capacity")
+                        .nestedProperty("scales.y.beginAtZero", true)
+                        .build())
+                .height(CHART_HEIGHT).width("100%")
+                .build();
+
+        return new DemoExample("Stepped line and filled area – dataset styling", chart, """
+                ChartJsDataset usage = ChartJsDataset.builder()
+                    .name("Active sessions")
+                    .data(12, 12, 28, 28, 19, 19)
+                    .fill(true)
+                    .property("stepped", true)
+                    .build();
+
+                ChartJs.builder()
+                    .type(ChartType.LINE)
+                    .categories("00:00", "04:00", "08:00", "12:00", "16:00", "20:00")
+                    .series(usage)
+                    .options(ChartJsOptions.builder()
+                        .nestedProperty("scales.y.beginAtZero", true)
+                        .build())
+                    .height("300px").build();
+                """);
+    }
+
+    private DemoExample multiAxisExample() {
+        var data = ChartJsData.builder()
+                .dataset(ChartJsDataset.builder().name("Website")
+                        .dataPoints(List.of(
+                                Map.of("x", 1, "y", 18), Map.of("x", 2, "y", 31),
+                                Map.of("x", 3, "y", 27), Map.of("x", 4, "y", 43)))
+                        .property("yAxisID", "y")
+                        .backgroundColor(BLUE).build())
+                .dataset(ChartJsDataset.builder().name("Mobile app")
+                        .dataPoints(List.of(
+                                Map.of("x", 1, "y", 120), Map.of("x", 2, "y", 165),
+                                Map.of("x", 3, "y", 148), Map.of("x", 4, "y", 210)))
+                        .property("yAxisID", "y2")
+                        .backgroundColor(ORANGE).build())
+                .build();
+        var chart = ChartJs.builder(ChartType.SCATTER, data)
+                .options(ChartJsOptions.builder()
+                        .title("Engagement by channel")
+                        .nestedProperty("scales.y.type", "linear")
+                        .nestedProperty("scales.y.position", "left")
+                        .nestedProperty("scales.y.beginAtZero", true)
+                        .nestedProperty("scales.y2.type", "linear")
+                        .nestedProperty("scales.y2.position", "right")
+                        .nestedProperty("scales.y2.beginAtZero", true)
+                        .nestedProperty("scales.y2.grid.drawOnChartArea", false)
+                        .build())
+                .height(CHART_HEIGHT).width("100%")
+                .build();
+
+        return new DemoExample("Scatter with two Y axes – object data and custom scales", chart, """
+                ChartJsDataset web = ChartJsDataset.builder()
+                    .name("Website")
+                    .dataPoints(List.of(
+                        Map.of("x", 1, "y", 18), Map.of("x", 2, "y", 31)))
+                    .property("yAxisID", "y")
+                    .build();
+
+                ChartJsDataset app = ChartJsDataset.builder()
+                    .name("Mobile app")
+                    .dataPoints(List.of(
+                        Map.of("x", 1, "y", 120), Map.of("x", 2, "y", 165)))
+                    .property("yAxisID", "y2")
+                    .build();
+
+                ChartJs.builder(ChartType.SCATTER,
+                    ChartJsData.builder().dataset(web).dataset(app).build())
+                    .options(ChartJsOptions.builder()
+                        .nestedProperty("scales.y.position", "left")
+                        .nestedProperty("scales.y2.position", "right")
+                        .nestedProperty("scales.y2.grid.drawOnChartArea", false)
+                        .build())
+                    .height("300px").build();
+                """);
+    }
 }
-
-

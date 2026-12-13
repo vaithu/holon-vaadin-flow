@@ -57,7 +57,7 @@ public class SignInPageDemoView extends Div {
                         authenticate(e.getEmail(), e.getPassword());
                     })
                     .withSocialSignInListener(e -> oauth(e.getProvider()))
-                    .withForgotPasswordListener(e -> UI.getCurrent().navigate("reset-password"))
+                    .withForgotPasswordListener(e -> UI.getCurrent().navigate("forgot-password"))
                     .withSignUpListener(e -> UI.getCurrent().navigate("sign-up"))
                     .build();
 
@@ -91,6 +91,6 @@ public class SignInPageDemoView extends Div {
 
     private static void notify(String message) {
         Notification notification = Notification.show(message, 3000, Notification.Position.TOP_CENTER);
-        notification.addThemeVariants(NotificationVariant.LUMO_PRIMARY);
+        notification.addThemeVariants(NotificationVariant.INFO);
     }
 }

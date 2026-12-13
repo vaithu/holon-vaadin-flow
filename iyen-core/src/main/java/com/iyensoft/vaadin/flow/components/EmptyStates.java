@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 
@@ -54,6 +55,41 @@ public final class EmptyStates {
      */
     public static Empty relatedItems(String title, String description) {
         return create(VaadinIcon.LIST, title, description);
+    }
+
+    /**
+     * Creates the state for data that could not be loaded.
+     *
+     * @param title title to display (not null)
+     * @param description optional supporting description
+     * @param detail optional diagnostic line supplied by the application, e.g. the failed request
+     * @param retry what the "Try again" button runs; no button when {@code null}
+     * @return configured error state
+     */
+    public static Empty loadError(String title, String description, String detail, Runnable retry) {
+        Empty empty = create(VaadinIcon.WARNING, title, description);
+        empty.setTone(Highlight.AccentColor.ERROR);
+        empty.setDetail(detail);
+        if (retry != null) {
+            empty.setAction(Components.button().text(UIUtils.translate("Try again", "empty.retry")).primary()
+                    .withClickListener(e -> retry.run()).build());
+        }
+        return empty;
+    }
+
+    /**
+     * Creates the state for a screen or block the user may not see.
+     *
+     * @param title title to display (not null)
+     * @param description optional supporting description
+     * @param detail optional diagnostic line supplied by the application, e.g. the missing scope
+     * @return configured no-access state
+     */
+    public static Empty noAccess(String title, String description, String detail) {
+        Empty empty = create(VaadinIcon.LOCK, title, description);
+        empty.setTone(Highlight.AccentColor.WARNING);
+        empty.setDetail(detail);
+        return empty;
     }
 
     private static Empty create(VaadinIcon icon, String title, String description) {

@@ -1,11 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui;
 
+import com.holonplatform.vaadin.flow.components.AppearanceMenu;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.views.*;
+import com.holonplatform.vaadin.flow.demo.itemgroups.ItemGroupsView;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
-import com.iyensoft.vaadin.flow.components.ShellColor;
-import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
-import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
+import com.iyensoft.vaadin.flow.components.NavModel;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
 import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.Component;
@@ -14,23 +14,14 @@ import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.contextmenu.ContextMenu;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.theme.lumo.Lumo;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 import org.vaadin.lineawesome.LineAwesomeIcon;
 
 /**
  * Root application layout -- shared by every demo view.
  *
- * <p>Built on the GRADIENT pattern from {@code docs/08-gradient-sidenav.html}: the drawer
- * {@link com.iyensoft.vaadin.flow.components.builders.SideNavBuilder} uses
- * {@link ShellColor#GRADIENT} (280px indigo -> violet -> magenta surface, white elevated
- * active pill, amber badges) and the navbar is a {@link MaterialAppBar} colored with the
- * matching {@link MaterialAppBarColor#GRADIENT} -- both share the same palette.
+ * <p>The shell uses Aura's default component styling for the drawer and navbar.
  *
  * <p><b>Why the brand lives inside the nav wrapper.</b> {@code menu.css} makes
  * {@code vaadin-app-layout::part(drawer)} a bare transparent box and lets
@@ -42,260 +33,251 @@ import org.vaadin.lineawesome.LineAwesomeIcon;
  */
 public final class DemoMainLayout extends AppLayout {
 
+    /**
+     * The navigation menu, declared once as data and shared by every UI: the browser renders it (see
+     * {@link com.iyensoft.vaadin.flow.components.AppSideNav}), so the server holds no component per entry.
+     */
+    private static final NavModel MENU = NavModel.builder()
+                .group("Layout & Structure", "icons/nav/layout.svg", g -> g
+                        .item("Layout",        LayoutDemoView.class,            VaadinIcon.GRID_V)
+                        .item("SplitLayout",   SplitLayoutDemoView.class,       VaadinIcon.SPLIT)
+                        .item("Sheet",         SheetDemoView.class,             VaadinIcon.CLIPBOARD_TEXT)
+                        .item("Scroller",      ScrollerDemoView.class,          VaadinIcon.RESIZE_V)
+                        .item("RowBuilder",    RowColumnBuilderDemoView.class,  VaadinIcon.GRID_H)
+                        .item("VaadinLayouts", VaadinLayoutsDemoView.class,     VaadinIcon.CUBES)
+                        .item("Div",           DivDemoView.class,               VaadinIcon.ANGLE_RIGHT)
+                        )
+                .group("Responsive", "icons/nav/smartphone.svg", g -> g
+                        .item("ResponsiveDiv",     ResponsiveDivDemoView.class,     VaadinIcon.RESIZE_V)
+                        .item("ResponsiveDivSlot", ResponsiveDivSlotDemoView.class, VaadinIcon.RESIZE_V)
+                        .item("Responsive Layouts", ResponsiveLayoutsDemoView.class, VaadinIcon.RESIZE_H)
+                        .item("ViewMode",          ViewModeDemoView.class,          VaadinIcon.DESKTOP)
+                        .item("ViewModeContext",   ViewModeContextDemoView.class,   VaadinIcon.CONNECT)
+                        .item("Native Look",       NativeLookDemoView.class,        VaadinIcon.MOBILE)
+                        .item("Customers Mobile",  CustomersMobileDemoView.class,   VaadinIcon.USERS)
+                        .item("CRM Customers",     CustomersListView.class,         VaadinIcon.BRIEFCASE)
+                        .item("CRM Quotations",    QuotationsListView.class,        VaadinIcon.FILE_TEXT)
+                        .item("RFQ (sheet)",       RfqListView.class,               VaadinIcon.QUESTION_CIRCLE)
+                        .item("Vehicles (page)",   VehicleListView.class,           VaadinIcon.CAR)
+                        .item("Timesheets",        TimesheetsListView.class,        VaadinIcon.CLOCK)
+                        .item("Contacts (sheet)",  com.holonplatform.vaadin.flow.demo.ui.formmode.ContactsListView.class, VaadinIcon.USER)
+                        .item("Employees (page)",  com.holonplatform.vaadin.flow.demo.ui.formmode.EmployeesListView.class, VaadinIcon.USERS)
+                        .item("Payroll",           PayrollListView.class,           VaadinIcon.WALLET)
+                        .item("Sales Invoices",    SalesInvoicesListView.class,     VaadinIcon.INVOICE)
+                        .item("Payvora Payments",  PayvoraPaymentsView.class,       VaadinIcon.CREDIT_CARD)
+                        .item("Sales Orders", SalesOrdersListView.class, VaadinIcon.CART)
+                        .item("Suppliers", SuppliersListView.class, VaadinIcon.TRUCK)
+                        .item("Invoices", InvoicesListView.class, VaadinIcon.INVOICE)
+                        .item("Balance Sheet", BalanceSheetReportView.class, VaadinIcon.BOOK)
+                        .item("Item groups", ItemGroupsView.class, VaadinIcon.LIST)
+                        .item("Jewellery shop", com.holonplatform.vaadin.flow.demo.jewellery.JewelleryInventoryView.class, VaadinIcon.SHOP)
+                        )
+                .group("Navigation", "icons/nav/menu.svg", g -> g
+                        .item("AppShellLayout",   AppShellLayoutDemoView.class,   VaadinIcon.VIEWPORT)
+                        .item("Breadcrumb",       BreadcrumbDemoView.class,       VaadinIcon.ARROW_RIGHT)
+                        .item("SideNav",          SideNavDemoView.class,          VaadinIcon.MENU)
+                        .item("Pagination",       PaginationDemoView.class,       VaadinIcon.ELLIPSIS_H)
+                        .item("PageSizeSelector", PageSizeSelectorDemoView.class, VaadinIcon.LIST)
+                        )
+                .group("Tabs & Steppers", "icons/nav/folder.svg", g -> g
+                        .item("Tab",             TabsDemoView.class,            VaadinIcon.FOLDER)
+                        .item("LazyTabs",        LazyTabsDemoView.class,        VaadinIcon.FOLDER)
+                        .item("TabSheet",        TabSheetDemoView.class,        VaadinIcon.FILE)
+                        .item("FlowStepper",     FlowStepperDemoView.class,     VaadinIcon.PROGRESSBAR)
+                        .item("TimelineStepper", TimelineStepperDemoView.class, VaadinIcon.CLOCK)
+                        )
+                .group("Data & Listings", "icons/nav/table.svg", g -> g
+                        .item("Product CRUD (JPA)",      ProductCrudDemoView.class,         VaadinIcon.DATABASE)
+                        .item("BeanListing",             BeanListingDemoView.class,         VaadinIcon.TABLE)
+                        .item("PropertyListing",         PropertyListingDemoView.class,     VaadinIcon.TABLE)
+                        .item("KanbanBoard",             KanbanBoardDemoView.class,         VaadinIcon.TASKS)
+                        .item("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY)
+                        .item("ListingBundle",           ListingBundleDemoView.class,       VaadinIcon.DATABASE)
+                        .item("Threshold breakdowns",    ThresholdBreakdownListingDemoView.class, VaadinIcon.BAR_CHART)
+                        .item("FilterPanel",             FilterPanelDemoView.class,         VaadinIcon.FILTER)
+                        .item("Chart of Accounts",       ChartOfAccountsDemoView.class,     VaadinIcon.BOOK)
+                        .item("MasterDetail (Products)", MasterDetailDemoV2.class,          VaadinIcon.SPLIT)
+                        .item("MasterDetail (Customer 360)", CustomerMasterDetailMaterialView.class, VaadinIcon.OFFICE)
+                        .item("MasterDetail (Bills AP)", BillsMasterDetailView.class,       VaadinIcon.FILE_TEXT)
+                        .item("MasterDetail (Orders)",   OrdersMasterDetailView.class,      VaadinIcon.CART)
+                        )
+                .group("Forms & Input", "icons/nav/edit.svg", g -> g
+                        .item("EntityFormPanel",   EntityFormPanelDemoView.class,          VaadinIcon.FORM)
+                        .item("Wizard (Desktop)",  WizardDesktopDemoView.class,            VaadinIcon.USER)
+                        .item("Wizard (Mobile)",   WizardMobileDemoView.class,             VaadinIcon.MOBILE)
+                        .item("New Customer (CRM)", NewCustomerDemoView.class,             VaadinIcon.OFFICE)
+                        .item("BeanInputForm",     BeanInputFormDemoView.class,            "vaadin:edit")
+                        .item("PropertyInputForm", PropertyInputFormDemoView.class,        VaadinIcon.PENCIL)
+                        .item("CollabFormSupport", CollaborationFormSupportDemoView.class, VaadinIcon.USERS)
+                        .item("Inputs",            InputsDemoView.class,                   VaadinIcon.KEYBOARD)
+                        .item("InputGroup",        InputGroupDemoView.class,               VaadinIcon.LIST_UL)
+                        .item("InputOTP",          InputOTPDemoView.class,                 VaadinIcon.LOCK)
+                        .item("IntegerField",      IntegerFieldDemoView.class,             VaadinIcon.PLUS)
+                        .item("NumberField",       NumberFieldDemoView.class,              VaadinIcon.HASH)
+                        .item("MultiSelect",       MultiSelectDemoView.class,              VaadinIcon.CHECK_SQUARE)
+                        .item("SingleSelect",      SingleSelectDemoView.class,             VaadinIcon.DOT_CIRCLE)
+                        .item("Select",            SelectDemoView.class,                   VaadinIcon.ANGLE_DOWN)
+                        .item("ValidatableInput",  ValidatableInputDemoView.class,         VaadinIcon.CHECK)
+                        .item("FormLayout",        FormLayoutDemoView.class,               VaadinIcon.FORM)
+                        )
+                .group("Feedback & Overlay", "icons/nav/bell.svg", g -> g
+                        .item("Alert",          AlertDemoView.class,          VaadinIcon.WARNING)
+                        .item("AlertDialog",    AlertDialogDemoView.class,    VaadinIcon.EXCLAMATION_CIRCLE)
+                        .item("AlertModal",     AlertModalDemoView.class,     VaadinIcon.EXCLAMATION)
+                        .item("Notification",   NotificationDemoView.class,   VaadinIcon.BELL)
+                        .item("Dialog",         DialogDemoView.class,         VaadinIcon.MODAL)
+                        .item("Popover",        PopoverDemoView.class,        VaadinIcon.COMMENT)
+                        .item("Tooltip",        TooltipDemoView.class,        VaadinIcon.INFO_CIRCLE)
+                        .item("Empty",          EmptyDemoView.class,          VaadinIcon.INBOX)
+                        .item("BulkItemPicker", BulkItemPickerDemoView.class, VaadinIcon.PLUS_CIRCLE)
+                        )
+                .group("Content & Display", "icons/nav/file-text.svg", g -> g
+                        .item("Highlight",          HighlightDemoView.class,          VaadinIcon.CHART)
+                        .item("KeyValuePairs",      KeyValuePairsDemoView.class,      VaadinIcon.LIST)
+                        .item("KeyValueList",       KeyValueListDemoView.class,       VaadinIcon.LIST_UL)
+                        .item("HeroStrip",          HeroStripDemoView.class,          VaadinIcon.GRID_BIG)
+                        .item("DoubleLabel",        DoubleLabelDemoView.class,        VaadinIcon.FONT)
+                        .item("PriceList",          PriceListDemoView.class,          VaadinIcon.MONEY)
+                        .item("TotalsCard",         TotalsCardDemoView.class,         VaadinIcon.FILE_TEXT)
+                        .item("ListItem",           ListItemDemoView.class,           VaadinIcon.LIST_UL)
+                        .item("LitRendererBuilder", LitRendererBuilderDemoView.class, VaadinIcon.CODE)
+                        .item("MaterialHeader",     MaterialHeaderDemoView.class,     VaadinIcon.HEADER)
+                        .item("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.VIEWPORT)
+                        .item("GridToolbar",        GridToolbarDemoView.class,        VaadinIcon.TOOLBOX)
+                        .item("ComponentView",      ComponentViewDemoView.class,      VaadinIcon.EYE)
+                        .item("Label",              LabelDemoView.class,              VaadinIcon.FONT)
+                        )
+                .group("Buttons & Controls", "icons/nav/pointer.svg", g -> g
+                        .item("Button",       ButtonDemoView.class,      VaadinIcon.CURSOR)
+                        .item("ButtonGroup",  ButtonGroupDemoView.class, VaadinIcon.SLIDERS)
+                        .item("NativeButton", NativeButtonDemoView.class,VaadinIcon.HAND)
+                        .item("ContextMenu",  ContextMenuDemoView.class, VaadinIcon.ELLIPSIS_V)
+                        .item("MenuBar",      MenuBarDemoView.class,     VaadinIcon.MENU)
+                        .item("TransferList", TransferListDemoView.class,VaadinIcon.ARROWS)
+                        .item("Fab",          FabDemoView.class,         VaadinIcon.PLUS_CIRCLE)
+                        )
+                .group("Rich Components", "icons/nav/line-chart.svg", g -> g
+                        .item("ChartJs",  ChartJsDemoView.class,  VaadinIcon.LINE_CHART)
+                        .item("Quill",    QuillDemoView.class,    VaadinIcon.EDIT)
+                        .item("Calendar", CalendarDemoView.class, VaadinIcon.CALENDAR)
+                        .item("BPMN",     BpmnDemoView.class,     VaadinIcon.SITEMAP)
+                        .item("Invoice approval", InvoiceApprovalDemoView.class, VaadinIcon.FILE_TEXT)
+                        .item("Onboarding", OnboardingDemoView.class, VaadinIcon.USER_CHECK)
+                        .item("Carousel", CarouselDemoView.class, VaadinIcon.PICTURE)
+                        .item("LiveChat", LiveChatDemoView.class, VaadinIcon.CHAT)
+                        .item("AI assistant", AiAssistantDemoView.class, VaadinIcon.MAGIC)
+                        )
+                .group("Badges & Indicators", "icons/nav/tag.svg", g -> g
+                        .item("Badge",       BadgeDemoView.class,       VaadinIcon.TAG)
+                        .item("IconBadge",   IconBadgeDemoView.class,   VaadinIcon.CIRCLE)
+                        .item("Tag",         TagDemoView.class,         VaadinIcon.TAGS)
+                        .item("StatusBadge", StatusBadgeDemoView.class, VaadinIcon.DOT_CIRCLE)
+                        .item("ArAgingBar",  ArAgingBarDemoView.class,  VaadinIcon.BAR_CHART)
+                        .item("Chip",        ChipDemoView.class,        VaadinIcon.FILTER)
+                        .item("Avatar",      AvatarDemoView.class,      VaadinIcon.USER)
+                        .item("VaadinIcon",  VaadinIconDemoView.class,  VaadinIcon.STAR)
+                        .item("Ribbons",     RibbonDemoView.class,      VaadinIcon.BOOKMARK)
+                        )
+                .group("Containers", "icons/nav/copy.svg", g -> g
+                        .item("Card",                     CardDemoView.class,                     VaadinIcon.COPY)
+                        .item("Panel",                    PanelDemoView.class,                    VaadinIcon.COG)
+                        .item("MasterDetailConfigurator", MasterDetailConfiguratorDemoView.class, VaadinIcon.SPLIT)
+                        .item("Details",       DetailsDemoView.class,       VaadinIcon.ANGLE_DOWN)
+                        .item("Accordion",     AccordionDemoView.class,     VaadinIcon.ALIGN_JUSTIFY)
+                        .item("LazyComponent", LazyComponentDemoView.class, VaadinIcon.HOURGLASS)
+                        .item("Separator",     SeparatorDemoView.class,     VaadinIcon.MINUS)
+                        )
+                .group("Patterns", "icons/nav/zap.svg", g -> g
+                        .item("ViewComponent", ViewComponentDemoView.class, VaadinIcon.SITEMAP)
+                        .item("Signals",       SignalsDemoView.class,       VaadinIcon.BOLT)
+                        .item("Sign In",       SignInPageDemoView.class,    VaadinIcon.SIGN_IN)
+                        .item("Sign Up",       SignUpPageDemoView.class,    VaadinIcon.USER)
+                        .item("Forgot Password", ForgotPasswordPageDemoView.class, VaadinIcon.KEY)
+                        .item("Reset Password", ResetPasswordPageDemoView.class, VaadinIcon.UNLOCK)
+                        .item("Two Step Verification", TwoStepVerificationPageDemoView.class, VaadinIcon.SHIELD)
+                        .item("Access Control Editor", AccessControlEditorDemoView.class, VaadinIcon.SHIELD)
+                        )
+                .build();
+
     DemoMainLayout() {
 
         // Mobile behaviour for every view in this shell: global stylesheet, ViewModeContext kept in sync
         // app-wide before any child view builds its content, bottom-navbar marker (addToNavbar(true, ...) below).
         MobileNative.install(this);
 
-        // Sidebar nav
-        var nav = SideNavBuilder.create()
-                .colorTheme(ShellColor.GRADIENT)
-                .withSearch("Filter components")
-                .withFooter(createDrawerFooter())
-                .withCollapse();
+        // Sidebar nav: one element, rendered in the browser from the shared MENU.
+        var nav = Components.appSideNav(MENU)
+                .searchable("Filter components")
+                .sections()
+                .collapsible()
 
-        // Layout & Structure
-        nav.withNavItem("Layout & Structure")
-                .prefixComponent(LineAwesomeIcon.TABLE_SOLID.create())
-                .withItems(
-                        new SideNavItem("Layout",        LayoutDemoView.class,            VaadinIcon.GRID_V.create()),
-                        new SideNavItem("SplitLayout",   SplitLayoutDemoView.class,       VaadinIcon.SPLIT.create()),
-                        new SideNavItem("Sheet",         SheetDemoView.class,             VaadinIcon.CLIPBOARD_TEXT.create()),
-                        new SideNavItem("Scroller",      ScrollerDemoView.class,          VaadinIcon.RESIZE_V.create()),
-                        new SideNavItem("RowBuilder",    RowColumnBuilderDemoView.class,  VaadinIcon.GRID_H.create()),
-                        new SideNavItem("VaadinLayouts", VaadinLayoutsDemoView.class,     VaadinIcon.CUBES.create()),
-                        new SideNavItem("Div",           DivDemoView.class,               VaadinIcon.ANGLE_RIGHT.create())
-                )
-                .add();
+                .footer("v12.0.1 · Pulse Studio");
 
-        // Responsive
-        nav.withNavItem("Responsive")
-                .prefixComponent(VaadinIcon.MOBILE.create())
-                .withItems(
-                        new SideNavItem("ResponsiveDiv",     ResponsiveDivDemoView.class,     VaadinIcon.RESIZE_V.create()),
-                        new SideNavItem("ResponsiveDivSlot", ResponsiveDivSlotDemoView.class, VaadinIcon.RESIZE_V.create()),
-                        new SideNavItem("Responsive Layouts", ResponsiveLayoutsDemoView.class, VaadinIcon.RESIZE_H.create()),
-                        new SideNavItem("ViewMode",          ViewModeDemoView.class,          VaadinIcon.DESKTOP.create()),
-                        new SideNavItem("ViewModeContext",   ViewModeContextDemoView.class,   VaadinIcon.CONNECT.create()),
-                        new SideNavItem("Native Look",       NativeLookDemoView.class,        VaadinIcon.MOBILE.create()),
-                        new SideNavItem("Customers Mobile",  CustomersMobileDemoView.class,   VaadinIcon.USERS.create()),
-                        new SideNavItem("CRM Customers",     CustomersListView.class,         VaadinIcon.BRIEFCASE.create())
-                )
-                .add();
-
-        // Navigation
-        nav.withNavItem("Navigation")
-                .prefixComponent(VaadinIcon.MENU.create())
-                .withItems(
-                        new SideNavItem("AppShellLayout",   AppShellLayoutDemoView.class,   VaadinIcon.VIEWPORT.create()),
-                        new SideNavItem("Breadcrumb",       BreadcrumbDemoView.class,       VaadinIcon.ARROW_RIGHT.create()),
-                        new SideNavItem("SideNav",          SideNavDemoView.class,          VaadinIcon.MENU.create()),
-                        new SideNavItem("Pagination",       PaginationDemoView.class,       VaadinIcon.ELLIPSIS_H.create()),
-                        new SideNavItem("PageSizeSelector", PageSizeSelectorDemoView.class, VaadinIcon.LIST.create())
-                )
-                .add();
-
-        // Tabs & Steppers
-        nav.withNavItem("Tabs & Steppers")
-                .prefixComponent(VaadinIcon.FOLDER.create())
-                .withItems(
-                        new SideNavItem("Tab",             TabsDemoView.class,            VaadinIcon.FOLDER.create()),
-                        new SideNavItem("LazyTabs",        LazyTabsDemoView.class,        VaadinIcon.FOLDER.create()),
-                        new SideNavItem("TabSheet",        TabSheetDemoView.class,        VaadinIcon.FILE.create()),
-                        new SideNavItem("FlowStepper",     FlowStepperDemoView.class,     VaadinIcon.PROGRESSBAR.create()),
-                        new SideNavItem("TimelineStepper", TimelineStepperDemoView.class, VaadinIcon.CLOCK.create())
-                )
-                .add();
-
-        // Data & Listings
-        nav.withNavItem("Data & Listings")
-                .prefixComponent(VaadinIcon.TABLE.create())
-                .withItems(
-                        new SideNavItem("Product CRUD (JPA)",      ProductCrudDemoView.class,         VaadinIcon.DATABASE.create()),
-                        new SideNavItem("BeanListing",             BeanListingDemoView.class,         VaadinIcon.TABLE.create()),
-                        new SideNavItem("PropertyListing",         PropertyListingDemoView.class,     VaadinIcon.TABLE.create()),
-                        new SideNavItem("KanbanBoard",             KanbanBoardDemoView.class,         VaadinIcon.TASKS.create()),
-                        new SideNavItem("LineItemGrid",            LineItemGridDemoView.class,        VaadinIcon.GRID_BIG.create()),
-                        new SideNavItem("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY.create()),
-                        new SideNavItem("ListingBundle",           ListingBundleDemoView.class,       VaadinIcon.DATABASE.create()),
-                        new SideNavItem("FilterPanel",             FilterPanelDemoView.class,         VaadinIcon.FILTER.create()),
-                        new SideNavItem("Chart of Accounts",       ChartOfAccountsDemoView.class,     VaadinIcon.BOOK.create()),
-                        new SideNavItem("MasterDetail (Products)", MasterDetailDemoV2.class,          VaadinIcon.SPLIT.create()),
-                        new SideNavItem("MasterDetail (Customer 360)", CustomerMasterDetailMaterialView.class, VaadinIcon.OFFICE.create()),
-                        new SideNavItem("MasterDetail (Bills AP)", BillsMasterDetailView.class,       VaadinIcon.FILE_TEXT.create()),
-                        new SideNavItem("MasterDetail (Orders)",   OrdersMasterDetailView.class,      VaadinIcon.CART.create())
-                )
-                .add();
-
-        // Forms & Input
-        nav.withNavItem("Forms & Input")
-                .prefixComponent(LumoIcon.EDIT.create())
-                .withItems(
-                        new SideNavItem("EntityFormPanel",   EntityFormPanelDemoView.class,          VaadinIcon.FORM.create()),
-                        new SideNavItem("Wizard (Desktop)",  WizardDesktopDemoView.class,            VaadinIcon.USER.create()),
-                        new SideNavItem("Wizard (Mobile)",   WizardMobileDemoView.class,             VaadinIcon.MOBILE.create()),
-                        new SideNavItem("New Customer (CRM)", NewCustomerDemoView.class,             VaadinIcon.OFFICE.create()),
-                        new SideNavItem("BeanInputForm",     BeanInputFormDemoView.class,            LumoIcon.EDIT.create()),
-                        new SideNavItem("PropertyInputForm", PropertyInputFormDemoView.class,        VaadinIcon.PENCIL.create()),
-                        new SideNavItem("CollabFormSupport", CollaborationFormSupportDemoView.class, VaadinIcon.USERS.create()),
-                        new SideNavItem("Inputs",            InputsDemoView.class,                   VaadinIcon.KEYBOARD.create()),
-                        new SideNavItem("InputGroup",        InputGroupDemoView.class,               VaadinIcon.LIST_UL.create()),
-                        new SideNavItem("InputOTP",          InputOTPDemoView.class,                 VaadinIcon.LOCK.create()),
-                        new SideNavItem("IntegerField",      IntegerFieldDemoView.class,             VaadinIcon.PLUS.create()),
-                        new SideNavItem("NumberField",       NumberFieldDemoView.class,              VaadinIcon.HASH.create()),
-                        new SideNavItem("MultiSelect",       MultiSelectDemoView.class,              VaadinIcon.CHECK_SQUARE.create()),
-                        new SideNavItem("SingleSelect",      SingleSelectDemoView.class,             VaadinIcon.DOT_CIRCLE.create()),
-                        new SideNavItem("Select",            SelectDemoView.class,                   VaadinIcon.ANGLE_DOWN.create()),
-                        new SideNavItem("ValidatableInput",  ValidatableInputDemoView.class,         VaadinIcon.CHECK.create()),
-                        new SideNavItem("FormLayout",        FormLayoutDemoView.class,               VaadinIcon.FORM.create())
-                )
-                .add();
-
-        // Feedback & Overlay
-        nav.withNavItem("Feedback & Overlay")
-                .prefixComponent(VaadinIcon.BELL.create())
-                .withItems(
-                        new SideNavItem("Alert",          AlertDemoView.class,          VaadinIcon.WARNING.create()),
-                        new SideNavItem("AlertDialog",    AlertDialogDemoView.class,    VaadinIcon.EXCLAMATION_CIRCLE.create()),
-                        new SideNavItem("AlertModal",     AlertModalDemoView.class,     VaadinIcon.EXCLAMATION.create()),
-                        new SideNavItem("Notification",   NotificationDemoView.class,   VaadinIcon.BELL.create()),
-                        new SideNavItem("Dialog",         DialogDemoView.class,         VaadinIcon.MODAL.create()),
-                        new SideNavItem("Popover",        PopoverDemoView.class,        VaadinIcon.COMMENT.create()),
-                        new SideNavItem("Tooltip",        TooltipDemoView.class,        VaadinIcon.INFO_CIRCLE.create()),
-                        new SideNavItem("Empty",          EmptyDemoView.class,          VaadinIcon.INBOX.create()),
-                        new SideNavItem("BulkItemPicker", BulkItemPickerDemoView.class, VaadinIcon.PLUS_CIRCLE.create())
-                )
-                .add();
-
-        // Content & Display
-        nav.withNavItem("Content & Display")
-                .prefixComponent(VaadinIcon.FILE_TEXT.create())
-                .withItems(
-                        new SideNavItem("Highlight",          HighlightDemoView.class,          VaadinIcon.CHART.create()),
-                        new SideNavItem("KeyValuePairs",      KeyValuePairsDemoView.class,      VaadinIcon.LIST.create()),
-                        new SideNavItem("KeyValueList",       KeyValueListDemoView.class,       VaadinIcon.LIST_UL.create()),
-                        new SideNavItem("HeroStrip",          HeroStripDemoView.class,          VaadinIcon.GRID_BIG.create()),
-                        new SideNavItem("DoubleLabel",        DoubleLabelDemoView.class,        VaadinIcon.FONT.create()),
-                        new SideNavItem("PriceList",          PriceListDemoView.class,          VaadinIcon.MONEY.create()),
-                        new SideNavItem("TotalsCard",         TotalsCardDemoView.class,         VaadinIcon.FILE_TEXT.create()),
-                        new SideNavItem("ListItem",           ListItemDemoView.class,           VaadinIcon.LIST_UL.create()),
-                        new SideNavItem("LitRendererBuilder", LitRendererBuilderDemoView.class, VaadinIcon.CODE.create()),
-                        new SideNavItem("MaterialHeader",     MaterialHeaderDemoView.class,     VaadinIcon.HEADER.create()),
-                        new SideNavItem("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.VIEWPORT.create()),
-                        new SideNavItem("GridToolbar",        GridToolbarDemoView.class,        VaadinIcon.TOOLBOX.create()),
-                        new SideNavItem("ComponentView",      ComponentViewDemoView.class,      VaadinIcon.EYE.create()),
-                        new SideNavItem("Preview",            PreviewDemoView.class,            VaadinIcon.PICTURE.create()),
-                        new SideNavItem("Title",              TitleDemoView.class,              VaadinIcon.FONT.create()),
-                        new SideNavItem("Label",              LabelDemoView.class,              VaadinIcon.FONT.create())
-                )
-                .add();
-
-        // Buttons & Controls
-        nav.withNavItem("Buttons & Controls")
-                .prefixComponent(VaadinIcon.CURSOR.create())
-                .withItems(
-                        new SideNavItem("Button",       ButtonDemoView.class,      VaadinIcon.CURSOR.create()),
-                        new SideNavItem("ButtonGroup",  ButtonGroupDemoView.class, VaadinIcon.SLIDERS.create()),
-                        new SideNavItem("NativeButton", NativeButtonDemoView.class,VaadinIcon.HAND.create()),
-                        new SideNavItem("ContextMenu",  ContextMenuDemoView.class, VaadinIcon.ELLIPSIS_V.create()),
-                        new SideNavItem("MenuBar",      MenuBarDemoView.class,     VaadinIcon.MENU.create()),
-                        new SideNavItem("TransferList", TransferListDemoView.class,VaadinIcon.ARROWS.create()),
-                        new SideNavItem("Fab",          FabDemoView.class,         VaadinIcon.PLUS_CIRCLE.create())
-                )
-                .add();
-
-        // Rich Components
-        nav.withNavItem("Rich Components")
-                .prefixComponent(VaadinIcon.LINE_CHART.create())
-                .withItems(
-                        new SideNavItem("ChartJs",  ChartJsDemoView.class,  VaadinIcon.LINE_CHART.create()),
-                        new SideNavItem("Calendar", CalendarDemoView.class, VaadinIcon.CALENDAR.create()),
-                        new SideNavItem("BPMN",     BpmnDemoView.class,     VaadinIcon.SITEMAP.create()),
-//                        new SideNavItem("Invoice approval", InvoiceApprovalDemoView.class, VaadinIcon.FILE_TEXT.create()),
-                        new SideNavItem("Carousel", CarouselDemoView.class, VaadinIcon.PICTURE.create()),
-                        new SideNavItem("LiveChat", LiveChatDemoView.class, VaadinIcon.CHAT.create())
-                )
-                .add();
-
-        // Badges & Indicators
-        nav.withNavItem("Badges & Indicators")
-                .prefixComponent(VaadinIcon.TAG.create())
-                .withItems(
-                        new SideNavItem("Badge",       BadgeDemoView.class,       VaadinIcon.TAG.create()),
-                        new SideNavItem("IconBadge",   IconBadgeDemoView.class,   VaadinIcon.CIRCLE.create()),
-                        new SideNavItem("Tag",         TagDemoView.class,         VaadinIcon.TAGS.create()),
-                        new SideNavItem("StatusBadge", StatusBadgeDemoView.class, VaadinIcon.DOT_CIRCLE.create()),
-                        new SideNavItem("ArAgingBar",  ArAgingBarDemoView.class,  VaadinIcon.BAR_CHART.create()),
-                        new SideNavItem("Chip",        ChipDemoView.class,        VaadinIcon.FILTER.create()),
-                        new SideNavItem("Avatar",      AvatarDemoView.class,      VaadinIcon.USER.create()),
-                        new SideNavItem("VaadinIcon",  VaadinIconDemoView.class,  VaadinIcon.STAR.create()),
-                        new SideNavItem("Ribbons",     RibbonDemoView.class,      VaadinIcon.BOOKMARK.create())
-                )
-                .add();
-
-        // Containers
-        nav.withNavItem("Containers")
-                .prefixComponent(VaadinIcon.COPY.create())
-                .withItems(
-                        new SideNavItem("Card",                     CardDemoView.class,                     VaadinIcon.COPY.create()),
-                        new SideNavItem("Panel",                    PanelDemoView.class,                    VaadinIcon.COG.create()),
-                        new SideNavItem("MasterDetailConfigurator", MasterDetailConfiguratorDemoView.class, VaadinIcon.SPLIT.create()),
-                        new SideNavItem("Details",       DetailsDemoView.class,       VaadinIcon.ANGLE_DOWN.create()),
-                        new SideNavItem("Accordion",     AccordionDemoView.class,     VaadinIcon.ALIGN_JUSTIFY.create()),
-                        new SideNavItem("LazyComponent", LazyComponentDemoView.class, VaadinIcon.HOURGLASS.create()),
-                        new SideNavItem("Separator",     SeparatorDemoView.class,     VaadinIcon.MINUS.create())
-                )
-                .add();
-
-        // Patterns
-        nav.withNavItem("Patterns")
-                .prefixComponent(VaadinIcon.BOLT.create())
-                .withItems(
-                        new SideNavItem("ViewComponent", ViewComponentDemoView.class, VaadinIcon.SITEMAP.create()),
-                        new SideNavItem("Signals",       SignalsDemoView.class,       VaadinIcon.BOLT.create()),
-                        new SideNavItem("Sign In",       SignInPageDemoView.class,    VaadinIcon.SIGN_IN.create()),
-                        new SideNavItem("Sign Up",       SignUpPageDemoView.class,    VaadinIcon.USER.create()),
-                        new SideNavItem("Reset Password", ResetPasswordPageDemoView.class, VaadinIcon.KEY.create()),
-                        new SideNavItem("Two Step Verification", TwoStepVerificationPageDemoView.class, VaadinIcon.SHIELD.create())
-                )
-                .add();
-
-        // Build nav wrapper for the drawer, then prepend the brand so it is painted by
-        // the GRADIENT surface rather than by the (transparent) drawer. See class javadoc.
-        var navWrapper = nav.buildWrapper();
-        navWrapper.addComponentAsFirst(createDrawerBrand());
-
-        // Navbar: MaterialAppBar (Material 3 style) colored to match the SideNav's
-        // ShellColor.GRADIENT theme via MaterialAppBarColor.GRADIENT.
+        // Navbar: MaterialAppBar (Material 3 style), styled by Aura.
         // The search field is placed in the headline (content) slot and the bar
         // is centered (symmetric 1fr / auto / 1fr grid), so the field sits truly
         // in the middle while the remaining actions are pinned flush right.
         var appBar = Components.materialAppBar()
-//                .color(MaterialAppBarColor.GRADIENT)
                 .variant(MaterialAppBarVariant.SEARCH)
                 .centered()
-                .leading(new DrawerToggle(), createNavbarLogo())
+                .leading(createRestoreDrawerToggle())
                 .headline(createSearchField())
-                .actions(
-                        createNotificationsButton(),
-                        createLanguagesButton(),
-                        createThemeToggleButton(),
-                        createUserAvatar())
                 .build();
+        appBar.addToTrailing(
+                Components.desktopMenuBarToggle(this, appBar, nav, MENU),
+                createNotificationsButton(),
+                createLanguagesButton(),
+                AppearanceMenu.create(),
+                createUserAvatar());
 
         // Assemble shell manually: navbar (MaterialAppBar) + drawer (themed nav wrapper).
         setPrimarySection(AppLayout.Section.DRAWER);
-        addToNavbar(true, appBar);
-        addToDrawer(navWrapper);
+        // On phones the bottom tab bar replaces the app bar in this navbar (hidden on desktop).
+        var tabBar = Components.bottomTabBar()
+                .exactTab(VaadinIcon.HOME, "Home", IndexView.class)
+                .tab(VaadinIcon.USERS, "Customers", CustomersListView.class, "crm-customer")
+                .tab(VaadinIcon.FILE_TEXT, "Quotes", QuotationsListView.class, "quotation")
+                .tab(VaadinIcon.CART, "Sales", SalesOrdersListView.class, "sales-order")
+                .tab(VaadinIcon.CUBE, "Orders", OrdersMasterDetailView.class);
+        addToNavbar(true, appBar, tabBar);
+        addToDrawer(createDrawerHeader(), nav);
+
+    }
+
+    /** Shown in the app bar only while the drawer is closed (CSS in app-shell.css), so it can be reopened. */
+    private static Component createRestoreDrawerToggle() {
+        var toggle = new DrawerToggle();
+        toggle.addClassName("app-bar__drawer-restore");
+        return toggle;
+    }
+
+    /** Drawer header as on the Aura page: logo, brand name and the drawer toggle, inside the drawer. */
+    private static Component createDrawerHeader() {
+        var header = new com.vaadin.flow.component.html.Div();
+        header.getStyle().set("display", "flex").set("align-items", "center").set("gap", "0.5rem")
+                .set("padding", "0.5rem 0.75rem");
+        var name = new com.vaadin.flow.component.html.Span("Pulse Studio");
+        name.getStyle().set("flex", "1").set("font-weight", "600").set("color",
+                "var(--sidebar-brand-fg, var(--sidebar-fg, inherit))");
+        var toggle = new DrawerToggle();
+        header.add(createNavbarLogo(), name, toggle);
+        return header;
     }
 
     /**
      * Small brand logo for the navbar start slot (20 px).
      *
-     * <p>Inherits {@code currentColor} rather than pinning {@code --lumo-primary-color},
+     * <p>Inherits {@code currentColor} rather than pinning {@code --app-primary-color},
      * so it stays legible on the GRADIENT bar's saturated background.
      */
+    @Override
+    public void showRouterLayoutContent(com.vaadin.flow.component.HasElement content) {
+        super.showRouterLayoutContent(content);
+        if (content != null) {
+            content.getElement().getClassList().add("aura-surface");
+        }
+    }
+
     private static Component createNavbarLogo() {
         var icon = LineAwesomeIcon.CUBES_SOLID.create();
         icon.setSize("20px");
@@ -313,87 +295,36 @@ public final class DemoMainLayout extends AppLayout {
 
     private static Component createNotificationsButton() {
         var button = new Button(VaadinIcon.BELL.create());
-        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
-        var menu = new ContextMenu(button);
-        menu.setOpenOnClick(true);
-        menu.addItem("\uD83D\uDD14 New release: Vaadin 25.2");
-        menu.addItem("\u2705 Build passed -- 847 tests");
-        menu.addItem("\uD83D\uDCE6 3 dependencies outdated");
+        button.addThemeVariants(ButtonVariant.TERTIARY);
+        Components.lazyContextMenu(button, menu -> {
+            menu.addItem("\uD83D\uDD14 New release: Vaadin 25.2");
+            menu.addItem("\u2705 Build passed -- 847 tests");
+            menu.addItem("\uD83D\uDCE6 3 dependencies outdated");
+        }).openOnClick();
         return button;
     }
 
     private static Component createLanguagesButton() {
         var button = new Button(VaadinIcon.GLOBE.create());
-        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
-        var menu = new ContextMenu(button);
-        menu.setOpenOnClick(true);
-        menu.addItem("\uD83C\uDDFA\uD83C\uDDF8 English (US)");
-        menu.addItem("\uD83C\uDDE9\uD83C\uDDEA Deutsch");
-        menu.addItem("\uD83C\uDDEB\uD83C\uDDF7 Fran\u00E7ais");
-        menu.addItem("\uD83C\uDDEF\uD83C\uDDF5 \u65E5\u672C\u8A9E");
-        return button;
-    }
-
-    private static Component createThemeToggleButton() {
-        Button button = new Button(VaadinIcon.MOON.create());
-        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
-        button.addClickListener(e -> {
-            var ui = e.getSource().getUI().orElseThrow();
-            var themeList = ui.getElement().getThemeList();
-            if (themeList.contains(Lumo.DARK)) {
-                themeList.remove(Lumo.DARK);
-                button.setIcon(VaadinIcon.MOON.create());
-            } else {
-                themeList.add(Lumo.DARK);
-                button.setIcon(VaadinIcon.SUN.create());
-            }
-        });
+        button.addThemeVariants(ButtonVariant.TERTIARY);
+        Components.lazyContextMenu(button, menu -> {
+            menu.addItem("\uD83C\uDDFA\uD83C\uDDF8 English (US)");
+            menu.addItem("\uD83C\uDDE9\uD83C\uDDEA Deutsch");
+            menu.addItem("\uD83C\uDDEB\uD83C\uDDF7 Fran\u00E7ais");
+            menu.addItem("\uD83C\uDDEF\uD83C\uDDF5 \u65E5\u672C\u8A9E");
+        }).openOnClick();
         return button;
     }
 
     private static Component createUserAvatar() {
         var avatar = new Avatar("Jane Smith");
-        var menu = new ContextMenu(avatar);
-        menu.setOpenOnClick(true);
-        menu.addItem("Jane Smith");
-        menu.addItem("Profile & settings");
-        menu.addItem("Switch workspace");
-        menu.addItem("Sign out");
+        Components.lazyContextMenu(avatar, menu -> {
+            menu.addItem("Jane Smith");
+            menu.addItem("Profile & settings");
+            menu.addItem("Switch workspace");
+            menu.addItem("Sign out");
+        }).openOnClick();
         return avatar;
-    }
-
-    /**
-     * Drawer brand block -- the GRADIENT mockup's {@code .brand} wordmark:
-     * {@code font-size:21px; font-weight:800; color:#fff; padding:9px 13px 32px}.
-     *
-     * <p>Unlike the surface themes that draw a rounded logo chip (MODERN_SAAS,
-     * COLLAPSIBLE_DARK), GRADIENT uses a plain left-aligned wordmark and relies on the
-     * gradient itself for identity, so there is no {@code .app-bar__brand-logo} tile here.
-     * Colours are read from the theme's own tokens so switching {@link ShellColor} keeps
-     * the brand coherent instead of hard-coding the gradient's white.
-     */
-    private static Component createDrawerBrand() {
-        var brand = new Span("Pulse Studio");
-        brand.addClassName("sidenav-brand");
-        brand.getStyle()
-                .set("display", "block")
-                .set("flex-shrink", "0")
-                .set("font-size", "21px")
-                .set("font-weight", "800")
-                .set("padding", "9px 13px 32px")
-                .set("color", "var(--sidenav-brand-color, var(--sidenav-footer-color, #fff))");
-        return brand;
-    }
-
-    /**
-     * Drawer footer. GRADIENT sets {@code --sidenav-footer-color:#ffffff} but no border or
-     * card background, so this renders as a plain white-on-gradient line rather than the
-     * bordered "Upgrade to Pro" card that MODERN_SAAS draws from the same API.
-     */
-    private static Component createDrawerFooter() {
-        var footer = new Span("v12.0.1 \u00B7 Pulse Studio");
-        footer.getStyle().set("font-size", "12px").set("opacity", "0.75");
-        return footer;
     }
 
 }

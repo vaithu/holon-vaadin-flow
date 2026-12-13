@@ -42,9 +42,9 @@
  *
  * ── Amount color (CSS cascade, no Java API change needed) ────────────────
  *   RowVariant.EXCEPTION  → root class "mli exception"
- *                            .mli.exception .mli-amt { color: var(--danger) }  ← automatic
+ *                            .mli.exception .mli-amt { color: var(--err-text) }  ← automatic
  *   RowVariant.PAID       → root class "mli paid"
- *                            .mli.paid .mli-amt    { color: var(--success) }   ← automatic
+ *                            .mli.paid .mli-amt    { color: var(--ok-text) }   ← automatic
  */
 
 /* ── Root ──────────────────────────────────────────────────────────────── */
@@ -92,17 +92,17 @@
 
 /* Exception rows → amount turns red, when-label turns red+bold */
 .mli.exception .mli-amt {
-  color: var(--danger, #c0392b);
+  color: var(--err-text);
 }
 
 .mli.exception .mli-when {
-  color: var(--danger, #c0392b);
+  color: var(--err-text);
   font-weight: 600;
 }
 
 /* Paid rows → amount turns green */
 .mli.paid .mli-amt {
-  color: var(--success, #2e9a6a);
+  color: var(--ok-text);
 }
 
 /* ── Top row ───────────────────────────────────────────────────────────── */
@@ -120,7 +120,7 @@
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--primary, #1576d3);
+  color: var(--brand-text);
   letter-spacing: -0.01em;
 }
 
@@ -148,7 +148,7 @@
 
 .mli-meta {
   font-size: 11.5px;
-  color: var(--text-mute, var(--lumo-secondary-text-color));
+  color: var(--text-mute, var(--app-secondary-text-color));
   display: flex;
   align-items: center;
   gap: 5px;
@@ -168,20 +168,20 @@
 
 /* .chip.v  — variance / exception — danger-toned */
 .mli-meta .chip.v {
-  background: var(--danger-soft, #fbe7e4);
-  color: var(--danger, #c0392b);
+  background: var(--err-light);
+  color: var(--err-text);
 }
 
 /* .chip.m  — matched / success — success-toned */
 .mli-meta .chip.m {
-  background: var(--success-soft, #e6f5ee);
-  color: var(--success, #2e9a6a);
+  background: var(--ok-light);
+  color: var(--ok-text);
 }
 
 /* .chip.p  — pending / warning — warn-toned */
 .mli-meta .chip.p {
-  background: var(--warn-soft, #fbf3dc);
-  color: var(--warn, #b8860b);
+  background: var(--warn-light);
+  color: var(--warn-text);
 }
 
 /* ── Bottom row ────────────────────────────────────────────────────────── */
@@ -229,12 +229,12 @@
 /* Status color variants */
 .st-draft {
   background: var(--surface-2, #f8fafc);
-  color: var(--text-mute, #5b6878);
+  color: var(--text-secondary);
 }
 
 .st-await {
-  background: var(--warn-soft, #fbf3dc);
-  color: var(--warn, #b8860b);
+  background: var(--warn-light);
+  color: var(--warn-text);
 }
 
 .st-approve {
@@ -243,29 +243,29 @@
 }
 
 .st-paid {
-  background: var(--success-soft, #e7f6ee);
-  color: var(--success, #2e9a6a);
+  background: var(--ok-light);
+  color: var(--ok-text);
 }
 
 .st-due {
-  background: var(--primary-soft, #e6f1fb);
-  color: var(--primary, #1576d3);
+  background: var(--brand-50);
+  color: var(--brand-text);
 }
 
 .st-overdue {
-  background: var(--warn-soft, #fbf3dc);
-  color: var(--warn, #b8860b);
+  background: var(--warn-light);
+  color: var(--warn-text);
 }
 
 .st-void {
   background: #f3f4f6;
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
 }
 
 /* CRM mockup aliases */
 .st-active {
-  background: var(--success-soft, #e7f6ee);
-  color: var(--success, #2e9a6a);
+  background: var(--ok-light);
+  color: var(--ok-text);
 }
 
 .st-churn {

@@ -5,6 +5,7 @@ import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.UrlSelectionSync;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.data.provider.ItemIndexProvider;
 import com.vaadin.flow.dom.Element;
@@ -46,6 +47,7 @@ import com.vaadin.flow.function.SerializableSupplier;
  *
  * @param <T> the item type of the master listing
  */
+@StyleSheet("context://master-detail-v2.css")
 public class MasterDetailLayout<T> extends Div {
 
     private static final String CLASS_NAME = "master-detail-container";
@@ -190,6 +192,12 @@ public class MasterDetailLayout<T> extends Div {
         applySelection(item, true, Scroll.NONE);
     }
 
+    /** Clears both selection and deep-link state, for deselection and incompatible filter changes. */
+    public void clearSelectionAndUrl() {
+        clearSelection();
+        clearUrlState(getElement(), viewMode);
+    }
+
     /** How a selection should reposition the master listing viewport. */
     private enum Scroll {
         /** Leave the viewport alone — the row was clicked, so it is already visible. */
@@ -247,6 +255,14 @@ public class MasterDetailLayout<T> extends Div {
             if (itemIndexProvider != null && !itemIndexProviderInstalled) {
                 listing.setItemIndexProvider((ItemIndexProvider) itemIndexProvider);
                 itemIndexProviderInstalled = true;
+            }
+            if (itemIndexProvider != null) {
+                Integer index = ((ItemIndexProvider<T, Object>) itemIndexProvider).apply(item, null);
+                if (index == null || index < 0) return;
+                // wait a frame: right after navigation the grid has not rendered, and an early scroll is dropped
+                listing.getComponent().getElement()
+                        .executeJs("requestAnimationFrame(() => this.scrollToIndex($0))", index);
+                return;
             }
             listing.scrollToItem(item);
 

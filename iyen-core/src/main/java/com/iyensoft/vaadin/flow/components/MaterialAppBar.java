@@ -23,6 +23,7 @@ import java.util.Objects;
  * content slots.
  */
 @StyleSheet("context://material-app-bar.css")
+@StyleSheet("context://app-bar.css")
 public class MaterialAppBar extends Div implements HasTheme {
 
     private final Div leadingSlot = new Div();
@@ -212,7 +213,7 @@ public class MaterialAppBar extends Div implements HasTheme {
         }
 
         overflowButton = new Button(VaadinIcon.ELLIPSIS_V.create());
-        overflowButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
         overflowButton.addClassName("material-app-bar__overflow");
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_app_bar.more_actions_aria"));
         trailingSlot.add(overflowButton);

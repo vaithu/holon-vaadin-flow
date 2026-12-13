@@ -1,0 +1,483 @@
+/* ── LineItemEditor ───────────────────────────────────────────────────────── */
+/* Generic editable line-item list: invoices, quotations, carts, appraisals, POs. */
+
+.line-item-editor {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+    border-radius: var(--vaadin-border-radius-m, 0.375rem);
+    background: var(--app-base-color, #fff);
+    overflow: hidden;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+
+.ile-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem);
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+    background: var(--app-contrast-5pct, rgba(0,0,0,.04));
+}
+
+.ile-title-group {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-s, 0.5rem);
+}
+
+.ile-title {
+    font-weight: 600;
+    font-size: var(--app-font-size-m, 1rem);
+    color: var(--app-header-text-color, var(--app-body-text-color));
+}
+
+.ile-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--app-contrast-10pct, rgba(0,0,0,.06));
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    color: var(--app-secondary-text-color);
+}
+
+.ile-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-xs, 0.25rem);
+}
+
+/* ── Table wrapper / Grid ────────────────────────────────────────────────── */
+
+.ile-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ile-table[hidden] {
+    display: none;
+}
+
+/* Keyboard shortcuts hint: only where there is a keyboard and pointer. */
+.ile-keys-hint {
+    display: block;
+    padding-top: var(--app-space-xs);
+    font-size: var(--app-font-size-xs);
+    color: var(--text-tertiary);
+}
+
+.ile-keys-hint[hidden] {
+    display: none;
+}
+
+@media (hover: none) {
+    .ile-keys-hint {
+        display: none;
+    }
+}
+
+.ile-grid::part(header-cell),
+.ile-grid::part(cell) {
+    padding-inline: var(--app-space-xs, 0.25rem);
+}
+
+.ile-grid::part(header-cell) {
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--app-secondary-text-color);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+}
+
+.ile-cell {
+    --vaadin-input-field-border-width: 1px;
+    --vaadin-input-field-border-color: var(--comp-border-color, var(--app-contrast-20pct));
+    --vaadin-input-field-background: var(--surface-0, transparent);
+    --vaadin-input-field-height: 2rem;
+    background: transparent;
+    font-size: var(--app-font-size-s, 0.875rem);
+}
+
+/* Same compact size for every cell type (number fields otherwise keep the larger base size). */
+.ile-cell::part(input-field) {
+    font-size: var(--app-font-size-s, 0.875rem);
+    min-height: 0;
+}
+
+.ile-cell:hover {
+    --vaadin-input-field-border-color: var(--comp-border-hover, var(--app-contrast-30pct));
+}
+
+.ile-delete-btn {
+    opacity: 0.35;
+    transition: opacity 0.15s;
+}
+
+/* ── Schema-driven lines (LineEditor): computed amount with a note below ── */
+
+.line-editor-computed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-inline: var(--app-space-s, 0.5rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.line-editor-computed.line-editor-text {
+    align-items: flex-start;
+}
+
+.line-editor-note {
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    color: var(--app-secondary-text-color);
+}
+
+.ile-delete-btn:hover,
+.ile-delete-btn:focus-visible {
+    opacity: 1;
+}
+
+/* ── "Just added" highlight (cleared once the row is edited/removed) ─────── */
+
+/* Grid: applied directly on each rendered cell component (class "ile-cell-new", added in
+   addColumn(...)'s ComponentRenderer next to "ile-cell") rather than via
+   Grid#setPartNameGenerator(...) — the generator only marks the shadow-DOM cell parts
+   individually, which produced a segmented, per-cell border instead of one clean row highlight. */
+.ile-cell.ile-cell-new {
+    background: transparent;
+}
+
+/* Mobile card / form-row equivalents */
+.ile-card.ile-card-new,
+.ile-mobile-form-row.ile-mobile-form-row-new {
+    background: var(--app-primary-color-10pct, color-mix(in srgb, var(--app-primary-color) 10%, transparent));
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.ile-footer-wrapper {
+    border-top: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem);
+    background: var(--app-contrast-5pct, rgba(0,0,0,.04));
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+
+.line-item-editor .empty {
+    padding: var(--app-space-l, 1.5rem);
+}
+
+/* ── Bulk add: row count in front of the add button ──────────────────────── */
+
+.ile-row-count-field {
+    width: 7.5rem;
+}
+
+.ile-row-count-field::part(input-field) {
+    --vaadin-input-field-border-color: var(--app-contrast-30pct);
+}
+
+/* ── Responsive mobile card list (opt-in via setMobileCard/.mobileCard(...)) */
+
+/* Cards hidden by default (desktop first) */
+.ile-cards {
+    display: none;
+}
+
+/* ── Responsive mobile FormLayout fallback (always on) ───────────────────── */
+/* Shown instead of the desktop table below 640 px whenever no custom setMobileCard(...)
+   summary/edit-sheet view has been configured — see .ile-has-mobile-cards below — so the
+   editor is always directly usable on small screens without requiring extra per-domain wiring. */
+.ile-mobile-forms {
+    display: none;
+    flex-direction: column;
+}
+
+/* Below 640 px: always hide the desktop table — replaced either by the custom card list
+   (when .ile-has-mobile-cards is set by setMobileCard(...)) or, by default, the generic
+   per-row FormLayout fallback. */
+@media (max-width: 640px) {
+    .ile-toolbar {
+        flex-wrap: wrap;
+        row-gap: var(--app-space-xs, 0.25rem);
+    }
+
+    .ile-toolbar-actions {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .ile-title {
+        white-space: nowrap;
+    }
+
+    .ile-table {
+        display: none;
+    }
+
+    .line-item-editor.ile-has-mobile-cards .ile-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .line-item-editor:not(.ile-has-mobile-cards) .ile-mobile-forms {
+        display: flex;
+    }
+}
+
+.ile-mobile-form-row {
+    padding: var(--app-space-m, 1rem);
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+}
+
+.ile-mobile-form-row:last-child {
+    border-bottom: none;
+}
+
+.ile-mobile-form-fields {
+    margin-bottom: var(--app-space-s, 0.5rem);
+}
+
+/* Phone edit sheet: the body gets the page gutters; a computed cell is a label / value row. */
+.ile-sheet-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--app-space-m, 1rem);
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem) var(--app-space-l, 1.5rem);
+}
+
+.ile-sheet-body > vaadin-form-layout {
+    align-self: stretch;
+}
+
+.ile-sheet-value {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--app-space-m, 1rem);
+    padding-block: var(--app-space-xs, 0.25rem);
+}
+
+.ile-sheet-value-label {
+    color: var(--text-secondary);
+    font-size: var(--app-font-size-s, 0.875rem);
+}
+
+.ile-sheet-value .line-editor-computed {
+    text-align: end;
+}
+
+.ile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem);
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: var(--app-space-m, 1rem);
+}
+
+.ile-card:last-child {
+    border-bottom: none;
+}
+
+.ile-card:hover,
+.ile-card:active {
+    background: var(--app-primary-color-10pct, color-mix(in srgb, var(--app-primary-color) 10%, transparent));
+}
+
+/* A11Y: visible keyboard focus ring for the card acting as a role="button" click target */
+.ile-card:focus-visible {
+    outline: 2px solid var(--app-primary-color, #1676f3);
+    outline-offset: -2px;
+}
+
+
+.ile-card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ile-card-title {
+    font-weight: 600;
+    font-size: var(--app-font-size-s, 0.875rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ile-card-subtitle {
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    color: var(--app-secondary-text-color);
+}
+
+.ile-card-value {
+    /* Direct flex child of .ile-card — there is deliberately no ".ile-card-right"
+       wrapper: it existed only to carry this flex-shrink. */
+    flex-shrink: 0;
+    font-weight: 700;
+    font-size: var(--app-font-size-s, 0.875rem);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Generic catalog / bulk-content picker dialog ────────────────────────── */
+
+.ile-bulk-split {
+    display: flex;
+    min-height: 340px;
+}
+
+.ile-bulk-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ile-bulk-search-wrapper {
+    padding: var(--app-space-s, 0.5rem);
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+}
+
+.ile-bulk-item-list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.ile-bulk-item-row {
+    display: flex;
+    align-items: center;
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem);
+    border-bottom: 1px solid var(--app-contrast-5pct, rgba(0,0,0,.04));
+    cursor: pointer;
+    transition: background 0.1s;
+    gap: var(--app-space-s, 0.5rem);
+}
+
+.ile-bulk-item-row:hover {
+    background: var(--app-contrast-5pct, rgba(0,0,0,.04));
+}
+
+.ile-bulk-item-row--selected {
+    background: var(--app-primary-color-10pct, color-mix(in srgb, var(--app-primary-color) 8%, transparent));
+}
+
+/* A11Y: visible keyboard focus ring for the catalog row acting as a role="option" click target */
+.ile-bulk-item-row:focus-visible {
+    outline: 2px solid var(--app-primary-color, #1676f3);
+    outline-offset: -2px;
+}
+
+
+.ile-bulk-item-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.ile-bulk-item-name {
+    display: block;
+    font-weight: 600;
+    font-size: var(--app-font-size-s, 0.875rem);
+}
+
+.ile-bulk-item-meta {
+    display: block;
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    color: var(--app-secondary-text-color);
+}
+
+.ile-bulk-item-check {
+    flex-shrink: 0;
+    color: var(--app-success-text-color, #2d8346);
+    width: 22px;
+    height: 22px;
+}
+
+.ile-bulk-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ile-bulk-right-header {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-xs, 0.25rem);
+    padding: var(--app-space-s, 0.5rem) var(--app-space-m, 1rem);
+    border-bottom: 1px solid var(--vaadin-input-field-border-color, var(--app-contrast-20pct));
+}
+
+.ile-bulk-selected-title {
+    font-weight: 600;
+    font-size: var(--app-font-size-s, 0.875rem);
+}
+
+.ile-bulk-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--app-contrast-20pct, rgba(0,0,0,.12));
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    font-weight: 700;
+}
+
+.ile-bulk-total-qty {
+    margin-left: auto;
+    font-size: var(--app-font-size-xs, 0.8125rem);
+    color: var(--app-secondary-text-color);
+}
+
+.ile-bulk-selected-list {
+    max-height: 280px;
+    overflow-y: auto;
+    padding: var(--app-space-xs, 0.25rem) 0;
+}
+
+.ile-bulk-selected-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--app-space-xs, 0.25rem) var(--app-space-m, 1rem);
+    gap: var(--app-space-s, 0.5rem);
+}
+
+.ile-bulk-selected-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--app-font-size-s, 0.875rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ile-bulk-qty-stepper {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-xs, 0.25rem);
+    flex-shrink: 0;
+}
+
+.ile-bulk-qty-value {
+    min-width: 2rem;
+    text-align: center;
+    font-size: var(--app-font-size-s, 0.875rem);
+    font-variant-numeric: tabular-nums;
+}

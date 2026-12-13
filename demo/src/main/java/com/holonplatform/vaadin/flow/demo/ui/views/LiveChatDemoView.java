@@ -21,7 +21,6 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 
 import java.util.List;
 import java.util.Map;
@@ -133,7 +132,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         buttons.setSpacing(true);
         for (DemoUser user : DEMO_USERS) {
             Button btn = new Button(user.name());
-            btn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            btn.addThemeVariants(ButtonVariant.PRIMARY);
             btn.addClickListener(e -> {
                 currentUser = user;
                 // Update URL without reloading so the user can bookmark/share
@@ -325,10 +324,10 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                                     .toList());
                     dialog.open();
                 });
-        openListMode.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        openListMode.addThemeVariants(ButtonVariant.PRIMARY);
 
         // ── Mode B: manual ID input ──
-        var openManualMode = new Button("Open invite dialog (manual ID)", LumoIcon.EDIT.create(),
+        var openManualMode = new Button("Open invite dialog (manual ID)", VaadinIcon.EDIT.create(),
                 e -> InviteToGroupDialog.open(chatService, groupRoom, inviterInfo));
 
         // ── Pending invitations panel for the current user ──
@@ -339,7 +338,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         var refreshBtn = new Button("Refresh my pending invitations",
                 VaadinIcon.REFRESH.create(),
                 e -> refreshPendingPanel(pendingSection));
-        refreshBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        refreshBtn.addThemeVariants(ButtonVariant.TERTIARY);
 
         var btnRow = new HorizontalLayout(openListMode, openManualMode);
         btnRow.setSpacing(true);
@@ -372,14 +371,14 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 Notification.show("Joined #" + inv.getRoomName(), 2500,
                         Notification.Position.BOTTOM_END);
             });
-            acceptBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_SMALL);
+            acceptBtn.addThemeVariants(ButtonVariant.SUCCESS, ButtonVariant.SMALL);
 
             var declineBtn = new Button("Decline", e -> {
                 chatService.declineInvitation(inv.getId());
                 refreshPendingPanel(container);
             });
-            declineBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY,
-                    ButtonVariant.LUMO_SMALL);
+            declineBtn.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.TERTIARY,
+                    ButtonVariant.SMALL);
 
             row.add(acceptBtn, declineBtn);
             container.add(row);

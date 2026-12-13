@@ -24,6 +24,8 @@ import java.util.function.Consumer;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableFunction;
 import com.vaadin.flow.function.SerializableSupplier;
+import com.vaadin.flow.function.SerializablePredicate;
+import com.vaadin.flow.signals.Signal;
 
 /**
  * Fluent builder-phase interface for {@link MasterDetailLayout}.
@@ -328,6 +330,12 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
     interface MasterOptions<T> {
         /** Embeds a listing bundle. The full {@link ListingBundleConfigurer} API is available inside. */
         MasterOptions<T> listing(Consumer<ListingOptions<T>> configure);
+        /**
+         * Embeds a lazy TreeGrid and wires client, programmatic and deep-link selection to the layout.
+         * Configure either a listing or a tree, not both. Parent lookup expands and highlights the
+         * entire ancestor path; stable identities come from {@link HierarchicalDataSource#id(Object)}.
+         */
+        MasterOptions<T> tree(HierarchicalDataSource<T> source, Consumer<TreeOptions<T>> configure);
         /** Stable selection key — enables row highlighting after data refresh. */
         MasterOptions<T> selectionKey(SerializableFunction<T, ?> keyExtractor);
 
@@ -347,6 +355,27 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
         MasterOptions<T> chips(Consumer<ChipsOptions> configure);
         /** Adds one or more CSS class names to the master panel. */
         MasterOptions<T> styleName(String... styleNames);
+    }
+
+    /** Backend contract for a hierarchical master. A null parent denotes the roots. */
+    interface HierarchicalDataSource<T> extends java.io.Serializable {
+        java.util.stream.Stream<T> fetch(T parent, int offset, int limit);
+        int count(T parent);
+        Object id(T item);
+        Optional<T> parent(T item);
+    }
+
+    /** Presentation and reactive criteria of the existing TreeGrid, not a new component type. */
+    interface TreeOptions<T> extends java.io.Serializable {
+        TreeOptions<T> label(SerializableFunction<T, String> label);
+        TreeOptions<T> trailing(SerializableFunction<T, Component> content, String width);
+        TreeOptions<T> ariaLabel(String label);
+        TreeOptions<T> styleName(String... styleNames);
+        TreeOptions<T> expanded(java.util.Collection<T> items);
+        /** Refreshes the hierarchy on criteria changes without replacing the tree. */
+        TreeOptions<T> refreshOn(Signal<?> dependency);
+        /** Also clears the selection and URL when the selected item no longer matches. */
+        TreeOptions<T> refreshOn(Signal<?> dependency, SerializablePredicate<T> retainSelection);
     }
 
     /** Quick-filter chips of the master panel. */

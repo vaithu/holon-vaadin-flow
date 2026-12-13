@@ -1,11 +1,11 @@
 /*
  * utilities.css
  *
- * Application-owned CSS utility classes replacing Lumo utilities.
+ * Application-owned CSS utility classes replacing the theme utilities.
  * These classes are used by Font.java, Color.java and the internal
- * Background enum so that NO Java file ever references LumoUtility tokens.
+ * Background enum so that NO Java file ever references utility tokens.
  *
- * All values are expressed with plain CSS — no Lumo custom properties.
+ * All values are expressed with plain CSS — no the theme custom properties.
  *
  * Sections:
  *   1. Font size
@@ -92,11 +92,11 @@
 .color-text-secondary        { color: var(--text-secondary, #71717a); }
 .color-text-tertiary         { color: var(--text-tertiary, #a1a1aa); }
 .color-text-disabled         { color: var(--text-disabled, #d4d4d8); }
-.color-text-primary          { color: var(--brand-500, #2563eb); }
+.color-text-primary          { color: var(--brand-text); }
 .color-text-primary-contrast { color: #ffffff; }
-.color-text-error            { color: var(--err, #dc2626); }
+.color-text-error            { color: var(--err-text, #b42318); }
 .color-text-error-contrast   { color: #ffffff; }
-.color-text-success          { color: var(--ok, #16a34a); }
+.color-text-success          { color: var(--ok-text, #166534); }
 .color-text-success-contrast { color: #ffffff; }
 
 /* =====================================================================
@@ -120,12 +120,12 @@
  * ===================================================================== */
 
 .icon-size-small {
-    width: 1.25rem;    /* equivalent to --lumo-icon-size-s */
+    width: 1.25rem;    /* equivalent to --app-icon-size-s */
     height: 1.25rem;
 }
 
 /* =====================================================================
- * 9. Padding helpers  (replaces LumoUtility.Padding.NONE / MEDIUM)
+ * 9. Padding helpers  (replaces utility class / MEDIUM)
  * ===================================================================== */
 
 .padding-none   { padding: 0 !important; }
@@ -167,7 +167,7 @@
 }
 
 /* =====================================================================
- * 11. Card-grid layout  (replaces LumoUtility.Display.GRID + FLOW_ROW + AlignItems.START)
+ * 11. Card-grid layout  (replaces utility class + FLOW_ROW + AlignItems.START)
  * ===================================================================== */
 
 .card-grid {
@@ -202,7 +202,7 @@
 }
 
 /* =====================================================================
- * 14. Margin utilities  (replaces LumoUtility.Margin.*)
+ * 14. Margin utilities  (replaces utility class*)
  * ===================================================================== */
 
 .margin-h-auto      { margin-inline: auto; }
@@ -318,22 +318,24 @@
 .margin-y-none { margin-block: 0; }
 
 /* =====================================================================
- * 29. Grid variants (replaces GridVariant.LUMO_COMPACT / trimPadding)
+ * 29. Grid variants (replaces GridVariant.COMPACT / trimPadding)
  * ===================================================================== */
 
-/* Compact grid rows — replaces GridVariant.LUMO_COMPACT */
+/* Compact grid rows — replaces GridVariant.COMPACT */
 vaadin-grid.grid--compact::part(row) {
     min-height: 2rem;
 }
 
-/* Trim grid cell padding — replaces getStyle().set("--lumo-space-xs/m") */
+/* Trim grid cell padding — replaces getStyle().set("--app-space-xs/m") */
 .grid--trim-padding {
-    --lumo-space-xs: 1px;
-    --lumo-space-m:  1px;
+    --app-space-xs: 1px;
+    --app-space-m:  1px;
+    --app-space-xs: 1px;
+    --app-space-m:  1px;
 }
 
 /* =====================================================================
- * 30. Small text field (replaces TextFieldVariant.LUMO_SMALL)
+ * 30. Small text field (replaces TextFieldVariant.SMALL)
  * ===================================================================== */
 
 vaadin-text-field.text-field--small::part(input-field) {
@@ -352,7 +354,7 @@ vaadin-text-field.text-field--small::part(input-field) {
 }
 
 /* =====================================================================
- * 32. Grid wrap-cell-content (replaces GridVariant.LUMO_WRAP_CELL_CONTENT)
+ * 32. Grid wrap-cell-content (replaces GridVariant.WRAP_CELL_CONTENT)
  * ===================================================================== */
 
 /* Allows cell text to wrap onto multiple lines */
@@ -418,8 +420,8 @@ vaadin-grid.grid--wrap-cell-content::part(cell) {
     height: 2.75rem;
     border-radius: 50%;
     flex-shrink: 0;
-    background-color: #f1f5f9; /* zinc-100 — neutral default */
-    color:            #64748b; /* zinc-500 */
+    background-color: var(--surface-3, #f1f5f9); /* zinc-100 — neutral default */
+    color:            var(--text-secondary, #64748b); /* zinc-500 */
 }
 
 /* The icon inside always inherits the wrapper's color */
@@ -446,28 +448,28 @@ vaadin-grid.grid--wrap-cell-content::part(cell) {
 
 /* Variants */
 .icon-badge--default {
-    background-color: #f1f5f9;
-    color:            #64748b;
+    background-color: var(--surface-3, #f1f5f9);
+    color:            var(--text-secondary, #64748b);
 }
 
 .icon-badge--destructive {
-    background-color: #fef2f2;
-    color:            #dc2626;
+    background-color: var(--err-light, #fef2f2);
+    color:            var(--err-text);
 }
 
 .icon-badge--warning {
-    background-color: #fffbeb;
-    color:            #f97316;
+    background-color: var(--warn-light, #fffbeb);
+    color:            var(--warn-text);
 }
 
 .icon-badge--success {
-    background-color: #f0fdf4;
-    color:            #16a34a;
+    background-color: var(--ok-light, #f0fdf4);
+    color:            var(--ok, #16a34a);
 }
 
 .icon-badge--info {
-    background-color: #f5f3ff;
-    color:            #7c3aed;
+    background-color: var(--violet-light, #f5f3ff);
+    color:            var(--violet, #7c3aed);
 }
 
 /* -----------------------------------------------------------------------
@@ -573,15 +575,6 @@ vaadin-grid.grid--wrap-cell-content::part(cell) {
     gap: 0.667em;
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-    .icon-badge,
-    .icon-badge--default { background-color: #1e293b; color: #94a3b8; }
-    .icon-badge--destructive { background-color: #450a0a; color: #f87171; }
-    .icon-badge--warning     { background-color: #451a03; color: #fb923c; }
-    .icon-badge--success     { background-color: #052e16; color: #4ade80; }
-    .icon-badge--info        { background-color: #2e1065; color: #a78bfa; }
-}
 
 /* =====================================================================
  * 36b. Avatar badge variants — IconBadge-style tinted background for vaadin-avatar
@@ -600,54 +593,30 @@ vaadin-grid.grid--wrap-cell-content::part(cell) {
  * ===================================================================== */
 
 vaadin-avatar.avatar--badge-default {
-    --vaadin-avatar-background:  #e2e8f0;
-    --vaadin-avatar-text-color:  #334155;
+    --vaadin-avatar-background:  var(--surface-3);
+    --vaadin-avatar-text-color:  var(--text-secondary);
 }
 
 vaadin-avatar.avatar--badge-destructive {
-    --vaadin-avatar-background:  #fee2e2;
-    --vaadin-avatar-text-color:  #991b1b;
+    --vaadin-avatar-background:  var(--err-light);
+    --vaadin-avatar-text-color:  var(--err-dark);
 }
 
 vaadin-avatar.avatar--badge-warning {
-    --vaadin-avatar-background:  #fef3c7;
-    --vaadin-avatar-text-color:  #92400e;
+    --vaadin-avatar-background:  var(--warn-light);
+    --vaadin-avatar-text-color:  var(--warn-dark);
 }
 
 vaadin-avatar.avatar--badge-success {
-    --vaadin-avatar-background:  #d1fae5;
-    --vaadin-avatar-text-color:  #065f46;
+    --vaadin-avatar-background:  var(--ok-light);
+    --vaadin-avatar-text-color:  var(--ok-dark);
 }
 
 vaadin-avatar.avatar--badge-info {
-    --vaadin-avatar-background:  #ede9fe;
-    --vaadin-avatar-text-color:  #4c1d95;
+    --vaadin-avatar-background:  var(--violet-light);
+    --vaadin-avatar-text-color:  var(--violet-text);
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-    vaadin-avatar.avatar--badge,
-    vaadin-avatar.avatar--badge-default {
-        --vaadin-avatar-background:  #1e293b;
-        --vaadin-avatar-text-color:  #94a3b8;
-    }
-    vaadin-avatar.avatar--badge-destructive {
-        --vaadin-avatar-background:  #450a0a;
-        --vaadin-avatar-text-color:  #f87171;
-    }
-    vaadin-avatar.avatar--badge-warning {
-        --vaadin-avatar-background:  #451a03;
-        --vaadin-avatar-text-color:  #fb923c;
-    }
-    vaadin-avatar.avatar--badge-success {
-        --vaadin-avatar-background:  #052e16;
-        --vaadin-avatar-text-color:  #4ade80;
-    }
-    vaadin-avatar.avatar--badge-info {
-        --vaadin-avatar-background:  #2e1065;
-        --vaadin-avatar-text-color:  #a78bfa;
-    }
-}
 
 /* =====================================================================
  * 36c. Avatar profile XL variant — Aura-compatible profile presentation
@@ -659,7 +628,7 @@ vaadin-avatar.avatar--profile-xl {
     max-inline-size: 100%;
     max-block-size: 100%;
     background-color: #bfcad8;
-    color: #1f2937;
+    color: var(--text-primary, #1f2937);
     box-shadow: var(--shadow-xs);
     border: 0;
 }
@@ -851,9 +820,9 @@ vaadin-avatar.avatar--profile-xl::part(abbr) {
 
 
 /* ── Badge base ───────────────────────────────────────────────────────────
- * Shared base for every `.badge` span: the `Badge` component, the mobile-grid
- * Lit renderer and the expense-row Lit renderer. Colour variants stay with the
- * renderer that owns them (e.g. `.b-*` in expense-row-lit-renderer.css).
+ * Shared base for badge spans in the mobile-grid Lit renderer and the
+ * expense-row Lit renderer. Colour variants stay with the renderer that owns
+ * them (e.g. `.b-*` in expense-row-lit-renderer.css).
  */
 .badge {
     font-size: 11px;

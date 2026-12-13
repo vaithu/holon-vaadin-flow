@@ -1,6 +1,9 @@
 package com.holonplatform.vaadin.flow.demo.data.entity;
 
 import com.holonplatform.core.beans.Identifier;
+import com.holonplatform.core.beans.BeanPropertySet;
+import com.holonplatform.core.i18n.Caption;
+import com.holonplatform.core.property.PathProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,6 +16,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * CRM customer account, the bean behind the Customers list, detail and new views.
@@ -26,6 +30,16 @@ public class Customer {
     public static final String STATUS_TRIAL = "Trial";
     public static final String STATUS_CHURN_RISK = "Churn-risk";
 
+    public static final String TIER_STRATEGIC = "T1";
+    public static final String TIER_GROWTH = "T2";
+    public static final String TIER_STANDARD = "T3";
+
+    private static final BeanPropertySet<Customer> PROPERTY_SET = BeanPropertySet.create(Customer.class);
+    public static final List<PathProperty<?>> LIST_COLUMNS = List.of(
+            PROPERTY_SET.property("name"), PROPERTY_SET.property("region"), PROPERTY_SET.property("tier"),
+            PROPERTY_SET.property("owner"), PROPERTY_SET.property("openAr"), PROPERTY_SET.property("openOrders"),
+            PROPERTY_SET.property("arr"), PROPERTY_SET.property("status"), PROPERTY_SET.property("lastActivity"));
+
     @Identifier
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,8 +50,9 @@ public class Customer {
     @Column(name = "number", nullable = false, length = 20)
     private String number;
 
-    @NotBlank
+    @NotBlank(message = "Account name is required")
     @Size(max = 120)
+    @Caption("Customer")
     @Column(name = "name", nullable = false, length = 120)
     private String name;
 
@@ -49,23 +64,30 @@ public class Customer {
     @Column(name = "vat_id", length = 40)
     private String vatId;
 
+    @NotBlank(message = "City is required")
     @Size(max = 80)
     @Column(name = "city", length = 80)
     private String city;
 
     @Size(max = 40)
+    @Caption("Region")
     @Column(name = "region", length = 40)
     private String region;
 
+    @NotBlank(message = "Tier is required")
     @Size(max = 20)
+    @Caption("Tier")
     @Column(name = "tier", length = 20)
     private String tier;
 
+    @NotBlank(message = "Status is required")
     @Size(max = 20)
+    @Caption("Status")
     @Column(name = "status", length = 20)
     private String status;
 
     @Size(max = 80)
+    @Caption("Owner")
     @Column(name = "owner", length = 80)
     private String owner;
 
@@ -77,12 +99,15 @@ public class Customer {
     @Column(name = "payment_terms", length = 40)
     private String paymentTerms;
 
+    @Caption("Open AR")
     @Column(name = "open_ar", precision = 14, scale = 2)
     private BigDecimal openAr = BigDecimal.ZERO;
 
+    @Caption("ARR")
     @Column(name = "arr", precision = 14, scale = 2)
     private BigDecimal arr = BigDecimal.ZERO;
 
+    @Caption("Open SOs")
     @Column(name = "open_orders")
     private int openOrders;
 
@@ -95,6 +120,7 @@ public class Customer {
     @Column(name = "vip")
     private boolean vip;
 
+    @Caption("Last activity")
     @Column(name = "last_activity")
     private Instant lastActivity;
 
@@ -171,6 +197,23 @@ public class Customer {
     public boolean isVip() { return vip; }
 
     public void setVip(boolean vip) { this.vip = vip; }
+
+    // Business rules. They are not named get/is, so bean introspection does not mistake them for properties.
+
+    /** @return true for a tier 1 (strategic) account */
+    public boolean strategic() { return TIER_STRATEGIC.equals(tier); }
+
+    /** @return true when the customer has an overdue balance */
+    public boolean overdue() { return overdueDays > 0; }
+
+    /** @return true when nothing is owed */
+    public boolean settled() { return openArOrZero().signum() == 0; }
+
+    /** @return the open receivables, zero when unknown */
+    public BigDecimal openArOrZero() { return openAr == null ? BigDecimal.ZERO : openAr; }
+
+    /** @return the annual recurring revenue, zero when unknown */
+    public BigDecimal arrOrZero() { return arr == null ? BigDecimal.ZERO : arr; }
 
     public Instant getLastActivity() { return lastActivity; }
 

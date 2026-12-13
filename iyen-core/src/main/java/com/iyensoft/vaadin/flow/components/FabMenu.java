@@ -23,6 +23,8 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.shared.Registration;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 
 import java.io.Serial;
 import java.util.ArrayList;
@@ -54,7 +56,8 @@ import java.util.List;
  * &lt;/div&gt;
  * </pre>
  *
- * <p>All visual styling lives in {@code fab-menu.css}. No inline styles are used.</p>
+ * <p>Visual styling lives in {@code fab-menu.css}; open-stack positioning is adjusted
+ * client-side to keep actions within the viewport and ancestor scrollers.</p>
  *
  * <p>Preferred usage — via the {@link com.holonplatform.vaadin.flow.components.Components}
  * factory or the builder:</p>
@@ -116,10 +119,26 @@ public class FabMenu extends Div {
         SIDE
     }
 
-    private final Div scrim;
-    private final Div itemsContainer;
+    private Div scrim;
+    private Div itemsContainer;
     private final Fab trigger;
     private final List<Fab> itemButtons = new ArrayList<>();
+    private final List<ItemEntry> entries = new ArrayList<>();
+    private Registration escapeRegistration;
+
+    private static final class ItemEntry implements java.io.Serializable {
+        private final FabMenuItem item;
+        private final LabelPlacement placement;
+        private boolean retained;
+        private Fab button;
+        private Component component;
+
+        private ItemEntry(FabMenuItem item, LabelPlacement placement, boolean retained) {
+            this.item = java.util.Objects.requireNonNull(item);
+            this.placement = placement;
+            this.retained = retained;
+        }
+    }
 
     private VaadinIcon closedIcon;
     private VaadinIcon openIcon = VaadinIcon.CLOSE;
@@ -160,18 +179,13 @@ public class FabMenu extends Div {
         addClassName("fab-menu");
         this.closedIcon = icon;
 
-        this.scrim = new Div();
-        scrim.addClassName("fab-menu__scrim");
-        scrim.addClickListener(e -> close());
-
-        this.itemsContainer = new Div();
-        itemsContainer.addClassName("fab-menu__items");
-
         this.trigger = new Fab(icon, color);
         trigger.addClassName("fab-menu__trigger");
         trigger.addClickListener(e -> toggle());
+        trigger.getElement().setAttribute("aria-label", UIUtils.translate("Actions", "fab_menu.actions"));
+        trigger.getElement().setAttribute("aria-expanded", "false");
 
-        add(scrim, itemsContainer, trigger);
+        add(trigger);
     }
 
     // -----------------------------------------------------------------------
@@ -324,6 +338,35 @@ public class FabMenu extends Div {
      * @return the created item {@link Fab}, for further fine-tuning if needed
      */
     public Fab addItem(FabMenuItem item) {
+        ItemEntry entry = new ItemEntry(item, labelPlacement, true);
+        entries.add(entry);
+        materialize(entry);
+        if (open) {
+            itemsContainer.add(entry.component);
+        }
+        return entry.button;
+    }
+
+    /**
+     * Declares an item without creating its components until the menu opens.
+     * Builder-declared items use this method and are discarded on close.
+     *
+     * @param item the item descriptor (not null)
+     */
+    public void addLazyItem(FabMenuItem item) {
+        ItemEntry entry = new ItemEntry(item, labelPlacement, false);
+        entries.add(entry);
+        if (open) {
+            materialize(entry);
+            itemsContainer.add(entry.component);
+        }
+    }
+
+    private void materialize(ItemEntry entry) {
+        if (entry.button != null) {
+            return;
+        }
+        FabMenuItem item = entry.item;
         final Fab button = new Fab(item.getIcon(), item.getColor() != null ? item.getColor() : Fab.Color.SURFACE);
         button.setFabSize(Fab.Size.SMALL);
         button.addClassName("fab-menu__item");
@@ -335,11 +378,14 @@ public class FabMenu extends Div {
         button.addClickListener(e -> close());
 
         final boolean hasLabel = item.getLabel() != null && !item.getLabel().isBlank();
+        if (hasLabel) {
+            button.getElement().setAttribute("aria-label", item.getLabel());
+        }
         final Component itemComponent;
-        if (hasLabel && labelPlacement == LabelPlacement.INLINE) {
+        if (hasLabel && entry.placement == LabelPlacement.INLINE) {
             button.extended(item.getLabel());
             itemComponent = button;
-        } else if (hasLabel && labelPlacement == LabelPlacement.SIDE) {
+        } else if (hasLabel && entry.placement == LabelPlacement.SIDE) {
             final Span label = new Span(item.getLabel());
             label.addClassName("fab-menu__item-label");
             final Div row = new Div();
@@ -350,18 +396,28 @@ public class FabMenu extends Div {
             itemComponent = button;
         }
 
-        itemsContainer.add(itemComponent);
-        itemButtons.add(button);
-        return button;
+        entry.button = button;
+        entry.component = itemComponent;
+        syncItemButtons();
+    }
+
+    private void syncItemButtons() {
+        itemButtons.clear();
+        entries.stream().map(entry -> entry.button).filter(java.util.Objects::nonNull).forEach(itemButtons::add);
     }
 
     /**
-     * Returns an unmodifiable view of the currently configured item {@link Fab}s, in the order
-     * they were added.
+     * Returns an unmodifiable view of the configured item {@link Fab}s in declaration order.
+     * Explicit access creates and retains the buttons for caller customization, even when closed;
+     * they are mounted only while open.
      *
      * @return the item buttons
      */
     public List<Fab> getItemButtons() {
+        entries.forEach(entry -> {
+            entry.retained = true;
+            materialize(entry);
+        });
         return Collections.unmodifiableList(itemButtons);
     }
 
@@ -369,7 +425,10 @@ public class FabMenu extends Div {
      * Removes all configured items.
      */
     public void clearItems() {
-        itemsContainer.removeAll();
+        if (itemsContainer != null) {
+            itemsContainer.removeAll();
+        }
+        entries.clear();
         itemButtons.clear();
     }
 
@@ -395,9 +454,44 @@ public class FabMenu extends Div {
             return;
         }
         this.open = true;
+        itemsContainer = new Div();
+        itemsContainer.addClassName("fab-menu__items");
+        itemsContainer.getElement().setAttribute("role", "group");
+        itemsContainer.getElement().setAttribute("aria-label", UIUtils.translate("Actions", "fab_menu.actions"));
+        entries.forEach(entry -> {
+            materialize(entry);
+            itemsContainer.add(entry.component);
+        });
+        add(itemsContainer);
+        updateScrim();
+        escapeRegistration = getElement().addEventListener("keydown", event -> close())
+                .setFilter("event.key === 'Escape'")
+                .preventDefault();
         addClassName("fab-menu--open");
         trigger.setIcon(openIcon.create());
         trigger.getElement().setAttribute("aria-expanded", "true");
+        itemsContainer.getElement().executeJs("""
+                let left = 0, top = 0, right = innerWidth, bottom = innerHeight;
+                // Slotted content can be clipped by a scroller inside a shadow root.
+                for (let parent = this.parentElement; parent;
+                     parent = parent.assignedSlot || parent.parentElement || parent.getRootNode().host) {
+                  const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+                  if (style.overflowX !== 'visible') {
+                    left = Math.max(left, box.left);
+                    right = Math.min(right, box.right);
+                  }
+                  if (style.overflowY !== 'visible') {
+                    top = Math.max(top, box.top);
+                    bottom = Math.min(bottom, box.bottom);
+                  }
+                }
+                const bounds = this.getBoundingClientRect();
+                const x = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
+                const y = Math.max(top - bounds.top, Math.min(0, bottom - bounds.bottom));
+                this.style.translate = `${x}px ${y}px`;
+                """);
+        itemButtons.stream().filter(Fab::isEnabled).findFirst()
+                .ifPresent(button -> button.getElement().executeJs("this.focus({preventScroll: true})"));
     }
 
     /**
@@ -409,9 +503,20 @@ public class FabMenu extends Div {
             return;
         }
         this.open = false;
+        escapeRegistration.remove();
+        escapeRegistration = null;
+        remove(itemsContainer);
+        itemsContainer = null;
+        updateScrim();
+        entries.stream().filter(entry -> !entry.retained).forEach(entry -> {
+            entry.button = null;
+            entry.component = null;
+        });
+        syncItemButtons();
         removeClassName("fab-menu--open");
         trigger.setIcon(closedIcon.create());
         trigger.getElement().setAttribute("aria-expanded", "false");
+        trigger.focus();
     }
 
     /**
@@ -446,7 +551,20 @@ public class FabMenu extends Div {
      */
     public void setBackdrop(boolean backdrop) {
         this.backdrop = backdrop;
-        scrim.setVisible(backdrop);
+        updateScrim();
+    }
+
+    private void updateScrim() {
+        if (open && backdrop && scrim == null) {
+            scrim = new Div();
+            scrim.addClassName("fab-menu__scrim");
+            scrim.getElement().setAttribute("aria-hidden", "true");
+            scrim.addClickListener(e -> close());
+            add(scrim);
+        } else if ((!open || !backdrop) && scrim != null) {
+            remove(scrim);
+            scrim = null;
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -488,10 +606,6 @@ public class FabMenu extends Div {
         };
     }
 }
-
-
-
-
 
 
 

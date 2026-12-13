@@ -206,7 +206,8 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
     private record AppliedRow(String propName, Class<?> propType, FilterOperator op,
             Object val, Object val2,
             Property<?> rawProperty,
-            RowConnector connector)
+            RowConnector connector,
+            boolean negated)
             implements java.io.Serializable {
     }
 
@@ -504,13 +505,13 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
      * <p>
      * When advanced mode is active every row gains two extra controls:
      * <ul>
-     * <li>A <strong>connector selector</strong> (And / Or) placed before the
-     * property selector
-     * on rows 2 and above — determines how that row is joined to the previous
-     * result.</li>
-     * <li>A <strong>NOT toggle</strong> — when activated, the row's condition is
-     * negated
-     * before being combined: {@code AND NOT (price > 100)}.</li>
+     * <li>A <strong>connector selector</strong> (And / Or / And Not / Or Not / Nand
+     * / Nor / Xor) at the end of every row but the last — says how that row is
+     * joined to the next one.</li>
+     * <li>A <strong>NOT toggle</strong> at the start of the row — when activated,
+     * the row's own condition is negated before it is combined with the others:
+     * {@code NOT (price > 100)}. It works on every row, the first and the last
+     * included.</li>
      * </ul>
      * The global {@link #setMatchAll(boolean)} flag is ignored while advanced mode
      * is on.
@@ -532,6 +533,14 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
         this.advancedMode = advancedMode;
         refreshRowModes();
         return this;
+    }
+
+    /**
+     * @return {@code true} when each row has its own AND / OR connector and NOT toggle
+     * @see #setAdvancedMode(boolean)
+     */
+    public boolean isAdvancedMode() {
+        return advancedMode;
     }
 
     /**
@@ -827,11 +836,13 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
      */
     private Predicate<T> buildAdvancedPredicate(List<AppliedRow> snapshot) {
         Predicate<T> pred = null;
+        RowConnector joiner = null; // connector of the previous row: how that row is joined to this one
         for (AppliedRow row : snapshot) {
-            Predicate<T> rowPred = bean -> matchRow(bean, row);
+            Predicate<T> rowPred = row.negated() ? bean -> !matchRow(bean, row) : bean -> matchRow(bean, row);
 
             if (pred == null) {
                 pred = rowPred;
+                joiner = row.connector();
                 continue;
             }
 
@@ -839,7 +850,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             final Predicate<T> acc = pred;
             final Predicate<T> cond = rowPred;
 
-            pred = switch (row.connector()) {
+            pred = switch (joiner) {
                 case AND -> acc.and(cond);
                 case OR -> acc.or(cond);
                 case AND_NOT -> acc.and(cond.negate());
@@ -848,6 +859,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
                 case NOR -> acc.or(cond).negate();
                 case XOR -> acc.and(cond.negate()).or(acc.negate().and(cond));
             };
+            joiner = row.connector();
         }
         return pred != null ? pred : bean -> true;
     }
@@ -870,7 +882,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
                 multiSelectDataProviders, columnLengthAwareWidth);
         rows.add(row);
         rowsContainer.add(row);
-        row.applyAdvancedMode(advancedMode, true);
+        refreshRowModes();
         updateAddButton();
     }
 
@@ -885,7 +897,10 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
 
     /** Propagates the current advanced-mode state to all existing rows. */
     private void refreshRowModes() {
-        rows.forEach(r -> r.applyAdvancedMode(advancedMode, true));
+        // a row's connector joins it to the next row, so the last row has none
+        for (int i = 0; i < rows.size(); i++) {
+            rows.get(i).applyAdvancedMode(advancedMode, i < rows.size() - 1);
+        }
     }
 
     /**
@@ -998,6 +1013,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
      */
     private static QueryFilter buildAdvancedQueryFilter(List<AppliedRow> rows) {
         QueryFilter result = null;
+        RowConnector joiner = null; // connector of the previous row: how that row is joined to this one
         for (AppliedRow row : rows) {
             PropInfo propInfo = new PropInfo(
                     row.propName(), row.propName(), row.propType(), row.rawProperty());
@@ -1005,14 +1021,15 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             if (rowQf.isEmpty())
                 continue;
 
-            QueryFilter cond = rowQf.get();
+            QueryFilter cond = row.negated() ? rowQf.get().not() : rowQf.get();
 
             if (result == null) {
                 result = cond;
+                joiner = row.connector();
                 continue;
             }
 
-            result = switch (row.connector()) {
+            result = switch (joiner) {
                 case AND -> result.and(cond);
                 case OR -> result.or(cond);
                 case AND_NOT -> result.and(cond.not());
@@ -1021,6 +1038,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
                 case NOR -> result.or(cond).not();
                 case XOR -> result.and(cond.not()).or(result.not().and(cond));
             };
+            joiner = row.connector();
         }
         return result;
     }
@@ -1569,6 +1587,9 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
 
         /** AND/OR connector — only visible in advanced mode for rows 2 and above. */
         private final ComboBox<RowConnector> connectorSel;
+        /** Advanced mode: negates this row's own condition before it is combined with the others. */
+        private final Button notBtn;
+        private boolean negated;
 
         /** Logical category of the current value-input widget. */
         private enum InputMode {
@@ -1611,6 +1632,21 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             // Start hidden; shown by applyAdvancedMode() when advanced mode is active.
             connectorSel.addClassName("filter-panel__connector--hidden");
 
+            // NOT toggle, first control of the row; hidden until advanced mode is active
+            notBtn = Components.button()
+                    .text("NOT")
+                    .tooltip("Negate this condition")
+                    .ariaLabel("Negate this condition")
+                    .styleName("filter-panel__not")
+                    .styleName("filter-panel__not--hidden")
+                    .build();
+            notBtn.getElement().setAttribute("aria-pressed", "false");
+            notBtn.addClickListener(e -> {
+                negated = !negated;
+                notBtn.getElement().setAttribute("aria-pressed", String.valueOf(negated));
+                notBtn.getElement().getClassList().set("filter-panel__not--on", negated);
+            });
+
             // ── Property selector ──────────────────────────────────────────
             var propSel = new ComboBox<PropInfo>();
             propSel.setItems(props);
@@ -1626,8 +1662,8 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             valueContainer = Components.div().styleName("filter-panel__value-container").build();
 
             Button removeBtn = Components.button()
-                    .icon(VaadinIcon.CLOSE)
-                    .error()
+                    .icon(VaadinIcon.TRASH)
+                    .tertiary()
                     .tooltip("Remove selected filter")
                     .styleName("filter-panel__remove")
                     .withClickListener(e -> onRemove.accept(this))
@@ -1697,7 +1733,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             opSel.setItems(FilterOperator.EQUALS);
             opSel.setValue(FilterOperator.EQUALS);
 
-            add(propSel, opSel, valueContainer, connectorSel, removeBtn);
+            add(notBtn, propSel, opSel, valueContainer, connectorSel, removeBtn);
         }
 
         /**
@@ -1719,15 +1755,15 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
 
         /**
          * Shows or hides the connector pill at the end of the row.
-         * The connector appears on every row in advanced mode — it signals
-         * how this row will be joined to the next one.
+         * In advanced mode the connector appears on every row but the last — it
+         * says how this row is joined to the next one.
          *
          * @param advanced      {@code true} when advanced mode is active
-         * @param showConnector unused — kept for API compatibility; all rows show
-         *                      the connector when advanced mode is on
+         * @param showConnector {@code false} for the last row, which has no next row to be joined to
          */
         void applyAdvancedMode(boolean advanced, boolean showConnector) {
-            if (advanced) {
+            notBtn.getElement().getClassList().set("filter-panel__not--hidden", !advanced);
+            if (advanced && showConnector) {
                 connectorSel.removeClassName("filter-panel__connector--hidden");
             } else {
                 connectorSel.addClassName("filter-panel__connector--hidden");
@@ -1760,7 +1796,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
                     selectedProp.name(), selectedProp.type(), selectedOp,
                     val1Supplier.get(), val2Supplier.get(),
                     selectedProp.rawProperty(),
-                    connector));
+                    connector, negated));
         }
 
         private void clearValue() {

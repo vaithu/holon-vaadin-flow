@@ -31,6 +31,7 @@ import com.iyensoft.vaadin.flow.internal.components.masterdetail.MobileDetailHos
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.PushMobileDetailHost;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.UrlSelectionSync;
+import com.iyensoft.vaadin.flow.internal.components.masterdetail.HierarchicalMaster;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
@@ -417,6 +418,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         private final MasterDetailConfigurator.ContextualItemIndexProvider<T> contextualItemIndexProvider;
         private SerializableFunction<T, ?> selectionKeyExtractor;
         private ListingBundle<?> builtBundle;
+        private boolean treeConfigured;
         private DefaultChipsOptions chipsOptions;
         private QueryFilter activeChipFilter;
 
@@ -442,10 +444,27 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         @Override
         public MasterDetailConfigurator.MasterOptions<T> listing(
                 Consumer<MasterDetailConfigurator.ListingOptions<T>> configure) {
+            if (treeConfigured || builtBundle != null) {
+                throw new IllegalStateException("Configure only one master listing or tree");
+            }
             MasterDetailConfigurator.ListingOptions<T> opts = createListingOptions();
             configure.accept(opts);
             builtBundle = extractBundle(opts);
             div.add(builtBundle);
+            return this;
+        }
+
+        @Override
+        public MasterDetailConfigurator.MasterOptions<T> tree(
+                MasterDetailConfigurator.HierarchicalDataSource<T> source,
+                Consumer<MasterDetailConfigurator.TreeOptions<T>> configure) {
+            if (treeConfigured || builtBundle != null) {
+                throw new IllegalStateException("Configure only one master listing or tree");
+            }
+            var options = new HierarchicalMaster<>(layout, source);
+            configure.accept(options);
+            div.add(options.build());
+            treeConfigured = true;
             return this;
         }
 
@@ -533,6 +552,9 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
          */
         @SuppressWarnings("unchecked")
         void wire() {
+            if (treeConfigured && chipsOptions != null) {
+                throw new IllegalStateException("Master chips() filters a listing; use a ChipGroup and tree.refreshOn() for a hierarchy");
+            }
             if (builtBundle != null) {
                 ListingBundle<T> typedBundle = (ListingBundle<T>) builtBundle;
                 // Required: CSS rules in master-detail-v2.css target

@@ -64,7 +64,7 @@
      */
     bottom:          var(--vaadin-app-layout-navbar-offset-bottom, 0);
     right:           0;
-    z-index:         50;
+    z-index:         var(--z-sticky, 50);
 
     /* Mobile-first: stack left-block above actions */
     display:         flex;
@@ -292,6 +292,6 @@ vaadin-app-layout.nav-bottom .sab {
 }
 
 .sab--error .sab__status-text {
-    color: var(--err, #c0392b);
+    color: var(--err-text);
     font-weight: 500;
 }

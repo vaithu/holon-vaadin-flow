@@ -16,9 +16,16 @@
 package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.core.i18n.Localizable;
+import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Div;
 
 import java.io.Serial;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
@@ -61,53 +68,64 @@ public class TotalsRow extends Div {
         /**
          * Neutral row, no particular emphasis.
          */
-        DEFAULT("default"),
+        DEFAULT("default", null),
         /**
          * A row representing a discount / deduction; the value is rendered in the success colour.
          */
-        DISCOUNT("discount"),
+        DISCOUNT("discount", Highlight.AccentColor.SUCCESS),
         /**
          * A row that requires attention (e.g. an open balance); the value is rendered in the warning colour.
          */
-        WARNING("warning"),
+        WARNING("warning", Highlight.AccentColor.WARNING),
         /**
          * A row representing an explicit gain, credit or otherwise favourable amount; the value is
          * rendered in the success colour. Also applied automatically (see {@link Variant}) when a
          * plain-string value starts with {@code +}.
          */
-        POSITIVE("positive"),
+        POSITIVE("positive", Highlight.AccentColor.SUCCESS),
         /**
          * A row representing a loss, overage or otherwise unfavourable amount; the value is rendered
          * in the danger/red colour. Also applied automatically (see {@link Variant}) when a
          * plain-string value is negative (leading {@code -} / {@code −}, or wrapped in parentheses).
          */
-        NEGATIVE("negative"),
+        NEGATIVE("negative", Highlight.AccentColor.ERROR),
         /**
          * A secondary, informational / de-emphasised row (e.g. a recurring fee annotation); both the
          * label and the value are rendered in the muted colour.
          */
-        MUTED("muted"),
+        MUTED("muted", null),
         /**
          * The final, emphasised grand-total row: bold, larger font, top border and accent value colour.
          */
-        GRAND_TOTAL("grand"),
+        GRAND_TOTAL("grand", Highlight.AccentColor.INFO),
         /**
          * A tax row (e.g. VAT); only the value is rendered in the muted colour, the label is unchanged.
          */
-        TAX("tax"),
+        TAX("tax", null),
         /**
          * An amount already received / paid; the whole row is rendered in the success colour.
          */
-        PAID("paid"),
+        PAID("paid", Highlight.AccentColor.SUCCESS),
         /**
          * The outstanding balance due; rendered in the danger colour with a dashed top separator.
          */
-        DUE("due");
+        DUE("due", Highlight.AccentColor.ERROR);
 
         private final String cssModifier;
+        private final Highlight.AccentColor accent;
 
-        Variant(String cssModifier) {
+        Variant(String cssModifier, Highlight.AccentColor accent) {
             this.cssModifier = cssModifier;
+            this.accent = accent;
+        }
+
+        /**
+         * Returns the accent the value is shown in when the row sets none of its own.
+         *
+         * @return the default accent, {@code null} for a neutral value
+         */
+        public Highlight.AccentColor getAccent() {
+            return accent;
         }
 
         /**
@@ -127,6 +145,19 @@ public class TotalsRow extends Div {
     private TotalsLabel currentLabel;
     private TotalsValue currentValue;
     private Variant currentVariant;
+    private Highlight.AccentColor accent;
+    private boolean accentSet;
+
+    private Div breakdown;
+    private ClientButton toggle;
+    private Span showSpan;
+    private Span hideSpan;
+    private boolean expanded;
+    private boolean serverSync;
+    private String showText = "Details";
+    private String hideText = "Hide";
+    private final List<Consumer<Boolean>> expandListeners = new ArrayList<>();
+    private static int breakdownSequence;
 
     // -----------------------------------------------------------------------
     // Constructors
@@ -247,6 +278,55 @@ public class TotalsRow extends Div {
         }
     }
 
+    /**
+     * Shows the value in the given accent, the same colour vocabulary as {@link Highlight}: {@code SUCCESS},
+     * {@code WARNING}, {@code ERROR}, {@code INFO}, or {@code null} for a neutral value. It overrides the
+     * {@linkplain Variant#getAccent() variant's accent}; the variant keeps its layout (weight, borders).
+     * The decorative accents ({@code PURPLE}, {@code BLUE}, ...) are shown as {@code INFO}.
+     *
+     * @param accent the accent, {@code null} for neutral
+     * @return this row
+     */
+    public TotalsRow setAccent(Highlight.AccentColor accent) {
+        removeClassName(accentClass());
+        this.accent = accent;
+        this.accentSet = true;
+        addClassName(accentClass());
+        return this;
+    }
+
+    /** Goes back to the {@linkplain Variant#getAccent() variant's accent}. */
+    public void clearAccent() {
+        removeClassName(accentClass());
+        this.accent = null;
+        this.accentSet = false;
+    }
+
+    /**
+     * Returns the accent the value is shown in: the one set with {@link #setAccent}, otherwise the variant's.
+     *
+     * @return the accent, {@code null} for a neutral value
+     */
+    public Highlight.AccentColor getAccent() {
+        if (accentSet) {
+            return accent;
+        }
+        return currentVariant != null ? currentVariant.getAccent() : null;
+    }
+
+    private String accentClass() {
+        if (!accentSet) {
+            return "totals-card__row--accent-unset";
+        }
+        String name = accent == null ? "neutral" : switch (accent) {
+            case SUCCESS -> "success";
+            case WARNING -> "warning";
+            case ERROR -> "error";
+            default -> "info";
+        };
+        return "totals-card__row--accent-" + name;
+    }
+
     // -----------------------------------------------------------------------
     // Label API
     // -----------------------------------------------------------------------
@@ -314,7 +394,11 @@ public class TotalsRow extends Div {
             remove(this.currentValue);
         }
         this.currentValue = value;
-        add(value);
+        if (breakdown != null) {
+            addComponentAtIndex(getElement().indexOfChild(breakdown.getElement()), value);
+        } else {
+            add(value);
+        }
     }
 
     /**
@@ -350,6 +434,196 @@ public class TotalsRow extends Div {
         if (currentValue != null) {
             currentValue.setMuted(muted);
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // Breakdown API
+    // -----------------------------------------------------------------------
+
+    /**
+     * Shows how this row's amount is made up, e.g. a discount split per line. A small toggle after the label shows
+     * or hides the rows below it; they are hidden until expanded. An empty or {@code null} list removes the breakdown.
+     *
+     * @param rows the detail rows, rendered smaller and indented
+     */
+    public void setBreakdown(List<TotalsRow> rows) {
+        if (rows == null || rows.isEmpty()) {
+            if (breakdown != null) {
+                remove(breakdown, toggle);
+                breakdown = null;
+                toggle = null;
+                showSpan = null;
+                hideSpan = null;
+                removeClassName("totals-card__row--expandable");
+            }
+            return;
+        }
+        if (breakdown == null) {
+            breakdown = new Div();
+            breakdown.addClassName("totals-card__breakdown");
+            breakdown.setId("totals-breakdown-" + nextBreakdownId());
+            // Both labels are in the DOM and CSS shows one by aria-expanded, so the browser can toggle without
+            // rewriting text Flow owns.
+            showSpan = new Span(showText);
+            showSpan.addClassName("totals-card__toggle-show");
+            hideSpan = new Span(hideText);
+            hideSpan.addClassName("totals-card__toggle-hide");
+            toggle = new ClientButton(showSpan, hideSpan);
+            toggle.getThemeNames().addAll(List.of("tertiary-inline", "small"));
+            toggle.addClassName("totals-card__toggle");
+            toggle.getElement().setAttribute("aria-controls", breakdown.getId().orElseThrow());
+            addComponentAtIndex(getElement().indexOfChild(currentLabel.getElement()) + 1, toggle);
+            add(breakdown);
+            addClassName("totals-card__row--expandable");
+            applyExpanded();
+            getUI().ifPresent(ui -> installClientToggle());
+        }
+        breakdown.removeAll();
+        rows.forEach(row -> {
+            row.addClassName("totals-card__row--detail");
+            breakdown.add(row);
+        });
+    }
+
+    /**
+     * Adds one detail row to the breakdown.
+     *
+     * @param label the detail label
+     * @param value the detail value
+     * @return the added row
+     */
+    public TotalsRow addBreakdown(String label, String value) {
+        TotalsRow row = new TotalsRow(label, value, Variant.DEFAULT);
+        List<TotalsRow> all = new ArrayList<>(getBreakdown());
+        all.add(row);
+        setBreakdown(all);
+        return row;
+    }
+
+    /** @return the detail rows, empty when the row has no breakdown */
+    public List<TotalsRow> getBreakdown() {
+        if (breakdown == null) {
+            return Collections.emptyList();
+        }
+        return breakdown.getChildren().filter(TotalsRow.class::isInstance).map(TotalsRow.class::cast).toList();
+    }
+
+    /**
+     * @param show the toggle text while the breakdown is hidden (default "Details")
+     * @param hide the toggle text while it is shown (default "Hide")
+     */
+    public void setBreakdownToggleText(String show, String hide) {
+        this.showText = show;
+        this.hideText = hide;
+        if (showSpan != null) {
+            showSpan.setText(show);
+            hideSpan.setText(hide);
+        }
+    }
+
+    /**
+     * Whether the breakdown is shown, as far as the server knows. The toggle opens and closes the breakdown in the
+     * browser without a round trip, so this follows the user's clicks only once an
+     * {@link #addExpandListener(Consumer) expand listener} is registered.
+     *
+     * @return whether the breakdown is shown
+     */
+    public boolean isExpanded() {
+        return expanded;
+    }
+
+    /**
+     * Shows or hides the breakdown.
+     *
+     * @param expanded whether the breakdown is shown
+     */
+    public void setExpanded(boolean expanded) {
+        if (this.expanded == expanded) {
+            return;
+        }
+        this.expanded = expanded;
+        applyExpanded();
+        if (breakdown != null) {
+            // The browser may have toggled without telling the server, so the attribute diff alone is not enough.
+            getElement().executeJs("""
+                    const t = this.querySelector(':scope > .totals-card__toggle');
+                    const b = this.querySelector(':scope > .totals-card__breakdown');
+                    if (t) {
+                      t.setAttribute('aria-expanded', String($0));
+                      t.querySelector('.totals-card__toggle-show').hidden = $0;
+                      t.querySelector('.totals-card__toggle-hide').hidden = !$0;
+                    }
+                    if (b) b.hidden = !$0;""", expanded);
+        }
+        expandListeners.forEach(l -> l.accept(expanded));
+    }
+
+    /**
+     * Registers a listener for when the breakdown is shown or hidden. The first listener makes every toggle click
+     * also notify the server; without one, toggling stays in the browser.
+     *
+     * @param listener called with the new state when the breakdown is shown or hidden
+     */
+    public void addExpandListener(Consumer<Boolean> listener) {
+        expandListeners.add(listener);
+        if (!serverSync) {
+            serverSync = true;
+            getElement().addEventListener("totals-row-toggle", e -> {
+                boolean open = e.getEventData().get("event.detail.expanded").asBoolean();
+                if (open != expanded) {
+                    expanded = open;
+                    applyExpanded();
+                    expandListeners.forEach(l -> l.accept(open));
+                }
+            }).addEventData("event.detail.expanded");
+        }
+    }
+
+    /** @return the toggle, {@code null} without a breakdown; the browser handles its clicks */
+    public Component getBreakdownToggle() {
+        return toggle;
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        if (breakdown != null) {
+            installClientToggle();
+        }
+    }
+
+    /** Toggles the breakdown in the browser; installed once per client element. */
+    private void installClientToggle() {
+        getElement().executeJs("""
+                if (this.__totalsToggle) return;
+                this.__totalsToggle = true;
+                this.addEventListener('click', ev => {
+                  const t = ev.target.closest('.totals-card__toggle');
+                  if (!t || t.parentElement !== this) return;
+                  const b = this.querySelector(':scope > .totals-card__breakdown');
+                  const open = t.getAttribute('aria-expanded') !== 'true';
+                  t.setAttribute('aria-expanded', String(open));
+                  t.querySelector('.totals-card__toggle-show').hidden = open;
+                  t.querySelector('.totals-card__toggle-hide').hidden = !open;
+                  if (b) b.hidden = !open;
+                  this.dispatchEvent(new CustomEvent('totals-row-toggle', {detail: {expanded: open}}));
+                });""");
+    }
+
+    private void applyExpanded() {
+        if (breakdown == null) {
+            return;
+        }
+        // An attribute, not setVisible: Flow does not bind the children of an invisible node, so the browser
+        // could not show them on its own.
+        breakdown.getElement().setAttribute("hidden", !expanded);
+        toggle.getElement().setAttribute("aria-expanded", String.valueOf(expanded));
+        showSpan.getElement().setAttribute("hidden", expanded);
+        hideSpan.getElement().setAttribute("hidden", !expanded);
+    }
+
+    private static synchronized int nextBreakdownId() {
+        return ++breakdownSequence;
     }
 }
 

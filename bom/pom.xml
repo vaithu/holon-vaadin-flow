@@ -65,6 +65,11 @@
             </dependency>
             <dependency>
                 <groupId>com.holon-platform.vaadin</groupId>
+                <artifactId>holon-vaadin-flow-quill</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.holon-platform.vaadin</groupId>
                 <artifactId>holon-vaadin-flow-calendar</artifactId>
                 <version>${project.version}</version>
             </dependency>

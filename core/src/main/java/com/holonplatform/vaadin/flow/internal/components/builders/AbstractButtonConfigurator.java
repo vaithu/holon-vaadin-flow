@@ -33,7 +33,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 import tools.jackson.databind.JsonNode;
 
 import java.util.Optional;
@@ -85,7 +84,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C icon() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_ICON);
+		getComponent().addThemeName("icon");
 		return getConfigurator();
 	}
 
@@ -347,7 +346,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C primary() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+		getComponent().addThemeVariants(ButtonVariant.PRIMARY);
 		return getConfigurator();
 	}
 
@@ -359,13 +358,13 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C tertiary() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+		getComponent().addThemeVariants(ButtonVariant.TERTIARY);
 		return getConfigurator();
 	}
 
 	@Override
 	public C error() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_ERROR);
+		getComponent().addThemeVariants(ButtonVariant.ERROR);
 		return getConfigurator();
 	}
 
@@ -379,7 +378,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	public C small() {
 		// btn--small in buttons.css: sets font-size, padding AND min-height on the whole button
-		// NOTE: ButtonVariant.LUMO_SMALL only shrinks text — do NOT use it here
+		// NOTE: ButtonVariant.SMALL only shrinks text — do NOT use it here
 		getComponent().addClassName("btn--small");
 		return getConfigurator();
 	}
@@ -403,7 +402,14 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C tertiaryInline() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+		getComponent().addThemeName("tertiary-inline");
+		return getConfigurator();
+	}
+
+	@Override
+	public C link() {
+		// btn--link in buttons.css: text-only, primary colour, no border or background
+		getComponent().addClassName("btn--link");
 		return getConfigurator();
 	}
 
@@ -415,7 +421,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C contrast() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+		getComponent().addThemeName("contrast");
 		return getConfigurator();
 	}
 
@@ -469,7 +475,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C chip() {
-		getComponent().addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+		getComponent().addThemeVariants(ButtonVariant.TERTIARY);
 		getComponent().addClassName("btn--chip");
 		return getConfigurator();
 	}
@@ -485,7 +491,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	}
 
     private C close() {
-		return icon(LumoIcon.CROSS.create())
+		return icon(VaadinIcon.CLOSE.create())
 				.text("Close", "close.code")
 				.iconAfterText(false)
 				.tooltip("Close", "tooltip.close.code")
@@ -493,7 +499,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
     }
 
 	private C cancel() {
-		return icon(LumoIcon.CROSS.create())
+		return icon(VaadinIcon.CLOSE.create())
 				.text("Cancel", "cancel.code")
 				.iconAfterText(false)
 				.tooltip("Cancel", "tooltip.cancel.code")
@@ -514,7 +520,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C newButton() {
-		return icon(LumoIcon.PLUS.create())
+		return icon(VaadinIcon.PLUS.create())
 				.text("New", "new.code")
 				.withFocusShortcutKey(Key.KEY_N, KeyModifier.CONTROL)
 				.tooltip("Create New Record", "tooltip.new.code")
@@ -527,7 +533,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C edit() {
-        return icon(LumoIcon.EDIT.create())
+        return icon(VaadinIcon.EDIT.create())
                 .text("Edit", "edit.code")
                 .iconAfterText(false)
                 .tooltip("Edit Record", "tooltip.edit.code");
@@ -551,7 +557,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C export() {
-		return icon(LumoIcon.DOWNLOAD.create())
+		return icon(VaadinIcon.DOWNLOAD.create())
 				.text("Export", "export.code")
 				.tooltip("Export Records", "tooltip.export.code")
 				;
@@ -563,7 +569,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C importt() {
-		return icon(LumoIcon.UPLOAD.create())
+		return icon(VaadinIcon.UPLOAD.create())
 				.text("Import", "import.code")
 				.tooltip("Import Records", "tooltip.import.code")
 				;
@@ -575,7 +581,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C refresh() {
-		return icon(LumoIcon.RELOAD.create())
+		return icon(VaadinIcon.REFRESH.create())
 				.text("Refresh", "refresh.code")
 				.tooltip("Refresh Records", "tooltip.refresh.code")
 				;

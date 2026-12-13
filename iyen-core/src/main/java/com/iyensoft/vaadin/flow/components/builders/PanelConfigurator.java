@@ -22,8 +22,6 @@ public interface PanelConfigurator<C extends PanelConfigurator<C>>
 
     C footer(Component footer);
 
-    C card();
-
     C padding(boolean padding);
 
     C background(PanelVariant.Background background);

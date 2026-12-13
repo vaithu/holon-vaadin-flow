@@ -103,6 +103,16 @@ public class ComparisonMatrix extends Div {
         hasRows = true;
     }
 
+    /** Adds a category band spanning the row heading and every comparison column. */
+    public TableRow addGroup(String label) {
+        TableRow row = table.addRow();
+        TableHeaderCell heading = row.addRowHeaderCell(Objects.requireNonNull(label, "label"));
+        heading.getElement().setAttribute("colspan", Integer.toString(columnCount + 1));
+        row.addClassName("mx-group");
+        hasRows = true;
+        return row;
+    }
+
     private void validateCount(int values) {
         if (columnCount == 0 || values != columnCount) {
             throw new IllegalArgumentException("Expected one value per column (" + columnCount + ")");

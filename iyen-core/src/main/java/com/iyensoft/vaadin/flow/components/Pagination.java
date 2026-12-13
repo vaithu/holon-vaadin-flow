@@ -46,7 +46,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  *   <li>{@link PaginationEllipsis}  gap indicator ({@code â€¦})</li>
  * </ul>
  *
- * <p>All styling is defined in {@code pagination.css}. No inline styles or Lumo tokens.</p>
+ * <p>All styling is defined in {@code pagination.css}. No inline styles or theme tokens.</p>
  *
  * @see PaginationContent
  * @see PaginationItem

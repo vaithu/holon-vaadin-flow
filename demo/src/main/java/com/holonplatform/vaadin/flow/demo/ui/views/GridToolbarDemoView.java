@@ -58,7 +58,7 @@ public class GridToolbarDemoView extends Div {
         mobileToggle.setId("grid-toolbar-mobile-toggle");
 
         var example = new Div(mobileToggle, plainPreview, filterPreview);
-        example.getStyle().set("display", "grid").set("gap", "var(--lumo-space-m)");
+        example.getStyle().set("display", "grid").set("gap", "var(--app-space-m)");
 
         return new DemoExample("Products - toolbar without and with DynamicFilterPanel", example, """
                 GridToolbar plainToolbar = Components.gridToolbar()

@@ -16,7 +16,7 @@ package com.iyensoft.vaadin.flow.enums;
         ROSE("rose"),
         PURPLE("purple"),
         SLATE("slate"),
-        /** Warm amber — matches {@code ShellColor.AMBER} for AppShellLayout/SideNav parity. */
+        /** Warm amber. */
         AMBER("amber"),
         /** Expressive brand gradient. */
         GRADIENT("gradient");

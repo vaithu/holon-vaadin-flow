@@ -2,6 +2,13 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.bpmn.BpmnDesigner;
+import com.iyensoft.vaadin.flow.bpmn.BpmnDiagrams;
+import com.iyensoft.vaadin.flow.bpmn.BpmnElement;
+import com.iyensoft.vaadin.flow.bpmn.BpmnMarker;
+import com.iyensoft.vaadin.flow.bpmn.BpmnValidationIssue;
+import com.iyensoft.vaadin.flow.bpmn.BpmnValidator;
+import com.iyensoft.vaadin.flow.bpmn.BpmnViewer;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -63,8 +70,6 @@ public class BpmnDemoView extends Div {
                 + "components, so they can use entity pickers, validation and I18N."
         );
 
-        /*
-
         add(heading, description,
             example1_designer(),
             example2_propertyEditor(),
@@ -72,12 +77,7 @@ public class BpmnDemoView extends Div {
             example4_runtimeMonitoring(),
             example5_validation()
         );
-
-
-         */
     }
-
-    /*
 
     // ── Example 1: the designer ───────────────────────────────────────────────
 
@@ -87,7 +87,7 @@ public class BpmnDemoView extends Div {
 
         var status = new Div();
         status.setText("No unsaved changes");
-        status.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        status.getStyle().set("color", "var(--app-secondary-text-color)");
 
         // Import is asynchronous, so the status line is settled from the ready event rather
         // than straight after setDiagram(). This also holds the label of whatever is being
@@ -127,7 +127,7 @@ public class BpmnDemoView extends Div {
                                                             status.setText("No unsaved changes");
                                                         }));
         });
-        export.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        export.addThemeVariants(ButtonVariant.PRIMARY);
 
         // Toolbar ABOVE the canvas — never over the bottom-right watermark.
         var toolbar = new HorizontalLayout(undo, redo, fit, importMenu, export, status);
@@ -256,7 +256,7 @@ public class BpmnDemoView extends Div {
                 dialog.close();
             }
         });
-        confirm.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        confirm.addThemeVariants(ButtonVariant.PRIMARY);
         dialog.getFooter().add(new Button("Cancel", e -> dialog.close()), confirm);
 
         // Vaadin 25.3: whenAttached() for cleaner setup
@@ -287,7 +287,7 @@ public class BpmnDemoView extends Div {
 
     private static void showError(String message) {
         var notification = Notification.show(message, 5_000, Notification.Position.MIDDLE);
-        notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        notification.addThemeVariants(NotificationVariant.ERROR);
     }
 
     // ── Example 2: server-side property editor ────────────────────────────────
@@ -300,7 +300,7 @@ public class BpmnDemoView extends Div {
         var elementType = new Div();
         elementType.getStyle()
                 .set("font-weight", "600")
-                .set("color", "var(--lumo-secondary-text-color)");
+                .set("color", "var(--app-secondary-text-color)");
         elementType.setText("Select an element");
 
         var nameField = new TextField("Name");
@@ -357,8 +357,8 @@ public class BpmnDemoView extends Div {
         panel.setWidth("320px");
         panel.setPadding(true);
         panel.getStyle()
-                .set("background", "var(--lumo-contrast-5pct)")
-                .set("border-radius", "var(--lumo-border-radius-m)");
+                .set("background", "var(--app-contrast-5pct)")
+                .set("border-radius", "var(--app-border-radius-m)");
 
         // Flex row: the canvas SHRINKS to make room for the panel rather than being
         // overlaid by it, which would cover the watermark.
@@ -402,7 +402,7 @@ public class BpmnDemoView extends Div {
 
         var info = new Div();
         info.setText("Click a task — those named \"UC-nnn …\" report their use case id.");
-        info.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        info.getStyle().set("color", "var(--app-secondary-text-color)");
 
         viewer.addElementClickListener(e -> {
             BpmnElement element = e.getElement();
@@ -501,11 +501,11 @@ public class BpmnDemoView extends Div {
             designer.getDiagramXml().thenAccept(xml ->
                                                         ui.access(() -> renderValidationReport(report, xml)));
         });
-        validate.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        validate.addThemeVariants(ButtonVariant.PRIMARY);
 
         var hint = new Div();
         hint.setText("Delete a gateway condition or a task assignee, then validate again.");
-        hint.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        hint.getStyle().set("color", "var(--app-secondary-text-color)");
 
         var toolbar = new HorizontalLayout(validate, hint);
         toolbar.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -550,8 +550,8 @@ public class BpmnDemoView extends Div {
             var ok = new Div();
             ok.setText("✔  No issues — the process is deployable.");
             ok.getStyle()
-                    .set("color", "var(--lumo-success-text-color)")
-                    .set("padding", "var(--lumo-space-s)");
+                    .set("color", "var(--app-success-text-color)")
+                    .set("padding", "var(--app-space-s)");
             report.add(ok);
             return;
         }
@@ -565,10 +565,10 @@ public class BpmnDemoView extends Div {
             } + issue.message() + "   [" + issue.rule() + "]");
             row.getStyle()
                     .set("color", issue.isError()
-                                  ? "var(--lumo-error-text-color)"
-                                  : "var(--lumo-secondary-text-color)")
-                    .set("padding", "2px var(--lumo-space-s)")
-                    .set("font-size", "var(--lumo-font-size-s)");
+                                  ? "var(--app-error-text-color)"
+                                  : "var(--app-secondary-text-color)")
+                    .set("padding", "2px var(--app-space-s)")
+                    .set("font-size", "var(--app-font-size-s)");
             report.add(row);
         }
     }
@@ -591,9 +591,6 @@ public class BpmnDemoView extends Div {
         dialog.getFooter().add(new Button("Close", e -> dialog.close()));
         dialog.open();
     }
-
-
-     */
 }
 
 

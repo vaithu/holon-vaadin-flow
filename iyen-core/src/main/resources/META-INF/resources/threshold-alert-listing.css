@@ -1,0 +1,265 @@
+.threshold-alert-listing {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.threshold-alert-listing__bundle {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.threshold-alert-listing__grid {
+    width: 100%;
+    height: min(38rem, 70dvh);
+    min-width: 0;
+}
+
+.threshold-alert-listing__grid::part(header-cell) {
+    height: 0;
+    padding: 0;
+    border: 0;
+}
+
+.threshold-alert-listing__grid::part(body-cell) {
+    padding: 0;
+}
+
+.threshold-alert-row {
+    display: grid;
+    grid-template-columns: 2rem minmax(11rem, 2fr) 3.5rem minmax(6rem, 1fr) 4rem 5rem 6rem 6.25rem;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 4.5rem;
+    padding: 0.625rem 1rem;
+    border-bottom: var(--border-subtle);
+    color: var(--text-primary);
+}
+
+.threshold-alert-row--critical {
+    background: color-mix(in srgb, var(--err) 3%, transparent);
+}
+
+.threshold-alert-row--critical:hover,
+.threshold-alert-row--warning:hover,
+.threshold-alert-row--overstock:hover,
+.threshold-alert-row--neutral:hover {
+    background: var(--surface-2);
+}
+
+.threshold-alert__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-size: var(--font-size-md);
+    font-weight: 700;
+}
+
+.threshold-alert-row--critical .threshold-alert__icon {
+    background: var(--err-light);
+    color: var(--err-text);
+}
+
+.threshold-alert-row--warning .threshold-alert__icon {
+    background: var(--warn-light);
+    color: var(--warn-text);
+}
+
+.threshold-alert-row--overstock .threshold-alert__icon {
+    background: var(--brand-50);
+    color: var(--brand-700);
+}
+
+.threshold-alert-row--success .threshold-alert__icon {
+    background: var(--ok-light);
+    color: var(--ok-text);
+}
+
+.threshold-alert-row--info .threshold-alert__icon {
+    background: var(--brand-50);
+    color: var(--brand-700);
+}
+
+.threshold-alert-row--success .threshold-alert__fill {
+    background: var(--ok);
+}
+
+.threshold-alert__identity,
+.threshold-alert__current,
+.threshold-alert__threshold,
+.threshold-alert__metric,
+.threshold-alert__impact {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.threshold-alert__code,
+.threshold-alert__caption {
+    color: var(--text-tertiary);
+    font-size: var(--font-size-xs);
+}
+
+.threshold-alert__code {
+    font-family: var(--font-mono);
+}
+
+.threshold-alert__title {
+    overflow: hidden;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.threshold-alert__context {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.threshold-alert__context-mark {
+    display: inline-flex;
+    flex: 0 0 1rem;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-xs);
+    background: var(--brand-50);
+    color: var(--brand-700);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+}
+
+.threshold-alert__current,
+.threshold-alert__metric,
+.threshold-alert__impact {
+    text-align: right;
+}
+
+.threshold-alert__current .threshold-alert__value,
+.threshold-alert__threshold .threshold-alert__value,
+.threshold-alert__metric .threshold-alert__value,
+.threshold-alert__impact .threshold-alert__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-md);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.threshold-alert-row--critical .threshold-alert__current .threshold-alert__value {
+    color: var(--err-text);
+}
+
+.threshold-alert-row--warning .threshold-alert__current .threshold-alert__value {
+    color: var(--warn-text);
+}
+
+.threshold-alert-row--overstock .threshold-alert__current .threshold-alert__value {
+    color: var(--brand-700);
+}
+
+.threshold-alert__meter {
+    position: relative;
+    height: 0.5rem;
+    overflow: visible;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+}
+
+.threshold-alert__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-500);
+}
+
+.threshold-alert-row--critical .threshold-alert__fill {
+    background: var(--err);
+}
+
+.threshold-alert-row--warning .threshold-alert__fill {
+    background: var(--warn);
+}
+
+.threshold-alert-row--overstock .threshold-alert__fill {
+    background: var(--brand-500);
+}
+
+.threshold-alert__marker {
+    position: absolute;
+    top: -0.1875rem;
+    height: 0.875rem;
+    border-left: 2px solid var(--warn);
+}
+
+.threshold-alert__threshold {
+    align-items: center;
+}
+
+.threshold-alert__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+.threshold-alert__action,
+.threshold-alert__link {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.threshold-alert__action {
+    min-height: 1.75rem;
+    padding: 0.25rem 0.625rem;
+    border: var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
+.threshold-alert__action:hover {
+    background: var(--surface-2);
+}
+
+.threshold-alert-row--critical .threshold-alert__action,
+.threshold-alert-row--warning .threshold-alert__action {
+    border-color: var(--brand-500);
+    background: var(--brand-500);
+    color: var(--text-inverse);
+}
+
+.threshold-alert-row--overstock .threshold-alert__action {
+    border-color: var(--warn);
+    background: var(--warn);
+    color: var(--text-inverse);
+}
+
+.threshold-alert__link {
+    padding: 0;
+    background: transparent;
+    color: var(--text-link);
+    font-size: var(--font-size-xs);
+    text-decoration: underline;
+}
+
+.threshold-alert-row [hidden] {
+    display: none;
+}

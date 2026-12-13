@@ -125,6 +125,18 @@ public abstract class AbstractEmptyConfigurator<C extends EmptyConfigurator<C>>
         return getConfigurator();
     }
 
+    @Override
+    public C detail(String text) {
+        getComponent().setDetail(text);
+        return getConfigurator();
+    }
+
+    @Override
+    public C tone(com.iyensoft.vaadin.flow.components.Highlight.AccentColor tone) {
+        getComponent().setTone(tone);
+        return getConfigurator();
+    }
+
     // -----------------------------------------------------------------------
     // AbstractComponentConfigurator hooks
     // -----------------------------------------------------------------------

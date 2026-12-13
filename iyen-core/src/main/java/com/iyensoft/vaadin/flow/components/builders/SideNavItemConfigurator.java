@@ -6,6 +6,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasPrefixAndSuffixConfi
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSideNavItemConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.sidenav.SideNavItem;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.RouteParameters;
 
@@ -46,6 +47,17 @@ public interface SideNavItemConfigurator<B extends SideNavItemConfigurator<B>>
 
     B withItems(SideNavItem... items);
 
+    /**
+     * Sets the children of this group, created only when needed: when the group is expanded, when the current route
+     * is one of the children, or when a search looks inside the group. A collapsed group then costs one component
+     * instead of one per child for every open UI.
+     *
+     * @param items supplier of the children (not null). It may also be called on navigation to check whether the
+     *              active route is inside the group; the children are retained only once the group is loaded
+     * @return this configurator
+     */
+    B withLazyItems(SerializableSupplier<List<SideNavItem>> items);
+
     B withItemAsFirst(SideNavItem item);
 
     B withItemAtIndex(int index, SideNavItem item);
@@ -85,9 +97,7 @@ public interface SideNavItemConfigurator<B extends SideNavItemConfigurator<B>>
     /**
      * Appends a small rounded badge (count or short label, e.g. {@code "17"}, {@code "NEW"})
      * to the trailing edge of the item, replacing any previously set suffix component.
-     * Styled via the {@code .sidenav-item__badge} CSS class and colored using the
-     * {@code --sidenav-badge-bg} custom property, so it automatically follows the
-     * active {@link com.iyensoft.vaadin.flow.components.ShellColor} theme, if any.
+     * Styled via the {@code .sidenav-item__badge} CSS class and the active Aura theme.
      *
      * @param text badge text (not null/blank — pass {@code null} or empty to remove any badge)
      * @return this configurator

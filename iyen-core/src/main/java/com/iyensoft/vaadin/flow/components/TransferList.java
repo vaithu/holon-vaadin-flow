@@ -21,20 +21,20 @@ import java.util.*;
  *
  * <h3>Layout</h3>
  * <pre>
- * Œ€€€€€€€€€€€€€€€€€€€€€  Œ€€€  Œ€€€€€€€€€€€€€€€€€€€€€
- *  Available      [5]     â†’    Selected       [2]
- * €€€€€€€€€€€€€€€€€€€€€   â†’â†’  €€€€€€€€€€€€€€€€€€€€€
+ * €  €  €
+ *  Available      [5]         Selected       [2]
+ *     €
  *  [âœ“] Coffee Table       â†    [ ] Sofa
  *  [ ] Storage Cabinet    â†â†   [ ] Area Rug
- *  [âœ“] Dining Set        ”€€€˜  ”€€€€€€€€€€€€€€€€€€€€€˜
- * ”€€€€€€€€€€€€€€€€€€€€€˜
+ *  [âœ“] Dining Set        ˜  ˜
+ * ˜
  * </pre>
  *
  * <ul>
- *   <li>{@code â†’}   move highlighted items from Available â†’ Selected</li>
- *   <li>{@code â†’â†’}  move all Available â†’ Selected</li>
- *   <li>{@code â†}   move highlighted items from Selected â†’ Available</li>
- *   <li>{@code â†â†}  move all Selected â†’ Available</li>
+ *   <li>{@code }   move highlighted items from Available  Selected</li>
+ *   <li>{@code }  move all Available  Selected</li>
+ *   <li>{@code â†}   move highlighted items from Selected  Available</li>
+ *   <li>{@code â†â†}  move all Selected  Available</li>
  * </ul>
  *
  * <h3>Usage</h3>
@@ -54,7 +54,7 @@ import java.util.*;
  * }</pre>
  *
  * <p>All visual styling is defined in {@code transfer-list.css}.
- * No inline styles or Lumo tokens are used in Java.</p>
+ * No inline styles or theme tokens are used in Java.</p>
  *
  * @see TransferItem
  * @see TransferListBuilder
@@ -65,7 +65,7 @@ public class TransferList extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    // €€ Internal state €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Internal state
 
     /** Items currently shown in the left (available) panel. */
     private final List<TransferItem> availableItems = new ArrayList<>();
@@ -79,7 +79,7 @@ public class TransferList extends Div {
     /** IDs of items currently highlighted (row-selected) in the selected panel. */
     private final Set<String> highlightedSelected = new LinkedHashSet<>();
 
-    // €€ UI references €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  UI references €
 
     private final Div availableListDiv;
     private final Div selectedListDiv;
@@ -102,7 +102,7 @@ public class TransferList extends Div {
     private final Button moveLeftBtn;
     private final Button moveAllLeftBtn;
 
-    // €€ Constructor €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Constructor €
 
     /**
      * Creates an empty {@code TransferList} with default "Available" / "Selected" titles.
@@ -110,7 +110,7 @@ public class TransferList extends Div {
     public TransferList() {
         addClassName("transfer-list");
 
-        // €€ Left panel (Available) €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Left panel (Available)
         availableTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Available", "transfer_list.available_title"))
                 .styleName("transfer-list__panel-title").build();
@@ -125,7 +125,7 @@ public class TransferList extends Div {
         availablePanel.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Available items", "transfer_list.available_region_aria"));
 
-        // €€ Controls column €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Controls column €
         moveRightBtn = buildCtrlButton(VaadinIcon.ANGLE_RIGHT,
                 LocalizationProvider.localize("Move selected items to the right", "transfer_list.move_right_aria"));
         moveAllRightBtn = buildCtrlButton(VaadinIcon.ANGLE_DOUBLE_RIGHT,
@@ -145,7 +145,7 @@ public class TransferList extends Div {
         Div toLeftGroup = Components.div().add(moveLeftBtn, moveAllLeftBtn).styleName("transfer-list__ctrl-group").build();
         Div controls = Components.div().add(toRightGroup, sep, toLeftGroup).styleName("transfer-list__controls").build();
 
-        // €€ Right panel (Selected) €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Right panel (Selected)
         selectedTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Selected", "transfer_list.selected_title"))
                 .styleName("transfer-list__panel-title").build();
@@ -160,7 +160,7 @@ public class TransferList extends Div {
         selectedPanel.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Selected items", "transfer_list.selected_region_aria"));
 
-        // €€ Assembly €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+        //  Assembly
         add(availablePanel, controls, selectedPanel);
 
         // Initial render
@@ -169,7 +169,7 @@ public class TransferList extends Div {
         updateCounters();
     }
 
-    // €€ Public API €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Public API
 
     /**
      * Sets the initial items in the "Available" (left) panel.
@@ -276,7 +276,7 @@ public class TransferList extends Div {
         return addListener(TransferEvent.class, listener);
     }
 
-    // €€ Static factory €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Static factory
 
     /**
      * Returns a new Holon fluent {@link TransferListBuilder}.
@@ -295,7 +295,7 @@ public class TransferList extends Div {
         return TransferListBuilder.create();
     }
 
-    // €€ Transfer operations €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Transfer operations €
 
     /**
      * Moves all highlighted items in the Available panel to the Selected panel.
@@ -351,7 +351,7 @@ public class TransferList extends Div {
         fireTransferEvent();
     }
 
-    // €€ Rendering €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Rendering €
 
     private void renderAvailableList() {
         availableListDiv.removeAll();
@@ -418,7 +418,7 @@ public class TransferList extends Div {
         moveAllLeftBtn.setEnabled(!selectedItems.isEmpty());
     }
 
-    // €€ Highlight toggles €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Highlight toggles €
 
     /**
      * PERFORMANCE: rather than tearing down and rebuilding every row in the
@@ -457,7 +457,7 @@ public class TransferList extends Div {
         if (!set.remove(id)) set.add(id);
     }
 
-    // €€ Utilities €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Utilities €
 
     /** Removes and returns all items whose id is in {@code highlighted}. */
     private static List<TransferItem> drainHighlighted(List<TransferItem> source, Set<String> highlighted) {
@@ -478,7 +478,7 @@ public class TransferList extends Div {
     private void fireTransferEvent() {
         fireEvent(new TransferEvent(this, false, List.copyOf(availableItems), List.copyOf(selectedItems)));
     }
-    // €€ Events €€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+    //  Events
 
     /**
      * Fired whenever items are transferred between the Available and Selected panels.

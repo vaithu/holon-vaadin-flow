@@ -17,6 +17,7 @@ package com.holonplatform.vaadin.flow.components.chartjs;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -70,11 +71,26 @@ public final class ChartJsDataset implements ChartJsJsonValue {
 		Builder data(Number... values);
 
 		/**
+		 * Set object-shaped data points, such as {@code {x, y}} scatter points or
+		 * {@code {x, y, r}} bubble points.
+		 * @param points data points
+		 * @return this
+		 */
+		Builder dataPoints(List<?> points);
+
+		/**
 		 * Vaadin Charts-like alias for {@link #data(Number...)}.
 		 * @param values data values
 		 * @return this
 		 */
 		Builder values(Number... values);
+
+		/**
+		 * Set the chart type for this dataset in a mixed chart.
+		 * @param type dataset chart type
+		 * @return this
+		 */
+		Builder type(ChartType type);
 
 		Builder backgroundColor(String... colors);
 
@@ -128,8 +144,20 @@ public final class ChartJsDataset implements ChartJsJsonValue {
 		}
 
 		@Override
+		public Builder dataPoints(List<?> points) {
+			ObjectUtils.argumentNotNull(points, "Dataset points must be not null");
+			return property("data", new ArrayList<>(points));
+		}
+
+		@Override
 		public Builder values(Number... values) {
 			return data(values);
+		}
+
+		@Override
+		public Builder type(ChartType type) {
+			ObjectUtils.argumentNotNull(type, "Dataset chart type must be not null");
+			return property("type", type.getChartTypeId());
 		}
 
 		@Override
@@ -190,6 +218,5 @@ public final class ChartJsDataset implements ChartJsJsonValue {
 	}
 
 }
-
 
 

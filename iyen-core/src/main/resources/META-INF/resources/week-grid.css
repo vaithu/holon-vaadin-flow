@@ -1,0 +1,205 @@
+/* ── WeekGridEditor ───────────────────────────────────────────────────────── */
+/* Hours per row and per day. Desktop: seven day columns. Phone: a day strip and the selected day's cells only. */
+
+.week-grid {
+    --wg-columns: minmax(140px, 1.6fr) repeat(7, minmax(60px, 1fr)) 72px 32px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--surface-0);
+    color: var(--text-primary);
+}
+
+.week-grid--readonly {
+    --wg-columns: minmax(140px, 1.6fr) repeat(7, minmax(60px, 1fr)) 72px;
+}
+
+.wg-days {
+    display: none;
+}
+
+.wg-line {
+    display: grid;
+    grid-template-columns: var(--wg-columns);
+    align-items: center;
+    column-gap: 8px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--zinc-200);
+}
+
+.wg-head {
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.wg-foot {
+    border-bottom: 0;
+    background: var(--surface-2);
+    font-weight: 600;
+}
+
+.wg-cell,
+.wg-total {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.wg-cell vaadin-number-field {
+    width: 100%;
+    padding: 0;
+}
+
+.wg-cell vaadin-number-field::part(input-field) {
+    text-align: right;
+}
+
+.wg-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wg-label__title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wg-label__detail {
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wg-over {
+    color: var(--err);
+}
+
+.wg-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.wg-add {
+    padding: 8px 12px;
+    border-top: 1px solid var(--zinc-200);
+}
+
+.wg-add vaadin-combo-box {
+    width: 100%;
+    max-width: 320px;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+    .wg-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: var(--native-space-xs);
+        padding: var(--native-space-s) var(--native-space-xs);
+        background: var(--surface-0);
+        border-bottom: var(--native-separator) solid var(--zinc-200);
+    }
+
+    .wg-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        min-height: var(--native-touch-target);
+        padding: var(--native-space-xs) 0;
+        border: 0;
+        border-radius: var(--native-radius-group);
+        background: transparent;
+        color: var(--text-primary);
+        font: inherit;
+    }
+
+    .wg-day__name {
+        color: var(--text-secondary);
+        font-size: var(--native-size-micro);
+        text-transform: uppercase;
+    }
+
+    .wg-day__number {
+        font-size: var(--native-size-l);
+        font-weight: var(--native-weight-strong);
+    }
+
+    .wg-day__total {
+        color: var(--text-secondary);
+        font-size: var(--native-size-nano);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .wg-day--selected {
+        background: var(--native-tonal);
+    }
+
+    .wg-day--selected .wg-day__name,
+    .wg-day--selected .wg-day__total {
+        color: var(--native-on-tonal);
+    }
+
+    /* the strip carries the day names, the table header is redundant */
+    .wg-head {
+        display: none;
+    }
+
+    .wg-line {
+        padding: var(--native-space-s) var(--native-gutter);
+        column-gap: var(--native-space-s);
+    }
+
+    .wg-label {
+        grid-column: 1;
+    }
+
+    .wg-cell {
+        display: none;
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* the selected day's cell takes the cell's place, the row total moves after it */
+    .week-grid[data-day="0"] .wg-cell[data-i="0"],
+    .week-grid[data-day="1"] .wg-cell[data-i="1"],
+    .week-grid[data-day="2"] .wg-cell[data-i="2"],
+    .week-grid[data-day="3"] .wg-cell[data-i="3"],
+    .week-grid[data-day="4"] .wg-cell[data-i="4"],
+    .week-grid[data-day="5"] .wg-cell[data-i="5"],
+    .week-grid[data-day="6"] .wg-cell[data-i="6"] {
+        display: block;
+    }
+
+    .wg-total {
+        grid-column: 3;
+        grid-row: 1;
+        color: var(--text-secondary);
+        font-size: var(--native-size-micro);
+    }
+
+    .wg-line > .wg-remove {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .week-grid {
+        --wg-columns: minmax(0, 1fr) 84px 52px 32px;
+    }
+
+    .week-grid.week-grid--readonly {
+        --wg-columns: minmax(0, 1fr) 64px 52px;
+    }
+
+    .wg-foot {
+        font-size: var(--native-size-l);
+    }
+}

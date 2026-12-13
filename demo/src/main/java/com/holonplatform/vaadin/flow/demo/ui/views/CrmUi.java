@@ -8,8 +8,10 @@ import java.util.Locale;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.Customer;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.MobileDetail.Tone;
+import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -63,18 +65,21 @@ final class CrmUi {
         return d.toDays() < 14 ? d.toDays() + "d ago" : d.toDays() / 7 + "w ago";
     }
 
-    static Tone tone(Customer c) {
+    static AccentColor tone(Customer c) {
         return switch (c.getStatus()) {
-        case Customer.STATUS_ACTIVE -> Tone.SUCCESS;
-        case Customer.STATUS_CHURN_RISK -> Tone.DANGER;
-        case Customer.STATUS_TRIAL -> Tone.WARNING;
-        default -> Tone.INFO;
+        case Customer.STATUS_ACTIVE -> AccentColor.SUCCESS;
+        case Customer.STATUS_CHURN_RISK -> AccentColor.ERROR;
+        case Customer.STATUS_TRIAL -> AccentColor.WARNING;
+        default -> AccentColor.INFO;
         };
     }
 
     /** Tone of the amount on a phone row: overdue accounts are flagged. */
-    static Tone amountTone(Customer c) {
-        return c.getOverdueDays() > 0 ? Tone.DANGER : Tone.NEUTRAL;
+    static AccentColor amountTone(Customer c) {
+        if (c.getOverdueDays() > 0) {
+            return AccentColor.ERROR;
+        }
+        return nz(c.getOpenAr()).signum() == 0 ? AccentColor.SUCCESS : null;
     }
 
     static String amountText(Customer c) {
@@ -85,12 +90,23 @@ final class CrmUi {
         return MobileDetail.tag(text, tone);
     }
 
-    static Component tabBar() {
-        return MobileDetail.tabBar()
-                .tab(VaadinIcon.HOME_O, "Home", false, null)
+    static void customersTabs(MobileTabBarBuilder tabs) {
+        tabs.tab(VaadinIcon.HOME_O, "Home", false, null)
                 .tab(VaadinIcon.USERS, "Customers", true, null)
-                .tab(VaadinIcon.CUBE, "Orders", false, null)
-                .build();
+                .tab(VaadinIcon.CUBE, "Orders", false, null);
+    }
+
+    static void quotationsTabs(MobileTabBarBuilder tabs) {
+        tabs.tab(VaadinIcon.HOME_O, "Home", false, null)
+                .tab(VaadinIcon.USERS, "Customers", false, null)
+                .tab(VaadinIcon.FILE_TEXT, "Quotes", true, null)
+                .tab(VaadinIcon.CUBE, "Orders", false, null);
+    }
+
+    static Component tabBar() {
+        MobileTabBarBuilder tabs = MobileDetail.tabBar();
+        customersTabs(tabs);
+        return tabs.build();
     }
 
     static Component iconButton(VaadinIcon icon, String label) {

@@ -3,22 +3,19 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
-import com.holonplatform.vaadin.flow.components.builders.FlexLayoutConfigurator;
-import com.holonplatform.vaadin.flow.components.css.BadgeColor;
-import com.holonplatform.vaadin.flow.components.css.BadgeShape;
-import com.holonplatform.vaadin.flow.components.css.BadgeSize;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.iyensoft.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.html.Image;
@@ -178,9 +175,9 @@ public abstract class AbstractMobileGridColumnConfigurator<
 
     @Override
     public C withBadgeAsPrimary(String text) {
-        return withBadgeAsPrimary(
-                new Badge(text, BadgeColor.NORMAL, BadgeSize.S, BadgeShape.PILL)
-        );
+        Badge badge = new Badge(text);
+        badge.addThemeVariants(BadgeVariant.SMALL);
+        return withBadgeAsPrimary(badge);
     }
 
     @Override
@@ -306,37 +303,6 @@ public abstract class AbstractMobileGridColumnConfigurator<
     @Override
     public C withAvatarAsPrimary(String name) {
         add(primary, new Avatar(name));
-        return getConfigurator();
-    }
-
-    /* -------------------------------------------------
-     * Custom configuration
-     * ------------------------------------------------- */
-
-    @Override
-    public C configurePrimary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator) {
-        ObjectUtils.argumentNotNull(configurator, "Configurator must not be null");
-        configurator.accept(FlexLayoutConfigurator.configure(primary));
-        show(primary);
-        return getConfigurator();
-    }
-
-    @Override
-    public C configureSecondary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator) {
-        ObjectUtils.argumentNotNull(configurator, "Configurator must not be null");
-        configurator.accept(FlexLayoutConfigurator.configure(secondary));
-        show(secondary);
-        return getConfigurator();
-    }
-
-    @Override
-    public C configureTertiary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator) {
-        ObjectUtils.argumentNotNull(configurator, "Configurator must not be null");
-        configurator.accept(FlexLayoutConfigurator.configure(tertiary));
-        show(tertiary);
         return getConfigurator();
     }
 

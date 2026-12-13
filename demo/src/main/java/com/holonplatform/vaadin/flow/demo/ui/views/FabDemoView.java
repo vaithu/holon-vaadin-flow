@@ -6,6 +6,8 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Fab;
 import com.iyensoft.vaadin.flow.components.FabMenu;
+import com.iyensoft.vaadin.flow.components.FabMenuItem;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -185,9 +187,10 @@ public class FabDemoView extends Div {
         row.getStyle().set("min-height", "260px").set("align-items", "flex-end");
 
         var menu = FabMenu.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY)
-                .item(VaadinIcon.EDIT, "Compose", e -> { })
-                .item(VaadinIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> { })
-                .item(VaadinIcon.UPLOAD, "Attach", e -> { })
+                .item(VaadinIcon.EDIT, "Compose", e -> UIUtils.showNotification("Compose selected"))
+                .item(VaadinIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> UIUtils.showNotification("Photo selected"))
+                .item(VaadinIcon.UPLOAD, "Attach", e -> UIUtils.showNotification("Attach selected"))
+                .item(FabMenuItem.of(VaadinIcon.TRASH, "Unavailable", e -> {}).enabled(false))
                 .build();
 
         row.add(menu);
@@ -215,7 +218,6 @@ public class FabDemoView extends Div {
                 """);
     }
 }
-
 
 
 

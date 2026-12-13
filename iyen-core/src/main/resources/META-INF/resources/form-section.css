@@ -13,5 +13,5 @@
 .form-section__label {
     font-size   : var(--font-size-s, 0.875rem);
     font-weight : 600;
-    color       : var(--color-text-secondary, var(--lumo-secondary-text-color));
+    color       : var(--color-text-secondary, var(--app-secondary-text-color));
 }

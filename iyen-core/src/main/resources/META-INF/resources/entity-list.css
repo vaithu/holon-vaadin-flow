@@ -1,0 +1,53 @@
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-m);
+  padding: 0 var(--entity-list-padding, var(--app-space-s));
+  margin: 0 auto;
+}
+
+.entity-list__card {
+  background: var(--entity-list-card-background, transparent);
+  border: 1px solid var(--app-contrast-10pct);
+  border-radius: var(--entity-list-card-radius, var(--app-border-radius-s));
+  overflow: hidden;
+}
+
+/* the row the user opened last, shown again when they return to the list */
+.entity-list__card .listing-bundle-grid::part(entity-last-opened) {
+  background: var(--app-primary-color-10pct);
+}
+
+.entity-list__card .listing-bundle-grid::part(first-column-cell entity-last-opened) {
+  box-shadow: inset 3px 0 0 var(--app-primary-color);
+}
+
+/* The view itself is the .app-view (EntityListBuilder.buildInto): a flex column that fills the content area,
+   so the grid card, and the grid inside it, take the remaining height. */
+@media (min-width: 768px) {
+  .app-view:has(> .entity-list) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .app-view > .entity-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .entity-list__card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .entity-list__card .listing-bundle-grid {
+    flex: 1 1 auto;
+    min-height: 16rem;
+  }
+}

@@ -89,6 +89,12 @@ public interface ButtonConfigurator<C extends ButtonConfigurator<C>> extends Com
 
 	C tertiaryInline();
 
+	/**
+	 * Styles this button as a text-only link action: small primary-coloured text with no border or background.
+	 * @return this
+	 */
+	C link();
+
 	C success();
 
 	C contrast();

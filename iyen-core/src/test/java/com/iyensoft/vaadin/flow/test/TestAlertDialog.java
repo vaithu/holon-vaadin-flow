@@ -39,6 +39,80 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TestAlertDialog {
 
+    private static Object slot(AlertDialog dialog, String name) throws Exception {
+        var field = AlertDialog.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(dialog);
+    }
+
+    @Test
+    void optionalContentIsNotCreatedUntilDeclaredAndIsDiscardedWhenCleared() throws Exception {
+        AlertDialog dialog = new AlertDialog();
+        String[] optional = {"header", "headerText", "titleEl", "descriptionEl", "iconWrapper",
+                "bodyEl", "secondaryActionButton", "closeButton"};
+        for (String name : optional) assertNull(slot(dialog, name), name);
+        assertNull(dialog.getElement().getAttribute("aria-labelledby"));
+        assertNull(dialog.getElement().getAttribute("aria-describedby"));
+        dialog.setDialogTitle("Confirm");
+        dialog.setDialogDescription("Are you sure?");
+        assertNotNull(dialog.getElement().getAttribute("aria-labelledby"));
+        assertNotNull(dialog.getElement().getAttribute("aria-describedby"));
+        dialog.addBodyContent(new Div());
+        dialog.setSecondaryAction("Archive", () -> {});
+        dialog.setCloseButtonVisible(true);
+        dialog.setDialogTitle("");
+        dialog.setDialogDescription("");
+        dialog.clearBodyContent();
+        dialog.clearSecondaryAction();
+        dialog.setCloseButtonVisible(false);
+        for (String name : optional) assertNull(slot(dialog, name), name);
+        assertNull(dialog.getElement().getAttribute("aria-labelledby"));
+        assertNull(dialog.getElement().getAttribute("aria-describedby"));
+        dialog.setDialogDescription("Restored");
+        assertEquals("Restored", dialog.getDialogDescription());
+        dialog.setDialogTitle("Restored title");
+        assertNotNull(slot(dialog, "header"));
+    }
+
+    @Test
+    void explicitButtonCustomizationSurvivesUnmounting() {
+        AlertDialog dialog = new AlertDialog();
+        var secondary = dialog.getSecondaryActionButton();
+        var close = dialog.getCloseButton();
+        assertTrue(secondary.getParent().isEmpty());
+        assertTrue(close.getParent().isEmpty());
+        secondary.setEnabled(false);
+        close.setEnabled(false);
+        dialog.setSecondaryAction("Archive", () -> {});
+        dialog.setCloseButtonVisible(true);
+        assertTrue(secondary.getParent().isPresent());
+        assertTrue(close.getParent().isPresent());
+        dialog.clearSecondaryAction();
+        dialog.setCloseButtonVisible(false);
+        assertTrue(secondary.getParent().isEmpty());
+        assertTrue(close.getParent().isEmpty());
+        dialog.setSecondaryAction("Archive again", () -> {});
+        dialog.setCloseButtonVisible(true);
+        assertSame(secondary, dialog.getSecondaryActionButton());
+        assertSame(close, dialog.getCloseButton());
+        assertFalse(secondary.isEnabled());
+        assertFalse(close.isEnabled());
+    }
+
+    @Test
+    void cancelVisibilityRemountsTheSameButtonInFooterOrder() {
+        AlertDialog dialog = new AlertDialog();
+        var cancel = dialog.getCancelButton();
+        dialog.setCancelButtonVisible(false);
+        assertTrue(cancel.getParent().isEmpty());
+        dialog.setSecondaryAction("Archive", () -> {});
+        dialog.setCancelButtonVisible(true);
+        assertSame(cancel, dialog.getCancelButton());
+        var footer = cancel.getParent().orElseThrow();
+        assertSame(cancel, footer.getChildren().findFirst().orElseThrow());
+        assertSame(dialog.getActionButton(), footer.getChildren().toList().getLast());
+    }
+
     // =========================================================================
     // Constructor & initial state
     // =========================================================================
@@ -160,8 +234,11 @@ class TestAlertDialog {
     @Test
     void setCancelText_string_updatesLabel() {
         AlertDialog dialog = new AlertDialog();
+        assertEquals(dialog.getCancelButton().getText(),
+                dialog.getCancelButton().getElement().getAttribute("aria-label"));
         dialog.setCancelText("No, go back");
-        assertNotNull(dialog);
+        assertEquals("No, go back", dialog.getCancelButton().getText());
+        assertEquals("No, go back", dialog.getCancelButton().getElement().getAttribute("aria-label"));
     }
 
     // =========================================================================
@@ -1083,5 +1160,3 @@ class TestAlertDialog {
                 .orElseThrow(() -> new AssertionError("AlertDialog has no direct child — wrapper not found"));
     }
 }
-
-

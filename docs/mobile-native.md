@@ -38,7 +38,7 @@ Work down this list. **Stop at the first one that answers your need** — each s
 ### Tier 1 — a plain CSS media query
 
 ```css
-.my-view .toolbar { display: flex; gap: var(--lumo-space-m); }
+.my-view .toolbar { display: flex; gap: var(--app-space-m); }
 
 @media (max-width: 767px) {
   .my-view .toolbar { flex-direction: column; }
@@ -261,6 +261,4 @@ viewport with it.
 4. Platform-specific? Key off `html[data-platform="ios"]` / `html[data-platform="android"]`.
 5. Full-height? Use `dvh`, not `vh` — `vh` ignores the collapsing mobile browser toolbar.
 6. Hiding something? Only ever set `display: none`. Never set a positive `display` on a web component — you will clobber the value the component defines for itself.
-
-
 

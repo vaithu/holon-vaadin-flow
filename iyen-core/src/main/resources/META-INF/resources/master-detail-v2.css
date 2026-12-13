@@ -12,7 +12,8 @@
  * Dynamic accent colour
  * ─────────────────────
  * --mdl-selected-accent and --mdl-selected-bg are CSS custom properties defined on
- * .master-detail-container.  Swap them per-item by adding a pre-defined accent class
+ * .master-detail-container, defaulting to the current theme's primary colour.
+ * Swap them per-item by adding a pre-defined accent class
  * (e.g. "mdl-accent--success") to the container via Java — the builder wires this
  * automatically when withAccentColorProvider(...) is configured.
  *
@@ -23,10 +24,43 @@
  *   3. ORDER  — reset rules appear first; accent rules appear second.
  */
 
+.master-detail-container .mdl-master-tree {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .master-detail-container .mdl-master-tree {
+        order: 3;
+        border: 0;
+        border-radius: 0;
+        font-size: 12px;
+        --vaadin-grid-cell-padding: 7px 8px;
+    }
+
+    .master-detail-container .mdl-master-tree::part(cell) {
+        min-height: 32px;
+        border: 0;
+    }
+
+    .master-detail-container .mdl-master-tree::part(selected-row-cell),
+    .master-detail-container .mdl-master-tree::part(mdl-ancestor) {
+        background-color: var(--brand-50);
+        color: var(--brand-600);
+        font-weight: 600;
+    }
+
+    .master-detail-container .mdl-master-tree::part(first-column-cell selected-row-cell),
+    .master-detail-container .mdl-master-tree::part(first-column-cell mdl-ancestor) {
+        box-shadow: inset 3px 0 var(--brand-600);
+    }
+}
+
 .master-detail-container {
-    --mdl-selected-accent: #1864ff;
-    --mdl-selected-bg: rgba(24, 100, 255, 0.08);
-    --mdl-selected-hover-bg: rgba(24, 100, 255, 0.15);
+    --mdl-selected-accent: var(--app-primary-color);
+    --mdl-selected-bg: color-mix(in srgb, var(--mdl-selected-accent) 8%, transparent);
+    --mdl-selected-hover-bg: color-mix(in srgb, var(--mdl-selected-accent) 15%, transparent);
     --mdl-master-width: 340px;
 
     display: flex;
@@ -170,7 +204,7 @@
 }
 
 .mdl-master-grid::part(selected-row-cell) {
-    --vaadin-grid-cell-background: transparent;
+    --vaadin-grid-cell-background-color: transparent;
     color: inherit;
     font-weight: inherit;
     box-shadow: none;
@@ -182,7 +216,7 @@
 
 /*
  * Full-row hover tint — mirrors the mock-up's `.mli:hover { background:
- * var(--surface-2) }`. Setting --vaadin-grid-cell-background on the row
+ * var(--surface-2) }`. Setting --vaadin-grid-cell-background-color on the row
  * (rather than a literal background on ::part(body-cell) directly) lets the
  * value cascade/inherit down to every cell in the row, including the
  * auto-added checkbox column, so the whole row tints together — not just
@@ -193,12 +227,12 @@
  * declaration; falls back to the plain surface colour when not hovered.
  */
 .mdl-master-grid::part(row):hover {
-    --vaadin-grid-cell-background: var(--surface-2, #f8fafc);
+    --vaadin-grid-cell-background-color: var(--surface-2, #f8fafc);
 }
 
 .mdl-master-grid::part(body-cell) {
     border-bottom: 1px solid var(--line-soft, #eef1f6);
-    background: var(--vaadin-grid-cell-background, var(--surface-0, #ffffff));
+    background: var(--vaadin-grid-cell-background-color, var(--surface-0, #ffffff));
     color: var(--text-strong, #0f1b2d);
     padding-top: 0;
     padding-bottom: 0;
@@ -238,7 +272,7 @@
  * specificity, later rule) — true grid selection stays visually dominant.
  */
 .mdl-master-grid::part(mdl-active) {
-    background-color: var(--primary-soft, #e6f1fb);
+    background-color: var(--brand-50);
 }
 
 /*
@@ -247,7 +281,7 @@
  * Vaadin's shadow-internal background styles.
  */
 .mdl-master-grid::part(mdl-selected) {
-    background-color: var(--mdl-selected-bg, rgba(24, 100, 255, 0.08));
+    background-color: var(--mdl-selected-bg);
 }
 
 /*
@@ -273,7 +307,7 @@
  *   CSS:   .green-highlight { --mdl-selected-accent: var(--ok, #16a34a); }
  */
 vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
-    box-shadow: inset 4px 0 0 var(--mdl-selected-accent, #1864ff);
+    box-shadow: inset 4px 0 0 var(--mdl-selected-accent);
 }
 
 .listing-bundle {
@@ -331,7 +365,7 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    background: var(--lumo-base-color, #fff);
+    background: var(--app-base-color, #fff);
 }
 
 .mdl-push-body {
@@ -344,5 +378,240 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     display: flex;
     align-items: center;
     padding: 4px 8px;
-    border-bottom: 1px solid var(--lumo-contrast-10pct, rgba(0, 0, 0, .1));
+    border-bottom: 1px solid var(--app-contrast-10pct, rgba(0, 0, 0, .1));
+}
+
+/*
+ * Master pane rows built from a phone row (withAvatar/withVendor/withMetaRef/withAmount): one compact line pair
+ * instead of the stacked card. Avatar on the left across both lines, name and amount on line 1, the reference
+ * and status on line 2.
+ */
+@media (min-width: 768px) {
+    .master-detail-container .mli {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: var(--sp-2);
+        row-gap: 0;
+        padding: var(--sp-3) var(--sp-4);
+    }
+    /* The mock-up's flat list: hairline rows on the pane, no card around the grid, no cell padding on top of the row's */
+    .master-detail-container .mdl-master-grid {
+        border-radius: 0;
+        box-shadow: none;
+        border: 0;
+    }
+    .master-detail-container .mdl-master-grid vaadin-grid-cell-content {
+        padding: 0;
+    }
+    /* Pane head: title on 14/16/10, filters on 8/16/10 in one scrolling row of small chips */
+    .master-view .material-header--small {
+        padding: var(--sp-4) var(--sp-4) var(--sp-2);
+    }
+    .master-view .chip-group {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: var(--sp-2);
+        padding: var(--sp-2) var(--sp-4);
+        border-bottom: var(--border-subtle);
+        scrollbar-width: none;
+    }
+    .master-view .chip-group .chip-btn {
+        flex: none;
+        font-size: var(--font-size-xs);
+        font-weight: 500;
+        padding: var(--sp-1) var(--sp-3);
+        gap: var(--sp-1);
+        min-height: 0;
+    }
+    .master-view .chip-group .chip-count {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+    }
+    /* The mock-up's order: title, search, filter chips, list */
+    .master-view-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    .master-view-content > .listing-bundle {
+        display: contents;
+    }
+    .master-view-content > .material-header {
+        order: 0;
+        min-height: 0;
+        padding: var(--sp-4) var(--sp-4) var(--sp-2);
+        border-bottom: 0;
+    }
+    .master-view .grid-toolbar {
+        order: 1;
+        min-height: 0;
+        padding: 0 var(--sp-4) var(--sp-2);
+    }
+    .master-view .grid-toolbar .grid-toolbar__row {
+        padding: 0;
+        min-height: 0;
+    }
+    .master-view .grid-toolbar .grid-toolbar__search {
+        padding: 0;
+        --vaadin-input-field-height: var(--field-h-sm);
+    }
+    .master-view-content > .chip-group {
+        order: 2;
+        margin-top: 0;
+        border-top: var(--border-subtle);
+    }
+    .master-view-content .mdl-master-grid {
+        order: 3;
+        flex: 1 1 0;
+        min-height: 0;
+    }
+    .master-detail-container .mli > .mli-top,
+    .master-detail-container .mli > .mli-bot {
+        display: contents;
+    }
+    .master-detail-container .mli .mli-av {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: var(--sp-8);
+        height: var(--sp-8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        background: var(--brand-50);
+        color: var(--brand-700);
+    }
+    .master-detail-container .mli .mli-vendor {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .master-detail-container .mli .mli-meta {
+        grid-column: 2;
+        grid-row: 2;
+        margin: 0;
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .master-detail-container .mli .mli-amt {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+    .master-detail-container .mli .mli-status {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+    }
+}
+
+/*
+ * Desktop detail pane (beside the master), shaped like the customer-detail mock-up: tabs on a white bar, a body
+ * on 20/24 with 16px between blocks, panels as cards with a head row, and small label-above-value fields.
+ */
+/* The lazy-tabs container only hosts the tab content, which carries its own padding. */
+.entity-detail__body-content > .d-body {
+    padding: 0;
+    gap: 0;
+}
+
+@media (min-width: 768px) {
+    .detail-view .entity-detail__tabs {
+        margin: var(--vaadin-padding-m, 12px) 0 0;
+        border-radius: 0;
+        padding-inline: var(--sp-6);
+        width: auto !important; /* the lazy tabs set 100% inline, which overflows its side margins */
+    }
+    .detail-view .entity-detail__overview,
+    .detail-view .entity-detail__content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        align-items: start;
+        gap: var(--sp-4);
+        padding: var(--sp-5) var(--sp-6);
+    }
+    /* Panels sit side by side when there is room; anything else (strip, tabs, custom blocks) spans the row. */
+    .detail-view .entity-detail__overview > :not(.iyen-panel),
+    .detail-view .entity-detail__content > :not(.iyen-panel) {
+        grid-column: 1 / -1;
+    }
+    .detail-view .entity-detail__overview .hstrip {
+        border-radius: var(--radius-lg);
+        padding: var(--sp-4) var(--sp-5);
+        margin: 0;
+    }
+    .detail-view .entity-detail__overview .iyen-panel {
+        margin: 0;
+        background: var(--surface-0);
+        border: var(--border-default);
+        border-radius: min(var(--radius-lg), 1rem);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .detail-view .entity-detail__overview .iyen-panel .panel-header {
+        padding: var(--sp-3) var(--sp-4);
+        border-bottom: var(--border-subtle);
+        background: var(--surface-1, transparent);
+    }
+    .detail-view .entity-detail__overview .iyen-panel .panel-title {
+        margin: 0;
+        font-size: var(--font-size-md);
+        font-weight: 600;
+    }
+    .detail-view .entity-detail__overview .iyen-panel .panel-content {
+        padding: var(--sp-4);
+    }
+    .detail-view .kv-list--fields {
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        row-gap: var(--sp-4);
+        column-gap: var(--sp-5);
+    }
+    .detail-view .kv-list--fields .kv-item {
+        gap: var(--sp-1);
+    }
+    .detail-view .kv-list--fields .kv-key {
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+    .detail-view .kv-list--fields .kv-value {
+        font-size: var(--font-size-md);
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    /* Header: the avatar is a 64px rounded square, tags are square-cornered */
+    .detail-view .material-header__media vaadin-avatar {
+        width: calc(var(--sp-8) * 2);
+        height: calc(var(--sp-8) * 2);
+        border-radius: var(--radius-lg);
+        background: var(--brand-500);
+        color: var(--text-inverse);
+        --vaadin-avatar-size: calc(var(--sp-8) * 2);
+        font-size: var(--font-size-lg);
+        box-shadow: var(--shadow-sm);
+    }
+}
+
+/* Decision buttons (Accept / Reject) in the desktop detail header */
+.detail-view .entity-detail__decision--success {
+    --vaadin-button-background: var(--ok);
+    background-color: var(--ok) !important;
+}
+.detail-view .entity-detail__decision--danger {
+    --vaadin-button-background: var(--err);
+    background-color: var(--err) !important;
+}
+.detail-view .entity-detail__decision--warning {
+    --vaadin-button-background: var(--warn);
+    background-color: var(--warn) !important;
 }

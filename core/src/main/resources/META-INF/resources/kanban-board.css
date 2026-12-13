@@ -83,7 +83,7 @@
     border-radius: 0.5rem;
     padding: 0.75rem;
     box-sizing: border-box;
-    background: #f8fafc;    /* default neutral lane — overridden by semantic variants */
+    background: var(--surface-2, #f8fafc);    /* default neutral lane — overridden by semantic variants */
 }
 
 @media (min-width: 640px) {
@@ -147,8 +147,8 @@
     border-radius: 9999px;
     flex-shrink: 0;
     /* Default tinted badge — neutral slate */
-    background: #e2e8f0;
-    color:      #334155;
+    background: var(--zinc-200, #e2e8f0);
+    color:      var(--text-primary, #334155);
 }
 
 /* -----------------------------------------------------------------------
@@ -166,40 +166,29 @@
  *   2. Tints the count badge and the column title to match.
  * ----------------------------------------------------------------------- */
 
-/* default / neutral — slate-50 lane */
-.kanban-board-column.kanban-col-default                              { background: #f8fafc; }
-.kanban-board-column.kanban-col-default .kanban-board-column-count   { background: #e2e8f0; color: #334155; }
-.kanban-board-column.kanban-col-default .kanban-board-column-title   { color: #334155; }
+/* Lanes share one calm neutral surface; the status shows only as a slim accent
+ * bar on top and a softly tinted title/count, so the board reads as refined, not loud. */
+.kanban-board-column {
+    --kb-accent: var(--text-secondary, #94a3b8);
+    background: var(--surface-2, #f6f7f9);
+    border: 1px solid color-mix(in srgb, var(--kb-accent) 14%, transparent);
+    border-top: 3px solid var(--kb-accent);
+}
+.kanban-board-column .kanban-board-column-count {
+    background: color-mix(in srgb, var(--kb-accent) 16%, transparent);
+    color: var(--kb-accent);
+}
+.kanban-board-column .kanban-board-column-title { color: var(--text-primary, #334155); }
 
-/* info / in-progress — violet-50 lane */
-.kanban-board-column.kanban-col-info                                 { background: #f5f3ff; }
-.kanban-board-column.kanban-col-info .kanban-board-column-count      { background: #ede9fe; color: #4c1d95; }
-.kanban-board-column.kanban-col-info .kanban-board-column-title      { color: #4c1d95; }
-
-/* warning / in-review — amber-50 lane */
-.kanban-board-column.kanban-col-warning                              { background: #fffbeb; }
-.kanban-board-column.kanban-col-warning .kanban-board-column-count   { background: #fef3c7; color: #92400e; }
-.kanban-board-column.kanban-col-warning .kanban-board-column-title   { color: #92400e; }
-
-/* success / done — green-50 lane */
-.kanban-board-column.kanban-col-success                              { background: #f0fdf4; }
-.kanban-board-column.kanban-col-success .kanban-board-column-count   { background: #d1fae5; color: #065f46; }
-.kanban-board-column.kanban-col-success .kanban-board-column-title   { color: #065f46; }
-
-/* error / blocked — red-50 lane */
-.kanban-board-column.kanban-col-error                                { background: #fef2f2; }
-.kanban-board-column.kanban-col-error .kanban-board-column-count     { background: #fee2e2; color: #991b1b; }
-.kanban-board-column.kanban-col-error .kanban-board-column-title     { color: #991b1b; }
+.kanban-board-column.kanban-col-default { --kb-accent: var(--text-secondary, #64748b); }
+.kanban-board-column.kanban-col-info    { --kb-accent: var(--violet-text, #6d5bd0); }
+.kanban-board-column.kanban-col-warning { --kb-accent: var(--warn-text, #c98a1b); }
+.kanban-board-column.kanban-col-success { --kb-accent: var(--ok-text, #2f9e6f); }
+.kanban-board-column.kanban-col-error   { --kb-accent: var(--err-text, #d0524f); }
 
 /* -----------------------------------------------------------------------
  * Dark-mode column lane overrides
  * ----------------------------------------------------------------------- */
-[theme~="dark"] .kanban-board-column                                 { background: #1e293b; }
-[theme~="dark"] .kanban-board-column.kanban-col-default              { background: #1e293b; }
-[theme~="dark"] .kanban-board-column.kanban-col-info                 { background: #1e1b4b; }
-[theme~="dark"] .kanban-board-column.kanban-col-warning              { background: #292110; }
-[theme~="dark"] .kanban-board-column.kanban-col-success              { background: #052e16; }
-[theme~="dark"] .kanban-board-column.kanban-col-error                { background: #2d0a0a; }
 
 /* -----------------------------------------------------------------------
  * Card status badge — inline tinted chip for use inside KanbanCardRenderer
@@ -224,11 +213,11 @@
     white-space:   nowrap;
 }
 
-.kanban-status-badge--default    { background: #e2e8f0; color: #334155; }
-.kanban-status-badge--info       { background: #ede9fe; color: #4c1d95; }
-.kanban-status-badge--warning    { background: #fef3c7; color: #92400e; }
-.kanban-status-badge--success    { background: #d1fae5; color: #065f46; }
-.kanban-status-badge--error      { background: #fee2e2; color: #991b1b; }
+.kanban-status-badge--default    { background: var(--zinc-200, #e2e8f0); color: var(--text-primary, #334155); }
+.kanban-status-badge--info       { background: var(--violet-light, #ede9fe); color: var(--violet-text, #4c1d95); }
+.kanban-status-badge--warning    { background: var(--warn-light, #fef3c7); color: var(--warn-text, #92400e); }
+.kanban-status-badge--success    { background: var(--ok-light, #d1fae5); color: var(--ok-text, #065f46); }
+.kanban-status-badge--error      { background: var(--err-light, #fee2e2); color: var(--err-text, #991b1b); }
 
 /* -----------------------------------------------------------------------
  * Column options button (touch target: 44 px)
@@ -291,17 +280,19 @@
 .kanban-board-card {
     display: block;
     background: var(--surface-0, #ffffff);    /* white card floats above the tinted column lane */
-    border: 1px solid var(--zinc-200, #e4e4e7);
-    border-radius: 0.375rem;
-    padding: 0.75rem;
+    border: 1px solid var(--zinc-200, #e8eaee);
+    border-radius: 0.625rem;
+    padding: 0.875rem;
     box-sizing: border-box;
     cursor: grab;
-    transition: box-shadow 120ms ease, border-color 120ms ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
 }
 
 .kanban-board-card:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    border-color: var(--text-secondary, #71717a);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10);
+    border-color: color-mix(in srgb, var(--brand-500, #2563eb) 35%, transparent);
+    transform: translateY(-1px);
 }
 
 .kanban-board-card:active {
@@ -312,11 +303,6 @@
 .kanban-board-card:focus-visible {
     outline        : 2px solid var(--brand-500, #2563eb);
     outline-offset : 2px;
-}
-
-[theme~="dark"] .kanban-board-card {
-    background: #0f172a;
-    border-color: #334155;
 }
 
 /* -----------------------------------------------------------------------
@@ -343,6 +329,47 @@
 .kanban-board-card-action-edit,
 .kanban-board-card-action-delete {
     font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--text-secondary, #64748b);
+    border: 1px solid var(--zinc-200, #e2e8f0);
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.kanban-board-card-action-open:hover,
+.kanban-board-card-action-edit:hover {
+    background: color-mix(in srgb, var(--brand-500, #2563eb) 10%, transparent);
+    color: var(--brand-text);
+    border-color: color-mix(in srgb, var(--brand-500, #2563eb) 30%, transparent);
+}
+
+.kanban-board-card-action-delete:hover {
+    background: color-mix(in srgb, var(--err-text, #d0524f) 10%, transparent);
+    color: var(--err-text, #d0524f);
+    border-color: color-mix(in srgb, var(--err-text, #d0524f) 30%, transparent);
+}
+
+/* Add-card + options: quiet ghost buttons */
+.kanban-board-column-add-card > vaadin-button,
+.kanban-board-column-add-card > button {
+    border-radius: 0.5rem;
+    border: 1px dashed color-mix(in srgb, var(--text-secondary, #64748b) 40%, transparent);
+    background: transparent;
+    color: var(--text-secondary, #64748b);
+    transition: background 140ms ease, color 140ms ease;
+}
+
+.kanban-board-column-add-card > vaadin-button:hover,
+.kanban-board-column-add-card > button:hover {
+    background: color-mix(in srgb, var(--brand-500, #2563eb) 8%, transparent);
+    color: var(--brand-text);
+}
+
+.kanban-board-column-options > vaadin-button,
+.kanban-board-column-options > button {
+    border-radius: 0.5rem;
+    color: var(--text-secondary, #64748b);
 }
 
 /* -----------------------------------------------------------------------

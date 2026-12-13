@@ -50,7 +50,24 @@ public class SessionLocalizationInitializer implements VaadinServiceInitListener
 		final VaadinService service = event.getSource();
 
 		service.addSessionInitListener(e -> localize(e.getSession(), e.getSession().getLocale(), null));
-		service.addUIInitListener(e -> initBrowserTimeZone(e.getUI()));
+		service.addUIInitListener(e -> {
+			configureLoadingIndicator(e.getUI());
+			initBrowserTimeZone(e.getUI());
+		});
+	}
+
+	/**
+	 * Delay the top progress bar. Vaadin shows it once a server round trip has been pending for 450 ms (the default),
+	 * and a route change is always one round trip: UIDL request, lazily loaded component stylesheets, then the first
+	 * chunk of the lazy data. Over a cloud network that easily exceeds 450 ms, so the bar flashed on every navigation.
+	 * Now it only appears for genuinely slow requests; data components show their own loading state meanwhile.
+	 * @param ui The UI being initialized
+	 */
+	private static void configureLoadingIndicator(UI ui) {
+		final var indicator = ui.getLoadingIndicatorConfiguration();
+		indicator.setFirstDelay(1500);
+		indicator.setSecondDelay(3000);
+		indicator.setThirdDelay(10000);
 	}
 
 	/**

@@ -159,6 +159,15 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         void onItemCount(int count);
     }
 
+    /**
+     * The "Reached end of data" toast is shown only after the user searched,
+     * filtered or navigated pages, not for a partial first load.
+     */
+    private boolean endNotificationArmed;
+
+    /** True once the first page has been rendered; resets before that are not user actions. */
+    private boolean initialLoadDone;
+
     /** Optional listener set by {@link ListingBundle} to track empty state. */
     private ItemCountListener itemCountListener;
 
@@ -246,6 +255,7 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         if (managedDataView == null)
             return;
         currentPageOffset[0] = 0;
+        endNotificationArmed = initialLoadDone;
         final UI currentUi = UI.getCurrent();
 
         if (!paginatedMode) {
@@ -253,6 +263,9 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             // setItemCountCallback call (e.g. from applyPageSize or a stale
             // paginated-mode fetch) cannot silently cap visible rows.
             managedDataView.setItemCountUnknown();
+            // a narrow search ends the scroll at its few rows; the estimate brings the full range back
+            managedDataView.setItemCountEstimate(1000);
+            itemCountCapped.markApplied(Boolean.FALSE);
         } else {
             managedDataView.setItemCountCallback(cq -> currentPageSz[0]);
             itemCountCapped.markApplied(Boolean.FALSE);
@@ -356,6 +369,7 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             if (paginatedMode) {
                 if (paginationBar != null) {
                     paginationBar.setHasNextPage(next);
+                    paginationBar.pageFetched(actualCount);
                 }
                 // Partial page: update count so subsequent renders don't show blanks,
                 // and notify user they've reached the end. Routed through
@@ -363,17 +377,28 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
                 // capped/full state has not actually changed — re-setting an equivalent
                 // callback re-entrantly from within this very fetch callback makes
                 // Vaadin schedule a redundant extra data request (see guard javadoc).
-                if (actualCount < currentPageSz[0] && actualCount > 0) {
+                if (actualCount < currentPageSz[0]) {
+                    // An empty page caps the count at zero as well, so the grid has no rows and shows its empty state
+                    // instead of a page of blank ones. A filter change or a page change restores the full count.
                     itemCountCapped.applyIfChanged(Boolean.TRUE,
                             capped -> managedDataView.setItemCountCallback(cq -> lastFetchedCount[0]));
-                    Notification.show(
-                            "Reached end of data", 2000,
-                            Notification.Position.BOTTOM_CENTER);
+                    if (actualCount > 0 && endNotificationArmed && initialLoadDone) {
+                        endNotificationArmed = false;
+                        Notification.show(
+                                "Reached end of data", 2000,
+                                Notification.Position.BOTTOM_CENTER);
+                    }
                 } else if (actualCount == currentPageSz[0]) {
                     itemCountCapped.applyIfChanged(Boolean.FALSE,
                             capped -> managedDataView.setItemCountCallback(cq -> currentPageSz[0]));
                 }
+            } else if (actualCount == 0 && q.getOffset() == 0) {
+                // Virtual-scroll mode: nothing at the top means nothing at all. Fix the count at zero so the grid shows
+                // its empty state rather than blank rows; the next filter change re-asserts the unknown count.
+                itemCountCapped.applyIfChanged(Boolean.TRUE,
+                        capped -> managedDataView.setItemCountCallback(cq -> 0));
             }
+            initialLoadDone = true;
             return rows.stream().limit(limit);
         });
 
@@ -390,12 +415,15 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             // On page navigation: update offset and reload data
             paginationBar.addPageChangeListener(page -> {
                 currentPageOffset[0] = (page - 1) * currentPageSz[0];
+                endNotificationArmed = initialLoadDone;
                 // Restore full page count so the grid requests a full page of items.
                 // Without this, navigating back from a partial last page would still
                 // use the reduced count, causing the same partial result + notification.
-                managedDataView.setItemCountCallback(cq -> currentPageSz[0]);
-                itemCountCapped.markApplied(Boolean.FALSE);
-                managedDataView.refreshAll();
+                if (paginatedMode) {
+                    managedDataView.setItemCountCallback(cq -> currentPageSz[0]);
+                    itemCountCapped.markApplied(Boolean.FALSE);
+                    managedDataView.refreshAll();
+                }
             });
             // Seed initial page count from the count supplier (if provided).
             // This avoids a DataProvider.size() call against a lazy provider that has

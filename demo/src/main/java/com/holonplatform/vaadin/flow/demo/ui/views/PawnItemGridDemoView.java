@@ -1,23 +1,19 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionMode;
-import com.holonplatform.vaadin.flow.components.css.BadgeColor;
-import com.holonplatform.vaadin.flow.components.css.BadgeShape;
-import com.holonplatform.vaadin.flow.components.css.BadgeSize;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.holonplatform.vaadin.flow.internal.lumo.GridColumns;
+import com.holonplatform.vaadin.flow.internal.utility.GridColumns;
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
 import com.iyensoft.vaadin.flow.components.KeyValuePairs;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
-import com.iyensoft.vaadin.flow.components.LineItemGrid;
-import com.iyensoft.vaadin.flow.components.PawnItemRow;
-import com.iyensoft.vaadin.flow.components.PawnItemRow.Category;
-import com.iyensoft.vaadin.flow.components.PawnItemRow.Condition;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
+import com.holonplatform.vaadin.flow.demo.ui.views.PawnItemRow.Category;
+import com.holonplatform.vaadin.flow.demo.ui.views.PawnItemRow.Condition;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -30,9 +26,8 @@ import java.util.List;
 
 /**
  * Demo page showing how {@link BeanListing} handles a pawn-broking
- * {@link PawnItemRow} — a deliberately different domain model from
- * {@link LineItemGrid} to illustrate that
- * {@code BeanListing} is more flexible: you simply supply a different
+ * {@link PawnItemRow}.
+ * {@code BeanListing} is flexible: you simply supply a different
  * bean class and configure the relevant columns via the fluent builder.
  * No new wrapper component is needed.
  *
@@ -243,11 +238,11 @@ public class PawnItemGridDemoView extends Div {
                 .withComponentColumn(row -> {
                     double ltv = row.getLtvPercent();
                     boolean exceeded = row.isLtvExceeded();
-                    return new Badge(
-                            String.format("%.0f%%", ltv),
-                            exceeded ? BadgeColor.ERROR : BadgeColor.SUCCESS,
-                            BadgeSize.S,
-                            BadgeShape.PILL);
+                    Badge badge = new Badge(String.format("%.0f%%", ltv));
+                    badge.addThemeVariants(
+                            BadgeVariant.SMALL,
+                            exceeded ? BadgeVariant.ERROR : BadgeVariant.SUCCESS);
+                    return badge;
                 })
                 .header("LTV %")
                 .width("90px")
@@ -261,17 +256,17 @@ public class PawnItemGridDemoView extends Div {
 
         return new DemoExample("Risk indicator — LTV badge via withComponentColumn", new Div(listing.getComponent(), legend), """
                 // withComponentColumn lets you render any Vaadin Component per row.
-                // Here a Badge with BadgeColor.ERROR signals an over-limit LTV ratio.
+                // Here a Vaadin Badge with the ERROR variant signals an over-limit LTV ratio.
 
                 listing = BeanListing.builder(PawnItemRow.class, true)
                     // ... headers + visible columns ...
                     .withComponentColumn(row -> {
                         boolean exceeded = row.isLtvExceeded();
-                        return new Badge(
-                            String.format("%.0f%%", row.getLtvPercent()),
-                            exceeded ? BadgeColor.ERROR : BadgeColor.SUCCESS,
-                            BadgeSize.S,
-                            BadgeShape.PILL);
+                        Badge badge = new Badge(String.format("%.0f%%", row.getLtvPercent()));
+                        badge.addThemeVariants(
+                            BadgeVariant.SMALL,
+                            exceeded ? BadgeVariant.ERROR : BadgeVariant.SUCCESS);
+                        return badge;
                     })
                     .header("LTV %").width("90px").add()
                     .build();
@@ -420,7 +415,6 @@ public class PawnItemGridDemoView extends Div {
         return pairs;
     }
 }
-
 
 
 

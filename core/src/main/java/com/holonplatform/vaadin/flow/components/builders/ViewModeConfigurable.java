@@ -17,7 +17,7 @@ import java.util.function.UnaryOperator;
  * so no additional per-builder state is required.</p>
  *
  * <pre>{@code
- * Components.button()
+ * ButtonBuilder.create()
  *     .viewMode(currentViewMode)
  *     .onMobile(b -> b.widthFull().styleName("compact"))
  *     .onDesktop(b -> b.width("240px"))
@@ -141,4 +141,3 @@ public interface ViewModeConfigurable<C extends ComponentConfigurator<C>> {
 	}
 
 }
-

@@ -11,7 +11,7 @@ import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 
-import com.vaadin.flow.theme.lumo.LumoIcon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -218,13 +218,13 @@ public final class WizardMockupFactory {
         // Cancel: for demo purposes, show a notification (in production: navigate away)
         cancelBtn.addClickListener(e -> {
             Notification n = Notification.show("Wizard cancelled");
-            n.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+            n.addThemeVariants(NotificationVariant.INFO);
         });
 
         WizardFrame wizard = WizardFrame.builder()
                 .configureHeader(header -> {
                                      Avatar avatar = new Avatar("New Customer");
-                                     avatar.addThemeVariants(AvatarVariant.LUMO_LARGE);
+                                     avatar.addThemeVariants(AvatarVariant.LARGE);
                                      header.addToLeading(avatar);
                                      header.setHeadline(
                                              createHeading()
@@ -257,7 +257,7 @@ public final class WizardMockupFactory {
                     ContactBean c = step1.getBean(false);
                     String name = blank(c.getFirstName()) + " " + blank(c.getLastName());
                     Notification n = Notification.show("Customer \"" + name.trim() + "\" created!");
-                    n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    n.addThemeVariants(NotificationVariant.SUCCESS);
                 })
                 .finishButton(b -> b.primary())
                 .build();
@@ -271,7 +271,7 @@ public final class WizardMockupFactory {
                 ContactBean c = step1.getBean(false);
                 String name = blank(c.getFirstName()) + " " + blank(c.getLastName());
                 Notification n = Notification.show("Customer \"" + name.trim() + "\" created!");
-                n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                n.addThemeVariants(NotificationVariant.SUCCESS);
             }
         });
 
@@ -284,7 +284,7 @@ public final class WizardMockupFactory {
                         Components.h3().text("New Customer").build(
                         ))
                 .add(
-                        Components.iconBadge(LumoIcon.PLUS.create())
+                        Components.iconBadge(VaadinIcon.PLUS.create())
                                 .size(IconBadge.Size.XS)
                                 .variant(Alert.Variant.INFO)
                                 .text("New")

@@ -2,7 +2,7 @@
 
 A generic summary/totals card made of stacked label/value [`TotalsRow`](totals-row.md)s,
 optionally ending with an emphasised grand-total row. Fully driven by CSS
-(`totals-card.css`); no inline styles or Lumo tokens are used.
+(`totals-card.css`); no inline styles or theme tokens are used.
 
 ## Class
 

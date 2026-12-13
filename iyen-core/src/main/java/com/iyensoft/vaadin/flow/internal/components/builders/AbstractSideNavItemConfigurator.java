@@ -7,6 +7,7 @@ import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.builders.SideNavItemConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.sidenav.SideNavItem;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.RouteParameters;
 
@@ -110,6 +111,12 @@ abstract class AbstractSideNavItemConfigurator<B extends SideNavItemConfigurator
     @Override
     public B withItems(SideNavItem... items) {
         rootItem.addItem(items);
+        return getConfigurator();
+    }
+
+    @Override
+    public B withLazyItems(SerializableSupplier<List<SideNavItem>> items) {
+        LazySideNavItems.install(rootItem, java.util.Objects.requireNonNull(items, "items"));
         return getConfigurator();
     }
 

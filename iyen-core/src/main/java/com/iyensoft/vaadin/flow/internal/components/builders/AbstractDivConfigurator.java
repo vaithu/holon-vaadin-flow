@@ -24,10 +24,10 @@ import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LayoutBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
-import com.holonplatform.vaadin.flow.internal.lumo.ColumnSpan;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
-import com.holonplatform.vaadin.flow.internal.lumo.Gap;
-import com.holonplatform.vaadin.flow.internal.lumo.RowSpan;
+import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
+import com.holonplatform.vaadin.flow.internal.utility.RowSpan;
 import com.iyensoft.vaadin.flow.components.Separator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
@@ -50,7 +50,7 @@ import java.util.function.Consumer;
 public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
         extends AbstractComponentConfigurator<Div, C> implements DivConfigurator<C> {
 
-    private final String backgroundColor = com.holonplatform.vaadin.flow.internal.lumo.Background.CONTRAST_10.getClassName();
+    private final String backgroundColor = com.holonplatform.vaadin.flow.internal.utility.Background.CONTRAST_10.getClassName();
     private boolean isGrid;
 
     public AbstractDivConfigurator(Div component) {

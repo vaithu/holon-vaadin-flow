@@ -9,7 +9,7 @@
      --sp-*         (spacing)
      --font-size-*  (typography scale)
    All tokens are defined in:
-     vaadin-shell-theme.css  (base + Lumo bridge)
+     vaadin-shell-theme.css  (base + App token bridge)
      brand-*.css             (brand palette)
    ============================================================ */
 

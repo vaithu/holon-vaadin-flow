@@ -35,7 +35,7 @@ public class CustomersMobilePreviewView extends Div implements BeforeEnterObserv
         StyleSheetSupport.require(this, "native-look.css");
         ui.getPage().executeJs("var d=document.documentElement;d.dataset.platform=$0;"
                 + "if($1==='dark'){d.setAttribute('theme','dark');}else{d.removeAttribute('theme');}"
-                + "document.body.style.margin='0';document.body.style.background='var(--native-page,var(--lumo-base-color))';",
+                + "document.body.style.margin='0';document.body.style.background='var(--native-page,var(--app-base-color))';",
                 ios ? "ios" : "android", theme);
 
         CustomersMobileView.Screen initial = switch (screen) {

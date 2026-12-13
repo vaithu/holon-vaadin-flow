@@ -14,12 +14,12 @@
     border-collapse: collapse;
     width: 100%;
     min-width: max-content;
-    color: var(--lumo-body-text-color);
+    color: var(--app-body-text-color);
 }
 
 .item-listing-matrix__table th,
 .item-listing-matrix__table td {
-    border: 1px solid var(--lumo-contrast-20pct);
+    border: 1px solid var(--app-contrast-20pct);
     padding: 0.5rem 0.75rem;
     text-align: left;
     white-space: nowrap;
@@ -27,12 +27,12 @@
 
 .item-listing-matrix__table thead th,
 .item-listing-matrix__table tbody th {
-    background: var(--lumo-contrast-5pct);
+    background: var(--app-contrast-5pct);
     font-weight: 600;
 }
 
 .item-listing-matrix__table tbody tr:nth-child(even) {
-    background: var(--lumo-contrast-5pct);
+    background: var(--app-contrast-5pct);
 }
 
 .item-listing-matrix .pagination > ul {

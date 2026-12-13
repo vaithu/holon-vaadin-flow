@@ -5,6 +5,7 @@ import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.iyensoft.vaadin.flow.components.ListingBundleConfigurer;
@@ -21,8 +22,11 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializableSupplier;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -84,6 +88,23 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
 
     /** No-op. */
     public SELF hidden(String... cols) { return self(); }
+
+    public SELF rowVariants(SerializableFunction<PropertyBox, ListingBundle.RowVariant> generator) {
+        delegate.rowVariants(generator); return self();
+    }
+
+    public SELF rowAccent(ListingBundle.RowVariant variant,
+            AccentColor accent) {
+        delegate.rowAccent(variant, accent); return self();
+    }
+
+    public SELF summaryFooterAccent(AccentColor accent) {
+        delegate.summaryFooterAccent(accent); return self();
+    }
+
+    public SELF summaryFooter(SerializableSupplier<Map<String, String>> supplier) {
+        delegate.summaryFooter(supplier); return self();
+    }
 
     public SELF header(String column, String label) {
         propertySet.forEach(p -> {
@@ -187,6 +208,7 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
     public SELF withDestructiveRowAction(VaadinIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withDestructiveRowAction(icon, label, visibleFor, h); return self(); }
     public SELF withRowAction(String label, Consumer<PropertyBox> h)                    { delegate.withRowAction(label, h);           return self(); }
     public SELF withHighPerformanceActions()                                            { delegate.withHighPerformanceActions();      return self(); }
+    public SELF withRowActionsIcon(VaadinIcon icon)                                     { delegate.withRowActionsIcon(icon);          return self(); }
 
     // ── Empty state ───────────────────────────────────────────────────────────
 

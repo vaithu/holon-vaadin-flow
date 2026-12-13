@@ -25,6 +25,12 @@
             <artifactId>holon-vaadin-flow</artifactId>
         </dependency>
 
+        <!-- Shared application component factory -->
+        <dependency>
+            <groupId>com.iyensoft.vaadin</groupId>
+            <artifactId>iyen-core</artifactId>
+        </dependency>
+
         <!-- Holon core Datastore API — data access for AI controllers/providers goes through this,
              never through raw JDBC handed to the LLM -->
         <dependency>
@@ -105,5 +111,4 @@
     </build>
 
 </project>
-
 

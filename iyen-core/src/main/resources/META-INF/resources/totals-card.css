@@ -14,11 +14,17 @@
 /* Amounts are typeset in JetBrains Mono (as in the CRM mockups). Only Outfit is
    loaded globally by the brand stylesheet, so load the mono face here; without it
    values fall back to a wide Courier-style system font. */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-wght.woff2") format("woff2");
+}
 
 .totals-card {
-  --totals-card-bg: linear-gradient(135deg, var(--primary-soft, #e6f1fb), var(--surface-0, #fafbfd));
-  --totals-card-border-color: var(--primary-soft-border, #cfe0f5);
+  --totals-card-bg: linear-gradient(135deg, light-dark(var(--brand-50), var(--primary-900, #0d3a63)), light-dark(var(--surface-0, #fafbfd), var(--surface-2, #1e293b)));
+  --totals-card-border-color: light-dark(var(--primary-soft-border, #cfe0f5), var(--primary-800, #164876));
   --totals-card-radius: var(--radius-md, 0.625rem);
   /* Typography: shared by every variant (DEFAULT, INVOICE, APPRAISAL).
      Variants may change colours and spacing, but not these values. */
@@ -33,15 +39,19 @@
   --totals-card-grand-value-font-size: 1.125rem;  /* 18px */
   --totals-card-note-font-size: 0.65625rem;       /* 10.5px */
 
-  --totals-card-label-color: var(--text-mute, #5b6878);
-  --totals-card-discount-color: var(--success, #2e9a6a);
-  --totals-card-warning-color: var(--warn, #b8860b);
-  --totals-card-positive-color: var(--success, #2e9a6a);
-  --totals-card-negative-color: var(--danger, #c0392b);
+  --totals-card-label-color: light-dark(var(--text-mute, #5b6878), var(--text-secondary, #94a3b8));
+  /* Accents (Highlight.AccentColor), from the brand layer, which carries the dark values. */
+  --totals-card-success-color: var(--ok-dark);
+  --totals-card-warning-color: var(--warn-dark);
+  --totals-card-error-color: var(--err-dark);
+  --totals-card-info-color: var(--brand-500);
+  --totals-card-discount-color: var(--totals-card-success-color);
+  --totals-card-positive-color: var(--totals-card-success-color);
+  --totals-card-negative-color: var(--totals-card-error-color);
   --totals-card-grand-border-color: var(--line, #e4e9f0);
-  --totals-card-grand-label-color: var(--text, #0f1b2d);
-  --totals-card-grand-value-color: var(--primary, #1576d3);
-  --totals-card-muted-color: var(--text-dim, #8a96a6);
+  --totals-card-grand-label-color: var(--text-primary);
+  --totals-card-grand-value-color: var(--totals-card-info-color);
+  --totals-card-muted-color: light-dark(var(--text-dim, #8a96a6), var(--text-secondary, #94a3b8));
 
   display: block;
   font-family: var(--totals-card-label-font);
@@ -67,6 +77,52 @@
 }
 
 /* --- Label --- */
+
+/* --- Expandable row: the toggle sits right after the label, the breakdown below on its own line --- */
+
+.totals-card__row--expandable {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto 1fr auto;
+  column-gap: 0.5rem;
+}
+
+.totals-card__row--expandable > .totals-card__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totals-card__row--expandable > .totals-card__value {
+  grid-column: 4;
+}
+
+.totals-card__toggle {
+  margin-inline-end: auto;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  font-size: var(--totals-card-note-font-size);
+}
+
+.totals-card__breakdown {
+  grid-column: 1 / -1;
+  margin: 0.125rem 0 0.25rem 0.75rem;
+  padding-inline-start: 0.625rem;
+  border-inline-start: 2px solid var(--totals-card-grand-border-color);
+}
+
+.totals-card__breakdown[hidden] {
+  display: none;
+}
+
+.totals-card__row--detail {
+  padding: 0.0625rem 0;
+  font-size: var(--totals-card-note-font-size);
+}
+
+.totals-card__row--detail .totals-card__label {
+  color: var(--totals-card-muted-color);
+}
 
 .totals-card__label {
   font-family: var(--totals-card-label-font);
@@ -113,12 +169,19 @@
   font-weight: 600;
 }
 
-/* --- Per-value muted override (via TotalsRow#setValueMuted / TotalsValue#setMuted).
-   Same specificity as the variant colour rules above but declared after them, so it
-   always takes precedence over discount/warning/positive/negative colours, regardless
-   of which variant was auto-detected or explicitly set. --- */
+/* --- Explicit accent (TotalsRow#setAccent): outranks every variant colour, the
+   appraisal card's included, but keeps the variant's weight and borders. --- */
 
-.totals-card__row .totals-card__value--muted {
+.totals-card .totals-card__row.totals-card__row--accent-success > .totals-card__value { color: var(--totals-card-success-color); }
+.totals-card .totals-card__row.totals-card__row--accent-warning > .totals-card__value { color: var(--totals-card-warning-color); }
+.totals-card .totals-card__row.totals-card__row--accent-error   > .totals-card__value { color: var(--totals-card-error-color); }
+.totals-card .totals-card__row.totals-card__row--accent-info    > .totals-card__value { color: var(--totals-card-info-color); }
+.totals-card .totals-card__row.totals-card__row--accent-neutral > .totals-card__value { color: inherit; }
+
+/* --- Per-value muted override (via TotalsRow#setValueMuted / TotalsValue#setMuted).
+   Outranks the variant and accent colours, whichever was set. --- */
+
+.totals-card .totals-card__row .totals-card__value.totals-card__value--muted {
   color: var(--totals-card-muted-color);
 }
 
@@ -158,21 +221,6 @@
   font-size: var(--totals-card-note-font-size);
   line-height: var(--totals-card-line-height);
   white-space: pre-line;
-}
-
-/* ============================================================
-   Dark mode overrides
-   ============================================================ */
-@media (prefers-color-scheme: dark) {
-  .totals-card {
-    --totals-card-bg: linear-gradient(135deg, var(--primary-900, #0d3a63), var(--surface-2, #1e293b));
-    --totals-card-border-color: var(--primary-800, #164876);
-    --totals-card-label-color: var(--text-secondary, #94a3b8);
-    --totals-card-grand-label-color: var(--text-primary, #f1f5f9);
-    --totals-card-muted-color: var(--text-secondary, #94a3b8);
-    --totals-card-positive-color: var(--success, #4ade80);
-    --totals-card-negative-color: var(--danger, #f87171);
-  }
 }
 
 /* ============================================================
@@ -379,7 +427,7 @@
   --totals-card-label-color: var(--text-mute, #5b6878);
   --totals-card-muted-color: var(--text-mute, #5b6878);
   --totals-card-grand-border-color: var(--line, #e4e9f0);
-  --totals-card-grand-value-color: var(--primary, #1576d3);
+  --totals-card-grand-value-color: var(--totals-card-info-color);
 
   background: var(--totals-card-bg);
   border-color: var(--totals-card-border-color);

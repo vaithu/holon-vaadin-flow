@@ -135,7 +135,7 @@ public class ListingBundleConfiguratorDemoView extends Div {
 
     private DemoExample example3SelectionContextActions() {
         var deleteBtn = new Button("Delete", new Icon(VaadinIcon.TRASH));
-        deleteBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
+        deleteBtn.addThemeVariants(ButtonVariant.ERROR);
         deleteBtn.addClickListener(e -> Notification.show("Pretend-deleted selected rows"));
 
         var exportBtn = new Button("Export CSV", new Icon(VaadinIcon.DOWNLOAD));

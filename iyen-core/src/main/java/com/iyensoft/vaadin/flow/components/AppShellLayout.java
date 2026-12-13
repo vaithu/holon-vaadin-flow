@@ -67,6 +67,18 @@ public final class AppShellLayout extends AppLayout {
     public AppShellLayout() {}
 
     /**
+     * The content part switches colour scheme, so the routed content is made an Aura surface to
+     * have the Aura colour tokens recomputed for that scheme.
+     */
+    @Override
+    public void showRouterLayoutContent(com.vaadin.flow.component.HasElement content) {
+        super.showRouterLayoutContent(content);
+        if (content != null) {
+            content.getElement().getClassList().add("aura-surface");
+        }
+    }
+
+    /**
      * Returns a new fluent {@link AppShellLayoutBuilder}.
      * Equivalent to {@code Components.appShell()}.
      *

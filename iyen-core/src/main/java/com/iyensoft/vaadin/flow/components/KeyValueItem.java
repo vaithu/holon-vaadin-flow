@@ -52,19 +52,22 @@ import java.util.Objects;
  */
 @StyleSheet("context://key-value-item.css")
 public class KeyValueItem extends Div implements HasTooltip {
+    private com.vaadin.flow.shared.Registration keyboardActivation;
 
     // Key column (grid child 1)
     private final Div    keyCol    = Components.div().build();
-    private final Span   superText = Components.span().build();
     private final Span   key       = Components.span().build();
 
+    // Optional parts are created on first use: an item is repeated dozens of times per screen.
+    private Span superText;
+
     // Separator (grid child 2)
-    private final Span separator = Components.span().text(":").build();
+    private Span separator;
 
     // Value column (grid child 3)
     private final Div  valueCol      = Components.div().build();
     private final Div  valueContainer = Components.div().build();
-    private final Span subText        = Components.span().build();
+    private Span subText;
 
     // ------------- Constructors -------------
 
@@ -90,28 +93,18 @@ public class KeyValueItem extends Div implements HasTooltip {
         addClassName("kv-item"); // display:contents — this IS the grid child
 
         // ── Key column ─────────────────────────────────────────────────────
-        superText.addClassName("kv-super");
-        superText.setVisible(false); // hidden until setSuperText() is called
-
         key.addClassName("kv-key");
 
         keyCol.addClassName("kv-key-col");
-        keyCol.add(superText, key);
-
-        // ── Separator ──────────────────────────────────────────────────────
-        separator.addClassName("kv-sep");
-        separator.getElement().setAttribute("aria-hidden", "true");
+        keyCol.add(key);
 
         // ── Value column ───────────────────────────────────────────────────
         valueContainer.addClassName("kv-value");
 
-        subText.addClassName("kv-sub");
-        subText.setVisible(false); // hidden until setSubText() is called
-
         valueCol.addClassName("kv-value-col");
-        valueCol.add(valueContainer, subText);
+        valueCol.add(valueContainer);
 
-        add(keyCol, separator, valueCol);
+        add(keyCol, valueCol);
 
         // role="listitem" makes this an explicit list item within the KeyValueList (role="list")
         getElement().setAttribute("role", "listitem");
@@ -150,8 +143,17 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Passing {@code null} or blank hides the element.
      */
     public KeyValueItem setSuperText(String text) {
+        boolean visible = text != null && !text.isBlank();
+        if (superText == null) {
+            if (!visible) {
+                return this;
+            }
+            superText = Components.span().build();
+            superText.addClassName("kv-super");
+            keyCol.addComponentAsFirst(superText);
+        }
         superText.setText(Objects.requireNonNullElse(text, ""));
-        superText.setVisible(text != null && !text.isBlank());
+        superText.setVisible(visible);
         return this;
     }
 
@@ -166,7 +168,7 @@ public class KeyValueItem extends Div implements HasTooltip {
     }
 
     public String getSuperText() {
-        return superText.getText();
+        return superText == null ? "" : superText.getText();
     }
 
     // ------------- Value API -------------
@@ -214,8 +216,17 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Passing {@code null} or blank hides the element.
      */
     public KeyValueItem setSubText(String text) {
+        boolean visible = text != null && !text.isBlank();
+        if (subText == null) {
+            if (!visible) {
+                return this;
+            }
+            subText = Components.span().build();
+            subText.addClassName("kv-sub");
+            valueCol.add(subText);
+        }
         subText.setText(Objects.requireNonNullElse(text, ""));
-        subText.setVisible(text != null && !text.isBlank());
+        subText.setVisible(visible);
         return this;
     }
 
@@ -230,7 +241,7 @@ public class KeyValueItem extends Div implements HasTooltip {
     }
 
     public String getSubText() {
-        return subText.getText();
+        return subText == null ? "" : subText.getText();
     }
 
     // ------------- Separator -------------
@@ -241,6 +252,12 @@ public class KeyValueItem extends Div implements HasTooltip {
      * {@code .kv-sep} span can be reliably revealed via a class selector.
      */
     public KeyValueItem setShowSeparator(boolean show) {
+        if (show && separator == null) {
+            separator = Components.span().text(":").build();
+            separator.addClassName("kv-sep");
+            separator.getElement().setAttribute("aria-hidden", "true");
+            addComponentAtIndex(1, separator);
+        }
         if (show) addClassName("kv-show-sep");
         else removeClassName("kv-show-sep");
         return this;
@@ -313,7 +330,8 @@ public class KeyValueItem extends Div implements HasTooltip {
     /**
      * Marks this row as interactive (default: {@code false}).
      *
-     * <p>Adds the {@code kv-clickable} modifier class which applies:
+     * <p>Adds button semantics, a keyboard tab stop, Enter/Space activation of the existing
+     * click listeners, and the {@code kv-clickable} modifier class which applies:
      * <ul>
      *   <li>pointer cursor on all three grid cells</li>
      *   <li>subtle background highlight on hover / active</li>
@@ -332,8 +350,25 @@ public class KeyValueItem extends Div implements HasTooltip {
      * }</pre>
      */
     public KeyValueItem setClickable(boolean clickable) {
-        if (clickable) addClassName("kv-clickable");
-        else removeClassName("kv-clickable");
+        if (clickable) {
+            addClassName("kv-clickable");
+            getElement().setAttribute("role", "button").setAttribute("tabindex", "0");
+            if (keyboardActivation == null) {
+                keyboardActivation = getElement().addEventListener("keydown", event ->
+                        com.vaadin.flow.component.ComponentUtil.fireEvent(this,
+                                new com.vaadin.flow.component.ClickEvent<>(this, true,
+                                        0, 0, 0, 0, 1, 0, false, false, false, false)))
+                        .setFilter("event.target === element && (event.key === 'Enter' || event.key === ' ')")
+                        .addEventData("event.preventDefault()");
+            }
+        } else {
+            removeClassName("kv-clickable");
+            getElement().setAttribute("role", "listitem").removeAttribute("tabindex");
+            if (keyboardActivation != null) {
+                keyboardActivation.remove();
+                keyboardActivation = null;
+            }
+        }
         return this;
     }
 
@@ -939,4 +974,3 @@ public class KeyValueItem extends Div implements HasTooltip {
         }
     }
 }
-

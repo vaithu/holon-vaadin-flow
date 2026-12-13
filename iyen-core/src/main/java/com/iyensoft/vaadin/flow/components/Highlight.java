@@ -3,7 +3,7 @@ package com.iyensoft.vaadin.flow.components;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.HighlightBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.holonplatform.vaadin.flow.internal.lumo.*;
+import com.holonplatform.vaadin.flow.internal.utility.*;
 import com.iyensoft.vaadin.flow.utils.Font;
 import com.iyensoft.vaadin.flow.enums.HeadingLevel;
 import com.vaadin.flow.component.AttachEvent;
@@ -101,21 +101,22 @@ public class Highlight extends Layout {
 
     // ── Components ────────────────────────────────────────────────────────────
 
-    private final Layout cardHeader;
-    private final Layout cardHeaderIcon;
-    private final Layout cardHeaderAction;
-    private final Layout prefix;
+    private Layout cardHeader;
+    private Layout cardHeaderIcon;
+    private Layout cardHeaderAction;
+    private Layout prefix;
+    private final Layout body;
     private final Layout column;
     private Component heading;
-    private final Span subheading;
+    private Span subheading;
     private final Layout valueRow;
     private final Component value;
-    private final Layout details;
-    private final Layout suffix;
-    private final Layout footer;
-    private final Span progressLabel;
-    private final ProgressBar progressBar;
-    private final Layout sparkline;
+    private Layout details;
+    private Layout suffix;
+    private Layout footer;
+    private Span progressLabel;
+    private ProgressBar progressBar;
+    private Layout sparkline;
 
     // ── Constructors ──────────────────────────────────────────────────────────
 
@@ -136,32 +137,11 @@ public class Highlight extends Layout {
         // Accessibility: region landmark + labelled-by the heading
         getElement().setAttribute("role", "region");
 
-        // ── Card header (initially hidden) ────────────────────────────────────
-        this.cardHeaderIcon = new Layout();
-        this.cardHeaderIcon.addClassName("highlight__card-icon");
-        this.cardHeaderIcon.setDisplay(Display.FLEX);
-
-        this.cardHeaderAction = new Layout();
-        this.cardHeaderAction.addClassName("highlight__card-action");
-        this.cardHeaderAction.setDisplay(Display.FLEX);
-
-        this.cardHeader = new Layout(this.cardHeaderIcon, this.cardHeaderAction);
-        this.cardHeader.addClassName("highlight__card-header");
-        this.cardHeader.setDisplay(Display.FLEX);
-        this.cardHeader.setAlignItems(AlignItems.CENTER);
-        this.cardHeader.setJustifyContent(JustifyContent.BETWEEN);
-        this.cardHeader.setVisible(false);
-
-        // ── Prefix ────────────────────────────────────────────────────────────
-        this.prefix = new Layout();
-        this.prefix.setDisplay(Display.FLEX);
-        this.prefix.addClassName("highlight__prefix");
+        // Optional slots (card header, sub-heading, prefix, details, suffix, footer, sparkline) are created on
+        // first use: every component costs about 1.3 KB of server memory per UI, and most cards use none of them.
 
         // ── Heading ───────────────────────────────────────────────────────────
         this.heading = Components.h3().text(heading).styleName("highlight__heading").build();
-
-        // ── Sub-heading (optional muted secondary line, initially hidden) ─────
-        this.subheading = Components.span().styleName("highlight__subheading").visible(false).build();
 
         // ── Value + inline metric row ─────────────────────────────────────────
         Span valueSpan = Components.span().text(value).styleName("highlight__value").build();
@@ -172,54 +152,70 @@ public class Highlight extends Layout {
         this.valueRow.setDisplay(Display.FLEX);
         this.valueRow.setAlignItems(AlignItems.BASELINE);
 
-        // ── Details ───────────────────────────────────────────────────────────
-        this.details = new Layout();
-        this.details.setFlexWrap(FlexWrap.WRAP);
-        this.details.setGap(Gap.SMALL);
-        this.details.setDisplay(Display.FLEX);
-        this.details.addClassName("highlight__details");
-        setDetails((Component[]) null);
-
         // ── Column: heading → subheading → value-row → details ───────────────
-        this.column = new Layout(this.heading, this.subheading, this.valueRow, this.details);
+        this.column = new Layout(this.heading, this.valueRow);
         this.column.addClassName("highlight__column");
         this.column.setDisplay(Display.FLEX);
         this.column.setFlexDirection(FlexDirection.COLUMN);
         this.column.setFlexGrow();
 
-        // ── Suffix ────────────────────────────────────────────────────────────
-        this.suffix = new Layout();
-        this.suffix.setDisplay(Display.FLEX);
-        this.suffix.addClassName("highlight__suffix");
-
-        // ── Footer: progress label + bar (initially hidden) ───────────────────
-        this.progressLabel = Components.span().styleName("highlight__progress-label").visible(false).build();
-
-        this.progressBar = new ProgressBar();
-        this.progressBar.addClassName("highlight__progress");
-        this.progressBar.setVisible(false);
-
-        this.footer = new Layout(this.progressLabel, this.progressBar);
-        this.footer.addClassName("highlight__footer");
-        this.footer.setDisplay(Display.FLEX);
-        this.footer.setFlexDirection(FlexDirection.COLUMN);
-        this.footer.setVisible(false);
-
         // ── Body: prefix + column + suffix (the original flex row) ────────────
-        Layout body = new Layout(this.prefix, this.column, this.suffix);
-        body.addClassName("highlight__body");
-        body.setDisplay(Display.FLEX);
-        body.setAlignItems(AlignItems.CENTER);
-
-        // ── Sparkline: full-bleed chart at card bottom (initially hidden) ────────
-        this.sparkline = new Layout();
-        this.sparkline.addClassName("highlight__chart");
-        this.sparkline.setVisible(false);
+        this.body = new Layout(this.column);
+        this.body.addClassName("highlight__body");
+        this.body.setDisplay(Display.FLEX);
+        this.body.setAlignItems(AlignItems.CENTER);
 
         setPrefix(prefix);
         setSuffix(suffix);
 
-        add(this.cardHeader, body, this.footer, this.sparkline);
+        add(this.body);
+    }
+
+    private static Layout flexSlot(String className) {
+        Layout slot = new Layout();
+        slot.addClassName(className);
+        slot.setDisplay(Display.FLEX);
+        return slot;
+    }
+
+    private Layout footer() {
+        if (this.footer == null) {
+            this.footer = new Layout();
+            this.footer.addClassName("highlight__footer");
+            this.footer.setDisplay(Display.FLEX);
+            this.footer.setFlexDirection(FlexDirection.COLUMN);
+            addComponentAtIndex(indexOf(this.body) + 1, this.footer);
+        }
+        return this.footer;
+    }
+
+    private Layout sparkline() {
+        if (this.sparkline == null) {
+            this.sparkline = new Layout();
+            this.sparkline.addClassName("highlight__chart");
+            add(this.sparkline);
+        }
+        return this.sparkline;
+    }
+
+    private Layout cardHeader() {
+        if (this.cardHeader == null) {
+            this.cardHeader = new Layout();
+            this.cardHeader.addClassName("highlight__card-header");
+            this.cardHeader.setDisplay(Display.FLEX);
+            this.cardHeader.setAlignItems(AlignItems.CENTER);
+            this.cardHeader.setJustifyContent(JustifyContent.BETWEEN);
+            addComponentAsFirst(this.cardHeader);
+        }
+        return this.cardHeader;
+    }
+
+    private Span subheading() {
+        if (this.subheading == null) {
+            this.subheading = Components.span().styleName("highlight__subheading").build();
+            this.column.addComponentAtIndex(this.column.indexOf(this.heading) + 1, this.subheading);
+        }
+        return this.subheading;
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -271,18 +267,41 @@ public class Highlight extends Layout {
     /**
      * Populates the card-header row (top area, above the body).
      * {@code icon} goes to the left slot, {@code action} to the right slot.
-     * The header is hidden when both are {@code null}.
+     * The header is discarded when both are {@code null}.
      */
     public void setCardHeader(Component icon, Component action) {
-        this.cardHeaderIcon.removeAll();
+        if (icon == null && action == null) {
+            if (this.cardHeader != null) {
+                remove(this.cardHeader);
+                this.cardHeader = null;
+                this.cardHeaderIcon = null;
+                this.cardHeaderAction = null;
+            }
+            return;
+        }
+        cardHeader();
         if (icon != null) {
+            if (this.cardHeaderIcon == null) {
+                this.cardHeaderIcon = flexSlot("highlight__card-icon");
+                this.cardHeader.addComponentAsFirst(this.cardHeaderIcon);
+            }
+            this.cardHeaderIcon.removeAll();
             this.cardHeaderIcon.add(icon);
+        } else if (this.cardHeaderIcon != null) {
+            this.cardHeader.remove(this.cardHeaderIcon);
+            this.cardHeaderIcon = null;
         }
-        this.cardHeaderAction.removeAll();
         if (action != null) {
+            if (this.cardHeaderAction == null) {
+                this.cardHeaderAction = flexSlot("highlight__card-action");
+                this.cardHeader.add(this.cardHeaderAction);
+            }
+            this.cardHeaderAction.removeAll();
             this.cardHeaderAction.add(action);
+        } else if (this.cardHeaderAction != null) {
+            this.cardHeader.remove(this.cardHeaderAction);
+            this.cardHeaderAction = null;
         }
-        this.cardHeader.setVisible(icon != null || action != null);
     }
 
     /**
@@ -290,9 +309,8 @@ public class Highlight extends Layout {
      * Shows the footer automatically.
      */
     public void setProgress(double percent) {
+        progressBar();
         this.progressBar.setValue(Math.clamp(percent, 0.0, 1.0));
-        this.progressBar.setVisible(true);
-        this.footer.setVisible(true);
     }
 
     /**
@@ -300,9 +318,17 @@ public class Highlight extends Layout {
      * Shows the footer automatically.
      */
     public void setProgressIndeterminate(boolean indeterminate) {
+        progressBar();
         this.progressBar.setIndeterminate(indeterminate);
-        this.progressBar.setVisible(true);
-        this.footer.setVisible(true);
+    }
+
+    private ProgressBar progressBar() {
+        if (this.progressBar == null) {
+            this.progressBar = new ProgressBar();
+            this.progressBar.addClassName("highlight__progress");
+            footer().add(this.progressBar);
+        }
+        return this.progressBar;
     }
 
     /**
@@ -310,12 +336,23 @@ public class Highlight extends Layout {
      * Shows the footer automatically when a non-blank label is provided.
      */
     public void setProgressLabel(String label) {
-        this.progressLabel.setText(label != null ? label : "");
         boolean visible = label != null && !label.isBlank();
-        this.progressLabel.setVisible(visible);
-        if (visible) {
-            this.footer.setVisible(true);
+        if (!visible) {
+            if (this.progressLabel != null) {
+                this.footer.remove(this.progressLabel);
+                this.progressLabel = null;
+                if (this.progressBar == null) {
+                    remove(this.footer);
+                    this.footer = null;
+                }
+            }
+            return;
         }
+        if (this.progressLabel == null) {
+            this.progressLabel = Components.span().styleName("highlight__progress-label").build();
+            footer().addComponentAsFirst(this.progressLabel);
+        }
+        this.progressLabel.setText(label);
     }
 
     /**
@@ -346,20 +383,38 @@ public class Highlight extends Layout {
      * highlight.setSparkline(sparkline);
      * }</pre>
      *
-     * Pass {@code null} to clear and hide the slot.
+     * Pass {@code null} to discard the slot.
      */
     public void setSparkline(Component chart) {
-        this.sparkline.removeAll();
+        if (chart == null) {
+            if (this.sparkline != null) {
+                remove(this.sparkline);
+                this.sparkline = null;
+            }
+            return;
+        }
+        sparkline().removeAll();
         if (chart != null) {
             this.sparkline.add(chart);
         }
-        this.sparkline.setVisible(chart != null);
     }
 
     // ── Existing API (unchanged contracts) ───────────────────────────────────
 
     /** Sets the prefix slot (left side of the body row). */
     public void setPrefix(Component... components) {
+        boolean any = hasAny(components);
+        if (!any) {
+            if (this.prefix != null) {
+                this.body.remove(this.prefix);
+                this.prefix = null;
+            }
+            return;
+        }
+        if (this.prefix == null) {
+            this.prefix = flexSlot("highlight__prefix");
+            this.body.addComponentAsFirst(this.prefix);
+        }
         this.prefix.removeAll();
         if (components != null) {
             for (Component component : components) {
@@ -368,7 +423,17 @@ public class Highlight extends Layout {
                 }
             }
         }
-        this.prefix.setVisible(this.prefix.getComponentCount() > 0);
+    }
+
+    private static boolean hasAny(Component[] components) {
+        if (components != null) {
+            for (Component component : components) {
+                if (component != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Sets the heading text. */
@@ -379,11 +444,18 @@ public class Highlight extends Layout {
     /**
      * Sets a muted secondary line rendered immediately below the heading
      * (e.g. a ticker symbol, subtitle, or company category).
-     * Pass {@code null} or blank to hide.
+     * Pass {@code null} or blank to discard.
      */
     public void setSubheading(String text) {
-        this.subheading.setText(text != null ? text : "");
-        this.subheading.setVisible(text != null && !text.isBlank());
+        boolean visible = text != null && !text.isBlank();
+        if (!visible) {
+            if (this.subheading != null) {
+                this.column.remove(this.subheading);
+                this.subheading = null;
+            }
+            return;
+        }
+        subheading().setText(text != null ? text : "");
     }
 
     /** Swaps the heading element to the given semantic level. */
@@ -413,6 +485,22 @@ public class Highlight extends Layout {
 
     /** Sets the details row components (shown below the value). */
     public void setDetails(Component... components) {
+        boolean any = hasAny(components);
+        if (!any) {
+            if (this.details != null) {
+                this.column.remove(this.details);
+                this.details = null;
+            }
+            return;
+        }
+        if (this.details == null) {
+            this.details = new Layout();
+            this.details.setFlexWrap(FlexWrap.WRAP);
+            this.details.setGap(Gap.SMALL);
+            this.details.setDisplay(Display.FLEX);
+            this.details.addClassName("highlight__details");
+            this.column.add(this.details);
+        }
         this.details.removeAll();
         if (components != null) {
             for (Component component : components) {
@@ -421,11 +509,22 @@ public class Highlight extends Layout {
                 }
             }
         }
-        this.details.setVisible(this.details.getComponentCount() > 0);
     }
 
     /** Sets the suffix slot (right side of the body row). */
     public void setSuffix(Component... components) {
+        boolean any = hasAny(components);
+        if (!any) {
+            if (this.suffix != null) {
+                this.body.remove(this.suffix);
+                this.suffix = null;
+            }
+            return;
+        }
+        if (this.suffix == null) {
+            this.suffix = flexSlot("highlight__suffix");
+            this.body.add(this.suffix);
+        }
         this.suffix.removeAll();
         if (components != null) {
             for (Component component : components) {
@@ -434,7 +533,6 @@ public class Highlight extends Layout {
                 }
             }
         }
-        this.suffix.setVisible(this.suffix.getComponentCount() > 0);
     }
 
     // ── I18N overloads ────────────────────────────────────────────────────────
@@ -547,7 +645,6 @@ public class Highlight extends Layout {
         return HighlightBuilder.create(prefix, heading, value);
     }
 }
-
 
 
 

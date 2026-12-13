@@ -1,0 +1,99 @@
+package com.holonplatform.vaadin.flow.demo.ui.views;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import com.holonplatform.vaadin.flow.demo.data.entity.RequestForQuotation;
+import com.holonplatform.vaadin.flow.demo.data.service.RfqService;
+import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.iyensoft.vaadin.flow.components.HeroStrip;
+import com.iyensoft.vaadin.flow.components.KeyValueList;
+import com.iyensoft.vaadin.flow.components.StatusBadge;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
+import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
+import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+/** RFQ detail: Overview (hero and panels) and Activity tabs; Edit opens the shared form. */
+@PageTitle("RFQ")
+@Route(value = "rfq-detail", layout = DemoMainLayout.class)
+public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
+
+    public RfqDetailView(RfqService service) {
+        super(definition(service));
+    }
+
+    static EntityDetailBuilder<RequestForQuotation> definition(RfqService service) {
+        return Components.entityDetail(RfqListView.definition(service))
+                .lookup(id -> service.findById(Long.parseLong(id)))
+                .initial(service::findFirst)
+                .breadcrumb(new BreadcrumbsItem("Purchasing", IndexView.class),
+                        new BreadcrumbsItem("RFQ", RfqListView.class))
+                .header(r -> Components.materialHeader()
+                        .media(Components.avatar(r.getSupplierName()).build())
+                        .headline(r.getTitle())
+                        .subtitle(new Span(r.getNumber() + " · respond by "
+                                + UIUtils.formatDateShort(r.getResponseDeadline())))
+                        .tags(Components.statusBadge(r.getStatus(),
+                                badge(RfqListView.STATUS_TONES.get(r.getStatus()))))
+                        .build())
+                .hero(RfqDetailView::hero)
+                .panel("Request", r -> Components.keyValueList().asFields()
+                        .addItem("Number", display(r.getNumber()))
+                        .addItem("Title", display(r.getTitle()))
+                        .addItem("Owner", display(r.getOwner()))
+                        .addItem("Notes", display(r.getNotes())))
+                .panel("Supplier", r -> Components.keyValueList().asFields()
+                        .addItem("Supplier", display(r.getSupplierName()))
+                        .addItem("Contact", display(r.getContact()))
+                        .addItem("Email", display(r.getEmail())))
+                .overviewTab("Overview")
+                .tab("Activity", RfqDetailView::activity)
+                .editForm(RfqFormView.definition(service));
+    }
+
+    private static HeroStrip hero(RequestForQuotation r) {
+        long days = r.getResponseDeadline() == null ? 0
+                : ChronoUnit.DAYS.between(LocalDate.now(), r.getResponseDeadline());
+        return Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .cells(List.of(
+                        new HeroStrip.Cell("Budget", UIUtils.formatMoney(r.getBudget(), r.getCurrency()), null, false,
+                                HeroStrip.ValueVariant.DEFAULT),
+                        new HeroStrip.Cell("Status", r.getStatus(), null, false, HeroStrip.ValueVariant.DEFAULT),
+                        new HeroStrip.Cell("Respond by", UIUtils.formatDateShort(r.getResponseDeadline()), null, false,
+                                HeroStrip.ValueVariant.DEFAULT),
+                        new HeroStrip.Cell("Time left", days < 0 ? "Overdue" : days + " days", null, false,
+                                HeroStrip.ValueVariant.DEFAULT)))
+                .build();
+    }
+
+    private static KeyValueList activity(RequestForQuotation r) {
+        return Components.keyValueList().asFields()
+                .addItem("Owner", display(r.getOwner()))
+                .addItem("Status", display(r.getStatus()))
+                .addItem("Response deadline", UIUtils.formatDate(r.getResponseDeadline()));
+    }
+
+    private static StatusBadge.Variant badge(AccentColor tone) {
+        if (tone == null) {
+            return StatusBadge.Variant.DEFAULT;
+        }
+        return switch (tone) {
+            case SUCCESS -> StatusBadge.Variant.SUCCESS;
+            case WARNING -> StatusBadge.Variant.WARNING;
+            case ERROR -> StatusBadge.Variant.DANGER;
+            case INFO -> StatusBadge.Variant.INFO;
+            default -> StatusBadge.Variant.DEFAULT;
+        };
+    }
+
+    private static String display(Object value) {
+        return value == null ? "—" : String.valueOf(value);
+    }
+}

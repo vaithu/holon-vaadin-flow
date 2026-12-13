@@ -1,12 +1,10 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.holonplatform.vaadin.flow.components.BeanListing;
-import com.holonplatform.vaadin.flow.components.css.BadgeColor;
-import com.holonplatform.vaadin.flow.components.css.BadgeShape;
-import com.holonplatform.vaadin.flow.components.css.BadgeSize;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
@@ -388,7 +386,8 @@ public class FilterPanelDemoView extends Div {
 
         // ── Badge on trigger button ───────────────────────────────────────────
         // Badge floats as an overlay at the top-right corner of the button.
-        var badge = new Badge("0", BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.PILL);
+        var badge = new Badge("0");
+        badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
         badge.setVisible(false);
 
         var openBtn = new Button("Filters", VaadinIcon.FILTER.create(),
@@ -430,7 +429,8 @@ public class FilterPanelDemoView extends Div {
                 panel.addApplyListener(dialog::close);
 
                 // ── Badge on the trigger button (overlaid at top-right corner) ───────
-                var badge   = new Badge("0", BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.PILL);
+                var badge   = new Badge("0");
+                badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
                 var openBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> dialog.open());
 
                 badge.addClassName("demo-filter-active-badge"); // positions badge over button
@@ -510,7 +510,8 @@ public class FilterPanelDemoView extends Div {
         panel.addApplyListener(sheet::close);
 
         // ── Badge + trigger button: visible on mobile only (CSS only) ─────────
-        var badge = new Badge("0", BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.PILL);
+        var badge = new Badge("0");
+        badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
         badge.setVisible(false);
 
         var triggerBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> {
@@ -572,7 +573,8 @@ public class FilterPanelDemoView extends Div {
                         panel.addApplyListener(sheet::close);
 
                         // Trigger button + badge — visible on mobile only (CSS).
-                        var badge      = new Badge("0", BadgeColor.NORMAL_PRIMARY, BadgeSize.S, BadgeShape.PILL);
+                        var badge      = new Badge("0");
+                        badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
                         var triggerBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> {
                             sheet.setContent(panel);  // moves panel into the sheet
                             sheet.open();
@@ -651,4 +653,3 @@ public class FilterPanelDemoView extends Div {
                         """);
     }
 }
-

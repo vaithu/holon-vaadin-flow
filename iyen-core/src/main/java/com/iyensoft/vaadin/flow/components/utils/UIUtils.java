@@ -2,14 +2,11 @@ package com.iyensoft.vaadin.flow.components.utils;
 
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
-import com.holonplatform.vaadin.flow.HasOptionsBar;
 import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
-import com.holonplatform.vaadin.flow.components.css.BadgeColor;
-import com.holonplatform.vaadin.flow.components.css.WhiteSpace;
 import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -20,6 +17,7 @@ import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight;
 import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -69,7 +67,6 @@ import com.vaadin.flow.server.ServiceInitEvent;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.shared.communication.PushMode;
-import com.vaadin.flow.theme.lumo.LumoIcon;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
@@ -89,7 +86,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static com.holonplatform.vaadin.flow.internal.components.support.BreakPoint.*;
-import static com.vaadin.flow.component.button.ButtonVariant.LUMO_TERTIARY_INLINE;
+import static com.vaadin.flow.component.button.ButtonVariant.TERTIARY;
 
 public class UIUtils {
 
@@ -124,12 +121,12 @@ public class UIUtils {
 
     public static final String CUSTOM_COMBOBOX_ITEMS = """
             <div style="display: flex;">
-            <vaadin-avatar style="height: var(--lumo-size-m); margin-right: var(--lumo-space-s);"
+            <vaadin-avatar style="height: var(--app-size-m); margin-right: var(--app-space-s);"
             name= ${item.primaryName}>
             </vaadin-avatar>
             <div>
             ${item.primaryName}
-            <div style="font-size: var(--lumo-font-size-s); color: var(--lumo-secondary-text-color);">
+            <div style="font-size: var(--app-font-size-s); color: var(--app-secondary-text-color);">
             ${item.secondaryName}
             </div>
             </div>
@@ -176,46 +173,6 @@ public class UIUtils {
                 .blankValuesAsNull(true)
                 .emptyValuesAsNull(true)
                 .build();
-    }
-
-    /**
-     * Creates a standard advanced-filter dialog with the shared listing presentation.
-     *
-     * @param title the dialog title
-     * @param filterContent the filter component to wrap in the dialog body
-     * @param footerComponents optional components for the dialog footer
-     * @return the configured dialog
-     */
-    public static Dialog createFilterDialog(String title, Component filterContent, Component... footerComponents) {
-        StyleSheetSupport.require("filter-panel.css");
-
-        var body = new Div(filterContent);
-        body.addClassName("listing-filter-dialog__body");
-
-         Dialog filterDialog = new Dialog(body);
-        filterDialog.addClassName("listing-filter-dialog");
-        filterDialog.setHeaderTitle(title);
-        filterDialog.setWidth("min(750px,95vm)");
-        filterDialog.setDraggable(true);
-        filterDialog.setResizable(true);
-
-        filterDialog.getFooter().add(footerComponents);
-
-        // Footer: only [Close] — "Clear all" in the panel actions bar already handles row reset.
-        // Having both "Reset All" (footer) and "Clear all" (panel) was redundant.
-        var closeBtn = ButtonBuilder.create()
-                .tertiary()
-                .preset(ButtonPreset.CLOSE)
-                .onClick(event -> filterDialog.close())
-                .build();
-
-        filterDialog.getFooter().add(closeBtn);
-
-
-
-        return filterDialog;
-
-
     }
 
     public static String[] getTitleStyles() {
@@ -275,7 +232,7 @@ public class UIUtils {
 
         TextField textField = textFieldFilter(filterChangeConsumer, valueChangeTimeout);
         VerticalLayout layout = new VerticalLayout(label, textField);
-        textField.addThemeVariants(TextFieldVariant.LUMO_SMALL);
+        textField.addThemeVariants(TextFieldVariant.SMALL);
         layout.getThemeList().add("spacing-xs");
 
         return layout;
@@ -532,7 +489,7 @@ public class UIUtils {
 
     public static TextField createSmallTextField() {
         TextField textField = new TextField();
-        textField.addThemeVariants(TextFieldVariant.LUMO_SMALL);
+        textField.addThemeVariants(TextFieldVariant.SMALL);
         return textField;
     }
 
@@ -545,6 +502,31 @@ public class UIUtils {
 
     public static String formatAmount(int amount) {
         return amountFormat().format(amount);
+    }
+
+    /**
+     * Formats a decimal in the current user's locale, without trailing zeros, e.g. {@code 1,250.5}.
+     *
+     * @param value the value, null is shown as an empty string
+     * @return the formatted value
+     */
+    public static String formatDecimal(BigDecimal value) {
+        if (value == null) {
+            return "";
+        }
+        NumberFormat format = NumberFormat.getNumberInstance(currentLocale());
+        format.setMaximumFractionDigits(Math.max(0, value.stripTrailingZeros().scale()));
+        return format.format(value);
+    }
+
+    /**
+     * Formats a percent value given in hundreds, e.g. 12.5 becomes {@code 12.5%}.
+     *
+     * @param percent the percent, null is shown as an empty string
+     * @return the formatted percent
+     */
+    public static String formatPercent(BigDecimal percent) {
+        return percent == null ? "" : formatDecimal(percent) + "%";
     }
 
     /**
@@ -599,6 +581,100 @@ public class UIUtils {
         return DateTimeFormatter.ofPattern(DATE_PATTERN, currentLocale()).format(date);
     }
 
+    /**
+     * Formats a monetary amount in the current user's locale, e.g. {@code €213,619.28}.
+     *
+     * @param amount   the amount, null is shown as zero
+     * @param currency the ISO 4217 currency code, e.g. "EUR"
+     * @return the formatted amount
+     */
+    public static String formatMoney(BigDecimal amount, String currency) {
+        NumberFormat format = currencyFormat();
+        format.setCurrency(Currency.getInstance(currency));
+        return format.format(amount == null ? BigDecimal.ZERO : amount);
+    }
+
+    /**
+     * Like {@link #formatMoney} without the cents, for places where the width matters, e.g. {@code €213,619}.
+     *
+     * @param amount   the amount, null is shown as zero
+     * @param currency the ISO 4217 currency code
+     * @return the formatted amount
+     */
+    public static String formatMoneyWhole(BigDecimal amount, String currency) {
+        NumberFormat format = currencyFormat();
+        format.setCurrency(Currency.getInstance(currency));
+        format.setMaximumFractionDigits(0);
+        return format.format(amount == null ? BigDecimal.ZERO : amount);
+    }
+
+    /**
+     * Compact amount: 14810 becomes {@code €14.8K}, 1840000 becomes {@code €1.84M}.
+     *
+     * @param amount   the amount, null is shown as zero
+     * @param currency the ISO 4217 currency code
+     * @return the formatted amount
+     */
+    public static String formatMoneyCompact(BigDecimal amount, String currency) {
+        double v = amount == null ? 0 : amount.doubleValue();
+        String symbol = Currency.getInstance(currency).getSymbol(currentLocale());
+        if (v >= 1_000_000) {
+            return String.format(Locale.ROOT, "%s%.2fM", symbol, v / 1_000_000);
+        }
+        if (v >= 1_000) {
+            return String.format(Locale.ROOT, "%s%.1fK", symbol, v / 1_000);
+        }
+        return String.format(Locale.ROOT, "%s%.0f", symbol, v);
+    }
+
+    /**
+     * The initials of a name: two letters of the first two words, or the first two letters of a single word.
+     *
+     * @param name the name
+     * @return the upper-case initials, "?" when the name is blank
+     */
+    public static String initials(String name) {
+        if (name == null || name.isBlank()) {
+            return "?";
+        }
+        String[] parts = name.trim().split("\s+");
+        return parts.length > 1 ? ("" + parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase()
+                : name.trim().substring(0, Math.min(2, name.trim().length())).toUpperCase();
+    }
+
+    /**
+     * Short date for tight rows, e.g. "6 Dec".
+     *
+     * @param date the date, null shows a dash
+     * @return the formatted date
+     */
+    public static String formatDateShort(LocalDate date) {
+        return date == null ? "—" : DateTimeFormatter.ofPattern("d MMM", currentLocale()).format(date);
+    }
+
+    /**
+     * How long ago a moment was: "35m ago", "5h ago", "Yesterday", "3d ago", "2w ago".
+     *
+     * @param instant the moment, null shows a dash
+     * @return the relative text
+     */
+    public static String ago(java.time.Instant instant) {
+        if (instant == null) {
+            return "—";
+        }
+        java.time.Duration d = java.time.Duration.between(instant, java.time.Instant.now());
+        if (d.toHours() < 1) {
+            return Math.max(1, d.toMinutes()) + "m ago";
+        }
+        if (d.toHours() < 24) {
+            return d.toHours() + "h ago";
+        }
+        if (d.toDays() == 1) {
+            return "Yesterday";
+        }
+        return d.toDays() < 14 ? d.toDays() + "d ago" : d.toDays() / 7 + "w ago";
+    }
+
     /* === NOTIFICATIONS === */
 
     public static void showNotification(String text) {
@@ -609,7 +685,7 @@ public class UIUtils {
      * Shows a brief toast notification at the bottom-end of the viewport.
      *
      * @param message the message to display
-     * @param variant the notification variant (e.g. {@code LUMO_SUCCESS}, {@code LUMO_ERROR})
+     * @param variant the notification variant (e.g. {@code SUCCESS}, {@code ERROR})
      */
     public static void toast(String message, NotificationVariant variant) {
         Notification n = Notification.show(message, 2000, Notification.Position.BOTTOM_END);
@@ -668,7 +744,7 @@ public class UIUtils {
         FlexLayout layout = new FlexLayout();
         layout.setFlexDirection(FlexLayout.FlexDirection.COLUMN);
         layout.addClassName("card");
-        layout.addClassName(LumoUtility.Gap.MEDIUM);
+        layout.addClassName("gap-m");
         layout.content(components);
         return layout;
     }*/
@@ -711,13 +787,6 @@ public class UIUtils {
                 .withProperty("active", valueProvider);
     }
 
-
-    public static void setWhiteSpace(WhiteSpace whiteSpace,
-                                     Component... components) {
-        for (Component component : components) {
-            component.getElement().getStyle().set("white-space", whiteSpace.getValue());
-        }
-    }
 
     public static void setEnabled(boolean isEnabled, HasEnabled... hasEnableds) {
         Stream.of(hasEnableds).forEach(field -> field.setEnabled(isEnabled));
@@ -838,15 +907,15 @@ public class UIUtils {
     }
 
     public static void successNotification(String text) {
-        notification(text, NotificationVariant.LUMO_SUCCESS);
+        notification(text, NotificationVariant.SUCCESS);
     }
 
     public static void errorNotification(String text) {
-        notification(text, NotificationVariant.LUMO_ERROR);
+        notification(text, NotificationVariant.ERROR);
     }
 
     public static void errorNotification(Exception e) {
-        notification(ExceptionUtils.getRootCauseMessage(e), NotificationVariant.LUMO_ERROR);
+        notification(ExceptionUtils.getRootCauseMessage(e), NotificationVariant.ERROR);
     }
 
     public static void primaryNotification(String text) {
@@ -973,13 +1042,13 @@ public class UIUtils {
     public static void trimPadding(Grid<?> grid) {
         // Tip: Grid uses these values for padding, lets set them smaller value
         // so that editor will look nicer.
-        grid.getStyle().set("--lumo-space-xs", "1px");
-        grid.getStyle().set("--lumo-space-m", "1px");
+        grid.getStyle().set("--app-space-xs", "1px");
+        grid.getStyle().set("--app-space-m", "1px");
     }
 
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
         MenuBar menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
-        menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE);
+        menuBar.addThemeVariants(MenuBarVariant.TERTIARY);
         MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);
         SubMenu subMenu = menuItem.getSubMenu();
@@ -1187,7 +1256,7 @@ public class UIUtils {
 
         private void setButtonProperties() {
             setText(LocalizationProvider.localize("Update", "utils.update_btn"));
-            addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+            addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SUCCESS);
         }
 
         public UpdateButton(ComponentEventListener<ClickEvent<Button>> buttonClickEvent) {
@@ -1212,7 +1281,7 @@ public class UIUtils {
 
         private void setButtonProperties() {
             setText(LocalizationProvider.localize("Delete", "utils.delete_btn"));
-            addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
+            addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.ERROR);
         }
 
         public DeleteButton(ComponentEventListener<ClickEvent<Button>> buttonClickEvent) {
@@ -1244,11 +1313,12 @@ public class UIUtils {
     }
 
     public static LitRenderer<String> customerNameRenederer(Supplier<String> name) {
-        return LitRenderer.<String>of(
-                        "<vaadin-horizontal-layout style=\"align-items: center;\" theme=\"spacing\">"
-                                + "  <vaadin-avatar name=\"${item.fullName}\"></vaadin-avatar>"
-                                + "  <span> ${item.fullName} </span>"
-                                + "</vaadin-horizontal-layout>")
+        return LitRenderer.<String>of("""
+                <vaadin-horizontal-layout style="align-items: center;" theme="spacing">
+                  <vaadin-avatar name="${item.fullName}"></vaadin-avatar>
+                  <span> ${item.fullName} </span>
+                </vaadin-horizontal-layout>
+                """)
                 .withProperty("fullName", s -> name.get());
     }
 
@@ -1352,7 +1422,7 @@ public class UIUtils {
         }
 
         public static Grid<?> makeCompact(Grid<?> grid) {
-            grid.addThemeVariants(GridVariant.LUMO_COMPACT);
+            grid.addThemeName("compact");
             return grid;
         }
 
@@ -1531,7 +1601,7 @@ public class UIUtils {
         Notification n = Notification.show(
                 "Error updating the data. Somebody else has updated the record while you were making changes.");
         n.setPosition(Notification.Position.MIDDLE);
-        n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        n.addThemeVariants(NotificationVariant.ERROR);
     }
 
     public static void notifyValidationException() {
@@ -1574,40 +1644,6 @@ public class UIUtils {
 
     }*/
 
-    public static class OptionsBar implements HasOptionsBar {
-
-
-        @Override
-        public MenuItem createSrtBy(MenuBar menuBar) {
-            MenuItem menuItem = menuBar.addItem("Sort By");
-            return menuItem;
-        }
-
-        @Override
-        public MenuItem importEntity(MenuBar menuBar) {
-            MenuItem menuItem = Icon.createIconItem(menuBar, LumoIcon.DOWNLOAD, "Import", "Import").menuItem();
-            return menuItem;
-        }
-
-        @Override
-        public MenuItem exportEntity(MenuBar menuBar) {
-            MenuItem menuItem = Icon.createIconItem(menuBar, LumoIcon.UPLOAD, "Export", "Export").menuItem();
-            return menuItem;
-        }
-
-        @Override
-        public MenuItem refreshList(MenuBar menuBar) {
-            MenuItem menuItem = Icon.createIconItem(menuBar, VaadinIcon.REFRESH, "Refresh", "Refresh").menuItem();
-            return menuItem;
-        }
-
-        @Override
-        public MenuItem advancedSearch(MenuBar menuBar) {
-            MenuItem menuItem = Icon.createIconItem(menuBar, LumoIcon.SEARCH, "Search", "Advanced Search").menuItem();
-            return menuItem;
-        }
-    }
-
     // Helper method to parse minWidth string to integer for sorting
     public static int parseMinWidth(FormLayout.ResponsiveStep step) {
         String minWidth = StringUtils.substringAfter(step.toJson().toString(), ":");
@@ -1649,8 +1685,12 @@ public class UIUtils {
         return createImage("no-records-found.png", LocalizationProvider.localize("No Records Found", "utils.no_records_found"));
     }
 
-    public static Span createNoRecordsFoundSpan() {
-        return new com.holonplatform.vaadin.flow.components.Badge(LocalizationProvider.localize("No Records Found", "utils.no_records_found"), BadgeColor.ERROR);
+    public static com.vaadin.flow.component.badge.Badge createNoRecordsFoundSpan() {
+        com.vaadin.flow.component.badge.Badge badge =
+                new com.vaadin.flow.component.badge.Badge(
+                        LocalizationProvider.localize("No Records Found", "utils.no_records_found"));
+        badge.addThemeVariants(BadgeVariant.ERROR);
+        return badge;
     }
 
     public static Image createImage(String imageName, String altText) {
@@ -1800,71 +1840,76 @@ public class UIUtils {
         private Buttons() {}
 
         public static Button createErrorButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_ERROR);
+            return createButton(text, ButtonVariant.ERROR);
         }
 
         public static Button createErrorButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_ERROR);
+            return createButton(icon, ButtonVariant.ERROR);
         }
 
         public static Button createErrorButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_ERROR);
+            return createButton(text, icon, ButtonVariant.ERROR);
         }
 
         public static Button createErrorPrimaryButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_ERROR,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, ButtonVariant.ERROR,
+                    ButtonVariant.PRIMARY);
         }
 
         public static Button createErrorPrimaryButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_ERROR,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(icon, ButtonVariant.ERROR,
+                    ButtonVariant.PRIMARY);
         }
 
         public static Button createErrorPrimaryButton(String text,
                                                           VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_ERROR,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, icon, ButtonVariant.ERROR,
+                    ButtonVariant.PRIMARY);
+        }
+
+        private static Button contrast(Button button) {
+            button.addThemeName("contrast");
+            return button;
         }
 
         public static Button createContrastButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_CONTRAST);
+            return contrast(createButton(text));
         }
 
         public static Button createContrastButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_CONTRAST);
+            return contrast(createButton(icon));
         }
 
         public static Button createContrastButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_CONTRAST);
+            return contrast(createButton(text, icon));
         }
 
         public static Button createContrastPrimaryButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_CONTRAST,
-                    ButtonVariant.LUMO_PRIMARY);
+            return contrast(createButton(text,
+                    ButtonVariant.PRIMARY));
         }
 
         public static Button createContrastPrimaryButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_CONTRAST,
-                    ButtonVariant.LUMO_PRIMARY);
+            return contrast(createButton(icon,
+                    ButtonVariant.PRIMARY));
         }
 
         public static Button createContrastPrimaryButton(String text,
                                                              VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_CONTRAST,
-                    ButtonVariant.LUMO_PRIMARY);
+            return contrast(createButton(text, icon,
+                    ButtonVariant.PRIMARY));
         }
 
         public static Button createLargeButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_LARGE);
+            return createButton(text, ButtonVariant.LARGE);
         }
 
         public static Button createLargeButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_LARGE);
+            return createButton(icon, ButtonVariant.LARGE);
         }
 
         public static Button createLargeButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_LARGE);
+            return createButton(text, icon, ButtonVariant.LARGE);
         }
 
         public static Button createButton(String text, ButtonVariant... variants) {
@@ -1902,48 +1947,39 @@ public class UIUtils {
             return closeBtn;
         }
 
-        public static Button createButton(String text, LumoIcon lumoIcon, ButtonVariant... variants) {
-            Button button = ButtonBuilder.create().text(text).build();
-            button.setPrefixComponent(lumoIcon.create());
-            button.addThemeVariants(variants);
-            return button;
-        }
-
         public static Button createCloseButton() {
             return ButtonBuilder.create()
                     .icon(Icon.createCloseIcon())
-                    .iconAfterText(true)
                     .ariaLabel("Close", "close.code")
                     .tooltip("Close", "close.code")
                     .tertiaryInline()
                     .error()
                     .small()
-                    .withThemeVariants(ButtonVariant.LUMO_ICON)
                     .build();
         }
 
         public static Button createPrimaryButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, ButtonVariant.PRIMARY);
         }
 
         public static Button createPrimaryButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_PRIMARY);
+            return createButton(icon, ButtonVariant.PRIMARY);
         }
 
         public static Button createPrimaryButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, icon, ButtonVariant.PRIMARY);
         }
 
         public static Button createTertiaryButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_TERTIARY);
+            return createButton(text, ButtonVariant.TERTIARY);
         }
 
         public static Button createTertiaryButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_TERTIARY);
+            return createButton(icon, ButtonVariant.TERTIARY);
         }
 
         public static Button createTertiaryButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_TERTIARY);
+            return createButton(text, icon, ButtonVariant.TERTIARY);
         }
 
         public static Button backButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator) {
@@ -1961,56 +1997,56 @@ public class UIUtils {
         }
 
         public static Button createTertiaryInlineButton(String text) {
-            return createButton(text, LUMO_TERTIARY_INLINE);
+            return createButton(text, TERTIARY);
         }
 
         public static Button createTertiaryInlineButton(VaadinIcon icon) {
-            return createButton(icon, LUMO_TERTIARY_INLINE);
+            return createButton(icon, TERTIARY);
         }
 
         public static Button createTertiaryInlineButton(String text,
                                                             VaadinIcon icon) {
-            return createButton(text, icon, LUMO_TERTIARY_INLINE);
+            return createButton(text, icon, TERTIARY);
         }
 
         public static Button createSuccessButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_SUCCESS);
+            return createButton(text, ButtonVariant.SUCCESS);
         }
 
         public static Button createSuccessButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_SUCCESS);
+            return createButton(icon, ButtonVariant.SUCCESS);
         }
 
         public static Button createSuccessButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_SUCCESS);
+            return createButton(text, icon, ButtonVariant.SUCCESS);
         }
 
         public static Button createSuccessPrimaryButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_SUCCESS,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, ButtonVariant.SUCCESS,
+                    ButtonVariant.PRIMARY);
         }
 
         public static Button createSuccessPrimaryButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_SUCCESS,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(icon, ButtonVariant.SUCCESS,
+                    ButtonVariant.PRIMARY);
         }
 
         public static Button createSuccessPrimaryButton(String text,
                                                             VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_SUCCESS,
-                    ButtonVariant.LUMO_PRIMARY);
+            return createButton(text, icon, ButtonVariant.SUCCESS,
+                    ButtonVariant.PRIMARY);
         }
 
         public static Button createSmallButton(String text) {
-            return createButton(text, ButtonVariant.LUMO_SMALL);
+            return createButton(text, ButtonVariant.SMALL);
         }
 
         public static Button createSmallButton(VaadinIcon icon) {
-            return createButton(icon, ButtonVariant.LUMO_SMALL);
+            return createButton(icon, ButtonVariant.SMALL);
         }
 
         public static Button createSmallButton(String text, VaadinIcon icon) {
-            return createButton(text, icon, ButtonVariant.LUMO_SMALL);
+            return createButton(text, icon, ButtonVariant.SMALL);
         }
 
 
@@ -2119,7 +2155,7 @@ public class UIUtils {
         public static Span createBadge(int value) {
             Span badge = new Span(String.valueOf(value));
             badge.getElement().getThemeList().add("badge small contrast");
-            badge.getStyle().set("margin-inline-start", "var(--lumo-space-xs)");
+            badge.getStyle().set("margin-inline-start", "var(--app-space-xs)");
             return badge;
         }
     }
@@ -2134,11 +2170,6 @@ public class UIUtils {
     //    https://github.com/fredpena/vaadin-i18n/blob/main/src/main/java/dev/fredpena/app/views/MainLayout.java
         public static MenuItemComponent createIconItem(MenuBar menu, VaadinIcon iconName, String label, String ariaLabel) {
             return createIconItem(menu, new com.vaadin.flow.component.icon.Icon(iconName), label, ariaLabel, false);
-        }
-
-        public static MenuItemComponent createIconItem(MenuBar menu, LumoIcon iconName, String label, String ariaLabel) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon("lumo", iconName.toString().toLowerCase());
-            return createIconItem(menu, i, label, ariaLabel, false);
         }
 
         @SuppressWarnings("unused") // kept for future use
@@ -2227,9 +2258,9 @@ public class UIUtils {
         }
 
         @SuppressWarnings("PMD.UnnecessaryFullyQualifiedName")
-        public static MenuItem createIconItem(HasMenuItems menu, LumoIcon iconName, String label, String ariaLabel,
+        public static MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName, String label, String ariaLabel,
                                               boolean isChild) {
-            com.vaadin.flow.component.icon.Icon icon = new com.vaadin.flow.component.icon.Icon("lumo", iconName.toString().toLowerCase());
+            com.vaadin.flow.component.icon.Icon icon = iconName.create();
             MenuItem item = menu.addItem(icon, (ComponentEventListener<ClickEvent<MenuItem>>) null);
             item.setAriaLabel(ariaLabel);
 

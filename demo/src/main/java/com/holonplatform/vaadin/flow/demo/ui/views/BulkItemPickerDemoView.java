@@ -76,7 +76,7 @@ public class BulkItemPickerDemoView extends Div {
         Span resultLabel = new Span("No items added yet");
 
         Button openBtn = new Button("Open — eager (in-memory)");
-        openBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        openBtn.addThemeVariants(ButtonVariant.PRIMARY);
         openBtn.addClickListener(e -> BulkItemPickerDialog.builder()
                 .items(CATALOGUE)
                 .onConfirm(entries -> {
@@ -99,7 +99,7 @@ public class BulkItemPickerDemoView extends Div {
 
     private DemoExample pagedWithCountExample() {
         Button openBtn = new Button("Open — paged with count (offset/limit/total)");
-        openBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        openBtn.addThemeVariants(ButtonVariant.PRIMARY);
         openBtn.addClickListener(e -> BulkItemPickerDialog.builder()
                 .pageSize(4)  // small page to make pagination visible in the demo
                 .pagedItemProvider(
@@ -139,7 +139,7 @@ public class BulkItemPickerDemoView extends Div {
 
     private DemoExample pagedWithoutCountExample() {
         Button openBtn = new Button("Open — paged without count (no total)");
-        openBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        openBtn.addThemeVariants(ButtonVariant.TERTIARY);
         openBtn.addClickListener(e -> BulkItemPickerDialog.builder()
                 .pageSize(3)
                 .pagedItemProvider(q -> CATALOGUE.stream()
@@ -166,7 +166,7 @@ public class BulkItemPickerDemoView extends Div {
 
     private DemoExample customLabelsExample() {
         Button openBtn = new Button("Add Products to Purchase Order");
-        openBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        openBtn.addThemeVariants(ButtonVariant.TERTIARY);
         openBtn.addClickListener(e -> BulkItemPickerDialog.builder()
                 .title("Select Products")
                 .searchPlaceholder("Search by name or SKU…")

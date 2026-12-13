@@ -1,7 +1,7 @@
 // ─── CDN loader (singleton) ───────────────────────────────────────────────────
 // Chart.js is loaded once from CDN and cached; subsequent calls reuse the same
 // promise so the <script> tag is never injected more than once.
-const CHART_JS_CDN = 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js';
+const CHART_JS_CDN = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js';
 let _chartJsReady = null;
 
 function ensureChartJs() {
@@ -66,6 +66,14 @@ class HolonChartJs extends HTMLElement {
     this._chartType = null;
     this._dataJson = null;
     this._optionsJson = null;
+    this._themeFrame = null;
+    this._themeSignature = '';
+    this._themeObserver = new MutationObserver(() => this._scheduleThemeRefresh());
+    this._stylesheetLoaded = event => {
+      if (event.target instanceof HTMLLinkElement && event.target.rel === 'stylesheet') {
+        this._scheduleThemeRefresh();
+      }
+    };
 
     // ── shadow DOM ─────────────────────────��────────────────────────────────
     const root = this.attachShadow({ mode: 'open' });
@@ -84,6 +92,10 @@ class HolonChartJs extends HTMLElement {
   // ── lifecycle ──────────────────────────────────────────────────────────────
 
   connectedCallback() {
+    this._themeObserver.observe(document.documentElement, { attributes: true });
+    this._themeObserver.observe(document.head, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['href', 'media', 'disabled'] });
+    document.addEventListener('load', this._stylesheetLoaded, true);
     // Handle the case where Vaadin set properties before the custom-element
     // class was registered (the "upgrade" timing problem).
     this._upgradePredefinedProperties();
@@ -93,6 +105,10 @@ class HolonChartJs extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._themeObserver.disconnect();
+    document.removeEventListener('load', this._stylesheetLoaded, true);
+    cancelAnimationFrame(this._themeFrame);
+    this._themeFrame = null;
     this._destroyChart();
   }
 
@@ -204,6 +220,7 @@ class HolonChartJs extends HTMLElement {
       return;
     }
 
+    this._themeSignature = this._readThemeSignature();
     this._applyDefaultPalette(parsedData, chartType);
     const effectiveOptions = this._mergeVaadinLikeDefaults(parsedOptions || {});
 
@@ -217,18 +234,81 @@ class HolonChartJs extends HTMLElement {
     });
   }
 
-  // ── palette / defaults helpers (unchanged) ────────────────────────────────
+  // Resolve CSS Color 4 values through canvas: Chart.js's colour helper expects sRGB.
+  _themeColor(token) {
+    const value = getComputedStyle(this).getPropertyValue(token).trim();
+    if (!value) {
+      return undefined;
+    }
+    const probe = document.createElement('span');
+    probe.style.color = `var(${token})`;
+    probe.hidden = true;
+    this.shadowRoot.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    const context = document.createElement('canvas').getContext('2d');
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
+    return alpha === 255
+      ? `#${[red, green, blue].map(channel => channel.toString(16).padStart(2, '0')).join('')}`
+      : `rgba(${red}, ${green}, ${blue}, ${alpha / 255})`;
+  }
+
+  _palette() {
+    const tokens = ['--brand-text', '--brand-700', '--ok', '--warn', '--accent-violet',
+      '--err', '--brand-300', '--brand-900', '--ok-dark', '--warn-text'];
+    return tokens.map((token, index) =>
+      this._themeColor(`--chart-series-${index + 1}`) || this._themeColor(token) || VAADIN_SERIES_PALETTE[index]);
+  }
+
+  _readThemeSignature() {
+    const style = getComputedStyle(this);
+    return JSON.stringify([this._palette(), this._themeColor('--text-secondary'),
+      this._themeColor('--zinc-200'), style.fontFamily, style.getPropertyValue('--native-font')]);
+  }
+
+  _scheduleThemeRefresh() {
+    if (!this.isConnected || this._themeFrame !== null) {
+      return;
+    }
+    this._themeFrame = requestAnimationFrame(() => {
+      this._themeFrame = null;
+      const signature = this._readThemeSignature();
+      if (!this._chart || signature === this._themeSignature) {
+        return;
+      }
+      this._themeSignature = signature;
+      const source = this._tryParseJson(this._dataJson, 'data');
+      const options = this._optionsJson ? this._tryParseJson(this._optionsJson, 'options') : {};
+      if (source === null || options === null) {
+        return;
+      }
+      const themed = structuredClone(source);
+      this._applyDefaultPalette(themed, this._chartType);
+      this._chart.data.datasets.forEach((dataset, index) => {
+        for (const property of ['backgroundColor', 'borderColor']) {
+          if (source.datasets[index]?.[property] === undefined && themed.datasets[index]) {
+            dataset[property] = themed.datasets[index][property];
+          }
+        }
+      });
+      this._chart.options = this._mergeVaadinLikeDefaults(options);
+      this._chart.update('none');
+    });
+  }
 
   _applyDefaultPalette(data, chartType) {
     if (!data || !Array.isArray(data.datasets)) {
       return;
     }
     const pieLike = chartType === 'pie' || chartType === 'doughnut' || chartType === 'polarArea';
+    const palette = this._palette();
     data.datasets.forEach((dataset, datasetIndex) => {
       if (!dataset) {
         return;
       }
-      const baseColor = VAADIN_SERIES_PALETTE[datasetIndex % VAADIN_SERIES_PALETTE.length];
+      const baseColor = palette[datasetIndex % palette.length];
       const points = Array.isArray(dataset.data) && dataset.data.length > 0 ? dataset.data.length : 1;
       if (dataset.backgroundColor === undefined) {
         dataset.backgroundColor = pieLike
@@ -248,6 +328,31 @@ class HolonChartJs extends HTMLElement {
 
   _mergeVaadinLikeDefaults(options) {
     const target = options || {};
+    const text = this._themeColor('--text-secondary');
+    const grid = this._themeColor('--zinc-200');
+    if (text) {
+      this._setDefaultNested(target, ['color'], text);
+      this._setDefaultNested(target, ['plugins', 'legend', 'labels', 'color'], text);
+      this._setDefaultNested(target, ['plugins', 'title', 'color'], text);
+    }
+    const style = getComputedStyle(this);
+    this._setDefaultNested(target, ['font', 'family'],
+      style.getPropertyValue('--native-font').trim() || style.fontFamily);
+    const cartesian = ['bar', 'line', 'scatter', 'bubble'].includes(this._chartType);
+    const scales = target.scales || (cartesian ? { x: {}, y: {} } : {});
+    for (const [id, scale] of Object.entries(scales)) {
+      if (scale === false) {
+        continue;
+      }
+      if (text) {
+        this._setDefaultNested(target, ['scales', id, 'ticks', 'color'], text);
+        this._setDefaultNested(target, ['scales', id, 'title', 'color'], text);
+      }
+      if (grid) {
+        this._setDefaultNested(target, ['scales', id, 'grid', 'color'], grid);
+        this._setDefaultNested(target, ['scales', id, 'border', 'color'], grid);
+      }
+    }
     this._setDefaultNested(target, ['responsive'], true);
     this._setDefaultNested(target, ['maintainAspectRatio'], false);
     this._setDefaultNested(target, ['plugins', 'legend', 'display'], true);
@@ -262,8 +367,10 @@ class HolonChartJs extends HTMLElement {
     let current = target;
     for (let i = 0; i < path.length - 1; i += 1) {
       const segment = path[i];
-      if (typeof current[segment] !== 'object' || current[segment] === null || Array.isArray(current[segment])) {
+      if (current[segment] === undefined) {
         current[segment] = {};
+      } else if (typeof current[segment] !== 'object' || current[segment] === null || Array.isArray(current[segment])) {
+        return;
       }
       current = current[segment];
     }
@@ -275,8 +382,9 @@ class HolonChartJs extends HTMLElement {
 
   _paletteSeries(size, alpha) {
     const result = [];
+    const palette = this._palette();
     for (let i = 0; i < size; i += 1) {
-      const color = VAADIN_SERIES_PALETTE[i % VAADIN_SERIES_PALETTE.length];
+      const color = palette[i % palette.length];
       result.push(this._toRgba(color, alpha));
     }
     return result;
@@ -317,4 +425,3 @@ class HolonChartJs extends HTMLElement {
 if (!customElements.get('holon-chartjs')) {
   customElements.define('holon-chartjs', HolonChartJs);
 }
-

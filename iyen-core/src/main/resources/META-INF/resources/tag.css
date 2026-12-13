@@ -64,7 +64,7 @@
  * Avatar — sized to fit the line height without a theme variant
  *
  * --vaadin-avatar-size is the official Vaadin Avatar CSS custom property.
- * Setting it here replaces the forbidden AvatarVariant.LUMO_XSMALL theme
+ * Setting it here replaces the forbidden AvatarVariant.XSMALL theme
  * variant with a pure-CSS approach.
  * ----------------------------------------------------------------------- */
 

@@ -5,6 +5,16 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.demo.workflow.DemoUser;
 import com.holonplatform.vaadin.flow.demo.workflow.Invoice;
 import com.holonplatform.vaadin.flow.demo.workflow.InvoiceStore;
+import com.iyensoft.vaadin.flow.bpmn.BpmnDesigner;
+import com.iyensoft.vaadin.flow.bpmn.BpmnMarker;
+import com.iyensoft.vaadin.flow.bpmn.BpmnValidationIssue;
+import com.iyensoft.vaadin.flow.bpmn.BpmnViewer;
+import com.iyensoft.vaadin.flow.bpmn.flowable.ActivityState;
+import com.iyensoft.vaadin.flow.bpmn.flowable.BpmnDeployer;
+import com.iyensoft.vaadin.flow.bpmn.flowable.BpmnDeploymentException;
+import com.iyensoft.vaadin.flow.bpmn.flowable.DeployedProcess;
+import com.iyensoft.vaadin.flow.bpmn.flowable.TaskInfo;
+import com.iyensoft.vaadin.flow.bpmn.flowable.WorkflowService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -46,7 +56,6 @@ import java.util.Map;
  * <p>Every toolbar sits above the canvas; the bottom-right corner is kept clear for the bpmn.io
  * watermark.
  */
-/*
 @PageTitle("Invoice approval – Holon Demo")
 @Route(value = "invoice-approval", layout = DemoMainLayout.class)
 public class InvoiceApprovalDemoView extends Div {
@@ -62,6 +71,8 @@ public class InvoiceApprovalDemoView extends Div {
     private static final DateTimeFormatter TIME =
             DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault());
 
+    private final WorkflowService workflow;
+    private final BpmnDeployer deployer;
     private final InvoiceStore store;
 
     private final ComboBox<DemoUser> actingAs = new ComboBox<>("Acting as");
@@ -156,12 +167,12 @@ public class InvoiceApprovalDemoView extends Div {
             success(invoice.id() + " submitted for approval");
             refresh();
         });
-        submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        submit.addThemeVariants(ButtonVariant.PRIMARY);
 
         var row = new HorizontalLayout(customer, amount, submit);
         row.setAlignItems(FlexComponent.Alignment.START);
         row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.START);
-        submit.getStyle().set("margin-top", "var(--lumo-space-l)");
+        submit.getStyle().set("margin-top", "var(--app-space-l)");
         return section("New invoice", row);
     }
 
@@ -176,7 +187,7 @@ public class InvoiceApprovalDemoView extends Div {
 
     private VerticalLayout diagramPanel() {
         viewer.setHeight(CANVAS_HEIGHT);
-        viewerCaption.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        viewerCaption.getStyle().set("color", "var(--app-secondary-text-color)");
         viewerCaption.setText("Select an invoice to see where it is in the process.");
 
         // Decorate only once the import has finished. Remember readiness so a selection made
@@ -197,7 +208,7 @@ public class InvoiceApprovalDemoView extends Div {
 
     private void configureGrids() {
         // Invoices
-        invoiceGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
+        invoiceGrid.addThemeVariants(GridVariant.ROW_STRIPES);
         invoiceGrid.addColumn(Invoice::id).setHeader("Invoice").setAutoWidth(true);
         invoiceGrid.addColumn(Invoice::customer).setHeader("Customer").setAutoWidth(true);
         invoiceGrid.addColumn(i -> String.format("%,.2f", i.amount())).setHeader("Amount").setAutoWidth(true);
@@ -213,7 +224,7 @@ public class InvoiceApprovalDemoView extends Div {
         });
 
         // Task inbox
-        taskGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
+        taskGrid.addThemeVariants(GridVariant.ROW_STRIPES);
         taskGrid.addColumn(TaskInfo::businessKey).setHeader("Invoice").setAutoWidth(true);
         taskGrid.addColumn(TaskInfo::name).setHeader("Task").setAutoWidth(true);
         taskGrid.addColumn(t -> t.variables().get("amount") instanceof Number n
@@ -225,7 +236,7 @@ public class InvoiceApprovalDemoView extends Div {
         taskGrid.setEmptyStateText("Nothing waiting for this user.");
 
         // Outbox
-        outboxGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
+        outboxGrid.addThemeVariants(GridVariant.ROW_STRIPES);
         outboxGrid.addColumn(m -> TIME.format(m.at())).setHeader("Time").setAutoWidth(true);
         outboxGrid.addColumn(InvoiceStore.OutboxMessage::to).setHeader("To").setAutoWidth(true);
         outboxGrid.addColumn(InvoiceStore.OutboxMessage::text).setHeader("Message").setFlexGrow(1);
@@ -235,9 +246,9 @@ public class InvoiceApprovalDemoView extends Div {
 
     private HorizontalLayout decisionButtons(TaskInfo task) {
         var approve = new Button("Approve", VaadinIcon.CHECK.create(), e -> decide(task, true));
-        approve.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_SMALL);
+        approve.addThemeVariants(ButtonVariant.SUCCESS, ButtonVariant.SMALL);
         var reject = new Button("Reject", VaadinIcon.CLOSE_SMALL.create(), e -> decide(task, false));
-        reject.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+        reject.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.SMALL);
         return new HorizontalLayout(approve, reject);
     }
 
@@ -316,12 +327,12 @@ public class InvoiceApprovalDemoView extends Div {
             // The XML round-trips through the browser, so it arrives off the UI thread.
             designer.getDiagramXml().thenAccept(xml -> ui.access(() -> deployFrom(xml, issues)));
         });
-        deploy.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        deploy.addThemeVariants(ButtonVariant.PRIMARY);
 
         var hint = new Div();
         hint.setText("Change the 10,000 threshold on the gateway flow, deploy, then submit a new invoice. "
                      + "Running invoices finish on the version they started with.");
-        hint.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        hint.getStyle().set("color", "var(--app-secondary-text-color)");
 
         var toolbar = new HorizontalLayout(deploy, hint);
         toolbar.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -369,9 +380,9 @@ public class InvoiceApprovalDemoView extends Div {
         var row = new Div();
         row.setText((issue.isError() ? "✖  " : "▲  ") + issue.message() + "   [" + issue.rule() + "]");
         row.getStyle()
-                .set("color", issue.isError() ? "var(--lumo-error-text-color)" : "var(--lumo-secondary-text-color)")
-                .set("padding", "2px var(--lumo-space-s)")
-                .set("font-size", "var(--lumo-font-size-s)");
+                .set("color", issue.isError() ? "var(--app-error-text-color)" : "var(--app-secondary-text-color)")
+                .set("padding", "2px var(--app-space-s)")
+                .set("font-size", "var(--app-font-size-s)");
         return row;
     }
 
@@ -400,13 +411,12 @@ public class InvoiceApprovalDemoView extends Div {
 
     private static void success(String message) {
         Notification.show(message, 3_000, Notification.Position.BOTTOM_START)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                .addThemeVariants(NotificationVariant.SUCCESS);
     }
 
     private static void error(String message) {
         Notification.show(message, 5_000, Notification.Position.MIDDLE)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                .addThemeVariants(NotificationVariant.ERROR);
     }
 
 }
-*/

@@ -63,7 +63,7 @@ public class ExampleComponents {
 				.description("The description") // <4>
 				.fullWidth() // <5>
 				.styleName("my-style") // <6>
-				.withThemeVariants(ButtonVariant.LUMO_PRIMARY) // <7>
+				.withThemeVariants(ButtonVariant.PRIMARY) // <7>
 				.icon(VaadinIcon.CHECK) // <8>
 				.disableOnClick() // <9>
 				.onClick(event -> { // <10>

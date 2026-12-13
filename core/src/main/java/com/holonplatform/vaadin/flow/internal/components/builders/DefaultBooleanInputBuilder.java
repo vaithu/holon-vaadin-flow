@@ -43,13 +43,7 @@ public class DefaultBooleanInputBuilder extends AbstractBooleanInputBuilder<Bool
 		return getConfigurator();
 	}
 
-    @Override
-    public BooleanInputBuilder asSwitch() {
-        getComponent().addClassName("switch");
-        return getConfigurator();
-    }
-
-    @Override
+	@Override
 	public Input<Boolean> build() {
 		return buildAsInput();
 	}

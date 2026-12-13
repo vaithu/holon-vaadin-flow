@@ -119,7 +119,7 @@
 }
 
 .clp__item-label--current {
-    color: var(--brand-500, #1576d3);
+    color: var(--brand-text);
 }
 
 /* ── Sub-label ──────────────────────────────────────────────────────────── */

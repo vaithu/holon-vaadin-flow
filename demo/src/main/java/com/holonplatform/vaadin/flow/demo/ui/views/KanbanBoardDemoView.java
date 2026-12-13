@@ -275,7 +275,7 @@ public class KanbanBoardDemoView extends Div {
                     var n = Notification.show(
                             "\u2713 \"" + taskTitle + "\" moved: " + from + " \u2192 " + to,
                             3000, Notification.Position.BOTTOM_START);
-                    n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    n.addThemeVariants(NotificationVariant.SUCCESS);
                     return KanbanMoveResult.ACCEPTED;
                 })
                 .withItems(TASKS)
@@ -387,7 +387,7 @@ public class KanbanBoardDemoView extends Div {
                     var n = Notification.show(
                             "\"" + request.item().getTitle() + "\" \u2192 " + request.toColumn().name(),
                             2500, Notification.Position.BOTTOM_START);
-                    n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    n.addThemeVariants(NotificationVariant.SUCCESS);
                     return KanbanMoveResult.ACCEPTED;
                 })
                 .withCardActionHandler(new KanbanCardActionHandler<Issue>() {
@@ -443,7 +443,7 @@ public class KanbanBoardDemoView extends Div {
                         var n = Notification.show(
                                 "\"" + issue.getTitle() + "\" deleted",
                                 2500, Notification.Position.BOTTOM_START);
-                        n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        n.addThemeVariants(NotificationVariant.ERROR);
                     }
                 })
                 .withColumnActionHandler(new KanbanColumnActionHandler<IssueStatus>() {
@@ -636,7 +636,7 @@ public class KanbanBoardDemoView extends Div {
                         var n = Notification.show(
                                 "\"" + req.item().getTitle() + "\" \u2192 " + friendlyName(req.toColumn()),
                                 2500, Notification.Position.BOTTOM_START);
-                        n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                        n.addThemeVariants(NotificationVariant.SUCCESS);
                         return KanbanMoveResult.ACCEPTED;
                     }
 
@@ -670,7 +670,7 @@ public class KanbanBoardDemoView extends Div {
                     var n = Notification.show(
                             "Comment posted on \"" + article.getTitle() + "\"",
                             2000, Notification.Position.BOTTOM_START);
-                    n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    n.addThemeVariants(NotificationVariant.SUCCESS);
                 })
                 .withCardActionHandler(new KanbanCardActionHandler<Article>() {
 
@@ -870,7 +870,7 @@ public class KanbanBoardDemoView extends Div {
                     var n = Notification.show(
                             "\"" + request.item().getSummary() + "\" \u2192 " + request.toColumn().name(),
                             2000, Notification.Position.BOTTOM_START);
-                    n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    n.addThemeVariants(NotificationVariant.SUCCESS);
                     return KanbanMoveResult.ACCEPTED;  // triggers refresh() → re-fetches all columns
                 })
                 .build();
@@ -1387,7 +1387,7 @@ public class KanbanBoardDemoView extends Div {
                             var n = Notification.show(
                                     "\u274C Cannot revert DONE \u2192 BACKLOG",
                                     3000, Notification.Position.MIDDLE);
-                            n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                            n.addThemeVariants(NotificationVariant.ERROR);
                             return false;  // abort — onMove is never called
                         }
                         return true;
@@ -1512,7 +1512,7 @@ public class KanbanBoardDemoView extends Div {
                                 moved ? "\u2713 \"" + t.getTitle() + "\" \u2192 In Progress"
                                       : "No TODO tasks to promote",
                                 2000, Notification.Position.BOTTOM_START);
-                        n.addThemeVariants(moved ? NotificationVariant.LUMO_SUCCESS : NotificationVariant.LUMO_CONTRAST);
+                        n.addThemeVariants(moved ? NotificationVariant.SUCCESS : NotificationVariant.INFO);
                     }, () -> Notification.show("No TODO tasks left", 2000, Notification.Position.BOTTOM_START));
         });
 

@@ -1,6 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.ListItem;
+import com.iyensoft.vaadin.flow.components.ListItem;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -26,7 +26,7 @@ public class ListItemDemoView extends Div {
 
         var desc = new Paragraph(
                 "A flex list item with primary/secondary labels, optional prefix/suffix slots, "
-                + "and divider support. Extends FlexBoxLayout. Styled via document-row-lit-renderer.css.");
+                + "and divider support. Extends Layout. Styled via document-row-lit-renderer.css.");
 
         var examples = Responsive.flex().column().gapL().build();
 

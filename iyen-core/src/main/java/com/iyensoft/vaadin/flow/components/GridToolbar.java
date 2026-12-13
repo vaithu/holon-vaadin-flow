@@ -1,6 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.core.i18n.Localizable;
+import com.holonplatform.vaadin.flow.components.builders.DialogConfigurator;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.ItemListing;
@@ -13,8 +14,11 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasTheme;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.contextmenu.MenuItem;
+import java.util.function.BooleanSupplier;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.holonplatform.vaadin.flow.internal.components.DefaultDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -37,7 +41,9 @@ import org.vaadin.lineawesome.LineAwesomeIcon;
 @StyleSheet("context://grid-toolbar.css")
 public class GridToolbar extends Div implements HasTheme {
 
-    private record BulkAction(String label, Runnable action, boolean destructive) {
+    /** A bulk action with the two components that show it, so that its enabled state can follow the selection. */
+    private record BulkAction(String label, Runnable action, boolean destructive, BooleanSupplier enabledWhen,
+            Button button, MenuItem menuItem) {
     }
 
     private final Div defaultRow;
@@ -46,7 +52,6 @@ public class GridToolbar extends Div implements HasTheme {
     private final Div bulkActionsSlot;
     private final Span selectedCount;
     private final Span selectedLabel;
-    private final Div selectionInfo;
     private Span filterBadge;
     private final Input<String> searchInput;
     private Button filterButton;
@@ -55,11 +60,9 @@ public class GridToolbar extends Div implements HasTheme {
     private final Button moreButton;
     private Dialog filterDialog;
     private final ContextMenu moreMenu = new ContextMenu();
-    private Button filterCloseButton;
     private final List<BulkAction> bulkActions = new ArrayList<>();
     private boolean filterEnabled;
 
-    private Div optionsMenuSlot;
     private ContextMenu optionsMenu;
     private Button optionsMenuButton;
 
@@ -71,6 +74,7 @@ public class GridToolbar extends Div implements HasTheme {
 
     private Registration selectionRegistration;
     private com.holonplatform.core.Registration listingSelectionRegistration;
+    private DynamicFilterPanel<?> boundFilterPanel;
     private com.holonplatform.core.Registration filterPanelApplyRegistration;
     private com.holonplatform.core.Registration filterPanelChangeRegistration;
     private Component primaryAction;
@@ -112,7 +116,7 @@ public class GridToolbar extends Div implements HasTheme {
                 .text("selected", "grid_toolbar.selected_label")
                 .build();
 
-        selectionInfo = Components.div()
+        Div selectionInfo = Components.div()
                 .styleName("grid-toolbar__selection-info")
                 .add(selectedCount, selectedLabel)
                 .build();
@@ -207,13 +211,19 @@ public class GridToolbar extends Div implements HasTheme {
         }
 
         filterButton = Components.button()
-                .text("Filter", "grid_toolbar.filter_button")
-                .icon(LineAwesomeIcon.FILTER_SOLID.create())
+                .icon(VaadinIcon.FILTER.create())
+                .icon()
+                .tertiary()
                 .ariaLabel("Open filters", "grid_toolbar.filter_aria")
                 .tooltip("Open filters", "grid_toolbar.filter_tooltip")
-                .tertiaryInline()
                 .styleName("grid-toolbar__filter")
-                .onClick(event -> openFilterDialog())
+                .onClick(event -> {
+                    if (boundFilterPanel != null && boundFilterPanel.isAnyActive()) {
+                        boundFilterPanel.resetAll();
+                    } else {
+                        openFilterDialog();
+                    }
+                })
                 .build();
 
         filterBadge = Components.span()
@@ -230,19 +240,33 @@ public class GridToolbar extends Div implements HasTheme {
                 .add(filterButton, filterBadge)
                 .build();
 
-        filterSlot = Components.div().styleName("grid-toolbar__filter-content").build();
+        filterSlot = Components.div()
+                .styleName("grid-toolbar__filter-content")
+                .styleName("listing-filter-dialog__body")
+                .build();
 
-        filterCloseButton = UIUtils.Buttons.createCloseButton();
-        filterCloseButton.addClickListener(event -> closeFilterDialog());
-
-        filterDialog = UIUtils.createFilterDialog(
-                LocalizationProvider.localize("Filter", "grid_toolbar.filter_dialog_title"),
-                filterSlot);
-        filterDialog.getElement().setAttribute("aria-label", LocalizationProvider.localize("Filter options", "grid_toolbar.filter_dialog_aria"));
-        filterDialog.getHeader().add(filterCloseButton);
-
-        defaultRow.add(filterTrigger, filterDialog);
+        defaultRow.add(filterTrigger);
         filterEnabled = true;
+    }
+
+    /** Creates the filter dialog on first use. */
+    private void ensureFilterDialog() {
+        if (filterDialog != null) {
+            return;
+        }
+        filterDialog = Components.dialog.create()
+                .withTitle(Localizable.builder().message("Filter").messageCode("grid_toolbar.filter_dialog_title").build())
+                .withSize(DialogConfigurator.DialogSize.XL)
+                .withOpenedChangeListener(event -> {
+                    if (event.isOpened()) {
+                        attachFilterSlot();
+                    } else if (filterSlot != null) {
+                        filterSlot.removeFromParent();
+                    }
+                })
+                .elementConfiguration(element -> element.setAttribute("aria-label", LocalizationProvider.localize("Filter options", "grid_toolbar.filter_dialog_aria")))
+                .build();
+        defaultRow.add(filterDialog);
     }
 
     private void disableFilterUi() {
@@ -254,13 +278,15 @@ public class GridToolbar extends Div implements HasTheme {
         // must go with it.
         removeFilterPanelBindings();
         if (defaultRow != null && filterTrigger != null) {
-            defaultRow.remove(filterTrigger, filterDialog);
+            defaultRow.remove(filterTrigger);
+            if (filterDialog != null) {
+                defaultRow.remove(filterDialog);
+            }
         }
         filterTrigger = null;
         filterButton = null;
         filterBadge = null;
         filterSlot = null;
-        filterCloseButton = null;
         filterDialog = null;
         filterEnabled = false;
     }
@@ -287,17 +313,25 @@ public class GridToolbar extends Div implements HasTheme {
         return filterButton;
     }
 
-    /**
-     * Returns the filter dialog's header close {@link Button}.
-     */
-    public Button getFilterCloseButton() {
+    /** Opens the advanced filter dialog, if the filter UI is enabled. */
+    public void openFilterDialog() {
+        if (!filterEnabled) {
+            return;
+        }
         ensureFilterUi();
-        return filterCloseButton;
+        ensureFilterDialog();
+        attachFilterSlot();
+        filterDialog.open();
     }
 
-    private void openFilterDialog() {
-        ensureFilterUi();
-        filterDialog.open();
+    private void attachFilterSlot() {
+        if (filterSlot != null && filterSlot.getParent().isEmpty()) {
+            if (filterDialog instanceof DefaultDialog dialog) {
+                dialog.addContentComponent(filterSlot);
+            } else {
+                filterDialog.add(filterSlot);
+            }
+        }
     }
 
     private void closeFilterDialog() {
@@ -319,6 +353,7 @@ public class GridToolbar extends Div implements HasTheme {
         Objects.requireNonNull(panel, "panel must not be null");
         ensureFilterUi();
         removeFilterPanelBindings();
+        boundFilterPanel = panel;
         setFilterContent(panel);
         filterPanelApplyRegistration = panel.addApplyListener(this::closeFilterDialog);
         filterPanelChangeRegistration = panel
@@ -327,6 +362,7 @@ public class GridToolbar extends Div implements HasTheme {
     }
 
     private void removeFilterPanelBindings() {
+        boundFilterPanel = null;
         if (filterPanelApplyRegistration != null) {
             filterPanelApplyRegistration.remove();
             filterPanelApplyRegistration = null;
@@ -339,6 +375,7 @@ public class GridToolbar extends Div implements HasTheme {
 
     public Dialog getFilterDialog() {
         ensureFilterUi();
+        ensureFilterDialog();
         return filterDialog;
     }
 
@@ -351,6 +388,11 @@ public class GridToolbar extends Div implements HasTheme {
         }
         filterBadge.setText(String.valueOf(count));
         filterBadge.setVisible(count > 0);
+        if (filterButton != null) {
+            filterButton.getElement().setAttribute("title", count > 0
+                    ? LocalizationProvider.localize("Clear filters", "grid_toolbar.clear_filters_tooltip")
+                    : LocalizationProvider.localize("Open filters", "grid_toolbar.filter_tooltip"));
+        }
         filterBadge.getElement().setAttribute("aria-label",
                                               LocalizationProvider.localize(count + " active filters", "grid_toolbar.active_filters_aria", count));
     }
@@ -393,9 +435,13 @@ public class GridToolbar extends Div implements HasTheme {
     public void setSelectionGrid(Grid<?> grid) {
         removeSelectionBindings();
         Objects.requireNonNull(grid, "grid must not be null");
-        selectionRegistration = grid.addSelectionListener(event -> setSelectedCount(event.getAllSelectedItems().size()));
+        // Only a multi-select checkbox selection counts; a single-select highlight (row opens a detail) is not "selected"
+        selectionRegistration = grid.addSelectionListener(event -> setSelectedCount(
+                grid.getSelectionModel() instanceof com.vaadin.flow.component.grid.GridMultiSelectionModel
+                        ? event.getAllSelectedItems().size() : 0));
         clearSelectionAction = grid::deselectAll;
-        setSelectedCount(grid.getSelectedItems().size());
+        setSelectedCount(grid.getSelectionModel() instanceof com.vaadin.flow.component.grid.GridMultiSelectionModel
+                ? grid.getSelectedItems().size() : 0);
     }
 
     public void setSelectionListing(BeanListing<?> listing) {
@@ -410,11 +456,11 @@ public class GridToolbar extends Div implements HasTheme {
     private void setSelectionListingInternal(ItemListing<?, ?> listing) {
         removeSelectionBindings();
         Objects.requireNonNull(listing, "listing must not be null");
-        Selectable selectable = listing;
-        listingSelectionRegistration = selectable.addSelectionListener(event ->
-                                                                               setSelectedCount(event.getAllSelectedItems().size()));
+        listingSelectionRegistration = ((Selectable) listing).addSelectionListener(event -> setSelectedCount(
+                listing.getSelectionMode() == Selectable.SelectionMode.MULTI ? event.getAllSelectedItems().size() : 0));
         clearSelectionAction = listing::deselectAll;
-        setSelectedCount(listing.getSelectedItems().size());
+        setSelectedCount(listing.getSelectionMode() == Selectable.SelectionMode.MULTI
+                ? listing.getSelectedItems().size() : 0);
     }
 
     private void removeSelectionBindings() {
@@ -445,6 +491,7 @@ public class GridToolbar extends Div implements HasTheme {
         } else {
             removeClassName("grid-toolbar--selected");
         }
+        refreshBulkActionStates();
     }
 
     public int getSelectedCount() {return Integer.parseInt(selectedCount.getText());}
@@ -509,12 +556,33 @@ public class GridToolbar extends Div implements HasTheme {
         addDestructiveBulkAction(icon, Localizable.builder().message(defaultLabel).messageCode(messageCode).build(), action);
     }
 
+    /**
+     * Adds a bulk action that is enabled only while a condition on the selection holds. The toolbar asks the condition
+     * each time the selection changes, so it must be cheap and must not query: it reads the selected items it already
+     * has. Both the inline button and the entry in the overflow menu follow it.
+     *
+     * @param icon        icon shown next to the label (not null)
+     * @param enabledWhen the condition on the current selection; null means always enabled
+     */
+    public void addBulkAction(VaadinIcon icon, Localizable label, BooleanSupplier enabledWhen, Runnable action) {
+        addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, false, enabledWhen);
+    }
+
+    /** Like {@link #addBulkAction(VaadinIcon, Localizable, BooleanSupplier, Runnable)}, for a destructive action. */
+    public void addDestructiveBulkAction(VaadinIcon icon, Localizable label, BooleanSupplier enabledWhen,
+            Runnable action) {
+        addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, true, enabledWhen);
+    }
+
     private void addBulkAction(VaadinIcon icon, Localizable localizableLabel, Runnable action, boolean destructive) {
+        addBulkAction(icon, localizableLabel, action, destructive, null);
+    }
+
+    private void addBulkAction(VaadinIcon icon, Localizable localizableLabel, Runnable action, boolean destructive,
+            BooleanSupplier enabledWhen) {
         Objects.requireNonNull(localizableLabel, "label must not be null");
         Objects.requireNonNull(action, "action must not be null");
         String resolvedLabel = LocalizationProvider.localize(localizableLabel).orElseGet(localizableLabel::getMessage);
-        BulkAction bulkAction = new BulkAction(resolvedLabel, action, destructive);
-        bulkActions.add(bulkAction);
 
         ButtonBuilder buttonBuilder = Components.button()
                 .text(localizableLabel)
@@ -531,16 +599,33 @@ public class GridToolbar extends Div implements HasTheme {
         bulkActionsSlot.add(button);
         updateBulkActionsSlotVisibility();
 
+        MenuItem menuItem;
         if (icon != null) {
             Div content = Components.div()
                     .styleName("grid-toolbar__options-menu-item")
                     .add(icon.create(), new Span(resolvedLabel))
                     .build();
-            moreMenu.addItem(content).addClickListener(event -> action.run());
+            menuItem = moreMenu.addItem(content);
+            menuItem.addClickListener(event -> action.run());
         } else {
-            moreMenu.addItem(resolvedLabel, event -> action.run());
+            menuItem = moreMenu.addItem(resolvedLabel, event -> action.run());
         }
         updateMoreButtonVisibility();
+
+        bulkActions.add(new BulkAction(resolvedLabel, action, destructive, enabledWhen, button, menuItem));
+        refreshBulkActionStates();
+    }
+
+    /**
+     * Enables each bulk action while its condition holds for the current selection. An action with no condition is
+     * always enabled. Called when the selection changes and when an action is added.
+     */
+    private void refreshBulkActionStates() {
+        for (BulkAction action : bulkActions) {
+            boolean enabled = action.enabledWhen() == null || action.enabledWhen().getAsBoolean();
+            action.button().setEnabled(enabled);
+            action.menuItem().setEnabled(enabled);
+        }
     }
 
     private void updateBulkActionsSlotVisibility() {
@@ -601,12 +686,7 @@ public class GridToolbar extends Div implements HasTheme {
         optionsMenu = Components.contextMenu().build(optionsMenuButton);
         optionsMenu.setOpenOnClick(true);
 
-        optionsMenuSlot = Components.div()
-                .styleName("grid-toolbar__options-menu-slot")
-                .add(optionsMenuButton, optionsMenu)
-                .build();
-
-        defaultRow.add(optionsMenuSlot);
+        defaultRow.add(optionsMenuButton, optionsMenu);
         return optionsMenuButton;
     }
 
@@ -614,12 +694,11 @@ public class GridToolbar extends Div implements HasTheme {
      * Disables and removes the options menu.
      */
     public void disableOptionsMenu() {
-        if (optionsMenuSlot != null && defaultRow != null) {
-            defaultRow.remove(optionsMenuSlot);
+        if (optionsMenuButton != null && defaultRow != null) {
+            defaultRow.remove(optionsMenuButton, optionsMenu);
         }
         optionsMenuButton = null;
         optionsMenu = null;
-        optionsMenuSlot = null;
     }
 
     /**

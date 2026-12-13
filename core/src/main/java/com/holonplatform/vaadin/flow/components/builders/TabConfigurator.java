@@ -1,7 +1,7 @@
 package com.holonplatform.vaadin.flow.components.builders;
 
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultTabConfigurator;
+import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;

@@ -1,31 +1,19 @@
 /*
  * buttons.css
  *
- * Application-level button utility classes replacing Lumo inline styles
- * and forbidden theme variants.
+ * Opt-in utility classes added by ButtonConfigurator / ButtonSize (btn--*).
  *
- * NOTE — V25 shadow-DOM part name:
- *   vaadin-button exposes  ::part(button)  as its primary part.
- *   vaadin-menu-bar-button exposes ::part(base) — these are different components.
+ * Split of responsibilities:
+ *   vaadin-shell-theme.css  -> look of every vaadin-button, driven by the [theme] attribute
+ *                              (primary, error, contrast, tertiary ...) through Aura's
+ *                              --vaadin-button-* tokens.
+ *   buttons.css (this file) -> layout, size and shape modifiers only. No colour variants.
  *
- * Classes:
- *   .btn--push-end    — pushes a button to the trailing edge inside a flex row
- *   .btn--push-start  — pushes a button to the leading edge inside a flex row
- *   .btn--rounded     — applies medium border-radius
- *   .btn--icon-rounded — square icon button with a rounded rectangular border
- *
- * Border-color utilities for outlined buttons (used by AbstractButtonConfigurator):
- *   .border-color-contrast
- *   .border-color-primary-50
- *   .border-color-error-50
- *   .border-color-warning
- *   .border-color-success-50
- *   (Definitions live in utilities.css — imported once per application.)
+ * vaadin-button (V25) has no ::part(button); everything is set on the host with the
+ * --vaadin-button-* tokens, which Aura reads.
  */
 
-/* -----------------------------------------------------------------------
- * Margin auto utilities
- * ----------------------------------------------------------------------- */
+/* Layout ---------------------------------------------------------------- */
 
 .btn--push-end {
     margin-inline-end: auto;
@@ -35,218 +23,79 @@
     margin-inline-start: auto;
 }
 
-/* -----------------------------------------------------------------------
- * Border radius
- * ----------------------------------------------------------------------- */
+/* Shape ----------------------------------------------------------------- */
 
 .btn--rounded {
-    border-radius: var(--radius-md, 0.5rem);
+    --vaadin-button-border-radius: var(--radius-md, 0.5rem);
 }
 
-/* -----------------------------------------------------------------------
- * WCAG 2.5.8 — minimum 44 px touch target on all Vaadin buttons.
- * NOTE: min-height is managed by vaadin-shell-theme.css (--btn-h-md = 36px).
- * Override only the large touch-target size here for small/icon variants
- * that need an explicit hit area without growing visually.
- * ----------------------------------------------------------------------- */
-
-/* (min-height controlled by vaadin-shell-theme.css section 0) */
-
-/* =====================================================================
- * UNIVERSAL INTERACTION STATES
- *
- * Focus rings — handled universally by vaadin-shell-theme.css section 4b:
- *   vaadin-button[focus-ring] { box-shadow: ... !important; }
- * The [focus-ring] attribute is set on the HOST element by Vaadin JS
- * during keyboard (Tab) navigation only — equivalent to :focus-visible.
- * :focus-visible pseudo-class does NOT reach into shadow DOM ::part()
- * selectors which is why it has no effect on vaadin-button parts.
- *
- * Active / pressed — translateY is safe via :active on the host because
- * it applies to the host before shadow DOM containment takes effect.
- * ===================================================================== */
-
-/* Active / pressed — subtle downward shift for tactile click feedback. */
-vaadin-button:not([disabled]):active::part(button) {
-    transform : translateY(1px);
+/* Outlined (border() adds btn--outlined-border + btn--tertiary + a border-color-* class) */
+vaadin-button.btn--outlined-border {
+    --vaadin-button-border-width: 1px;
 }
 
-/* =====================================================================
- * BUTTON SEMANTIC VARIANTS
- * NOTE: These CLASS-based rules are only applied when Java code explicitly
- * adds the CSS class (e.g. via borderContrast(), borderRadius(), etc.).
- * Standard variant styling (primary/tertiary/etc.) is driven by the
- * [theme] attribute in vaadin-theme-25.1.css / vaadin-shell-theme.css.
- * ===================================================================== */
-
-/* -----------------------------------------------------------------------
- * Primary — filled with brand colour
- * Replaces: ButtonVariant.LUMO_PRIMARY
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--primary::part(button) {
-    border: 1px solid transparent;
+/* Tertiary without the theme attribute: flat, transparent */
+vaadin-button.btn--tertiary {
+    --vaadin-button-background: transparent;
+    --vaadin-button-shadow: none;
 }
 
-/* -----------------------------------------------------------------------
- * Tertiary — ghost (transparent background, no shadow)
- * Replaces: ButtonVariant.LUMO_TERTIARY
- * Also used by AbstractButtonConfigurator.border() for outlined buttons.
- *
- * IMPORTANT: setting box-shadow:none removes Aura's native focus ring
- * (which is shadow-based). We must re-establish focus visibility with
- * the explicit outline rule inherited from the universal block above.
- * That rule is already present; no extra declaration needed here.
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--tertiary::part(button) {
-    box-shadow: none;
+vaadin-button.btn--tertiary-inline {
+    --vaadin-button-padding: 0;
+    --vaadin-button-background: transparent;
+    --vaadin-button-border-color: transparent;
+    --vaadin-button-shadow: none;
 }
 
-/* -----------------------------------------------------------------------
- * Tertiary Inline — text only, no padding, no min-height constraint
- * Replaces: ButtonVariant.LUMO_TERTIARY_INLINE
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--tertiary-inline::part(button) {
-    box-shadow    : none;
-    padding-inline: 0;
-}
-
-vaadin-button.btn--tertiary-inline::part(button):hover {
+vaadin-button.btn--tertiary-inline:not([disabled]):hover {
     text-decoration: underline;
 }
 
-/* -----------------------------------------------------------------------
- * Error — destructive / danger action
- * Replaces: ButtonVariant.LUMO_ERROR
- * ----------------------------------------------------------------------- */
+/* Icon ------------------------------------------------------------------ */
 
-vaadin-button.btn--error::part(button) {
-    border: 1px solid transparent;
+vaadin-button.btn--icon {
+    --vaadin-button-padding: 0;
+    min-width: 2.75rem;
 }
 
-/* -----------------------------------------------------------------------
- * Success — positive / confirmation action
- * Replaces: ButtonVariant.LUMO_SUCCESS
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--success::part(button) {
-    border: 1px solid transparent;
-}
-
-vaadin-button.btn--success::part(button):hover {
-    filter: brightness(0.9);
-}
-
-/* -----------------------------------------------------------------------
- * Contrast — high-contrast (dark on light / light on dark)
- * Replaces: ButtonVariant.LUMO_CONTRAST
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--contrast::part(button) {
-    border: 1px solid transparent;
-}
-
-/* -----------------------------------------------------------------------
- * Icon — square icon button (no horizontal padding, equal sides)
- * Replaces: ButtonVariant.LUMO_ICON
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--icon::part(button) {
-    padding-inline  : 0;
-    min-width       : 2.75rem;
-    justify-content : center;
-}
-
-/* -----------------------------------------------------------------------
- * Rounded icon — icon-only button with a visible rounded rectangular border.
- * Double class selector (0,2,1) beats vaadin-button[theme~="tertiary"]
- * (0,1,1) in vaadin-shell-theme.css, which strips border and shadow.
- * Aura draws the border via --vaadin-button-shadow; the host box-shadow
- * is the light-DOM fallback, so the host radius must match.
- * ----------------------------------------------------------------------- */
-
+/* Double class beats the tertiary theme rules in vaadin-shell-theme.css */
 vaadin-button.btn--icon.btn--icon-rounded {
-    --vaadin-button-border-radius : var(--radius-md, 0.5rem);
-    --vaadin-button-border-color  : var(--zinc-200, #e4e4e7);
-    --vaadin-button-border-width  : 1px;
-    --vaadin-button-shadow        : 0 0 0 1px var(--zinc-200, #e4e4e7);
-    border-radius                 : var(--radius-md, 0.5rem);
-    box-shadow                    : 0 0 0 1px var(--zinc-200, #e4e4e7);
-}
-
-vaadin-button.btn--icon.btn--icon-rounded::part(button) {
-    border-radius : var(--radius-md, 0.5rem);
+    --vaadin-button-border-radius: var(--radius-md, 0.5rem);
+    --vaadin-button-border-color: var(--comp-border-color, var(--zinc-200, #e4e4e7));
+    --vaadin-button-border-width: 1px;
+    --vaadin-button-shadow: var(--button-outline-shadow, none);
+    border: 1px solid var(--vaadin-button-border-color);
+    box-shadow: var(--vaadin-button-shadow);
 }
 
 vaadin-button.btn--icon.btn--icon-rounded:not([disabled]):hover {
-    --vaadin-button-shadow : 0 0 0 1px var(--zinc-300, #d4d4d8);
-    box-shadow             : 0 0 0 1px var(--zinc-300, #d4d4d8);
+    --vaadin-button-border-color: var(--comp-border-hover, var(--zinc-300, #d4d4d8));
 }
 
-/* -----------------------------------------------------------------------
- * Large — increased padding and font size
- *
- * THREE-LAYER override required for Aura + Lumo cross-theme correctness:
- *   1. height on HOST         → beats :host { height } by CSS Scoping L1 spec
- *                               (external selectors always win over shadow :host)
- *   2. --vaadin-button-height → Aura reads this token inside shadow DOM via var()
- *   3. min-height ::part()    → Lumo / future engine fallback
- * ----------------------------------------------------------------------- */
+/* Sizes ----------------------------------------------------------------- */
 
 vaadin-button.btn--large {
     --vaadin-button-height: 3.25rem;
-    height: 3.25rem;
+    --vaadin-button-font-size: 1rem;
+    --vaadin-button-padding: 0 1.5rem;
 }
-
-vaadin-button.btn--large::part(button) {
-    font-size  : 1rem;
-    padding    : 0.75rem 1.5rem;
-    min-height : 3.25rem;
-}
-
-/* -----------------------------------------------------------------------
- * Small — reduced padding, font size, and touch target
- *
- * Same three-layer override as .btn--large above.
- * Note: vaadin-shell-theme.css raises --vaadin-button-height to 2.75rem
- * on mobile for WCAG 2.5.8. The @media block below keeps .btn--small
- * compact on mobile too (use sparingly where surrounding space compensates).
- * ----------------------------------------------------------------------- */
 
 vaadin-button.btn--small {
     --vaadin-button-height: 2rem;
-    height: 2rem;
+    --vaadin-button-font-size: 0.8125rem;
+    --vaadin-button-padding: 0 0.75rem;
 }
 
-vaadin-button.btn--small::part(button) {
-    font-size  : 0.8125rem;
-    padding    : 0.25rem 0.75rem;
-    min-height : 2rem;
+/* Link: text-only action (ButtonConfigurator.link()) --------------------- */
+
+vaadin-button.btn--link {
+    --vaadin-button-height: auto;
+    --vaadin-button-padding: 0 var(--app-space-xs, 4px);
+    --vaadin-button-background: transparent;
+    --vaadin-button-border-color: transparent;
+    --vaadin-button-shadow: none;
+    --vaadin-button-text-color: var(--aura-accent-text-color, var(--primary));
+    --vaadin-button-font-size: 11.5px;
+    --vaadin-button-font-weight: 500;
+    min-width: 0;
 }
-
-/* Mobile: pin btn--small at 2rem — overrides the global 2.75rem mobile
-   touch-target rule set by vaadin-shell-theme.css §4 media query. */
-@media (max-width: 767px) {
-    vaadin-button.btn--small {
-        --vaadin-button-height: 2rem;
-        height: 2rem;
-    }
-
-    vaadin-button.btn--small::part(button) {
-        min-height: 2rem;
-    }
-}
-
-/* -----------------------------------------------------------------------
- * Outlined border (replaces getStyle().setBorder("1px solid"))
- * Applied programmatically via AbstractButtonConfigurator.border()
- * ----------------------------------------------------------------------- */
-
-vaadin-button.btn--outlined-border::part(button) {
-    border-width: 1px;
-    border-style: solid;
-}
-
-

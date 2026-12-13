@@ -69,7 +69,7 @@ import com.vaadin.flow.component.html.Div;
  *     .build();
  * }</pre>
  *
- * <p>All visual styling is defined in {@code separator.css}. No inline styles or Lumo tokens
+ * <p>All visual styling is defined in {@code separator.css}. No inline styles or theme tokens
  * are used.</p>
  *
  * @see SeparatorBuilder

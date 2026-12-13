@@ -193,7 +193,7 @@ class TestNotificationBuilder {
         @Test
         void withThemeVariants_direct() {
             Notification n = NotificationBuilder.create()
-                    .withThemeVariants(NotificationVariant.LUMO_SUCCESS)
+                    .withThemeVariants(NotificationVariant.SUCCESS)
                     .build();
             assertNotNull(n);
         }

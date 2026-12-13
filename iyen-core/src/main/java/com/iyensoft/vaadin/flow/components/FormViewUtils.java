@@ -4,7 +4,7 @@ import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormConfigurator;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Focusable;
@@ -27,9 +27,8 @@ import java.util.function.Consumer;
  * which is requested automatically for the returned components — no {@code @StyleSheet}
  * declaration is required on the calling view.</p>
  *
- * <p><strong>Notifications:</strong> use
- * {@link com.holonplatform.vaadin.flow.components.utils.NotificationUtil} or
- * {@code Components.notification()} — not duplicated here.</p>
+ * <p><strong>Notifications:</strong> use {@code Components.notification()} —
+ * notifications are not duplicated here.</p>
  *
  * <h3>Usage</h3>
  * <pre>{@code
@@ -86,8 +85,7 @@ public final class FormViewUtils {
         Span subSpan = new Span(description);
         subSpan.addClassName("futil__toggle-sub");
         Div left = new Div(labelSpan, subSpan);
-        var toggle = Input.boolean_().asSwitch().withValue(checked).build();
-        Div row = new Div(left, toggle.getComponent());
+        Div row = new Div(left, Input.switch_().withValue(checked).build().getComponent());
         row.addClassName("futil__toggle-row");
         StyleSheetSupport.require(row, "form-utils.css");
         return row;
@@ -105,7 +103,7 @@ public final class FormViewUtils {
      * @return a {@code Span} containing the hint text with a red asterisk
      */
     public static Component requiredFieldsHint() {
-        return requiredFieldsHint("All required fields are marked with");
+        return requiredFieldsHint(UIUtils.translate("All required fields are marked with", "entity_form.required_hint"));
     }
 
     /**
@@ -157,6 +155,45 @@ public final class FormViewUtils {
             header.addClickListener(e -> action.run());
             bar.addClickListener(e -> action.run());
             return this;
+        }
+
+        /**
+         * Binds a keyboard shortcut handled in the browser (it also works while an input has focus and the
+         * browser default, such as Ctrl+S "save page", is suppressed). Only the header button listens, so
+         * the action fires once.
+         *
+         * @param key       the key
+         * @param modifiers the modifier keys
+         * @return this (fluent)
+         */
+        public MirroredButton shortcut(com.vaadin.flow.component.Key key,
+                com.vaadin.flow.component.KeyModifier... modifiers) {
+            header.addClickShortcut(key, modifiers).setBrowserDefaultAllowed(false);
+            blockBrowserDefault(key, modifiers);
+            return this;
+        }
+
+        private void blockBrowserDefault(com.vaadin.flow.component.Key key,
+                com.vaadin.flow.component.KeyModifier... modifiers) {
+            var mods = java.util.Arrays.stream(modifiers).map(m -> m.getKeys().get(0))
+                    .collect(java.util.stream.Collectors.toSet());
+            String k = key.getKeys().get(0).toLowerCase();
+            // capture phase on window so the browser's own handling (Ctrl+S "save page") never sees it;
+            // the listener is bound to the header button and removed when it detaches
+            header.getElement().executeJs("""
+                    const k = $0, ctrl = $1, shift = $2, alt = $3;
+                    const btn = this;
+                    const h = e => {
+                      if (!btn.isConnected) {
+                        window.removeEventListener('keydown', h, true);
+                        return;
+                      }
+                      if (e.key.toLowerCase() === k && e.ctrlKey === ctrl && e.shiftKey === shift && e.altKey === alt) {
+                        e.preventDefault();
+                      }
+                    };
+                    window.addEventListener('keydown', h, true);
+                    """, k, mods.contains("Control"), mods.contains("Shift"), mods.contains("Alt"));
         }
     }
 
@@ -215,7 +252,8 @@ public final class FormViewUtils {
         int pct = total > 0 ? (int) (filled * 100 / total) : 0;
         form.setProgress(progressLabel, pct);
         form.setStatus(
-                filled + "/" + total + " fields complete",
+                UIUtils.translate("{0}/{1} fields complete", "entity_form.fields_complete", String.valueOf(filled),
+                        String.valueOf(total)),
                 pct == 100 ? StickyActionBar.Variant.SUCCESS : StickyActionBar.Variant.WARNING);
     }
 
@@ -439,8 +477,10 @@ public final class FormViewUtils {
             return () -> {
                 FormStepCard active = activeStep.get();
                 boolean allValid = true;
+                boolean focused = false;
                 for (StepEntry entry : capturedSteps) {
-                    if (!entry.panel().validate()) {
+                    if (!entry.panel().validate(!focused)) {
+                        focused = true;
                         allValid = false;
                         entry.step().setState(
                                 entry.step() == active

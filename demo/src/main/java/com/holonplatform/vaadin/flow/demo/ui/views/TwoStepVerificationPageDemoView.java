@@ -73,6 +73,6 @@ public class TwoStepVerificationPageDemoView extends Div {
 
     private static void notify(String message) {
         Notification notification = Notification.show(message, 3000, Notification.Position.TOP_CENTER);
-        notification.addThemeVariants(NotificationVariant.LUMO_PRIMARY);
+        notification.addThemeVariants(NotificationVariant.INFO);
     }
 }

@@ -127,8 +127,12 @@ public class BeanListingDemoView extends Div {
             this.addedOn = d;
         }
 
-        public Boolean isActive() {
+        public boolean isActive() {
             return active;
+        }
+
+        public void setActive(boolean active) {
+            this.active = active;
         }
     }
 

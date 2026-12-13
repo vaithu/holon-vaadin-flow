@@ -9,12 +9,13 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
   padding: 2.5rem 1.5rem;
   text-align: center;
   color: #1a2231;
-  font-family: var(--lumo-font-family, "Inter", system-ui, sans-serif);
+  font-family: var(--app-font-family, "Inter", system-ui, sans-serif);
   background-color: var(--surface-0, #ffffff);
   background-image:
     linear-gradient(rgba(70, 95, 255, 0.06) 1px, transparent 1px),
@@ -33,7 +34,7 @@
 
 .iyen-notfound__brand-logo {
   display: inline-flex;
-  color: #465fff;
+  color: var(--brand-text);
   margin-bottom: 2.5rem;
 }
 
@@ -51,7 +52,7 @@
   text-transform: uppercase;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #465fff;
+  color: var(--brand-text);
 }
 
 .iyen-notfound__illustration {
@@ -74,7 +75,7 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 500;
-  color: #344054;
+  color: var(--text-primary, #344054);
   line-height: 1.5;
 }
 
@@ -97,7 +98,7 @@
 
 .iyen-notfound__footer {
   margin: 2.5rem 0 0;
-  color: #98a2b3;
+  color: var(--text-tertiary, #98a2b3);
   font-size: 0.875rem;
 }
 

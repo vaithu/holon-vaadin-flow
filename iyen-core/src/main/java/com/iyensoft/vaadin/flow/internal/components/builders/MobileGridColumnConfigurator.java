@@ -1,8 +1,8 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
-import com.holonplatform.vaadin.flow.components.Badge;
 import com.holonplatform.vaadin.flow.components.builders.*;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.menubar.MenuBar;
@@ -67,22 +67,6 @@ public interface MobileGridColumnConfigurator<
     C withTertiaryComponents(Component... components);
 
     C flexDirection(FlexDirection flexDirection);
-
-    /* =================================================
-     * Layout escape hatches (advanced use)
-     * ================================================= */
-
-    /** Directly configure the primary container. */
-    C configurePrimary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator);
-
-    /** Directly configure the secondary container. */
-    C configureSecondary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator);
-
-    /** Directly configure the tertiary container. */
-    C configureTertiary(
-            Consumer<FlexLayoutConfigurator.BaseFlexLayoutConfigurator> configurator);
 
     /* =================================================
      * Convenience methods

@@ -46,6 +46,8 @@ public abstract class AbstractGridToolbarConfigurator<C extends GridToolbarConfi
     @Override public C clearSelection(Runnable action) { getComponent().setClearSelectionAction(action); return getConfigurator(); }
     @Override public C bulkAction(Localizable label, Runnable action) { getComponent().addBulkAction(label, action); return getConfigurator(); }
     @Override public C bulkAction(VaadinIcon icon, Localizable label, Runnable action) { getComponent().addBulkAction(icon, label, action); return getConfigurator(); }
+    @Override public C bulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
+    @Override public C destructiveBulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
     @Override public C destructiveBulkAction(Localizable label, Runnable action) { getComponent().addDestructiveBulkAction(label, action); return getConfigurator(); }
     @Override public C destructiveBulkAction(VaadinIcon icon, Localizable label, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, action); return getConfigurator(); }
 

@@ -22,6 +22,7 @@ import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.iyensoft.vaadin.flow.components.GridToolbar;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.AttachEvent;
@@ -40,6 +41,8 @@ import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.function.SerializableSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,10 +97,17 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private Consumer<GridToolbarBuilder> toolbarCustomizer;
     private final List<ListingBundleConfigurer.RowAction<T>> rowActions = new ArrayList<>();
     private boolean highPerformanceActions;
+    /** The trigger of the actions dropdown; null keeps the renderer's default (vertical dots). */
+    private VaadinIcon rowActionsIcon;
     private Empty emptyState;
     private Empty noResultsState;
     private String gridHeaderTitle;
     private Component[] gridHeaderContextComponents;
+    private SerializableFunction<T, ListingBundle.RowVariant> rowVariants;
+    private SerializableSupplier<Map<String, String>> summaryFooter;
+    private final Map<ListingBundle.RowVariant, AccentColor> rowAccents =
+            new java.util.EnumMap<>(ListingBundle.RowVariant.class);
+    private AccentColor summaryFooterAccent;
 
     protected AbstractListingBundleConfigurer(Class<T> beanType) {
         this.beanType = Objects.requireNonNull(beanType, "beanType must not be null");
@@ -105,6 +115,35 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
 
     /** Returns {@code this} cast to the concrete self-type. */
     protected abstract C getConfigurator();
+
+    @Override
+    public C rowAccent(ListingBundle.RowVariant variant,
+            AccentColor accent) {
+        Objects.requireNonNull(variant, "row variant must not be null");
+        if (variant == ListingBundle.RowVariant.STANDARD) {
+            throw new IllegalArgumentException("Row accents require SECTION, SUBTOTAL or TOTAL");
+        }
+        rowAccents.put(variant, accent);
+        return getConfigurator();
+    }
+
+    @Override
+    public C summaryFooterAccent(AccentColor accent) {
+        summaryFooterAccent = accent;
+        return getConfigurator();
+    }
+
+    @Override
+    public C rowVariants(SerializableFunction<T, ListingBundle.RowVariant> generator) {
+        rowVariants = Objects.requireNonNull(generator, "row variant generator must not be null");
+        return getConfigurator();
+    }
+
+    @Override
+    public C summaryFooter(SerializableSupplier<Map<String, String>> supplier) {
+        summaryFooter = Objects.requireNonNull(supplier, "summary footer supplier must not be null");
+        return getConfigurator();
+    }
 
     // ── ListingBundleConfigurer implementation ────────────────────────────────
 
@@ -385,6 +424,12 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     }
 
     @Override
+    public C withRowActionsIcon(VaadinIcon icon) {
+        this.rowActionsIcon = Objects.requireNonNull(icon, "icon must not be null");
+        return getConfigurator();
+    }
+
+    @Override
     public C emptyState(Empty emptyState) {
         this.emptyState = Objects.requireNonNull(emptyState, "emptyState must not be null");
         return getConfigurator();
@@ -568,6 +613,11 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             postProcessor.accept(listing);
         }
 
+        if (rowVariants != null) bundle.rowVariants(rowVariants);
+        rowAccents.forEach(bundle::rowAccent);
+        bundle.summaryFooterAccent(summaryFooterAccent);
+        if (summaryFooter != null) bundle.summaryFooter(summaryFooter);
+
         return bundle;
     }
 
@@ -607,6 +657,10 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                 .actionMenu(menu -> {
                     // A row where no action applies shows no menu at all.
                     menu.attribute("?hidden", "${!item.rowActionsAny}");
+                    menu.triggerAriaLabel(LocalizationProvider.localize("More actions", "listing_bundle.more_actions_aria"));
+                    if (rowActionsIcon != null) {
+                        menu.triggerIcon("vaadin:" + rowActionsIcon.name().toLowerCase().replace('_', '-'));
+                    }
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<T> action = actions.get(i);
                         String iconName = action.icon() == null ? null

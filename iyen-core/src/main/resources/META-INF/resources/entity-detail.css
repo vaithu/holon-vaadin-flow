@@ -1,0 +1,62 @@
+/* EntityDetailBuilder: structure and value tones. The platform look on phones (iOS grouped cards, Android flat
+   sections, tiles, hero) is in native-look.css, built on --native-* tokens. Colours come from the brand layer. */
+
+/* Value tones of key/value rows */
+.entity-detail__value--danger {
+  color: var(--err-text);
+  font-weight: 600;
+}
+.entity-detail__value--success {
+  color: var(--ok-text);
+  font-weight: 600;
+}
+.entity-detail__value--warning {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+.entity-detail__value--info {
+  color: var(--brand-700);
+}
+
+/* Tones must beat the .kv-list--fields / native-look .kv-value colour rules, which are more specific */
+.kv-list .kv-item .kv-value.entity-detail__value--danger,
+.entity-detail .kv-list .kv-item .kv-value.entity-detail__value--danger {
+  color: var(--err-text);
+  font-weight: 600;
+}
+.kv-list .kv-item .kv-value.entity-detail__value--success,
+.entity-detail .kv-list .kv-item .kv-value.entity-detail__value--success {
+  color: var(--ok-text);
+  font-weight: 600;
+}
+.kv-list .kv-item .kv-value.entity-detail__value--warning,
+.entity-detail .kv-list .kv-item .kv-value.entity-detail__value--warning {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+.kv-list .kv-item .kv-value.entity-detail__value--info,
+.entity-detail .kv-list .kv-item .kv-value.entity-detail__value--info {
+  color: var(--brand-700);
+}
+
+/* Phone: back/more bar and the action tiles */
+.entity-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.entity-detail__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.entity-detail__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+
+
+.entity-detail__menu-holder {
+  display: inline-flex;
+}

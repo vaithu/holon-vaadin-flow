@@ -7,7 +7,7 @@
  *                    --text-primary, --text-secondary, --text-tertiary,
  *                    --font-size-sm, --font-size-xs, --radius-full,
  *                    --sp-2, --sp-3, --comp-focus-ring, --transition-fast
- * All tokens are defined per-brand in brand-*.css files (e.g. brand-blue-clean.css).
+ * All tokens are defined in the brand file (brand-aura-lime.css).
  *
  * Classes:
  *   .chip-group          — flex row container for a set of chips
@@ -61,7 +61,7 @@
     font-family: var(--font-mono, monospace);
     font-size:   0.625rem;  /* 10px */
     font-weight: 600;
-    opacity:     0.85;
+    opacity:     1;
     color:       inherit;
     transition:  color var(--transition-fast, 120ms ease);
 }
@@ -85,12 +85,12 @@
 
 .chip-btn--active {
     background:    var(--brand-50, #e6f1fb);
-    color:         var(--brand-500, #1576d3);
+    color:         var(--brand-text);
     border-color:  var(--brand-500, #1576d3);
 }
 
 .chip-btn--active .chip-count {
-    color: var(--brand-500, #1576d3);
+    color: var(--brand-text);
 }
 
 .chip-btn--active:hover {
@@ -157,7 +157,7 @@ vaadin-button.btn--chip[theme~="tertiary"]::part(button):hover {
 
 vaadin-button.btn--chip.btn--chip-active[theme~="tertiary"]::part(button) {
     background:   var(--brand-50, #e6f1fb);
-    color:        var(--brand-500, #1576d3);
+    color:        var(--brand-text);
     border-color: var(--brand-50, #e6f1fb);
 }
 

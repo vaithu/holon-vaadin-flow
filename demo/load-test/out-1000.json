@@ -1,0 +1,18 @@
+{
+ "users": 1000,
+ "requests": 577572,
+ "failed": 142,
+ "appErrors": 0,
+ "listLoadMs": {
+  "p50": 31,
+  "p95": 71,
+  "p99": 97,
+  "max": 1891
+ },
+ "actionMs": {
+  "p50": 3,
+  "p95": 15,
+  "p99": 47,
+  "max": 386
+ }
+}

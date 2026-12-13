@@ -37,7 +37,7 @@ import java.io.Serial;
  *     .build();
  * }</pre>
  *
- * <p>All visual styling is handled by {@code alert.css}; no inline styles or Lumo tokens are used.
+ * <p>All visual styling is handled by {@code alert.css}; no inline styles or theme tokens are used.
  * Variant colours are exposed as overridable CSS custom properties (e.g. {@code --alert-default-bg}).
  */
 @StyleSheet("context://alert.css")

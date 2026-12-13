@@ -1,0 +1,308 @@
+/* The five-section policy surface needs compact ladders, category bands and wrapped scope chips. */
+.access-control-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding: 2rem 1.5rem 7rem;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.access-control-editor *,
+.access-control-editor__section {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.access-control-editor__section > .material-header {
+  border-bottom: 1px solid var(--zinc-200);
+  margin-bottom: 1.25rem;
+  padding: 0 0 1rem;
+}
+
+.access-control-editor .material-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: transparent;
+  column-gap: .75rem;
+}
+
+.access-control-editor .material-header:has(> .material-header__leading) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.access-control-editor .material-header__headline {
+  white-space: normal;
+}
+
+.access-control-editor > .material-header {
+  padding: 0;
+  border: none;
+}
+
+.access-control-editor > .material-header .material-header__headline {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.access-control-editor__section > .material-header .material-header__headline {
+  font-size: 1.375rem;
+}
+
+.access-control-editor__section.iyen-panel {
+  border: none;
+  background: transparent;
+  padding: 0;
+  align-items: stretch;
+}
+
+.access-control-editor__card > .material-header {
+  align-self: stretch;
+}
+
+.access-control-editor__card > .panel-content {
+  width: 100%;
+}
+
+.access-control-editor__section-number,
+.access-control-editor__full,
+.access-control-editor__scoped,
+.access-control-editor__none {
+  display: inline-flex;
+  align-items: center;
+  padding: .25rem .5rem;
+  border-radius: .4rem;
+  font-size: .75rem;
+}
+
+.access-control-editor__section-number {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.access-control-editor__full {
+  background: var(--ok-light);
+  color: var(--ok-text);
+}
+
+.access-control-editor__scoped {
+  background: var(--warn-light);
+  color: var(--warn-text);
+}
+
+.access-control-editor__none,
+.access-control-editor__muted,
+.access-control-editor__notes {
+  color: var(--text-secondary);
+}
+
+.access-control-editor__notes {
+  display: block;
+  font-size: .8rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.access-control-editor__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.access-control-editor__card {
+  background: var(--surface-0);
+  border: 1px solid var(--zinc-200);
+  border-radius: .75rem;
+  padding: 1.25rem;
+}
+
+.access-control-editor__card > .material-header {
+  padding: 0 0 .75rem;
+}
+
+.access-control-editor__card .material-header__headline-slot h3 {
+  font-size: 1rem;
+}
+
+.access-control-editor__rung {
+  display: grid;
+  grid-template-columns: auto minmax(5rem, .7fr) minmax(0, 1.4fr);
+  gap: .75rem;
+  align-items: center;
+  padding: .65rem;
+  margin-block: .4rem;
+  border: 1px solid var(--zinc-200);
+  border-inline-start: 3px solid var(--brand-500);
+  border-radius: .5rem;
+  font-size: .8rem;
+}
+
+.access-control-editor__rung:not(:has(> .access-control-editor__rank)) {
+  grid-template-columns: minmax(5rem, .8fr) minmax(0, 1.4fr);
+}
+
+.access-control-editor__role-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.access-control-editor__matrix,
+.access-control-editor__vocabulary,
+.access-control-editor__plans,
+.access-control-editor__hierarchy,
+.access-control-editor__rule,
+.access-control-editor__rules-summary,
+.access-control-editor__record-editor,
+.access-control-editor__group,
+.access-control-editor__role,
+.access-control-editor__capability {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.access-control-editor__legend,
+.access-control-editor__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+}
+
+.access-control-editor__edit-body {
+  padding-block: .75rem;
+  text-align: start;
+}
+
+.access-control-editor [hidden] {
+  display: none !important;
+}
+
+.access-control-editor .matrix {
+  max-width: 100%;
+  border: 1px solid var(--zinc-200);
+  border-radius: .6rem;
+}
+
+.access-control-editor .matrix .mx-table .label {
+  background: var(--surface-0);
+  min-width: 180px;
+  font-size: .8rem;
+  text-align: start;
+  white-space: normal;
+}
+
+.access-control-editor .matrix .mx-table .col-hd {
+  min-width: 100px;
+  background: var(--surface-0);
+  text-transform: uppercase;
+  font-size: .7rem;
+}
+
+.access-control-editor .matrix .mx-table .mx-group th {
+  text-align: start;
+  background: var(--surface-2);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-secondary);
+  font-size: .7rem;
+}
+
+.access-control-editor__comparison .mx-table td:last-child {
+  min-width: 180px;
+  text-align: start;
+}
+
+.access-control-editor .matrix .mx-table .val {
+  font-family: inherit;
+}
+
+.access-control-editor__grant-select {
+  width: 7.5rem !important;
+  --vaadin-input-field-value-font-size: .75rem;
+  --vaadin-input-field-border-width: 0;
+  --vaadin-input-field-background: var(--surface-0);
+}
+
+.access-control-editor__grant-select::part(input-field) {
+  padding-inline: .35rem;
+  font-size: .75rem;
+}
+.access-control-editor__grant-select::part(label) {
+  display: none;
+}
+
+.access-control-editor__grant-select[data-grant="full"] {
+  --vaadin-input-field-background: var(--ok-light);
+  --vaadin-input-field-value-color: var(--ok-text);
+}
+
+.access-control-editor__grant-select[data-grant="scoped"] {
+  --vaadin-input-field-background: var(--warn-light);
+  --vaadin-input-field-value-color: var(--warn-text);
+}
+
+.access-control-editor .entity-form-panel,
+.access-control-editor vaadin-form-layout,
+.access-control-editor vaadin-text-field,
+.access-control-editor vaadin-text-area,
+.access-control-editor vaadin-integer-field,
+.access-control-editor vaadin-select {
+  min-width: 0;
+  width: 100%;
+}
+
+.access-control-editor__matrix > .entity-form-panel {
+  max-width: 38rem;
+}
+
+.access-control-editor .matrix .mx-table th,
+.access-control-editor .matrix .mx-table td {
+  padding: .5rem;
+}
+
+.access-control-editor__vocabulary-table .mx-table {
+  min-width: 40rem;
+}
+
+.access-control-editor__plans-table .mx-table {
+  min-width: 28rem;
+}
+
+.access-control-editor__plans-table .mx-table .label {
+  min-width: 5rem !important;
+}
+
+.access-control-editor__plans-table .mx-table .col-hd {
+  min-width: 0 !important;
+}
+
+.access-control-editor__rule {
+  display: block;
+  line-height: 1.6;
+}
+
+.access-control-editor__rule > .access-control-editor__notes {
+  display: inline;
+  margin-inline-start: .35rem;
+}
+
+.access-control-editor__card > .access-control-editor__notes,
+.access-control-editor__card > vaadin-button,
+.access-control-editor__card > .access-control-editor__rule {
+  margin-top: 1rem;
+}
+
+.access-control-editor__validation {
+  color: var(--err-text);
+  overflow-wrap: anywhere;
+}
+
+.access-control-editor__actions {
+  flex-wrap: wrap;
+}

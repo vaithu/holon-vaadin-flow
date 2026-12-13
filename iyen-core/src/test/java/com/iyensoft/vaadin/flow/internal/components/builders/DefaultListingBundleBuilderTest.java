@@ -2,6 +2,8 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.holonplatform.core.property.StringProperty;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.provider.QuerySortOrder;
@@ -9,9 +11,12 @@ import com.vaadin.flow.data.provider.SortDirection;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DefaultListingBundleBuilderTest {
 
@@ -114,6 +119,124 @@ class DefaultListingBundleBuilderTest {
 		assertThat(bundle.queryContext().searchText()).isEmpty();
 		assertThat(bundle.queryContext().getQueryFilter()).isNull();
 		assertThat(bundle.queryContext().getQuerySort()).isNotNull();
+	}
+
+	@Test
+	void semanticRows_generatePartsAndRejectNullVariants() {
+		for (var variant : ListingBundle.RowVariant.values()) {
+			var bundle = Components.listing(Person.class).rowVariants(person -> variant).build();
+			String expected = variant == ListingBundle.RowVariant.STANDARD ? ""
+					: "listing-" + variant.name().toLowerCase(java.util.Locale.ROOT);
+			assertThat(bundle.grid().getPartNameGenerator().apply(new Person())).isEqualTo(expected);
+		}
+		var invalid = Components.listing(Person.class).rowVariants(person -> null).build();
+		assertThatThrownBy(() -> invalid.grid().getPartNameGenerator().apply(new Person()))
+				.isInstanceOf(NullPointerException.class).hasMessage("row variant must not be null");
+	}
+
+	@Test
+	void summaryFooter_refreshesWithoutFetchingRowsOrAppendingFooters() {
+		var summaryReads = new AtomicInteger();
+		var fetches = new AtomicInteger();
+		var bundle = Components.listing(Person.class)
+				.columns("firstName", "lastName")
+				.fetch((query, text, sort) -> {
+					fetches.incrementAndGet();
+					return Stream.empty();
+				})
+				.summaryFooter(() -> summaryReads.incrementAndGet() == 1
+						? Map.of("firstName", "Total", "lastName", "42")
+						: Map.of("lastName", "43"))
+				.build();
+		var footer = bundle.grid().getFooterRows().getFirst();
+		assertThat(footer.getCell(bundle.grid().getColumnByKey("firstName")).getText()).isEqualTo("Total");
+		assertThat(footer.getCell(bundle.grid().getColumnByKey("lastName")).getText()).isEqualTo("42");
+
+		bundle.refreshSummaryFooter();
+
+		assertThat(bundle.grid().getFooterRows()).hasSize(1);
+		assertThat(footer.getCell(bundle.grid().getColumnByKey("firstName")).getText()).isEmpty();
+		assertThat(footer.getCell(bundle.grid().getColumnByKey("lastName")).getText()).isEqualTo("43");
+		assertThat(summaryReads).hasValue(2);
+		assertThat(fetches).hasValue(0);
+	}
+
+	@Test
+	void summaryFooter_rejectsInvalidDataAndKeepsPreviousValues() {
+		var bundle = Components.listing(Person.class).columns("firstName")
+				.summaryFooter(() -> Map.of("firstName", "Total")).build();
+		assertThatThrownBy(() -> bundle.summaryFooter(() -> Map.of("unknown", "Invalid")))
+				.isInstanceOf(IllegalArgumentException.class).hasMessageContaining("unknown");
+		assertThat(bundle.grid().getFooterRows().getFirst()
+				.getCell(bundle.grid().getColumnByKey("firstName")).getText()).isEqualTo("Total");
+		assertThatThrownBy(() -> bundle.summaryFooter(() -> null)).isInstanceOf(NullPointerException.class);
+		assertThatThrownBy(() -> bundle.summaryFooter(() -> {
+			var values = new java.util.HashMap<String, String>();
+			values.put("firstName", null);
+			return values;
+		})).isInstanceOf(NullPointerException.class);
+	}
+
+	@Test
+	void ordinaryListings_doNotAcquireSummaryFooters() {
+		var bundle = Components.listing(Person.class).build();
+		bundle.refreshSummaryFooter();
+		assertThat(bundle.grid().getFooterRows()).isEmpty();
+	}
+
+	@Test
+	void semanticAccents_useBrandTokensAndCanBeReset() {
+		var bundle = Components.listing(Person.class)
+				.rowAccent(ListingBundle.RowVariant.SECTION, AccentColor.INFO)
+				.rowAccent(ListingBundle.RowVariant.SUBTOTAL, AccentColor.WARNING)
+				.rowAccent(ListingBundle.RowVariant.TOTAL, AccentColor.ERROR)
+				.summaryFooterAccent(AccentColor.SUCCESS).build();
+		assertThat(bundle.grid().getStyle().get("--listing-section-color"))
+				.isEqualTo("color-mix(in srgb, var(--brand-text) 85%, var(--text-primary))");
+		assertThat(bundle.grid().getStyle().get("--listing-subtotal-color"))
+				.isEqualTo("color-mix(in srgb, var(--warn-text) 85%, var(--text-primary))");
+		assertThat(bundle.grid().getStyle().get("--listing-total-color"))
+				.isEqualTo("color-mix(in srgb, var(--err-text) 85%, var(--text-primary))");
+		assertThat(bundle.grid().getStyle().get("--listing-summary-color"))
+				.isEqualTo("color-mix(in srgb, var(--ok-dark) 85%, var(--text-primary))");
+		bundle.rowAccent(ListingBundle.RowVariant.SECTION, null).summaryFooterAccent(null);
+		assertThat(bundle.grid().getStyle().get("--listing-section-color")).isNull();
+		assertThat(bundle.grid().getStyle().get("--listing-summary-color")).isNull();
+		assertThatThrownBy(() -> bundle.rowAccent(ListingBundle.RowVariant.STANDARD, AccentColor.INFO))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> bundle.summaryFooterAccent(AccentColor.PURPLE))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void propertyListings_supportSemanticRowsAndSummaryFooters() {
+		var name = StringProperty.create("name");
+		var bundle = Components.listing(name)
+				.rowVariants(row -> ListingBundle.RowVariant.SUBTOTAL)
+				.rowAccent(ListingBundle.RowVariant.SUBTOTAL, AccentColor.INFO)
+				.summaryFooterAccent(AccentColor.SUCCESS)
+				.summaryFooter(() -> Map.of("name", "All records"))
+				.build();
+		assertThat(bundle.grid().getPartNameGenerator().apply(
+				com.holonplatform.core.property.PropertyBox.builder(name).set(name, "A").build()))
+				.isEqualTo("listing-subtotal");
+		assertThat(bundle.grid().getFooterRows().getFirst()
+				.getCell(bundle.grid().getColumnByKey("name")).getText()).isEqualTo("All records");
+		assertThat(bundle.grid().getStyle().get("--listing-subtotal-color"))
+				.isEqualTo("color-mix(in srgb, var(--brand-text) 85%, var(--text-primary))");
+		assertThat(bundle.grid().getStyle().get("--listing-summary-color"))
+				.isEqualTo("color-mix(in srgb, var(--ok-dark) 85%, var(--text-primary))");
+		bundle.refreshSummaryFooter();
+		assertThat(bundle.grid().getFooterRows()).hasSize(1);
+	}
+
+	@Test
+	void summaryFooter_leavesUnkeyedColumnsBlank() {
+		var bundle = Components.listing(Person.class).columns("firstName")
+				.withListingPostProcessor(listing -> listing.getGrid().addColumn(Person::getLastName))
+				.summaryFooter(() -> Map.of("firstName", "Total")).build();
+		assertThat(bundle.grid().getFooterRows().getFirst()
+				.getCell(bundle.grid().getColumns().getLast()).getText()).isEmpty();
 	}
 
 	static class Person {

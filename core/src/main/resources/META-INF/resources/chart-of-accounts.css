@@ -50,9 +50,11 @@
 
 /* ── Grid overrides for this page ── */
 .coa-grid vaadin-grid {
-  border: 1px solid var(--zinc-200, #e4e4e7);
-  border-radius: var(--radius-lg, 0.75rem);
+  --vaadin-grid-border-width: 1px;
+  --vaadin-grid-border-color: var(--zinc-200, #e4e4e7);
+  --vaadin-grid-border-radius: var(--radius-lg, 0.75rem);
   --vaadin-grid-cell-padding: 0.875rem 1rem;
+  --vaadin-grid-row-hover-background-color: var(--surface-1, #f8fafc);
 }
 
 .coa-grid vaadin-grid::part(header-cell) {
@@ -73,13 +75,9 @@
   color: var(--text-primary, #1e293b);
 }
 
-.coa-grid vaadin-grid::part(row):hover {
-  --vaadin-grid-cell-background: var(--surface-1, #f8fafc);
-}
-
 /* ── Account name link style ── */
 .coa-account-name {
-  color: var(--brand-500, #3b82f6);
+  color: var(--brand-text);
   font-weight: 400;
   cursor: pointer;
   text-decoration: none;

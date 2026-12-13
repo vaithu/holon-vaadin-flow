@@ -1,7 +1,5 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.builders.FlexBoxLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.FlexLayoutBuilder;
 import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
 import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -27,14 +25,12 @@ public class VaadinLayoutsDemoView extends Div {
 
         var desc = new Paragraph(
                 "Holon fluent builders for Vaadin's standard layout components: "
-                + "HorizontalLayout, VerticalLayout, FlexLayout, and FlexBoxLayout.");
+                + "HorizontalLayout and VerticalLayout.");
 
         var examples = Responsive.flex().column().gapL().build();
 
         examples.add(horizontalExample());
         examples.add(verticalExample());
-        examples.add(flexLayoutExample());
-        examples.add(flexBoxLayoutExample());
 
         add(title, desc, examples);
     }
@@ -62,30 +58,6 @@ public class VaadinLayoutsDemoView extends Div {
                 VerticalLayoutBuilder.create()
                     .spacing()
                     .add(top, middle, bottom)
-                    .build();""");
-    }
-
-    private DemoExample flexLayoutExample() {
-        var layout = FlexLayoutBuilder.create()
-                .add(colorBox("A"), colorBox("B"), colorBox("C"), colorBox("D"))
-                .flexWrap(com.vaadin.flow.component.orderedlayout.FlexLayout.FlexWrap.WRAP)
-                .build();
-
-        return new DemoExample("FlexLayoutBuilder", layout, """
-                FlexLayoutBuilder.create()
-                    .add(a, b, c, d)
-                    .flexWrap(FlexWrap.WRAP)
-                    .build();""");
-    }
-
-    private DemoExample flexBoxLayoutExample() {
-        var layout = FlexBoxLayoutBuilder.create()
-                .add(colorBox("Item 1"), colorBox("Item 2"), colorBox("Item 3"))
-                .build();
-
-        return new DemoExample("FlexBoxLayoutBuilder", layout, """
-                FlexBoxLayoutBuilder.create()
-                    .add(item1, item2, item3)
                     .build();""");
     }
 

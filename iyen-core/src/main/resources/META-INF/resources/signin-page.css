@@ -6,11 +6,12 @@
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
   background-color: var(--surface-0, #ffffff);
   color: var(--text-primary, #1a2231);
-  font-family: var(--lumo-font-family, "Inter", system-ui, sans-serif);
+  font-family: var(--app-font-family, "Inter", system-ui, sans-serif);
   container-type: inline-size;
   container-name: signin;
 }
@@ -71,8 +72,8 @@
   padding: 0 0.75rem;
   border: 1px solid var(--zinc-200, #e4e7ec);
   border-radius: 10px;
-  background: #f9fafb;
-  color: #344054;
+  background: var(--surface-2, #f9fafb);
+  color: var(--text-primary, #344054);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -80,8 +81,8 @@
 }
 
 .iyen-signin__social-button:hover {
-  background: #f2f4f7;
-  border-color: #d0d5dd;
+  background: var(--zinc-100, #f2f4f7);
+  border-color: var(--zinc-300, #d0d5dd);
 }
 
 /* ── Divider ───────────────────────────────────────────────────────────── */
@@ -90,7 +91,7 @@
   display: flex;
   align-items: center;
   text-align: center;
-  color: #98a2b3;
+  color: var(--text-tertiary, #98a2b3);
   font-size: 0.8125rem;
 }
 
@@ -99,7 +100,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: #e4e7ec;
+  background: var(--zinc-200, #e4e7ec);
 }
 
 .iyen-signin__divider span {
@@ -157,10 +158,10 @@
 .iyen-signin__error {
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--err-light, #fef3f2);
+  color: var(--err-text, #b42318);
   font-size: 0.875rem;
-  border: 1px solid #fecdca;
+  border: 1px solid var(--err-border, #fecdca);
 }
 
 /* ── Sign-up row ───────────────────────────────────────────────────────── */

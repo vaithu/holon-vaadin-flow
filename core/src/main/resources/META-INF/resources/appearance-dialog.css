@@ -1,0 +1,171 @@
+/* ============================================================
+   AppearanceDialog  (BEM: .appearance-picker / .apr__*)
+   Same structure as export-dialog.css: sections with a label,
+   selectable cards, a footer with the actions.
+   ============================================================ */
+
+vaadin-dialog[theme~="appearance-dialog"] {
+  --vaadin-dialog-min-width: min(92vw, 38rem);
+  --vaadin-dialog-max-width: min(92vw, 38rem);
+}
+
+@media (min-width: 640px) {
+  vaadin-dialog[theme~="appearance-dialog"]::part(footer) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--vaadin-gap-s);
+  }
+}
+
+.appearance-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-xl);
+}
+
+.apr__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-s);
+  min-width: 0;
+}
+
+.apr__section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vaadin-gap-s);
+}
+
+.apr__label {
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--vaadin-text-color);
+}
+
+.apr__hint {
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+.appearance-picker__action {
+  margin-inline-start: auto;
+}
+
+/* ── Selectable cards ───────────────────────────────────── */
+
+.apr__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--vaadin-gap-m);
+}
+
+.apr__cards--schemes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.apr__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-xs);
+  padding: var(--vaadin-padding-m);
+  cursor: var(--vaadin-clickable-cursor);
+  background: var(--vaadin-background-color);
+  border: 1px solid var(--vaadin-border-color-secondary);
+  border-radius: var(--vaadin-radius-l);
+}
+
+.apr__card:focus-visible {
+  outline: var(--vaadin-focus-ring-width) solid var(--vaadin-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.apr__card--selected {
+  border-color: var(--aura-accent-border-color);
+}
+
+.apr__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--vaadin-gap-s);
+}
+
+.apr__swatch {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--vaadin-border-color-secondary);
+  border-radius: var(--vaadin-radius-m);
+}
+
+.apr__icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--vaadin-text-color-secondary);
+  background: var(--vaadin-background-container);
+  border-radius: var(--vaadin-radius-m);
+}
+
+.apr__icon vaadin-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.apr__card--selected .apr__icon {
+  color: var(--aura-accent-text-color);
+}
+
+.apr__radio {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--vaadin-border-color);
+  border-radius: 50%;
+}
+
+.apr__card--selected .apr__radio {
+  border: 5px solid var(--aura-accent-color);
+}
+
+.apr__card-name {
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--vaadin-text-color);
+}
+
+.apr__card-desc {
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+/* ── Text size ──────────────────────────────────────────── */
+
+.apr__size {
+  display: flex;
+  align-items: center;
+  gap: var(--vaadin-gap-m);
+  padding: var(--vaadin-padding-m);
+  background: var(--vaadin-background-container);
+  border-radius: var(--vaadin-radius-l);
+}
+
+.apr__size-value {
+  min-width: 3.5rem;
+  text-align: center;
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--vaadin-text-color);
+}
+
+/* ── Footer ─────────────────────────────────────────────── */
+
+.apr__summary {
+  flex: 1;
+  margin-inline-end: auto;
+  font-size: var(--aura-font-size-s);
+  color: var(--vaadin-text-color-secondary);
+}
+
+@media (max-width: 639px) {
+  .apr__cards--schemes {
+    grid-template-columns: 1fr 1fr;
+  }
+}

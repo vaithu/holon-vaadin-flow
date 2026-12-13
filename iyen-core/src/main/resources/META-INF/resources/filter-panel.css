@@ -50,18 +50,6 @@
     to   { opacity: 1; transform: translateY(0);    }
 }
 
-/* Row hover — subtle tinted surface so the user can tell which row they're on */
-.filter-panel__row:hover {
-    background : color-mix(in srgb,
-                     var(--color-muted-foreground, #71717a) 5%, transparent);
-}
-
-/* Keep the red-error tint dominant even on hover */
-.filter-panel__row--error:hover {
-    background : color-mix(in srgb,
-                     var(--color-error, #dc2626) 8%, transparent);
-}
-
 /* --------------------------------------------------------------------------
    Connector ComboBox — pill at the END of each row in advanced mode.
 
@@ -199,18 +187,29 @@ vaadin-text-field.filter-panel__value-placeholder::part(value) {
     flex-shrink : 0;
 }
 
-vaadin-button.filter-panel__remove{
+vaadin-button.filter-panel__remove {
+    --vaadin-button-text-color : var(--text-secondary);
+    --vaadin-button-border-width : 0;
+    --vaadin-button-padding : 0.25rem;
+    color            : var(--text-secondary);
     border           : none;
     box-shadow       : none;
-    padding-inline   : 0.25rem;
     min-height       : 2rem;
     min-width        : 2rem;
     transition       : color 0.12s, background-color 0.12s;
 }
 
 vaadin-button.filter-panel__remove:not([disabled]):hover {
-    background-color : rgb(220 38 38 / 0.08);
-    color            : var(--color-error, #dc2626);
+    color : var(--err);
+}
+
+vaadin-button.filter-panel__remove:not([disabled]):hover::part(button) {
+    background : var(--err-light);
+    color      : var(--err);
+}
+
+vaadin-button.filter-panel__remove:not([disabled]):hover vaadin-icon {
+    color : var(--err);
 }
 
 /* Focus ring via [focus-ring] host attribute (keyboard-only, like :focus-visible).
@@ -492,10 +491,59 @@ vaadin-button.filter-panel__apply[focus-ring] {
         padding : var(--space-2, 0.5rem) 0 var(--space-3, 0.75rem);
     }
 
-    /* Clear all + Apply filter fill equal width below the + Add row */
-    .listing-filter-dialog__body vaadin-button.filter-panel__clear,
+    /* Clear all + Apply filter share the line below the + Add row; Apply keeps its full label on 320px phones */
+    .listing-filter-dialog__body vaadin-button.filter-panel__clear {
+        flex : 1 1 auto;
+    }
+
     .listing-filter-dialog__body vaadin-button.filter-panel__apply {
-        flex : 1;
+        flex      : 1 1 auto;
+        min-width : max-content;
     }
 }
 
+
+/* --------------------------------------------------------------------------
+   NOT toggle — first control of each row in advanced mode. Off: outlined;
+   on: filled with the brand colour (aria-pressed="true").
+   -------------------------------------------------------------------------- */
+vaadin-button.filter-panel__not {
+    --vaadin-button-background : transparent;
+    --vaadin-button-text-color : var(--text-secondary, #6b7288);
+    --vaadin-button-font-weight: 700;
+    flex-shrink   : 0;
+    min-width     : 0;
+    height        : 1.75rem;
+    margin        : 0;
+    padding       : 0 0.625rem;
+    border-radius : 9999px;
+    font-size     : var(--font-size-sm, 0.75rem);
+    letter-spacing: 0.03em;
+}
+
+vaadin-button.filter-panel__not--on {
+    --vaadin-button-background : var(--color-primary, var(--brand-600, #2563eb));
+    --vaadin-button-text-color : var(--on-brand, #ffffff);
+}
+
+/* Advanced mode off: the toggle takes no space */
+vaadin-button.filter-panel__not--hidden {
+    display : none;
+}
+
+@media (max-width: 559px) {
+    .filter-panel__row {
+        grid-template-columns : auto 1fr auto;
+        grid-template-areas   :
+            "not       prop   remove"
+            "op        op     op"
+            "value     value  value"
+            "connector connector connector";
+    }
+
+    vaadin-button.filter-panel__not {
+        grid-area  : not;
+        align-self : center;
+    }
+
+}

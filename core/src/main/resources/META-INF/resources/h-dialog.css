@@ -107,12 +107,22 @@ vaadin-dialog-overlay[theme~="h-dialog"][closing]::part(overlay) {
  * at the overlay root. Header padding-inline-end leaves space for it.
  * -------------------------------------------------------------------------- */
 
+/* Header slot content lives in ::part(header-content); that is the real flex row */
+vaadin-dialog[theme~="h-dialog"]::part(header-content) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
 vaadin-dialog[theme~="h-dialog"]::part(header) {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 1rem 3.5rem 0.5rem 1.25rem;  /* right padding reserves space under the close btn */
+    padding: 1rem 1rem 0.5rem 1.25rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -178,8 +188,8 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
         max-height: 85vh;   /* fallback: browsers without dvh */
         max-height: 85dvh;  /* dynamic viewport: tracks the mobile URL bar */
 
-        border-radius: 0.75rem;
-        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+        border-radius: var(--dialog-radius, 0.75rem);
+        box-shadow: var(--dialog-shadow, 0 8px 40px rgba(0, 0, 0, 0.18));
 
         /* Subtle border — shadcn/ui ring-1 ring-black/5 equivalent */
         border: 1px solid var(--zinc-200, #e4e4e7);
@@ -200,7 +210,7 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
     }
 
     vaadin-dialog[theme~="h-dialog"]::part(header) {
-        padding: 1.25rem 3.5rem 0.5rem 1.5rem;  /* right padding reserves space under the close btn */
+        padding: 1.25rem 1.25rem 0.5rem 1.5rem;
     }
 
     vaadin-dialog[theme~="h-dialog"]::part(content) {
@@ -231,7 +241,7 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;       /* 2 px between title and description */
-    flex-shrink: 1;
+    flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
 }
@@ -250,16 +260,14 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
  * -------------------------------------------------------------------------- */
 
 .h-dialog__close-btn {
-    --vaadin-button-border-width:  0;
-    --vaadin-button-border-radius: 0.375rem;
+    --vaadin-button-border-width:  var(--dialog-close-border-width, 0);
+    --vaadin-button-border-radius: var(--dialog-close-radius, 0.375rem);
     --vaadin-button-padding:       0.25rem;
     --vaadin-button-shadow:        none;
     --vaadin-button-margin:        0;
 
-    position: absolute;
-    top:   0.75rem;
-    right: 0.75rem;
-    z-index: 1;
+    flex-shrink: 0;
+    margin-inline-start: auto;
 
     min-width:  2rem;
     min-height: 2rem;
@@ -271,6 +279,21 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
 .h-dialog__close-btn svg {
     width:  1rem;
     height: 1rem;
+}
+
+/* Hover: destructive red. The theme drives hover through host-level variables with
+   very high specificity, so the part and the slotted icon are styled directly. */
+.h-dialog__close-btn:not([disabled]):hover {
+    color: var(--err-text);
+}
+
+.h-dialog__close-btn:not([disabled]):hover::part(button) {
+    background: var(--err-light);
+    color: var(--err-text);
+}
+
+.h-dialog__close-btn:not([disabled]):hover vaadin-icon {
+    color: var(--err-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -329,9 +352,9 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
 .h-dialog__action-btn {
     --vaadin-button-font-size:     0.875rem;
     --vaadin-button-font-weight:   500;
-    --vaadin-button-border-radius: 0.375rem;
+    --vaadin-button-border-radius: var(--dialog-action-radius, 0.375rem);
     --vaadin-button-padding:       0.375rem 0.875rem;
-    --vaadin-button-height:        2.25rem;   /* 36 px — compact but accessible */
+    --vaadin-button-height:        var(--dialog-action-height, 2.25rem);   /* 36 px — compact but accessible */
     --vaadin-button-shadow:        none;
     --vaadin-button-margin:        0;
 
@@ -534,6 +557,7 @@ vaadin-dialog[theme~="h-dialog"][theme~="h-dialog--centered"]::part(content) {
    MD   = min(90vw, 32 rem)  512 px — same as the unsized baseline (explicit)
    LG   = min(90vw, 42 rem)  672 px — form dialogs with several input fields
    XL   = min(90vw, 56 rem)  896 px — wide content, data tables, multi-column forms
+   XXL  = min(90vw, 68 rem) 1088 px — very wide content, dense data tables, side-by-side panels
    FULL = 95 vw              —       nearly full-screen complex layouts
    ========================================================================== */
 
@@ -553,6 +577,10 @@ vaadin-dialog[theme~="h-dialog"][theme~="h-dialog--centered"]::part(content) {
 
     vaadin-dialog[theme~="h-dialog"][theme~="h-dialog--xl"] {
         --vaadin-dialog-overlay-width: min(90vw, 56rem);
+    }
+
+    vaadin-dialog[theme~="h-dialog"][theme~="h-dialog--xxl"] {
+        --vaadin-dialog-overlay-width: min(90vw, 68rem);
     }
 
     vaadin-dialog[theme~="h-dialog"][theme~="h-dialog--full"] {

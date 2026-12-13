@@ -57,7 +57,7 @@
 
 /* Selected / open row — primary-soft background + left accent border */
 .list-item.selected {
-    background: var(--primary-soft, #e6f1fb);
+    background: var(--brand-50);
 }
 
 .list-item.selected::before {
@@ -141,19 +141,19 @@
 /* ── Status color variants (aligned with index (6).html) ──────────────── */
 
 /* Awaiting review / has exception — amber */
-.st-pending   { background: var(--warn-soft,    #fbf3dc); color: var(--warn,    #b8860b); }
+.st-pending   { background: var(--warn-light); color: var(--warn-text); }
 
 /* Partial match / multiple exceptions — amber */
-.st-partial   { background: var(--warn-soft,    #fbf3dc); color: var(--warn,    #b8860b); }
+.st-partial   { background: var(--warn-light); color: var(--warn-text); }
 
 /* Hard exception (price mismatch, qty error) — red */
-.st-exception { background: var(--danger-soft,  #fbe7e4); color: var(--danger,  #c0392b); }
+.st-exception { background: var(--err-light); color: var(--err-text); }
 
 /* Fully approved / matched — green */
-.st-matched   { background: var(--success-soft, #e6f5ee); color: var(--success, #2e9a6a); }
+.st-matched   { background: var(--ok-light); color: var(--ok-text); }
 
 /* Goods received / fulfilled — green */
-.st-received  { background: var(--success-soft, #e6f5ee); color: var(--success, #2e9a6a); }
+.st-received  { background: var(--ok-light); color: var(--ok-text); }
 
 /* Ready to process / approve — primary blue */
-.st-ready     { background: var(--primary-soft, #e6f1fb); color: var(--primary, #1576d3); }
+.st-ready     { background: var(--brand-50); color: var(--brand-text); }

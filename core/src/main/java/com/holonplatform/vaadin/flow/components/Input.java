@@ -416,6 +416,14 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	}
 
 	/**
+	 * Gets a builder to create {@link Boolean} type {@link Input}s rendered as a Vaadin Switch.
+	 * @return A {@link SwitchInputBuilder}
+	 */
+	static SwitchInputBuilder switch_() {
+		return SwitchInputBuilder.create();
+	}
+
+	/**
 	 * Gets a builder to create a numeric type {@link Input}.
 	 * @param <T>         Number type
 	 * @param numberClass Number class (not null)

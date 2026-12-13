@@ -75,11 +75,14 @@ public class StickyActionBar extends Div {
 
     // ── DOM structure ─────────────────────────────────────────────────────
 
-    private final Span statusDot      = new Span();
-    private final Span statusText     = new Span();
-    private final Span progressLabel  = new Span();
-    private final Div  progressFill   = new Div();
-    private final Div  progressBlock;
+    private Span statusDot;
+    private Span statusText;
+    private Span progressLabel;
+    private Div progressFill;
+    private Div statusBlock;
+    private Div progressBlock;
+    /** Status and progress, attached on first use: a bar of actions only has no left side at all. */
+    private Div left;
     private final Div  actionsDiv     = new Div();
 
     private Variant currentVariant;
@@ -92,29 +95,26 @@ public class StickyActionBar extends Div {
     public StickyActionBar() {
         addClassName(CSS_ROOT);
 
-        // Status block
-        statusDot.addClassName(CSS_DOT);
-        statusText.addClassName(CSS_STATUS_TEXT);
-        Div statusBlock = new Div(statusDot, statusText);
-        statusBlock.addClassName(CSS_STATUS);
-
-        // Progress block (hidden by default)
-        Div progressTrack = new Div(progressFill);
-        progressTrack.addClassName(CSS_PROG_TRACK);
-        progressFill.addClassName(CSS_PROG_FILL);
-        progressLabel.addClassName(CSS_PROG_LABEL);
-        progressBlock = new Div(progressLabel, progressTrack);
-        progressBlock.addClassName(CSS_PROGRESS);
-        progressBlock.setVisible(false);
-
-        // Left side: status + progress
-        Div left = new Div(statusBlock, progressBlock);
-        left.addClassName(CSS_LEFT);
-
         // Right side: action buttons
         actionsDiv.addClassName(CSS_ACTIONS);
 
-        add(left, actionsDiv);
+        add(actionsDiv);
+    }
+
+    /** Attaches the left side (status and progress) the first time one of them is used. */
+    private void ensureLeft() {
+        if (left == null) {
+            left = new Div();
+            left.addClassName(CSS_LEFT);
+            addComponentAsFirst(left);
+        }
+    }
+
+    private void removeEmptyLeft() {
+        if (left != null && left.getChildren().findAny().isEmpty()) {
+            remove(left);
+            left = null;
+        }
     }
 
     // ── Status ────────────────────────────────────────────────────────────
@@ -122,16 +122,41 @@ public class StickyActionBar extends Div {
     /**
      * Updates the status indicator text and dot colour.
      *
-     * @param text    status message (e.g. {@code "Auto-saved · 2 sec ago"})
+     * @param text    status message (e.g. {@code "Auto-saved · 2 sec ago"}); null removes the status
      * @param variant colour variant for the status dot
      * @return this (fluent)
      */
     public StickyActionBar setStatus(String text, Variant variant) {
+        if (text == null) {
+            if (statusBlock != null) {
+                statusBlock.removeFromParent();
+                statusBlock = null;
+                statusDot = null;
+                statusText = null;
+                currentVariant = null;
+            }
+            removeClassName("sab--error");
+            removeEmptyLeft();
+            return this;
+        }
+        ensureLeft();
+        if (statusBlock == null) {
+            statusDot = new Span();
+            statusText = new Span();
+            statusDot.addClassName(CSS_DOT);
+            statusDot.getElement().setAttribute("aria-hidden", "true");
+            statusText.addClassName(CSS_STATUS_TEXT);
+            statusBlock = new Div(statusDot, statusText);
+            statusBlock.addClassName(CSS_STATUS);
+            statusBlock.getElement().setAttribute("aria-atomic", "true");
+            left.addComponentAsFirst(statusBlock);
+        }
         statusText.setText(text != null ? text : "");
         if (currentVariant != null) {
             statusDot.removeClassName(currentVariant.cssClass());
         }
         currentVariant = variant != null ? variant : Variant.SUCCESS;
+        statusBlock.getElement().setAttribute("role", currentVariant == Variant.ERROR ? "alert" : "status");
         statusDot.addClassName(currentVariant.cssClass());
         // Reflect error state on the bar root so the background turns red
         if (currentVariant == Variant.ERROR) {
@@ -169,13 +194,28 @@ public class StickyActionBar extends Div {
      */
     public StickyActionBar setProgress(String label, int percent) {
         if (label == null) {
-            progressBlock.setVisible(false);
-            return this;
+            return hideProgress();
         }
         int clamped = Math.max(0, Math.min(100, percent));
+        ensureLeft();
+        if (progressBlock == null) {
+            progressLabel = new Span();
+            progressFill = new Div();
+            Div progressTrack = new Div(progressFill);
+            progressTrack.addClassName(CSS_PROG_TRACK);
+            progressFill.addClassName(CSS_PROG_FILL);
+            progressLabel.addClassName(CSS_PROG_LABEL);
+            progressBlock = new Div(progressLabel, progressTrack);
+            progressBlock.addClassName(CSS_PROGRESS);
+            progressBlock.getElement().setAttribute("role", "progressbar");
+            progressBlock.getElement().setAttribute("aria-valuemin", "0");
+            progressBlock.getElement().setAttribute("aria-valuemax", "100");
+            left.add(progressBlock);
+        }
+        progressBlock.getElement().setAttribute("aria-label", label);
+        progressBlock.getElement().setAttribute("aria-valuenow", Integer.toString(clamped));
         progressLabel.setText(label + " " + clamped + "%");
         progressFill.getElement().setAttribute("style", "width:" + clamped + "%");
-        progressBlock.setVisible(true);
         return this;
     }
 
@@ -185,7 +225,13 @@ public class StickyActionBar extends Div {
      * @return this (fluent)
      */
     public StickyActionBar hideProgress() {
-        progressBlock.setVisible(false);
+        if (progressBlock != null) {
+            progressBlock.removeFromParent();
+            progressBlock = null;
+            progressLabel = null;
+            progressFill = null;
+        }
+        removeEmptyLeft();
         return this;
     }
 

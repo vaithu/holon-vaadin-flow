@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.server.streams.UploadHandler;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 
 import java.io.Serial;
 import java.util.Base64;
@@ -48,6 +49,7 @@ public class AvatarPicker extends Div {
     private static final long serialVersionUID = 1L;
 
     private static final String DEFAULT_SUBTITLE = "Auto-generated from initials · shown across the CRM";
+    private static final int DEFAULT_MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     // ── BEM class constants ───────────────────────────────────────────────
 
@@ -62,10 +64,13 @@ public class AvatarPicker extends Div {
 
     private final Avatar avatar;
     private final Span   nameSpan     = new Span();
-    private final Span   subtitleSpan = new Span();
-    private final Button initialsButton = new Button("Initials");
+    private Span subtitleSpan;
+    private Button initialsButton;
     private final Button uploadButton   = new Button("Upload logo");
     private final Upload upload;
+    private final Div info = new Div();
+    private final Div actions = new Div();
+    private Span feedback;
 
     private Runnable onImageUploaded;
 
@@ -88,6 +93,8 @@ public class AvatarPicker extends Div {
      */
     public AvatarPicker(String name, String subtitle) {
         addClassName(CSS_ROOT);
+        getElement().setAttribute("role", "group");
+        getElement().setAttribute("aria-label", UIUtils.translate("Image upload", "avatar_picker.label"));
 
         avatar = new Avatar(name);
         avatar.addClassName(CSS_AVATAR);
@@ -95,21 +102,28 @@ public class AvatarPicker extends Div {
         nameSpan.addClassName(CSS_NAME);
         nameSpan.setText(name != null ? name : "");
 
-        subtitleSpan.addClassName(CSS_SUB);
+        info.add(nameSpan);
+        info.addClassName(CSS_INFO);
         setSubtitle(subtitle);
 
-        Div info = new Div(nameSpan, subtitleSpan);
-        info.addClassName(CSS_INFO);
-
+        initialsButton = new Button("Initials");
         initialsButton.addClickListener(e -> resetToInitials());
 
-        upload = new Upload(UploadHandler.inMemory(this::handleUpload));
+        upload = new Upload(UploadHandler.inMemory(this::handleUpload)
+                .whenComplete(success -> {
+                    if (!success) {
+                        showFeedback(UIUtils.translate("Image upload failed. Please try again.",
+                                "avatar_picker.upload_failed"), true);
+                    }
+                }));
         upload.setAcceptedMimeTypes("image/*");
+        upload.setMaxFileSize(DEFAULT_MAX_FILE_SIZE);
         upload.setMaxFiles(1);
         upload.setDropAllowed(false);
         upload.setUploadButton(uploadButton);
+        upload.addFileRejectedListener(e -> showFeedback(e.getErrorMessage(), true));
 
-        Div actions = new Div(initialsButton, upload);
+        actions.add(initialsButton, upload);
         actions.addClassName(CSS_ACTIONS);
 
         add(avatar, info, actions);
@@ -137,8 +151,19 @@ public class AvatarPicker extends Div {
      * @return this (fluent)
      */
     public AvatarPicker setSubtitle(String subtitle) {
-        subtitleSpan.setText(subtitle != null ? subtitle : "");
-        subtitleSpan.setVisible(subtitle != null && !subtitle.isEmpty());
+        if (subtitle == null || subtitle.isEmpty()) {
+            if (subtitleSpan != null) {
+                info.remove(subtitleSpan);
+                subtitleSpan = null;
+            }
+        } else {
+            if (subtitleSpan == null) {
+                subtitleSpan = new Span();
+                subtitleSpan.addClassName(CSS_SUB);
+                info.add(subtitleSpan);
+            }
+            subtitleSpan.setText(subtitle);
+        }
         return this;
     }
 
@@ -186,7 +211,9 @@ public class AvatarPicker extends Div {
      * @return this (fluent)
      */
     public AvatarPicker setInitialsButtonText(String text) {
-        initialsButton.setText(text);
+        if (initialsButton != null) {
+            initialsButton.setText(text);
+        }
         return this;
     }
 
@@ -202,12 +229,15 @@ public class AvatarPicker extends Div {
     }
 
     /**
-     * Hides the "Initials" reset button entirely.
+     * Removes the "Initials" reset button entirely.
      *
      * @return this (fluent)
      */
     public AvatarPicker hideInitialsButton() {
-        initialsButton.setVisible(false);
+        if (initialsButton != null) {
+            actions.remove(initialsButton);
+            initialsButton = null;
+        }
         return this;
     }
 
@@ -223,7 +253,7 @@ public class AvatarPicker extends Div {
     }
 
     /**
-     * Restricts the maximum accepted upload file size, in bytes.
+     * Restricts the maximum accepted upload file size, in bytes (default: 5 MiB).
      *
      * @param maxFileSize maximum file size in bytes
      * @return this (fluent)
@@ -253,9 +283,16 @@ public class AvatarPicker extends Div {
     public void resetToInitials() {
         avatar.setImage(null);
         upload.clearFileList();
+        clearFeedback();
     }
 
     private void handleUpload(com.vaadin.flow.server.streams.UploadMetadata metadata, byte[] data) {
+        if (data.length == 0 || (upload.getMaxFileSize() > 0 && data.length > upload.getMaxFileSize())) {
+            showFeedback(UIUtils.translate("Image is empty or exceeds the upload size limit.",
+                    "avatar_picker.invalid_size"), true);
+            upload.clearFileList();
+            return;
+        }
         String contentType = metadata.contentType() != null ? metadata.contentType() : "image/png";
         String base64 = Base64.getEncoder().encodeToString(data);
         avatar.setImage("data:" + contentType + ";base64," + base64);
@@ -263,8 +300,26 @@ public class AvatarPicker extends Div {
         if (onImageUploaded != null) {
             onImageUploaded.run();
         }
+        showFeedback(UIUtils.translate("Image uploaded", "avatar_picker.uploaded"), false);
+    }
+
+    private void showFeedback(String text, boolean error) {
+        if (feedback == null) {
+            feedback = new Span();
+            feedback.addClassName("avp__feedback");
+            add(feedback);
+        }
+        feedback.getElement().setAttribute("role", error ? "alert" : "status");
+        feedback.getElement().setAttribute("aria-atomic", "true");
+        feedback.setClassName("avp__feedback--error", error);
+        feedback.setText(text);
+    }
+
+    private void clearFeedback() {
+        if (feedback != null) {
+            remove(feedback);
+            feedback = null;
+        }
     }
 }
-
-
 

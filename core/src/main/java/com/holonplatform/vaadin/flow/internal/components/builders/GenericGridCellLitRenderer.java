@@ -16,6 +16,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.CellStyle;
+import com.holonplatform.vaadin.flow.components.builders.LitElement;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
@@ -65,6 +66,7 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
 
     private final Map<String, ValueProvider<T, ?>> properties = new LinkedHashMap<>();
     private final Map<String, SerializableBiConsumer<T, String>> functions = new LinkedHashMap<>();
+    private final Map<String, SerializableBiConsumer<T, String>> valueFunctions = new LinkedHashMap<>();
     private final AtomicInteger propCounter = new AtomicInteger(0);
 
     // ── Media methods ─────────────────────────────────────────────────��─────
@@ -170,6 +172,12 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         return this;
     }
 
+    @Override
+    public GenericGridCellLitRenderer<T> withValueFunction(String name, SerializableBiConsumer<T, String> handler) {
+        valueFunctions.put(name, handler);
+        return this;
+    }
+
     // ── Build ────────────────────────────────────────────────────────────────
 
     @Override
@@ -221,6 +229,7 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         properties.forEach(renderer::withProperty);
         functions.forEach((name, fn) ->
                 renderer.withFunction(name, (SerializableConsumer<T>) item -> fn.accept(item, "")));
+        LitValueFunctions.register(renderer, valueFunctions);
         return renderer;
     }
 
@@ -335,6 +344,8 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         @Override public RowBuilderImpl startIcon(ValueProvider<T, String> p)                                                         { rowDef.startFragments.add(dynIconFrag(p, CellStyle.DEFAULT_ICON));   return this; }
         @Override public RowBuilderImpl startIcon(ValueProvider<T, String> p, CellStyle.IconStyle s)                                  { rowDef.startFragments.add(dynIconFrag(p, s));                         return this; }
 
+        @Override public RowBuilderImpl start(Consumer<LitElement> c) { rowDef.startFragments.add(LitElementImpl.fragment(c)); return this; }
+
         @Override public RowBuilderImpl startHtml(String rawHtml) { rowDef.startFragments.add(rawHtml); return this; }
 
         // ── End slot ─────────────────────────────────────────────────────────
@@ -366,6 +377,8 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         @Override public RowBuilderImpl endIcon(String n, CellStyle.IconStyle s)                                                      { rowDef.endFragments.add(iconFrag(n, s));                            return this; }
         @Override public RowBuilderImpl endIcon(ValueProvider<T, String> p)                                                           { rowDef.endFragments.add(dynIconFrag(p, CellStyle.DEFAULT_ICON));   return this; }
         @Override public RowBuilderImpl endIcon(ValueProvider<T, String> p, CellStyle.IconStyle s)                                    { rowDef.endFragments.add(dynIconFrag(p, s));                         return this; }
+
+        @Override public RowBuilderImpl end(Consumer<LitElement> c) { rowDef.endFragments.add(LitElementImpl.fragment(c)); return this; }
 
         @Override public RowBuilderImpl endHtml(String rawHtml) { rowDef.endFragments.add(rawHtml); return this; }
     }

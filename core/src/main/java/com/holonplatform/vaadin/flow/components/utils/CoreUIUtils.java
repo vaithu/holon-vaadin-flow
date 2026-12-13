@@ -2,7 +2,6 @@ package com.holonplatform.vaadin.flow.components.utils;
 
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
-import com.holonplatform.vaadin.flow.components.css.WhiteSpace;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.ComponentEventListener;
@@ -57,12 +56,6 @@ public final class CoreUIUtils {
         return new String[]{"border-bottom", "border-color-contrast-10"};
     }
 
-    public static void setWhiteSpace(WhiteSpace whiteSpace, Component... components) {
-        for (Component component : components) {
-            component.getElement().getStyle().set("white-space", whiteSpace.getValue());
-        }
-    }
-
     /**
      * Puts the texts that Vaadin builds into a {@link MenuBar} in the language of the user. Vaadin has no message keys
      * for them: without this call the overflow button of the menu bar is announced in English whatever the language.
@@ -109,7 +102,7 @@ public final class CoreUIUtils {
 
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
         MenuBar menuBar = localizeMenuBar(new MenuBar());
-        menuBar.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE);
+        menuBar.addThemeVariants(MenuBarVariant.TERTIARY);
         MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);
         SubMenu subMenu = menuItem.getSubMenu();

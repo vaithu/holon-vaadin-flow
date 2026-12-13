@@ -24,6 +24,9 @@ public interface HeroStripConfigurator<C extends HeroStripConfigurator<C>>
     C responsive(boolean responsive);
     C wideFirstColumn();
     C wideFirstColumn(boolean wideFirstColumn);
+    /** A dominant first metric on narrow screens; a compact metric row on desktop. */
+    default C summary() { return summary(true); }
+    C summary(boolean summary);
 
     C header(HeroStrip.Header header);
     C header(Consumer<HeaderSection> configurator);

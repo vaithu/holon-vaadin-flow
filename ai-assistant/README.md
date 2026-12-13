@@ -193,6 +193,37 @@ Guardrails already enforced:
 - Query **rows** are returned to your UI code, never fed back into the model — only the
   plain-text schema from `getSchema()` ever reaches the LLM.
 
+### Letting the AI act: permissions and confirmation
+
+A tool can change data (for example set a status, or repeat an update for many rows) when it
+declares the permission it needs and says it writes:
+
+```java
+@Override public String getRequiredPermission() { return "customer:write"; }
+@Override public boolean isWrite() { return true; }
+@Override public String describeAction(JsonNode args) { return "Set customer " + args.path("number").asString("") + " to Paused"; }
+```
+
+```java
+DatastoreAIController controller = DatastoreAIController.builder()
+    .withTool(new MyWriteTool())
+    .withPermissions(() -> {                       // runs on the UI thread, once per request
+        AuthContext auth = AuthContext.getCurrent().orElseThrow();
+        return auth::isPermitted;
+    })
+    .withConfirmer(new DialogActionConfirmer(UI.getCurrent()))
+    .build();
+```
+
+- Permissions are read on the UI thread when a request starts and default to **deny**.
+- A missing permission or a declined confirmation makes the tool fail with a message to the model.
+- `build()` rejects a write tool without a permission, a permissioned tool without
+  `withPermissions`, and a write tool without a confirmer (use `withoutConfirmation()` explicitly).
+- `DialogActionConfirmer` uses Holon's question dialog and needs a streaming/background provider.
+
+The demo (`/ai-assistant`) wires this to Spring AI with a local Ollama model
+(`ollama pull llama3.1`; override with `OLLAMA_URL` / `OLLAMA_MODEL`).
+
 ---
 
 ## Step 3 — Let the AI drive a Grid (`BeanListingAIController`)
@@ -282,8 +313,8 @@ Style the highlight in your theme, e.g.:
 
 ```css
 .ai-filled {
-    background-color: var(--lumo-primary-color-10pct);
-    border-color: var(--lumo-primary-color);
+    background-color: var(--app-primary-color-10pct);
+    border-color: var(--app-primary-color);
 }
 ```
 
@@ -349,6 +380,7 @@ AIChatClient chat = AIChatClient.builder(provider, systemPrompt)
 - [ ] The chat route is guarded with `@Authenticate`/`@RolesAllowed`, like every other view.
 - [ ] Form-filling/grid-filtering/chart-rendering controllers are given an **explicit whitelist**
       of properties — never bound to arbitrary bean fields.
+- [ ] Every write tool declares a required permission and is confirmed by the user before it runs.
 - [ ] AI-driven form fills are reviewed by a human before any explicit "Save" action persists them.
 
 ## Build

@@ -289,11 +289,11 @@ public class ProductCrudDemoView extends Div {
 
     private static void showSuccess(String text) {
         var n = Notification.show(text, 3000, Position.BOTTOM_START);
-        n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        n.addThemeVariants(NotificationVariant.SUCCESS);
     }
 
     private static void showError(String text) {
         var n = Notification.show(text, 5000, Position.BOTTOM_START);
-        n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        n.addThemeVariants(NotificationVariant.ERROR);
     }
 }

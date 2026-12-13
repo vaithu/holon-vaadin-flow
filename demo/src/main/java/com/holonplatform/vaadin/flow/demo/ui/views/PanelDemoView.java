@@ -43,7 +43,7 @@ public class PanelDemoView extends Div {
 
     private DemoExample builderWidgetExample() {
         Button primary = new Button("Open details");
-        primary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        primary.addThemeVariants(ButtonVariant.PRIMARY);
         Button secondary = new Button("Archive");
 
         Footer footer = new Footer();
@@ -63,7 +63,7 @@ public class PanelDemoView extends Div {
 
         return new DemoExample("Widget panel — builder", panel, """
                 Button primary = new Button("Open details");
-                primary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                primary.addThemeVariants(ButtonVariant.PRIMARY);
                 Button secondary = new Button("Archive");
 
                 Footer footer = new Footer();
@@ -86,7 +86,7 @@ public class PanelDemoView extends Div {
 
     private DemoExample configuredWidgetExample() {
         Button acknowledge = new Button("Acknowledge");
-        acknowledge.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        acknowledge.addThemeVariants(ButtonVariant.PRIMARY);
         Button snooze = new Button("Snooze");
 
         Panel panel = new Panel();

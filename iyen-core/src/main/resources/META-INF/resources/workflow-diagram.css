@@ -1,0 +1,313 @@
+.workflow-diagram {
+  --workflow-border: color-mix(in srgb, var(--text-primary) 65%, var(--surface-0));
+  --workflow-muted: color-mix(in srgb, var(--text-primary) 80%, var(--surface-0));
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-primary);
+}
+
+.workflow-diagram__viewport {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+}
+
+.workflow-diagram__viewport:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: -2px;
+}
+
+.workflow-diagram__canvas {
+  position: relative;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--workflow-border) 18%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.workflow-diagram__links {
+  position: absolute;
+  inset: 0;
+}
+
+.workflow-diagram__link--neutral {
+  color: var(--workflow-muted);
+}
+
+.workflow-diagram__link--info {
+  color: var(--brand-500);
+}
+
+.workflow-diagram__link--success {
+  color: var(--ok);
+}
+
+.workflow-diagram__link--warning {
+  color: var(--warn);
+}
+
+.workflow-diagram__link--error {
+  color: var(--err);
+}
+
+.workflow-diagram__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.workflow-diagram__line--dashed {
+  stroke-dasharray: 6 4;
+}
+
+.workflow-diagram__arrow {
+  fill: currentColor;
+}
+
+.workflow-diagram__node {
+  position: absolute;
+  box-sizing: border-box;
+  width: 184px;
+  min-height: 96px;
+  padding: 14px 14px 14px 42px;
+  border: 2px solid var(--workflow-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.workflow-diagram__node--current {
+  border: 2px solid var(--brand-text);
+  background: color-mix(in srgb, var(--brand-text) 4%, var(--surface-0));
+}
+
+.workflow-diagram__node--complete {
+  border-color: color-mix(in srgb, var(--ok) 65%, var(--text-primary));
+}
+
+.workflow-diagram__node--error {
+  border-color: color-mix(in srgb, var(--err) 65%, var(--text-primary));
+  border-style: dashed;
+}
+
+.workflow-diagram__node::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 21px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.workflow-diagram__node--current::before,
+.workflow-diagram__node--decision::before {
+  background: color-mix(in srgb, var(--brand-text) 10%, var(--surface-0));
+}
+
+.workflow-diagram__node--complete::before {
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface-0));
+}
+
+.workflow-diagram__state {
+  font-size: var(--font-size-xs);
+  color: var(--workflow-muted);
+  line-height: 1.4;
+}
+
+.workflow-diagram__node--pending:not(.workflow-diagram__node--decision) .workflow-diagram__state::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 28px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--workflow-border);
+  border-radius: 50%;
+}
+
+.workflow-diagram__node--current .workflow-diagram__state {
+  color: var(--brand-text);
+}
+
+.workflow-diagram__node--current .workflow-diagram__state,
+.workflow-diagram__node--complete .workflow-diagram__state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflow-diagram__node--current .workflow-diagram__state::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: workflow-current-pulse 1.8s ease-out infinite;
+  position: absolute;
+  left: 17px;
+  top: 30px;
+}
+
+@keyframes workflow-current-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  50% {
+    opacity: 0.25;
+    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-diagram__node--current .workflow-diagram__state::before {
+    animation: none;
+  }
+}
+
+.workflow-diagram__node--complete .workflow-diagram__state {
+  color: var(--ok);
+}
+
+.workflow-diagram__node--complete .workflow-diagram__state::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-inline: 2px;
+  flex-shrink: 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  position: absolute;
+  left: 15px;
+  top: 27px;
+}
+
+.workflow-diagram__node--error .workflow-diagram__state {
+  color: var(--err);
+}
+
+.workflow-diagram__title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.workflow-diagram__detail {
+  font-size: var(--font-size-xs);
+  color: var(--workflow-muted);
+  overflow-wrap: anywhere;
+}
+
+.workflow-diagram__label {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  max-width: 160px;
+  background: var(--surface-0);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, currentColor 25%, var(--surface-0));
+}
+
+.workflow-diagram__label.workflow-diagram__link--success {
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface-0));
+}
+
+.workflow-diagram__label.workflow-diagram__link--error {
+  background: color-mix(in srgb, var(--err) 12%, var(--surface-0));
+}
+
+.workflow-diagram__relationships {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.workflow-diagram__guide {
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 2px solid var(--workflow-border);
+  border-inline-start: 3px solid var(--brand-text);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-diagram__guide-heading {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.workflow-diagram__guide-detail,
+.workflow-diagram__outcomes {
+  font-size: var(--font-size-xs);
+  color: var(--workflow-muted);
+}
+
+.workflow-diagram__outcomes {
+  padding-inline-start: 16px;
+  margin: 0;
+}
+
+.workflow-diagram__node > .workflow-diagram__outcomes {
+  margin-top: 6px;
+  margin-inline-start: -24px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--workflow-border) 20%, var(--surface-0));
+}
+
+.workflow-diagram__outcomes > [role="listitem"] {
+  display: list-item;
+  list-style-type: disc;
+}
+
+.workflow-diagram__outcomes > [role="listitem"] + [role="listitem"] {
+  margin-top: 4px;
+}
+
+.workflow-diagram__decision {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--brand-text);
+}
+
+.workflow-diagram__decision::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  position: absolute;
+  left: 14px;
+  top: 26px;
+}
+
+.workflow-diagram[data-layout="vertical"] .workflow-diagram__canvas {
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.workflow-diagram[data-layout="vertical"] .workflow-diagram__label {
+  font-weight: 500;
+}

@@ -1,13 +1,13 @@
 .material-app-bar {
-  --material-app-bar-container: var(--lumo-base-color, #ffffff);
-  --material-app-bar-on-container: var(--lumo-header-text-color, #1d1b20);
-  --material-app-bar-on-container-variant: var(--lumo-secondary-text-color, #49454f);
+  --material-app-bar-container: var(--app-base-color, #ffffff);
+  --material-app-bar-on-container: var(--app-header-text-color, #1d1b20);
+  --material-app-bar-on-container-variant: var(--app-secondary-text-color, #49454f);
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
   align-items: center;
   column-gap: 1rem;
   box-sizing: border-box;
-  min-height: 4rem;
+  min-height: var(--shell-appbar-height, 4rem);
   color: var(--material-app-bar-on-container);
   background: var(--material-app-bar-container);
   transition: background-color 160ms ease, box-shadow 160ms ease;
@@ -16,7 +16,7 @@
 
 .material-app-bar--search,
 .material-app-bar--search-active {
-  min-height: 4rem;
+  min-height: var(--shell-appbar-height, 4rem);
 }
 
 .material-app-bar--search .material-app-bar__content {
@@ -26,15 +26,37 @@
 /* The search field is placed in the headline slot and so gets the headline class,
    but it is an input, not a title: keep it on the body scale, not 1.5rem. */
 vaadin-text-field.material-app-bar__headline {
-  font-size: var(--lumo-font-size-m);
+  font-size: var(--app-font-size-m);
   line-height: inherit;
   font-weight: 400;
 }
 
+/* The centred 1fr/auto/1fr grid sizes the middle column to its content, so a
+   percentage width on the field collapses. Give the field the free space instead. */
+.material-app-bar--search.material-app-bar--centered,
+.material-app-bar--search-active.material-app-bar--centered {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.material-app-bar--search .material-app-bar__content,
+.material-app-bar--search-active .material-app-bar__content {
+  /* room for the field's focus ring, which overflow:hidden would clip */
+  padding: 0.25rem;
+}
+
 .material-app-bar--search vaadin-text-field.material-app-bar__headline,
 .material-app-bar--search-active vaadin-text-field.material-app-bar__headline {
-  width: min(100%, clamp(200px, 40vw, 520px));
-  max-width: 100%;
+  width: 100%;
+  max-width: var(--shell-search-width, 40rem);
+  margin-inline: var(--shell-search-margin, auto);
+  /* the headline rule clips overflow for titles; on an input it shaves the side borders */
+  overflow: visible;
+}
+
+.material-app-bar--search vaadin-text-field.material-app-bar__headline::part(input-field),
+.material-app-bar--search-active vaadin-text-field.material-app-bar__headline::part(input-field) {
+  min-height: var(--shell-search-height, 2.5rem);
+  padding-inline: 0.875rem;
 }
 
 /* Phones: a centred 1fr/auto/1fr grid leaves the side columns too narrow for the
@@ -47,7 +69,16 @@ vaadin-text-field.material-app-bar__headline {
 
   .material-app-bar--search vaadin-text-field.material-app-bar__headline {
     width: 100%;
-    min-width: 0;
+    min-width: 7rem;
+  }
+
+  /* The decorative logo is the first thing to give up space to a usable search field. */
+  .material-app-bar--search .material-app-bar__leading > vaadin-icon {
+    display: none;
+  }
+
+  .material-app-bar--search .material-app-bar__trailing {
+    gap: 0;
   }
 }
 
@@ -79,6 +110,19 @@ vaadin-text-field.material-app-bar__headline {
   overflow: hidden;
 }
 
+@container style(--shell-action-appearance: outlined) {
+  .material-app-bar__trailing > vaadin-button {
+    --vaadin-button-text-color: var(--shell-action-color);
+    --vaadin-icon-color: var(--shell-action-color);
+    width: var(--shell-action-size);
+    min-width: var(--shell-action-size);
+    height: var(--shell-action-size);
+    border: var(--shell-action-border);
+    border-radius: var(--shell-action-radius);
+    color: var(--shell-action-color);
+  }
+}
+
 /* -----------------------------------------------------------------------
  * Bottom row — spans the full width below leading/content/trailing.
  * Hidden automatically when empty (no children).
@@ -90,7 +134,9 @@ vaadin-text-field.material-app-bar__headline {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  border-top: 1px solid var(--lumo-contrast-10pct);
+  /* the menu reads as part of the bar: no divider, no gap above it */
+  margin-top: -0.5rem;
+  padding-inline: 0.5rem;
 }
 
 .material-app-bar__bottom::-webkit-scrollbar { display: none; }
@@ -134,8 +180,8 @@ vaadin-text-field.material-app-bar__headline {
 }
 
 .material-app-bar--centered .material-app-bar__content {
-  align-items: center;
-  text-align: center;
+  align-items: var(--shell-search-align, center);
+  text-align: var(--shell-search-align, center);
 }
 
 .material-app-bar--centered {
@@ -147,7 +193,7 @@ vaadin-text-field.material-app-bar__headline {
 }
 
 .material-app-bar--scrolled {
-  --material-app-bar-container: var(--lumo-contrast-5pct, #f7f2fa);
+  --material-app-bar-container: var(--app-contrast-5pct, #f7f2fa);
   box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
 }
 
@@ -221,8 +267,8 @@ vaadin-text-field.material-app-bar__headline {
 /* --------------------------------------------------------------------------
  * Avatar on a colored bar.
  *
- * <vaadin-avatar> is painted by Lumo with low-contrast neutrals
- * (--lumo-contrast-10pct fill, --lumo-secondary-text-color initials) that are
+ * <vaadin-avatar> is painted by the theme with low-contrast neutrals
+ * (--app-contrast-10pct fill, --app-secondary-text-color initials) that are
  * designed for a white surface. On a saturated container those neutrals are
  * nearly the same luminance as the bar, so the avatar dissolves into a faint
  * translucent disc. Unlike the tertiary buttons above it has no
@@ -339,4 +385,15 @@ vaadin-text-field.material-app-bar__headline {
   .material-app-bar--large-flexible {
     min-height: 6rem;
   }
+}
+
+/* Dark mode, neutral bar: keep neutral surfaces legible.
+   pins --brand-700 to a dark indigo, which made tertiary icon buttons unreadable. */
+.material-app-bar:not([class*="--color-"]) vaadin-button[theme~="tertiary"] {
+  --vaadin-button-text-color: light-dark(var(--brand-700), var(--text-secondary, #d0d5dd));
+  color: light-dark(var(--brand-700), var(--text-secondary, #d0d5dd));
+}
+
+.material-app-bar:not([class*="--color-"]) vaadin-button[theme~="tertiary"]:hover {
+  --vaadin-button-text-color: light-dark(var(--brand-700), var(--text-primary, #f2f4f7));
 }

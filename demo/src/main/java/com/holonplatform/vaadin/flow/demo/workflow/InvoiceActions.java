@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.workflow;
 
+import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,12 +27,12 @@ public class InvoiceActions {
         this.store = store;
     }
 
-    /* Moves the invoice to a new status. Called by the "Mark as ..." steps.
+    /** Moves the invoice to a new status. Called by the "Mark as ..." steps. */
     public void setStatus(DelegateExecution execution, String status) {
         store.setStatus(execution.getProcessInstanceBusinessKey(), Invoice.Status.valueOf(status));
     }
 
-    ** Tells whoever submitted the invoice how it ended. Called by the "Notify creator" step. *
+    /** Tells whoever submitted the invoice how it ended. Called by the "Notify creator" step. */
     public void notifyCreator(DelegateExecution execution) {
         String invoiceId = execution.getProcessInstanceBusinessKey();
         String submittedBy = (String) execution.getVariable("submittedBy");
@@ -39,7 +40,4 @@ public class InvoiceActions {
                 "Invoice " + invoice.id() + " for " + invoice.customer() + " was "
                 + invoice.status().name().toLowerCase().replace('_', ' ') + "."));
     }
-
-
-     */
 }

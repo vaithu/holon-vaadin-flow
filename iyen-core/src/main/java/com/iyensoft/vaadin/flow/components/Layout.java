@@ -1,6 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
-import com.holonplatform.vaadin.flow.internal.lumo.*;
+import com.holonplatform.vaadin.flow.internal.utility.*;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 

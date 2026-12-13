@@ -28,6 +28,16 @@ public interface EntityCreationFormConfigurator<C extends EntityCreationFormConf
     C subtitle(String subtitle);
     C subtitle(Component component);
     C badge(String badgeText);
+
+    /**
+     * Back navigation shown in the header on phones (iOS "‹ label" link, Android arrow). Hidden on desktop.
+     *
+     * @param label  the label of the screen the user returns to, e.g. "Customers"
+     * @param action the navigation to run
+     * @return this
+     */
+    C onBack(String label, Runnable action);
+
     C headerAction(Component... components);
     C step(FormStepCard card);
     C steps(FormStepCard... cards);
@@ -37,6 +47,15 @@ public interface EntityCreationFormConfigurator<C extends EntityCreationFormConf
     C barAction(Component... components);
 
     C sticky(boolean sticky);
+
+    /**
+     * Presents the steps as sub-headers of one surface ({@code true}) or as separate cards
+     * ({@code false}). Default: cards on desktop, sectioned on phones.
+     *
+     * @param sectioned the presentation
+     * @return this
+     */
+    C sectioned(boolean sectioned);
 
     /**
      * Overload of {@link #headerAction(Component...)} that also accepts

@@ -58,6 +58,12 @@ public abstract class AbstractHeroStripConfigurator<C extends HeroStripConfigura
     }
 
     @Override
+    public C summary(boolean summary) {
+        getComponent().setSummary(summary);
+        return getConfigurator();
+    }
+
+    @Override
     public C header(HeroStrip.Header header) {
         getComponent().setHeader(header);
         return getConfigurator();

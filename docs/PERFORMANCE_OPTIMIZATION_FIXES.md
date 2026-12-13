@@ -190,7 +190,7 @@ Added comprehensive JavaDoc with performance warning and LitRenderer examples:
 
 **❌ AVOID:**
 ```java
-grid.addComponentColumn(item -> new Badge(item.getStatus()))
+grid.addComponentColumn(item -> new com.vaadin.flow.component.badge.Badge(item.getStatus()))
 ```
 
 **✅ PREFER:**
@@ -374,4 +374,3 @@ grep -r "new ComponentRenderer" --include="*.java"
 **Last Updated:** September 21, 2026  
 **Status:** ✅ Complete  
 **Performance Improvement:** 30-50% for large grids, 20x for chat history
-

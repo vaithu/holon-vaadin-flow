@@ -1,7 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
-import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
-import com.holonplatform.vaadin.flow.internal.lumo.FlexRowBreakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.FlexRowBreakpoint;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.Unit;
@@ -34,10 +34,10 @@ public class KeyValuePair extends Layout {
 
         addClassName("key-value-pair");
         setBreakpoint(Breakpoint.MEDIUM);
-        setColumnGap(com.holonplatform.vaadin.flow.internal.lumo.Gap.MEDIUM);
+        setColumnGap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM);
         setKeyPosition(KeyPosition.SIDE);
         setKeyWidth(25, Unit.PERCENTAGE);
-        setPosition(com.holonplatform.vaadin.flow.internal.lumo.Position.RELATIVE);
+        setPosition(com.holonplatform.vaadin.flow.internal.utility.Position.RELATIVE);
     }
 
     /**
@@ -82,13 +82,13 @@ public class KeyValuePair extends Layout {
                 // If there's a breakpoint, we set the flex direction to column
                 // because our responsive styles are mobile-first.
                 if (this.breakpoint != null) {
-                    setFlexDirection(com.holonplatform.vaadin.flow.internal.lumo.FlexDirection.COLUMN);
+                    setFlexDirection(com.holonplatform.vaadin.flow.internal.utility.FlexDirection.COLUMN);
                     addClassNames(this.breakpoint.getClassName());
                 } else {
-                    setFlexDirection(com.holonplatform.vaadin.flow.internal.lumo.FlexDirection.ROW);
+                    setFlexDirection(com.holonplatform.vaadin.flow.internal.utility.FlexDirection.ROW);
                 }
             } else {
-                setFlexDirection(com.holonplatform.vaadin.flow.internal.lumo.FlexDirection.COLUMN);
+                setFlexDirection(com.holonplatform.vaadin.flow.internal.utility.FlexDirection.COLUMN);
                 if (this.breakpoint != null) {
                     removeClassNames(this.breakpoint.getClassName());
                 }

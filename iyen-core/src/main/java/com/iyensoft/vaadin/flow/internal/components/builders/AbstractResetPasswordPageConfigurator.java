@@ -13,12 +13,10 @@ import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 public abstract class AbstractResetPasswordPageConfigurator<C extends ResetPasswordPageConfigurator<C>>
-
         extends AbstractComponentConfigurator<ResetPasswordPage, C>
-
         implements ResetPasswordPageConfigurator<C> {
 
-    public AbstractResetPasswordPageConfigurator(ResetPasswordPage component) {
+    protected AbstractResetPasswordPageConfigurator(ResetPasswordPage component) {
         super(component);
     }
 
@@ -71,30 +69,38 @@ public abstract class AbstractResetPasswordPageConfigurator<C extends ResetPassw
     }
 
     @Override
-    public C withResetPasswordListener(ComponentEventListener<ResetPasswordPage.ResetPasswordEvent> listener) {
-        getComponent().addResetPasswordListener(listener);
+    public C successMessage(String message) {
+        getComponent().setSuccessMessage(message);
         return getConfigurator();
     }
 
     @Override
-    public C withBackToSignInListener(ComponentEventListener<ResetPasswordPage.BackToSignInEvent> listener) {
+    public C withPasswordResetListener(
+            ComponentEventListener<ResetPasswordPage.PasswordResetEvent> listener) {
+        getComponent().addPasswordResetListener(listener);
+        return getConfigurator();
+    }
+
+    @Override
+    public C withBackToSignInListener(
+            ComponentEventListener<ResetPasswordPage.BackToSignInEvent> listener) {
         getComponent().addBackToSignInListener(listener);
         return getConfigurator();
     }
 
     @Override
     protected Optional<HasEnabled> hasEnabled() {
-        return Optional.ofNullable(getComponent());
+        return Optional.of(getComponent());
     }
 
     @Override
     protected Optional<HasSize> hasSize() {
-        return Optional.ofNullable(getComponent());
+        return Optional.of(getComponent());
     }
 
     @Override
     protected Optional<HasStyle> hasStyle() {
-        return Optional.ofNullable(getComponent());
+        return Optional.of(getComponent());
     }
 
     @Override

@@ -1,0 +1,122 @@
+/* Demo density only: the existing components and brand still own the layout and palette. */
+.item-groups-demo.component-view {
+    padding: 0;
+    min-width: 0;
+    height: 100%;
+}
+
+@media (min-width: 768px) {
+    .item-groups-demo .master-view {
+        border-inline-end: 1px solid var(--border);
+    }
+
+    .item-groups-demo .master-view > .material-header {
+        padding: 14px 16px;
+    }
+
+    .item-groups-demo .master-view .material-header__headline-slot > h3 {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 700;
+    }
+
+    .item-groups-demo .master-view .material-header__subtitle {
+        font-size: 12px;
+    }
+
+    .item-groups-demo .material-header__details,
+    .item-groups-demo .item-groups-actions {
+        width: 100%;
+    }
+
+    .item-groups-demo .item-groups-actions > :first-child {
+        flex: 1;
+    }
+
+    .item-groups-demo .item-groups-filters {
+        padding: 12px 16px;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+    .item-groups-demo .item-groups-filters .chip-btn {
+        padding-inline: 8px;
+        font-size: 11px;
+    }
+
+    .item-groups-demo .detail-view {
+        overflow: auto;
+    }
+
+    .item-groups-demo .detail-view > .material-header {
+        padding: 18px 24px;
+    }
+
+    .item-groups-demo .detail-view > .material-header .material-header__headline-slot {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .item-groups-demo .detail-view > .material-header .material-header__media {
+        font-size: 30px;
+    }
+
+    .item-groups-demo .item-groups-detail {
+        padding: 14px 24px;
+        min-width: 0;
+    }
+
+    .item-groups-demo .iyen-panel .material-header__headline-slot > h3 {
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 600;
+    }
+
+    .item-groups-demo .iyen-panel .material-header {
+        min-height: 44px;
+        padding: 10px 16px;
+    }
+
+    .item-groups-demo .iyen-panel {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .item-groups-demo .iyen-panel .kv-list {
+        --kv-inventory-key-width: auto;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .item-groups-demo .iyen-panel .kv-item {
+        padding-block: 6px;
+        border: 0;
+        font-size: 12px;
+    }
+
+    .item-groups-demo .iyen-panel .material-header__headline-slot {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .item-groups-demo .listing-bundle {
+        min-width: 0;
+    }
+
+    .item-groups-demo .listing-bundle-grid {
+        height: 390px;
+        font-size: 11px;
+        --vaadin-grid-cell-padding: 7px 8px;
+    }
+
+    .item-groups-demo .item-groups-pricing .listing-bundle-grid {
+        height: 200px;
+    }
+
+    .item-groups-demo .item-groups-detail > .d-body {
+        padding: 0;
+    }
+
+}

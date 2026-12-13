@@ -342,10 +342,10 @@ public final class CellStyle {
 
         // ── Size ─────────────────────────────────────────────────────────────
 
-        /** Small icon (--lumo-icon-size-s). */
+        /** Small icon (--app-icon-size-s). */
         public IconStyle sm() { css.append(" gcb-icon-sm"); return this; }
 
-        /** Large icon (--lumo-icon-size-l). */
+        /** Large icon (--app-icon-size-l). */
         public IconStyle lg() { css.append(" gcb-icon-lg"); return this; }
 
         // ── Internal API ─────────────────────────────────────────────────────

@@ -1,7 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
 import com.iyensoft.vaadin.flow.components.ComponentView;
-import com.iyensoft.vaadin.flow.components.Preview;
 import com.vaadin.flow.component.html.Span;
 import org.junit.jupiter.api.Test;
 
@@ -25,20 +24,10 @@ class TestComponentView {
     }
 
     @Test
-    void testAddPreview() {
-        var view = new ComponentView();
-        var comp = new Span("Content");
-        view.addPreview(comp);
-        assertEquals(1, view.getComponentCount());
-        var child = view.getChildren().findFirst().orElseThrow();
-        assertInstanceOf(Preview.class, child);
-    }
-
-    @Test
     void testMultipleChildren() {
         var view = new ComponentView();
         view.addH2("Title");
-        view.addPreview(new Span("A"), new Span("B"));
-        assertEquals(2, view.getComponentCount());
+        view.add(new Span("A"), new Span("B"));
+        assertEquals(3, view.getComponentCount());
     }
 }

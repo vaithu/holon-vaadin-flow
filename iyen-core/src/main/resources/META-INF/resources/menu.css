@@ -6,48 +6,41 @@
  *
  * menu.css is the SOLE OWNER of every `vaadin-side-nav*` and
  * `vaadin-app-layout::part(drawer)` rule in this project. vaadin-shell-theme.css
- * and tailadmin-brand.css deliberately declare none, so there is no
+ * and the brand file deliberately declare none, so there is no
  * same-specificity source-order fight and no drifting duplicate values.
  *
- * All SideNav rules below paint exclusively from `--sidenav-*` custom
- * properties whose *values* come from shell-color-themes.css (imported on the
- * next line). The var() fallbacks here are the "no ShellColor applied"
- * baseline and mirror the neutral chrome of
- * docs/vaadin_applayout_mockups(1).html.
+ * SideNav colors and component appearance come from the active Aura theme.
  */
-@import url("shell-color-themes.css");
 
 /*
  * Mobile-first styles for MenuBar / MenuItem components and Tab badges.
  *
  * Classes:
  *   .menu-item__icon              — icon inside a sub-menu item (sizing + spacing)
- *   .tab__badge                   — numeric badge span inside a Tab
+ *   .tab__badge                   — numeric badge component inside a Tab
  *   .bulk-action__options-menu    — MenuBar used for bulk-action options
- *                                   (replaces forbidden LUMO_TERTIARY_INLINE +
- *                                    LUMO_END_ALIGNED theme variants)
+ *                                   (replaces inline theme-variant styling)
  */
 
 /* -----------------------------------------------------------------------
  * Menu-item icon (sub-menu opener)
- * Replaces: icon.getStyle().set("width/height", "var(--lumo-icon-size-s)")
- *           icon.getStyle().set("marginRight",  "var(--lumo-space-s)")
+ * Replaces inline width/height/margin styles on the icon
  * ----------------------------------------------------------------------- */
 
 .menu-item__icon {
-    width: 1.25rem;          /* equivalent to --lumo-icon-size-s */
+    width: 1.25rem;
     height: 1.25rem;
-    margin-inline-end: 0.5rem; /* equivalent to --lumo-space-s */
+    margin-inline-end: 0.5rem;
     flex-shrink: 0;
 }
 
 /* -----------------------------------------------------------------------
  * Tab badge
- * Replaces: badge.getStyle().set("margin-inline-start", "var(--lumo-space-xs)")
+ * Spaces the badge from the tab label.
  * ----------------------------------------------------------------------- */
 
 .tab__badge {
-    margin-inline-start: 0.25rem; /* equivalent to --lumo-space-xs */
+    margin-inline-start: 0.25rem;
 }
 
 /* -----------------------------------------------------------------------
@@ -64,7 +57,7 @@ vaadin-menu-bar-button:not([disabled])::part(base):active {
 
 /* -----------------------------------------------------------------------
  * Bulk-action options MenuBar
- * Replaces: MenuBarVariant.LUMO_TERTIARY_INLINE + LUMO_END_ALIGNED
+ * Replaces: tertiary-inline + end-aligned menu-bar theme variants
  *
  * The container-align trick: a transparent, borderless MenuBar aligned
  * to the end of its flex parent.
@@ -89,7 +82,7 @@ vaadin-menu-bar.bulk-action__options-menu vaadin-menu-bar-button::part(base) {
 }
 
 /* ==========================================================================
-   SideNav — host wrapper, search field, item colours, collapse behaviour
+   SideNav — host wrapper, search field, Aura theme, collapse behaviour
    ==========================================================================
 
    BEM blocks:
@@ -114,11 +107,52 @@ vaadin-menu-bar.bulk-action__options-menu vaadin-menu-bar-button::part(base) {
     min-height     : 0;
     overflow       : hidden;
     box-sizing     : border-box;
-    transition     : width 0.2s ease, background-color 0.2s ease;
-    background     : var(--sidenav-bg, #ffffff);
-    color          : var(--sidenav-item-color, #20252b);
-    border-inline-end: 1px solid var(--sidenav-border, #e3e6e8);
-    box-shadow     : var(--sidenav-shadow, none);
+    transition     : width 0.2s ease;
+}
+
+/* Aura accents apply to navigation glyphs independently of the item's text. */
+html .sidenav-host vaadin-side-nav-item > vaadin-icon[slot="prefix"],
+html .sidenav-host vaadin-side-nav-item:not([current]) > vaadin-icon[slot="prefix"] {
+    color: var(--aura-accent-color);
+    opacity: 1;
+}
+
+html[data-color-scheme="mixed"] vaadin-app-layout {
+    --aura-content-color-scheme: light;
+}
+
+html[data-color-scheme="mixed"] vaadin-app-layout::part(navbar),
+html[data-color-scheme="mixed"] vaadin-app-layout > :not([slot="drawer"]),
+html[data-color-scheme="mixed"] vaadin-dialog,
+html[data-color-scheme="mixed"] vaadin-context-menu-overlay {
+    color-scheme: light;
+}
+
+html[data-color-scheme="mixed"] vaadin-app-layout::part(drawer) {
+    color-scheme: dark;
+    background: var(--aura-background-color);
+}
+
+html[data-color-scheme="mixed"] .sidenav-host {
+    color-scheme: dark;
+    --aura-background-color-light: inherit;
+    --aura-background-color-dark: inherit;
+    --vaadin-text-color: var(--aura-neutral-dark);
+    --vaadin-text-color-secondary: color-mix(in srgb, var(--aura-neutral-dark) 70%, transparent);
+    --vaadin-border-color-secondary: color-mix(in srgb, var(--aura-neutral-dark) 18%, transparent);
+    --sidebar-background: var(--aura-background-color);
+    --sidebar-bg: none;
+    --sidebar-surface: var(--aura-background-color);
+    --sidebar-fg: var(--vaadin-text-color);
+    --sidebar-brand-fg: var(--vaadin-text-color);
+    --sidebar-muted: var(--vaadin-text-color-secondary);
+    --sidebar-active-fg: var(--vaadin-text-color);
+    --sidebar-active-bg: color-mix(in srgb, var(--aura-accent-color) 15%, transparent);
+    --sidebar-hover-bg: color-mix(in srgb, var(--aura-accent-color) 10%, transparent);
+    --sidebar-active-border: transparent;
+    --sidebar-icon-color: var(--aura-accent-color);
+    background: var(--aura-background-color);
+    color: var(--vaadin-text-color);
 }
 
 /*
@@ -127,47 +161,132 @@ vaadin-menu-bar.bulk-action__options-menu vaadin-menu-bar-button::part(base) {
  * container around sidenav-host.  Suppress it — vaadin-side-nav below is
  * the single scroll container for the nav list.
  *
- * The drawer itself is a bare, transparent, zero-padding box: .sidenav-host
- * fills it 100% and paints the background, border and shadow. This keeps a
- * single surface owner, so a dark theme can never show a light drawer strip
- * behind or above the nav.
+ * The drawer itself is a bare, transparent, zero-padding box. The SideNav
+ * components inherit their appearance from Aura.
  *
- * Width is driven here so collapse works even without vaadin-shell-theme.css.
- * --sidenav-width is set per theme (225-285px depending on the mockup) and is
- * read off the <vaadin-app-layout>, which AbstractSideNavConfigurator mirrors
- * the shell-color-* class onto for exactly this reason.
+ * Width is driven here so collapse works with the standard Aura drawer width.
  */
 vaadin-app-layout::part(drawer) {
     overflow   : hidden;
-    width      : var(--shell-nav-width, var(--sidenav-width, 225px));
+    width      : var(--shell-nav-width, 225px);
     transition : width 0.2s ease;
-    background : transparent;
-    border     : none;
     padding    : 0;
-    box-shadow : none;
 }
 
-/* On phones a 285px theme would eat the whole viewport, so clamp the drawer to
+/*
+ * Optional brand-coloured sidebar. A brand opts in by setting, on html:
+ *   --sidebar-bg      any <image>, e.g. linear-gradient(160deg, a, b)
+ *   --sidebar-scheme  dark  (a dark sidebar, whatever the page scheme)
+ *   --sidebar-surface a colour representing the sidebar, so Aura derives its tokens from it
+ *   --sidebar-fg      the sidebar text colour
+ * Without them nothing changes. Under `dark`, Aura re-derives every item colour from the sidebar surface.
+ */
+vaadin-app-layout::part(drawer) {
+    background-color : var(--sidebar-background, transparent);
+    background-image : var(--sidebar-bg, none);
+    border-inline-end: var(--sidebar-border, none);
+}
+
+@container style(--sidebar-scheme: dark) {
+    .sidenav-host {
+        color-scheme                   : dark;
+        color                          : var(--sidebar-fg);
+        --aura-background-color-light  : var(--sidebar-surface);
+        --aura-background-color-dark   : var(--sidebar-surface);
+        --vaadin-text-color            : var(--sidebar-fg);
+        --vaadin-text-color-secondary  : color-mix(in oklch, var(--sidebar-fg) 70%, transparent);
+        --vaadin-border-color-secondary: color-mix(in srgb, var(--sidebar-fg) 18%, transparent);
+    }
+
+}
+
+@container style(--sidebar-scheme: dark) or style(--sidebar-scheme: themed) {
+    /* Mockup-style navigation: bold brand, spaced uppercase group labels, rounded items, and a solid
+       "active" pill. Every value is a brand token with a neutral fallback. */
+    .sidenav-host .sidenav-brand {
+        color          : var(--sidebar-brand-fg, var(--sidebar-fg));
+        font-size      : 1.3rem;
+        font-weight    : var(--sidebar-brand-weight, 800);
+        padding        : var(--sidebar-brand-padding, 0.5rem 1rem 1.25rem);
+    }
+    .sidenav-host {
+        background     : var(--sidebar-background, transparent);
+        color          : var(--sidebar-fg);
+        --vaadin-side-nav-item-font-weight: var(--sidebar-item-weight, 600);
+    }
+    app-side-nav.sidenav-host .sidenav-sections {
+        padding        : var(--sidebar-sections-padding, var(--vaadin-padding-s, 0.5rem));
+    }
+    .sidenav-host .sidenav-sections vaadin-side-nav + vaadin-side-nav {
+        border-top     : 0;
+    }
+    .sidenav-host vaadin-side-nav > [slot="label"] {
+        color          : var(--sidebar-muted, var(--vaadin-text-color-secondary));
+        font-size      : var(--sidebar-label-size, 0.65rem);
+        font-weight    : var(--sidebar-label-weight, 600);
+        letter-spacing : var(--sidebar-label-spacing, 0.09em);
+        text-transform : uppercase;
+    }
+    .sidenav-host vaadin-side-nav-item::part(content) {
+        color          : var(--sidebar-fg);
+        border-radius  : var(--sidebar-radius, var(--vaadin-radius-m, 8px));
+        font-size      : 0.875rem;
+        min-height     : var(--sidebar-item-height, auto);
+        box-sizing     : border-box;
+        padding        : 0.5rem 0.75rem;
+        transition     : background-color 0.12s ease, color 0.12s ease;
+    }
+    .sidenav-host vaadin-side-nav-item:hover::part(content) {
+        background     : var(--sidebar-hover-bg, color-mix(in srgb, var(--sidebar-fg) 10%, transparent));
+        color          : var(--sidebar-brand-fg, var(--sidebar-fg));
+    }
+    .sidenav-host vaadin-side-nav-item:not([current]) > vaadin-icon[slot="prefix"] {
+        color          : var(--sidebar-icon-color, inherit);
+        opacity        : 1;
+    }
+}
+
+@container style(--sidebar-scheme: light) or style(--sidebar-scheme: dark) or style(--sidebar-scheme: themed) {
+    .sidenav-host vaadin-side-nav-item[current]::part(content) {
+        background     : var(--sidebar-active-bg, color-mix(in srgb, var(--sidebar-fg) 16%, transparent));
+        color          : var(--sidebar-active-fg, var(--sidebar-brand-fg, var(--sidebar-fg)));
+        box-shadow     : var(--sidebar-active-shadow, none);
+        border-color   : var(--sidebar-active-border, var(--vaadin-border-color-secondary));
+    }
+}
+
+/* On phones a wide drawer would eat the whole viewport, so clamp it to
    88vw. Collapsed state still wins because --shell-nav-width is only set on
    .sidenav-collapsed and min() picks the smaller value. */
 @media (max-width: 767px) {
     vaadin-app-layout::part(drawer) {
-        width: min(88vw, var(--shell-nav-width, var(--sidenav-width, 225px)));
+        width: min(88vw, var(--shell-nav-width, 225px));
     }
 }
 
 /* Nav list is the single scroll container, and carries the mockup's
    .nav / .sidenav padding. */
-.sidenav-host vaadin-side-nav {
+.sidenav-host vaadin-side-nav,
+.sidenav-host .sidenav-sections {
     flex      : 1 1 0;
     overflow-y: auto;
     min-height: 0;
     width     : 100%;
     box-sizing: border-box;
-    padding   : var(--sidenav-nav-padding, 12px 9px);
-    --vaadin-side-nav-background: transparent;
+    padding   : var(--vaadin-padding-s, 0.5rem);
 }
 
+/* Sections: one labelled <vaadin-side-nav> each, separated by a hairline like the Aura dashboard. */
+.sidenav-host .sidenav-sections vaadin-side-nav {
+    flex      : none;
+    overflow  : visible;
+    padding   : 0;
+}
+.sidenav-host .sidenav-sections vaadin-side-nav + vaadin-side-nav {
+    margin-top  : var(--vaadin-gap-s, 0.5rem);
+    padding-top : var(--vaadin-gap-s, 0.5rem);
+    border-top  : var(--sidebar-section-border, 1px solid var(--vaadin-border-color-secondary));
+}
 /* --------------------------------------------------------------------------
    Search field
    -------------------------------------------------------------------------- */
@@ -188,41 +307,15 @@ vaadin-app-layout::part(drawer) {
     flex-shrink : 0;
     align-self  : stretch;
     margin-top  : auto;
-    /* vaadin-button carries a Lumo background on its HOST element, which paints a
-       light strip across the bottom of every dark theme. The sidebar surface is
-       owned solely by .sidenav-host, so the toggle must be fully transparent. */
-    background  : transparent;
-    border-top  : 1px solid var(--sidenav-border, var(--color-border, #dde0e5));
-    border-radius: 0;
+    border-top  : 1px solid var(--vaadin-border-color-secondary);
 }
 
 .sidenav-collapse-toggle::part(button) {
-    border        : none;
-    box-shadow    : none;
-    background    : transparent;
     width         : 100%;
     justify-content: flex-end;
     padding       : 0.375rem 0.625rem;
     min-height    : 2.25rem;
-    border-radius : 0;
     transition    : background-color 0.12s ease;
-    color         : var(--sidenav-toggle-color, inherit);
-}
-
-/* Hover follows the theme: a dark sidebar needs a light wash, not a black one,
-   so fall back through the item hover colour before the generic tint. */
-.sidenav-collapse-toggle::part(button):hover {
-    background-color : var(--sidenav-toggle-hover-bg,
-                       var(--sidenav-item-hover-bg, rgb(0 0 0 / 0.06)));
-    color            : var(--sidenav-toggle-hover-color,
-                       var(--sidenav-toggle-color, inherit));
-}
-
-/* [focus-ring] = Vaadin's keyboard-only focus attribute (like :focus-visible) */
-.sidenav-collapse-toggle[focus-ring] {
-    box-shadow: 0 0 0 2px var(--surface-0, #ffffff),
-                0 0 0 4px var(--brand-500, #3b82f6) !important;
-    outline: none !important;
 }
 
 /* The chevron icon rotates 180° when collapsed instead of swapping icons */
@@ -236,204 +329,20 @@ vaadin-app-layout::part(drawer) {
 }
 
 /* --------------------------------------------------------------------------
-   Group section label — set via SideNavBuilder.label("Platform")
-   Selector: vaadin-side-nav > [slot="label"]
+   Side-nav item layout helpers. Aura owns the colors and component styling.
    -------------------------------------------------------------------------- */
-vaadin-side-nav > [slot="label"] {
-    display        : block;
-    padding        : var(--sidenav-label-padding, 10px 10px 5px);
-    font-size      : var(--sidenav-label-font-size, 10px);
-    font-weight    : var(--sidenav-label-font-weight, 400);
-    text-transform : uppercase;
-    letter-spacing : var(--sidenav-label-letter-spacing, 0.07em);
-    color          : var(--sidenav-label-color, #98a0a8);
+vaadin-side-nav::part(label) {
     white-space    : nowrap;
     overflow       : hidden;
-    transition     : max-height 0.2s ease, opacity 0.15s ease;
-    max-height     : 3rem;
 }
 
-/* --------------------------------------------------------------------------
-   Nav item host — must be block + full width so parent group items (those
-   that carry a toggle-button) stretch to fill the drawer instead of
-   shrinking to their content width.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav vaadin-side-nav-item {
-    display   : block;
-    width     : 100%;
-    box-sizing: border-box;
-    margin    : var(--sidenav-item-margin, 2px 0);
-}
-
-/* --------------------------------------------------------------------------
-   Nav item base — text colour, size, shape.
-   Part: vaadin-side-nav-item::part(link)  (includes prefix + label + suffix)
-
-   Every geometric value is a token so a ShellColor surface theme can reproduce
-   its mockup's item shape exactly (Material is a 48px-tall square-cornered row,
-   Gradient is a 12px-radius pill, Enterprise is a 4px-radius 13px row, ...).
-
-   border-inline-start/end are always reserved (transparent at rest) so an
-   active accent border never causes a layout shift when it turns on.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item::part(link) {
-    box-sizing    : border-box;
-    min-height    : var(--sidenav-item-min-height, 42px);
-    padding       : var(--sidenav-item-padding, 0 11px);
-    gap           : var(--sidenav-item-gap, 11px);
-    font-size     : var(--sidenav-item-font-size, 14px);
-    font-weight   : var(--sidenav-item-font-weight, 400);
-    border-radius : var(--sidenav-item-radius, 9px);
-    border-inline-start: var(--sidenav-item-active-border-start-width, 0px) solid transparent;
-    border-inline-end  : var(--sidenav-item-active-border-end-width, 0px) solid transparent;
-    color         : var(--sidenav-item-color, #20252b);
-    background    : transparent;
-    transition    : background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
-}
-
-/* --------------------------------------------------------------------------
-   Hover — neutral background for any item that is NOT currently active and
-   is NOT the parent of the active child (those keep their own highlight
-   below instead of the plain hover tint). Excluding them here also sidesteps
-   a same-specificity source-order fight between :hover and [current].
-
-   Derives from --sidenav-item-active-bg at half strength via color-mix, so
-   the hover tint is automatically on-brand for whichever ShellColor theme
-   (if any) is applied — no per-color hover block needed.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item:not([current]):not(:not([expanded]):has([slot="children"][current]))::part(link):hover {
-    background-color: var(--sidenav-item-hover-bg,
-        color-mix(in srgb, var(--sidenav-item-active-bg, #f4f4f5) 55%, transparent));
-    color           : var(--sidenav-item-hover-color, var(--sidenav-item-color, #20252b));
-}
-
-/* --------------------------------------------------------------------------
-   Active / current item.
-
-   The accent takes one of three mutually exclusive shapes across the mockups,
-   all expressed through tokens so exactly one is live per theme:
-     - inline-start border  (default shape)
-     - inline-end border    (MATERIAL: border-right: 3px solid #3f51b5)
-     - box-shadow           (MODERN_SAAS inset bar; GRADIENT / PREMIUM_BLUE
-                             elevation)
-   Themes that want a flat fill (ENTERPRISE, the 8 accent themes) simply zero
-   the border widths and leave the shadow unset.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item[current]::part(link) {
-    background-color   : var(--sidenav-item-active-bg, transparent);
-    border-inline-start: var(--sidenav-item-active-border-start-width, 0px) solid var(--sidenav-item-active-border, transparent);
-    border-inline-end  : var(--sidenav-item-active-border-end-width, 0px) solid var(--sidenav-item-active-border, transparent);
-    box-shadow         : var(--sidenav-item-active-shadow, none);
-    color              : var(--sidenav-item-active-color, inherit);
-    font-weight        : var(--sidenav-item-active-font-weight, 600);
-}
-
-/* Parent of the active child.
- *
- * Only highlighted while COLLAPSED. When the group is expanded the child itself
- * already wears the active pill, and stacking a second identical pill on the
- * parent reads as two selected rows. Collapsed, the parent is the only clue
- * that the current route lives inside the group, so it takes the pill then.
- *
- * Text, icon and toggle all switch to the active foreground: the active
- * background is frequently the inverse of the surface (white on GRADIENT,
- * #e8eaf6 on MATERIAL), so keeping the normal item colour here left light text
- * on a light pill — illegible. */
-vaadin-side-nav-item:not([expanded]):has([slot="children"][current])::part(link) {
-    background-color   : var(--sidenav-item-active-bg, transparent);
-    color              : var(--sidenav-item-active-color, inherit);
-    font-weight        : var(--sidenav-item-active-font-weight, 600);
-    border-inline-start: var(--sidenav-item-active-border-start-width, 0px) solid var(--sidenav-item-active-border, transparent);
-    border-inline-end  : var(--sidenav-item-active-border-end-width, 0px) solid var(--sidenav-item-active-border, transparent);
-    box-shadow         : var(--sidenav-item-active-shadow, none);
-}
-
-/* Prefix icon — default (secondary tone). Sized from the mockups' `.icon`
-   rule, which is 20px wide across every reference layout. */
-vaadin-side-nav-item > [slot="prefix"] {
-    color      : var(--sidenav-icon-color, var(--sidenav-item-color, #20252b));
-    width      : var(--sidenav-icon-size, 20px);
-    height     : var(--sidenav-icon-size, 20px);
-    transition : color 0.12s ease;
-    flex-shrink: 0;
-}
-
-/* Hover icon — inactive items follow the item's hover text colour.
-   The exclusion mirrors the link-hover rule: only items that actually wear the
-   active pill (current, or a COLLAPSED parent of the current child) keep their
-   own active icon colour. An expanded parent hovers like any normal item. */
-vaadin-side-nav-item:not([current]):not(:not([expanded]):has([slot="children"][current])):hover > [slot="prefix"] {
-    color: var(--sidenav-item-hover-color, var(--sidenav-item-color, #20252b));
-}
-
-/* Active icon — matches the active label colour in every mockup. */
-vaadin-side-nav-item[current] > [slot="prefix"],
-vaadin-side-nav-item:not([expanded]):has([slot="children"][current]) > [slot="prefix"] {
-    color: var(--sidenav-icon-active-color, var(--sidenav-item-active-color, inherit));
-}
-
-/* --------------------------------------------------------------------------
-   Expand/collapse toggle button
-   IMPORTANT: color must be set explicitly — it does NOT inherit from the
-   link part, so on dark backgrounds it becomes invisible without this rule.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item::part(toggle-button) {
-    color     : var(--sidenav-toggle-color, var(--sidenav-icon-color, #98a0a8));
-    transition: color 0.12s ease, transform 0.15s ease;
-}
-
-vaadin-side-nav-item:hover::part(toggle-button) {
-    color: var(--sidenav-toggle-hover-color, var(--sidenav-item-hover-color, inherit));
-}
-
-/* Toggle keeps the active colour family when its item is current, or when
-   it is the (collapsed or expanded) parent of the currently active child. */
-/* Toggle keeps the active colour family when its item is current, or when it is
-   the COLLAPSED parent of the currently active child — i.e. exactly when the
-   item is wearing the active pill and the default toggle colour would clash. */
-vaadin-side-nav-item[current]::part(toggle-button),
-vaadin-side-nav-item:not([expanded]):has([slot="children"][current])::part(toggle-button) {
-    color: var(--sidenav-icon-active-color, var(--sidenav-item-active-color, inherit));
-}
-
-/* --------------------------------------------------------------------------
-   Parent group items  (vaadin-side-nav-item:not([path]))
-   Group headers have no route — they collapse/expand their children. Every
-   reference mockup renders an expandable group identically to a regular item,
-   so these default to the plain item tokens.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item:not([path])::part(link) {
-    color      : var(--sidenav-group-color, var(--sidenav-item-color, #20252b));
-    font-size  : var(--sidenav-group-font-size, var(--sidenav-item-font-size, 14px));
-    font-weight: var(--sidenav-group-font-weight, var(--sidenav-item-font-weight, 400));
-}
-
-/* Group header icon — same color as text; no opacity dimming. Skips items that
-   wear the active pill (current, or a collapsed parent of the current child),
-   which are coloured by the active-icon rule above. */
-vaadin-side-nav-item:not([path]):not([current]):not(:not([expanded]):has([slot="children"][current])) > [slot="prefix"] {
-    color: var(--sidenav-group-color, var(--sidenav-item-color, #20252b));
-}
-
-/* --------------------------------------------------------------------------
-   Child items  (vaadin-side-nav-item[slot="children"])
-   Leaf navigation links — subordinate, slightly smaller.
-   -------------------------------------------------------------------------- */
-vaadin-side-nav-item[slot="children"]::part(link) {
-    color      : var(--sidenav-child-color, var(--sidenav-item-color, #20252b));
-    font-size  : var(--sidenav-child-font-size, var(--sidenav-item-font-size, 14px));
-    font-weight: var(--sidenav-child-font-weight, var(--sidenav-item-font-weight, 400));
-    opacity    : var(--sidenav-child-opacity, 1);
-}
-
-vaadin-side-nav-item[slot="children"]:hover::part(link) {
-    opacity: 1;
-}
-
-vaadin-side-nav-item[slot="children"][current]::part(link) {
-    font-weight: var(--sidenav-item-active-font-weight, 600);
-    color      : var(--sidenav-item-active-color, inherit);
-    opacity    : 1;
+.sidenav-brand {
+    display     : block;
+    padding     : var(--vaadin-padding-m, 1rem);
+    color       : var(--vaadin-text-color);
+    font-size   : var(--vaadin-font-size-l, 1.125rem);
+    font-weight : var(--vaadin-font-weight-semibold, 600);
+    line-height : 1.25;
 }
 
 /* --------------------------------------------------------------------------
@@ -474,7 +383,7 @@ vaadin-app-layout.sidenav-collapsed {
 }
 
 /* Item link: fixed width + overflow hidden → only the icon is visible */
-.sidenav-host--collapsed vaadin-side-nav-item::part(link) {
+.sidenav-host--collapsed vaadin-side-nav-item::part(content) {
     width                 : 2.75rem;
     overflow              : hidden;
     white-space           : nowrap;
@@ -495,23 +404,21 @@ vaadin-app-layout.sidenav-collapsed {
 
 /* ==========================================================================
  * Item badge — SideNavItemConfigurator#badge("17"/"NEW"/...)
- * Rounded pill appended as the item's suffix component. Defaults to the
- * neutral zinc palette; recolored automatically by whichever ShellColor
- * theme (if any) is applied, via --sidenav-badge-bg / --sidenav-badge-color.
+ * Rounded pill appended as the item's suffix component, using Aura's accent.
  * ========================================================================== */
 .sidenav-item__badge {
     display        : inline-flex;
     align-items    : center;
     justify-content: center;
     margin-inline-start: auto;
-    padding        : var(--sidenav-badge-padding, 2px 7px);
-    border-radius  : var(--sidenav-badge-radius, 12px);
-    font-size      : var(--sidenav-badge-font-size, 10px);
-    font-weight    : var(--sidenav-badge-font-weight, 400);
+    padding        : 2px 7px;
+    border-radius  : var(--vaadin-radius-full, 999px);
+    font-size      : var(--vaadin-font-size-xs, 0.75rem);
+    font-weight    : var(--vaadin-font-weight-medium, 500);
     line-height    : 1.4;
     white-space    : nowrap;
-    background     : var(--sidenav-badge-bg, var(--brand-500, #98a0a8));
-    color          : var(--sidenav-badge-color, #ffffff);
+    background     : var(--aura-accent-color);
+    color          : var(--aura-accent-text-color);
 }
 
 /* Hidden in collapsed (icon-only) mode — no room to show it */
@@ -522,24 +429,13 @@ vaadin-app-layout.sidenav-collapsed {
 /* ==========================================================================
  * Footer — SideNavConfigurator#withFooter(...)
  * Sits below the nav item list (and above the collapse toggle, if present).
- *
- * Two shapes, selected by which token a theme sets:
- *   - a bordered promo/upsell CARD  -> --sidenav-footer-border (+ bg, radius)
- *                                      e.g. MODERN_SAAS ".pro" Upgrade-to-Pro
- *   - a top DIVIDER above pinned    -> --sidenav-footer-border-top
- *     items (Settings / Sign out)     e.g. COLLAPSIBLE_DARK ".foot"
  * ========================================================================== */
 .sidenav-footer {
     flex-shrink   : 0;
     box-sizing    : border-box;
-    margin        : var(--sidenav-footer-margin, 0);
-    padding       : var(--sidenav-footer-padding, 0.75rem 0.5rem);
-    background    : var(--sidenav-footer-bg, transparent);
-    border        : var(--sidenav-footer-border, none);
-    border-top    : var(--sidenav-footer-border-top, var(--sidenav-footer-border, none));
-    border-radius : var(--sidenav-footer-radius, 0);
-    color         : var(--sidenav-footer-color, inherit);
-    font-size     : var(--sidenav-footer-font-size, inherit);
+    padding       : var(--vaadin-padding-s, 0.5rem);
+    border-top    : 1px solid var(--vaadin-border-color-secondary);
+    color         : var(--vaadin-text-color-secondary);
     transition    : max-height 0.2s ease, opacity 0.15s ease, padding 0.2s ease;
 }
 
@@ -551,12 +447,3 @@ vaadin-app-layout.sidenav-collapsed {
     overflow       : hidden;
     pointer-events : none;
 }
-
-/* ===========================================================================
- * Color themes
- *
- * The 14 ShellColor token blocks used to be duplicated here AND in
- * shell-color-themes.css, and had already drifted apart (e.g. MATERIAL's
- * active border width was "0px" in one file and "0" in the other). They now
- * live in shell-color-themes.css ONLY, @import-ed at the top of this file.
- * ======================================================================== */

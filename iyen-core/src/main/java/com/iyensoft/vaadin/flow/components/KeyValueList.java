@@ -7,6 +7,12 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.HashSet;
+import java.util.Objects;
+
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.signals.Signal;
 
 /**
  * Container for {@link KeyValueItem} rows rendered as a flat 3-column CSS grid:
@@ -81,6 +87,49 @@ public class KeyValueList extends Composite<Div> {
         getContent().addClassName("kv-list");
         // Announce as a list so screen readers enumerate items correctly
         getContent().getElement().setAttribute("role", "list");
+    }
+
+    /**
+     * Binds a small detail collection by stable identity. Retained rows and their value spans are
+     * updated in place; only added/removed identities create/remove components.
+     * Use a lazy listing instead for unbounded collections. Do not mix with imperative addItem calls.
+     */
+    public <T> KeyValueList bindItems(Signal<List<T>> items, SerializableFunction<T, ?> identity,
+            SerializableFunction<T, String> label, SerializableFunction<T, String> value) {
+        Objects.requireNonNull(items);
+        Objects.requireNonNull(identity);
+        Objects.requireNonNull(label);
+        Objects.requireNonNull(value);
+        var rows = new LinkedHashMap<Object, KeyValueItem>();
+        Signal.effect(this, () -> {
+            var data = List.copyOf(items.get());
+            var keys = new HashSet<>();
+            for (T item : data) {
+                if (!keys.add(Objects.requireNonNull(identity.apply(item), "Row identity must not be null"))) {
+                    throw new IllegalArgumentException("Duplicate key in reactive key-value list");
+                }
+            }
+            rows.entrySet().removeIf(entry -> {
+                if (keys.contains(entry.getKey())) {
+                    return false;
+                }
+                getContent().remove(entry.getValue());
+                return true;
+            });
+            for (int i = 0; i < data.size(); i++) {
+                T item = data.get(i);
+                var row = rows.computeIfAbsent(identity.apply(item), key ->
+                        new KeyValueItem("", Components.span().build()));
+                row.setKey(label.apply(item));
+                // Preserve the value node so focused/copied content is not detached on updates.
+                row.getValueContainer().getChildren().findFirst().orElseThrow().getElement()
+                        .setText(Objects.requireNonNullElse(value.apply(item), ""));
+                if (row.getParent().isEmpty() || getContent().getComponentAt(i) != row) {
+                    getContent().addComponentAtIndex(i, row);
+                }
+            }
+        });
+        return this;
     }
 
     /**

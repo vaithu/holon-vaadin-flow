@@ -132,7 +132,7 @@ public class CollaborationFormSupportDemoView extends Div {
             if (collabA.binder().writeBeanIfValid(draft))
                 showSuccess("Saved: " + draft.getName());
         });
-        saveBtnA.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveBtnA.addThemeVariants(ButtonVariant.PRIMARY);
 
         var containerA = buildFormCard(
                 "Option A — generateFormLayout()", collabA, formA, saveBtnA);
@@ -167,7 +167,7 @@ public class CollaborationFormSupportDemoView extends Div {
             if (collabB.binder().writeBeanIfValid(draft))
                 showSuccess("Saved: " + draft.getName());
         });
-        saveBtnB.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveBtnB.addThemeVariants(ButtonVariant.PRIMARY);
 
         var containerB = buildFormCard(
                 "Option B — autoBindFields(holder)", collabB, formB, saveBtnB);
@@ -231,7 +231,7 @@ public class CollaborationFormSupportDemoView extends Div {
 
         // ── 3. Save button enabled only while collaboration is on ─────────────
         var saveBtn = new Button("Save (enabled while Live)");
-        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveBtn.addThemeVariants(ButtonVariant.PRIMARY);
         saveBtn.setEnabled(false);
 
         Signal.effect(saveBtn, () -> saveBtn.setEnabled(Boolean.TRUE.equals(collab.enabledSignal().get())));
@@ -429,7 +429,7 @@ public class CollaborationFormSupportDemoView extends Div {
             if (collab.binder().writeBeanIfValid(draft))
                 showSuccess(userName + " saved: " + draft.getName());
         });
-        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ICON);
+        saveBtn.addThemeVariants(ButtonVariant.PRIMARY);
         saveBtn.getElement().setAttribute("title", "Save");
 
         var userLabel = new Span(userName);
@@ -469,12 +469,12 @@ public class CollaborationFormSupportDemoView extends Div {
 
     private static void showSuccess(String message) {
         var n = Notification.show(message, 2500, Notification.Position.BOTTOM_END);
-        n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        n.addThemeVariants(NotificationVariant.SUCCESS);
     }
 
     private static void showInvitation(String message) {
         var n = Notification.show(message, 5000, Notification.Position.BOTTOM_END);
-        n.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+        n.addThemeVariants(NotificationVariant.INFO);
     }
 }
 

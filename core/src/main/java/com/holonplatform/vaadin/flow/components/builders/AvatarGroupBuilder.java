@@ -27,8 +27,8 @@ import com.vaadin.flow.component.avatar.AvatarGroup;
  *         .toArray(AvatarGroup.AvatarGroupItem[]::new))
  *     .build();
  *
- * // Via Components factory
- * AvatarGroup grp = Components.avatarGroup()
+ * // Via the builder factory
+ * AvatarGroup grp = AvatarGroupBuilder.create()
  *     .maxItemsVisible(5)
  *     .build();
  * }</pre>
@@ -67,4 +67,3 @@ public interface AvatarGroupBuilder
         return builder;
     }
 }
-

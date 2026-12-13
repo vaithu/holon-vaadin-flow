@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.components.support;
 
-import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
+import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.dom.Element;
 
@@ -11,7 +12,7 @@ import java.util.*;
 How to use
 ------------------------------------------------
 Mark a container with the current view mode
-var container = Components.layout().build();
+var container = LabelBuilder.div().build();
 ViewMode.TABLET.applyTo(container); // adds "vm-tablet" + data-view-prefix="md"
 --------------------------------------------------------------
  Generate a prefixed utility class and content it
@@ -20,10 +21,10 @@ container.getElement().getClassList().content(cls);
 -------------------------------------------------------
 Example CSS targeting
 * /* Semantic class (high-level)
-*.vm-mobile .toolbar { flex-direction: column; row-gap: var(--lumo-space-s); }
+*.vm-mobile .toolbar { flex-direction: column; row-gap: var(--app-space-s); }
 
 /* Attribute-based (prefix-driven)
-*[data-view-prefix="lg"] .toolbar { flex-direction: row; column-gap: var(--lumo-space-m); }
+*[data-view-prefix="lg"] .toolbar { flex-direction: row; column-gap: var(--app-space-m); }
 -------------------------------------------------------
 *
  */

@@ -61,11 +61,11 @@ ComponentConfigurator<C>,
     C error(ValidationException validationException);
 
     default C warning() {
-        return withThemeVariants(NotificationVariant.LUMO_WARNING);
+        return withThemeVariants(NotificationVariant.WARNING);
     }
 
     default C error() {
-        return withThemeVariants(NotificationVariant.LUMO_ERROR);
+        return withThemeVariants(NotificationVariant.ERROR);
     }
 
     default C autoClose(int duration) {
@@ -79,7 +79,7 @@ ComponentConfigurator<C>,
     C autoClose(boolean autoClose) ;
 
     default C success() {
-        return withThemeVariants(NotificationVariant.LUMO_SUCCESS).duration(duration);
+        return withThemeVariants(NotificationVariant.SUCCESS).duration(duration);
     }
 
     default C primary() {

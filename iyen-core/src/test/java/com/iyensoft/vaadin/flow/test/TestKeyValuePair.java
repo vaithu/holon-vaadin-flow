@@ -1,7 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
-import com.holonplatform.vaadin.flow.internal.lumo.Breakpoint;
+import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.html.Span;
 import org.junit.jupiter.api.Test;

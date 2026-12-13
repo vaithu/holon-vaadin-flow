@@ -1,0 +1,36 @@
+/*
+ * brand-aura-premium-blue.css  (docs/12-premium-blue-sidenav.html)
+ * Deep-navy premium look: icy page, vivid blue accent, soft 9px corners, Inter.
+ *
+ *   @StyleSheet(Aura.STYLESHEET)
+ *   @StyleSheet("context://vaadin-shell-theme.css")
+ *   @StyleSheet("context://brand-aura-premium-blue.css")
+ *   @StyleSheet("context://app-shell.css")
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  --aura-accent-color-dark: #60A5FA;
+  --aura-accent-color-light: #1670D2;
+  --aura-app-layout-inset: 0px;
+  --sidebar-bg: linear-gradient(#0B2A4A, #0B2A4A);
+  --sidebar-scheme: dark;
+  --sidebar-surface: #0B2A4A;
+  --sidebar-fg: #B8CBE0;
+  --sidebar-brand-fg: #FFFFFF;
+  --sidebar-muted: #6282A5;
+  --sidebar-radius: 9px;
+  --sidebar-hover-bg: #12385F;
+  --sidebar-active-bg: #1670D2;
+  --sidebar-active-fg: #FFFFFF;
+  --sidebar-active-shadow: 0 8px 20px rgb(22 112 210 / 0.27);
+  --aura-background-color-dark: #0B1D33;
+  --aura-background-color-light: #EEF4FB;
+  --aura-base-radius: 9;
+  --aura-font-family: 'Inter', var(--aura-font-family-system);
+  --aura-surface-level: 2;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+}

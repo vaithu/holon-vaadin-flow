@@ -119,9 +119,8 @@ public abstract class AbstractFabMenuConfigurator<C extends FabMenuConfigurator<
 
     @Override
     public C item(FabMenuItem item) {
-        getComponent().addItem(item);
+        getComponent().addLazyItem(item);
         return getConfigurator();
     }
 }
-
 

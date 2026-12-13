@@ -123,6 +123,9 @@ public interface HighlightConfigurator<C extends HighlightConfigurator<C>>
      */
     C value(String text);
 
+    /** Binds the value to reactive state for the lifetime of the component's attachment. */
+    C bindValue(com.vaadin.flow.signals.Signal<String> value);
+
     /**
      * Sets the value from a Holon {@link Localizable}.
      *
@@ -274,4 +277,3 @@ public interface HighlightConfigurator<C extends HighlightConfigurator<C>>
     interface BaseHighlightConfigurator extends HighlightConfigurator<BaseHighlightConfigurator> {
     }
 }
-
