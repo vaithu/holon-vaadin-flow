@@ -1,0 +1,21 @@
+{
+  "key": "noisy-neighbour-10000",
+  "name": "Noisy neighbour: one tenant generates 70% of 10,000 users",
+  "kind": "custom",
+  "definition": {
+    "executor": "ramping-vus",
+    "startVUs": 0,
+    "stages": [
+      { "duration": "10m", "target": 10000 },
+      { "duration": "20m", "target": 10000 },
+      { "duration": "3m", "target": 0 }
+    ],
+    "gracefulRampDown": "60s",
+    "tenantDistribution": { "tenant-a": 10, "tenant-b": 10, "tenant-c": 10, "tenant-d": 70 },
+    "thinkTime": { "actionMs": 1000, "pageMs": 3000 },
+    "thresholds": {
+      "http_req_failed": ["rate<0.01"],
+      "checks": ["rate>0.99"]
+    }
+  }
+}

@@ -28,7 +28,12 @@ import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.HasText;
+import com.vaadin.flow.router.HighlightAction;
+import com.vaadin.flow.router.HighlightActions;
+import com.vaadin.flow.router.HighlightCondition;
+import com.vaadin.flow.router.HighlightConditions;
 import com.vaadin.flow.router.Router;
+import com.vaadin.flow.router.RouterLink;
 
 /**
  * A link (using the default <code>A</code> tag) that handles navigation internally, without loading a new page in the
@@ -83,6 +88,57 @@ public interface NavigationLink extends HasComponent, HasText, HasStyle, HasEnab
 	interface Builder extends ComponentConfigurator<Builder>, HasTextConfigurator<Builder>,
 			HasStyleConfigurator<Builder>, HasSizeConfigurator<Builder>, HasEnabledConfigurator<Builder>,
 			NavigationURLBuilder<Builder>, DeferrableLocalizationConfigurator<Builder> {
+
+		/**
+		 * Set the condition to use to determine whether the link should be highlighted, i.e. whether its highlight
+		 * action should be applied after each navigation.
+		 * <p>
+		 * By default, the link is highlighted when the current location path starts with the link location (see
+		 * {@link HighlightConditions#locationPrefix()}). For example, {@link HighlightConditions#sameLocation()} can be
+		 * used to highlight the link only when the current location exactly matches the link location.
+		 * </p>
+		 * @param highlightCondition The highlight condition (not null)
+		 * @return this
+		 * @since 12.0.1
+		 */
+		Builder highlightCondition(HighlightCondition<RouterLink> highlightCondition);
+
+		/**
+		 * Set the action to perform when the highlight state of the link changes.
+		 * <p>
+		 * By default, the <code>highlight</code> attribute is toggled (see
+		 * {@link HighlightActions#toggleAttribute(String)}). For example,
+		 * {@link HighlightActions#toggleClassName(String)} can be used to toggle a CSS class name.
+		 * </p>
+		 * @param highlightAction The highlight action (not null)
+		 * @return this
+		 * @since 12.0.1
+		 */
+		Builder highlightAction(HighlightAction<RouterLink> highlightAction);
+
+		/**
+		 * Set whether the link should be hidden when the link navigation target is not accessible by the current
+		 * user, according to its security annotations and the current <code>AuthContext</code> authentication.
+		 * <p>
+		 * The accessibility is checked each time the link is attached to the UI and each time the current
+		 * <code>AuthContext</code> authentication changes while the link is attached.
+		 * </p>
+		 * @param hideWhenNotAccessible Whether to hide the link when not accessible
+		 * @return this
+		 * @see Navigator#isAccessible(Class)
+		 * @since 12.0.1
+		 */
+		Builder hideWhenNotAccessible(boolean hideWhenNotAccessible);
+
+		/**
+		 * Hide the link when the link navigation target is not accessible by the current user.
+		 * @return this
+		 * @see #hideWhenNotAccessible(boolean)
+		 * @since 12.0.1
+		 */
+		default Builder hideWhenNotAccessible() {
+			return hideWhenNotAccessible(true);
+		}
 
 		/**
 		 * Build the {@link NavigationLink}.

@@ -172,11 +172,33 @@ By default, the following Java types are supported for query parameter values co
 |[NONE]
 |ISO date and time format with offset support, for example `2019-01-11T10:15:30+01:00` or `2019-01-11T10:15:30+01:00[Europe/Paris]`
 
+|*ZonedDateTime*
+|[NONE]
+|ISO date and time format with offset and time zone, for example `2019-01-11T10:15:30+01:00[Europe/Paris]`
+
+|*Instant*
+|[NONE]
+|ISO instant format (UTC), for example `2019-01-11T10:15:30Z`
+
+|*UUID*
+|[NONE]
+|The standard UUID string representation, for example `123e4567-e89b-12d3-a456-426614174000`
+
 |*java.util.Date*
 |[NONE]
 |ISO date and/or time format, for example `2019-01-11` or `2019-01-11T10:15:30`
 
 |===
+
+Any other type is supported when a `NavigationParameterTypeMapper` is registered for it, see <<AddQueryParameterType>>.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation20.java[tag=types,indent=0]
+----
+<1> A `UUID` type query parameter
+<2> An `Instant` type query parameter
+<3> A `ZonedDateTime` type query parameter
 
 [[OptionalQueryParameter]]
 ==== Optional query parameter values
@@ -278,6 +300,109 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation1
 ----
 <1> Declare the parameter default value
 
+[[RouteTemplateParameters]]
+==== Route template parameters
+
+Besides URL query parameters, a route can declare *route template parameters*, i.e. `:name` path segments of the `@Route` value, for example `@Route("orders/:orderId")`. The Vaadin route template conventions apply: a `:name?` parameter is *optional*, a `:name*` parameter is a *wildcard* matching any number of trailing path segments, and a parameter can declare a regular expression, for example `:orderId(\d+)`.
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/annotations/RouteParameter.html[RouteParameter^] annotation can be used on route target class fields to inject the route template parameter values, just like the `@QueryParameter` annotation does for query parameters:
+
+* The parameter name defaults to the field name and can be declared using the annotation `value()` attribute. The name must match a parameter declared in the route template (including any `@RoutePrefix` of the parent layouts), otherwise a `NavigationTargetConfigurationException` is thrown.
+* The same parameter types listed in <<QueryParameterTypes>> are supported, including custom types registered through a `NavigationParameterTypeMapper`.
+* The route parameter values are URL-decoded before they are injected.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation19.java[tag=route1,indent=0]
+----
+<1> Declare a route template with a required `orderId` parameter and an optional `tab` parameter
+<2> The `orderId` route parameter value is injected as a `Long`
+<3> Use an `Optional` field for an optional route parameter
+<4> Route parameters and query parameters can be used together
+
+For *wildcard* route parameters, a `List` or `Set` type field can be used to obtain each path segment as a separate value. The `required()` and `defaultValue()` annotation attributes can be used for optional route parameters, with the same semantics of the `@QueryParameter` annotation ones (see <<RequiredQueryParameter>> and <<DefaultQueryParameter>>).
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation19.java[tag=route2,indent=0]
+----
+<1> Declare a wildcard route parameter
+<2> Each path segment is injected as a list element
+<3> Declare the default value for an optional route parameter
+
+See <<NavigationBuilder>> and <<NavigationLink>> to learn how to navigate to a route which declares route template parameters.
+
+[[SignalQueryParameters]]
+==== Reactive query parameters using signals
+
+A `@QueryParameter` field can be declared using the Vaadin `com.vaadin.flow.signals.local.ValueSignal` type, providing the parameter value type as generic type argument, for example `ValueSignal<Integer>`. In this case:
+
+* At navigation time, the query parameter value is _set_ into the signal (a new signal instance is created if the field is `null`, so the field can also be declared as `final` when initialized).
+* When the signal value changes, the browser URL query parameter is *updated accordingly*, replacing the current history entry (no navigation is performed). A `null` value, or a value equal to the parameter default value, removes the query parameter from the URL.
+
+This way, the view state (for example the current page or a search filter) can be kept in sync with the URL, so that it can be bookmarked and shared. Signal type fields are supported only for query parameters, not for route template parameters.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=signal,indent=0]
+----
+<1> Declare a query parameter as a `ValueSignal`
+<2> Use a signal effect to reload the data when a parameter value changes
+<3> Changing the signal value updates the `page` URL query parameter
+
+[[RecordQueryParameters]]
+==== Grouping query parameters in records
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/annotations/QueryParameterRecord.html[QueryParameterRecord^] annotation can be used on a Java `record` type field to *group* a set of query parameters: each record component is bound to a query parameter and the record instance is created and injected at navigation time.
+
+* Each record component is bound to a query parameter named as the component, optionally preceded by the annotation `prefix()` value.
+* The `@QueryParameter` annotation can be used on a record component to declare the parameter name, the required flag and the default value.
+* The same parameter types listed in <<QueryParameterTypes>> are supported, including the `Optional` and the multi-value `List` and `Set` types. Signal types are not supported.
+
+The `NavigationURLBuilder` `withQueryParameters(Record)` and `withQueryParameters(String prefix, Record)` methods can be used to add the query parameters to a navigation URL from a record instance.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=record,indent=0]
+----
+<1> A `customer` query parameter is bound to this record component
+<2> Use the `@QueryParameter` annotation to declare the query parameter name and default value
+<3> The query parameters are injected as an `OrderFilter` record instance
+<4> Use a prefix for the query parameter names, for example `other.customer`
+<5> Navigate using the record components values as query parameters
+
+[[QueryParameterValidation]]
+==== Parameters validation
+
+When a *Bean Validation* (`jakarta.validation`) implementation is available in classpath, the Bean Validation constraints declared on `@QueryParameter`, `@RouteParameter` and `@QueryParameterRecord` fields are validated after the parameter values injection and before the `@OnShow` methods invocation. The `@Valid` annotation can be used on a `@QueryParameterRecord` field to validate the record components constraints too.
+
+When a constraint is violated, an `InvalidNavigationParameterException` is thrown, listing the violated constraints.
+
+[source, java]
+----
+@Route("search")
+public class SearchView extends Div {
+
+	@QueryParameter
+	@NotBlank // <1>
+	private String q;
+
+	@QueryParameter(defaultValue = "1")
+	@Min(1) // <2>
+	private int page;
+
+	@QueryParameterRecord(prefix = "filter.")
+	@Valid // <3>
+	private OrderFilter filter;
+
+}
+----
+<1> The `q` query parameter value must not be blank
+<2> The `page` query parameter value must be greater than or equal to 1
+<3> Validate the `OrderFilter` record components constraints
+
+NOTE: The `jakarta.validation-api` dependency is _optional_ for the navigator artifact: a Bean Validation implementation, for example _Hibernate Validator_, must be explicitly provided to enable the parameters validation.
+
 [[OnShow]]
 === Using `@OnShow` on route target classes
 
@@ -296,6 +421,48 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation1
 ----
 <1> Declare the method to be invoked just after the navigation to this routing target
 <2> Declare the method to be invoked just after the navigation to this routing target, providing the  `AfterNavigationEvent` type event
+
+[[OnLeave]]
+=== Using `@OnLeave` on route target classes
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/annotations/OnLeave.html[OnLeave^] annotation can be used on *route target class methods* to handle the _*before leave*_ routing lifecycle event, i.e. to execute code just before the navigation away from the routing target, for example to implement a *leave guard* which asks the user to confirm leaving a view with unsaved changes.
+
+A method annotation with `@OnLeave`:
+
+* Must be `public`.
+* Can declare either no parameters or a single parameter of type `com.vaadin.flow.router.BeforeLeaveEvent`, to obtain the event which triggered the method invocation.
+
+The `BeforeLeaveEvent` `postpone()` method can be used to suspend the navigation, which can be later resumed using the returned `ContinueNavigationAction`. When the navigation is postponed, any other `@OnLeave` annotated method of the same routing target is not invoked. No invocation order is guaranteed.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation20.java[tag=onleave,indent=0]
+----
+<1> Declare the method to be invoked just before leaving this routing target
+<2> Declare the method to be invoked just before leaving this routing target, providing the `BeforeLeaveEvent` type event
+<3> Postpone the navigation when there are unsaved changes
+<4> Resume the navigation if the user confirms (for example using a confirmation dialog)
+
+[[ConfirmLeave]]
+==== Unsaved changes leave guard
+
+A *declarative leave guard* is available to ask the user to confirm leaving a routing target with unsaved changes, without writing any `@OnLeave` method:
+
+* A routing target class can implement the link:{apidir}/com/holonplatform/vaadin/flow/navigator/HasUnsavedChanges.html[HasUnsavedChanges^] interface, to provide the unsaved changes state.
+* The link:{apidir}/com/holonplatform/vaadin/flow/navigator/annotations/ConfirmLeave.html[ConfirmLeave^] annotation can be used on routing target fields of `HasUnsavedChanges`, Vaadin `Binder` or Holon `HasFormView` type: the field value is checked for unsaved changes (for a `Binder`, using its `hasChanges()` method).
+* The `@ConfirmLeave` annotation can be used on the routing target class to customize the confirmation message (and its localization message code).
+
+When any unsaved change is detected, the navigation is postponed and a confirmation dialog is shown: the navigation is resumed only if the user confirms. The guard is applied after the `@OnLeave` methods invocation, only if the navigation was not already postponed.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=confirm,indent=0]
+----
+<1> Implement `HasUnsavedChanges`: the user is asked to confirm leaving when `hasUnsavedChanges()` returns `true`
+<2> Customize the confirmation message
+<3> Check the `Binder` changes when leaving the route
+
+NOTE: The leave guard applies only to the in-application navigation, i.e. it is not triggered when the browser page is closed or reloaded.
 
 [[NavigatorAPI]]
 === The `Navigator` API
@@ -430,6 +597,15 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation1
 <4> Disable the query parameters URL encoding
 <5> Perform the navigation action
 
+By default, each navigation adds a new entry to the browser history. The `replaceHistory()` builder method or the `Navigator` API `navigateReplacingHistory` method can be used to *replace the current browser history entry* instead, for example to keep the URL in sync with the view state (filters, selected tab, ...) or to redirect after a form submission, without polluting the browser history.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation20.java[tag=replace,indent=0]
+----
+<1> Navigate to `orders?status=open`, replacing the current browser history entry
+<2> Navigate to `orders?status=closed`, replacing the current browser history entry
+
 [[NavigationTargetURL]]
 ==== Get the URL of a navigation target
 
@@ -442,6 +618,25 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation1
 <1> Get the `View` routing target class base URL
 <2> Get the `View` routing target class URL with the provided path parameter value
 <3> Get the `View` routing target class URL with the provided path parameter values
+
+[[NavigationRouteParameters]]
+==== Navigating to routes with template parameters
+
+For routes which declare route template parameters (see <<RouteTemplateParameters>>), the navigation builder API obtained through `navigation(Class)` and the `NavigationLink` builder API provide the `withRouteParameter(String name, Object value)` method, to set a route parameter value using any of the supported Java types. The value is serialized and URL-encoded automatically. A `Collection` value is serialized as multiple path segments, to be used for wildcard route parameters, and a `null` value can be used to omit an optional route parameter.
+
+The navigation target URL is resolved when the location is requested, checking that a value is provided for each required route template parameter: if not, an `IllegalArgumentException` is thrown.
+
+The `Navigator` API also provides `navigateTo(...)` and `getUrl(...)` methods which accept the Vaadin `RouteParameters` type. In this case the parameter values are used as is, so they must be already URL-encoded if required.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation19.java[tag=navigator1,indent=0]
+----
+<1> Navigate to `orders/42/lines?filter=open`
+<2> Get the `documents/reports/2025` URL, using a wildcard route parameter
+<3> Navigate to `orders/42` using the Vaadin `RouteParameters` type
+<4> Get the `orders/42` URL
+<5> Create a navigation link to `orders/42`
 
 [[NavigationChangeListener]]
 ==== Listening to navigation changes
@@ -501,6 +696,73 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation1
 <3> Disable the query parameters URL encoding
 <4> Set the link text
 
+A `NavigationLink` is automatically *highlighted* when the current location matches the link location, using the Vaadin `RouterLink` highlight support. By default, the link is highlighted when the current location path starts with the link location and the `highlight` attribute is toggled. The `highlightCondition` and `highlightAction` builder methods can be used to customize this behaviour, for example using the Vaadin `HighlightConditions` and `HighlightActions` factories.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation20.java[tag=highlight,indent=0]
+----
+<1> Highlight the link only when the current location exactly matches the link location
+<2> Toggle the `active` CSS class name when the highlight state changes
+
+[[NavigationAccess]]
+==== Route access check
+
+The `Navigator` `isAccessible` methods can be used to check whether a routing target class or a location path can be accessed by the current user, according to the authentication and authorization annotations (see <<RouteAuthentication>> and <<RouteAuthorization>>), without performing the navigation. A not existing route path is never accessible.
+
+The `NavigationLink` builder `hideWhenNotAccessible()` method can be used to automatically hide a navigation link when its route is not accessible by the current user. The visibility is updated when the `AuthContext` authentication changes.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=access,indent=0]
+----
+<1> Check whether the `OrdersView` routing target is accessible
+<2> Check whether a location path is accessible
+<3> Hide the link when its route is not accessible
+
+[[NavigationMenu]]
+==== Secured navigation menu
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/NavigationMenu.html[NavigationMenu^] API can be used to obtain the Vaadin `@Menu` annotated routes menu entries, *filtered* according to the route access rules, i.e. excluding the routes not accessible by the current user and the routes which declare required route template parameters.
+
+The `NavigationMenu.sideNav()` builder can be used to create a Vaadin `SideNav` component with the accessible menu entries, which is automatically updated when the `AuthContext` authentication changes.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=menu,indent=0]
+----
+<1> Use the Vaadin `@Menu` annotation to declare a menu entry
+<2> Create a `SideNav` with the accessible menu entries
+<3> Apply an additional menu entries filter
+
+[[NavigationBreadcrumbs]]
+==== Breadcrumbs
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/NavigationBreadcrumbs.html[NavigationBreadcrumbs^] API can be used to create a Vaadin `Breadcrumbs` component which is automatically updated at each navigation, using the current route hierarchy (route path ancestors). The breadcrumbs items are *security aware*: an item whose route is not accessible by the current user is rendered without a link or optionally hidden. The item titles are resolved using the routes page titles, including the localized ones (see <<LocalizedPageTitle>>).
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=breadcrumbs,indent=0]
+----
+<1> Prepend a home item, if not already part of the route hierarchy
+<2> Hide the items whose route is not accessible, instead of rendering them without a link
+<3> Include the current route as last item
+<4> Customize each breadcrumbs item
+
+[[LocalizedPageTitle]]
+==== Localized page titles
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/annotations/LocalizedPageTitle.html[LocalizedPageTitle^] annotation can be used on routing target classes to declare a *localizable* page title, using the Holon Platform `LocalizationContext` to resolve the title using the annotation message code.
+
+The link:{apidir}/com/holonplatform/vaadin/flow/navigator/LocalizedPageTitleGenerator.html[LocalizedPageTitleGenerator^] is a Vaadin `PageTitleGenerator` which supports the `@LocalizedPageTitle` annotation and, by default, uses the `@PageTitle` values as message codes. It can be registered as the application-wide page title generator, for example declaring it as a Spring bean, or for specific routes using the Vaadin `@DynamicPageTitle` annotation. Registering this generator, the page titles used by the Vaadin menu and breadcrumbs are localized too.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation21.java[tag=title,indent=0]
+----
+<1> Declare the localized page title message code, with a default title
+<2> Declare the `LocalizedPageTitleGenerator` as the application page title generator, for example as a Spring `@Bean`
+
 [[RouteAuthentication]]
 === Authentication support for UI routes
 
@@ -554,3 +816,17 @@ When the authorization control fails, a link:{apidir}/com/holonplatform/vaadin/f
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation18.java[tag=authz,indent=0]
 ----
 <1> The `View` routing target class, and so the `some/path` route path, is under authorization control and can be accessed only if either the `ROLE1` or `ROLE2` role name is granted to the authenticated user 
+
+The `jakarta.annotation.security.DenyAll` and the Vaadin `com.vaadin.flow.server.auth.AnonymousAllowed` annotations are supported too:
+
+* A routing target class annotated with `@DenyAll` can never be accessed: a `ForbiddenNavigationException` is always used to interrupt the navigation.
+* A routing target class annotated with `@AnonymousAllowed` can be accessed without authentication, even if an `@Authenticate` annotation is declared on a parent layout or on the class itself, and any `@RolesAllowed` or `@PermitAll` annotation is ignored.
+
+When more than one security annotation is declared on the same routing target class, the following precedence is applied: `@DenyAll`, `@AnonymousAllowed`, `@RolesAllowed`, `@PermitAll`.
+
+[source, java]
+----
+include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleNavigation20.java[tag=security,indent=0]
+----
+<1> The `PublicView` can be accessed without authentication, even if the `MainLayout` parent layout is under authentication control
+<2> The `DisabledView` can never be accessed

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.iyensoft.loadtest</groupId>
+		<artifactId>loadtest-platform-parent</artifactId>
+		<version>0.1.0-SNAPSHOT</version>
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>sample-crm-app</artifactId>
+	<name>Load Testing Platform :: Sample CRM App (application under test)</name>
+	<description>Minimal Vaadin Flow + Spring Boot + PostgreSQL CRM used to prove the record/convert/run workflow</description>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.vaadin</groupId>
+			<artifactId>vaadin-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+		<!-- Phase 6: Vaadin/JDBC/service/DB/session-memory instrumentation and the evidence endpoint. -->
+		<dependency>
+			<groupId>com.iyensoft.loadtest</groupId>
+			<artifactId>loadtest-spring-boot-starter</artifactId>
+		</dependency>
+		<!-- Distributed tracing via OpenTelemetry (OTLP export is off unless configured). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-opentelemetry</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+		</dependency>
+		<!-- Local-only PostgreSQL (profile "embedded-pg") for machines without Docker. Apache 2.0. -->
+		<dependency>
+			<groupId>io.zonky.test</groupId>
+			<artifactId>embedded-postgres</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.iyensoft.loadtest</groupId>
+			<artifactId>playwright-support</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.iyensoft.loadtest</groupId>
+			<artifactId>sample-crm-scenarios</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.vaadin</groupId>
+				<artifactId>vaadin-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-frontend</goal>
+							<goal>build-frontend</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>repackage</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Playwright scenarios are *IT classes: they need a running server, so they never run
+			     in the unit-test phase. Run them explicitly with -Dit.test=... (see scripts/). -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<skipITs>${skipScenarios}</skipITs>
+					<systemPropertyVariables>
+						<loadtest.harDir>${loadtest.harDir}</loadtest.harDir>
+						<loadtest.baseUrl>${loadtest.baseUrl}</loadtest.baseUrl>
+						<loadtest.browserChannel>${loadtest.browserChannel}</loadtest.browserChannel>
+					</systemPropertyVariables>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<properties>
+		<skipScenarios>true</skipScenarios>
+		<loadtest.harDir></loadtest.harDir>
+		<loadtest.baseUrl>http://localhost:8080</loadtest.baseUrl>
+		<loadtest.browserChannel>msedge</loadtest.browserChannel>
+	</properties>
+</project>

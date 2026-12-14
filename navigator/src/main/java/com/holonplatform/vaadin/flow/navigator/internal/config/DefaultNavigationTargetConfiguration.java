@@ -26,14 +26,26 @@ import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.internal.utils.TypeUtils;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
 import com.holonplatform.vaadin.flow.navigator.NavigationParameterMapper;
+import com.holonplatform.vaadin.flow.navigator.annotations.OnLeave;
+import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameterRecord;
+import com.holonplatform.vaadin.flow.navigator.annotations.ConfirmLeave;
+import com.holonplatform.vaadin.flow.navigator.HasUnsavedChanges;
+import com.holonplatform.vaadin.flow.navigator.internal.UnsavedChangesSupport;
+import com.holonplatform.vaadin.flow.navigator.internal.NavigationParameterValidation;
+import com.vaadin.flow.signals.local.ValueSignal;
 import com.holonplatform.vaadin.flow.navigator.annotations.OnShow;
 import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameter;
+import com.holonplatform.vaadin.flow.navigator.annotations.RouteParameter;
 import com.holonplatform.vaadin.flow.navigator.exceptions.NavigationTargetConfigurationException;
+import com.holonplatform.vaadin.flow.navigator.internal.DefaultNavigationParameterMapper;
 import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.BeforeLeaveEvent;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLayout;
 import com.vaadin.flow.router.internal.RouteUtil;
 import com.vaadin.flow.server.VaadinContext;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
+import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 
@@ -43,6 +55,8 @@ import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.*;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -58,6 +72,13 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
 
     private static final Logger LOGGER = VaadinLogger.create();
 
+    /**
+     * Matches a route template parameter segment (<code>:name</code>, <code>:name?</code>, <code>:name*</code> or
+     * <code>:name(regex)</code>), capturing the parameter name.
+     */
+    private static final Pattern ROUTE_TEMPLATE_PARAMETER = Pattern
+            .compile("(?:^|/):([^/?*(]+)");
+
     private final Class<?> navigationTarget;
     private final VaadinContext vaadinContext;
 
@@ -67,9 +88,20 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
 
     private final Map<String, QueryParameterDefinition> queryParameterDefinitions;
 
+    private final Map<String, RouteParameterDefinition> routeParameterDefinitions;
+
+    private final List<Field> validatedParameterFields;
+
+    private final List<RecordQueryParameterDefinition> recordQueryParameterDefinitions;
+
     private final List<Method> onShowMethods;
+    private final List<Method> onLeaveMethods;
+
+    private final Localizable confirmLeaveMessage;
+    private final List<Field> confirmLeaveFields;
 
     private final boolean authenticationRequired;
+    private final boolean accessDenied;
     private final Authenticate authenticate;
     private final Set<String> authorization;
 
@@ -83,8 +115,13 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
         ObjectUtils.argumentNotNull(navigationTarget, "Navigation target class must be not null");
         this.navigationTarget = navigationTarget;
         this.vaadinContext = vaadinContext;
-        this.authenticate = getAuthentication(navigationTarget);
-        final Optional<Set<String>> roles = getAuthorizationRoles(navigationTarget);
+        // security annotations precedence: DenyAll, AnonymousAllowed, RolesAllowed, PermitAll
+        this.accessDenied = isDenyAll(navigationTarget);
+        final boolean anonymousAllowed = !this.accessDenied
+                && navigationTarget.isAnnotationPresent(AnonymousAllowed.class);
+        this.authenticate = anonymousAllowed ? null : getAuthentication(navigationTarget);
+        final Optional<Set<String>> roles = anonymousAllowed ? Optional.empty()
+                : getAuthorizationRoles(navigationTarget);
         this.authorization = roles.orElse(Collections.emptySet());
         this.authenticationRequired = (this.authenticate != null) || roles.isPresent();
         if (navigationTarget.isAnnotationPresent(Route.class)) {
@@ -100,7 +137,19 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
             this.caption = null;
         }
         this.onShowMethods = detectAnnotatedMethods(navigationTarget, OnShow.class, AfterNavigationEvent.class);
+        this.onLeaveMethods = detectAnnotatedMethods(navigationTarget, OnLeave.class, BeforeLeaveEvent.class);
+        this.confirmLeaveFields = detectConfirmLeaveFields(navigationTarget);
+        this.confirmLeaveMessage = getConfirmLeaveMessage(navigationTarget, !this.confirmLeaveFields.isEmpty());
         this.queryParameterDefinitions = detectURLParameters(navigationTarget);
+        this.routeParameterDefinitions = detectRouteParameters(navigationTarget, getRouteTemplateParameterNames());
+        this.recordQueryParameterDefinitions = detectRecordQueryParameters(navigationTarget,
+                queryParameterDefinitions.keySet());
+        this.validatedParameterFields = Collections.unmodifiableList(Stream.concat(Stream
+                .concat(queryParameterDefinitions.values().stream(), routeParameterDefinitions.values().stream())
+                .filter(d -> ParameterContainerType.SIGNAL != d.getParameterContainerType())
+                .map(NavigationParameterDefinition::getField),
+                recordQueryParameterDefinitions.stream().map(RecordQueryParameterDefinition::getField))
+                .filter(NavigationParameterValidation::isConstrained).toList());
     }
 
     /*
@@ -142,6 +191,102 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
         return queryParameterDefinitions;
     }
 
+    @Override
+    public Map<String, RouteParameterDefinition> getRouteParameters() {
+        return routeParameterDefinitions;
+    }
+
+    @Override
+    public List<RecordQueryParameterDefinition> getRecordQueryParameters() {
+        return recordQueryParameterDefinitions;
+    }
+
+    /**
+     * Detect the {@link QueryParameterRecord} annotated fields on given navigation target class.
+     * @param navigationTarget navigation target class
+     * @param queryParameterNames The simple query parameter names, to detect duplicates
+     * @return The record query parameters definitions
+     * @throws NavigationTargetConfigurationException If a parameter configuration error occurred
+     */
+    private static List<RecordQueryParameterDefinition> detectRecordQueryParameters(Class<?> navigationTarget,
+            Set<String> queryParameterNames) throws NavigationTargetConfigurationException {
+        final List<Field> fields = getAnnotatedFields(navigationTarget, QueryParameterRecord.class).toList();
+        if (fields.isEmpty()) {
+            return Collections.emptyList();
+        }
+        final Set<String> names = new HashSet<>(queryParameterNames);
+        final List<RecordQueryParameterDefinition> definitions = new ArrayList<>(fields.size());
+        for (Field field : fields) {
+            validateNavigationParameterField(navigationTarget, field);
+            final Class<?> recordType = field.getType();
+            if (!recordType.isRecord()) {
+                throw new NavigationTargetConfigurationException("The navigation target class ["
+                        + navigationTarget.getName() + "] field [" + field.getName()
+                        + "] annotated with @QueryParameterRecord must be of Record type");
+            }
+            final String prefix = field.getAnnotation(QueryParameterRecord.class).prefix().trim();
+            final RecordComponent[] recordComponents = recordType.getRecordComponents();
+            final Class<?>[] constructorTypes = new Class<?>[recordComponents.length];
+            final List<QueryParameterDefinition> components = new ArrayList<>(recordComponents.length);
+            try {
+                for (int i = 0; i < recordComponents.length; i++) {
+                    final RecordComponent rc = recordComponents[i];
+                    constructorTypes[i] = rc.getType();
+                    final Field componentField = recordType.getDeclaredField(rc.getName());
+                    if (ValueSignal.class.isAssignableFrom(componentField.getType())) {
+                        throw new NavigationTargetConfigurationException("Record [" + recordType.getName()
+                                + "] component [" + rc.getName() + "]: ValueSignal type is not supported");
+                    }
+                    final QueryParameter annotation = componentField.getAnnotation(QueryParameter.class);
+                    final String name = prefix + getNavigationParameterName(componentField,
+                            (annotation != null) ? annotation.value() : "");
+                    if (!names.add(name)) {
+                        throw new NavigationTargetConfigurationException("Duplicate query parameter name: " + name
+                                + " in navigation target class [" + navigationTarget.getName() + "]");
+                    }
+                    final DefaultQueryParameterDefinition definition = new DefaultQueryParameterDefinition(name,
+                            getNavigationParameterType(recordType, componentField),
+                            getNavigationParameterContainerType(componentField), componentField);
+                    if (annotation != null) {
+                        definition.setRequired(annotation.required());
+                    }
+                    configureNavigationParameter(definition, componentField, null,
+                            (annotation != null) ? annotation.defaultValue() : "");
+                    components.add(definition);
+                }
+                final Constructor<?> constructor = recordType.getDeclaredConstructor(constructorTypes);
+                constructor.setAccessible(true);
+                definitions.add(new DefaultRecordQueryParameterDefinition(field, constructor, components));
+            } catch (NavigationTargetConfigurationException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new NavigationTargetConfigurationException("Navigation target class ["
+                        + navigationTarget.getName() + "] record parameter [" + field.getName()
+                        + "] detection failed", e);
+            }
+        }
+        return Collections.unmodifiableList(definitions);
+    }
+
+    /**
+     * Get the parameter names declared in the navigation target route template, including any parent layout
+     * <code>RoutePrefix</code>, if the route is statically declared and registered at startup.
+     * @return Optional route template parameter names, empty if the route template cannot be statically resolved
+     */
+    private Optional<Set<String>> getRouteTemplateParameterNames() {
+        final Route route = navigationTarget.getAnnotation(Route.class);
+        if (route == null || !route.registerAtStartup()) {
+            return Optional.empty();
+        }
+        final Set<String> names = new HashSet<>();
+        final Matcher matcher = ROUTE_TEMPLATE_PARAMETER
+                .matcher(RouteUtil.getRoutePath(vaadinContext, navigationTarget));
+        while (matcher.find()) {
+            names.add(matcher.group(1));
+        }
+        return Optional.of(names);
+    }
+
     /*
      * (non-Javadoc)
      * @see
@@ -150,6 +295,69 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
     @Override
     public List<Method> getOnShowMethods() {
         return onShowMethods;
+    }
+
+    /*
+     * (non-Javadoc)
+     * @see com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration#getOnLeaveMethods()
+     */
+    @Override
+    public List<Method> getOnLeaveMethods() {
+        return onLeaveMethods;
+    }
+
+    @Override
+    public Optional<Localizable> getConfirmLeaveMessage() {
+        return Optional.ofNullable(confirmLeaveMessage);
+    }
+
+    @Override
+    public List<Field> getConfirmLeaveFields() {
+        return confirmLeaveFields;
+    }
+
+    @Override
+    public List<Field> getValidatedParameterFields() {
+        return validatedParameterFields;
+    }
+
+    /**
+     * Get the leave guard confirmation message, if the leave guard is enabled for the navigation target.
+     * @param navigationTarget The navigation target class
+     * @param hasFields Whether {@link ConfirmLeave} annotated fields are available
+     * @return The confirmation message, <code>null</code> if the leave guard is not enabled
+     */
+    private static Localizable getConfirmLeaveMessage(Class<?> navigationTarget, boolean hasFields) {
+        final ConfirmLeave confirmLeave = navigationTarget.getAnnotation(ConfirmLeave.class);
+        if (confirmLeave != null) {
+            return Localizable.builder().message(confirmLeave.value())
+                    .messageCode(AnnotationUtils.getStringValue(confirmLeave.messageCode())).build();
+        }
+        if (hasFields || HasUnsavedChanges.class.isAssignableFrom(navigationTarget)) {
+            return Localizable.builder().message(ConfirmLeave.DEFAULT_MESSAGE)
+                    .messageCode(ConfirmLeave.DEFAULT_MESSAGE_CODE).build();
+        }
+        return null;
+    }
+
+    /**
+     * Detect the {@link ConfirmLeave} annotated fields, checking their type.
+     * @param navigationTarget The navigation target class
+     * @return The unsaved changes fields
+     * @throws NavigationTargetConfigurationException If a field type is not supported
+     */
+    private static List<Field> detectConfirmLeaveFields(Class<?> navigationTarget) {
+        final List<Field> fields = getAnnotatedFields(navigationTarget, ConfirmLeave.class).toList();
+        for (Field field : fields) {
+            if (!UnsavedChangesSupport.isSupportedType(field.getType())) {
+                throw new NavigationTargetConfigurationException("The field [" + field.getName()
+                        + "] of navigation target class [" + navigationTarget.getName()
+                        + "] annotated with @ConfirmLeave is of unsupported type [" + field.getType().getName()
+                        + "]: supported types are HasUnsavedChanges, HasFormView and Binder");
+            }
+            field.setAccessible(true);
+        }
+        return Collections.unmodifiableList(fields);
     }
 
     /*
@@ -181,6 +389,25 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
     @Override
     public Set<String> getAuthorization() {
         return authorization;
+    }
+
+    /*
+     * (non-Javadoc)
+     * @see com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration#isAccessDenied()
+     */
+    @Override
+    public boolean isAccessDenied() {
+        return accessDenied;
+    }
+
+    /**
+     * Checks whether the given navigation target class is annotated with {@link DenyAll}.
+     * @param navigationTarget Navigation target class
+     * @return <code>true</code> if the {@link DenyAll} annotation is present
+     */
+    private static boolean isDenyAll(Class<?> navigationTarget) {
+        return isSecurityAnnotationsPresent(navigationTarget.getClassLoader())
+                && navigationTarget.isAnnotationPresent(DenyAll.class);
     }
 
     /**
@@ -329,13 +556,67 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
     }
 
     /**
+     * Detect the {@link RouteParameter} annotated fields on given navigation target class.
+     * @param navigationTarget navigation target class
+     * @param templateParameterNames Optional route template parameter names, used to validate the declared parameter
+     *        names when available
+     * @return The detected route parameters definitions
+     * @throws NavigationTargetConfigurationException If a parameter configuration error occurred
+     */
+    private static Map<String, RouteParameterDefinition> detectRouteParameters(Class<?> navigationTarget,
+            Optional<Set<String>> templateParameterNames) throws NavigationTargetConfigurationException {
+        try {
+            final Map<String, RouteParameterDefinition> routeParameters = new LinkedHashMap<>(4);
+            final List<Field> fields = getAnnotatedFields(navigationTarget, RouteParameter.class)
+                    .collect(Collectors.toList());
+            if (fields.isEmpty()) {
+                return Collections.emptyMap();
+            }
+            final Map<String, PropertyDescriptor> propertyDescriptors = getPropertyDescriptors(navigationTarget);
+            for (Field field : fields) {
+                final RouteParameter annotation = field.getAnnotation(RouteParameter.class);
+                validateNavigationParameterField(navigationTarget, field);
+                if (ValueSignal.class.isAssignableFrom(field.getType())) {
+                    throw new NavigationTargetConfigurationException("Route parameter field [" + field.getName()
+                            + "] of navigation target class [" + navigationTarget.getName()
+                            + "]: ValueSignal type is supported only for query parameters");
+                }
+                final String name = getNavigationParameterName(field, annotation.value());
+                if (templateParameterNames.isPresent() && !templateParameterNames.get().contains(name)) {
+                    throw new NavigationTargetConfigurationException("Route parameter [" + name
+                            + "] declared by field [" + field.getName() + "] of navigation target class ["
+                            + navigationTarget.getName() + "] is not defined in the route template. Available: "
+                            + templateParameterNames.get());
+                }
+                final Class<?> type = getNavigationParameterType(navigationTarget, field);
+                final DefaultRouteParameterDefinition definition = new DefaultRouteParameterDefinition(name, type,
+                        getNavigationParameterContainerType(field), field);
+                definition.setRequired(annotation.required());
+                configureNavigationParameter(definition, field, propertyDescriptors.get(field.getName()),
+                        annotation.defaultValue());
+                if (routeParameters.containsKey(name)) {
+                    throw new NavigationTargetConfigurationException("Duplicate route parameter name: " + name
+                            + " in navigation target class [" + navigationTarget.getName() + "]");
+                }
+                routeParameters.put(name, definition);
+            }
+            return Collections.unmodifiableMap(routeParameters);
+        } catch (NavigationTargetConfigurationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new NavigationTargetConfigurationException("Navigation target class [" + navigationTarget.getName()
+                    + "] route parameters detection failed", e);
+        }
+    }
+
+    /**
      * Validate given navigation parameter field.
      * @param navigationTarget navigation target class
      * @param field navigation parameter field
      */
     private static void validateNavigationParameterField(Class<?> navigationTarget, Field field) {
-        // check not final
-        if (Modifier.isFinal(field.getModifiers())) {
+        // check not final (signal fields may be final, since the signal value is updated)
+        if (Modifier.isFinal(field.getModifiers()) && !ValueSignal.class.isAssignableFrom(field.getType())) {
             throw new NavigationTargetConfigurationException("The navigation target class ["
                     + navigationTarget.getName() + "] field [" + field.getName() + "] must not be declared as final");
         }
@@ -389,6 +670,16 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
     private static Class<?> getNavigationParameterType(Class<?> navigationTarget, Field field)
             throws NavigationTargetConfigurationException {
         final Class<?> type = field.getType();
+        // check signal
+        if (ValueSignal.class.isAssignableFrom(type)) {
+            final Class<?> elementType = getParametrizedElementType(field);
+            if (elementType == null) {
+                throw new NavigationTargetConfigurationException("The navigation target class ["
+                        + navigationTarget.getName() + "] signal parameter field [" + field.getName()
+                        + "] must declare the signal value type");
+            }
+            return validateParameterType(navigationTarget, field, elementType);
+        }
         // check container
         if (List.class.isAssignableFrom(type) || Set.class.isAssignableFrom(type)
                 || Optional.class.isAssignableFrom(type)) {
@@ -412,8 +703,7 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
      */
     private static Class<?> validateParameterType(Class<?> navigationTarget, Field field, Class<?> type)
             throws NavigationTargetConfigurationException {
-        if (!(TypeUtils.isString(type) || TypeUtils.isNumber(type) || TypeUtils.isBoolean(type)
-                || TypeUtils.isDate(type) || TypeUtils.isLocalTemporal(type) || TypeUtils.isEnum(type))) {
+        if (!DefaultNavigationParameterMapper.isSupportedType(type)) {
             throw new NavigationTargetConfigurationException("Invalid navigation target class ["
                     + navigationTarget.getName() + "] parameter field [" + field.getName() + "] type: " + type);
         }
@@ -426,6 +716,9 @@ public class DefaultNavigationTargetConfiguration implements NavigationTargetCon
      * @return the parameter container type
      */
     private static ParameterContainerType getNavigationParameterContainerType(Field field) {
+        if (ValueSignal.class.isAssignableFrom(field.getType())) {
+            return ParameterContainerType.SIGNAL;
+        }
         if (Optional.class.isAssignableFrom(field.getType())) {
             return ParameterContainerType.OPTIONAL;
         }

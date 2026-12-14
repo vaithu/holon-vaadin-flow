@@ -23,6 +23,7 @@ import com.holonplatform.vaadin.flow.internal.VaadinLogger;
 import com.holonplatform.vaadin.flow.navigator.Navigator;
 import com.holonplatform.vaadin.flow.navigator.internal.listeners.DefaultNavigationTargetAfterNavigationListener;
 import com.holonplatform.vaadin.flow.navigator.internal.listeners.DefaultNavigationTargetBeforeEnterListener;
+import com.holonplatform.vaadin.flow.navigator.internal.listeners.DefaultNavigationTargetBeforeLeaveListener;
 import com.vaadin.flow.server.ServiceInitEvent;
 import com.vaadin.flow.server.VaadinServiceInitListener;
 
@@ -57,6 +58,7 @@ public class NavigatorServiceInitListener implements VaadinServiceInitListener {
 		// UI navigation listeners
 		event.getSource().addUIInitListener(e -> {
 			e.getUI().addBeforeEnterListener(new DefaultNavigationTargetBeforeEnterListener());
+			e.getUI().addBeforeLeaveListener(new DefaultNavigationTargetBeforeLeaveListener());
 			e.getUI().addAfterNavigationListener(new DefaultNavigationTargetAfterNavigationListener());
 			LOGGER.debug(() -> "Navigator event listeners setted up");
 		});

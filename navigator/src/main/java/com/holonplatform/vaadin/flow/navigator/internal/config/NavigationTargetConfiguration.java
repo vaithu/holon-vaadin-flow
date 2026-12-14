@@ -17,12 +17,14 @@ package com.holonplatform.vaadin.flow.navigator.internal.config;
 
 import com.holonplatform.auth.annotations.Authenticate;
 import com.holonplatform.core.i18n.Localizable;
+import com.holonplatform.vaadin.flow.navigator.annotations.OnLeave;
 import com.holonplatform.vaadin.flow.navigator.annotations.OnShow;
 import com.vaadin.flow.server.VaadinContext;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,10 +62,65 @@ public interface NavigationTargetConfiguration extends Serializable {
 	Map<String, QueryParameterDefinition> getQueryParameters();
 
 	/**
+	 * Get the navigation target class route template parameters definitions, if any.
+	 * @return the navigation target class route template parameters definitions, or an empty map if none
+	 */
+	default Map<String, RouteParameterDefinition> getRouteParameters() {
+		return Collections.emptyMap();
+	}
+
+	/**
+	 * Get the navigation target class {@link Record} type query parameters definitions, if any.
+	 * @return the record query parameters definitions, or an empty list if none
+	 * @since 12.0.1
+	 */
+	default List<RecordQueryParameterDefinition> getRecordQueryParameters() {
+		return Collections.emptyList();
+	}
+
+	/**
 	 * Get the navigation target class {@link OnShow} annotated methods, if any.
 	 * @return the navigation target class {@link OnShow} annotated methods, or an empty list if none
 	 */
 	List<Method> getOnShowMethods();
+
+	/**
+	 * Get the navigation target class {@link OnLeave} annotated methods, if any.
+	 * @return the navigation target class {@link OnLeave} annotated methods, or an empty list if none
+	 * @since 12.0.1
+	 */
+	default List<Method> getOnLeaveMethods() {
+		return Collections.emptyList();
+	}
+
+	/**
+	 * Get the unsaved changes leave guard confirmation message, if the leave guard is enabled for the navigation
+	 * target.
+	 * @return Optional confirmation message, empty if the leave guard is not enabled
+	 * @since 12.0.1
+	 */
+	default Optional<Localizable> getConfirmLeaveMessage() {
+		return Optional.empty();
+	}
+
+	/**
+	 * Get the navigation target fields to inspect to detect unsaved changes.
+	 * @return The unsaved changes fields, empty if none
+	 * @since 12.0.1
+	 */
+	default List<Field> getConfirmLeaveFields() {
+		return Collections.emptyList();
+	}
+
+	/**
+	 * Get the navigation parameter fields declaring Bean Validation constraints, to be validated after the parameter
+	 * values injection.
+	 * @return The validated parameter fields, empty if none
+	 * @since 12.0.1
+	 */
+	default List<Field> getValidatedParameterFields() {
+		return Collections.emptyList();
+	}
 
 	/**
 	 * Check whether authentication is required to access this navigation target.
@@ -82,6 +139,16 @@ public interface NavigationTargetConfiguration extends Serializable {
 	 * @return the authorization roles, an empty set if none
 	 */
 	Set<String> getAuthorization();
+
+	/**
+	 * Get whether the access to this navigation target is always denied, for example when the navigation target class
+	 * is annotated with <code>jakarta.annotation.security.DenyAll</code>.
+	 * @return <code>true</code> if the access to this navigation target is always denied
+	 * @since 12.0.1
+	 */
+	default boolean isAccessDenied() {
+		return false;
+	}
 
 	// ------- builders
 
@@ -107,6 +174,46 @@ public interface NavigationTargetConfiguration extends Serializable {
 		 * @return the query parameter name.
 		 */
 		String getName();
+
+	}
+
+	/**
+	 * Route template navigation parameter definition.
+	 */
+	interface RouteParameterDefinition extends NavigationParameterDefinition {
+
+		/**
+		 * Get the route template parameter name.
+		 * @return the route template parameter name.
+		 */
+		String getName();
+
+	}
+
+	/**
+	 * {@link Record} type query parameters group definition.
+	 * @since 12.0.1
+	 */
+	interface RecordQueryParameterDefinition extends Serializable {
+
+		/**
+		 * Get the navigation target class field bound to the record.
+		 * @return the record field
+		 */
+		Field getField();
+
+		/**
+		 * Get the record canonical constructor.
+		 * @return the record canonical constructor
+		 */
+		java.lang.reflect.Constructor<?> getConstructor();
+
+		/**
+		 * Get the record component query parameter definitions, in record components order. The definitions field is
+		 * the record component field.
+		 * @return the record component query parameter definitions
+		 */
+		List<QueryParameterDefinition> getComponents();
 
 	}
 
@@ -176,7 +283,14 @@ public interface NavigationTargetConfiguration extends Serializable {
 		/**
 		 * {@link List} type contanier
 		 */
-		LIST;
+		LIST,
+
+		/**
+		 * {@link com.vaadin.flow.signals.local.ValueSignal} type container (query parameters only), kept in sync
+		 * with the URL query string.
+		 * @since 12.0.1
+		 */
+		SIGNAL;
 
 	}
 

@@ -1,0 +1,532 @@
+# Vaadin load-testing platform: Docker Compose deployment (spec §9). All images are open source.
+# Full guide: docs/docker-deployment.md
+#
+#   cd loadtest-platform
+#   .\scripts\new-docker-secrets.ps1                       # once: creates docker/secrets/* (git-ignored)
+#   docker compose -f docker/compose.yaml up -d --build    # platform core
+#   docker compose -f docker/compose.yaml --profile sample up -d --build          # + sample app under test
+#   docker compose -f docker/compose.yaml --profile sample --profile load run --rm k6
+#   docker compose -f docker/compose.yaml --profile workers up -d --scale k6-worker=2     # distributed k6 workers
+#   docker compose -f docker/compose.yaml --profile host-metrics up -d            # + cAdvisor/node-exporter (Linux)
+#
+# Profiles
+#   (default)     platform-db, platform-migrate, control-plane, prometheus, otel-collector, grafana
+#   sample        app-db, crm-app, postgres-exporter   (the sample application under test)
+#   load          k6                                    (load generator; any BASE_URL)
+#   workers       k6-worker                             (control-plane driven k6 workers; scale as needed)
+#   host-metrics  cadvisor, node-exporter               (generator/host CPU & memory; Linux hosts)
+#
+# Published ports bind to BIND_ADDRESS (default 127.0.0.1). Secrets are files mounted at /run/secrets.
+name: ${COMPOSE_PROJECT_NAME:-loadtest}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: ${LOG_MAX_SIZE:-20m}
+    max-file: "3"
+
+services:
+  # ---------------------------------------------------------------- platform core
+  platform-db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD_FILE: /run/secrets/platform_db_password
+    secrets: [platform_db_password]
+    volumes:
+      - platform-db-data:/var/lib/postgresql
+    networks: [platform-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PLATFORM_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loadtest -d loadtest"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${PLATFORM_DB_CPUS:-1}"
+          memory: ${PLATFORM_DB_MEMORY:-1g}
+    logging: *logging
+
+  # One-shot schema migration (platform-db/src/main/resources/db/migration). Re-running applies only new versions.
+  platform-migrate:
+    image: flyway/flyway:12.4.0-alpine
+    restart: "no"
+    depends_on:
+      platform-db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'FLYWAY_PASSWORD="$$(cat /run/secrets/platform_db_password)" exec flyway migrate'
+    environment:
+      FLYWAY_URL: jdbc:postgresql://platform-db:5432/loadtest
+      FLYWAY_USER: loadtest
+      FLYWAY_SCHEMAS: platform
+      FLYWAY_DEFAULT_SCHEMA: platform
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CONNECT_RETRIES: "10"
+    secrets: [platform_db_password]
+    volumes:
+      - ../platform-db/src/main/resources/db/migration:/flyway/sql:ro
+    networks: [platform-net]
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+    logging: *logging
+
+  # Control plane (spec §16): REST API for workers/CI and the Vaadin admin UI. Schema is owned by platform-migrate.
+  control-plane:
+    build:
+      context: ..
+      dockerfile: docker/control-plane.Dockerfile
+    image: loadtest/control-plane:0.1.0-SNAPSHOT
+    restart: unless-stopped
+    depends_on:
+      platform-migrate:
+        condition: service_completed_successfully
+    environment:
+      PLATFORM_DB_URL: jdbc:postgresql://platform-db:5432/loadtest?currentSchema=platform
+      PLATFORM_DB_USER: loadtest
+      CONTROL_PLANE_MIGRATE: "false"
+      CONTROL_PLANE_ADMIN_USER: ${CONTROL_PLANE_ADMIN_USER:-admin}
+      CONTROL_PLANE_WORKER_USER: ${CONTROL_PLANE_WORKER_USER:-worker}
+      # Secret files named PLATFORM_DB_PASSWORD / CONTROL_PLANE_*_PASSWORD become Spring properties (configtree).
+      SPRING_CONFIG_IMPORT: optional:configtree:/run/secrets/
+      # Management port reachable inside the compose network only (not published to the host).
+      CONTROL_PLANE_MANAGEMENT_ADDRESS: 0.0.0.0
+      JAVA_TOOL_OPTIONS: ${CONTROL_PLANE_JAVA_OPTS:-}
+    secrets:
+      - source: platform_db_password
+        target: PLATFORM_DB_PASSWORD
+      - source: control_plane_admin_password
+        target: CONTROL_PLANE_ADMIN_PASSWORD
+      - source: control_plane_worker_password
+        target: CONTROL_PLANE_WORKER_PASSWORD
+    networks: [platform-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${CONTROL_PLANE_PORT:-8090}:8090"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8091/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "${CONTROL_PLANE_CPUS:-1}"
+          memory: ${CONTROL_PLANE_MEMORY:-1g}
+    logging: *logging
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+      - --web.enable-remote-write-receiver
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    networks: [platform-net, sut-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${PROMETHEUS_CPUS:-1}"
+          memory: ${PROMETHEUS_MEMORY:-2g}
+    logging: *logging
+
+  otel-collector:
+    build:
+      context: ./otel-collector
+    image: loadtest/otel-collector:0.166.0
+    restart: unless-stopped
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks: [platform-net, sut-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${OTLP_GRPC_PORT:-4317}:4317"
+      - "${BIND_ADDRESS:-127.0.0.1}:${OTLP_HTTP_PORT:-4318}:4318"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:13133/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "${OTEL_CPUS:-1}"
+          memory: ${OTEL_MEMORY:-512m}
+    logging: *logging
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    restart: unless-stopped
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    secrets: [grafana_admin_password]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [platform-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || curl -fsS -o /dev/null http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "${GRAFANA_CPUS:-1}"
+          memory: ${GRAFANA_MEMORY:-512m}
+    logging: *logging
+
+  # ---------------------------------------------------------------- profile: sample (application under test)
+  # Separate from platform-db on purpose (spec §7): the platform never shares a database with the SUT.
+  app-db:
+    image: postgres:18.7
+    profiles: [sample]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crm
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD_FILE: /run/secrets/app_db_password
+      APP_DB_MONITOR_USER: crm_monitor
+    command:
+      - postgres
+      - -c
+      - max_connections=${APP_DB_MAX_CONNECTIONS:-200}
+      - -c
+      - shared_buffers=${APP_DB_SHARED_BUFFERS:-512MB}
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=top
+      - -c
+      - track_io_timing=on
+    secrets: [app_db_password, app_db_monitor_password]
+    volumes:
+      - app-db-data:/var/lib/postgresql
+      - ./app-db/init:/docker-entrypoint-initdb.d:ro
+      - ./app-db/sql:/opt/app-db/sql:ro
+    networks: [sut-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm -d crm"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${APP_DB_CPUS:-2}"
+          memory: ${APP_DB_MEMORY:-2g}
+    logging: *logging
+
+  crm-app:
+    build:
+      context: ..
+      dockerfile: docker/crm-app.Dockerfile
+    image: loadtest/sample-crm-app:0.1.0-SNAPSHOT
+    profiles: [sample]
+    restart: unless-stopped
+    depends_on:
+      app-db:
+        condition: service_healthy
+    environment:
+      CRM_DB_URL: jdbc:postgresql://app-db:5432/crm
+      CRM_DB_USER: crm
+      # Secret files named CRM_DB_PASSWORD / CRM_TEST_PASSWORD become Spring properties (configtree).
+      SPRING_CONFIG_IMPORT: optional:configtree:/run/secrets/
+      # Management port reachable inside the compose network only (not published to the host).
+      CRM_MANAGEMENT_ADDRESS: 0.0.0.0
+      # Spans go to the collector (traces pipeline); add a trace backend exporter there to keep them.
+      CRM_TRACING_EXPORT: ${CRM_TRACING_EXPORT:-true}
+      CRM_TRACING_SAMPLING: ${CRM_TRACING_SAMPLING:-0.1}
+      CRM_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+      JAVA_TOOL_OPTIONS: ${CRM_JAVA_OPTS:-}
+    secrets:
+      - source: app_db_password
+        target: CRM_DB_PASSWORD
+      - source: crm_test_password
+        target: CRM_TEST_PASSWORD
+    networks: [sut-net]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${CRM_APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8082/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "${CRM_APP_CPUS:-2}"
+          memory: ${CRM_APP_MEMORY:-2g}
+    logging: *logging
+
+  # Reads app-db statistics with the read-only crm_monitor role (pg_monitor), never the application owner.
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    profiles: [sample]
+    restart: unless-stopped
+    depends_on:
+      app-db:
+        condition: service_healthy
+    command:
+      - --collector.stat_statements
+    environment:
+      DATA_SOURCE_URI: app-db:5432/crm?sslmode=disable
+      DATA_SOURCE_USER: crm_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/app_db_monitor_password
+    secrets: [app_db_monitor_password]
+    networks: [sut-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9187/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+    logging: *logging
+
+  # ---------------------------------------------------------------- profile: load (load generator)
+  # Generate the script first (scripts/convert-recording.ps1); K6_SCRIPTS_DIR is mounted read-only.
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [load]
+    restart: "no"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      crm-app:
+        condition: service_healthy
+        required: false
+    working_dir: /scripts
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        CRM_TEST_PASSWORD="$$(cat /run/secrets/crm_test_password)"
+        exec k6 run --no-usage-report -o experimental-prometheus-rw
+        -e USERS_CSV=./users.csv -e DATA_CSV=./customers.csv
+        "$${K6_SCRIPT}"
+    environment:
+      K6_SCRIPT: ${K6_SCRIPT:-customer-edit.js}
+      BASE_URL: ${BASE_URL:-http://crm-app:8080}
+      K6_PROMETHEUS_RW_SERVER_URL: ${K6_PROMETHEUS_RW_SERVER_URL:-http://prometheus:9090/api/v1/write}
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(90),p(95),p(99),max
+      K6_PROMETHEUS_RW_PUSH_INTERVAL: 5s
+      VUS: ${VUS:-50}
+      DURATION: ${DURATION:-5m}
+      RAMP_UP: ${RAMP_UP:-1m}
+      ACTION_THINK_MS: ${ACTION_THINK_MS:-1500}
+      PAGE_THINK_MS: ${PAGE_THINK_MS:-3000}
+    secrets: [crm_test_password]
+    volumes:
+      - ${K6_SCRIPTS_DIR:-../samples/crm-app/target/k6}:/scripts:ro
+    networks: [platform-net, sut-net]
+    deploy:
+      resources:
+        limits:
+          cpus: "${K6_CPUS:-2}"
+          memory: ${K6_MEMORY:-4g}
+    logging: *logging
+
+  # ---------------------------------------------------------------- profile: workers (distributed load engine)
+  # k6 worker agents that take runs from the control plane; scale with --scale k6-worker=N. Each replica registers
+  # under its container host name and runs its execution segment of the run. Scenario credentials of the form
+  # docker-secret:<name> are read from /run/secrets, so mount the secrets the environments reference.
+  k6-worker:
+    build:
+      context: ..
+      dockerfile: docker/k6-worker.Dockerfile
+    image: loadtest/k6-worker:0.1.0-SNAPSHOT
+    profiles: [workers]
+    restart: unless-stopped
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    environment:
+      WORKER_CONTROL_PLANE_URL: ${WORKER_CONTROL_PLANE_URL:-http://control-plane:8090}
+      WORKER_USER: ${CONTROL_PLANE_WORKER_USER:-worker}
+      WORKER_PASSWORD_FILE: /run/secrets/control_plane_worker_password
+      WORKER_MAX_VUS: ${K6_WORKER_MAX_VUS:-500}
+      WORKER_CPU_SATURATION: ${WORKER_CPU_SATURATION:-0.85}
+      WORKER_K6_OUT: experimental-prometheus-rw
+      K6_PROMETHEUS_RW_SERVER_URL: ${K6_PROMETHEUS_RW_SERVER_URL:-http://prometheus:9090/api/v1/write}
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(90),p(95),p(99),max
+      K6_PROMETHEUS_RW_PUSH_INTERVAL: 5s
+      JAVA_TOOL_OPTIONS: ${K6_WORKER_JAVA_OPTS:-}
+    secrets: [control_plane_worker_password, crm_test_password]
+    tmpfs:
+      - /work:uid=10003,mode=0700
+    # The worker touches /work/.heartbeat after every heartbeat the control plane accepts.
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /work/.heartbeat) )) -lt 60"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks: [platform-net, sut-net]
+    deploy:
+      resources:
+        limits:
+          cpus: "${K6_WORKER_CPUS:-2}"
+          memory: ${K6_WORKER_MEMORY:-4g}
+    logging: *logging
+
+  # Browser worker agents for Playwright scenarios (uploaded BrowserScenario jars run as trusted code); scale with
+  # --scale browser-worker=N. Each browser user is a headless Chromium: budget about 1 CPU and 500 MB per user, so
+  # keep BROWSER_WORKER_MAX_VUS in line with the CPU and memory limits below.
+  browser-worker:
+    build:
+      context: ..
+      dockerfile: docker/browser-worker.Dockerfile
+    image: loadtest/browser-worker:0.1.0-SNAPSHOT
+    profiles: [workers]
+    restart: unless-stopped
+    init: true
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    environment:
+      WORKER_CONTROL_PLANE_URL: ${WORKER_CONTROL_PLANE_URL:-http://control-plane:8090}
+      WORKER_USER: ${CONTROL_PLANE_WORKER_USER:-worker}
+      WORKER_PASSWORD_FILE: /run/secrets/control_plane_worker_password
+      WORKER_MAX_VUS: ${BROWSER_WORKER_MAX_VUS:-4}
+      WORKER_CPU_SATURATION: ${WORKER_CPU_SATURATION:-0.85}
+      WORKER_ACTION_TIMEOUT_SECONDS: ${BROWSER_WORKER_ACTION_TIMEOUT_SECONDS:-30}
+      JAVA_TOOL_OPTIONS: ${BROWSER_WORKER_JAVA_OPTS:-}
+    secrets: [control_plane_worker_password, crm_test_password]
+    tmpfs:
+      - /work:mode=1777
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: ${BROWSER_WORKER_SHM:-1gb}
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /work/.heartbeat) )) -lt 60"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    networks: [platform-net, sut-net]
+    deploy:
+      resources:
+        limits:
+          cpus: "${BROWSER_WORKER_CPUS:-4}"
+          memory: ${BROWSER_WORKER_MEMORY:-4g}
+    logging: *logging
+
+  # ---------------------------------------------------------------- profile: host-metrics (Linux hosts)
+  # Per-container CPU/memory, labelled by compose service; feeds the LoadGeneratorCpuSaturated alert.
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    profiles: [host-metrics]
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=5s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks: [platform-net]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    logging: *logging
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    profiles: [host-metrics]
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    networks: [platform-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m
+    logging: *logging
+
+networks:
+  # Platform services and the platform database.
+  platform-net:
+  # The system under test; only Prometheus, the collector, k6 and the k6 workers bridge both networks.
+  sut-net:
+
+volumes:
+  platform-db-data:
+  prometheus-data:
+  grafana-data:
+  app-db-data:
+
+# File-based secrets; create them with scripts/new-docker-secrets.ps1. SECRETS_DIR is relative to this file.
+secrets:
+  platform_db_password:
+    file: ${SECRETS_DIR:-./secrets}/platform_db_password
+  app_db_password:
+    file: ${SECRETS_DIR:-./secrets}/app_db_password
+  app_db_monitor_password:
+    file: ${SECRETS_DIR:-./secrets}/app_db_monitor_password
+  crm_test_password:
+    file: ${SECRETS_DIR:-./secrets}/crm_test_password
+  grafana_admin_password:
+    file: ${SECRETS_DIR:-./secrets}/grafana_admin_password
+  control_plane_admin_password:
+    file: ${SECRETS_DIR:-./secrets}/control_plane_admin_password
+  control_plane_worker_password:
+    file: ${SECRETS_DIR:-./secrets}/control_plane_worker_password

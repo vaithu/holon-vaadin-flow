@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Standalone build: intentionally NOT a module of the holon-vaadin-flow root pom, so the
+	     load-testing platform stays independent of the applications it tests. -->
+	<groupId>com.iyensoft.loadtest</groupId>
+	<artifactId>loadtest-platform-parent</artifactId>
+	<version>0.1.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>Vaadin Load Testing Platform</name>
+	<description>Self-hosted, open-source load testing platform for Vaadin Flow / Spring Boot applications</description>
+
+	<licenses>
+		<license>
+			<name>Apache License Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0</url>
+		</license>
+	</licenses>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Minimum supported: Java 25 and Vaadin 25. -->
+		<maven.compiler.release>25</maven.compiler.release>
+
+		<vaadin.version>25.3.1</vaadin.version>
+		<spring-boot.version>4.1.1</spring-boot.version>
+		<!-- Spring Framework 7's SpringExtension needs the JUnit 6.1 API; Spring Boot 4.1.1 manages 6.0.3. -->
+		<junit.version>6.1.3</junit.version>
+		<playwright.version>1.63.0</playwright.version>
+		<embedded-postgres.version>2.2.3</embedded-postgres.version>
+		<embedded-postgres-binaries.version>18.7.0</embedded-postgres-binaries.version>
+		<!-- mergeable latency histograms: workers upload them, the control plane merges run-level percentiles -->
+		<hdrhistogram.version>2.2.2</hdrhistogram.version>
+
+		<maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+		<maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
+	</properties>
+
+	<modules>
+		<module>har-converter</module>
+		<module>playwright-support</module>
+		<module>platform-db</module>
+		<module>control-plane</module>
+		<module>worker-core</module>
+		<module>k6-worker</module>
+		<module>browser-worker</module>
+		<module>loadtest-spring-boot-starter</module>
+		<module>samples/crm-scenarios</module>
+		<module>samples/crm-app</module>
+	</modules>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.vaadin</groupId>
+				<artifactId>vaadin-bom</artifactId>
+				<version>${vaadin.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>io.zonky.test.postgres</groupId>
+				<artifactId>embedded-postgres-binaries-bom</artifactId>
+				<version>${embedded-postgres-binaries.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>io.zonky.test</groupId>
+				<artifactId>embedded-postgres</artifactId>
+				<version>${embedded-postgres.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.microsoft.playwright</groupId>
+				<artifactId>playwright</artifactId>
+				<version>${playwright.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.hdrhistogram</groupId>
+				<artifactId>HdrHistogram</artifactId>
+				<version>${hdrhistogram.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.loadtest</groupId>
+				<artifactId>har-converter</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.loadtest</groupId>
+				<artifactId>playwright-support</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.loadtest</groupId>
+				<artifactId>worker-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.loadtest</groupId>
+				<artifactId>loadtest-spring-boot-starter</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.loadtest</groupId>
+				<artifactId>sample-crm-scenarios</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>${maven-compiler-plugin.version}</version>
+					<configuration>
+						<release>${maven.compiler.release}</release>
+						<parameters>true</parameters>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>${maven-surefire-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-failsafe-plugin</artifactId>
+					<version>${maven-surefire-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<version>${spring-boot.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>com.vaadin</groupId>
+					<artifactId>vaadin-maven-plugin</artifactId>
+					<version>${vaadin.version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+</project>
