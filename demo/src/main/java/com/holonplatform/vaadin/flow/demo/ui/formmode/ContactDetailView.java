@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.formmode;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -12,15 +13,19 @@ import com.vaadin.flow.router.Route;
 @Route(value = "form-mode-contact-detail", layout = DemoMainLayout.class)
 public final class ContactDetailView extends EntityDetailView<DemoContact> {
 
+    private final DemoStore<DemoContact> store;
+
     public ContactDetailView(DemoStore<DemoContact> store) {
-        super(definition(store));
+        this.store = store;
     }
 
-    static EntityDetailBuilder<DemoContact> definition(DemoStore<DemoContact> store) {
-        return Components.entityDetail(ContactsListView.definition(store))
-                .lookup(store::findById)
-                .initial(store::first)
-                .backLabel("Contacts")
+    @Override
+    protected EntityDetailBuilder<DemoContact> define() {
+        return Components.entityDetail(new ContactsListView(store).define())
+                .entityLookup(store::findById)
+                .initialEntity(store::first)
+                .masterHeading("Contacts")
+                .masterRowContent(c -> new MasterRow(c.fullName(), c.getCompany(), "", null, "", null))
                 .header(c -> Components.materialHeader()
                         .media(Components.avatar(c.fullName()).build())
                         .headline(c.fullName())
@@ -29,6 +34,6 @@ public final class ContactDetailView extends EntityDetailView<DemoContact> {
                         .addItem("Email", String.valueOf(c.getEmail()))
                         .addItem("Phone", String.valueOf(c.getPhone()))
                         .addItem("Company", String.valueOf(c.getCompany())))
-                .editForm(FormModeDemoConfig.contactForm(store));
+                .editFormDefinition(FormModeDemoConfig.contactForm(store));
     }
 }

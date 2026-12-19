@@ -15,28 +15,25 @@
  */
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.ChipVariant;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.RowVariant;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.StatusVariant;
+import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
+import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
+import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
-import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
-import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
-import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
-import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
-import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.components.Responsive;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.data.renderer.LitRenderer;
@@ -44,7 +41,6 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.Locale;
-import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
  * Bills (AP) master-detail — demonstrates {@link LitRendererBuilder#mobileListItem()} in a
@@ -83,17 +79,17 @@ public class BillsMasterDetailView extends Div {
 
     // ── Live detail refs (assigned in detailXxx() methods) ────────────────────
 
-    private Avatar          avatar;
-    private Span            headingSpan;
+    private Avatar avatar;
+    private Span headingSpan;
     private BreadcrumbsItem currentPage;
-    private Span            statusBadge;
+    private Span statusBadge;
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public BillsMasterDetailView(ProductService productService) {
         this.productService = productService;
         Responsive.configure(this)
-                .slotOnce(ViewMode.MOBILE,  () -> buildLayout(ViewMode.MOBILE))
+                .slotOnce(ViewMode.MOBILE, () -> buildLayout(ViewMode.MOBILE))
                 .slotOnce(ViewMode.DESKTOP, () -> buildLayout(ViewMode.DESKTOP))
                 .fullHeight()
                 .build();
@@ -106,7 +102,7 @@ public class BillsMasterDetailView extends Div {
                 .viewMode(viewMode)
                 .withMobileDetail()
                 .withUrlSync(
-                        p  -> String.valueOf(p.getId()),
+                        p -> String.valueOf(p.getId()),
                         id -> productService.findById(Long.parseLong(id)))
                 .withInitialItem(productService::findFirst)
                 .withAutoSelect()
@@ -123,7 +119,7 @@ public class BillsMasterDetailView extends Div {
                                 .search("Search bills, vendors…")
                                 .withFilterPanel()
                                 .fetch((q, text, filter, sort) ->
-                                        productService.fetch(q.getOffset(), q.getLimit(), text, filter, sort)))
+                                               productService.fetch(q.getOffset(), q.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
                 .lazyDetail(d -> d
                         .materialHeader(h -> h
@@ -187,7 +183,7 @@ public class BillsMasterDetailView extends Div {
         currentPage = new BreadcrumbsItem("—");
         return Components.breadcrumb()
                 .add(
-                        new BreadcrumbsItem("Home",  IndexView.class),
+                        new BreadcrumbsItem("Home", IndexView.class),
                         new BreadcrumbsItem("Bills", BillsMasterDetailView.class),
                         currentPage)
                 .build();
@@ -244,15 +240,15 @@ public class BillsMasterDetailView extends Div {
      * </ul>
      */
     private static RowVariant rowVariant(Product p) {
-        if (!p.isActive())       return RowVariant.EXCEPTION;
+        if (!p.isActive()) return RowVariant.EXCEPTION;
         if (p.getId() % 3 == 0) return RowVariant.PAID;
         return RowVariant.NONE;
     }
 
     private static String whenLabel(Product p) {
-        if (!p.isActive())         return "exception";
-        if (p.getId() % 5 == 0)   return "due in " + (p.getId() % 14 + 1) + "d";
-        if (p.getId() % 3 == 0)   return "paid " + (p.getId() % 5 + 1) + "d ago";
+        if (!p.isActive()) return "exception";
+        if (p.getId() % 5 == 0) return "due in " + (p.getId() % 14 + 1) + "d";
+        if (p.getId() % 3 == 0) return "paid " + (p.getId() % 5 + 1) + "d ago";
         return "approved " + (p.getId() % 7 + 1) + "d ago";
     }
 
@@ -265,16 +261,16 @@ public class BillsMasterDetailView extends Div {
     }
 
     private static String statusLabel(Product p) {
-        if (!p.isActive())         return "Awaiting";
-        if (p.getId() % 5 == 0)   return "Due soon";
-        if (p.getId() % 3 == 0)   return "Paid";
+        if (!p.isActive()) return "Awaiting";
+        if (p.getId() % 5 == 0) return "Due soon";
+        if (p.getId() % 3 == 0) return "Paid";
         return "Approved";
     }
 
     private static StatusVariant statusVariant(Product p) {
-        if (!p.isActive())         return StatusVariant.AWAITING;
-        if (p.getId() % 5 == 0)   return StatusVariant.DUE;
-        if (p.getId() % 3 == 0)   return StatusVariant.PAID;
+        if (!p.isActive()) return StatusVariant.AWAITING;
+        if (p.getId() % 5 == 0) return StatusVariant.DUE;
+        if (p.getId() % 3 == 0) return StatusVariant.PAID;
         return StatusVariant.APPROVED;
     }
 }

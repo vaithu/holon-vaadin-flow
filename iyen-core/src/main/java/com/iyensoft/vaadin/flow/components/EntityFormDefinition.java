@@ -23,9 +23,9 @@ import com.vaadin.flow.component.Component;
  * marker, toggle, choice and custom step is available:</p>
  * <pre>{@code
  * EntityFormDefinition<Product> form = EntityFormDefinition.of(Product.class, Product::new, f -> f
- *                 .label("product")
- *                 .nameProperty("name")
- *                 .step("Basics", "", s -> s.fields("name", "sku", "price")))
+ *                 .entityLabel("product")
+ *                 .entityNameProperty("name")
+ *                 .formStep("Basics", "", s -> s.fields("name", "sku", "price")))
  *         .load(id -> service.findById(Long.parseLong(id)))
  *         .save(p -> { service.save(p); return null; })
  *         .pages(ProductFormView.class, ProductFormView.class);  // one EntityFormView route "products/form/:id?"
@@ -74,6 +74,7 @@ public final class EntityFormDefinition<T> {
     private Integer counted;
     private Class<? extends Component> createPage;
     private Class<? extends Component> editPage;
+    private String editPath;
 
     private EntityFormDefinition(Class<T> type, Supplier<T> factory, Consumer<EntityFormBuilder<T>> declaration) {
         this.type = Objects.requireNonNull(type, "type must not be null");
@@ -86,7 +87,7 @@ public final class EntityFormDefinition<T> {
      * @param <T>         the entity type
      * @param type        the entity class
      * @param factory     creates an empty entity for the create form
-     * @param declaration declares label, steps and defaults on the form builder. It runs once for every form
+     * @param declaration declares the entity label, steps and initial values on the form builder. It runs once for every form
      *                    that is built (create, each edit, the field count), so it must not keep state
      * @return a new definition
      */
@@ -213,6 +214,26 @@ public final class EntityFormDefinition<T> {
         return this;
     }
 
+    /**
+     * The URL template of the edit page when it is not the primary route of the edit view, for example the
+     * {@code @RouteAlias} of a view that creates on {@code quotations/new}: {@code "quotations/:id/edit"}.
+     * Declare it as a constant used by both the alias and this call.
+     * @param template the edit path, containing {@code :id}
+     * @return this
+     */
+    public EntityFormDefinition<T> editPath(String template) {
+        if (template != null && !template.contains(":id")) {
+            throw new IllegalArgumentException("the edit path must contain :id: " + template);
+        }
+        this.editPath = template;
+        return this;
+    }
+
+    /** @return the edit page path template, or null */
+    public String editPath() {
+        return editPath;
+    }
+
     /** @return the entity class */
     public Class<T> type() {
         return type;
@@ -301,10 +322,10 @@ public final class EntityFormDefinition<T> {
         EntityFormBuilder<T> builder = EntityFormBuilder.create(type, factory);
         declaration.accept(builder);
         if (saver != null) {
-            builder.save(saver);
+            builder.saveEntity(saver);
         }
         if (existing != null) {
-            builder.existing(existing);
+            builder.entityToEdit(existing);
         }
         return builder;
     }

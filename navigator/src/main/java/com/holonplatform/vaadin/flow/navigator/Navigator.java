@@ -27,12 +27,16 @@ import com.holonplatform.core.Registration;
 import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameter;
 import com.holonplatform.vaadin.flow.navigator.internal.DefaultNavigator;
 import com.holonplatform.vaadin.flow.navigator.internal.DefaultNavigator.DefaultNavigationBuilder;
+import com.holonplatform.vaadin.flow.navigator.internal.NavigationAccess;
 import com.holonplatform.vaadin.flow.navigator.internal.NavigatorRegistry;
+import com.holonplatform.vaadin.flow.navigator.internal.RouteURLResolver;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouteConfiguration;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.router.Router;
 
 /**
@@ -103,6 +107,25 @@ public interface Navigator extends Serializable {
 	 * @param queryParameters A map of query parameters, which associates the parameter names to their values
 	 */
 	void navigateTo(String path, Map<String, Object> queryParameters);
+
+	/**
+	 * Navigate to the given path, using the provided query parameters and replacing the current browser history entry
+	 * instead of adding a new one.
+	 * <p>
+	 * This is useful, for example, to update the URL when the view state changes (filters, selected tab, ...) or to
+	 * redirect after a form submission, without polluting the browser history: the browser back button will not return
+	 * to the replaced location.
+	 * </p>
+	 * <p>
+	 * The default implementation falls back to {@link #navigateTo(String, Map)}, i.e. a new history entry is added.
+	 * </p>
+	 * @param path The path to navigate to. If <code>null</code>, the default (<code>""</code>) path will be used
+	 * @param queryParameters A map of query parameters, which associates the parameter names to their values
+	 * @since 12.0.1
+	 */
+	default void navigateReplacingHistory(String path, Map<String, Object> queryParameters) {
+		navigateTo(path, queryParameters);
+	}
 
 	/**
 	 * Navigate to the given navigation target, using the provided query parameters.
@@ -197,6 +220,37 @@ public interface Navigator extends Serializable {
 	}
 
 	/**
+	 * Navigate to the given navigation target, using the given route template parameters.
+	 * <p>
+	 * The navigation target must be declared as a route which defines a route template, for example
+	 * <code>@Route("order/:orderId")</code>. To provide typed route parameter values, the
+	 * {@link #navigation(Class)} builder can be used.
+	 * </p>
+	 * @param navigationTarget The navigation target to navigate to (not null)
+	 * @param routeParameters The route template parameters (not null)
+	 * @since 12.0.1
+	 */
+	default void navigateTo(Class<? extends Component> navigationTarget, RouteParameters routeParameters) {
+		navigateTo(navigationTarget, routeParameters, Collections.emptyMap());
+	}
+
+	/**
+	 * Navigate to the given navigation target, using the given route template parameters and query parameters.
+	 * <p>
+	 * The navigation target must be declared as a route which defines a route template, for example
+	 * <code>@Route("order/:orderId")</code>.
+	 * </p>
+	 * @param navigationTarget The navigation target to navigate to (not null)
+	 * @param routeParameters The route template parameters (not null)
+	 * @param queryParameters A map of query parameters, which associates the parameter names to their values
+	 * @since 12.0.1
+	 */
+	default void navigateTo(Class<? extends Component> navigationTarget, RouteParameters routeParameters,
+			Map<String, Object> queryParameters) {
+		navigateTo(getUrl(navigationTarget, routeParameters), queryParameters);
+	}
+
+	/**
 	 * Navigates to the default navigation target, i.e. navigates to the empty <code>""</code> route path.
 	 */
 	void navigateToDefault();
@@ -238,17 +292,21 @@ public interface Navigator extends Serializable {
 
 	/**
 	 * Gets a {@link NavigationBuilder} to fluently build a navigation location for the given
-	 * <code>navigationTarget</code>, including any URL query parameter.
+	 * <code>navigationTarget</code>, including any route template parameter and URL query parameter.
 	 * <p>
 	 * The {@link NavigationBuilder#navigate()} can be used to trigger the actual navigation. Otherwise, the navigation
 	 * location can be obtained as a {@link Location}, using {@link NavigationBuilder#asLocation()} or as a URL, using
 	 * {@link NavigationBuilder#asLocationURL()}.
 	 * </p>
+	 * <p>
+	 * The navigation target URL is resolved when the location is requested, using the route template parameters
+	 * declared through {@link NavigationBuilder#withRouteParameter(String, Object)}, if any.
+	 * </p>
 	 * @param navigationTarget The navigation target to navigate to (not null)
 	 * @return A new {@link NavigationBuilder}
 	 */
 	default NavigationBuilder navigation(Class<? extends Component> navigationTarget) {
-		return navigation(getUrl(navigationTarget));
+		return new DefaultNavigationBuilder(this, navigationTarget);
 	}
 
 	/**
@@ -256,12 +314,37 @@ public interface Navigator extends Serializable {
 	 * <p>
 	 * This method ignores any declared URL parameter, and always returns the navigation target base URL. To obtain the
 	 * URL for a navigation target with required URL parameters, use {@link #getUrl(Class, List)} or
-	 * {@link #getUrl(Class, Object)}.
+	 * {@link #getUrl(Class, Object)}. For navigation targets which declare a route template with required parameters,
+	 * use {@link #getUrl(Class, RouteParameters)}.
 	 * </p>
 	 * @param navigationTarget The navigation target to get URL for (not null)
 	 * @return The URL for the given navigation target
+	 * @throws IllegalArgumentException If the navigation target is not a registered route, or if its route template
+	 *         declares required parameters
 	 */
 	String getUrl(Class<? extends Component> navigationTarget);
+
+	/**
+	 * Get the registered URL for given navigation target class, using the given route template parameters.
+	 * <p>
+	 * As for the Vaadin <code>RouteConfiguration</code>, the route parameter values are used as is, so they must be
+	 * already URL-encoded if required. Use the {@link #navigation(Class)} builder to provide typed route parameter
+	 * values, which are serialized and URL-encoded automatically.
+	 * </p>
+	 * @param navigationTarget The navigation target to get URL for (not null)
+	 * @param routeParameters The route template parameters. If <code>null</code> or empty, the
+	 *        {@link #getUrl(Class)} method result is returned
+	 * @return The URL for the given navigation target, including the given route parameters
+	 * @throws IllegalArgumentException If the navigation target is not a registered route, or if the given route
+	 *         parameters do not match its route template
+	 * @since 12.0.1
+	 */
+	default String getUrl(Class<? extends Component> navigationTarget, RouteParameters routeParameters) {
+		if (routeParameters == null || routeParameters.getParameterNames().isEmpty()) {
+			return getUrl(navigationTarget);
+		}
+		return RouteURLResolver.resolve(RouteConfiguration.forSessionScope(), navigationTarget, routeParameters);
+	}
 
 	/**
 	 * Get the registered URL for given navigation target class, including the given <code>parameter</code> in the url.
@@ -309,6 +392,35 @@ public interface Navigator extends Serializable {
 	 * @return The registration handler
 	 */
 	Registration addNavigationChangeListener(NavigationChangeListener navigationChangeListener);
+
+	/**
+	 * Checks whether the given navigation target is accessible by the current user, according to its security
+	 * annotations (<code>@Authenticate</code>, <code>@RolesAllowed</code>, <code>@PermitAll</code>,
+	 * <code>@DenyAll</code>, <code>@AnonymousAllowed</code>) and the current <code>AuthContext</code> authentication.
+	 * <p>
+	 * This method does not trigger any authentication attempt and can be used, for example, to hide the UI elements
+	 * which lead to a not accessible route.
+	 * </p>
+	 * @param navigationTarget The navigation target class (not null)
+	 * @return <code>true</code> if the navigation target is accessible, <code>false</code> otherwise
+	 * @since 12.0.1
+	 */
+	default boolean isAccessible(Class<? extends Component> navigationTarget) {
+		return NavigationAccess.isAccessible(navigationTarget);
+	}
+
+	/**
+	 * Checks whether the navigation target bound to given path is accessible by the current user.
+	 * @param path The navigation path (not null)
+	 * @return <code>true</code> if a navigation target is bound to given path and it is accessible,
+	 *         <code>false</code> otherwise
+	 * @see #isAccessible(Class)
+	 * @since 12.0.1
+	 */
+	default boolean isAccessible(String path) {
+		final UI ui = UI.getCurrent();
+		return ui != null && NavigationAccess.isAccessible(ui, path);
+	}
 
 	// ------- getter
 
@@ -378,6 +490,29 @@ public interface Navigator extends Serializable {
 		 */
 		default String asLocationURL() {
 			return asLocation().getPathWithQueryParameters();
+		}
+
+		/**
+		 * Set whether the navigation triggered by {@link #navigate()} should replace the current browser history entry
+		 * instead of adding a new one.
+		 * @param replaceHistory <code>true</code> to replace the current browser history entry
+		 * @return this
+		 * @see Navigator#navigateReplacingHistory(String, Map)
+		 * @since 12.0.1
+		 */
+		default NavigationBuilder replaceHistory(boolean replaceHistory) {
+			throw new UnsupportedOperationException("History replacement is not supported by this builder");
+		}
+
+		/**
+		 * Set the navigation triggered by {@link #navigate()} to replace the current browser history entry instead of
+		 * adding a new one.
+		 * @return this
+		 * @see Navigator#navigateReplacingHistory(String, Map)
+		 * @since 12.0.1
+		 */
+		default NavigationBuilder replaceHistory() {
+			return replaceHistory(true);
 		}
 
 		/**

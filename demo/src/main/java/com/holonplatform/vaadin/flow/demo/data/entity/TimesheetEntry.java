@@ -14,7 +14,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 /** The hours of one project in one {@link Timesheet}, a value for each day of the week, linked by the number. */
-@Entity(name = "crmtimesheetentry")
+@Entity(name = "timesheetentry")
 @Table(name = "crm_timesheet_entry", indexes = @Index(name = "idx_crm_timesheet_entry_number", columnList = "timesheet_number"))
 public class TimesheetEntry {
 

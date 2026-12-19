@@ -20,7 +20,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /** Fleet vehicle: an entity with no status field and a form large enough to open on a page. */
-@Entity(name = "crmvehicle")
+@Entity(name = "vehicle")
 @Table(name = "crm_vehicle")
 public class Vehicle {
 

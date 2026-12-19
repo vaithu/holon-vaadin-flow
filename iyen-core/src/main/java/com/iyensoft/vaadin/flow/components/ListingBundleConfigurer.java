@@ -190,6 +190,13 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     C multiSelect();
 
+    /**
+     * Adds a record (DBeaver-style) view to the desktop grid: the toolbar gets a button that transposes the
+     * current page, fields as rows and records as columns, {@code pageSize} records at a time (1 to 10). Phones
+     * keep the plain grid.
+     */
+    C matrixView(int pageSize);
+
     C autoCreateColumns(boolean autoCreate);
 
     // ── Item click ────────────────────────────────────────────────────────────

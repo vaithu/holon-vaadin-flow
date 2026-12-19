@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +14,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
@@ -35,13 +37,19 @@ public final class SalesInvoicesListView extends EntityListView<SalesInvoice> {
     static final Map<String, AccentColor> STATUS_TONES = Map.of(SalesInvoice.STATUS_PAID, AccentColor.SUCCESS,
             SalesInvoice.STATUS_SENT, AccentColor.INFO, SalesInvoice.STATUS_OVERDUE, AccentColor.ERROR);
 
+    private final SalesInvoiceService service;
+
     public SalesInvoicesListView(SalesInvoiceService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** The invoice list declaration, shared with the detail and the form. */
-    static EntityListBuilder<SalesInvoice> definition(SalesInvoiceService service) {
-        return Components.entityList(SalesInvoice.class, service)
+    @Override
+    protected EntityListBuilder<SalesInvoice> define() {
+        return Components.entityList(SalesInvoice.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(SalesInvoicesListView.class)
                 .detail(SalesInvoiceDetailView.class)
                 .title("Sales invoices")
@@ -50,34 +58,38 @@ public final class SalesInvoicesListView extends EntityListView<SalesInvoice> {
                         .headline("Sales invoices", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Draft", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT))
-                .filter("Sent", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_SENT))
-                .filter("Overdue", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_OVERDUE))
-                .filter("Paid", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_PAID))
-                .stats(() -> stats(service))
-                .columns("number", "customerName", "country", "status", "issueDate", "dueDate", "total")
-                .columnHeader("number", "Invoice")
-                .columnHeader("customerName", "Customer")
-                .columnHeader("issueDate", "Issued")
-                .columnHeader("dueDate", "Due")
+                .chips("All", null)
+                .chips("Draft", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT))
+                .chips("Sent", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_SENT))
+                .chips("Overdue", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_OVERDUE))
+                .chips("Paid", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_PAID))
+                .on(DesktopListPresentation.<SalesInvoice>builder()
+                    .stats(() -> stats(service))
+                    .columns("number", "customerName", "country", "status", "issueDate", "dueDate", "total")
+                    .columnHeader("number", "Invoice")
+                    .columnHeader("customerName", "Customer")
+                    .columnHeader("issueDate", "Issued")
+                    .columnHeader("dueDate", "Due")
+                    .columnStyler(SalesInvoicesListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by invoice number or customer…")
-                .columnStyler(SalesInvoicesListView::styleColumns)
-                .phoneSearchPrompt("Search invoices")
-                .phoneRow(i -> new PhoneRow(UIUtils.initials(i.getCustomerName()), i.getCustomerName(),
+
+                .on(PhoneListPresentation.<SalesInvoice>builder()
+                    .row(i -> new PhoneRow(UIUtils.initials(i.getCustomerName()), i.getCustomerName(),
                         i.getNumber() + " · " + i.dueText(), UIUtils.formatMoneyWhole(i.getTotal(), i.getCurrency()),
                         STATUS_TONES.get(i.getStatus())))
-                .masterRow(i -> new MasterRow(i.getCustomerName(), i.getNumber() + " · " + i.dueText(),
-                        UIUtils.formatMoney(i.getTotal(), i.getCurrency()), STATUS_TONES.get(i.getStatus()),
-                        i.getStatus(), STATUS_TONES.get(i.getStatus())))
+                .build())
+
                 .idOf(SalesInvoice::getId)
                 .create("New invoice", SalesInvoicesNewView.class);
     }
 
     private static String summary(SalesInvoiceService service) {
-        return service.count("SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_SENT)", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_SENT)) + " awaiting payment · "
-                + service.count("SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_OVERDUE)", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_OVERDUE)) + " overdue · "
-                + service.count("SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT)", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT)) + " drafts";
+        var counts = service.statusCounts();
+        return counts.of(SalesInvoice.STATUS_SENT) + " awaiting payment · "
+                + counts.of(SalesInvoice.STATUS_OVERDUE) + " overdue · "
+                + counts.of(SalesInvoice.STATUS_DRAFT) + " drafts";
     }
 
     private static Component stats(SalesInvoiceService service) {
@@ -89,7 +101,7 @@ public final class SalesInvoicesListView extends EntityListView<SalesInvoice> {
                         "past the due date", AccentColor.ERROR),
                 tile("US · open", UIUtils.formatMoneyCompact(service.totalOf(SalesInvoice.STATUS_SENT, "US"), "USD"),
                         "sent, not yet due", null),
-                tile("Drafts", String.valueOf(service.count("SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT)", SalesInvoiceService.STATUS.eq(SalesInvoice.STATUS_DRAFT))),
+                tile("Drafts", String.valueOf(service.statusCounts().of(SalesInvoice.STATUS_DRAFT)),
                         "not sent yet", AccentColor.WARNING)).build();
     }
 

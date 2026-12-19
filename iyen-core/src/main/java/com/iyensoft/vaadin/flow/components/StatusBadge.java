@@ -88,6 +88,26 @@ public class StatusBadge extends Span {
         public String cssClass() {
             return cssClass;
         }
+
+        /**
+         * The badge colour for a status tone declared once as a {@link Highlight.AccentColor}, so a detail badge, a
+         * list pill and a master row share one status-to-colour map. A {@code null} tone is neutral.
+         *
+         * @param tone the tone, may be null
+         * @return the matching variant
+         */
+        public static Variant of(Highlight.AccentColor tone) {
+            if (tone == null) {
+                return DEFAULT;
+            }
+            return switch (tone) {
+                case SUCCESS, GREEN, TEAL -> SUCCESS;
+                case WARNING, ORANGE -> WARNING;
+                case ERROR, RED -> DANGER;
+                case INFO, BLUE -> INFO;
+                case PURPLE -> VIOLET;
+            };
+        }
     }
 
     // ── Size ──────────────────────────────────────────────────────────────

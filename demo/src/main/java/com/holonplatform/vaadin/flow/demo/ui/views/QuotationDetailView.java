@@ -1,18 +1,23 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Map;
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.DocumentLine;
 import com.holonplatform.vaadin.flow.demo.data.entity.Quotation;
+import com.holonplatform.vaadin.flow.demo.data.entity.QuotationModel;
 import com.holonplatform.vaadin.flow.demo.data.entity.QuotationLine;
 import com.holonplatform.vaadin.flow.demo.data.service.DocumentLineService;
 import com.holonplatform.vaadin.flow.demo.data.service.QuotationService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
@@ -27,7 +32,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -36,82 +40,117 @@ import com.vaadin.flow.router.Route;
  * activity are your own components in tabs. The phone flow and the desktop split are the framework's.
  */
 @PageTitle("Quotation — CRM")
-@Route(value = "quotation-detail", layout = DemoMainLayout.class)
+@Route(value = "quotations/:id", layout = DemoMainLayout.class)
 public final class QuotationDetailView extends EntityDetailView<Quotation> {
 
+    private final QuotationService service;
+    private final DocumentLineService documentLines;
+
     public QuotationDetailView(QuotationService service, DocumentLineService documentLines) {
-        super(definition(service, documentLines));
+        this.service = service;
+        this.documentLines = documentLines;
     }
 
-    static EntityDetailBuilder<Quotation> definition(QuotationService service, DocumentLineService documentLines) {
-        return Components.entityDetail(QuotationsListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("CRM", IndexView.class),
-                        new BreadcrumbsItem("Quotations", QuotationsListView.class))
-                .header(q -> Components.materialHeader()
-                        .media(Components.avatar(q.getCustomerName()).build())
-                        .headline(q.getCustomerName())
-                        .subtitle(new Span(q.getNumber() + " · valid until "
-                                + UIUtils.formatDateShort(q.getValidUntil())))
-                        .tags(Components.statusBadge(q.getStatus(), statusVariant(
-                                QuotationsListView.STATUS_TONES.get(q.getStatus()))))
-                        .trailing()
+    @Override
+    protected EntityDetailBuilder<Quotation> define() {
+        return Components.entityDetail(Quotation.class)
+                .masterList(m -> m
+                        .rows(service::fetch)
+                        .count(service::count)
+                        .positionOf(service::positionOf)
+                        .idOf(Quotation::getId)
+                        .searchPrompt("Search by quote number or customer…")
+                        .masterTitle("Quotations")
+                        .masterRow(q -> new MasterRow(q.getCustomerName(),
+                                q.getNumber() + " · " + q.validity(),
+                                UIUtils.formatMoney(q.getTotal(), q.getCurrency()),
+                                q.expiresSoon() ? AccentColor.WARNING
+                                        : Quotation.STATUS_REJECTED.equals(q.getStatus())
+                                                || Quotation.STATUS_EXPIRED.equals(q.getStatus()) ? AccentColor.ERROR
+                                                : Quotation.STATUS_ACCEPTED.equals(q.getStatus())
+                                                        ? AccentColor.SUCCESS : null,
+                                q.getStatus(), QuotationsListView.STATUS_TONES.get(q.getStatus())))
+                        .chips("All", null)
+                        .chips("Draft", QuotationModel.STATUS.eq(Quotation.STATUS_DRAFT))
+                        .chips("Sent", QuotationModel.STATUS.eq(Quotation.STATUS_SENT))
+                        .chips("Accepted", QuotationModel.STATUS.eq(Quotation.STATUS_ACCEPTED))
+                        .chips("Rejected", QuotationModel.STATUS.eq(Quotation.STATUS_REJECTED))
+                        .chips("Expired", QuotationModel.STATUS.eq(Quotation.STATUS_EXPIRED)))
+                .backLinkLabel("Quotations", QuotationsListView.class)
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .detailContent(d -> d
+                        .breadcrumbPrefix(new BreadcrumbsItem("CRM", IndexView.class),
+                                new BreadcrumbsItem("Quotations", QuotationsListView.class))
+                        .header(q -> Components.materialHeader()
+                                .media(Components.avatar(q.getCustomerName()).build())
+                                .headline(q.getCustomerName())
+                                .subtitle(new Span(q.getNumber() + " · valid until "
+                                        + UIUtils.formatDateShort(q.getValidUntil())))
+                                .tags(Components.statusBadge(q.getStatus(), statusVariant(
+                                        QuotationsListView.STATUS_TONES.get(q.getStatus()))))
+                                .trailing()
+                                .build())
+                        .heroStrip(q -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                                .cells(List.of(
+                                        new HeroStrip.Cell("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency()), null, false,
+                                                HeroStrip.ValueVariant.DEFAULT),
+                                        new HeroStrip.Cell("Items", String.valueOf(q.getItemCount()), null, false,
+                                                HeroStrip.ValueVariant.DEFAULT),
+                                        new HeroStrip.Cell("Discount", pct(q.getDiscountPct()), null, false,
+                                                HeroStrip.ValueVariant.DEFAULT),
+                                        new HeroStrip.Cell("Valid for",
+                                                q.daysLeft() < 0 ? "Expired" : q.daysLeft() + " days", null, q.expiresSoon(),
+                                                q.expiresSoon() || q.daysLeft() < 0 ? HeroStrip.ValueVariant.ALERT
+                                                        : HeroStrip.ValueVariant.DEFAULT)))
+                                .build())
+                        .panel("Customer", q -> Components.keyValueList().asFields()
+                                .addItem("Customer", display(q.getCustomerName()))
+                                .addItem("Contact", display(q.getContact()))
+                                .addItem("Email", display(q.getEmail()))
+                                .addItem("Account owner", display(q.getOwner())))
+                        .panel("Terms", q -> {
+                            KeyValueList terms = Components.keyValueList().asFields()
+                                    .addItem("Issued", UIUtils.formatDate(q.getIssueDate()));
+                            KeyValueItem validUntil = new KeyValueItem("Valid until", UIUtils.formatDate(q.getValidUntil()));
+                            if (q.daysLeft() < 0 || q.expiresSoon()) {
+                                validUntil.getValueContainer().addClassName("entity-detail__value--warning");
+                            }
+                            return terms.addItem(validUntil)
+                                    .addItem("Payment terms", display(q.getPaymentTerms()))
+                                    .addItem("Currency", display(q.getCurrency()));
+                        })
+                        .panel("Totals", q -> {
+                            KeyValueList totals = Components.keyValueList().asFields()
+                                    .addItem("Subtotal", UIUtils.formatMoney(q.getSubtotal(), q.getCurrency()))
+                                    .addItem("Discount", pct(q.getDiscountPct()))
+                                    .addItem("Tax", pct(q.getTaxPct()));
+                            KeyValueItem total = new KeyValueItem("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency()));
+                            AccentColor tone = QuotationsListView.STATUS_TONES.get(q.getStatus());
+                            if (tone != null) {
+                                total.getValueContainer().addClassName("entity-detail__value--"
+                                        + MobileDetail.toneOf(tone).name().toLowerCase(java.util.Locale.ROOT));
+                            }
+                            return totals.addItem(total);
+                        })
+                        .panel("Notes", q -> Components.keyValueList().asFields()
+                                .addItem("Internal note", display(q.getNotes())))
+                        // tabs with your own content: the first tab is the overview above
+                        .tab("Line items", q -> lineItems(service, documentLines, q))
+                        .tab("Activity", QuotationDetailView::activity)
+                        .on(PhoneDetailPresentation.<Quotation>builder()
+                            .tile(VaadinIcon.PAPERPLANE, "Send",
+                                q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q))
+                            .tile(VaadinIcon.COPY, "Duplicate", q -> duplicate(service, q))
                         .build())
-                .hero(q -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
-                        .cells(List.of(
-                                new HeroStrip.Cell("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency()), null, false,
-                                        HeroStrip.ValueVariant.DEFAULT),
-                                new HeroStrip.Cell("Items", String.valueOf(q.getItemCount()), null, false,
-                                        HeroStrip.ValueVariant.DEFAULT),
-                                new HeroStrip.Cell("Discount", pct(q.getDiscountPct()), null, false,
-                                        HeroStrip.ValueVariant.DEFAULT),
-                                new HeroStrip.Cell("Valid for",
-                                        q.daysLeft() < 0 ? "Expired" : q.daysLeft() + " days", null, q.expiresSoon(),
-                                        q.expiresSoon() || q.daysLeft() < 0 ? HeroStrip.ValueVariant.ALERT
-                                                : HeroStrip.ValueVariant.DEFAULT)))
+
+                        .on(DesktopDetailPresentation.<Quotation>builder()
+                            .iconAction(VaadinIcon.PRINT, "Print", q -> UI.getCurrent().getPage().executeJs("window.print()"))
                         .build())
-                .panel("Customer", q -> Components.keyValueList().asFields()
-                        .addItem("Customer", display(q.getCustomerName()))
-                        .addItem("Contact", display(q.getContact()))
-                        .addItem("Email", display(q.getEmail()))
-                        .addItem("Account owner", display(q.getOwner())))
-                .panel("Terms", q -> {
-                    KeyValueList terms = Components.keyValueList().asFields()
-                            .addItem("Issued", UIUtils.formatDate(q.getIssueDate()));
-                    KeyValueItem validUntil = new KeyValueItem("Valid until", UIUtils.formatDate(q.getValidUntil()));
-                    if (q.daysLeft() < 0 || q.expiresSoon()) {
-                        validUntil.getValueContainer().addClassName("entity-detail__value--warning");
-                    }
-                    return terms.addItem(validUntil)
-                            .addItem("Payment terms", display(q.getPaymentTerms()))
-                            .addItem("Currency", display(q.getCurrency()));
-                })
-                .panel("Totals", q -> {
-                    KeyValueList totals = Components.keyValueList().asFields()
-                            .addItem("Subtotal", UIUtils.formatMoney(q.getSubtotal(), q.getCurrency()))
-                            .addItem("Discount", pct(q.getDiscountPct()))
-                            .addItem("Tax", pct(q.getTaxPct()));
-                    KeyValueItem total = new KeyValueItem("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency()));
-                    AccentColor tone = QuotationsListView.STATUS_TONES.get(q.getStatus());
-                    if (tone != null) {
-                        total.getValueContainer().addClassName("entity-detail__value--"
-                                + MobileDetail.toneOf(tone).name().toLowerCase(java.util.Locale.ROOT));
-                    }
-                    return totals.addItem(total);
-                })
-                .panel("Notes", q -> Components.keyValueList().asFields()
-                        .addItem("Internal note", display(q.getNotes())))
-                // tabs with your own content: the first tab is the overview above
-                .tab("Line items", q -> lineItems(service, documentLines, q))
-                .tab("Activity", QuotationDetailView::activity)
-                .tile(VaadinIcon.PAPERPLANE, "Send",
-                        q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q))
-                .tile(VaadinIcon.COPY, "Duplicate", q -> duplicate(service, q))
-                .iconAction(VaadinIcon.PRINT, "Print", q -> UI.getCurrent().getPage().executeJs("window.print()"))
-                .action("Duplicate", VaadinIcon.COPY, q -> duplicate(service, q))
-                .primaryAction("Send", VaadinIcon.PAPERPLANE,
-                        q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q));
+                        .editFormDefinition(new QuotationsFormView(service, documentLines).defineShared())
+                        .action("Duplicate", VaadinIcon.COPY, q -> duplicate(service, q))
+                        .action(ActionType.PRIMARY, "Send", VaadinIcon.PAPERPLANE,
+                                q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q)));
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {
@@ -139,8 +178,7 @@ public final class QuotationDetailView extends EntityDetailView<Quotation> {
     private static void duplicate(QuotationService service, Quotation q) {
         Quotation copy = service.duplicate(q);
         Notification.show("Created draft " + copy.getNumber());
-        UI.getCurrent().navigate("quotation-detail",
-                QueryParameters.simple(Map.of("id", String.valueOf(copy.getId()))));
+        EntityDetailView.navigateTo(QuotationDetailView.class, copy.getId());
     }
 
     private static String pct(BigDecimal value) {

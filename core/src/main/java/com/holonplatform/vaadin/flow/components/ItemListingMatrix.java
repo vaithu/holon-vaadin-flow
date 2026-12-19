@@ -64,8 +64,12 @@ public class ItemListingMatrix<T, P> extends Div {
                 render();
             }
             listing.getGrid().setVisible(!active);
-            matrix.setVisible(active);
-            pagination.setVisible(active);
+            // The matrix and its pager exist only while active
+            if (active) {
+                add(matrix, pagination);
+            } else {
+                remove(matrix, pagination);
+            }
         });
         previous.addClickListener(event -> goToPreviousPage());
         next.addClickListener(event -> goToNextPage());
@@ -76,13 +80,25 @@ public class ItemListingMatrix<T, P> extends Div {
         ListItem nextItem = new ListItem();
         nextItem.add(next);
         pagination.getContent().add(previousItem, pageItem, nextItem);
-        matrix.setVisible(false);
-        pagination.setVisible(false);
-        add(modeSwitch, listing.getGrid(), matrix, pagination);
+        add(modeSwitch, listing.getGrid());
     }
 
     public Switch getModeSwitch() {
         return modeSwitch;
+    }
+
+    /** Switches between the Grid (false) and the transposed matrix (true) programmatically. */
+    public void setActive(boolean active) {
+        modeSwitch.setValue(active);
+    }
+
+    public boolean isActive() {
+        return modeSwitch.getValue();
+    }
+
+    /** Removes the built-in switch, when something else (e.g. a GridToolbar button) drives the mode. */
+    public void removeModeSwitch() {
+        remove(modeSwitch);
     }
 
     public PaginationBase getPagination() {
@@ -186,7 +202,23 @@ public class ItemListingMatrix<T, P> extends Div {
         pageLabel.setText("Page " + page);
     }
 
+    private static final ThreadLocal<Boolean> MATRIX_FETCH = ThreadLocal.withInitial(() -> false);
+
+    /** True while the matrix reads its own record page, so paging data providers skip their grid-page logic. */
+    public static boolean isMatrixFetch() {
+        return MATRIX_FETCH.get();
+    }
+
     private List<T> fetch(DataProvider<T, ?> provider, int offset, int limit) {
+        MATRIX_FETCH.set(true);
+        try {
+            return doFetch(provider, offset, limit);
+        } finally {
+            MATRIX_FETCH.set(false);
+        }
+    }
+
+    private List<T> doFetch(DataProvider<T, ?> provider, int offset, int limit) {
         if (provider instanceof ListDataProvider<?> rawList) {
             @SuppressWarnings("unchecked")
             ListDataProvider<T> listProvider = (ListDataProvider<T>) rawList;

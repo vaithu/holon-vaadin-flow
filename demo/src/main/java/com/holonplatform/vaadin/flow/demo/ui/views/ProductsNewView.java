@@ -14,15 +14,18 @@ import com.vaadin.flow.router.Route;
 @Route(value = "products-new", layout = DemoMainLayout.class)
 public final class ProductsNewView extends EntityFormView<Product> {
 
+    private final ProductService service;
+
     public ProductsNewView(ProductService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormBuilder<Product> definition(ProductService service) {
+    @Override
+    protected EntityFormBuilder<Product> define() {
         return Components.entityForm(Product.class, Product::new)
-                .label("product")
-                .list(ProductsListView.definition(service))
-                .save(p -> {
+                .entityLabel("product")
+                .returnToList("Products", ProductsListView.class)
+                .saveEntity(p -> {
                     service.save(p);
                     return null;
                 });

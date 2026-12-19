@@ -19,8 +19,10 @@ public final class CustomersNewView extends EntityFormView<Customer> {
 
     static final String PERM_CREATE = "customer:CREATE";
 
+    private final CustomerService service;
+
     public CustomersNewView(CustomerService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     @Override
@@ -32,27 +34,29 @@ public final class CustomersNewView extends EntityFormView<Customer> {
         super.beforeEnter(event);
     }
 
-    static EntityFormBuilder<Customer> definition(CustomerService service) {
+    @Override
+    protected EntityFormBuilder<Customer> define() {
         return Components.entityForm(Customer.class, Customer::new)
-                .label("customer")
-                .list(CustomersListView.definition(service))
-                .progressLabel("Profile")
-                .defaults(c -> {
+                .entityLabel("customer")
+                .returnToList("Customers", CustomersListView.class)
+                .navigateToDetail(CustomersDetailView.class, Customer::getId)
+                .stepProgressLabel("Profile")
+                .initialValues(c -> {
                     c.setTier(Customer.TIER_GROWTH);
                     c.setStatus(Customer.STATUS_ONBOARDING);
                     c.setPaymentTerms("Net 30");
                 })
-                .step("Organization", "The legal entity you're adding",
+                .formStep("Organization", "The legal entity you're adding",
                         s -> s.avatar().fields("name", "legalName", "industry").toggle("vip", "Key account"))
-                .step("Address", "Where the customer is located", s -> s.fields("city", "region"))
-                .step("Financial & tax", "Invoicing setup · required for bill generation",
+                .formStep("Address", "Where the customer is located", s -> s.fields("city", "region"))
+                .formStep("Financial & tax", "Invoicing setup · required for bill generation",
                         s -> s.fields("vatId").choices("paymentTerms", List.of("Net 15", "Net 30", "Net 45", "Net 60")))
-                .step("Assignment & plan", "Who's responsible and what tier",
+                .formStep("Assignment & plan", "Who's responsible and what tier",
                         s -> s.choices("tier", List.of(Customer.TIER_STRATEGIC, Customer.TIER_GROWTH, Customer.TIER_STANDARD))
                                 .choices("status", List.of(Customer.STATUS_ONBOARDING, Customer.STATUS_ACTIVE,
                                         Customer.STATUS_TRIAL))
                                 .fields("owner"))
-                .save(c -> {
+                .saveEntity(c -> {
                     if (service.existsByName(c.getName())) {
                         return "A customer with this name already exists";
                     }
@@ -60,7 +64,7 @@ public final class CustomersNewView extends EntityFormView<Customer> {
                         c.setLegalName(c.getName());
                     }
                     c.setNumber(service.nextNumber());
-                    service.save(c);
+                    c.setId(service.save(c).getId());
                     return null;
                 });
     }

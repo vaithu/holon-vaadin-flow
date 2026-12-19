@@ -74,7 +74,6 @@ import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.listbox.ListBox;
@@ -555,9 +554,9 @@ public interface Components {
      *
      * @param model the menu, declared once and shared by every UI (not null)
      * @return a new {@link AppSideNav}
-     * @see NavModel
+     * @see SideNavModel
      */
-    static AppSideNav appSideNav(NavModel model) {
+    static AppSideNav appSideNav(SideNavModel model) {
         return new AppSideNav(model);
     }
 
@@ -572,7 +571,7 @@ public interface Components {
      * @return the toggle action
      */
     static DesktopMenuBarToggle desktopMenuBarToggle(
-            AppLayout layout, MaterialAppBar appBar, Component nav, NavModel model) {
+            AppLayout layout, MaterialAppBar appBar, Component nav, SideNavModel model) {
         return new DesktopMenuBarToggle(layout, appBar, nav, model);
     }
 
@@ -1762,14 +1761,6 @@ public interface Components {
      */
     static NativeButtonBuilder nativeButton() {
         return NativeButtonBuilder.create();
-    }
-
-    static <T> Grid<T> grid(Class<T> tClass) {
-        return new Grid<T>(tClass);
-    }
-
-    static <T> Grid<T> grid(Class<T> tClass, boolean autoCreateColumns) {
-        return new Grid<T>(tClass, autoCreateColumns);
     }
 
     /**
@@ -4251,6 +4242,20 @@ public interface Components {
         return StatusBadge.of(label, variant);
     }
 
+    /**
+     * Creates a {@link StatusBadge} coloured by a status tone, the same {@link Highlight.AccentColor} the list pill and
+     * master row use, so one status-to-colour map drives every screen.
+     *
+     * <pre>{@code Components.statusBadge(d.getStatus(), STATUS_TONES.get(d.getStatus()))}</pre>
+     *
+     * @param label badge label text (not null)
+     * @param tone  the status tone; null is neutral
+     * @return a new {@link StatusBadge}
+     */
+    static StatusBadge statusBadge(String label, Highlight.AccentColor tone) {
+        return StatusBadge.of(label, StatusBadge.Variant.of(tone));
+    }
+
     // -----------------------------------------------------------------------
     // ArAgingBar
     // -----------------------------------------------------------------------
@@ -4583,19 +4588,21 @@ public interface Components {
     /**
      * Creates an {@link EntityListBuilder}: a complete, responsive entity list screen (phone and desktop).
      * <pre>{@code
-     * Components.entityList(Product.class, productService)
+     * Components.entityList(Product.class)
+     *         .rows(service::fetch)
+     *         .positionOf(service::positionOf)
      *         .title("Products")
-     *         .columns("sku", "name", "price")
      *         .build();
      * }</pre>
+     * Reads are lazy and chunked; {@code .rows(...)} and {@code .positionOf(...)} are required, {@code .count(...)}
+     * is added only when wanted.
      *
      * @param <T>      the entity type
      * @param beanType the entity class
-     * @param source   the paged data source
      * @return a new {@link EntityListBuilder}
      */
-    static <T> EntityListBuilder<T> entityList(Class<T> beanType, EntityListBuilder.DataSource<T> source) {
-        return EntityListBuilder.create(beanType, source);
+    static <T> EntityListBuilder<T> entityList(Class<T> beanType) {
+        return EntityListBuilder.create(beanType);
     }
 
     /**
@@ -4611,6 +4618,18 @@ public interface Components {
     }
 
     /**
+     * Creates an {@link EntityDetailBuilder} that declares its own master pane with {@code .master(...)}, so it
+     * does not depend on a list declaration.
+     *
+     * @param <T>      the entity type
+     * @param beanType the entity class
+     * @return a new {@link EntityDetailBuilder}
+     */
+    static <T> EntityDetailBuilder<T> entityDetail(Class<T> beanType) {
+        return EntityDetailBuilder.create(beanType);
+    }
+
+    /**
      * Creates an {@link EntityFormBuilder}: a complete, responsive "create an entity" screen.
      *
      * @param <T>     the entity type
@@ -4621,5 +4640,93 @@ public interface Components {
     static <T> EntityFormBuilder<T> entityForm(Class<T> type, java.util.function.Supplier<T> factory) {
         return EntityFormBuilder.create(type, factory);
     }
+
+    // -----------------------------------------------------------------------
+    // Dashboard
+    // -----------------------------------------------------------------------
+
+    /**
+     * Get a {@link DashboardBuilder} to create a responsive {@link Dashboard} of widgets and
+     * sections, laid out on a {@code RowBuilder} 12-column grid.
+     *
+     * <p>Usage:
+     * <pre>{@code
+     * Dashboard dashboard = Components.dashboard()
+     *     .columns(1).columns(ViewMode.TABLET, 2).columns(ViewMode.DESKTOP, 4)
+     *     .add(Components.dashboardWidget().title("Revenue").size(WidgetSize.LARGE).content(chart).build())
+     *     .addSection("Operations", ordersWidget, stockWidget)
+     *     .build();
+     * }</pre>
+     *
+     * @return a new {@link DashboardBuilder}
+     */
+    static DashboardBuilder dashboard() {
+        return DashboardBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardWidgetBuilder} to create a {@link DashboardWidget}. Any component
+     * (Chart.js chart, Grid, {@link HeroStrip}, card...) can be passed as content; pick the
+     * footprint with a {@link WidgetSize} preset.
+     *
+     * <pre>{@code
+     * Components.dashboardWidget().title("Cash position").size(WidgetSize.LARGE).content(chart).build()
+     * }</pre>
+     *
+     * @return a new {@link DashboardWidgetBuilder}
+     */
+    static DashboardWidgetBuilder dashboardWidget() {
+        return DashboardWidgetBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardSectionBuilder} to create a {@link DashboardSection}, a titled group of
+     * widgets inside a {@link Dashboard}.
+     *
+     * <pre>{@code
+     * Components.dashboardSection().title("Team").itemKey("team").add(onCall, deploys).build()
+     * }</pre>
+     *
+     * @return a new {@link DashboardSectionBuilder}
+     */
+    static DashboardSectionBuilder dashboardSection() {
+        return DashboardSectionBuilder.create();
+    }
+
+    /**
+     * Get a {@link DashboardConfigurator.BaseDashboardConfigurator} to configure an existing
+     * {@link Dashboard} instance.
+     *
+     * @param dashboard the dashboard to configure (not null)
+     * @return a new {@link DashboardConfigurator.BaseDashboardConfigurator}
+     */
+    static DashboardConfigurator.BaseDashboardConfigurator configure(Dashboard dashboard) {
+        return DashboardConfigurator.configure(dashboard);
+    }
+
+    /**
+     * Get a {@link DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator} to configure an
+     * existing {@link DashboardWidget} instance.
+     *
+     * @param widget the widget to configure (not null)
+     * @return a new {@link DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator}
+     */
+    static DashboardWidgetConfigurator.BaseDashboardWidgetConfigurator configure(DashboardWidget widget) {
+        return DashboardWidgetConfigurator.configure(widget);
+    }
+
+    /**
+     * Get a {@link DashboardSectionConfigurator.BaseDashboardSectionConfigurator} to configure an
+     * existing {@link DashboardSection} instance.
+     *
+     * @param section the section to configure (not null)
+     * @return a new {@link DashboardSectionConfigurator.BaseDashboardSectionConfigurator}
+     */
+    static DashboardSectionConfigurator.BaseDashboardSectionConfigurator configure(DashboardSection section) {
+        return DashboardSectionConfigurator.configure(section);
+    }
+
+
+
 
 }

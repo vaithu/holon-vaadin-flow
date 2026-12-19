@@ -106,6 +106,9 @@ public class IndexView extends Div {
                 new Entry("Separator",
                         "Horizontal or vertical visual divider — meaningful (role=separator) or decorative (aria-hidden).",
                         SeparatorDemoView.class),
+                new Entry("Dashboard",
+                        "Responsive 12-track grid of widgets and sections — per-breakpoint columns, size presets, edit mode with drag and drop, and savable layouts.",
+                        DashboardDemoView.class),
                 new Entry("Sheet",
                         "Mobile-first slide-in panel (BOTTOM/LEFT/RIGHT) with title, description, lazy-content loading, and History API back-button.",
                         SheetDemoView.class),
@@ -132,7 +135,13 @@ public class IndexView extends Div {
                         BulkItemPickerDemoView.class),
                 new Entry("TransferList",
                         "Dual-panel shuttle component for moving items between Available and Selected panels. Single and all-items transfer in both directions. CSS-grid layout with mobile stack.",
-                        TransferListDemoView.class)
+                        TransferListDemoView.class),
+                new Entry("Vehicles",
+                        "Entity list, detail and create/edit form declared with the screen builders — lazy chunked rows from the database, with the form opening as a page.",
+                        VehicleListView.class),
+                new Entry("Stock alerts",
+                        "Threshold breakdown listings over database rows: searchable stock alerts with row actions, inventory and finance shown with the core breakdown presentation.",
+                        ThresholdBreakdownListingDemoView.class)
         );
 
         for (var entry : entries) {

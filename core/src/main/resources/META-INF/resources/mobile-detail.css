@@ -58,8 +58,6 @@
 .md-mobile .md-topbar__trailing { margin-right: -10px; }
 /* leave room under the last row for the floating action button */
 .md-mobile:has(.md-fab) .md-screen { padding-bottom: calc(var(--native-bar-height, 80px) + 112px + env(safe-area-inset-bottom, 0px)); }
-.md-mobile .md-screen--bare { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-
 .md-topbar { display: flex; align-items: center; justify-content: space-between;
   padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 4px; min-height: 56px; }
 .md-topbar__leading, .md-topbar__trailing { display: flex; align-items: center; gap: 4px; }

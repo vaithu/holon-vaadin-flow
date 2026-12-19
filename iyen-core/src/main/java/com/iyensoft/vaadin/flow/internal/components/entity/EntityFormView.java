@@ -17,25 +17,26 @@ package com.iyensoft.vaadin.flow.internal.components.entity;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import com.iyensoft.vaadin.flow.components.EntityFormDefinition;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
+import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.RouteConfiguration;
 import com.vaadin.flow.router.RouteParameters;
 
 /**
  * Route base for a declaratively built "create" screen: desktop uses the step-card form of
- * {@link EntityCreationView}, a phone gets the stacked screen with a sticky Discard / Save bar. A subclass only
- * passes its {@link EntityFormBuilder} declaration to the constructor.
+ * {@link EntityCreationView}, a phone gets the stacked screen with a sticky Discard / Save bar. A subclass
+ * overrides exactly one of {@link #define()} and {@link #defineShared()}.
  *
  * @param <T> the entity type
  *
@@ -43,37 +44,62 @@ import com.vaadin.flow.router.RouteParameters;
  */
 @StyleSheet("context://form-utils.css")
 public abstract class EntityFormView<T> extends EntityCreationView
-        implements com.vaadin.flow.router.BeforeEnterObserver {
+        implements BeforeEnterObserver {
 
-
-    private final EntityFormDefinition<T> definition;
-    private final Supplier<EntityFormBuilder.Form<T>> factory;
+    private EntityFormDefinition<T> definition;
+    private Supplier<EntityFormBuilder.Form<T>> factory;
     private EntityFormBuilder.Form<T> form;
     private boolean editing;
 
     /**
-     * Create-only page of a {@link EntityFormBuilder} declaration.
-     * @param definition the declaration of the screen, created with {@code Components.entityForm(...)}
+     * Create-only page whose declaration comes from {@link #define()}, or from {@link #defineShared()} for a page
+     * that also edits. The hook runs once, on the first navigation, so it can use the fields the subclass
+     * constructor assigned (the injected service).
      */
-    protected EntityFormView(EntityFormBuilder<T> definition) {
-        this.definition = null;
-        this.factory = definition::build;
+    protected EntityFormView() {
+        super();
+    }
+
+    /**
+     * The declaration of a create-only page, created with {@code Components.entityForm(...)}.
+     * @return the declaration
+     */
+    protected EntityFormBuilder<T> define() {
+        throw new IllegalStateException(getClass().getName() + " must override define() or defineShared()");
+    }
+
+    private void ensureForm() {
+        if (factory != null) {
+            return;
+        }
+        EntityFormDefinition<T> shared = defineShared();
+        if (shared != null) {
+            this.definition = shared;
+            this.factory = shared::createForm;
+            return;
+        }
+        this.factory = define()::build;
         this.form = factory.get();
         configureCreation();
     }
 
     /**
      * Page host of both "New x" and "Edit x" for a shared {@link EntityFormDefinition}, whose body also serves the
-     * sheet host. Declare the route with an optional id, {@code "customers/form/:id?"}: without it the page creates,
-     * with it the page edits the entity found for that id. The permission of each mode is checked on entry
-     * ({@link EntityFormDefinition#mayCreate()}, {@link EntityFormDefinition#mayEdit()}); a user without it, or an
-     * unknown id, is sent to the root. A route that carries no id parameter (the {@code id} query parameter is also
-     * read) simply stays in create mode.
-     * @param definition the shared form body
+     * sheet host. Override it instead of {@link #define()} and declare the route with an optional id,
+     * {@code "customers/form/:id?"}: without it the page creates, with it the page edits the entity found for that
+     * id. The permission of each mode is checked on entry ({@link EntityFormDefinition#mayCreate()},
+     * {@link EntityFormDefinition#mayEdit()}); a user without it, or an unknown id, is sent to the root. A route
+     * that carries no id parameter (the {@code id} query parameter is also read) simply stays in create mode.
+     * @return the shared definition, or {@code null} when the page only creates through {@link #define()}
      */
-    protected EntityFormView(EntityFormDefinition<T> definition) {
-        this.definition = Objects.requireNonNull(definition, "definition must not be null");
-        this.factory = definition::createForm;
+    protected EntityFormDefinition<T> defineShared() {
+        return null;
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        ensureForm();
     }
 
     /**
@@ -89,8 +115,9 @@ public abstract class EntityFormView<T> extends EntityCreationView
     }
 
     /**
-     * Opens the edit page declared with {@link EntityFormDefinition#pages}. A route with an {@code :id} parameter
-     * gets the id as route parameter, any other route gets it as the {@code id} query parameter.
+     * Opens the edit page declared with {@link EntityFormDefinition#pages}: the declared
+     * {@link EntityFormDefinition#editPath edit path} when there is one, else the view's route with the id as route
+     * parameter when it declares {@code :id}, else with the id as the {@code id} query parameter.
      * @param definition the shared form body
      * @param id         the entity id
      * @throws IllegalStateException when no edit page was declared
@@ -101,8 +128,9 @@ public abstract class EntityFormView<T> extends EntityCreationView
             throw new IllegalStateException("No edit page declared: call pages(createView, editView)");
         }
         UI ui = UI.getCurrent();
-        String template = RouteConfiguration.forSessionScope().getTemplate(page).orElse("");
-        if (template.contains(":id")) {
+        if (definition.editPath() != null) {
+            ui.navigate(definition.editPath().replace(":id", id));
+        } else if (RouteConfiguration.forSessionScope().getTemplate(page).orElse("").contains(":id")) {
             ui.navigate(page, new RouteParameters("id", id));
         } else {
             ui.navigate(page, QueryParameters.simple(Map.of("id", id)));
@@ -111,6 +139,7 @@ public abstract class EntityFormView<T> extends EntityCreationView
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
+        ensureForm();
         if (definition == null) {
             return;
         }
@@ -189,7 +218,13 @@ public abstract class EntityFormView<T> extends EntityCreationView
 
     @Override
     protected void onSaved() {
-        getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1));
+        Class<? extends Component> detail = form.detailRoute();
+        Object id = form.savedId();
+        if (detail != null && id != null) {
+            EntityDetailView.navigateTo(detail, id);
+        } else {
+            getUI().ifPresent(ui -> ui.getPage().getHistory().go(-1));
+        }
     }
 
 }

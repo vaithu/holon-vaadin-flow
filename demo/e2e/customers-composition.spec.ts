@@ -65,7 +65,7 @@ for (const platform of platforms) {
         await expect(page.getByRole('button', { name: 'Sort records', exact: true })).toContainText('Outstanding: high to low');
         await expect(firstCard.getByText('€42,600 outstanding', { exact: true })).toBeVisible();
         await firstCard.click();
-        await expect(page).toHaveURL(/crm-customer-detail\?id=/);
+        await expect(page).toHaveURL(/crm-customers\/\d+/);
         await expect(page.locator('.entity-detail .hstrip--summary')).toBeVisible();
         const metrics = page.getByRole('region', { name: 'Key metrics', exact: true });
         const headline = await metrics.getByText('Outstanding', { exact: true }).boundingBox();
@@ -108,7 +108,7 @@ test('desktop keeps sortable columns, selection, summary and split detail', asyn
 
 test('desktop customer detail keeps all hero metrics in one compact row', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto('/crm-customer-detail?id=157');
+    await page.goto('/crm-customers/157');
     const metrics = page.getByRole('region', { name: 'Key metrics', exact: true });
     await expect(metrics).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

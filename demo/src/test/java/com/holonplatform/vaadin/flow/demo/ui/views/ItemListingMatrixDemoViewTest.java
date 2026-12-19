@@ -33,7 +33,7 @@ class ItemListingMatrixDemoViewTest {
         assertEquals(5, matrix.getCurrentPage());
         matrix.getModeSwitch().setValue(false);
         assertTrue(listing.getGrid().isVisible());
-        assertFalse(matrix.getPagination().isVisible());
+        assertTrue(matrix.getPagination().getParent().isEmpty());
     }
 
     @Test

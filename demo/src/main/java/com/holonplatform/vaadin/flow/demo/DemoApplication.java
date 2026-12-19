@@ -64,8 +64,6 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 // The brand is the Aura theme editor's output (--aura-* inputs), pasted into this one file.
 @StyleSheet("context://brand-aura-lime.css")
 @StyleSheet("context://app-shell.css")
-// 5. Segmented Tabs — theme="segmented" variant, ported from a Vaadin 24 custom theme
-//@StyleSheet("context://segmented-tabs.css")
 public class DemoApplication implements AppShellConfigurator {
 
     static void main(String[] args) {

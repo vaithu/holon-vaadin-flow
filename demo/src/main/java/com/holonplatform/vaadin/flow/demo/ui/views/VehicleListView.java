@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.Vehicle;
@@ -10,7 +13,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaMetric;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaPresentation;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaRow;
@@ -30,12 +32,18 @@ public final class VehicleListView extends EntityListView<Vehicle> {
 
     static final String PERM_UPDATE = AccessPolicy.key("vehicles", AccessPolicy.UPDATE);
 
+    private final VehicleService service;
+
     public VehicleListView(VehicleService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityListBuilder<Vehicle> definition(VehicleService service) {
-        return Components.entityList(Vehicle.class, service)
+    @Override
+    protected EntityListBuilder<Vehicle> define() {
+        return Components.entityList(Vehicle.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(VehicleListView.class)
                 .detail(VehicleDetailView.class)
                 .title("Vehicles")
@@ -45,23 +53,29 @@ public final class VehicleListView extends EntityListView<Vehicle> {
                         .headline("Vehicles", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Diesel", VehicleService.FUEL.eq("Diesel"))
-                .filter("Hybrid", VehicleService.FUEL.eq("Hybrid"))
-                .filter("Electric", VehicleService.FUEL.eq("Electric"))
-                .stats(() -> stats(service))
-                .columns("plate", "make", "model", "fuelType")
+                .chips("All", null)
+                .chips("Diesel", VehicleService.FUEL.eq("Diesel"))
+                .chips("Hybrid", VehicleService.FUEL.eq("Hybrid"))
+                .chips("Electric", VehicleService.FUEL.eq("Electric"))
+                .on(DesktopListPresentation.<Vehicle>builder()
+                    .stats(() -> stats(service))
+                    .columns("plate", "make", "model", "fuelType")
+                .build())
+
                 .searchPrompt("Search by plate, make or model…")
-                .phoneSearchPrompt("Search vehicles")
-                .mediaRows(v -> MediaRow.avatar(UIUtils.initials(v.title()), v.title(), v.getPlate(), null, null,
+
+                .on(PhoneListPresentation.<Vehicle>builder()
+                    .mediaRows(v -> MediaRow.avatar(UIUtils.initials(v.title()), v.title(), v.getPlate(), null, null,
                         List.of(new MediaMetric("Year", String.valueOf(v.getModelYear())),
                                 new MediaMetric("Mileage", UIUtils.formatUnits(v.getMileage() == null ? 0 : v.getMileage()) + " km"))),
                         MediaPresentation.THUMBNAIL)
+                    .sortOption("Plate", VehicleService.PLATE.asc())
+                    .sortOption("Make", VehicleService.MAKE.asc())
+                .build())
                 .resultLabel("vehicles")
-                .sortOption("Plate", VehicleService.PLATE.asc())
-                .sortOption("Make", VehicleService.MAKE.asc())
+
                 .layout(l -> l.title().search().filters().caption().rows())
-                .masterRow(v -> new MasterRow(v.title(), v.getPlate(), null, null, v.getFuelType(), null))
+
                 .idOf(Vehicle::getId)
                 .bulkAction(VaadinIcon.MAP_MARKER, "Move to Stockholm", v -> !"Stockholm".equals(v.getLocation()),
                         rows -> rows.forEach(v -> {
@@ -69,24 +83,22 @@ public final class VehicleListView extends EntityListView<Vehicle> {
                             service.save(v);
                         }))
                 .requires(PERM_UPDATE)
-                .create("New vehicle", VehicleFormView.definition(service));
+                .create("New vehicle", new VehicleFormView(service).defineShared());
     }
 
     private static String summary(VehicleService s) {
-        return count(s, "Diesel") + " diesel · " + count(s, "Hybrid") + " hybrid · " + count(s, "Electric")
+        var counts = s.fuelCounts();
+        return counts.of("Diesel") + " diesel · " + counts.of("Hybrid") + " hybrid · " + counts.of("Electric")
                 + " electric";
     }
 
-    private static long count(VehicleService s, String fuel) {
-        return s.count("VehicleService.FUEL.eq(" + fuel + ")", VehicleService.FUEL.eq(fuel));
-    }
-
     private static Component stats(VehicleService s) {
+        var counts = s.fuelCounts();
         return Responsive.statRow(
-                tile("All", String.valueOf(s.count(null)), "vehicles", null),
-                tile("Diesel", String.valueOf(count(s, "Diesel")), "combustion", AccentColor.WARNING),
-                tile("Hybrid", String.valueOf(count(s, "Hybrid")), "mixed drive", AccentColor.INFO),
-                tile("Electric", String.valueOf(count(s, "Electric")), "zero emission", AccentColor.GREEN)).build();
+                tile("All", String.valueOf(counts.total()), "vehicles", null),
+                tile("Diesel", String.valueOf(counts.of("Diesel")), "combustion", AccentColor.WARNING),
+                tile("Hybrid", String.valueOf(counts.of("Hybrid")), "mixed drive", AccentColor.INFO),
+                tile("Electric", String.valueOf(counts.of("Electric")), "zero emission", AccentColor.GREEN)).build();
     }
 
     private static Component tile(String label, String value, String detail, AccentColor accent) {

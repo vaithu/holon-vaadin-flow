@@ -16,23 +16,23 @@ to build a screen, **declare it with the screen builders. Do not assemble layout
 
 - **Screens**: list = `Components.entityList(...)` in an `EntityListView`, detail = `Components.entityDetail(...)` in an `EntityDetailView`,
   create form = `Components.entityForm(...)` in an `EntityFormView`. Always create builders through `Components`; the
-  views declare the screen in a static `definition(service)` method and pass it to the base class,
-  `super(definition(service))`. Each handles phone and desktop.
+  views keep their services as fields and declare the screen by overriding `define()`; a screen built over another
+  calls `new XView(service).define()`. Each handles phone and desktop.
   You never write a phone-only tree.
 - **Colour and status**: use `Highlight.AccentColor` (`SUCCESS`, `WARNING`, `ERROR`, `INFO`, `null` = neutral). Declare a
   status-to-colour `Map` once per entity and reuse it everywhere. Never write a colour literal, a theme colour token or a
   fallback colour in CSS.
 - **Sizes in CSS**: use the `--native-*` tokens for font size, radius and height on phone styles.
-- **Data**: always lazy and chunked through `EntityListBuilder.DataSource` (`fetch(offset, limit, …)` and `count(…)`). A service extends `EntityService<T>` and declares only its search, default sort and `beforeSave`.
+- **Data**: always lazy and chunked through `EntityListBuilder.rows(...)`, `.count(...)` and `.positionOf(...)`, bound to a standalone Spring service's `fetch(offset, limit, text, filter, sort)`, `count(filter)` and `positionOf(...)` over holon-core's `BeanDatastoreHelper` (see `QuotationService`).
   Never `allRowsVisible`, never load all rows.
 - **Formatting**: use `UIUtils` (`formatMoney`, `formatMoneyWhole`, `formatMoneyCompact`, `formatDate`,
   `formatDateShort`, `ago`, `initials`). Do not create per-entity helper classes (`FooUi`, `FooUtils`). `CrmUi.java` and `QuotationsUi.java` in the demo are leftovers that nothing references; do not copy them. Business text such
   as "expires in 3d" is a method on the entity.
 - **Custom blocks**: place your own components with the list builder's `.layout(l -> l.title().add(() -> block).rows())` and the detail
-  builder's `.layout(l -> l.panel("A").add(item -> block).panels())`; see `docs/ui-patterns/list.md` and `detail.md`. Every block must render on every screen size: never hide a block, return an empty `Div`, or
+  builder's `.detailLayout(l -> l.panel("A").add(item -> block).panels())`; see `docs/ui-patterns/list.md` and `detail.md`. Every block must render on every screen size: never hide a block, return an empty `Div`, or
   branch on the view mode inside a block. If a component does not fit a phone, fix the component (a rule in
   `native-look.css`), not the view.
-- **Navigation**: real routes. The list declares `.route(ListView.class)`, `.detail(DetailView.class)` and `.create(label, FormView.class)`; the detail and form derive their back label and target from it (`.list(ListView.definition(service))` on a form). Never an in-place swap.
+- **Navigation**: real routes. The list declares `.route(ListView.class)`, `.detail(DetailView.class)` and `.create(label, FormView.class)`; the detail and form derive their back label and target from it (`.list(new ListView(service).define())` on a form). Never an in-place swap.
 - **Native look**: phone styling lives in `core/src/main/resources/META-INF/resources/native-look.css` only. The rules for
   it are in `.claude/skills/native-mobile-look/SKILL.md`; read that before touching a phone style.
 

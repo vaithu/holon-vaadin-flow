@@ -19,15 +19,19 @@ import com.vaadin.flow.router.Route;
 @Route(value = "product-detail", layout = DemoMainLayout.class)
 public final class ProductDetailView extends EntityDetailView<Product> {
 
+    private final ProductService service;
+
     public ProductDetailView(ProductService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Product> definition(ProductService service) {
-        return Components.entityDetail(ProductsListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb("Catalogue", "Products")
+    @Override
+    protected EntityDetailBuilder<Product> define() {
+        return Components.entityDetail(new ProductsListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Products")
+                .breadcrumbPrefix("Catalogue", "Products")
                 .header(p -> Components.materialHeader()
                         .media(Components.avatar(p.getName()).build())
                         .headline(p.getName())
@@ -41,7 +45,7 @@ public final class ProductDetailView extends EntityDetailView<Product> {
                         (p, header) -> header.actions(Components.button().text("Edit price").icon(VaadinIcon.EDIT)
                                 .tertiary()
                                 .withClickListener(e -> Notification.show("Edit price of " + p.getName())).build()))
-                .content(p -> new Span("Created " + UIUtils.ago(p.getCreatedDate())))
+                .detailBody(p -> new Span("Created " + UIUtils.ago(p.getCreatedDate())))
                 // tabs with your own content: the first tab is the overview above
                 .tab("Activity", p -> new Span("No recent activity for " + p.getName()))
                 .tab("Notes", p -> new Span("No notes yet"));

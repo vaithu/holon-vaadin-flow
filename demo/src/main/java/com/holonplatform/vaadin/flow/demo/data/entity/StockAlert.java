@@ -22,7 +22,7 @@ import java.math.RoundingMode;
 /**
  * Read-only stock alert fixture persisted in the demo database and rendered by {@link ThresholdAlertListing}.
  */
-@Entity(name = "crmstockalert")
+@Entity(name = "stockalert")
 @Table(name = "crm_stock_alert", indexes = @Index(name = "idx_crm_stock_alert_sku", columnList = "sku"))
 public class StockAlert {
 

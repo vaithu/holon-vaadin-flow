@@ -32,7 +32,8 @@
     gap:           6px;
     padding:       3px 10px 3px 8px;
     border-radius: var(--radius-full, 9999px);
-    background:    var(--zinc-100, #eef1f6);
+    /* Tint of the text colour, not --zinc-100: a brand may map that token to a dark border colour (Lime). */
+    background:    color-mix(in srgb, currentColor 10%, transparent);
     font-size:     var(--font-size-sm, 0.75rem);
     font-weight:   500;
     line-height:   1.4;

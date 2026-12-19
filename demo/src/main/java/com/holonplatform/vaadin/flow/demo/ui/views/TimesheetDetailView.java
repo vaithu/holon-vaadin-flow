@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -11,6 +13,8 @@ import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.iyensoft.vaadin.flow.timegrid.WeekGridEditor;
@@ -30,15 +34,23 @@ public final class TimesheetDetailView extends EntityDetailView<Timesheet> {
 
     private static final String APPROVER = "Maria Schmidt";
 
+    private final TimesheetService service;
+
     public TimesheetDetailView(TimesheetService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Timesheet> definition(TimesheetService service) {
-        return Components.entityDetail(TimesheetsListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Time", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<Timesheet> define() {
+        return Components.entityDetail(new TimesheetsListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Timesheets")
+                .masterRowContent(t -> new MasterRow(t.getEmployeeName(),
+                        t.getNumber() + " · " + TimesheetsListView.week(t), TimesheetsListView.hours(t),
+                        TimesheetsListView.STATUS_TONES.get(t.getStatus()), t.getStatus(),
+                        TimesheetsListView.STATUS_TONES.get(t.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Time", IndexView.class),
                         new BreadcrumbsItem("Timesheets", TimesheetsListView.class))
                 .header(t -> Components.materialHeader()
                         .media(Components.avatar(t.getEmployeeName()).build())
@@ -47,7 +59,7 @@ public final class TimesheetDetailView extends EntityDetailView<Timesheet> {
                         .tags(Components.statusBadge(t.getStatus(),
                                 badge(TimesheetsListView.STATUS_TONES.get(t.getStatus()))))
                         .build())
-                .hero(t -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(t -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cells(List.of(
                                 new HeroStrip.Cell("Total", TimesheetsListView.hours(t), null, false,
                                         HeroStrip.ValueVariant.DEFAULT),
@@ -60,10 +72,14 @@ public final class TimesheetDetailView extends EntityDetailView<Timesheet> {
                 .panel("Hours", t -> hoursGrid(service, t))
                 .panel("Notes", t -> Components.keyValueList().asFields()
                         .addItem("Note", t.getNotes() == null ? "—" : t.getNotes()))
-                .tile(VaadinIcon.CHECK, "Approve", t -> decide(service, t, Timesheet.STATUS_APPROVED))
-                .tile(VaadinIcon.CLOSE, "Reject", t -> decide(service, t, Timesheet.STATUS_REJECTED))
+                .on(PhoneDetailPresentation.<Timesheet>builder()
+                    .tile(VaadinIcon.CHECK, "Approve", t -> decide(service, t, Timesheet.STATUS_APPROVED))
+                    .tile(VaadinIcon.CLOSE, "Reject", t -> decide(service, t, Timesheet.STATUS_REJECTED))
+                .build())
+
                 .action("Reject", VaadinIcon.CLOSE, t -> decide(service, t, Timesheet.STATUS_REJECTED))
-                .primaryAction("Approve", VaadinIcon.CHECK, t -> decide(service, t, Timesheet.STATUS_APPROVED));
+                .action(ActionType.PRIMARY, "Approve", VaadinIcon.CHECK,
+                        t -> decide(service, t, Timesheet.STATUS_APPROVED));
     }
 
     private static Component hoursGrid(TimesheetService service, Timesheet t) {

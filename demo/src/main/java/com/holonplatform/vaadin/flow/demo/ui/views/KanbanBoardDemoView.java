@@ -202,13 +202,7 @@ public class KanbanBoardDemoView extends Div {
         var title = new H1("KanbanBoard");
 
         var desc = new Paragraph(
-                "Generic drag-and-drop Kanban board. Cards are draggable between columns; " +
-                "a KanbanMoveHandler validates and persists moves. The board supports " +
-                "card action buttons (Open / Edit / Delete), column action handlers " +
-                "(Options / Add card), comment threads, move audit trail, " +
-                "lazy column data providers, semantic status badges (KanbanStatusBadge), " +
-                "i18n button labels (KanbanI18n), column count providers, " +
-                "move validation (beforeMove hook), and programmatic moveItem / getColumnOf APIs.");
+                "A drag-and-drop board with configurable lanes, card actions, comments, filters and lazy loading.");
 
         var examples = Responsive.flex().column().gapL().build();
 
@@ -1626,7 +1620,6 @@ public class KanbanBoardDemoView extends Div {
                 java.time.ZoneId.systemDefault()).toString();
     }
 }
-
 
 
 

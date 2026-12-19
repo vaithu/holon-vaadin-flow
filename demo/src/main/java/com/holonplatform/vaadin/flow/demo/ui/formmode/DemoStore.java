@@ -19,7 +19,7 @@ import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
  *
  * @param <T> the entity
  */
-public final class DemoStore<T> implements EntityListBuilder.DataSource<T> {
+public final class DemoStore<T> {
 
     private final List<T> rows = new ArrayList<>();
     private final AtomicLong sequence = new AtomicLong(1);
@@ -55,14 +55,23 @@ public final class DemoStore<T> implements EntityListBuilder.DataSource<T> {
         return rows.stream().findFirst();
     }
 
-    @Override
     public synchronized Stream<T> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
         return matching(text).skip(offset).limit(limit).toList().stream();
     }
 
-    @Override
     public synchronized long count(QueryFilter filter) {
         return rows.size();
+    }
+
+    public synchronized Integer positionOf(T item, String text, QueryFilter filter, QuerySort sort) {
+        int index = 0;
+        for (T row : matching(text).toList()) {
+            if (id.apply(row).equals(id.apply(item))) {
+                return index;
+            }
+            index++;
+        }
+        return null;
     }
 
     private Stream<T> matching(String text) {

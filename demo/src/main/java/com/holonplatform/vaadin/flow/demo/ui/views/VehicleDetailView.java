@@ -9,6 +9,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -21,15 +22,20 @@ import com.vaadin.flow.router.Route;
 @Route(value = "vehicles-detail", layout = DemoMainLayout.class)
 public final class VehicleDetailView extends EntityDetailView<Vehicle> {
 
+    private final VehicleService service;
+
     public VehicleDetailView(VehicleService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Vehicle> definition(VehicleService service) {
-        return Components.entityDetail(VehicleListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Operations", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<Vehicle> define() {
+        return Components.entityDetail(new VehicleListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Vehicles")
+                .masterRowContent(v -> new MasterRow(v.title(), v.getPlate(), null, null, v.getFuelType(), null))
+                .breadcrumbPrefix(new BreadcrumbsItem("Operations", IndexView.class),
                         new BreadcrumbsItem("Vehicles", VehicleListView.class))
                 .header(v -> Components.materialHeader()
                         .media(Components.avatar(v.title()).build())
@@ -37,7 +43,7 @@ public final class VehicleDetailView extends EntityDetailView<Vehicle> {
                         .subtitle(new Span(v.getPlate() + " · " + v.getModelYear()))
                         .tags(Components.statusBadge(v.getFuelType()))
                         .build())
-                .hero(VehicleDetailView::hero)
+                .heroStrip(VehicleDetailView::hero)
                 .panel("Vehicle", v -> Components.keyValueList().asFields()
                         .addItem("Plate", display(v.getPlate()))
                         .addItem("Make", display(v.getMake()))
@@ -48,9 +54,9 @@ public final class VehicleDetailView extends EntityDetailView<Vehicle> {
                         .addItem("Assigned to", display(v.getAssignedTo()))
                         .addItem("Location", display(v.getLocation()))
                         .addItem("Notes", display(v.getNotes())))
-                .overviewTab("Overview")
+                .overviewTabLabel("Overview")
                 .tab("Activity", VehicleDetailView::activity)
-                .editForm(VehicleFormView.definition(service));
+                .editFormDefinition(new VehicleFormView(service).defineShared());
     }
 
     private static HeroStrip hero(Vehicle v) {

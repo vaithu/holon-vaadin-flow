@@ -14,7 +14,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 /** One line item of a {@link Quotation}, linked by the quotation number. */
-@Entity(name = "crmquotationline")
+@Entity(name = "quotationline")
 @Table(name = "crm_quotation_line", indexes = @Index(name = "idx_crm_quotation_line_number", columnList = "quotation_number"))
 public class QuotationLine {
 

@@ -1,11 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui;
 
 import com.holonplatform.vaadin.flow.components.AppearanceMenu;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.views.*;
 import com.holonplatform.vaadin.flow.demo.itemgroups.ItemGroupsView;
-import com.iyensoft.vaadin.flow.components.MaterialAppBar;
-import com.iyensoft.vaadin.flow.components.NavModel;
+import com.iyensoft.vaadin.flow.components.SideNavModel;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
 import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.Component;
@@ -37,7 +37,7 @@ public final class DemoMainLayout extends AppLayout {
      * The navigation menu, declared once as data and shared by every UI: the browser renders it (see
      * {@link com.iyensoft.vaadin.flow.components.AppSideNav}), so the server holds no component per entry.
      */
-    private static final NavModel MENU = NavModel.builder()
+    private static final SideNavModel MENU = SideNavModel.builder()
                 .group("Layout & Structure", "icons/nav/layout.svg", g -> g
                         .item("Layout",        LayoutDemoView.class,            VaadinIcon.GRID_V)
                         .item("SplitLayout",   SplitLayoutDemoView.class,       VaadinIcon.SPLIT)
@@ -59,6 +59,7 @@ public final class DemoMainLayout extends AppLayout {
                         .item("CRM Quotations",    QuotationsListView.class,        VaadinIcon.FILE_TEXT)
                         .item("RFQ (sheet)",       RfqListView.class,               VaadinIcon.QUESTION_CIRCLE)
                         .item("Vehicles (page)",   VehicleListView.class,           VaadinIcon.CAR)
+                        .item("Drivers (sheet)",   DriverListView.class,            VaadinIcon.USER_CARD)
                         .item("Timesheets",        TimesheetsListView.class,        VaadinIcon.CLOCK)
                         .item("Contacts (sheet)",  com.holonplatform.vaadin.flow.demo.ui.formmode.ContactsListView.class, VaadinIcon.USER)
                         .item("Employees (page)",  com.holonplatform.vaadin.flow.demo.ui.formmode.EmployeesListView.class, VaadinIcon.USERS)
@@ -89,6 +90,7 @@ public final class DemoMainLayout extends AppLayout {
                 .group("Data & Listings", "icons/nav/table.svg", g -> g
                         .item("Product CRUD (JPA)",      ProductCrudDemoView.class,         VaadinIcon.DATABASE)
                         .item("BeanListing",             BeanListingDemoView.class,         VaadinIcon.TABLE)
+                        .item("ItemListing Matrix",      ItemListingMatrixDemoView.class,   VaadinIcon.TABLE)
                         .item("PropertyListing",         PropertyListingDemoView.class,     VaadinIcon.TABLE)
                         .item("KanbanBoard",             KanbanBoardDemoView.class,         VaadinIcon.TASKS)
                         .item("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY)
@@ -186,6 +188,7 @@ public final class DemoMainLayout extends AppLayout {
                         .item("Accordion",     AccordionDemoView.class,     VaadinIcon.ALIGN_JUSTIFY)
                         .item("LazyComponent", LazyComponentDemoView.class, VaadinIcon.HOURGLASS)
                         .item("Separator",     SeparatorDemoView.class,     VaadinIcon.MINUS)
+                        .item("Dashboard",     DashboardDemoView.class,     VaadinIcon.DASHBOARD)
                         )
                 .group("Patterns", "icons/nav/zap.svg", g -> g
                         .item("ViewComponent", ViewComponentDemoView.class, VaadinIcon.SITEMAP)
@@ -204,6 +207,7 @@ public final class DemoMainLayout extends AppLayout {
         // Mobile behaviour for every view in this shell: global stylesheet, ViewModeContext kept in sync
         // app-wide before any child view builds its content, bottom-navbar marker (addToNavbar(true, ...) below).
         MobileNative.install(this);
+//        StyleSheetSupport.require(this,"brand-aura-lime.css");
 
         // Sidebar nav: one element, rendered in the browser from the shared MENU.
         var nav = Components.appSideNav(MENU)

@@ -18,7 +18,6 @@ package com.iyensoft.vaadin.flow.components.builders;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -28,7 +27,6 @@ import com.iyensoft.vaadin.flow.lines.LineContext;
 import com.iyensoft.vaadin.flow.lines.LineEditor;
 import com.iyensoft.vaadin.flow.lines.LineEditorBuilder;
 import com.iyensoft.vaadin.flow.timegrid.WeekGridEditor;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 
 /**
@@ -39,12 +37,12 @@ import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
  *
  * <pre>
  * Components.entityForm(Product.class, Product::new)
- *         .label("product")
- *         .list("Products", ProductsListView.class)
- *         .nameProperty("name")
- *         .step("Basics", "What you sell", s -&gt; s.avatar().fields("name", "sku"))
- *         .step("Pricing", "Price and stock", s -&gt; s.fields("price", "stock"))
- *         .save(p -&gt; { if (service.exists(p.getSku())) { return "SKU already exists"; } service.save(p); return null; })
+ *         .entityLabel("product")
+ *         .returnToList("Products", ProductsListView.class)
+ *         .entityNameProperty("name")
+ *         .formStep("Basics", "What you sell", s -&gt; s.avatar().fields("name", "sku"))
+ *         .formStep("Pricing", "Price and stock", s -&gt; s.fields("price", "stock"))
+ *         .saveEntity(p -&gt; { if (service.exists(p.getSku())) { return "SKU already exists"; } service.save(p); return null; })
  *         .build();
  * </pre>
  *
@@ -52,7 +50,7 @@ import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
  *
  * @since 12.0.1
  */
-public interface EntityFormBuilder<T> {
+public interface EntityFormBuilder<T> extends EntityFormConfigurator<T, EntityFormBuilder<T>> {
 
     /**
      * Persists the entered entity.
@@ -128,7 +126,7 @@ public interface EntityFormBuilder<T> {
          * Save is refused while a line is invalid.
          *
          * <pre>{@code
-         * .step("Items", "What is quoted", s -> s.lines(
+         * .formStep("Items", "What is quoted", s -> s.lines(
          *         () -> LineEditor.builder(schemas, taxes).discountPolicy(agreements).requireLines(),
          *         q -> LineContext.of(LineContext.COUNTRY, q.getCountry(), LineContext.CUSTOMER, q.getCustomer()),
          *         (q, lines) -> q.setLines(lines.getLines())))
@@ -143,12 +141,25 @@ public interface EntityFormBuilder<T> {
                 BiConsumer<T, LineEditor> into);
 
         /**
+         * Same as {@link #lines(Supplier, Function, BiConsumer)}, and when an existing entity is edited, {@code from}
+         * fills the editor with the entity's stored lines.
+         *
+         * @param editor  configures a new line editor (the form sets its context)
+         * @param context the line context of the entered entity
+         * @param into    copies the lines and totals into the entity before it is saved
+         * @param from    loads the entity's stored lines into the editor, called once the editor is built
+         * @return this
+         */
+        Step<T> lines(Supplier<LineEditorBuilder> editor, Function<T, LineContext> context,
+                BiConsumer<T, LineEditor> into, BiConsumer<T, LineEditor> from);
+
+        /**
          * Adds a weekly hours grid (a row per project, a column per day) below the step's fields. When another field
          * changes, the week is computed again from the entered values and the grid moves to it, keeping the hours.
          * Save is refused while the grid is invalid (more than 24 hours on a day).
          *
          * <pre>{@code
-         * .step("Hours", "", s -> s.weekGrid(
+         * .formStep("Hours", "", s -> s.weekGrid(
          *         () -> WeekGridEditor.create(LocalDate.now()).available(projects),
          *         t -> t.getWeekStart(),
          *         (t, grid) -> t.setHours(grid.hours())))
@@ -197,6 +208,21 @@ public interface EntityFormBuilder<T> {
         boolean save();
 
         /**
+         * @return the detail route of the saved entity, given with {@code list(EntityListBuilder)}; null when the
+         *         form returns to where it came from
+         */
+        default Class<? extends com.vaadin.flow.component.Component> detailRoute() {
+            return null;
+        }
+
+        /**
+         * @return the id of the entity just saved, or null when it is not known
+         */
+        default Object savedId() {
+            return null;
+        }
+
+        /**
          * @return the number of editable (not read-only) properties bound by the field panels of all steps. Toggles
          *         (switches) and choice fields are bound properties and count like any other input
          */
@@ -222,75 +248,8 @@ public interface EntityFormBuilder<T> {
     }
 
     /**
-     * Singular lower-case entity label used in titles and buttons, e.g. "customer".
-     * @param label the label
-     * @return this
-     */
-    EntityFormBuilder<T> label(String label);
-
-    /**
-     * The list screen to return to.
-     * @param title  the list title, shown as back label and breadcrumb
-     * @param target the list route class
-     * @return this
-     */
-    EntityFormBuilder<T> list(String title, Class<? extends Component> target);
-
-    /**
-     * The list screen to return to, taken from its declaration: the title it was given and the
-     * {@linkplain EntityListBuilder#route(Class) route} it declared.
-     * <pre>{@code .list(SuppliersListView.definition(service))}</pre>
-     * @param list the list declaration
-     * @return this
-     */
-    EntityFormBuilder<T> list(EntityListBuilder<?> list);
-
-    /**
-     * Property whose value names the draft in the header and avatar.
-     * @param property the bean property
-     * @return this
-     */
-    EntityFormBuilder<T> nameProperty(String property);
-
-    /**
-     * Initial values of a new entity.
-     * @param defaults sets the defaults
-     * @return this
-     */
-    EntityFormBuilder<T> defaults(Consumer<T> defaults);
-
-    /**
-     * Edits an existing entity instead of creating a new one: the built form is bound to the given bean, and the
-     * {@link #defaults(Consumer) defaults} are not applied.
-     * @param bean the entity to edit
-     * @return this
-     */
-    EntityFormBuilder<T> existing(T bean);
-
-    /**
-     * Progress bar label, "Profile" by default.
-     * @param label the label
-     * @return this
-     */
-    EntityFormBuilder<T> progressLabel(String label);
-
-    /**
-     * Adds a step card.
-     * @param title    the title
-     * @param subtitle the subtitle
-     * @param config   declares the fields
-     * @return this
-     */
-    EntityFormBuilder<T> step(String title, String subtitle, Consumer<Step<T>> config);
-
-    /**
-     * How the entity is saved.
-     * @param saver the saver
-     * @return this
-     */
-    EntityFormBuilder<T> save(Saver<T> saver);
-
-    /**
+     * Builds the form from the declaration. Every call returns a new form with its own bean and inputs, so the
+     * same declaration serves a create page that resets and an edit page that reopens.
      * @return the responsive screen
      */
     Form<T> build();

@@ -5,7 +5,8 @@
  *
  * RESPONSIVE BEHAVIOUR
  * ────────────────────
- *   Mobile  (< 640 px) — columns stack vertically; each column is full-width.
+ *   Mobile  (< 640 px) — columns stack vertically by default. native-look.css
+ *                         presents them as horizontally swipeable lanes on phones.
  *                         Touch targets are 44 px.
  *   Desktop (≥ 640 px) — columns laid out horizontally with horizontal scroll
  *                         and scroll-snap for a native swipe-between-columns feel.
@@ -88,7 +89,7 @@
 
 @media (min-width: 640px) {
     .kanban-board-column {
-        flex: 0 0 18rem;    /* fixed-width on desktop */
+        flex: 1 1 18rem;
         min-width: 14rem;
         width: auto;
         scroll-snap-align: start;

@@ -6,24 +6,8 @@
  */
 
 /* -----------------------------------------------------------------------
- * Theme variants — tint the card with the semantic Aura colour
+ * Custom theme variants — not provided by Aura
  * ----------------------------------------------------------------------- */
-
-vaadin-notification-card[theme~="success"]::part(overlay) {
-    --vaadin-notification-background: color-mix(in srgb, var(--aura-green) 45%, var(--aura-background-color));
-}
-
-vaadin-notification-card[theme~="error"]::part(overlay) {
-    --vaadin-notification-background: color-mix(in srgb, var(--aura-red) 45%, var(--aura-background-color));
-}
-
-vaadin-notification-card[theme~="warning"]::part(overlay) {
-    --vaadin-notification-background: color-mix(in srgb, var(--aura-orange) 45%, var(--aura-background-color));
-}
-
-vaadin-notification-card[theme~="info"]::part(overlay) {
-    --vaadin-notification-background: color-mix(in srgb, var(--aura-blue) 45%, var(--aura-background-color));
-}
 
 vaadin-notification-card[theme~="primary"]::part(overlay) {
     --vaadin-notification-background: color-mix(in srgb, var(--aura-accent-color) 55%, var(--aura-background-color));

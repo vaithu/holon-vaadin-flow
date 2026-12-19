@@ -21,7 +21,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /** One employee's hours for one week, the bean behind the Timesheets list, detail and new views. */
-@Entity(name = "crmtimesheet")
+@Entity(name = "timesheet")
 @Table(name = "crm_timesheet", indexes = @Index(name = "idx_crm_timesheet_number", columnList = "number"))
 public class Timesheet {
 

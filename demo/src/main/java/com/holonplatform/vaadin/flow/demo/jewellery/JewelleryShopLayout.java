@@ -3,7 +3,7 @@ package com.holonplatform.vaadin.flow.demo.jewellery;
 import com.holonplatform.vaadin.flow.components.AppearanceMenu;
 import com.holonplatform.vaadin.flow.demo.ui.views.IndexView;
 import com.iyensoft.vaadin.flow.components.Components;
-import com.iyensoft.vaadin.flow.components.NavModel;
+import com.iyensoft.vaadin.flow.components.SideNavModel;
 import com.iyensoft.vaadin.flow.utils.responsive.MobileNative;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -12,7 +12,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 /** Case-study shell; uses the same navigation components as the main demo. */
 public final class JewelleryShopLayout extends AppLayout {
 
-    private static final NavModel MENU = NavModel.builder()
+    private static final SideNavModel MENU = SideNavModel.builder()
             .group("Atelier jewellery", "icons/nav/folder.svg", g -> g
                     .item("Inventory", JewelleryInventoryView.class, VaadinIcon.GRID_BIG)
                     .item("Collection", JewelleryCollectionView.class, VaadinIcon.CHART)

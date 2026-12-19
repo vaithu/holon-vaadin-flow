@@ -4,7 +4,7 @@ Use `LineEditor` (package `com.iyensoft.vaadin.flow.lines`) for the lines of any
 every document type and country: **the columns, taxes and discounts are data, not code.** A new column, a new tax or a
 customer discount is a new row in your configuration, read once into the editor.
 
-Working example: `DocumentLineService.editor()` in the demo, used by `SalesInvoicesNewView`, `QuotationsNewView` (entry)
+Working example: `DocumentLineService.editor()` in the demo, used by `SalesInvoicesNewView`, `QuotationsFormView` (entry)
 and `SalesInvoiceDetailView`, `QuotationDetailView` (read-only). The configuration is in
 `demo/src/main/resources/line-config-data.sql`.
 
@@ -29,7 +29,7 @@ Declare an items step; the context is read from the values entered in the earlie
 customer swaps the columns and the agreed discounts while keeping the entered lines:
 
 ```java
-.step("Items", "The columns, taxes and discounts follow the country and the customer",
+.formStep("Items", "The columns, taxes and discounts follow the country and the customer",
         s -> s.lines(lines::editor,                                     // a LineEditorBuilder
                 i -> DocumentLineService.context(DocumentLine.INVOICE, i.getCountry(),
                         i.getPlaceOfSupply(), i.getCustomerName(), i.getIssueDate()),
@@ -59,7 +59,7 @@ In the detail, use the same builder with `.readOnly()`: every field is a formatt
 controls are gone, and the totals are computed and shown as when the document was entered.
 
 ```java
-.tab("Line items", i -> lines.viewer(context(i), service.lines(i.getNumber())))
+.detailTab("Line items", i -> lines.viewer(context(i), service.lines(i.getNumber())))
 ```
 
 `viewer` builds `editor().readOnly().context(context).build()` and converts the stored lines with

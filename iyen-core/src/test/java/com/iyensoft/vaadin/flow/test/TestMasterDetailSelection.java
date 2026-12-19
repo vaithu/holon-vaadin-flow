@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -225,6 +229,22 @@ class TestMasterDetailSelection {
     // enableAutoSelect() wires two entry points (a beforeClientResponse callback on
     // attach and a UI-level AfterNavigationListener); both fire on first load, so the
     // layout must resolve the backend exactly once per distinct target.
+
+    @Test
+    void autoSelect_doesNotOverwriteThePreviousNavigationEntry() {
+        layout = spy(layout);
+
+        layout.autoSelect(location(null));
+        layout.autoSelect(location("2"));
+        layout.autoSelect(location("99999"));
+
+        assertEquals(List.of(FIRST, SECOND, FIRST), synced);
+        verify(layout, never()).pushUrlState(any(Product.class));
+        verify(layout, never()).clearUrlState(any(), any());
+
+        layout.selectItem(SECOND);
+        verify(layout).pushUrlState(SECOND);
+    }
 
     @Test
     void autoSelect_plainLocation_selectsFirstOnce_despiteRepeatedEntry() {

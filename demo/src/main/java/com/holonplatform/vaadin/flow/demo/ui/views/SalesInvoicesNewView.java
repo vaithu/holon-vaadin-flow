@@ -23,16 +23,21 @@ import com.vaadin.flow.router.Route;
 @Route(value = "sales-invoices-new", layout = DemoMainLayout.class)
 public final class SalesInvoicesNewView extends EntityFormView<SalesInvoice> {
 
+    private final SalesInvoiceService service;
+    private final DocumentLineService lines;
+
     public SalesInvoicesNewView(SalesInvoiceService service, DocumentLineService lines) {
-        super(definition(service, lines));
+        this.service = service;
+        this.lines = lines;
     }
 
-    static EntityFormBuilder<SalesInvoice> definition(SalesInvoiceService service, DocumentLineService lines) {
+    @Override
+    protected EntityFormBuilder<SalesInvoice> define() {
         return Components.entityForm(SalesInvoice.class, SalesInvoice::new)
-                .label("invoice")
-                .list(SalesInvoicesListView.definition(service))
-                .progressLabel("Invoice")
-                .defaults(i -> {
+                .entityLabel("invoice")
+                .returnToList("Sales invoices", SalesInvoicesListView.class)
+                .stepProgressLabel("Invoice")
+                .initialValues(i -> {
                     i.setStatus(SalesInvoice.STATUS_DRAFT);
                     i.setIssueDate(LocalDate.now());
                     i.setDueDate(LocalDate.now().plusDays(30));
@@ -41,16 +46,16 @@ public final class SalesInvoicesNewView extends EntityFormView<SalesInvoice> {
                     i.setCurrency(DocumentLineService.currencyOf("IN"));
                     i.setPaymentTerms("Net 30");
                 })
-                .step("Customer", "Who is billed and where the goods or services are supplied",
+                .formStep("Customer", "Who is billed and where the goods or services are supplied",
                         s -> s.avatar().fields("customerName", "poNumber")
                                 .choices("country", List.of("IN", "DE", "US"))
                                 .choices("placeOfSupply", List.of("INTRA", "INTER"))
                                 .label("poNumber", "PO number")
                                 .label("placeOfSupply", "Place of supply (India)"))
-                .step("Dates & terms", "When it was issued and when it is due",
+                .formStep("Dates & terms", "When it was issued and when it is due",
                         s -> s.fields("issueDate", "dueDate")
                                 .choices("paymentTerms", List.of("Net 14", "Net 30", "Net 45", "Net 60")))
-                .step("Items", "The columns, taxes and discounts follow the country and the customer",
+                .formStep("Items", "The columns, taxes and discounts follow the country and the customer",
                         s -> s.lines(lines::editor,
                                 i -> DocumentLineService.context(DocumentLine.INVOICE, i.getCountry(),
                                         i.getPlaceOfSupply(), i.getCustomerName(), i.getIssueDate()),
@@ -63,9 +68,9 @@ public final class SalesInvoicesNewView extends EntityFormView<SalesInvoice> {
                                     i.setTotal(result.total());
                                     i.setItemCount(editor.getLines().size());
                                 }))
-                .step("Notes", "Shown on the invoice",
+                .formStep("Notes", "Shown on the invoice",
                         s -> s.fields("notes"))
-                .save(i -> {
+                .saveEntity(i -> {
                     i.setNumber(service.nextNumber());
                     service.save(i);
                     return null;

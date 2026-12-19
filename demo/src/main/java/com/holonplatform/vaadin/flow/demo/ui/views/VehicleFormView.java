@@ -15,20 +15,23 @@ import com.vaadin.flow.router.Route;
 @Route(value = "vehicles/form/:id?", layout = DemoMainLayout.class)
 public final class VehicleFormView extends EntityFormView<Vehicle> {
 
+    private final VehicleService service;
+
     public VehicleFormView(VehicleService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormDefinition<Vehicle> definition(VehicleService service) {
+    @Override
+    protected EntityFormDefinition<Vehicle> defineShared() {
         return EntityFormDefinition.of(Vehicle.class, Vehicle::new, form -> form
-                        .label("vehicle")
-                        .list(VehicleListView.definition(service))
-                        .step("Vehicle", "What it is",
+                        .entityLabel("vehicle")
+                        .returnToList("Vehicles", VehicleListView.class)
+                        .formStep("Vehicle", "What it is",
                                 s -> s.fields("plate", "make", "model", "modelYear")
                                         .choices("fuelType", List.of("Diesel", "Hybrid", "Electric", "Petrol")))
-                        .step("Usage", "Who has it and where",
+                        .formStep("Usage", "Who has it and where",
                                 s -> s.fields("mileage", "assignedTo", "location"))
-                        .step("Purchase", "What it cost",
+                        .formStep("Purchase", "What it cost",
                                 s -> s.fields("purchaseDate", "purchasePrice", "notes")))
                 .resource("vehicles")
                 .load(id -> service.findById(Long.parseLong(id)))

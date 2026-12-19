@@ -57,12 +57,12 @@ for (const platform of platforms) {
           await expect(row).toHaveCSS('outline-style', 'solid');
           await expect(row).toHaveCSS('outline-width', '2px');
           await row.press('Enter');
-          await expect(page).toHaveURL(/(?:crm-customer-detail|jewellery-inventory-item)\?id=/);
+          await expect(page).toHaveURL(/(?:crm-customers\/\d+|jewellery-inventory-item\?id=)/);
           await page.goto(route);
           await expect(row).toBeVisible();
           await row.focus();
           await row.press('Space');
-          await expect(page).toHaveURL(/(?:crm-customer-detail|jewellery-inventory-item)\?id=/);
+          await expect(page).toHaveURL(/(?:crm-customers\/\d+|jewellery-inventory-item\?id=)/);
         }
       });
     }
@@ -90,7 +90,7 @@ for (const platform of platforms) {
         await expect(page).toHaveScreenshot(`pressed-${platform.name}-${brand}.png`,
           { animations: 'disabled', maxDiffPixelRatio: 0.01 });
         await page.mouse.up();
-        await expect(page).toHaveURL(/crm-customer-detail\?id=/);
+        await expect(page).toHaveURL(/crm-customers\/\d+/);
       });
     }
   });

@@ -12,7 +12,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.dependency.JsModule;
 
 /**
- * The application navigation drawer, rendered in the browser from a shared {@link NavModel}.
+ * The application navigation drawer, rendered in the browser from a shared {@link SideNavModel}.
  * <p>
  * It is a drop-in for the drawer content that {@code SideNavBuilder#buildWrapper()} produces: the same look
  * ({@code menu.css}, the collapsed icon rail), a filter field, the official
@@ -42,7 +42,7 @@ public class AppSideNav extends Component implements HasStyle {
      * Creates the navigation for a menu.
      * @param model the menu; share one instance between UIs (not null)
      */
-    public AppSideNav(NavModel model) {
+    public AppSideNav(SideNavModel model) {
         StyleSheetSupport.require(this, "menu.css");
         addClassName("sidenav-host");
         getElement().setProperty("model", Objects.requireNonNull(model, "model must not be null").json());

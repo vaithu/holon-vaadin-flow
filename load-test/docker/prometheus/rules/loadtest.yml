@@ -1,0 +1,101 @@
+groups:
+  # Container resource usage per docker compose service (cAdvisor, profile "host-metrics").
+  - name: loadtest-containers
+    rules:
+      - record: service:container_cpu_usage:cores
+        expr: |
+          label_replace(
+            sum by (container_label_com_docker_compose_service) (
+              rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_service!=""}[1m])
+            ),
+            "service", "$1", "container_label_com_docker_compose_service", "(.+)")
+      - record: service:container_cpu_limit:cores
+        expr: |
+          label_replace(
+            sum by (container_label_com_docker_compose_service) (
+              container_spec_cpu_quota{container_label_com_docker_compose_service!=""}
+                / container_spec_cpu_period{container_label_com_docker_compose_service!=""}
+            ),
+            "service", "$1", "container_label_com_docker_compose_service", "(.+)")
+      - record: service:container_memory_working_set:bytes
+        expr: |
+          label_replace(
+            sum by (container_label_com_docker_compose_service) (
+              container_memory_working_set_bytes{container_label_com_docker_compose_service!=""}
+            ),
+            "service", "$1", "container_label_com_docker_compose_service", "(.+)")
+
+  # A saturated load generator produces misleading results (spec §9): flag it during the run.
+  - name: loadtest-generator-health
+    rules:
+      - alert: LoadGeneratorCpuSaturated
+        expr: |
+          sum by (service) (service:container_cpu_usage:cores{service="k6"})
+            / sum by (service) (service:container_cpu_limit:cores{service="k6"}) > 0.85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: k6 load generator is using more than 85% of its CPU limit
+          description: Response times measured while the generator is CPU-bound are not trustworthy. Add workers or raise K6_CPUS.
+      - alert: LoadGeneratorDroppingIterations
+        expr: sum(increase(k6_dropped_iterations_total[1m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: k6 could not start all scheduled iterations
+          description: The arrival-rate executor ran out of VUs or CPU; the requested load was not generated.
+      - alert: HostCpuSaturated
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) > 0.90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Docker host CPU above 90%
+          description: When the load generator and the application share a host, results reflect host contention.
+
+  - name: loadtest-application
+    rules:
+      - alert: VaadinApplicationErrors
+        expr: sum(increase(k6_vaadin_app_errors_total[1m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: Vaadin application errors detected in UIDL responses
+      - alert: PlatformComponentDown
+        expr: up{job=~"prometheus|otel-collector"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Platform component {{ $labels.job }} is not reachable"
+
+  # Server-side bottlenecks reported by loadtest-spring-boot-starter (docs/instrumentation.md).
+  - name: loadtest-instrumentation
+    rules:
+      - alert: DatabaseConnectionsNearLimit
+        expr: |
+          sum by (application) (db_server_connections)
+            / max by (application) (db_server_connections_max) > 0.85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.application }}: database server above 85% of max_connections"
+          description: New connections will soon be refused; check pool sizes across application instances.
+      - alert: DatabaseLockWaits
+        expr: max by (application) (db_server_lock_waits) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.application }}: sessions waiting on database locks"
+          description: Lock contention serializes transactions; see the topStatements evidence and pg_stat_activity.
+      - alert: ConnectionPoolExhausted
+        expr: max by (application, pool) (hikaricp_connections_pending) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.application }}: threads waiting for a pooled connection ({{ $labels.pool }})"
+          description: Request latency now includes pool wait time; raise the pool size or reduce query time.

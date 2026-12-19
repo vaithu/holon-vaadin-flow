@@ -22,8 +22,8 @@ Take a thread dump during a hang (`jcmd <pid> Thread.print` or `jstack`). Look f
 
 Priority order:
 
-1. **Hard page-size cap** in `EntityListBuilder.DataSource` and `EntityService`. Clamp `limit` (e.g. 200) and reject unbounded fetches.
-2. **Default query timeout** in `EntityService`. Apply a statement timeout to every Datastore call and show a friendly notification on timeout.
+1. **Hard page-size cap** in `EntityListBuilder` and the entity services. Clamp `limit` (e.g. 200) and reject unbounded fetches.
+2. **Default query timeout** in the entity services. Apply a statement timeout to every Datastore call and show a friendly notification on timeout.
 3. **Async helper**, e.g. `UIUtils.runAsync(ui, task, onResult)`, on a bounded executor. Wraps `ui.access` and handles errors. Use it for exports and reports.
 4. **Slow-request watchdog.** A `VaadinServiceInitListener` that logs and meters requests over N seconds, including a thread dump of the offender.
 5. **Bulkhead executors.** Separate bounded pools for exports, reports and AI calls. Reject or queue when full and show "busy, try again".

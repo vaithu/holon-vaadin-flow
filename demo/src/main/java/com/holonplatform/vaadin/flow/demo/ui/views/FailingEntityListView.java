@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.stream.Stream;
 
 import com.holonplatform.core.query.QueryFilter;
@@ -21,25 +24,25 @@ import com.vaadin.flow.router.Route;
 @Route(value = "failing-entities", layout = DemoMainLayout.class)
 public final class FailingEntityListView extends EntityListView<Supplier> {
 
-    private static final EntityListBuilder.DataSource<Supplier> FAILING = new EntityListBuilder.DataSource<>() {
-        @Override
-        public Stream<Supplier> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-            throw new IllegalStateException("503");
-        }
+    private static Stream<Supplier> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        throw new IllegalStateException("503");
+    }
 
-        @Override
-        public long count(QueryFilter filter) {
-            throw new IllegalStateException("503");
-        }
-    };
+    private static long count(QueryFilter filter) {
+        throw new IllegalStateException("503");
+    }
 
-    public FailingEntityListView() {
-        super(Components.entityList(Supplier.class, FAILING)
+    @Override
+    protected EntityListBuilder<Supplier> define() {
+        return Components.entityList(Supplier.class)
+                .rows(FailingEntityListView::fetch)
+                .count(FailingEntityListView::count)
+                .positionOf((item, text, filter, sort) -> null)
                 .route(FailingEntityListView.class)
                 .title("Contacts")
                 .errorDetail(error -> "GET /v1/contacts → " + error.getMessage())
-                .columns("name", "city")
-                .phoneRow(s -> new PhoneRow("C", s.getName(), s.getCity(), "", null))
-                .idOf(Supplier::getId));
+                .on(DesktopListPresentation.<Supplier>builder().columns("name", "city").build())
+                .on(PhoneListPresentation.<Supplier>builder().row(s -> new PhoneRow("C", s.getName(), s.getCity(), "", null)).build())
+                .idOf(Supplier::getId);
     }
 }

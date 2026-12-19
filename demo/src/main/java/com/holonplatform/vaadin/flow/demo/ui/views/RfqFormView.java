@@ -14,19 +14,22 @@ import com.vaadin.flow.router.Route;
 @Route(value = "rfq/form/:id?", layout = DemoMainLayout.class)
 public final class RfqFormView extends EntityFormView<RequestForQuotation> {
 
+    private final RfqService service;
+
     public RfqFormView(RfqService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormDefinition<RequestForQuotation> definition(RfqService service) {
+    @Override
+    protected EntityFormDefinition<RequestForQuotation> defineShared() {
         return EntityFormDefinition.of(RequestForQuotation.class, RequestForQuotation::new, form -> form
-                        .label("RFQ")
-                        .list(RfqListView.definition(service))
-                        .defaults(r -> r.setStatus(RequestForQuotation.STATUS_DRAFT))
-                        .step("Request", "What you are asking for",
+                        .entityLabel("RFQ")
+                        .returnToList("Requests for quotation", RfqListView.class)
+                        .initialValues(r -> r.setStatus(RequestForQuotation.STATUS_DRAFT))
+                        .formStep("Request", "What you are asking for",
                                 s -> s.fields("title", "responseDeadline", "budget")
                                         .choices("currency", List.of("EUR", "USD", "GBP")))
-                        .step("Supplier", "Who should answer",
+                        .formStep("Supplier", "Who should answer",
                                 s -> s.fields("supplierName", "contact", "email", "owner", "notes")))
                 .resource("rfq")
                 .load(id -> service.findById(Long.parseLong(id)))

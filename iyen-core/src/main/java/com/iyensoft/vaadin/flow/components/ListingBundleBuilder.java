@@ -2,13 +2,15 @@
 package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
+import com.vaadin.flow.function.SerializableFunction;
 
 /**
  * Fluent builder that assembles a {@link ListingBundle} — a fully pre-wired set of
  * {@link BeanListing}, {@link ItemListingPaginationBar}, {@link ItemListingPageSizeSelector},
  * an optional search field, and an optional filter panel — in a single chained call.
  *
- * <p>All build-time configuration methods are inherited from {@link ListingBundleConfigurer}.
+ * <p>Most build-time configuration methods are inherited from {@link ListingBundleConfigurer};
+ * matrix headings and rendered-column values are specific to bean listings.
  * Post-build accessors and mutations are inherited from {@link ListingBundleConfigurator}.
  * The terminal operation is {@link #build()}, returning a fully wired {@link ListingBundle}.</p>
  *
@@ -24,6 +26,15 @@ import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
 public interface ListingBundleBuilder<T> extends
         ListingBundleConfigurer<T, ListingBundleBuilder<T>>,
         ComponentBuilder<ListingBundle<T>, ListingBundleBuilder<T>> {
+
+    /** Supplies the heading for each record column when matrix view is enabled. */
+    ListingBundleBuilder<T> matrixHeading(SerializableFunction<T, String> heading);
+
+    /**
+     * Supplies plain text for a column whose Grid renderer cannot be represented as text automatically.
+     * The key is the bean property name.
+     */
+    ListingBundleBuilder<T> matrixValue(String property, SerializableFunction<T, String> presenter);
 
     // ── Backward-compatible type aliases ─────────────────────────────────────
     // These extend the canonical types in ListingBundleConfigurer so that

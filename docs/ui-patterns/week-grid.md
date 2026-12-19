@@ -6,7 +6,7 @@ sizes: seven day columns on desktop, a day strip with the selected day's cell on
 ## In a form
 
 ```java
-.step("Hours", "Hours per project and day",
+.formStep("Hours", "Hours per project and day",
         s -> s.weekGrid(() -> WeekGridEditor.create(LocalDate.now())
                         .available(projects),           // Rows offered by "Add a project"
                 Timesheet::getWeekStart,                 // the grid follows the week field
@@ -18,7 +18,7 @@ The step blocks saving when a day exceeds 24 hours (`validate()`).
 ## In a detail
 
 ```java
-.panel("Hours", t -> WeekGridEditor.create(t.getWeekStart()).rows(rows).hours(hours).readOnly())
+.detailPanel("Hours", t -> WeekGridEditor.create(t.getWeekStart()).rows(rows).hours(hours).readOnly())
 ```
 
 Working example: `TimesheetsListView`, `TimesheetsNewView`, `TimesheetDetailView` in the demo. Styling is in

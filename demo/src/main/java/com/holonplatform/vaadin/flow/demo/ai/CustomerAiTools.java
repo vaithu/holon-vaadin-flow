@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.vaadin.flow.ai.datastore.AITool;
 import com.holonplatform.vaadin.flow.demo.data.entity.Customer;
+import com.holonplatform.vaadin.flow.demo.data.entity.CustomerModel;
 import com.holonplatform.vaadin.flow.demo.data.service.CustomerService;
 import com.vaadin.flow.component.ai.provider.ToolException;
 
@@ -122,7 +123,7 @@ public final class CustomerAiTools {
                 if (!STATUSES.contains(to)) {
                     throw new ToolException("Unknown status " + to + ". Allowed: " + STATUSES);
                 }
-                QueryFilter from = CustomerService.STATUS.eq(text(args, "fromStatus"));
+                QueryFilter from = CustomerModel.STATUS.eq(text(args, "fromStatus"));
                 List<Customer> matches = customers.fetch(0, BULK_LIMIT, text(args, "text"), from, null).toList();
                 matches.forEach(c -> {
                     c.setStatus(to);
@@ -144,7 +145,7 @@ public final class CustomerAiTools {
 
     private static QueryFilter statusFilter(JsonNode args) {
         String status = text(args, "status");
-        return status.isBlank() ? null : CustomerService.STATUS.eq(status);
+        return status.isBlank() ? null : CustomerModel.STATUS.eq(status);
     }
 
     private static String describe(Customer c) {

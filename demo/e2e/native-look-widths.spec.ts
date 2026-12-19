@@ -180,7 +180,7 @@ for (const platform of PLATFORMS) {
 
       await open('/crm-customers', 'list');
       const list = await measure.list();
-      await open('/crm-customer-detail?id=5', 'detail');
+      await open('/crm-customers/5', 'detail');
       const detail = await measure.detail();
       await open('/crm-customers-new', 'form');
       const form = await measure.form();
@@ -200,7 +200,7 @@ for (const platform of PLATFORMS) {
     });
 
     test('detail keeps its gutter and cards start on it', async ({ page }) => {
-      await page.goto('/crm-customer-detail?id=5', { waitUntil: 'domcontentloaded' });
+      await page.goto('/crm-customers/5', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('.entity-detail')).toBeVisible({ timeout: 30_000 });
       for (const width of WIDTHS) {
         await settle(page, width);

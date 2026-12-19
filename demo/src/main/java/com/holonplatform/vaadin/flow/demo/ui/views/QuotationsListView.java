@@ -1,11 +1,15 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.Quotation;
+import com.holonplatform.vaadin.flow.demo.data.entity.QuotationModel;
 import com.holonplatform.vaadin.flow.demo.data.service.QuotationService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -13,7 +17,6 @@ import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -38,13 +41,19 @@ public final class QuotationsListView extends EntityListView<Quotation> {
             Quotation.STATUS_SENT, AccentColor.INFO, Quotation.STATUS_REJECTED, AccentColor.ERROR,
             Quotation.STATUS_EXPIRED, AccentColor.WARNING);
 
+    private final QuotationService service;
+
     public QuotationsListView(QuotationService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** The quotation list declaration, shared with {@link QuotationDetailView} for its master pane. */
-    static EntityListBuilder<Quotation> definition(QuotationService service) {
-        return Components.entityList(Quotation.class, service)
+    @Override
+    protected EntityListBuilder<Quotation> define() {
+        return Components.entityList(Quotation.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(QuotationsListView.class)
                 .detail(QuotationDetailView.class)
                 .title("Quotations")
@@ -53,29 +62,30 @@ public final class QuotationsListView extends EntityListView<Quotation> {
                         .headline("Quotations", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Draft", QuotationService.STATUS.eq(Quotation.STATUS_DRAFT))
-                .filter("Sent", QuotationService.STATUS.eq(Quotation.STATUS_SENT))
-                .filter("Accepted", QuotationService.STATUS.eq(Quotation.STATUS_ACCEPTED))
-                .filter("Rejected", QuotationService.STATUS.eq(Quotation.STATUS_REJECTED))
-                .filter("Expired", QuotationService.STATUS.eq(Quotation.STATUS_EXPIRED))
-                .stats(() -> stats(service))
-                .columns("number", "customerName", "status", "issueDate", "validUntil", "owner", "total")
-                .columnHeader("number", "Quote")
-                .columnHeader("customerName", "Customer")
-                .columnHeader("issueDate", "Issued")
-                .columnHeader("validUntil", "Valid until")
+                .chips("All", null)
+                .chips("Draft", QuotationModel.STATUS.eq(Quotation.STATUS_DRAFT))
+                .chips("Sent", QuotationModel.STATUS.eq(Quotation.STATUS_SENT))
+                .chips("Accepted", QuotationModel.STATUS.eq(Quotation.STATUS_ACCEPTED))
+                .chips("Rejected", QuotationModel.STATUS.eq(Quotation.STATUS_REJECTED))
+                .chips("Expired", QuotationModel.STATUS.eq(Quotation.STATUS_EXPIRED))
+                .on(DesktopListPresentation.<Quotation>builder()
+                    .stats(() -> stats(service))
+                    .columns(List.of(QuotationModel.NUMBER, QuotationModel.CUSTOMER, QuotationModel.STATUS,
+                        QuotationModel.ISSUE_DATE, QuotationModel.VALID_UNTIL, QuotationModel.OWNER,
+                        QuotationModel.TOTAL))
+                    .columnStyler(QuotationsListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by quote number or customer…")
-                .columnStyler(QuotationsListView::styleColumns)
-                .phoneSearchPrompt("Search quotations")
-                .phoneRow(q -> new PhoneRow(UIUtils.initials(q.getCustomerName()), q.getCustomerName(),
+
+                .on(PhoneListPresentation.<Quotation>builder()
+                    .row(q -> new PhoneRow(UIUtils.initials(q.getCustomerName()), q.getCustomerName(),
                         q.getNumber() + " · " + q.validity(), UIUtils.formatMoneyWhole(q.getTotal(), q.getCurrency()),
                         amountTone(q)))
-                .masterRow(q -> new MasterRow(q.getCustomerName(),
-                        q.getNumber() + " · " + q.validity(), UIUtils.formatMoney(q.getTotal(), q.getCurrency()),
-                        amountTone(q), q.getStatus(), STATUS_TONES.get(q.getStatus())))
+                .build())
+
                 .idOf(Quotation::getId)
-                .create("New quotation", QuotationsNewView.class);
+                .create("New quotation", QuotationsFormView.class);
     }
 
     /** The amount takes the outcome colour; an offer about to expire is flagged. */
@@ -91,18 +101,27 @@ public final class QuotationsListView extends EntityListView<Quotation> {
     }
 
     private static String summary(QuotationService service) {
-        return service.count("QuotationService.STATUS.eq(Quotation.STATUS_SENT)", QuotationService.STATUS.eq(Quotation.STATUS_SENT)) + " awaiting reply · "
-                + service.count("QuotationService.STATUS.eq(Quotation.STATUS_DRAFT)", QuotationService.STATUS.eq(Quotation.STATUS_DRAFT)) + " drafts · "
-                + service.count("QuotationService.STATUS.eq(Quotation.STATUS_ACCEPTED)", QuotationService.STATUS.eq(Quotation.STATUS_ACCEPTED)) + " won";
+        var by = service.statusSummary();
+        return count(by, Quotation.STATUS_SENT) + " awaiting reply · " + count(by, Quotation.STATUS_DRAFT)
+                + " drafts · " + count(by, Quotation.STATUS_ACCEPTED) + " won";
+    }
+
+    private static long count(Map<String, QuotationService.StatusTotal> by, String status) {
+        return by.getOrDefault(status, QuotationService.StatusTotal.NONE).count();
+    }
+
+    private static BigDecimal total(Map<String, QuotationService.StatusTotal> by, String status) {
+        return by.getOrDefault(status, QuotationService.StatusTotal.NONE).total();
     }
 
     private static Component stats(QuotationService service) {
-        long sent = service.count("QuotationService.STATUS.eq(Quotation.STATUS_SENT)", QuotationService.STATUS.eq(Quotation.STATUS_SENT));
-        long accepted = service.count("QuotationService.STATUS.eq(Quotation.STATUS_ACCEPTED)", QuotationService.STATUS.eq(Quotation.STATUS_ACCEPTED));
-        long rejected = service.count("QuotationService.STATUS.eq(Quotation.STATUS_REJECTED)", QuotationService.STATUS.eq(Quotation.STATUS_REJECTED));
-        long drafts = service.count("QuotationService.STATUS.eq(Quotation.STATUS_DRAFT)", QuotationService.STATUS.eq(Quotation.STATUS_DRAFT));
-        BigDecimal pipeline = service.totalOf(Quotation.STATUS_SENT);
-        BigDecimal won = service.totalOf(Quotation.STATUS_ACCEPTED);
+        var by = service.statusSummary();
+        long sent = count(by, Quotation.STATUS_SENT);
+        long accepted = count(by, Quotation.STATUS_ACCEPTED);
+        long rejected = count(by, Quotation.STATUS_REJECTED);
+        long drafts = count(by, Quotation.STATUS_DRAFT);
+        BigDecimal pipeline = total(by, Quotation.STATUS_SENT);
+        BigDecimal won = total(by, Quotation.STATUS_ACCEPTED);
         long decided = accepted + rejected;
         String winRate = decided == 0 ? "—" : String.format("%d%%", Math.round(accepted * 100.0 / decided));
         return Responsive.statRow(

@@ -32,7 +32,6 @@ import com.holonplatform.vaadin.flow.components.builders.PropertyListingBuilder;
 import com.holonplatform.vaadin.flow.components.builders.PropertyListingBuilder.DatastorePropertyListingBuilder;
 import com.holonplatform.vaadin.flow.components.events.GroupValueChangeEvent;
 import com.holonplatform.vaadin.flow.data.DatastoreDataProvider;
-import com.holonplatform.vaadin.flow.data.DatastoreLazyDataProvider;
 import com.holonplatform.vaadin.flow.internal.components.support.ItemListingColumn;
 import com.holonplatform.vaadin.flow.internal.components.support.ItemListingColumn.SortMode;
 import com.vaadin.flow.component.Component;
@@ -571,9 +570,12 @@ public class DefaultPropertyListing extends AbstractItemListing<PropertyBox, Pro
 		 */
 		@Override
 		public DatastorePropertyListingBuilder lazyDataSource(Datastore datastore, DataTarget<?> target) {
-			final DatastoreLazyDataProvider<PropertyBox, QueryFilter> datastoreDataProvider = DatastoreLazyDataProvider
+			final DatastoreDataProvider<PropertyBox, QueryFilter> datastoreDataProvider = DatastoreDataProvider
 					.create(datastore, target, getInstance().getPropertySet());
-			getInstance().setItems(datastoreDataProvider);
+			// Fetch-only binding with unknown item count: no COUNT query is ever issued
+			getInstance().setItems(query -> datastoreDataProvider.fetch(new com.vaadin.flow.data.provider.Query<>(
+					query.getOffset(), query.getLimit(), query.getSortOrders(), query.getInMemorySorting(), null)))
+					.setItemCountUnknown();
 			return new DefaultDatastoreLazyPropertyListingBuilder(this, datastoreDataProvider);
 		}
 
@@ -660,10 +662,10 @@ public class DefaultPropertyListing extends AbstractItemListing<PropertyBox, Pro
 
 	public static class DefaultDatastoreLazyPropertyListingBuilder extends AbstractDatastorePropertyListingBuilder {
 
-        private final DatastoreLazyDataProvider<PropertyBox, QueryFilter> datastoreDataProvider;
+        private final DatastoreDataProvider<PropertyBox, QueryFilter> datastoreDataProvider;
 
 		public DefaultDatastoreLazyPropertyListingBuilder(DefaultPropertyListingBuilder builder,
-													  DatastoreLazyDataProvider<PropertyBox, QueryFilter> datastoreDataProvider) {
+													  DatastoreDataProvider<PropertyBox, QueryFilter> datastoreDataProvider) {
 			super(builder);
             this.datastoreDataProvider = datastoreDataProvider;
 		}

@@ -1,7 +1,7 @@
-# Pattern: create form
+﻿# Pattern: create form
 
 **Use when** the user wants to create (or edit) a record in steps. **Builder:** `EntityFormBuilder` inside an
-`EntityFormView`. **Working example:** `demo/.../ui/views/QuotationsNewView.java`.
+`EntityFormView`. **Working example:** `demo/.../ui/views/QuotationsFormView.java`.
 **Test:** `demo/e2e/quotations-screens.spec.ts`.
 
 The framework renders the form through `EntityCreationForm`: a back link, a title, a draft tag, every step open as a
@@ -18,21 +18,24 @@ The current image remains intact on rejection; resetting to initials removes the
 Saver rejections and line/week validation errors use a persistent, dismissible error notification.
 
 ```java
-@Route(value = "quotations-new", layout = DemoMainLayout.class)
-public final class QuotationsNewView extends EntityFormView<Quotation> {
-    public QuotationsNewView(QuotationService service) {
-        super(definition(service));
+@Route(value = "quotations/new", layout = DemoMainLayout.class)
+public final class QuotationsFormView extends EntityFormView<Quotation> {
+    private final QuotationService service;
+
+    public QuotationsFormView(QuotationService service) {
+        this.service = service;
     }
 
-    static EntityFormBuilder<Quotation> definition(QuotationService service) {
+    @Override
+    protected EntityFormBuilder<Quotation> define() {
         return Components.entityForm(Quotation.class, Quotation::new)
-            .label("quotation")
-            .list(QuotationsListView.definition(service))                     // title and route of the list: where Back and Discard return to
-            .defaults(q -> { q.setStatus(Quotation.STATUS_DRAFT); q.setIssueDate(LocalDate.now()); … })
-            .step("Customer", "Who the offer is for", s -> s.avatar().fields("customerName", "contact", "email"))
-            .step("Terms", "When it expires", s -> s.fields("issueDate", "validUntil")
+            .entityLabel("quotation")
+            .returnToList("Quotations", QuotationsListView.class)             // form owns its back label and destination
+            .initialValues(q -> { q.setStatus(Quotation.STATUS_DRAFT); q.setIssueDate(LocalDate.now()); … })
+            .formStep("Customer", "Who the offer is for", s -> s.avatar().fields("customerName", "contact", "email"))
+            .formStep("Terms", "When it expires", s -> s.fields("issueDate", "validUntil")
                     .choices("paymentTerms", List.of("Net 14", "Net 30", "Net 45")))
-            .save(q -> { q.setNumber(service.nextNumber()); service.save(q); return null; });  // return a message to reject
+            .saveEntity(q -> { q.setNumber(service.nextNumber()); service.save(q); return null; });  // return a message to reject
     }
 }
 ```
@@ -53,7 +56,7 @@ on a route with an optional id, `@Route("customers/form/:id?")`: no id creates, 
 | an on/off switch | `s.toggle("property", "Label")` |
 | an avatar picker at the top of a step | `s.avatar()` |
 | line items (quotation, invoice lines) with country-specific columns and taxes | `s.lines(...)`, see [lines.md](lines.md) |
-| reject a save with a message | return the message from `.save(...)`; return `null` to succeed |
+| reject a save with a message | return the message from `.saveEntity(...)`; return `null` to succeed |
 | a form with its own layout | pass an `EntityFormPanel` to `EntityCreationView` instead of using the builder |
 
 ## Don't
@@ -62,7 +65,7 @@ Don't collapse steps on phone, don't restyle the fields for phone, and don't bui
 
 ## More options
 
-`.progressLabel(text)` names the progress shown on the form, and `.nameProperty(property)` says which property names the
+`.stepProgressLabel(text)` names the progress shown on the form, and `.entityNameProperty(property)` says which property names the
 record in the title. Line items (child rows) are a step of their own: `s.lines(builder, context, beforeSave)`, see
 [lines.md](lines.md).
 

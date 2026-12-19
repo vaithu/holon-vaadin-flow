@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
+
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.PayrollRun;
@@ -11,6 +13,8 @@ import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.Component;
@@ -27,15 +31,24 @@ import com.vaadin.flow.router.Route;
 @Route(value = "payroll-detail", layout = DemoMainLayout.class)
 public final class PayrollDetailView extends EntityDetailView<PayrollRun> {
 
+    private final PayrollService service;
+
     public PayrollDetailView(PayrollService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<PayrollRun> definition(PayrollService service) {
-        return Components.entityDetail(PayrollListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Time", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<PayrollRun> define() {
+        return Components.entityDetail(new PayrollListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Payroll")
+                .masterRowContent(r -> new MasterRow(PayrollListView.period(r),
+                        r.getNumber() + " · " + r.getEmployees() + " employees",
+                        UIUtils.formatMoney(r.getGrossPay(), "EUR"),
+                        PayrollListView.STATUS_TONES.get(r.getStatus()), r.getStatus(),
+                        PayrollListView.STATUS_TONES.get(r.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Time", IndexView.class),
                         new BreadcrumbsItem("Payroll", PayrollListView.class))
                 .header(r -> Components.materialHeader()
                         .headline(PayrollListView.period(r))
@@ -43,7 +56,7 @@ public final class PayrollDetailView extends EntityDetailView<PayrollRun> {
                         .tags(Components.statusBadge(r.getStatus(), PayrollRun.STATUS_PAID.equals(r.getStatus())
                                 ? StatusBadge.Variant.SUCCESS : StatusBadge.Variant.DEFAULT))
                         .build())
-                .hero(r -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(r -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cells(List.of(
                                 new HeroStrip.Cell("Gross pay", UIUtils.formatMoney(r.getGrossPay(), "EUR"), null, false,
                                         HeroStrip.ValueVariant.DEFAULT),
@@ -53,8 +66,8 @@ public final class PayrollDetailView extends EntityDetailView<PayrollRun> {
                                         HeroStrip.ValueVariant.DEFAULT)))
                         .build())
                 .panel("Payslips", r -> payslips(service, r))
-                .primaryAction("Mark paid", VaadinIcon.CHECK, r -> markPaid(service, r))
-                .tile(VaadinIcon.CHECK, "Mark paid", r -> markPaid(service, r));
+                .action(ActionType.PRIMARY, "Mark paid", VaadinIcon.CHECK, r -> markPaid(service, r))
+                .on(PhoneDetailPresentation.<PayrollRun>builder().tile(VaadinIcon.CHECK, "Mark paid", r -> markPaid(service, r)).build());
     }
 
     private static Component payslips(PayrollService service, PayrollRun r) {

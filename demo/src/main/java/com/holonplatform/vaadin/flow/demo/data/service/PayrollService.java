@@ -6,66 +6,105 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
+import com.holonplatform.core.datastore.beans.BeanDatastoreHelper;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.StringProperty;
-import com.holonplatform.core.query.BeanProjection;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.demo.data.entity.PayrollRun;
 import com.holonplatform.vaadin.flow.demo.data.entity.Timesheet;
+import com.iyensoft.vaadin.flow.components.AccessPolicy;
 
-/** Datastore-backed access to {@link PayrollRun}, and the pay of each employee for a week. */
+/**
+ * Database access for {@link PayrollRun}: lazy chunked reads, counts, saving and the payslips computed from approved
+ * timesheets. Standalone Spring service over {@link BeanDatastoreHelper}.
+ */
 @Service
-public class PayrollService extends EntityService<PayrollRun> {
+@Transactional(readOnly = true)
+public class PayrollService {
 
     public static final StringProperty NUMBER = StringProperty.create("number");
     public static final StringProperty STATUS = StringProperty.create("status");
 
+    private static final PathProperty<Long> IDENTIFIER = PathProperty.create("id", Long.class);
     private static final PathProperty<LocalDate> SHEET_WEEK = PathProperty.create("weekStart", LocalDate.class);
     private static final StringProperty SHEET_STATUS = StringProperty.create("status");
-    private static final DataTarget<?> TARGET = DataTarget.named("crmpayrollrun");
-    private static final DataTarget<?> SHEET_TARGET = DataTarget.named("crmtimesheet");
+    private static final String RESOURCE = "payrollrun";
 
-    /** Hourly rate by employee, a demo stand-in for an employee record. */
     private static final Map<String, BigDecimal> RATES = Map.of("Elena Lindqvist", new BigDecimal("60"),
             "Maria Schmidt", new BigDecimal("75"), "Tomas Brandt", new BigDecimal("55"));
     private static final BigDecimal DEFAULT_RATE = new BigDecimal("50");
     private static final BigDecimal REGULAR_HOURS = new BigDecimal("40");
     private static final BigDecimal OVERTIME_FACTOR = new BigDecimal("1.5");
 
-    /** What one employee earns in a week: overtime beyond 40 hours is paid at 1.5 times the rate. */
+    /** One employee's pay for a week. */
     public record Pay(String employee, BigDecimal hours, BigDecimal overtime, BigDecimal rate, BigDecimal gross) {
     }
 
+    private final BeanDatastoreHelper<PayrollRun> runs;
+    private final BeanDatastoreHelper<Timesheet> sheets;
+
     public PayrollService(Datastore datastore) {
-        super(datastore, PayrollRun.class, TARGET);
+        this.runs = BeanDatastoreHelper.of(datastore, PayrollRun.class);
+        this.sheets = BeanDatastoreHelper.of(datastore, Timesheet.class);
     }
 
-    @Override
-    protected QuerySort defaultSort() {
-        return NUMBER.desc();
+    /** One chunk of rows in the order the list asks for (newest number first by default); never counts. */
+    public Stream<PayrollRun> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        return runs.findStableSlice(limit, offset, withSearch(text, filter), sort == null ? NUMBER.desc() : sort)
+                .toList().stream();
     }
 
-    @Override
-    protected QueryFilter search(String text) {
-        return NUMBER.containsIgnoreCase(text);
+    /** Rows before the run in the list's order, by one count: scrolls the detail's list to the clicked row. */
+    public Integer positionOf(PayrollRun item, String text, QueryFilter filter, QuerySort sort) {
+        long index = runs.positionOf(item, withSearch(text, filter), sort == null ? NUMBER.desc() : sort);
+        return index < 0 ? null : (int) Math.min(index, Integer.MAX_VALUE);
     }
 
-    @Override
-    protected void beforeSave(PayrollRun run) {
+    private static QueryFilter withSearch(String text, QueryFilter filter) {
+        if (text == null || text.isBlank()) {
+            return filter;
+        }
+        QueryFilter match = NUMBER.containsIgnoreCase(text);
+        return filter == null ? match : match.and(filter);
+    }
+
+    /** Row count of a filter ({@code null} = all). */
+    public long count(QueryFilter filter) {
+        return filter == null ? runs.count() : runs.count(filter);
+    }
+
+    public long count(String key, QueryFilter filter) {
+        return count(filter);
+    }
+
+    public Optional<PayrollRun> findById(Long id) {
+        return runs.findOne(IDENTIFIER.eq(id));
+    }
+
+    public Optional<PayrollRun> findFirst() {
+        return runs.findStableSlice(1, 0, null, NUMBER.desc()).findFirst();
+    }
+
+    /** @throws SecurityException when the caller lacks {@code payrollrun:create} or {@code payrollrun:update} */
+    @Transactional
+    public PayrollRun save(PayrollRun run) {
+        AccessPolicy.current().require(
+                AccessPolicy.key(RESOURCE, run.getId() == null ? AccessPolicy.CREATE : AccessPolicy.UPDATE));
         run.setLastActivity(Instant.now());
+        return runs.save(run).getResult().orElse(run);
     }
 
-    /** The pay of every employee with an approved timesheet in the week of a run. */
     public List<Pay> payslips(LocalDate weekStart) {
-        return datastore.query(SHEET_TARGET).filter(SHEET_WEEK.eq(weekStart).and(SHEET_STATUS.eq(Timesheet.STATUS_APPROVED)))
-                .stream(BeanProjection.of(Timesheet.class)).map(this::pay).toList();
+        return sheets.findAll(SHEET_WEEK.eq(weekStart).and(SHEET_STATUS.eq(Timesheet.STATUS_APPROVED)))
+                .map(this::pay).toList();
     }
 
     private Pay pay(Timesheet t) {
@@ -78,16 +117,15 @@ public class PayrollService extends EntityService<PayrollRun> {
         return new Pay(t.getEmployeeName(), hours, overtime, rate, gross);
     }
 
-    /** Marks a draft run as paid. Returns false, and changes nothing, for a run that is not a draft. */
     @Transactional
     public boolean markPaid(PayrollRun run) {
-        PayrollRun stored = entityManager().find(PayrollRun.class, run.getId());
-        if (stored == null || !PayrollRun.STATUS_DRAFT.equals(stored.getStatus())) {
+        Optional<PayrollRun> stored = findById(run.getId());
+        if (stored.isEmpty() || !PayrollRun.STATUS_DRAFT.equals(stored.get().getStatus())) {
             return false;
         }
-        stored.setStatus(PayrollRun.STATUS_PAID);
-        stored.setLastActivity(Instant.now());
-        discardKeptFigures();
+        stored.get().setStatus(PayrollRun.STATUS_PAID);
+        stored.get().setLastActivity(Instant.now());
+        runs.save(stored.get());
         return true;
     }
 }

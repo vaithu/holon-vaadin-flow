@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.holonplatform.vaadin.flow.HasUnsavedChanges;
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -30,7 +31,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  * @param <T> the entity type
  * @since 12.0.1
  */
-public final class EntityFormSheet<T> {
+public final class EntityFormSheet<T> implements HasUnsavedChanges {
 
     private final EntityFormBuilder.Form<T> form;
     private final EntityFormDefinition<T> definition;
@@ -91,6 +92,7 @@ public final class EntityFormSheet<T> {
         if (!permitted()) {
             return;
         }
+        confirmed = false;
         sheet.open();
     }
 
@@ -113,6 +115,16 @@ public final class EntityFormSheet<T> {
     /** @return whether the user has changed a field since the sheet was created */
     public boolean isDirty() {
         return dirty;
+    }
+
+    /**
+     * Reports unsaved changes only while the sheet is open. Route owners can expose this sheet through the shared
+     * contract to guard navigation independently of the sheet's close guard.
+     * @return whether closing or navigating away would lose user edits
+     */
+    @Override
+    public boolean hasUnsavedChanges() {
+        return sheet.isOpen() && dirty;
     }
 
     /** Lets tests mark the sheet dirty without a browser round trip. */
@@ -151,11 +163,12 @@ public final class EntityFormSheet<T> {
     private void closeWithoutAsking() {
         confirmed = true;
         sheet.close();
+        dirty = false;
     }
 
     /** The close guard: lets the sheet close when nothing would be lost, otherwise asks. */
     private boolean mayClose() {
-        if (confirmed || !dirty) {
+        if (confirmed || !hasUnsavedChanges()) {
             return true;
         }
         AlertDialog.builder()

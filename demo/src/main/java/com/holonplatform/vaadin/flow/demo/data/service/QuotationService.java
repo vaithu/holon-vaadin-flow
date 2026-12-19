@@ -3,63 +3,147 @@ package com.holonplatform.vaadin.flow.demo.data.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
-import com.holonplatform.core.property.PathProperty;
-import com.holonplatform.core.property.StringProperty;
-import com.holonplatform.core.query.BeanProjection;
+import com.holonplatform.core.datastore.beans.BeanDatastoreHelper;
 import com.holonplatform.core.query.QueryFilter;
-import com.holonplatform.core.query.QuerySort;
+import com.holonplatform.core.query.QueryFunction;import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.demo.data.entity.DocumentLine;
 import com.holonplatform.vaadin.flow.demo.data.entity.Quotation;
 import com.holonplatform.vaadin.flow.demo.data.entity.QuotationLine;
+import com.holonplatform.vaadin.flow.demo.data.entity.QuotationModel;
+import com.iyensoft.vaadin.flow.components.AccessPolicy;
 
 /**
- * Datastore-backed access to {@link Quotation}: the line items of a quotation, the amounts behind the pipeline cards,
- * sending and duplicating, and what is derived when a quotation is saved. Paged reads, lookups and saving come from
- * {@link EntityService}.
+ * Database access for {@link Quotation}: lazy chunked reads, lookups, saving, sending and duplicating. Standalone
+ * Spring service over {@link BeanDatastoreHelper}; the entity carries the mapping ({@code @DataPath},
+ * {@code @Identifier}), the screens call the methods through method references.
  */
 @Service
-public class QuotationService extends EntityService<Quotation> {
+public class QuotationService {
 
-    public static final StringProperty NUMBER = StringProperty.create("number");
-    public static final StringProperty CUSTOMER = StringProperty.create("customerName");
-    public static final StringProperty STATUS = StringProperty.create("status");
-    public static final StringProperty LINE_NUMBER = StringProperty.create("quotationNumber");
-    public static final PathProperty<Integer> LINE_POSITION = PathProperty.create("position", Integer.class);
+    private static final String RESOURCE = "quotation";
+    private static final long SUMMARY_TTL_NANOS = 5_000_000_000L;
+    private static final QueryFunction.Count ID_COUNT = QuotationModel.ID.count();
+    private static final QueryFunction.Sum<BigDecimal> TOTAL_SUM = QueryFunction.sum(QuotationModel.TOTAL);
 
-    private static final DataTarget<?> TARGET = DataTarget.named("crmquotation");
-    private static final DataTarget<?> LINE_TARGET = DataTarget.named("crmquotationline");
+    private Map<String, StatusTotal> summaryCache;
+    private long summaryAt;
 
+    private final BeanDatastoreHelper<Quotation> quotations;
+    private final BeanDatastoreHelper<QuotationLine> quotationLines;
     private final DocumentLineService documentLines;
+    private final Datastore datastore;
 
     public QuotationService(Datastore datastore, DocumentLineService documentLines) {
-        super(datastore, Quotation.class, TARGET);
+        this.quotations = BeanDatastoreHelper.of(datastore, Quotation.class);
+        this.quotationLines = BeanDatastoreHelper.of(datastore, QuotationLine.class);
         this.documentLines = documentLines;
+        this.datastore = datastore;
     }
 
-    @Override
-    protected QuerySort defaultSort() {
-        return NUMBER.desc();
+    /** One chunk of rows in the order the list asks for (none by default, the id keeps paging stable); never counts. */
+    @Transactional(readOnly = true)
+    public Stream<Quotation> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        return quotations.findStableSlice(limit, offset, withSearch(text, filter), sort).toList().stream();
     }
 
-    @Override
-    protected QueryFilter search(String text) {
-        return CUSTOMER.containsIgnoreCase(text).or(NUMBER.containsIgnoreCase(text));
+    /** Rows before the item in the list's order, by one count: scrolls the detail's list to the clicked row. */
+    @Transactional(readOnly = true)
+    public Integer positionOf(Quotation item, String text, QueryFilter filter, QuerySort sort) {
+        long index = quotations.positionOf(item, withSearch(text, filter), sort);
+        return index < 0 ? null : (int) Math.min(index, Integer.MAX_VALUE);
+    }
+
+    private static QueryFilter withSearch(String text, QueryFilter filter) {
+        if (text == null || text.isBlank()) {
+            return filter;
+        }
+        QueryFilter match = QuotationModel.CUSTOMER.containsIgnoreCase(text)
+                .or(QuotationModel.NUMBER.containsIgnoreCase(text));
+        return filter == null ? match : match.and(filter);
+    }
+    /** Row count of a filter ({@code null} = all); only for the cards and summaries that show a number. */
+    @Transactional(readOnly = true)
+    public long count(QueryFilter filter) {
+        if (filter == null) {
+            return statusSummary().values().stream().mapToLong(StatusTotal::count).sum();
+        }
+        return quotations.count(filter);
+    }
+
+    /** Count and total of one status. */
+    public record StatusTotal(long count, BigDecimal total) {
+        public static final StatusTotal NONE = new StatusTotal(0, BigDecimal.ZERO);
+    }
+
+    /** Count and total per status in one grouped query: feeds the list header, subtitle and KPI cards. Cached briefly. */
+    @Transactional(readOnly = true)
+    public synchronized Map<String, StatusTotal> statusSummary() {
+        long now = System.nanoTime();
+        if (summaryCache != null && now - summaryAt < SUMMARY_TTL_NANOS) {
+            return summaryCache;
+        }
+        Map<String, StatusTotal> result = new HashMap<>();
+        datastore.query(com.holonplatform.core.beans.BeanDataTarget.of(Quotation.class)).aggregate(QuotationModel.STATUS)
+                .list(QuotationModel.STATUS, ID_COUNT, TOTAL_SUM)
+                .forEach(row -> result.put(row.getValue(QuotationModel.STATUS),
+                        new StatusTotal(row.getValue(ID_COUNT) == null ? 0
+                                : row.getValue(ID_COUNT),
+                                row.getValue(TOTAL_SUM) == null ? BigDecimal.ZERO
+                                        : row.getValue(TOTAL_SUM))));
+        summaryCache = result;
+        summaryAt = now;
+        return result;
+    }
+
+    private synchronized void invalidateSummary() {
+        summaryCache = null;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Quotation> findById(Long id) {
+        return quotations.findOne(QuotationModel.ID.eq(id));
+    }
+
+    /** The first quotation as stored: what the detail screen shows when none is asked for. */
+    @Transactional(readOnly = true)
+    public Optional<Quotation> findFirst() {
+        return quotations.findFirst();
     }
 
     /**
-     * Derives the total from the subtotal, the discount and the tax, before the quotation is saved. A quotation
-     * entered with line items already carries the totals priced from its lines.
+     * Saves a new or changed quotation and, when it was entered with line items, replaces its stored lines.
+     * @throws SecurityException when the caller lacks {@code quotation:create} or {@code quotation:update}
      */
-    @Override
-    protected void beforeSave(Quotation quotation) {
+    @Transactional
+    public Quotation save(Quotation quotation) {
+        AccessPolicy.current().require(AccessPolicy.key(RESOURCE,
+                quotation.getId() == null ? AccessPolicy.CREATE : AccessPolicy.UPDATE));
+        List<DocumentLine> lines = quotation.getLines();
+        derive(quotation);
+        Quotation saved = quotations.save(quotation).getResult().orElse(quotation);
+        invalidateSummary();
+        if (lines != null) {
+            documentLines.replace(DocumentLine.QUOTATION, saved.getNumber(), lines);
+        }
+        return saved;
+    }
+
+    /**
+     * Derives the total from the subtotal, the discount and the tax. A quotation entered with line items already
+     * carries the totals priced from its lines.
+     */
+    private static void derive(Quotation quotation) {
         if (quotation.getLines() == null) {
             BigDecimal discount = quotation.getDiscountPct() == null ? BigDecimal.ZERO : quotation.getDiscountPct();
             BigDecimal tax = quotation.getTaxPct() == null ? BigDecimal.ZERO : quotation.getTaxPct();
@@ -72,48 +156,57 @@ public class QuotationService extends EntityService<Quotation> {
         quotation.setLastActivity(Instant.now());
     }
 
-    /** Saves the quotation and, when it was entered with line items, replaces its stored lines. */
-    @Override
-    @Transactional
-    public Quotation save(Quotation quotation) {
-        List<DocumentLine> lines = quotation.getLines();
-        Quotation saved = super.save(quotation);
-        if (lines != null) {
-            documentLines.replace(DocumentLine.QUOTATION, saved.getNumber(), lines);
-        }
-        return saved;
-    }
-
     /** The line items entered with the line editor, empty for a quotation without them. */
+    @Transactional(readOnly = true)
     public List<DocumentLine> documentLines(String quotationNumber) {
         return documentLines.lines(DocumentLine.QUOTATION, quotationNumber);
     }
 
-    /** Sum of the totals of the quotations in a status. */
-    public BigDecimal totalOf(String status) {
-        return datastore.query(TARGET).filter(STATUS.eq(status)).stream(BeanProjection.of(Quotation.class))
-                .map(Quotation::getTotal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+    /**
+     * The lines to edit: the ones entered with the line editor, else the quotation's older simple lines converted
+     * to them.
+     */
+    @Transactional(readOnly = true)
+    public List<DocumentLine> editableLines(String quotationNumber) {
+        List<DocumentLine> stored = documentLines(quotationNumber);
+        if (!stored.isEmpty()) {
+            return stored;
+        }
+        return lines(quotationNumber).stream().map(line -> {
+            DocumentLine converted = new DocumentLine();
+            converted.setItem(line.getDescription());
+            converted.setQuantity(BigDecimal.valueOf(line.getQuantity()));
+            converted.setRate(line.getUnitPrice());
+            converted.setDiscountPct(line.getDiscountPct());
+            return converted;
+        }).toList();
     }
 
+    @Transactional(readOnly = true)
     public List<QuotationLine> lines(String quotationNumber) {
-        return datastore.query(LINE_TARGET).filter(LINE_NUMBER.eq(quotationNumber)).sort(LINE_POSITION.asc())
-                .stream(BeanProjection.of(QuotationLine.class)).toList();
+        try (Stream<QuotationLine> rows = quotationLines.findAll(QuotationModel.LINE_NUMBER.eq(quotationNumber),
+                QuotationModel.LINE_POSITION.asc())) {
+            return rows.toList();
+        }
     }
 
+    @Transactional(readOnly = true)
     public String nextNumber() {
-        return "Q-2026-%04d".formatted(countNow(null) + 1000 + 28);
+        return "Q-2026-%04d".formatted(quotations.count() + 1000 + 28);
     }
 
     /** Sends a draft. Returns false, and changes nothing, for a quotation that is not a draft. */
     @Transactional
     public boolean send(Quotation quotation) {
-        Quotation stored = entityManager().find(Quotation.class, quotation.getId());
+        Quotation stored = findById(quotation.getId()).orElse(null);
         if (stored == null || !Quotation.STATUS_DRAFT.equals(stored.getStatus())) {
             return false;
         }
+        AccessPolicy.current().require(AccessPolicy.key(RESOURCE, AccessPolicy.UPDATE));
         stored.setStatus(Quotation.STATUS_SENT);
         stored.setLastActivity(Instant.now());
-        discardKeptFigures();
+        quotations.update(stored);
+        invalidateSummary();
         return true;
     }
 
@@ -145,7 +238,7 @@ public class QuotationService extends EntityService<Quotation> {
             next.setQuantity(line.getQuantity());
             next.setUnitPrice(line.getUnitPrice());
             next.setDiscountPct(line.getDiscountPct());
-            entityManager().persist(next);
+            quotationLines.insert(next);
         }
         return saved;
     }

@@ -47,6 +47,7 @@
     font-weight:     500;
     color:           var(--text-secondary, #5b6878);
     cursor:          pointer;
+    touch-action:    manipulation;   /* no double-tap-zoom delay on a tap */
     white-space:     nowrap;
     user-select:     none;
     text-decoration: none;

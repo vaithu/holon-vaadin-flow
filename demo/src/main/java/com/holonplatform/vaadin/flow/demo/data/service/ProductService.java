@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  * auto-configured via {@code holon-datastore-jpa-spring-boot}.
  */
 @Service
-public class ProductService implements com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.DataSource<Product> {
+public class ProductService implements com.holonplatform.core.datastore.DataSource<Product> {
 
     private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
@@ -189,7 +189,6 @@ public class ProductService implements com.iyensoft.vaadin.flow.components.build
     }
 
     @Transactional(readOnly = true)
-    @Override
     public long count(QueryFilter filter) {
         return count(null, filter);
     }
@@ -213,7 +212,6 @@ public class ProductService implements com.iyensoft.vaadin.flow.components.build
      * Applies the given {@link QuerySort} if non-null, otherwise falls back to name ascending.
      */
     @Transactional(readOnly = true)
-    @Override
     public Stream<Product> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
         var q = helper.getDatastore()
                 .query(TARGET)
@@ -230,6 +228,15 @@ public class ProductService implements com.iyensoft.vaadin.flow.components.build
             q = q.filter(filter);
         }
         return q.stream(BeanProjection.of(Product.class)).toList().stream();
+    }
+
+    /** Rows before the product in the list's order (name by default); null when it is not in the result. */
+    @Transactional(readOnly = true)
+    public Integer positionOf(Product item, String text, QueryFilter filter, QuerySort sort) {
+        QueryFilter match = text == null || text.isBlank() ? null : nameOrCategoryFilter(text);
+        QueryFilter criteria = match == null ? filter : filter == null ? match : match.and(filter);
+        long index = helper.positionOf(item, criteria, sort == null ? NAME_PROP.asc() : sort);
+        return index < 0 ? null : (int) Math.min(index, Integer.MAX_VALUE);
     }
 
     // ── Write operations ──────────────────────────────────────────────────────

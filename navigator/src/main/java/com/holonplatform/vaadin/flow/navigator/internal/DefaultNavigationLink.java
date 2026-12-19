@@ -18,6 +18,8 @@ package com.holonplatform.vaadin.flow.navigator.internal;
 import java.io.Serial;
 import java.util.function.Consumer;
 
+import com.holonplatform.auth.AuthContext;
+import com.holonplatform.auth.Authentication.AuthenticationListener;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
@@ -35,7 +37,12 @@ import com.vaadin.flow.component.PropertyDescriptors;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+import com.vaadin.flow.function.SerializableFunction;
+import com.vaadin.flow.router.HighlightAction;
+import com.vaadin.flow.router.HighlightCondition;
+import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.RouteConfiguration;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.router.Router;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.VaadinService;
@@ -52,6 +59,12 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 
 	private static final PropertyDescriptor<String, String> HREF = PropertyDescriptors.attributeWithDefault("href", "",
 			false);
+
+	private Class<? extends Component> accessTarget;
+	private String accessPath;
+	private boolean accessControlEnabled;
+	private transient AuthContext authContext;
+	private transient AuthenticationListener authenticationListener;
 
 	/**
 	 * Constructor.
@@ -78,6 +91,48 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 	}
 
 	/**
+	 * Enable the link access control: the link is hidden when the navigation target is not accessible by the current
+	 * user.
+	 * @param navigationTarget The navigation target class, <code>null</code> to resolve it from the path
+	 * @param path The navigation path
+	 */
+	protected void enableAccessControl(Class<? extends Component> navigationTarget, String path) {
+		this.accessTarget = navigationTarget;
+		this.accessPath = path;
+		if (!accessControlEnabled) {
+			accessControlEnabled = true;
+			addAttachListener(e -> onAccessControlAttach(e.getUI()));
+			addDetachListener(e -> onAccessControlDetach());
+			getUI().ifPresent(this::onAccessControlAttach);
+		}
+	}
+
+	private void onAccessControlAttach(UI ui) {
+		updateAccessibility(ui);
+		onAccessControlDetach();
+		AuthContext.getCurrent().ifPresent(authContext -> {
+			final AuthenticationListener listener = authentication -> ui
+					.access(() -> updateAccessibility(ui));
+			authContext.addAuthenticationListener(listener);
+			this.authContext = authContext;
+			this.authenticationListener = listener;
+		});
+	}
+
+	private void onAccessControlDetach() {
+		if (authContext != null && authenticationListener != null) {
+			authContext.removeAuthenticationListener(authenticationListener);
+		}
+		authContext = null;
+		authenticationListener = null;
+	}
+
+	private void updateAccessibility(UI ui) {
+		setVisible((accessTarget != null) ? NavigationAccess.isAccessible(accessTarget)
+				: NavigationAccess.isAccessible(ui, (accessPath != null) ? accessPath : ""));
+	}
+
+	/**
 	 * Default {@link Builder} implementation.
 	 */
 	public static class DefaultBuilder extends AbstractNavigationURLBuilder<Builder> implements Builder {
@@ -95,6 +150,9 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 
 		private boolean deferredLocalizationEnabled;
 
+		private Class<? extends Component> navigationTarget;
+		private boolean hideWhenNotAccessible;
+
 		/**
 		 * Constructor with navigation target.
 		 * @param navigationTarget The navigation target (not null).
@@ -109,13 +167,8 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 		 * @param router The {@link Router} to use to resolve navigation target URLs (may be null)
 		 */
 		public DefaultBuilder(Class<? extends Component> navigationTarget, Router router) {
-			this("");
-			ObjectUtils.argumentNotNull(navigationTarget, "The navigation target class must be not null");
-			final Router r = (router != null) ? router : getRouter();
-			final String route = RouteConfiguration.forRegistry(r.getRegistry()).getUrlBase(navigationTarget)
-					.orElseThrow(() -> new IllegalArgumentException(
-							"No route registered for target [" + navigationTarget.getName() + "]"));
-			path.append(route);
+			this(routeResolver(navigationTarget, (router != null) ? router : getRouter()));
+			this.navigationTarget = navigationTarget;
 		}
 
 		/**
@@ -131,6 +184,39 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 			this.styleConfigurator = HasStyleConfigurator.create(instance);
 			this.sizeConfigurator = HasSizeConfigurator.create(instance);
 			this.enabledConfigurator = HasEnabledConfigurator.create(instance);
+		}
+
+		/**
+		 * Constructor with a navigation target URL resolver, which supports route template parameters.
+		 * @param routeResolver The navigation target URL resolver (not null)
+		 */
+		private DefaultBuilder(SerializableFunction<RouteParameters, String> routeResolver) {
+			super(routeResolver);
+			this.instance = new DefaultNavigationLink();
+
+			this.componentConfigurator = ComponentConfigurator.create(instance);
+			this.textConfigurator = HasTextConfigurator.create(instance, this);
+			this.styleConfigurator = HasStyleConfigurator.create(instance);
+			this.sizeConfigurator = HasSizeConfigurator.create(instance);
+			this.enabledConfigurator = HasEnabledConfigurator.create(instance);
+		}
+
+		/**
+		 * Build the URL resolver for given navigation target, checking that the navigation target is a registered
+		 * route.
+		 * @param navigationTarget The navigation target (not null)
+		 * @param router The router to use (not null)
+		 * @return The navigation target URL resolver
+		 */
+		private static SerializableFunction<RouteParameters, String> routeResolver(
+				Class<? extends Component> navigationTarget, Router router) {
+			ObjectUtils.argumentNotNull(navigationTarget, "The navigation target class must be not null");
+			if (RouteConfiguration.forRegistry(router.getRegistry()).getTemplate(navigationTarget).isEmpty()) {
+				throw new IllegalArgumentException(
+						"No route registered for target [" + navigationTarget.getName() + "]");
+			}
+			return routeParameters -> RouteURLResolver.resolve(RouteConfiguration.forRegistry(router.getRegistry()),
+					navigationTarget, routeParameters);
 		}
 
 		/*
@@ -328,11 +414,49 @@ public class DefaultNavigationLink extends RouterLink implements NavigationLink 
 
 		/*
 		 * (non-Javadoc)
+		 * @see com.holonplatform.vaadin.flow.navigator.NavigationLink.Builder#highlightCondition(com.vaadin.flow.router.
+		 * HighlightCondition)
+		 */
+		@Override
+		public Builder highlightCondition(HighlightCondition<RouterLink> highlightCondition) {
+			ObjectUtils.argumentNotNull(highlightCondition, "Highlight condition must be not null");
+			instance.setHighlightCondition(highlightCondition);
+			return this;
+		}
+
+		/*
+		 * (non-Javadoc)
+		 * @see com.holonplatform.vaadin.flow.navigator.NavigationLink.Builder#highlightAction(com.vaadin.flow.router.
+		 * HighlightAction)
+		 */
+		@Override
+		public Builder highlightAction(HighlightAction<RouterLink> highlightAction) {
+			ObjectUtils.argumentNotNull(highlightAction, "Highlight action must be not null");
+			instance.setHighlightAction(highlightAction);
+			return this;
+		}
+
+		/*
+		 * (non-Javadoc)
+		 * @see com.holonplatform.vaadin.flow.navigator.NavigationLink.Builder#hideWhenNotAccessible(boolean)
+		 */
+		@Override
+		public Builder hideWhenNotAccessible(boolean hideWhenNotAccessible) {
+			this.hideWhenNotAccessible = hideWhenNotAccessible;
+			return this;
+		}
+
+		/*
+		 * (non-Javadoc)
 		 * @see com.holonplatform.vaadin.flow.navigator.NavigationLink.Builder#build()
 		 */
 		@Override
 		public NavigationLink build() {
-			instance.setHref(getLocation().getPathWithQueryParameters());
+			final Location location = getLocation();
+			instance.setHref(location.getPathWithQueryParameters());
+			if (hideWhenNotAccessible) {
+				instance.enableAccessControl(navigationTarget, location.getPath());
+			}
 			return instance;
 		}
 

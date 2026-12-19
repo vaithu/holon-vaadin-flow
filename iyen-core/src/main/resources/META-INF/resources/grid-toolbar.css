@@ -83,6 +83,8 @@
 }
 
 .grid-toolbar vaadin-button.grid-toolbar__filter {
+  min-width: 2.75rem;   /* 44px touch target: icon-only buttons are otherwise 40px wide */
+  min-height: 2.75rem;
   margin-inline-start: 0;
 }
 
@@ -198,6 +200,10 @@
 
 .grid-toolbar__more {
   display: none;
+}
+
+.grid-toolbar__matrix--active {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .grid-toolbar__options-menu-item {

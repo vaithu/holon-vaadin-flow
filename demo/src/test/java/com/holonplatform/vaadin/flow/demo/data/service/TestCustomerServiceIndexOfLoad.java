@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import com.holonplatform.vaadin.flow.demo.data.entity.Customer;
 
 /**
- * Correctness and load test of {@link EntityService#positionOf}: the index it returns must equal the position the row
+ * Correctness and load test of {@link CustomerService#positionOf}: the index it returns must equal the position the row
  * has in the paged fetch, and it must stay a few milliseconds under concurrent callers on a large table.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)

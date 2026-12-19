@@ -1,2 +1,18 @@
-node_modules/
 target/
+tools/
+.secrets/
+docker/.env
+docker/secrets/
+*.har
+# Redacted test fixture (no credentials, cookies or headers)
+!har-converter/src/test/resources/fixtures/*.har
+node_modules/
+src/main/frontend/generated/
+samples/crm-app/src/main/bundles/
+samples/crm-app/vite.config.ts
+samples/crm-app/vite.generated.ts
+samples/crm-app/tsconfig.json
+samples/crm-app/types.d.ts
+samples/crm-app/package.json
+samples/crm-app/package-lock.json
+samples/crm-app/src/main/frontend/

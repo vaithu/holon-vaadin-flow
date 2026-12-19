@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
+
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.DocumentLine;
@@ -14,6 +16,7 @@ import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.UI;
@@ -28,15 +31,25 @@ import com.vaadin.flow.router.Route;
 @Route(value = "sales-invoice-detail", layout = DemoMainLayout.class)
 public final class SalesInvoiceDetailView extends EntityDetailView<SalesInvoice> {
 
+    private final SalesInvoiceService service;
+    private final DocumentLineService lines;
+
     public SalesInvoiceDetailView(SalesInvoiceService service, DocumentLineService lines) {
-        super(definition(service, lines));
+        this.service = service;
+        this.lines = lines;
     }
 
-    static EntityDetailBuilder<SalesInvoice> definition(SalesInvoiceService service, DocumentLineService lines) {
-        return Components.entityDetail(SalesInvoicesListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("CRM", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<SalesInvoice> define() {
+        return Components.entityDetail(new SalesInvoicesListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Sales invoices")
+                .masterRowContent(i -> new MasterRow(i.getCustomerName(), i.getNumber() + " · " + i.dueText(),
+                        UIUtils.formatMoney(i.getTotal(), i.getCurrency()),
+                        SalesInvoicesListView.STATUS_TONES.get(i.getStatus()), i.getStatus(),
+                        SalesInvoicesListView.STATUS_TONES.get(i.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("CRM", IndexView.class),
                         new BreadcrumbsItem("Sales invoices", SalesInvoicesListView.class))
                 .header(i -> Components.materialHeader()
                         .media(Components.avatar(i.getCustomerName()).build())
@@ -45,7 +58,7 @@ public final class SalesInvoiceDetailView extends EntityDetailView<SalesInvoice>
                         .tags(Components.statusBadge(i.getStatus(),
                                 statusVariant(SalesInvoicesListView.STATUS_TONES.get(i.getStatus()))))
                         .build())
-                .hero(i -> Components.heroStrip()
+                .heroStrip(i -> Components.heroStrip()
                         .variant(i.late() ? HeroStrip.Variant.DANGER : HeroStrip.Variant.DARK)
                         .fullWidth()
                         .cells(List.of(
@@ -85,7 +98,7 @@ public final class SalesInvoiceDetailView extends EntityDetailView<SalesInvoice>
                 .tab("Line items", i -> lines.viewer(DocumentLineService.context(DocumentLine.INVOICE,
                         i.getCountry(), i.getPlaceOfSupply(), i.getCustomerName(), i.getIssueDate()),
                         service.lines(i.getNumber())))
-                .iconAction(VaadinIcon.PRINT, "Print", i -> UI.getCurrent().getPage().executeJs("window.print()"));
+                .on(DesktopDetailPresentation.<SalesInvoice>builder().iconAction(VaadinIcon.PRINT, "Print", i -> UI.getCurrent().getPage().executeJs("window.print()")).build());
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

@@ -21,7 +21,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Request for quotation sent to a supplier, the bean behind the RFQ list, detail and form views.
  */
-@Entity(name = "crmrfq")
+@Entity(name = "requestforquotation")
 @Table(name = "crm_rfq")
 public class RequestForQuotation {
 

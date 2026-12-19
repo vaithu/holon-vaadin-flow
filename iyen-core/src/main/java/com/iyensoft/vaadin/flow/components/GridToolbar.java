@@ -5,6 +5,9 @@ import com.holonplatform.vaadin.flow.components.builders.DialogConfigurator;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.ItemListing;
+import com.holonplatform.vaadin.flow.components.ItemListingMatrix;
+import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
+import com.vaadin.flow.component.AttachEvent;
 import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.Selectable;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
@@ -71,6 +74,9 @@ public class GridToolbar extends Div implements HasTheme {
     private boolean resetColumnWidthsEnabled;
     private boolean showHideColumnsEnabled;
     private boolean viewModeToggleEnabled;
+
+    private ItemListingMatrix<?, ?> matrixListing;
+    private Button matrixButton;
 
     private Registration selectionRegistration;
     private com.holonplatform.core.Registration listingSelectionRegistration;
@@ -442,6 +448,49 @@ public class GridToolbar extends Div implements HasTheme {
         clearSelectionAction = grid::deselectAll;
         setSelectedCount(grid.getSelectionModel() instanceof com.vaadin.flow.component.grid.GridMultiSelectionModel
                 ? grid.getSelectedItems().size() : 0);
+    }
+
+    /**
+     * Lets a toolbar button switch the listing between its Grid and the record (DBeaver-style) matrix. Desktop
+     * only: the button is added on attach when the current view mode is not mobile, and the matrix's own switch is
+     * removed. The listing must be built with {@code matrixView(...)}.
+     */
+    public void setMatrixListing(ItemListing<?, ?> listing) {
+        matrixListing = Objects.requireNonNull(listing, "listing must not be null")
+                .getMatrixView().orElseThrow(() -> new IllegalArgumentException(
+                        "The listing has no matrix view: configure matrixView() on its builder"));
+        if (isAttached()) {
+            addMatrixButton();
+        }
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        addMatrixButton();
+    }
+
+    private void addMatrixButton() {
+        if (matrixListing == null || matrixButton != null || ViewModeContext.getCurrent().isMobile()) {
+            return;
+        }
+        matrixListing.removeModeSwitch();
+        matrixButton = Components.button()
+                .icon(VaadinIcon.TABLE.create())
+                .icon()
+                .tertiary()
+                .ariaLabel("Record view", "grid_toolbar.matrix_aria")
+                .tooltip("Record view", "grid_toolbar.matrix_tooltip")
+                .styleName("grid-toolbar__matrix")
+                .build();
+        matrixButton.addClickListener(event -> {
+            boolean active = !matrixListing.isActive();
+            matrixListing.setActive(active);
+            matrixButton.getElement().setAttribute("aria-pressed", String.valueOf(active));
+            matrixButton.setClassName("grid-toolbar__matrix--active", active);
+        });
+        matrixButton.getElement().setAttribute("aria-pressed", String.valueOf(matrixListing.isActive()));
+        defaultRow.add(matrixButton);
     }
 
     public void setSelectionListing(BeanListing<?> listing) {

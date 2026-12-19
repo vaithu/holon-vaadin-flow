@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.Map;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.PayrollRun;
@@ -8,7 +11,6 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
@@ -24,12 +26,18 @@ public final class PayrollListView extends EntityListView<PayrollRun> {
 
     static final Map<String, AccentColor> STATUS_TONES = Map.of(PayrollRun.STATUS_PAID, AccentColor.SUCCESS);
 
+    private final PayrollService service;
+
     public PayrollListView(PayrollService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityListBuilder<PayrollRun> definition(PayrollService service) {
-        return Components.entityList(PayrollRun.class, service)
+    @Override
+    protected EntityListBuilder<PayrollRun> define() {
+        return Components.entityList(PayrollRun.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(PayrollListView.class)
                 .detail(PayrollDetailView.class)
                 .title("Payroll")
@@ -37,21 +45,24 @@ public final class PayrollListView extends EntityListView<PayrollRun> {
                         .breadcrumb(new BreadcrumbsItem("Time", IndexView.class), new BreadcrumbsItem("Payroll"))
                         .headline("Payroll runs", new Span(total + " total"))
                         .build())
-                .filter("All", null)
-                .filter("Draft", PayrollService.STATUS.eq(PayrollRun.STATUS_DRAFT))
-                .filter("Paid", PayrollService.STATUS.eq(PayrollRun.STATUS_PAID))
-                .columns("number", "periodStart", "status", "employees", "totalHours", "grossPay")
-                .columnHeader("number", "Run")
-                .columnHeader("periodStart", "Week")
-                .columnHeader("totalHours", "Hours")
-                .columnHeader("grossPay", "Gross pay")
+                .chips("All", null)
+                .chips("Draft", PayrollService.STATUS.eq(PayrollRun.STATUS_DRAFT))
+                .chips("Paid", PayrollService.STATUS.eq(PayrollRun.STATUS_PAID))
+                .on(DesktopListPresentation.<PayrollRun>builder()
+                    .columns("number", "periodStart", "status", "employees", "totalHours", "grossPay")
+                    .columnHeader("number", "Run")
+                    .columnHeader("periodStart", "Week")
+                    .columnHeader("totalHours", "Hours")
+                    .columnHeader("grossPay", "Gross pay")
+                .build())
+
                 .searchPrompt("Search by run number…")
-                .phoneSearchPrompt("Search payroll runs")
-                .phoneRow(r -> new PhoneRow(UIUtils.initials("Payroll"), period(r), r.getNumber() + " · " + r.getEmployees() + " employees",
+
+                .on(PhoneListPresentation.<PayrollRun>builder()
+                    .row(r -> new PhoneRow(UIUtils.initials("Payroll"), period(r), r.getNumber() + " · " + r.getEmployees() + " employees",
                         UIUtils.formatMoneyWhole(r.getGrossPay(), "EUR"), STATUS_TONES.get(r.getStatus())))
-                .masterRow(r -> new MasterRow(period(r), r.getNumber() + " · " + r.getEmployees() + " employees",
-                        UIUtils.formatMoney(r.getGrossPay(), "EUR"), STATUS_TONES.get(r.getStatus()), r.getStatus(),
-                        STATUS_TONES.get(r.getStatus())))
+                .build())
+
                 .idOf(PayrollRun::getId);
     }
 

@@ -33,6 +33,18 @@ for (const platform of PLATFORMS) {
         const rows = page.locator('.threshold-alert-row');
         await expect(rows.first()).toContainText('PT-SEN-T2');
         await expect(page.getByText('Temperature sensor T2-Pro')).toBeVisible();
+        const listingGrids = page.locator(
+          'vaadin-grid.threshold-alert-listing__grid, vaadin-grid.threshold-breakdown__grid',
+        );
+        for (const listingGrid of await listingGrids.all()) {
+          await expect.poll(() => listingGrid.evaluate((element) => {
+            const scroller = element.shadowRoot?.querySelector('#scroller');
+            const items = element.shadowRoot?.querySelector('#items');
+            return scroller && items
+              ? scroller.clientHeight - items.getBoundingClientRect().height
+              : Number.NEGATIVE_INFINITY;
+          })).toBeGreaterThanOrEqual(-1);
+        }
         await grid.evaluate((element) => {
           (element as HTMLElement & { scrollToIndex(index: number): void }).scrollToIndex(7);
         });

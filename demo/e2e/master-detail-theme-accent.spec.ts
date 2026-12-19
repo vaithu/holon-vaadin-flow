@@ -8,7 +8,7 @@ for (const brand of ['payvora', 'tailadmin']) {
         s: `brand-aura-${brand}.css`, p: {}, f: '',
       }));
     }, brand);
-    await page.goto('/crm-customer-detail?id=157&as=admin');
+    await page.goto('/crm-customers/157?as=admin');
     const layout = page.locator('.master-detail-container');
     const selected = layout.locator('vaadin-grid.mdl-master-grid')
       .locator('[part~="first-column-cell"][part~="mdl-selected"]').first();

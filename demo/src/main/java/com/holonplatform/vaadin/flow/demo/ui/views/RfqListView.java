@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 import java.util.Map;
 
@@ -11,7 +14,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaMetric;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaPresentation;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MediaRow;
@@ -38,13 +40,19 @@ public final class RfqListView extends EntityListView<RequestForQuotation> {
 
     static final String PERM_UPDATE = AccessPolicy.key("rfq", AccessPolicy.UPDATE);
 
+    private final RfqService service;
+
     public RfqListView(RfqService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** Shared with the detail (master pane) and the form (back target). */
-    static EntityListBuilder<RequestForQuotation> definition(RfqService service) {
-        return Components.entityList(RequestForQuotation.class, service)
+    @Override
+    protected EntityListBuilder<RequestForQuotation> define() {
+        return Components.entityList(RequestForQuotation.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(RfqListView.class)
                 .detail(RfqDetailView.class)
                 .title("Requests for quotation")
@@ -54,26 +62,31 @@ public final class RfqListView extends EntityListView<RequestForQuotation> {
                         .headline("Requests for quotation", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Draft", RfqService.STATUS.eq(RequestForQuotation.STATUS_DRAFT))
-                .filter("Sent", RfqService.STATUS.eq(RequestForQuotation.STATUS_SENT))
-                .filter("Quote received", RfqService.STATUS.eq(RequestForQuotation.STATUS_QUOTE_RECEIVED))
-                .stats(() -> stats(service))
-                .columns("number", "title", "supplierName", "status")
+                .chips("All", null)
+                .chips("Draft", RfqService.STATUS.eq(RequestForQuotation.STATUS_DRAFT))
+                .chips("Sent", RfqService.STATUS.eq(RequestForQuotation.STATUS_SENT))
+                .chips("Quote received", RfqService.STATUS.eq(RequestForQuotation.STATUS_QUOTE_RECEIVED))
+                .on(DesktopListPresentation.<RequestForQuotation>builder()
+                    .stats(() -> stats(service))
+                    .columns("number", "title", "supplierName", "status")
+                .build())
+
                 .searchPrompt("Search by number, title or supplier…")
-                .phoneSearchPrompt("Search by number, title or supplier…")
-                .mediaRows(r -> MediaRow.avatar(UIUtils.initials(r.getSupplierName()), r.getTitle(),
+
+                .on(PhoneListPresentation.<RequestForQuotation>builder()
+                    .mediaRows(r -> MediaRow.avatar(UIUtils.initials(r.getSupplierName()), r.getTitle(),
                         r.getNumber() + " · " + r.getSupplierName(), r.getStatus(), STATUS_TONES.get(r.getStatus()),
                         List.of(new MediaMetric("Budget", UIUtils.formatMoneyWhole(r.getBudget(), r.getCurrency())),
                                 new MediaMetric("Respond by", UIUtils.formatDateShort(r.getResponseDeadline())))),
                         MediaPresentation.THUMBNAIL)
+                    .sortOption("Newest", RfqService.NUMBER.desc())
+                    .sortOption("Title", RfqService.TITLE.asc())
+                    .sortOption("Supplier", RfqService.SUPPLIER.asc())
+                .build())
                 .resultLabel("requests")
-                .sortOption("Newest", RfqService.NUMBER.desc())
-                .sortOption("Title", RfqService.TITLE.asc())
-                .sortOption("Supplier", RfqService.SUPPLIER.asc())
+
                 .layout(l -> l.title().search().filters().caption().rows())
-                .masterRow(r -> new MasterRow(r.getTitle(), r.getNumber() + " · " + r.getSupplierName(), null, null,
-                        r.getStatus(), STATUS_TONES.get(r.getStatus())))
+
                 .idOf(RequestForQuotation::getId)
                 .bulkAction(VaadinIcon.PAPERPLANE, "Mark as sent",
                         r -> RequestForQuotation.STATUS_DRAFT.equals(r.getStatus()),
@@ -82,27 +95,25 @@ public final class RfqListView extends EntityListView<RequestForQuotation> {
                             service.save(r);
                         }))
                 .requires(PERM_UPDATE)
-                .create("New RFQ", RfqFormView.definition(service));
+                .create("New RFQ", new RfqFormView(service).defineShared());
     }
 
     private static String summary(RfqService s) {
-        return count(s, RequestForQuotation.STATUS_SENT) + " awaiting reply · "
-                + count(s, RequestForQuotation.STATUS_QUOTE_RECEIVED) + " quotes received · "
-                + count(s, RequestForQuotation.STATUS_DRAFT) + " drafts";
-    }
-
-    private static long count(RfqService s, String status) {
-        return s.count("RfqService.STATUS.eq(" + status + ")", RfqService.STATUS.eq(status));
+        var counts = s.statusCounts();
+        return counts.of(RequestForQuotation.STATUS_SENT) + " awaiting reply · "
+                + counts.of(RequestForQuotation.STATUS_QUOTE_RECEIVED) + " quotes received · "
+                + counts.of(RequestForQuotation.STATUS_DRAFT) + " drafts";
     }
 
     private static Component stats(RfqService s) {
+        var counts = s.statusCounts();
         return Responsive.statRow(
-                tile("All", String.valueOf(s.count(null)), "requests", null),
-                tile("Awaiting reply", String.valueOf(count(s, RequestForQuotation.STATUS_SENT)), "sent to suppliers",
+                tile("All", String.valueOf(counts.total()), "requests", null),
+                tile("Awaiting reply", String.valueOf(counts.of(RequestForQuotation.STATUS_SENT)), "sent to suppliers",
                         AccentColor.WARNING),
-                tile("Quotes received", String.valueOf(count(s, RequestForQuotation.STATUS_QUOTE_RECEIVED)),
+                tile("Quotes received", String.valueOf(counts.of(RequestForQuotation.STATUS_QUOTE_RECEIVED)),
                         "to compare", AccentColor.SUCCESS),
-                tile("Drafts", String.valueOf(count(s, RequestForQuotation.STATUS_DRAFT)), "not sent yet",
+                tile("Drafts", String.valueOf(counts.of(RequestForQuotation.STATUS_DRAFT)), "not sent yet",
                         AccentColor.INFO)).build();
     }
 

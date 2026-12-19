@@ -37,13 +37,13 @@ class LineEditorFormStepTest {
 
     private EntityFormBuilder.Form<Quote> form() {
         return Components.entityForm(Quote.class, Quote::new)
-                .label("quotation")
-                .defaults(q -> {
+                .entityLabel("quotation")
+                .initialValues(q -> {
                     q.setCountry("IN");
                     q.setCustomer("kumar");
                 })
-                .step("Customer", "Who and where", s -> s.fields("customer", "country"))
-                .step("Items", "What is quoted", s -> s.lines(
+                .formStep("Customer", "Who and where", s -> s.fields("customer", "country"))
+                .formStep("Items", "What is quoted", s -> s.lines(
                         () -> LineEditor.builder(PROVIDER, TAXES).requireLines(),
                         q -> LineContext.of(LineContext.COUNTRY, q.getCountry(), LineContext.CUSTOMER,
                                 q.getCustomer(), LineContext.PLACE_OF_SUPPLY, "INTRA"),
@@ -51,7 +51,7 @@ class LineEditorFormStepTest {
                             q.setLines(lines.getLines());
                             q.setTotal(lines.getResult().total().toPlainString());
                         }))
-                .save(q -> {
+                .saveEntity(q -> {
                     saved.add(q);
                     return null;
                 })

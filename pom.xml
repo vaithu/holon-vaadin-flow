@@ -339,7 +339,6 @@
 		<module>bom</module>
 		<module>documentation</module>
 		<module>demo</module>
-		<module>load-test</module>
 	</modules>
 
 	<dependencies>

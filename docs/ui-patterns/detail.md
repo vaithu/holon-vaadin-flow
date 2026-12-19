@@ -1,11 +1,11 @@
-# Pattern: detail
+﻿# Pattern: detail
 
 Embedded details whose host route requires query parameters can declare
-`.backLabel("Roles").onBack(() -> navigateToRoleDirectory())`. The callback must
+`.backLinkLabel("Roles").backAction(() -> navigateToRoleDirectory())`. The callback must
 navigate to a real host route; it replaces the phone back link's default target.
 
 For a dedicated detail route with its directory on another page, add
-`.standalone()`. The selected detail occupies the desktop page and no master
+`.detailOnly()`. The selected detail occupies the desktop page and no master
 list is constructed. Phone content and navigation remain the same.
 
 Content tabs mount only the selected content. Leaving a tab discards its component tree; returning
@@ -24,70 +24,84 @@ list-item semantics. Nested controls retain their own keyboard behaviour.
 
 On desktop the detail sits beside the list's master pane. On a phone it is its own screen with a back link, a hero,
 quick-action tiles, tabs and grouped sections. One declaration makes both.
+Changing a master-pane chip, including "All", resets the listing to page one and restores its row count for the new filter.
+The detail owns its master-pane label and row summary with `.masterHeading(...)` and `.masterRowContent(...)`; the list
+definition supplies the records, filters and search. If `.masterHeading(...)` is omitted, the pane has no heading and
+the phone back link uses the generic “Back” label rather than inheriting a label from the list.
 
 ```java
-@Route(value = "quotation-detail", layout = DemoMainLayout.class)
+@Route(value = "quotations/:id", layout = DemoMainLayout.class)
 public final class QuotationDetailView extends EntityDetailView<Quotation> {
+    private final QuotationService service;
+
     public QuotationDetailView(QuotationService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Quotation> definition(QuotationService service) {
-        return Components.entityDetail(QuotationsListView.definition(service))   // reuses the list for the master pane
-            .lookup(id -> service.findById(Long.parseLong(id)))
-            .initial(service::findFirst)
-            .breadcrumb(new BreadcrumbsItem("CRM", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<Quotation> define() {
+        return Components.entityDetail(new QuotationsListView(service).define())   // reuses the list for the master pane
+            .entityLookup(id -> service.findById(Long.parseLong(id)))
+            .initialEntity(service::findFirst)
+            .masterHeading("Quotations")                                       // detail owns the master-pane/back label
+            .masterRowContent(q -> new MasterRow(q.getCustomerName(),
+                    q.getNumber() + " · " + q.validity(), UIUtils.formatMoney(q.getTotal(), q.getCurrency()),
+                    amountTone(q), q.getStatus(), STATUS_TONES.get(q.getStatus())))
+            .breadcrumbPrefix(new BreadcrumbsItem("CRM", IndexView.class),
                         new BreadcrumbsItem("Quotations", QuotationsListView.class))
-            // no backLabel: the detail returns to the route the list declared, labelled with the list title
-            .header(q -> Components.materialHeader()
+            // no backLinkLabel: the detail returns to the route the list declared, labelled with the list title
+            .entityHeader(q -> Components.materialHeader()
                     .media(Components.avatar(q.getCustomerName()).build())
                     .headline(q.getCustomerName())
                     .subtitle(new Span(q.getNumber() + " · valid until "
                             + UIUtils.formatDateShort(q.getValidUntil())))
                     .tags(Components.statusBadge(q.getStatus(), StatusBadge.Variant.SUCCESS))
                     .build())
-            .hero(q -> Components.heroStrip().variant(HeroStrip.Variant.DARK)
+            .heroStrip(q -> Components.heroStrip().variant(HeroStrip.Variant.DARK)
                     .cell(c -> c.header("Total").content(UIUtils.formatMoney(q.getTotal(), q.getCurrency())))
                     .build())
-            .panel("Customer", q -> Components.keyValueList().asFields()
+            .detailPanel("Customer", q -> Components.keyValueList().asFields()
                     .addItem("Contact", q.getContact()).addItem("Email", q.getEmail()))
-            .panel("Totals", q -> Components.keyValueList().asFields()
+            .detailPanel("Totals", q -> Components.keyValueList().asFields()
                     .addItem("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency())))
-            .tab("Line items", q -> lineItems(service, q))                       // your own component per tab (document lines: lines.md)
+            .detailTab("Line items", q -> lineItems(service, q))                 // your own component per tab (document lines: lines.md)
             .tile(VaadinIcon.PAPERPLANE, "Send", null)                           // phone quick actions
-            .primaryAction("Convert to order", VaadinIcon.CART, null);            // desktop header button
+            .entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Convert to order", VaadinIcon.CART, null); // desktop header button
     }
 }
 ```
 
 ## Choices
 
+Use `EntityDetailConfigurator.ActionType` to select a primary, decision or overflow-menu presentation. A plain
+`.entityAction(label, icon, handler)` is the standard desktop header button.
+
 | The user wants… | Use |
 |---|---|
-| label/value facts, grouped | `.panel(title, item -> Components.keyValueList().asFields().addItem(label, value))` |
-| a custom entity header | `.header(item -> Components.materialHeader()...build())`, with `StatusBadge` components in its tags |
-| a configurable hero / metric strip | `.hero(item -> Components.heroStrip()...build())` |
-| image-first detail | `.cover(item -> imageComponent)`: cover above the phone tabs with overlaid navigation in Overview; content tabs replace it with a compact record header. Desktop shows the same cover in Overview. |
-| final primary action / price | `.footer(item -> component)`: ordinary content at the end of the detail on phone and desktop; scrolls with the page. |
-| related data (lines, history, files) | `.tab(label, item -> component)`. The first tab is the overview; rename it with `.overviewTab(label)` |
-| a block of your own content among the sections | `.panel(title, item -> component)` |
-| a panel with a trailing header button for the item | `.panel(title, item -> component, (item, header) -> header.actions(button))` |
-| free content under the sections | `.content(item -> component)` |
-| totals with a bold final row | `.panel("Price details", o -> totals(o))`, where `totals` builds a `TotalsCard` (below) |
+| label/value facts, grouped | `.detailPanel(title, item -> Components.keyValueList().asFields().addItem(label, value))` |
+| a custom entity header | `.entityHeader(item -> Components.materialHeader()...build())`, with `StatusBadge` components in its tags |
+| a configurable hero / metric strip | `.heroStrip(item -> Components.heroStrip()...build())` |
+| image-first detail | `.coverMedia(item -> imageComponent)`: cover above the phone tabs with overlaid navigation in Overview; content tabs replace it with a compact record header. Desktop shows the same cover in Overview. |
+| final primary action / price | `.detailFooter(item -> component)`: ordinary content at the end of the detail on phone and desktop; scrolls with the page. |
+| related data (lines, history, files) | `.detailTab(label, item -> component)`. The first tab is the overview; rename it with `.overviewTabLabel(label)` |
+| a block of your own content among the sections | `.detailPanel(title, item -> component)` |
+| a panel with a trailing header button for the item | `.detailPanel(title, item -> component, (item, header) -> header.actions(button))` |
+| free content under the sections | `.detailBody(item -> component)` |
+| totals with a bold final row | `.detailPanel("Price details", o -> totals(o))`, where `totals` builds a `TotalsCard` (below) |
 | phone quick actions | `.tile(icon, label, handler)` |
-| desktop header buttons | `.action`, `.primaryAction`, `.iconAction` |
-| an overflow menu (⋯) in the header | `.menuAction(icon, label, [visibleFor,] handler)`; `.destructiveMenuAction(...)` for an entry that is hard to undo. The phone top bar's "more" menu carries the same entries. After an entry has run, the screen shows the entity as `lookup` returns it, so the menu offers what applies now |
+| desktop header buttons | `.entityAction(label, icon, handler)` for a standard button; `.entityAction(ActionType.PRIMARY, ...)` for the prominent button. `.iconAction` is available in `DesktopDetailPresentation` |
+| an overflow menu (⋯) in the header | `.entityAction(ActionType.MENU, label, icon, [visibleFor,] handler)`; `.entityAction(ActionType.DESTRUCTIVE_MENU, ...)` for an entry that is hard to undo. The phone top bar's "more" menu carries the same entries. After an entry has run, the screen shows the entity as `entityLookup` returns it, so the menu offers what applies now |
 
 Tabs and actions can also be conditional: the overloads taking `visibleFor` are evaluated for the current entity. Capture the user's permission check there when appropriate:
 
 ```java
-.tab("Audit", item -> authContext.isPermitted("quotation:audit"), item -> auditTrail(item))
-.primaryAction("Send", VaadinIcon.PAPERPLANE,
+.detailTab("Audit", item -> authContext.isPermitted("quotation:audit"), item -> auditTrail(item))
+.entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Send", VaadinIcon.PAPERPLANE,
         item -> authContext.isPermitted("quotation:send"), service::send)
 ```
 
-The same overload is available for `.tile`, `.action`, `.iconAction` and `.decision`. Visibility is presentation only;
-the handler and service must still enforce authorization.
+The `visibleFor` overload is available for `.tile`, `.entityAction`, `.iconAction` and every typed `.entityAction` presentation.
+Visibility is presentation only; the handler and service must still enforce authorization.
 
 Components for the content of a tab or panel: `Components.keyValueList()` for label/value rows (`addItem(key, value)`),
 `Components.timelineStepper()` for history, `TotalsCard` for sums, `Components.avatar(name)` for people.
@@ -97,7 +111,7 @@ value sizing so full monetary amounts remain readable; shorter strips keep their
 `.summary()` instead gives the first metric a full-width headline on phones and keeps its supporting figures compact.
 Neither presentation changes desktop layout.
 
-`JewelleryItemView` demonstrates `.cover(...)` and `.footer(...)` without a second mobile component tree.
+`JewelleryItemView` demonstrates `.coverMedia(...)` and `.detailFooter(...)` without a second mobile component tree.
 Each function must return a fresh, non-null component for the selected entity. Existing declarations without
 these slots retain the standard header/quick-action structure. Put the final record action in the footer rather
 than duplicating it in the header. Phone page headers and action footers scroll with the content; only the
@@ -122,7 +136,7 @@ even when horizontal is requested. Resizing updates the same node tree without a
 `Node` and `Link` are immutable nested types of `com.iyensoft.vaadin.flow.components.WorkflowDiagram`.
 
 ```java
-.panel("Workflow", item -> Components.workflowDiagram()
+.detailPanel("Workflow", item -> Components.workflowDiagram()
     .ariaLabel("RFQ workflow")
     .orientation(Orientation.HORIZONTAL)
     .guided(true)
@@ -184,25 +198,25 @@ t.addRow("Discount", "−" + UIUtils.formatMoney(o.getDiscount(), c), TotalsRow.
 t.addRow("Tax", UIUtils.formatMoney(o.getTax(), c), TotalsRow.Variant.TAX);
 t.addRow("Total", UIUtils.formatMoney(o.getTotal(), c), TotalsRow.Variant.GRAND_TOTAL);
 ```
-Use it as `.panel("Price details", o -> totals(o))`. There is no dedicated delivery variant; use `DEFAULT`.
+Use it as `.detailPanel("Price details", o -> totals(o))`. There is no dedicated delivery variant; use `DEFAULT`.
 
 ## Phone notes
 
-`.hero`, `.panel`, `.content`, `.tab` and `.tile` all appear on the phone detail (a panel is a grouped card on iOS and a
-flat block under an accent heading on Android). `.action`, `.primaryAction` and `.iconAction` are desktop only.
-Use `.tab(label, item -> component)` for tabs with entity-specific content; declared tabs appear on both desktop and phone.
+`.heroStrip`, `.detailPanel`, `.detailBody`, `.detailTab` and `.tile` all appear on the phone detail (a panel is a grouped card on iOS and a
+flat block under an accent heading on Android). Standard and primary `.entityAction` buttons and `.iconAction` are desktop only.
+Use `.detailTab(label, item -> component)` for tabs with entity-specific content; declared tabs appear on both desktop and phone.
 
 ## Accept / Reject
 
-Use `.decision(label, icon, tone, handler)`, at most two: `.decision("Reject", VaadinIcon.CLOSE, AccentColor.ERROR, o -> service.reject(o))` and `.decision("Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, o -> service.accept(o))`. On a phone they are equal-width coloured buttons at the end of the scrollable content; on desktop they are coloured buttons in the header. Do not also add them as `.tile` or `.primaryAction`.
+Use `.entityAction(ActionType.DECISION, label, icon, tone, handler)`, at most two: `.entityAction(ActionType.DECISION, "Reject", VaadinIcon.CLOSE, AccentColor.ERROR, o -> service.reject(o))` and `.entityAction(ActionType.DECISION, "Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, o -> service.accept(o))`. On a phone they are equal-width coloured buttons at the end of the scrollable content; on desktop they are coloured buttons in the header. Do not also add them as `.tile` or `.entityAction(ActionType.PRIMARY, ...)`.
 
-## Your own blocks anywhere: `.layout(...)`
+## Your own blocks anywhere: `.detailLayout(...)`
 
 To put your own components (a bar, a chart, a banner) between, before or after the sections, compose the overview (the first
 tab) as a sequence. The header, the phone tiles and the tab bar stay where they are.
 
 ```java
-.layout(l -> l
+.detailLayout(l -> l
         .hero()                                    // the declared HeroStrip
         .panel("Customer")                       // one declared panel, by its title
         .add(order -> lineShare(service, order))   // yours: built for the item on display, rebuilt when it changes
@@ -212,8 +226,8 @@ tab) as a sequence. The header, the phone tiles and the tab bar stay where they 
 ```
 Rules:
 - `panel(title)` places one declared panel by its title; an unknown title fails when the screen is
-  built. `panels()` places everything not placed yet, in the order declared. `content()` places the `.content(...)` block.
-- A part you leave out is not shown. Without `.layout(...)` the default order applies (hero, panels as declared, content).
+built. `panels()` places everything not placed yet, in the order declared. `content()` places the `.detailBody(...)` block.
+- A part you leave out is not shown. Without `.detailLayout(...)` the default order applies (hero, panels as declared, content).
 - `add(item -> component)` works on every screen size and gets the phone gutter. **Every block must render on every screen
   size: never hide it, return an empty component, or branch on the view mode.** Fix a component that does not fit a phone in the
   framework.

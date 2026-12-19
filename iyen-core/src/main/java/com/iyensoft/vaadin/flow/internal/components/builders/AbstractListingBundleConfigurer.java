@@ -88,6 +88,9 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private String advancedSearchLabel = "Advanced Search";
     private boolean retainFilterValues = true;
     private boolean multiSelect;
+    private int matrixPageSize;
+    private SerializableFunction<T, String> matrixHeading;
+    private final Map<String, SerializableFunction<T, String>> matrixValues = new LinkedHashMap<>();
     private boolean autoCreateColumns = true;
     private boolean paginatedMode;
     private Renderer<T> mobileColumnRenderer;
@@ -295,6 +298,23 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     }
 
     @Override
+    public C matrixView(int pageSize) {
+        this.matrixPageSize = pageSize;
+        return getConfigurator();
+    }
+
+    public C matrixHeading(SerializableFunction<T, String> heading) {
+        this.matrixHeading = Objects.requireNonNull(heading, "matrix heading must not be null");
+        return getConfigurator();
+    }
+
+    public C matrixValue(String property, SerializableFunction<T, String> presenter) {
+        matrixValues.put(Objects.requireNonNull(property, "property must not be null"),
+                Objects.requireNonNull(presenter, "matrix value presenter must not be null"));
+        return getConfigurator();
+    }
+
+    @Override
     public C autoCreateColumns(boolean autoCreate) {
         this.autoCreateColumns = autoCreate;
         return getConfigurator();
@@ -473,11 +493,18 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         if (autoCreateColumns && !columns.isEmpty()) lb.visibleColumns(columns);
         if (!hiddenColumns.isEmpty()) lb.hiddenColumns(hiddenColumns);
         headers.forEach(lb::header);
+        boolean matrix = matrixPageSize > 0
+                && (viewModeSupplier == null || !viewModeSupplier.get().isMobile());
+        if (matrix) {
+            lb.matrixView(matrixPageSize);
+            if (matrixHeading != null) lb.matrixHeading(matrixHeading);
+            matrixValues.forEach(lb::matrixValue);
+        }
         BeanListing<T> listing = lb.build();
 
         if (multiSelect) listing.setSelectionMode(Selectable.SelectionMode.MULTI);
 
-        var grid = (com.vaadin.flow.component.grid.Grid<T>) listing.getComponent();
+        var grid = listing.getGrid();
         grid.setMultiSort(true);
 
         if (!itemClickListeners.isEmpty() && viewModeSupplier != null) {
@@ -542,6 +569,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             toolbarCustomizer.accept(toolbarBuilder);
         }
         GridToolbar toolbar = toolbarBuilder.build();
+        if (matrix) toolbar.setMatrixListing(listing);
 
         // GridToolbar retains filter values across open/close by default; reset on every open when disabled.
         if (panel != null && !retainFilterValues) {

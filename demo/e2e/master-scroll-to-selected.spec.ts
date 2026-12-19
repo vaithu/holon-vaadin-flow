@@ -43,7 +43,7 @@ test('detail screen scrolls the master grid to the opened row', async ({ page })
   });
   expect(label).toBeTruthy();
 
-  await expect(page).toHaveURL(/crm-customer-detail|id=/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/crm-customers\/\d+|id=/, { timeout: 15_000 });
 
   await expect.poll(async () => (await gridState(page, label)).visible, { timeout: 15_000 }).toBe(true);
 });

@@ -18,6 +18,7 @@ package com.iyensoft.vaadin.flow.components;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.ItemListing;
+import com.holonplatform.vaadin.flow.components.ItemListingMatrix;
 
 import com.holonplatform.core.internal.utils.FormatUtils;
 import com.holonplatform.core.i18n.Localizable;
@@ -173,7 +174,7 @@ public final class ListingBundle<T> extends Div {
         }
         // Make the grid fill its container by default — avoids every view having
         // to set width/flex manually. The rule lives in pagination.css.
-        listing.getComponent().addClassName("listing-bundle-grid");
+        listing.getGrid().addClassName("listing-bundle-grid");
 
         if (title != null) {
             headerTitle = Components.h2()
@@ -270,7 +271,12 @@ public final class ListingBundle<T> extends Div {
                                              this::toggleViewMode);
         }
 
-        add(gridToolbar, listing.getComponent(), footer());
+        add(gridToolbar, listing.getComponent());
+        footer();
+        syncFooter();
+        if (listing.getComponent() instanceof ItemListingMatrix<?, ?> matrixView) {
+            matrixView.getModeSwitch().addValueChangeListener(e -> syncFooter());
+        }
 
         Components.configure(this)
                 .styleName("listing-bundle");
@@ -609,11 +615,25 @@ public final class ListingBundle<T> extends Div {
 
     private void toggleViewMode() {
         paginatedMode = !paginatedMode;
-        if (footerDiv != null) {
-            footerDiv.setVisible(paginatedMode);
-        }
+        syncFooter();
         if (selector != null) {
             selector.setPaginatedMode(paginatedMode);
+        }
+    }
+
+    /** The page-size footer is mounted only in paginated mode and never together with the matrix pager. */
+    private void syncFooter() {
+        if (footerDiv == null) {
+            return;
+        }
+        boolean matrixActive = listing.getComponent() instanceof ItemListingMatrix<?, ?> m && m.isActive();
+        footerDiv.setVisible(paginatedMode && !matrixActive);
+        if (paginatedMode && !matrixActive) {
+            if (footerDiv.getParent().isEmpty()) {
+                add(footerDiv);
+            }
+        } else if (footerDiv.getParent().filter(p -> p == this).isPresent()) {
+            remove(footerDiv);
         }
     }
 

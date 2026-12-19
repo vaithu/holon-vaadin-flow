@@ -19,27 +19,30 @@ import com.vaadin.flow.router.Route;
 @Route(value = "timesheets-new", layout = DemoMainLayout.class)
 public final class TimesheetsNewView extends EntityFormView<Timesheet> {
 
+    private final TimesheetService service;
+
     public TimesheetsNewView(TimesheetService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormBuilder<Timesheet> definition(TimesheetService service) {
+    @Override
+    protected EntityFormBuilder<Timesheet> define() {
         return Components.entityForm(Timesheet.class, Timesheet::new)
-                .label("timesheet")
-                .list(TimesheetsListView.definition(service))
-                .progressLabel("Timesheet")
-                .defaults(t -> {
+                .entityLabel("timesheet")
+                .returnToList("Timesheets", TimesheetsListView.class)
+                .stepProgressLabel("Timesheet")
+                .initialValues(t -> {
                     t.setStatus(Timesheet.STATUS_DRAFT);
                     t.setEmployeeName("Elena Lindqvist");
                     t.setWeekStart(LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)));
                 })
-                .step("Week", "Who is reporting and for which week",
+                .formStep("Week", "Who is reporting and for which week",
                         s -> s.fields("employeeName", "weekStart"))
-                .step("Hours", "Hours per project and day",
+                .formStep("Hours", "Hours per project and day",
                         s -> s.weekGrid(() -> grid(), Timesheet::getWeekStart,
                                 (t, g) -> t.setHours(g.hours())))
-                .step("Notes", "Anything the approver should know", s -> s.fields("notes"))
-                .save(t -> {
+                .formStep("Notes", "Anything the approver should know", s -> s.fields("notes"))
+                .saveEntity(t -> {
                     t.setNumber(service.nextNumber());
                     service.save(t);
                     return null;

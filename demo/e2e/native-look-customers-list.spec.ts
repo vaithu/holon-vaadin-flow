@@ -223,7 +223,7 @@ for (const platform of PLATFORMS) {
     });
 
     async function openDetail(page: Page) {
-      await page.goto('/crm-customer-detail?id=5', { waitUntil: 'domcontentloaded' });
+      await page.goto('/crm-customers/5', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('.entity-detail')).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(800);
     }
@@ -281,26 +281,13 @@ for (const platform of PLATFORMS) {
       const direct = await listLayout(page);
 
       await openDetail(page);
-      await expect(page).toHaveURL(/\/crm-customer-detail\?id=/);
+      await expect(page).toHaveURL(/\/crm-customers\/\d+/);
       await page.locator('.entity-detail__back').click();
 
       await expect(page).toHaveURL(/\/crm-customers$/, { timeout: 30_000 });
       await expect(page.locator('.entity-list .entity-media-card').first()).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(500);
       expect(await listLayout(page), 'list after back vs list opened directly').toEqual(direct);
-    });
-
-    // The detail route also shows the list on a phone when no customer is given: it must not shrink there either.
-    test('the list shown on the detail route keeps the full-width layout', async ({ page }) => {
-      await page.goto('/crm-customers', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('.entity-list .entity-media-card').first()).toBeVisible({ timeout: 30_000 });
-      await page.waitForTimeout(500);
-      const direct = await listLayout(page);
-
-      await page.goto('/crm-customer-detail', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('.entity-list .entity-media-card').first()).toBeVisible({ timeout: 30_000 });
-      await page.waitForTimeout(500);
-      expect(await listLayout(page), 'list on the detail route vs list route').toEqual(direct);
     });
   });
 }

@@ -11,6 +11,8 @@ import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -25,15 +27,24 @@ import java.util.List;
 @Route(value = "invoice-detail", layout = DemoMainLayout.class)
 public final class InvoiceDetailView extends EntityDetailView<Invoice> {
 
+    private final InvoiceService service;
+
     public InvoiceDetailView(InvoiceService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Invoice> definition(InvoiceService service) {
-        return Components.entityDetail(InvoicesListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Purchasing", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<Invoice> define() {
+        return Components.entityDetail(new InvoicesListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Invoices")
+                .masterRowContent(i -> new MasterRow(i.getSupplierName(), i.getNumber() + " · " + i.dueText(),
+                        UIUtils.formatMoney(i.getTotal(), i.getCurrency()),
+                        i.late() ? AccentColor.ERROR : i.dueSoon() ? AccentColor.WARNING
+                                : Invoice.STATUS_PAID.equals(i.getStatus()) ? AccentColor.SUCCESS : null,
+                        i.getStatus(), InvoicesListView.STATUS_TONES.get(i.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Purchasing", IndexView.class),
                         new BreadcrumbsItem("Invoices", InvoicesListView.class))
                 .header(i -> Components.materialHeader()
                         .media(Components.avatar(i.getSupplierName()).build())
@@ -42,7 +53,7 @@ public final class InvoiceDetailView extends EntityDetailView<Invoice> {
                         .tags(Components.statusBadge(i.getStatus(), statusVariant(
                                 InvoicesListView.STATUS_TONES.get(i.getStatus()))))
                         .build())
-                .hero(i -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(i -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cells(List.of(
                                 new HeroStrip.Cell("Total", UIUtils.formatMoney(i.getTotal(), i.getCurrency()), null,
                                         false, HeroStrip.ValueVariant.DEFAULT),
@@ -82,8 +93,8 @@ public final class InvoiceDetailView extends EntityDetailView<Invoice> {
                 })
                 .panel("Notes", i -> Components.keyValueList().asFields()
                         .addItem("Note", display(i.getNotes())))
-                .decision("Dispute", VaadinIcon.WARNING, AccentColor.WARNING, service::dispute)
-                .decision("Mark paid", VaadinIcon.CHECK, AccentColor.SUCCESS, service::markPaid);
+                .action(ActionType.DECISION, "Dispute", VaadinIcon.WARNING, AccentColor.WARNING, service::dispute)
+                .action(ActionType.DECISION, "Mark paid", VaadinIcon.CHECK, AccentColor.SUCCESS, service::markPaid);
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

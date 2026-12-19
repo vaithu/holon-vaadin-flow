@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+﻿import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 1400, height: 900 } });
 
@@ -19,7 +19,7 @@ test('crm-customers: view is the app-view and the grid fills the height', async 
 });
 
 test('quotation-detail: no wrapper, renders', async ({ page }) => {
-  await page.goto('/quotation-detail', { waitUntil: 'domcontentloaded' });
+  await page.goto('/quotations/1', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('tab', { name: 'Line items' })).toBeVisible({ timeout: 90_000 });
   const nested = await page.evaluate(() => {
     const v = document.querySelector('vaadin-tab')!.closest('.app-view')!;

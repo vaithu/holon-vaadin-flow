@@ -94,7 +94,7 @@ test('Payvora is discovered and applies its green accent, grey canvas and round 
   await expect(page.getByRole('button', { name: 'Export', exact: true })).toHaveCSS('--vaadin-button-border-radius', '9999px');
   await expect(page).toHaveScreenshot('payvora-light-payments.png', { animations: 'disabled', maxDiffPixels: 10 });
 
-  await page.goto('/quotations-new');
+  await page.goto('/quotations/new');
   await page.getByText('Add item', { exact: true }).first().click();
   const cell = page.locator('.ile-cell').first();
   await expect(cell).toBeVisible();

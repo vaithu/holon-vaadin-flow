@@ -2,7 +2,10 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 
 import com.iyensoft.vaadin.flow.components.Components;
+import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.demo.data.entity.Customer;
+import com.holonplatform.vaadin.flow.demo.data.entity.CustomerModel;
+import java.util.function.Function;
 import com.holonplatform.vaadin.flow.demo.data.service.CustomerService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
@@ -10,7 +13,11 @@ import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
+import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -27,34 +34,65 @@ import java.util.List;
  * to a customer.
  */
 @PageTitle("Customer — CRM")
-@Route(value = "crm-customer-detail", layout = DemoMainLayout.class)
+@Route(value = "crm-customers/:id", layout = DemoMainLayout.class)
 public final class CustomersDetailView extends EntityDetailView<Customer> {
 
+    private final CustomerService service;
+
     public CustomersDetailView(CustomerService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Customer> definition(CustomerService service) {
-        return Components.entityDetail(CustomersListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("CRM", IndexView.class),
-                        new BreadcrumbsItem("Customers", CustomersListView.class))
-                .header(c -> Components.materialHeader()
-                        .media(Components.avatar(c.getName()).build())
-                        .headline(c.getName())
-                        .subtitle(new Span(c.getNumber() + " · " + c.getCity() + " · " + c.getRegion()))
-                        .tags(Components.statusBadge(c.getTier()),
-                                Components.statusBadge(c.getStatus(), statusVariant(
-                                        CustomersListView.STATUS_TONES.get(c.getStatus()))))
-                        .build())
-                .hero(CustomersDetailView::hero)
-                .panel("Account", CustomersDetailView::account)
-                .panel("Financials", CustomersDetailView::financials)
-                .tile(VaadinIcon.FILE_TEXT, "New quote", c -> UI.getCurrent().navigate(QuotationsNewView.class))
-                .iconAction(VaadinIcon.PRINT, "Print", c -> UI.getCurrent().getPage().executeJs("window.print()"))
-                .primaryAction("New quote", VaadinIcon.FILE_TEXT,
-                        c -> UI.getCurrent().navigate(QuotationsNewView.class));
+    @Override
+    protected EntityDetailBuilder<Customer> define() {
+        Function<Customer, AccentColor> statusTone = c -> CustomersListView.STATUS_TONES.get(c.getStatus());
+        return Components.entityDetail(Customer.class)
+                .masterList(m -> m
+                        .rows(service::fetch)
+                        .count(service::count)
+                        .positionOf(service::positionOf)
+                        .defaultSort(CustomerModel.CREATED_AT, QuerySort.SortDirection.DESCENDING)
+                        .idOf(Customer::getId)
+                        .searchPrompt("Search by name, VAT, city, contact…")
+                        .masterTitle("Customers", () -> Components.button().icon(VaadinIcon.PLUS)
+                                .text("New")
+                                .tertiary().ariaLabel("New customer").build())
+                        .masterRow(c -> new MasterRow(c.getName(), c.getNumber() + " · " + c.getCity(),
+                                c.settled() ? "Settled" : UIUtils.formatMoney(c.getOpenAr(), "EUR"),
+                                c.overdue() ? AccentColor.ERROR : c.settled() ? AccentColor.SUCCESS : null,
+                                c.overdue() ? c.getOverdueDays() + "d overdue" : c.getStatus(),
+                                statusTone.apply(c)))
+                        .chips("All", null)
+                        .chips("Active", CustomerModel.STATUS.eq(Customer.STATUS_ACTIVE))
+                        .chips("Overdue", CustomerModel.OVERDUE_DAYS.gt(0))
+                        .chips("Churn-risk", CustomerModel.STATUS.eq(Customer.STATUS_CHURN_RISK)))
+                .backLinkLabel("Customers", CustomersListView.class)
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .detailContent(d -> d
+                        .breadcrumbPrefix(new BreadcrumbsItem("CRM", IndexView.class),
+                                new BreadcrumbsItem("Customers", CustomersListView.class))
+                        .header(c -> Components.materialHeader()
+                                .media(Components.avatar(c.getName()).build())
+                                .headline(c.getName())
+                                .subtitle(new Span(c.getNumber() + " · " + c.getCity() + " · " + c.getRegion()))
+                                .tags(Components.statusBadge(c.getTier()),
+                                        Components.statusBadge(c.getStatus(), statusVariant(
+                                                statusTone.apply(c))))
+                                .build())
+                        .heroStrip(CustomersDetailView::hero)
+                        .panel("Account", CustomersDetailView::account)
+                        .panel("Financials", CustomersDetailView::financials)
+                        .on(PhoneDetailPresentation.<Customer>builder()
+                                .tile(VaadinIcon.FILE_TEXT, "New quote",
+                                        c -> UI.getCurrent().navigate(QuotationsFormView.class))
+                                .build())
+                        .on(DesktopDetailPresentation.<Customer>builder()
+                                .iconAction(VaadinIcon.PRINT, "Print",
+                                        c -> UI.getCurrent().getPage().executeJs("window.print()"))
+                                .build())
+                        .action(ActionType.PRIMARY, "New quote", VaadinIcon.FILE_TEXT,
+                                c -> UI.getCurrent().navigate(QuotationsFormView.class)));
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

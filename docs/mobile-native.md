@@ -29,6 +29,16 @@ Detection happens in two places, neither of them `MobileNative`:
 - **`ViewModeContext`**, a per-UI computed `Signal<ViewMode>` derived from the window-size and
   screen-orientation signals.
 
+`EntityListBuilder` marks its phone presentation with `entity-list--phone`, based on the same
+`ViewModeContext` value that selects the component tree. `native-look.css` targets this marker,
+including on landscape phones. Touch tablets share native tokens and bottom navigation, but
+retain the desktop ListingBundle card, toolbar, column headers and cell padding. A coarse pointer
+is not a reason to restyle a table as a phone list.
+
+Phone feeds preserve the renderer metadata (`__virtualListConnectorPatched` and `__rendererId`)
+when guarding recycled Lit roots. Dropping the connector marker causes its renderer observer to
+wrap recursively and overflow the browser stack during startup or refresh.
+
 ---
 
 ## 2. Choosing a mechanism

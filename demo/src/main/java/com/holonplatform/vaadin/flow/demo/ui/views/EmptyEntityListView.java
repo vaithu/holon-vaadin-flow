@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.stream.Stream;
 
 import com.holonplatform.core.query.QueryFilter;
@@ -22,34 +25,29 @@ import com.vaadin.flow.router.Route;
 @Route(value = "empty-entities", layout = DemoMainLayout.class)
 public final class EmptyEntityListView extends EntityListView<Supplier> {
 
-    /** A data source with nothing in it. */
-    private static final EntityListBuilder.DataSource<Supplier> NOTHING = new EntityListBuilder.DataSource<>() {
-        @Override
-        public Stream<Supplier> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-            return Stream.empty();
-        }
+    private static Stream<Supplier> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        return Stream.empty();
+    }
 
-        @Override
-        public long count(QueryFilter filter) {
-            return 0;
-        }
-    };
-
-    public EmptyEntityListView() {
-        super(definition());
+    private static long count(QueryFilter filter) {
+        return 0;
     }
 
     /** Shared with {@link EmptyEntityDetailView}. */
-    static EntityListBuilder<Supplier> definition() {
-        return Components.entityList(Supplier.class, NOTHING)
+    @Override
+    protected EntityListBuilder<Supplier> define() {
+        return Components.entityList(Supplier.class)
+                .rows(EmptyEntityListView::fetch)
+                .count(EmptyEntityListView::count)
+                .positionOf((item, text, filter, sort) -> null)
                 .route(EmptyEntityListView.class)
                 .detail(EmptyEntityDetailView.class)
                 .title("Widgets")
                 .create("New widget", SuppliersNewView.class)
-                .filter("All", null)
-                .filter("Active", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE))
-                .columns("name", "city")
-                .phoneRow(s -> new PhoneRow("W", s.getName(), s.getCity(), "", null))
+                .chips("All", null)
+                .chips("Active", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE))
+                .on(DesktopListPresentation.<Supplier>builder().columns("name", "city").build())
+                .on(PhoneListPresentation.<Supplier>builder().row(s -> new PhoneRow("W", s.getName(), s.getCity(), "", null)).build())
                 .idOf(Supplier::getId);
     }
 }

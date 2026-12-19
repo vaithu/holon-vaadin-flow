@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import com.vaadin.flow.component.UI;
 
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
+import com.holonplatform.vaadin.flow.HasUnsavedChanges;
 
 class EntityFormSheetTest {
 
@@ -36,7 +37,7 @@ class EntityFormSheetTest {
 
     private EntityFormDefinition<Wide> definition(int fields) {
         String[] names = java.util.Arrays.copyOf(TEN, fields);
-        return EntityFormDefinition.of(Wide.class, Wide::new, form -> form.step("Details", "", s -> s.fields(names)))
+        return EntityFormDefinition.of(Wide.class, Wide::new, form -> form.formStep("Details", "", s -> s.fields(names)))
                 .save(entity -> {
                     saved.add(entity);
                     return null;
@@ -71,12 +72,16 @@ class EntityFormSheetTest {
         EntityFormSheet<Wide> sheet = EntityFormSheet.create(definition(3)).onSaved(refreshed::incrementAndGet);
         sheet.open();
         assertTrue(sheet.sheet().isOpen());
+        sheet.markDirty();
+        assertTrue(sheet.hasUnsavedChanges());
 
         assertTrue(sheet.save());
 
         assertEquals(1, saved.size());
         assertEquals(1, refreshed.get());
         assertFalse(sheet.sheet().isOpen());
+        assertFalse(sheet.isDirty());
+        assertFalse(sheet.hasUnsavedChanges());
     }
 
     @Test
@@ -112,23 +117,52 @@ class EntityFormSheetTest {
         sheet.cancel();
 
         assertTrue(sheet.sheet().isOpen(), "the discard dialog is shown instead of closing");
+        assertTrue(sheet.hasUnsavedChanges());
         assertTrue(saved.isEmpty());
     }
 
     @Test
     void failedSaveKeepsTheSheetOpen() {
         EntityFormDefinition<Wide> failing = EntityFormDefinition
-                .of(Wide.class, Wide::new, form -> form.step("Details", "", s -> s.fields("a")))
+                .of(Wide.class, Wide::new, form -> form.formStep("Details", "", s -> s.fields("a")))
                 .save(entity -> "nope");
         AtomicInteger refreshed = new AtomicInteger();
         EntityFormSheet<Wide> sheet = EntityFormSheet.create(failing).onSaved(refreshed::incrementAndGet);
         sheet.open();
+        sheet.markDirty();
 
         assertFalse(sheet.save());
 
         assertTrue(sheet.sheet().isOpen());
+        assertTrue(sheet.hasUnsavedChanges());
         assertEquals(0, refreshed.get());
         assertNull(null);
+    }
+
+    @Test
+    void sharedContractReportsOnlyOpenDirtySheets() {
+        EntityFormSheet<Wide> sheet = EntityFormSheet.create(definition(3));
+        HasUnsavedChanges source = sheet;
+        assertFalse(source.hasUnsavedChanges());
+        sheet.open();
+        assertFalse(source.hasUnsavedChanges());
+        sheet.markDirty();
+        assertTrue(source.hasUnsavedChanges());
+    }
+
+    @Test
+    void reopeningAfterSaveDoesNotBypassTheCloseGuard() {
+        EntityFormSheet<Wide> sheet = EntityFormSheet.create(definition(3));
+        sheet.open();
+        sheet.markDirty();
+        assertTrue(sheet.save());
+
+        sheet.open();
+        sheet.markDirty();
+        sheet.cancel();
+
+        assertTrue(sheet.sheet().isOpen());
+        assertTrue(sheet.hasUnsavedChanges());
     }
 
     @Test

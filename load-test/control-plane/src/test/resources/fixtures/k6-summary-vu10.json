@@ -1,0 +1,641 @@
+{
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "01 GET /: status 302": {
+                "id": "412921c9a85c4c434f3f652e376e1509",
+                "passes": 30,
+                "fails": 0,
+                "name": "01 GET /: status 302",
+                "path": "::01 GET /: status 302"
+            },
+            "02 GET /login: status 200": {
+                "passes": 30,
+                "fails": 0,
+                "name": "02 GET /login: status 200",
+                "path": "::02 GET /login: status 200",
+                "id": "cf5d3994fff172991c2a34c842715fb7"
+            },
+            "03 init /login: status 200": {
+                "passes": 30,
+                "fails": 0,
+                "name": "03 init /login: status 200",
+                "path": "::03 init /login: status 200",
+                "id": "7aa14c34359f6d20769322e5e1a9df9e"
+            },
+            "03 init /login: Vaadin init payload": {
+                "name": "03 init /login: Vaadin init payload",
+                "path": "::03 init /login: Vaadin init payload",
+                "id": "980aa1249deafe2dd50a429230efbdf6",
+                "passes": 30,
+                "fails": 0
+            },
+            "04 uidl ui-navigate: status 200": {
+                "name": "04 uidl ui-navigate: status 200",
+                "path": "::04 uidl ui-navigate: status 200",
+                "id": "0857f6a7b15782a0979fbe53ba93a9fe",
+                "passes": 30,
+                "fails": 0
+            },
+            "04 uidl ui-navigate: valid UIDL response": {
+                "passes": 30,
+                "fails": 0,
+                "name": "04 uidl ui-navigate: valid UIDL response",
+                "path": "::04 uidl ui-navigate: valid UIDL response",
+                "id": "2ff50a842d3ac4c44f54628d37b1da45"
+            },
+            "04 uidl ui-navigate: no application error": {
+                "passes": 30,
+                "fails": 0,
+                "name": "04 uidl ui-navigate: no application error",
+                "path": "::04 uidl ui-navigate: no application error",
+                "id": "398ef7b6e83dc09f3d90c5c227dbf7da"
+            },
+            "05 uidl error-changed: status 200": {
+                "fails": 0,
+                "name": "05 uidl error-changed: status 200",
+                "path": "::05 uidl error-changed: status 200",
+                "id": "a7cc245d7a463025d3af5fe330ae2e3d",
+                "passes": 30
+            },
+            "05 uidl error-changed: valid UIDL response": {
+                "id": "80a1f0ac02430b7acb9521b99210af20",
+                "passes": 30,
+                "fails": 0,
+                "name": "05 uidl error-changed: valid UIDL response",
+                "path": "::05 uidl error-changed: valid UIDL response"
+            },
+            "05 uidl error-changed: no application error": {
+                "id": "becf3658de091ba4a9e1898e735e99d7",
+                "passes": 30,
+                "fails": 0,
+                "name": "05 uidl error-changed: no application error",
+                "path": "::05 uidl error-changed: no application error"
+            },
+            "06 POST /login: status 302": {
+                "name": "06 POST /login: status 302",
+                "path": "::06 POST /login: status 302",
+                "id": "070c1d56c8e568344aabf9c0243148e7",
+                "passes": 30,
+                "fails": 0
+            },
+            "06 POST /login: no error redirect": {
+                "name": "06 POST /login: no error redirect",
+                "path": "::06 POST /login: no error redirect",
+                "id": "079fe3131b659ed4391d51e105044e88",
+                "passes": 30,
+                "fails": 0
+            },
+            "07 GET /: status 200": {
+                "name": "07 GET /: status 200",
+                "path": "::07 GET /: status 200",
+                "id": "13eebb312b07f2f22bd660e01999350a",
+                "passes": 30,
+                "fails": 0
+            },
+            "08 init /: status 200": {
+                "name": "08 init /: status 200",
+                "path": "::08 init /: status 200",
+                "id": "9c5e560cd9be29dfe8f5ae3123bab992",
+                "passes": 30,
+                "fails": 0
+            },
+            "08 init /: Vaadin init payload": {
+                "passes": 30,
+                "fails": 0,
+                "name": "08 init /: Vaadin init payload",
+                "path": "::08 init /: Vaadin init payload",
+                "id": "81f7d622f288e6c90c122b98901346c3"
+            },
+            "09 uidl ui-navigate: status 200": {
+                "fails": 0,
+                "name": "09 uidl ui-navigate: status 200",
+                "path": "::09 uidl ui-navigate: status 200",
+                "id": "d9adc73fddf50b7345c6a5a664ff979b",
+                "passes": 30
+            },
+            "09 uidl ui-navigate: valid UIDL response": {
+                "name": "09 uidl ui-navigate: valid UIDL response",
+                "path": "::09 uidl ui-navigate: valid UIDL response",
+                "id": "3d334180787bd2fcc94c9bbdd1df1865",
+                "passes": 30,
+                "fails": 0
+            },
+            "09 uidl ui-navigate: no application error": {
+                "passes": 30,
+                "fails": 0,
+                "name": "09 uidl ui-navigate: no application error",
+                "path": "::09 uidl ui-navigate: no application error",
+                "id": "6ba25f1581fd0f8d6d239b193fd6ef18"
+            },
+            "10 uidl opened-changed,value-changed,confirmUpdate: status 200": {
+                "fails": 0,
+                "name": "10 uidl opened-changed,value-changed,confirmUpdate: status 200",
+                "path": "::10 uidl opened-changed,value-changed,confirmUpdate: status 200",
+                "id": "8c0c16245a79b2bdc85a1cfcf13e7711",
+                "passes": 30
+            },
+            "10 uidl opened-changed,value-changed,confirmUpdate: valid UIDL response": {
+                "name": "10 uidl opened-changed,value-changed,confirmUpdate: valid UIDL response",
+                "path": "::10 uidl opened-changed,value-changed,confirmUpdate: valid UIDL response",
+                "id": "11edf082c661791b1bab350392b0ce2b",
+                "passes": 30,
+                "fails": 0
+            },
+            "10 uidl opened-changed,value-changed,confirmUpdate: no application error": {
+                "id": "4302e349ec964c7d18bac516c1af52b1",
+                "passes": 30,
+                "fails": 0,
+                "name": "10 uidl opened-changed,value-changed,confirmUpdate: no application error",
+                "path": "::10 uidl opened-changed,value-changed,confirmUpdate: no application error"
+            },
+            "11 uidl sync value,change: status 200": {
+                "name": "11 uidl sync value,change: status 200",
+                "path": "::11 uidl sync value,change: status 200",
+                "id": "0279210d80022eb94daee586c4ed7064",
+                "passes": 30,
+                "fails": 0
+            },
+            "11 uidl sync value,change: valid UIDL response": {
+                "path": "::11 uidl sync value,change: valid UIDL response",
+                "id": "0787761d649d68bc71a904b8d2104023",
+                "passes": 30,
+                "fails": 0,
+                "name": "11 uidl sync value,change: valid UIDL response"
+            },
+            "11 uidl sync value,change: no application error": {
+                "id": "28d918e68af11a32f4611a4118415ca9",
+                "passes": 30,
+                "fails": 0,
+                "name": "11 uidl sync value,change: no application error",
+                "path": "::11 uidl sync value,change: no application error"
+            },
+            "12 uidl confirmUpdate: status 200": {
+                "id": "651f93d6e3b739629d269c4dca10be93",
+                "passes": 30,
+                "fails": 0,
+                "name": "12 uidl confirmUpdate: status 200",
+                "path": "::12 uidl confirmUpdate: status 200"
+            },
+            "12 uidl confirmUpdate: valid UIDL response": {
+                "name": "12 uidl confirmUpdate: valid UIDL response",
+                "path": "::12 uidl confirmUpdate: valid UIDL response",
+                "id": "9035cfbcd409cd735dca46f6296d2033",
+                "passes": 30,
+                "fails": 0
+            },
+            "12 uidl confirmUpdate: no application error": {
+                "name": "12 uidl confirmUpdate: no application error",
+                "path": "::12 uidl confirmUpdate: no application error",
+                "id": "51b775efb72ccedcd507a8ee4a0855c4",
+                "passes": 30,
+                "fails": 0
+            },
+            "13 uidl sync opened,opened-changed: status 200": {
+                "name": "13 uidl sync opened,opened-changed: status 200",
+                "path": "::13 uidl sync opened,opened-changed: status 200",
+                "id": "9cf5f25e9c6b2ab7c574f4e27acdbf9f",
+                "passes": 30,
+                "fails": 0
+            },
+            "13 uidl sync opened,opened-changed: valid UIDL response": {
+                "fails": 0,
+                "name": "13 uidl sync opened,opened-changed: valid UIDL response",
+                "path": "::13 uidl sync opened,opened-changed: valid UIDL response",
+                "id": "ffed2f1224fa6530eda8cae35b0199d6",
+                "passes": 30
+            },
+            "13 uidl sync opened,opened-changed: no application error": {
+                "passes": 30,
+                "fails": 0,
+                "name": "13 uidl sync opened,opened-changed: no application error",
+                "path": "::13 uidl sync opened,opened-changed: no application error",
+                "id": "76537e10591788af5058693f421781c8"
+            },
+            "14 uidl sync opened,opened-changed,sync value,value-changed: status 200": {
+                "name": "14 uidl sync opened,opened-changed,sync value,value-changed: status 200",
+                "path": "::14 uidl sync opened,opened-changed,sync value,value-changed: status 200",
+                "id": "36789c6e4c074d560321a9675eb2360e",
+                "passes": 30,
+                "fails": 0
+            },
+            "14 uidl sync opened,opened-changed,sync value,value-changed: valid UIDL response": {
+                "name": "14 uidl sync opened,opened-changed,sync value,value-changed: valid UIDL response",
+                "path": "::14 uidl sync opened,opened-changed,sync value,value-changed: valid UIDL response",
+                "id": "ca743ad96db5a60771a868ae6eabd291",
+                "passes": 30,
+                "fails": 0
+            },
+            "14 uidl sync opened,opened-changed,sync value,value-changed: no application error": {
+                "passes": 30,
+                "fails": 0,
+                "name": "14 uidl sync opened,opened-changed,sync value,value-changed: no application error",
+                "path": "::14 uidl sync opened,opened-changed,sync value,value-changed: no application error",
+                "id": "b7ccc491f7d7d147f6cc923bdd064aa1"
+            },
+            "15 uidl confirmUpdate: status 200": {
+                "name": "15 uidl confirmUpdate: status 200",
+                "path": "::15 uidl confirmUpdate: status 200",
+                "id": "2fc905c081e001b2daad5d2e2d86e260",
+                "passes": 30,
+                "fails": 0
+            },
+            "15 uidl confirmUpdate: valid UIDL response": {
+                "id": "9db5db534dd8d7d7e604f54cb0e2a95e",
+                "passes": 30,
+                "fails": 0,
+                "name": "15 uidl confirmUpdate: valid UIDL response",
+                "path": "::15 uidl confirmUpdate: valid UIDL response"
+            },
+            "15 uidl confirmUpdate: no application error": {
+                "name": "15 uidl confirmUpdate: no application error",
+                "path": "::15 uidl confirmUpdate: no application error",
+                "id": "2c17ebfde7649468ef3879eca1d4fa91",
+                "passes": 30,
+                "fails": 0
+            },
+            "16 uidl select,setDetailsVisible,item-click: status 200": {
+                "passes": 30,
+                "fails": 0,
+                "name": "16 uidl select,setDetailsVisible,item-click: status 200",
+                "path": "::16 uidl select,setDetailsVisible,item-click: status 200",
+                "id": "056394a655ed8a63dc5e3f1681368841"
+            },
+            "16 uidl select,setDetailsVisible,item-click: valid UIDL response": {
+                "name": "16 uidl select,setDetailsVisible,item-click: valid UIDL response",
+                "path": "::16 uidl select,setDetailsVisible,item-click: valid UIDL response",
+                "id": "dc29a1665a8f0b5ed1f65d267bfcb2a9",
+                "passes": 30,
+                "fails": 0
+            },
+            "16 uidl select,setDetailsVisible,item-click: no application error": {
+                "name": "16 uidl select,setDetailsVisible,item-click: no application error",
+                "path": "::16 uidl select,setDetailsVisible,item-click: no application error",
+                "id": "e126d99054f903078953c750207171b2",
+                "passes": 30,
+                "fails": 0
+            },
+            "17 uidl opened-changed,value-changed: status 200": {
+                "fails": 0,
+                "name": "17 uidl opened-changed,value-changed: status 200",
+                "path": "::17 uidl opened-changed,value-changed: status 200",
+                "id": "d546056342ebc7cbdd38c9e49f2a3be8",
+                "passes": 30
+            },
+            "17 uidl opened-changed,value-changed: valid UIDL response": {
+                "path": "::17 uidl opened-changed,value-changed: valid UIDL response",
+                "id": "10bb10b668cc10bd473b438901e5eced",
+                "passes": 30,
+                "fails": 0,
+                "name": "17 uidl opened-changed,value-changed: valid UIDL response"
+            },
+            "17 uidl opened-changed,value-changed: no application error": {
+                "name": "17 uidl opened-changed,value-changed: no application error",
+                "path": "::17 uidl opened-changed,value-changed: no application error",
+                "id": "c324e16ccb2573ab5815f9d7cf287844",
+                "passes": 30,
+                "fails": 0
+            },
+            "18 uidl sync value,sync _inputElementValue,change: status 200": {
+                "id": "2456d30dcbbf869d59800cb2da22e81f",
+                "passes": 30,
+                "fails": 0,
+                "name": "18 uidl sync value,sync _inputElementValue,change: status 200",
+                "path": "::18 uidl sync value,sync _inputElementValue,change: status 200"
+            },
+            "18 uidl sync value,sync _inputElementValue,change: valid UIDL response": {
+                "name": "18 uidl sync value,sync _inputElementValue,change: valid UIDL response",
+                "path": "::18 uidl sync value,sync _inputElementValue,change: valid UIDL response",
+                "id": "65c5d77cadc3c0310c4f8fda2c359ae2",
+                "passes": 30,
+                "fails": 0
+            },
+            "18 uidl sync value,sync _inputElementValue,change: no application error": {
+                "name": "18 uidl sync value,sync _inputElementValue,change: no application error",
+                "path": "::18 uidl sync value,sync _inputElementValue,change: no application error",
+                "id": "aa49a191cab1de19705176dabc97442b",
+                "passes": 30,
+                "fails": 0
+            },
+            "19 uidl click: status 200": {
+                "passes": 30,
+                "fails": 0,
+                "name": "19 uidl click: status 200",
+                "path": "::19 uidl click: status 200",
+                "id": "b881890e17353b3005a95d9fbd6dd5f0"
+            },
+            "19 uidl click: valid UIDL response": {
+                "id": "d4f3b62398922d39c8ba16d0fe7f3a27",
+                "passes": 30,
+                "fails": 0,
+                "name": "19 uidl click: valid UIDL response",
+                "path": "::19 uidl click: valid UIDL response"
+            },
+            "19 uidl click: no application error": {
+                "id": "4d01813490a7ef59390e134d579f3bb3",
+                "passes": 30,
+                "fails": 0,
+                "name": "19 uidl click: no application error",
+                "path": "::19 uidl click: no application error"
+            },
+            "19 uidl click: contains \"Customer saved\"": {
+                "fails": 0,
+                "name": "19 uidl click: contains \"Customer saved\"",
+                "path": "::19 uidl click: contains \"Customer saved\"",
+                "id": "d838855ca15d15638795abd723058f2f",
+                "passes": 30
+            },
+            "20 uidl opened-changed,confirmUpdate: status 200": {
+                "id": "f775afb65aef45bd621563af086598f5",
+                "passes": 30,
+                "fails": 0,
+                "name": "20 uidl opened-changed,confirmUpdate: status 200",
+                "path": "::20 uidl opened-changed,confirmUpdate: status 200"
+            },
+            "20 uidl opened-changed,confirmUpdate: valid UIDL response": {
+                "id": "2035d62c51d2db248a2cccd4a835d9c8",
+                "passes": 30,
+                "fails": 0,
+                "name": "20 uidl opened-changed,confirmUpdate: valid UIDL response",
+                "path": "::20 uidl opened-changed,confirmUpdate: valid UIDL response"
+            },
+            "20 uidl opened-changed,confirmUpdate: no application error": {
+                "name": "20 uidl opened-changed,confirmUpdate: no application error",
+                "path": "::20 uidl opened-changed,confirmUpdate: no application error",
+                "id": "9faf627e8a604d9fba7cef505be94b3b",
+                "passes": 30,
+                "fails": 0
+            },
+            "21 uidl closed: status 200": {
+                "name": "21 uidl closed: status 200",
+                "path": "::21 uidl closed: status 200",
+                "id": "5308fb38141a29ba521cea5e6efb66d2",
+                "passes": 30,
+                "fails": 0
+            },
+            "21 uidl closed: valid UIDL response": {
+                "name": "21 uidl closed: valid UIDL response",
+                "path": "::21 uidl closed: valid UIDL response",
+                "id": "02292486e403b7144809d59ba7ad3afa",
+                "passes": 30,
+                "fails": 0
+            },
+            "21 uidl closed: no application error": {
+                "path": "::21 uidl closed: no application error",
+                "id": "30c0fa88d553ce83a726b45a460428a7",
+                "passes": 30,
+                "fails": 0,
+                "name": "21 uidl closed: no application error"
+            },
+            "22 uidl click: status 200": {
+                "fails": 0,
+                "name": "22 uidl click: status 200",
+                "path": "::22 uidl click: status 200",
+                "id": "f61c2bc24a9a2eb5bd5ddc4a3ed6e96a",
+                "passes": 30
+            },
+            "22 uidl click: valid UIDL response": {
+                "path": "::22 uidl click: valid UIDL response",
+                "id": "b82af084f4c43fa176561c5fe428d101",
+                "passes": 30,
+                "fails": 0,
+                "name": "22 uidl click: valid UIDL response"
+            },
+            "22 uidl click: no application error": {
+                "id": "14f1877d6a2329de5e1efc0670191f68",
+                "passes": 30,
+                "fails": 0,
+                "name": "22 uidl click: no application error",
+                "path": "::22 uidl click: no application error"
+            },
+            "23 GET /: status 302": {
+                "path": "::23 GET /: status 302",
+                "id": "642d158b7b2b85c61fe098b5bf5dc428",
+                "passes": 30,
+                "fails": 0,
+                "name": "23 GET /: status 302"
+            },
+            "24 GET /login: status 200": {
+                "path": "::24 GET /login: status 200",
+                "id": "47de5835db5d1b3b32b449c9d818ced6",
+                "passes": 30,
+                "fails": 0,
+                "name": "24 GET /login: status 200"
+            },
+            "25 init /login: status 200": {
+                "name": "25 init /login: status 200",
+                "path": "::25 init /login: status 200",
+                "id": "c3592ef53cdd299840caa6127e68ed03",
+                "passes": 30,
+                "fails": 0
+            },
+            "25 init /login: Vaadin init payload": {
+                "name": "25 init /login: Vaadin init payload",
+                "path": "::25 init /login: Vaadin init payload",
+                "id": "aa2b20b08a54436bafc2cad21cb3d6d5",
+                "passes": 30,
+                "fails": 0
+            },
+            "26 uidl ui-navigate: status 200": {
+                "id": "7b80d4e2e2e7e4271badfbc64c68b180",
+                "passes": 30,
+                "fails": 0,
+                "name": "26 uidl ui-navigate: status 200",
+                "path": "::26 uidl ui-navigate: status 200"
+            },
+            "26 uidl ui-navigate: valid UIDL response": {
+                "path": "::26 uidl ui-navigate: valid UIDL response",
+                "id": "9b321f14d108a3105f34610f0a5c420a",
+                "passes": 30,
+                "fails": 0,
+                "name": "26 uidl ui-navigate: valid UIDL response"
+            },
+            "26 uidl ui-navigate: no application error": {
+                "name": "26 uidl ui-navigate: no application error",
+                "path": "::26 uidl ui-navigate: no application error",
+                "id": "8a3e722a5028c3a1e8445a8e11780781",
+                "passes": 30,
+                "fails": 0
+            },
+            "27 uidl error-changed: status 200": {
+                "path": "::27 uidl error-changed: status 200",
+                "id": "756f92601325e4752e5bb30e2931675f",
+                "passes": 30,
+                "fails": 0,
+                "name": "27 uidl error-changed: status 200"
+            },
+            "27 uidl error-changed: valid UIDL response": {
+                "id": "f40f4684d7ec9f330fedcc644d473995",
+                "passes": 30,
+                "fails": 0,
+                "name": "27 uidl error-changed: valid UIDL response",
+                "path": "::27 uidl error-changed: valid UIDL response"
+            },
+            "27 uidl error-changed: no application error": {
+                "path": "::27 uidl error-changed: no application error",
+                "id": "fdee7d65d97b3f2d8b0c5ed04c15eccb",
+                "passes": 30,
+                "fails": 0,
+                "name": "27 uidl error-changed: no application error"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "vus": {
+            "value": 6,
+            "min": 6,
+            "max": 10
+        },
+        "business_outcome_ok": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_sending": {
+            "avg": 0.41146999999999995,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0.04981499999999994,
+            "p(99)": 0.6184049999999975,
+            "max": 266.5261
+        },
+        "vaadin_uidl_duration": {
+            "med": 3.51675,
+            "p(90)": 37.25483000000002,
+            "p(95)": 54.89294499999991,
+            "p(99)": 128.95847100000026,
+            "max": 388.5734,
+            "avg": 14.408662777777772,
+            "min": 0.5125
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "vaadin_logins": {
+            "count": 30,
+            "rate": 0.6280834145774932
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 374.0985179999997,
+            "max": 742.0529,
+            "avg": 21.005229259259252,
+            "min": 0.5125,
+            "med": 4.732950000000001,
+            "p(90)": 47.10501000000002,
+            "p(95)": 86.26991499999998
+        },
+        "http_req_receiving": {
+            "avg": 1.0236350617283956,
+            "min": 0,
+            "med": 0.3418,
+            "p(90)": 0.9692600000000001,
+            "p(95)": 1.00101,
+            "p(99)": 1.316568999999996,
+            "max": 217.0021
+        },
+        "iterations": {
+            "count": 30,
+            "rate": 0.6280834145774932
+        },
+        "http_req_waiting": {
+            "p(90)": 47.000429999999994,
+            "p(95)": 84.83077999999998,
+            "p(99)": 357.2158489999976,
+            "max": 695.0539,
+            "avg": 19.57012419753086,
+            "min": 0.5065,
+            "med": 4.51575
+        },
+        "vus_max": {
+            "min": 10,
+            "max": 10,
+            "value": 10
+        },
+        "checks": {
+            "passes": 2040,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "data_received": {
+            "count": 1921217,
+            "rate": 40222.81778347759
+        },
+        "http_req_blocked": {
+            "avg": 0.7628246913580251,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 59.73999799999992,
+            "max": 62.9515
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 810,
+            "value": 0
+        },
+        "vaadin_ui_inits": {
+            "count": 90,
+            "rate": 1.8842502437324795
+        },
+        "http_req_duration": {
+            "p(90)": 47.10501000000002,
+            "p(95)": 86.26991499999998,
+            "p(99)": 374.0985179999997,
+            "max": 742.0529,
+            "avg": 21.005229259259252,
+            "min": 0.5125,
+            "med": 4.732950000000001
+        },
+        "iteration_duration": {
+            "p(95)": 16794.30931,
+            "p(99)": 17648.295325,
+            "max": 17977.3576,
+            "avg": 15590.74265333333,
+            "min": 14464.4681,
+            "med": 15465.58215,
+            "p(90)": 16656.849280000002
+        },
+        "http_reqs": {
+            "count": 810,
+            "rate": 16.958252193592315
+        },
+        "http_req_connecting": {
+            "max": 12.3007,
+            "avg": 0.12473283950617287,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 9.478332999999893
+        },
+        "vaadin_uidl_ok": {
+            "passes": 540,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "data_sent": {
+            "count": 330186,
+            "rate": 6912.811677522805
+        }
+    }
+}

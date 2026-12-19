@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
+
 import com.holonplatform.vaadin.flow.demo.data.entity.Supplier;
 import com.holonplatform.vaadin.flow.demo.data.service.SupplierService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -11,6 +13,8 @@ import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -26,15 +30,21 @@ import java.util.List;
 @Route(value = "supplier-detail", layout = DemoMainLayout.class)
 public final class SupplierDetailView extends EntityDetailView<Supplier> {
 
+    private final SupplierService service;
+
     public SupplierDetailView(SupplierService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<Supplier> definition(SupplierService service) {
-        return Components.entityDetail(SuppliersListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Purchasing", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<Supplier> define() {
+        return Components.entityDetail(new SuppliersListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Suppliers")
+                .masterRowContent(s -> new MasterRow(s.getName(), s.getNumber() + " · " + s.getCategory(),
+                        s.getPaymentTerms(), null, s.getStatus(), SuppliersListView.STATUS_TONES.get(s.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Purchasing", IndexView.class),
                         new BreadcrumbsItem("Suppliers", SuppliersListView.class))
                 .header(s -> Components.materialHeader()
                         .media(Components.avatar(s.getName()).build())
@@ -44,7 +54,7 @@ public final class SupplierDetailView extends EntityDetailView<Supplier> {
                                 Components.statusBadge(s.getStatus(), statusVariant(
                                         SuppliersListView.STATUS_TONES.get(s.getStatus()))))
                         .build())
-                .hero(s -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(s -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cells(List.of(
                                 new HeroStrip.Cell("Status", s.getStatus(), null, false,
                                         s.blocked() ? HeroStrip.ValueVariant.ALERT : HeroStrip.ValueVariant.OK),
@@ -81,11 +91,12 @@ public final class SupplierDetailView extends EntityDetailView<Supplier> {
                     return terms.addItem(orders);
                 })
                 // the ellipsis menu of the header (and of the phone top bar): the same entries as the table's actions column
-                .menuAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)
-                .menuAction(VaadinIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(), service::reactivate)
-                .destructiveMenuAction(VaadinIcon.BAN, "Block", s -> !s.blocked(), service::block)
-                .tile(VaadinIcon.FILE_TEXT, "New invoice", s -> UI.getCurrent().navigate(InvoicesNewView.class))
-                .primaryAction("New invoice", VaadinIcon.FILE_TEXT,
+                .action(ActionType.MENU, "Put on hold", VaadinIcon.PAUSE, Supplier::active, service::putOnHold)
+                .action(ActionType.MENU, "Reactivate", VaadinIcon.PLAY, s -> s.onHold() || s.blocked(),
+                        service::reactivate)
+                .action(ActionType.DESTRUCTIVE_MENU, "Block", VaadinIcon.BAN, s -> !s.blocked(), service::block)
+                .on(PhoneDetailPresentation.<Supplier>builder().tile(VaadinIcon.FILE_TEXT, "New invoice", s -> UI.getCurrent().navigate(InvoicesNewView.class)).build())
+                .action(ActionType.PRIMARY, "New invoice", VaadinIcon.FILE_TEXT,
                         s -> UI.getCurrent().navigate(InvoicesNewView.class));
     }
 

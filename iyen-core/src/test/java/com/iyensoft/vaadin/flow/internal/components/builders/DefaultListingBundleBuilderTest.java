@@ -8,6 +8,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.provider.QuerySortOrder;
 import com.vaadin.flow.data.provider.SortDirection;
+import com.vaadin.flow.data.renderer.LitRenderer;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -83,6 +84,29 @@ class DefaultListingBundleBuilderTest {
 
 		assertThat(gridKeys).containsExactly("firstName", "lastName");
 		assertThat(bundle.listing().getVisibleColumns()).extracting(Object::toString).containsExactly("firstName", "lastName");
+	}
+
+	@Test
+	void matrixView_forwardsCustomRendererTextAndHeading() {
+		Person person = new Person();
+		person.setFirstName("Ada");
+		var bundle = Components.listing(Person.class)
+				.columns("firstName")
+				.matrixView(1)
+				.matrixHeading(Person::getFirstName)
+				.matrixValue("firstName", Person::getFirstName)
+				.withListingPostProcessor(listing -> listing.getGrid().getColumnByKey("firstName")
+						.setRenderer(LitRenderer.<Person>of("${item.firstName}")
+								.withProperty("firstName", Person::getFirstName)))
+				.fetch((query, text, sort) -> Stream.of(person))
+				.build();
+
+		var matrix = bundle.listing().getMatrixView().orElseThrow();
+		matrix.setActive(true);
+
+		assertThat(matrix.getTable().getHeaderRows().getFirst().getHeaderCells())
+				.extracting(cell -> cell.getText()).containsExactly("Field", "Ada");
+		assertThat(matrix.getTable().getBodyRows().getFirst().getDataCells().getFirst().getText()).isEqualTo("Ada");
 	}
 
 	/**

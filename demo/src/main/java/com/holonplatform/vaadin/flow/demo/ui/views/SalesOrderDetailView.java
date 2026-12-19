@@ -14,6 +14,8 @@ import com.iyensoft.vaadin.flow.components.ArAgingBar;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
@@ -33,15 +35,23 @@ import com.vaadin.flow.router.Route;
 @Route(value = "sales-order-detail", layout = DemoMainLayout.class)
 public final class SalesOrderDetailView extends EntityDetailView<SalesOrder> {
 
+    private final SalesOrderService service;
+
     public SalesOrderDetailView(SalesOrderService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<SalesOrder> definition(SalesOrderService service) {
-        return Components.entityDetail(SalesOrdersListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Sales", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<SalesOrder> define() {
+        return Components.entityDetail(new SalesOrdersListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Sales orders")
+                .masterRowContent(o -> new MasterRow(o.getCustomerName(),
+                        o.getNumber() + " · " + o.getItemCount() + " items",
+                        UIUtils.formatMoney(o.getTotal(), o.getCurrency()), null, o.getStatus(),
+                        SalesOrdersListView.STATUS_TONES.get(o.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Sales", IndexView.class),
                         new BreadcrumbsItem("Sales orders", SalesOrdersListView.class))
                 .header(o -> Components.materialHeader()
                         .media(Components.avatar(o.getCustomerName()).build())
@@ -50,7 +60,7 @@ public final class SalesOrderDetailView extends EntityDetailView<SalesOrder> {
                         .tags(Components.statusBadge(o.getStatus(), statusVariant(
                                 SalesOrdersListView.STATUS_TONES.get(o.getStatus()))))
                         .build())
-                .hero(o -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(o -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cells(List.of(
                                 new HeroStrip.Cell("Total", UIUtils.formatMoney(o.getTotal(), o.getCurrency()), null,
                                         false, HeroStrip.ValueVariant.DEFAULT),
@@ -65,7 +75,7 @@ public final class SalesOrderDetailView extends EntityDetailView<SalesOrder> {
                 .panel("Price details", SalesOrderDetailView::totals)
                 .panel("Notes", o -> Components.keyValueList().asFields()
                         .addItem("Delivery note", display(o.getNotes())))
-                .layout(l -> l
+                .detailLayout(l -> l
                         .hero()
                         .panel("Customer")
                         .add(o -> lineShare(service, o))
@@ -73,8 +83,8 @@ public final class SalesOrderDetailView extends EntityDetailView<SalesOrder> {
                         .add(o -> lineChart(service, o))
                         .panels())
                 .tab("Lines", o -> lines(service, o))
-                .decision("Reject", VaadinIcon.CLOSE, AccentColor.ERROR, service::reject)
-                .decision("Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, service::accept);
+                .action(ActionType.DECISION, "Reject", VaadinIcon.CLOSE, AccentColor.ERROR, service::reject)
+                .action(ActionType.DECISION, "Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, service::accept);
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

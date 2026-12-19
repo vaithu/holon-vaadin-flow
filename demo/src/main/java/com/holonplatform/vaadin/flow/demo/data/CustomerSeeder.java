@@ -49,8 +49,8 @@ class CustomerSeeder implements ApplicationRunner {
         Timestamp now = Timestamp.from(Instant.now());
         jdbc.batchUpdate("insert into crm_customer (number, name, legal_name, vat_id, city, region, tier, status, "
                 + "owner, industry, payment_terms, open_ar, arr, open_orders, contacts, overdue_days, vip, "
-                + "last_activity) values (?, ?, ?, ?, ?, 'EMEA', ?, ?, 'Seed Owner', 'Technology', 'Net 30', "
-                + "?, ?, 0, 1, 0, false, ?)", new BatchPreparedStatementSetter() {
+                + "last_activity, created_at) values (?, ?, ?, ?, ?, 'EMEA', ?, ?, 'Seed Owner', 'Technology', 'Net 30', "
+                + "?, ?, 0, 1, 0, false, ?, ?)", new BatchPreparedStatementSetter() {
                     @Override
                     public void setValues(PreparedStatement ps, int i) throws SQLException {
                         int n = offset + i;
@@ -66,6 +66,8 @@ class CustomerSeeder implements ApplicationRunner {
                         ps.setBigDecimal(8, java.math.BigDecimal.valueOf((n % 50) * 100L));
                         ps.setBigDecimal(9, java.math.BigDecimal.valueOf(10_000L + (n % 90) * 1000L));
                         ps.setTimestamp(10, now);
+                        ps.setObject(11, java.time.OffsetDateTime.ofInstant(
+                                now.toInstant().minusSeconds(missing - i), java.time.ZoneOffset.UTC));
                     }
 
                     @Override

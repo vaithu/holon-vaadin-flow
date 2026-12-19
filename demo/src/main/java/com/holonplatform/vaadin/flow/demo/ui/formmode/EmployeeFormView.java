@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.formmode;
 
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.EntityFormDefinition;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -10,7 +11,14 @@ import com.vaadin.flow.router.Route;
 @Route(value = "form-mode-employees/form/:id?", layout = DemoMainLayout.class)
 public final class EmployeeFormView extends EntityFormView<DemoEmployee> {
 
+    private final DemoStore<DemoEmployee> store;
+
     public EmployeeFormView(DemoStore<DemoEmployee> store) {
-        super(FormModeDemoConfig.employeeForm(store));
+        this.store = store;
+    }
+
+    @Override
+    protected EntityFormDefinition<DemoEmployee> defineShared() {
+        return FormModeDemoConfig.employeeForm(store);
     }
 }

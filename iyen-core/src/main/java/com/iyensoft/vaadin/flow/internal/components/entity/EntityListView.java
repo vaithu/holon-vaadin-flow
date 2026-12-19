@@ -18,23 +18,54 @@ package com.iyensoft.vaadin.flow.internal.components.entity;
 import java.util.Objects;
 
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
+import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 
 /**
  * Route base class for a list screen declared with {@link EntityListBuilder}. It installs the screen, so a
- * concrete view is only its route annotation and the declaration, passed to the constructor. It mirrors
+ * concrete view is only its route annotation and the declaration returned by {@link #define()}. It mirrors
  * {@link EntityDetailView} and {@link EntityFormView}.
+ * <p>
+ * The phone feed draws media rows on the client, so it loads the web components and the badge styles those rows use.
  *
  * @param <T> the entity type
  *
  * @since 12.0.1
  */
+@JsModule("@vaadin/card/vaadin-card.js")
+@JsModule("@vaadin/avatar/vaadin-avatar.js")
+@JsModule("@vaadin/icon/vaadin-icon.js")
+@StyleSheet("context://status-badge.css")
 public abstract class EntityListView<T> extends Div {
 
-    protected EntityListView(EntityListBuilder<T> definition) {
+    private boolean installed;
+
+    /**
+     * A list whose declaration comes from {@link #define()}. The hook runs once, when the view is attached, so it
+     * can use the fields the subclass constructor assigned (the injected service).
+     */
+    protected EntityListView() {
         super();
-        Objects.requireNonNull(definition, "Definition must not be null");
         setHeightFull();
-        add(definition.build());
+    }
+
+    /**
+     * The declaration of the screen, created with {@code Components.entityList(...)}. Another screen that is built
+     * over this list (a detail's master pane, a form's back target) calls it on a new instance of the view.
+     * @return the declaration
+     */
+    protected EntityListBuilder<T> define() {
+        throw new IllegalStateException(getClass().getName() + " must override define()");
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        if (!installed) {
+            installed = true;
+            add(Objects.requireNonNull(define(), "define() must not return null").build());
+        }
     }
 }

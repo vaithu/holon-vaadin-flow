@@ -1,0 +1,120 @@
+# Vaadin load-testing platform: worker-only deployment for dedicated load-generator hosts (spec §9, Phase 7).
+# The platform (control plane, Prometheus, Grafana) runs on another host with docker/compose.yaml; this file runs
+# only k6 and/or browser workers that register with it and take their share of each run.
+#
+#   cd load-test
+#   # docker/secrets/control_plane_worker_password (and the scenario secrets, e.g. crm_test_password) must exist
+#   export WORKER_CONTROL_PLANE_URL=http://platform-host:8090
+#   export K6_PROMETHEUS_RW_SERVER_URL=http://platform-host:9090/api/v1/write
+#   docker compose -f docker/compose.workers.yaml --profile k6 up -d --scale k6-worker=2
+#   docker compose -f docker/compose.workers.yaml --profile browser up -d --scale browser-worker=1
+#
+# The platform host must publish the control plane (8090) and Prometheus (9090) to the generator hosts: set
+# BIND_ADDRESS there to a private interface and firewall it; neither port has TLS in this setup.
+# Workers report CPU and memory of their host or container; WORKER_CPU_SATURATION (default 0.85) is the p90 CPU share
+# above which a worker is flagged as saturated, which marks the run's results as possibly understated.
+name: ${COMPOSE_PROJECT_NAME:-loadtest-workers}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: ${LOG_MAX_SIZE:-20m}
+    max-file: "3"
+
+services:
+  k6-worker:
+    build:
+      context: ..
+      dockerfile: docker/k6-worker.Dockerfile
+    image: loadtest/k6-worker:0.1.0-SNAPSHOT
+    profiles: [k6]
+    restart: unless-stopped
+    environment:
+      WORKER_CONTROL_PLANE_URL: ${WORKER_CONTROL_PLANE_URL:?set WORKER_CONTROL_PLANE_URL to the platform host, e.g. http://platform-host:8090}
+      WORKER_USER: ${CONTROL_PLANE_WORKER_USER:-worker}
+      WORKER_PASSWORD_FILE: /run/secrets/control_plane_worker_password
+      WORKER_MAX_VUS: ${K6_WORKER_MAX_VUS:-500}
+      WORKER_CPU_SATURATION: ${WORKER_CPU_SATURATION:-0.85}
+      WORKER_K6_OUT: experimental-prometheus-rw
+      K6_PROMETHEUS_RW_SERVER_URL: ${K6_PROMETHEUS_RW_SERVER_URL:?set K6_PROMETHEUS_RW_SERVER_URL, e.g. http://platform-host:9090/api/v1/write}
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(90),p(95),p(99),max
+      K6_PROMETHEUS_RW_PUSH_INTERVAL: 5s
+      JAVA_TOOL_OPTIONS: ${K6_WORKER_JAVA_OPTS:-}
+    secrets: [control_plane_worker_password, crm_test_password]
+    tmpfs:
+      - /work:uid=10003,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /work/.heartbeat) )) -lt 60"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "${K6_WORKER_CPUS:-2}"
+          memory: ${K6_WORKER_MEMORY:-4g}
+    logging: *logging
+
+  browser-worker:
+    build:
+      context: ..
+      dockerfile: docker/browser-worker.Dockerfile
+    image: loadtest/browser-worker:0.1.0-SNAPSHOT
+    profiles: [browser]
+    restart: unless-stopped
+    init: true
+    environment:
+      WORKER_CONTROL_PLANE_URL: ${WORKER_CONTROL_PLANE_URL:?set WORKER_CONTROL_PLANE_URL to the platform host, e.g. http://platform-host:8090}
+      WORKER_USER: ${CONTROL_PLANE_WORKER_USER:-worker}
+      WORKER_PASSWORD_FILE: /run/secrets/control_plane_worker_password
+      WORKER_MAX_VUS: ${BROWSER_WORKER_MAX_VUS:-4}
+      WORKER_CPU_SATURATION: ${WORKER_CPU_SATURATION:-0.85}
+      WORKER_ACTION_TIMEOUT_SECONDS: ${BROWSER_WORKER_ACTION_TIMEOUT_SECONDS:-30}
+      JAVA_TOOL_OPTIONS: ${BROWSER_WORKER_JAVA_OPTS:-}
+    secrets: [control_plane_worker_password, crm_test_password]
+    tmpfs:
+      - /work:mode=1777
+    shm_size: ${BROWSER_WORKER_SHM:-1gb}
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /work/.heartbeat) )) -lt 60"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "${BROWSER_WORKER_CPUS:-4}"
+          memory: ${BROWSER_WORKER_MEMORY:-4g}
+    logging: *logging
+
+  # Generator host metrics for the platform's Prometheus to scrape (LoadGeneratorCpuSaturated alert); Linux hosts.
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    profiles: [host-metrics]
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${NODE_EXPORTER_PORT:-9100}:9100"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m
+    logging: *logging
+
+secrets:
+  control_plane_worker_password:
+    file: ${SECRETS_DIR:-./secrets}/control_plane_worker_password
+  crm_test_password:
+    file: ${SECRETS_DIR:-./secrets}/crm_test_password

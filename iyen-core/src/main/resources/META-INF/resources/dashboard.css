@@ -1,0 +1,171 @@
+/* -----------------------------------------------------------------------
+ * Dashboard
+ *
+ * Grid primitives (.row, .col-span-*, md:/lg:/xl: variants, .grid-flow-dense)
+ * come from layout.css via RowBuilder / ColumnBuilder. This file only adds
+ * dashboard-specific spacing, row sizing, cards and edit-mode affordances.
+ *
+ * Tunables (set via Dashboard#setGap / setMinimumRowHeight / setPadding):
+ *   --dashboard-gap             gap between items         (default 1rem)
+ *   --dashboard-row-min-height  minimum grid row height   (default auto)
+ *   --dashboard-padding         dashboard inner padding   (default 0)
+ * ----------------------------------------------------------------------- */
+
+.dashboard {
+  display: block;
+  box-sizing: border-box;
+  padding: var(--dashboard-padding, 0);
+}
+
+.dashboard__grid {
+  gap: var(--dashboard-gap, 1rem);
+  grid-auto-rows: minmax(var(--dashboard-row-min-height, auto), auto);
+}
+
+.dashboard__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.dashboard__cell > .dashboard-widget,
+.dashboard__cell > .dashboard-section {
+  flex: 1 1 auto;
+}
+
+/* --- Widget ------------------------------------------------------------ */
+
+.dashboard-widget {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--surface-0);
+  border: 1px solid var(--comp-border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.dashboard-widget__header {
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--comp-border-color);
+  min-width: 0;
+}
+
+.dashboard-widget__title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.375;
+  color: var(--text-primary);
+}
+
+.dashboard-widget__header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.dashboard-widget__header-content:empty {
+  display: none;
+}
+
+.dashboard-widget__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-4);
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .dashboard-widget__content {
+    overflow: visible;
+  }
+}
+
+/* Self-framed content (e.g. a HeroStrip) is shown without the widget card around it. */
+.dashboard-widget:has(> .dashboard-widget__content > .hstrip:only-child) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.dashboard-widget__content:has(> .hstrip:only-child) {
+  padding: 0;
+}
+
+/* --- Section ----------------------------------------------------------- */
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.dashboard-section__header {
+  min-width: 0;
+  padding-block: var(--sp-1);
+}
+
+.dashboard-section__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dashboard-section__header-content:empty {
+  display: none;
+}
+
+/* --- Edit mode --------------------------------------------------------- */
+
+.dashboard__toolbar {
+  padding: 0 0 var(--sp-1);
+}
+
+.dashboard--editable .dashboard__cell:not(.dashboard__cell--section) > .dashboard-widget {
+  outline: 1px dashed color-mix(in srgb, var(--text-primary) 30%, transparent);
+  outline-offset: 2px;
+}
+
+.dashboard--editable .dashboard__cell[draggable="true"],
+.dashboard--editable .dashboard-section__header[draggable="true"] {
+  cursor: grab;
+}
+
+.dashboard--editable .dashboard-section__header {
+  border-radius: var(--radius-md);
+  outline: 1px dashed color-mix(in srgb, var(--text-primary) 20%, transparent);
+  padding-inline: var(--sp-2);
+}
+
+.dashboard .v-dragged {
+  opacity: 0.5;
+}
+
+.dashboard .v-drag-over-target > .dashboard-widget,
+.dashboard .dashboard-section__header.v-drag-over-target {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard__cell > .dashboard-widget {
+    transition: outline-color 120ms ease, opacity 120ms ease;
+  }
+}

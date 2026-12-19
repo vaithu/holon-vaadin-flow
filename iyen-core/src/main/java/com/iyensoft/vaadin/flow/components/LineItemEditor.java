@@ -1071,7 +1071,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
     // ── Grid ──────────────────────────────────────────────────────────────────
 
     private Grid<T> buildGrid() {
-        var g = Components.grid(itemType, false);
+        var g = new Grid<>(itemType, false);
         g.setAllRowsVisible(true);
         g.addThemeVariants(GridVariant.NO_BORDER, GridVariant.NO_ROW_BORDERS);
         g.addClassName("ile-grid");

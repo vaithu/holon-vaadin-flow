@@ -18,6 +18,7 @@ package com.holonplatform.vaadin.flow.navigator.internal;
 import java.io.Serial;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +26,10 @@ import java.util.Map.Entry;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.navigator.NavigationURLBuilder;
+import com.vaadin.flow.function.SerializableFunction;
 import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.QueryParameters;
+import com.vaadin.flow.router.RouteParameters;
 
 /**
  * Base {@link NavigationURLBuilder} implementation.
@@ -45,7 +48,14 @@ public abstract class AbstractNavigationURLBuilder<B extends NavigationURLBuilde
 
 	protected final Map<String, List<Object>> queryParameters = new HashMap<>(8);
 
+	protected final Map<String, Object> routeParameters = new LinkedHashMap<>(4);
+
 	protected boolean encodeQueryParameters = true;
+
+	/**
+	 * Resolves the navigation target base URL using the route parameters, <code>null</code> for path-based builders.
+	 */
+	private final SerializableFunction<RouteParameters, String> routeResolver;
 
 	/**
 	 * Constructor.
@@ -57,6 +67,24 @@ public abstract class AbstractNavigationURLBuilder<B extends NavigationURLBuilde
 		if (path != null) {
 			this.path.append(path);
 		}
+		this.routeResolver = null;
+	}
+
+	/**
+	 * Constructor for builders bound to a navigation target, which supports route template parameters.
+	 * <p>
+	 * The navigation target base URL is resolved lazily, when the navigation path is requested, using the declared
+	 * route parameters.
+	 * </p>
+	 * @param routeResolver The function to use to resolve the navigation target URL from the route parameters (not
+	 *        null)
+	 * @since 12.0.1
+	 */
+	protected AbstractNavigationURLBuilder(SerializableFunction<RouteParameters, String> routeResolver) {
+		super();
+		ObjectUtils.argumentNotNull(routeResolver, "Route resolver must be not null");
+		this.path = new StringBuilder();
+		this.routeResolver = routeResolver;
 	}
 
 	/**
@@ -82,10 +110,25 @@ public abstract class AbstractNavigationURLBuilder<B extends NavigationURLBuilde
 	}
 
 	/**
+	 * Get the declared route parameters, serialized as {@link RouteParameters}.
+	 * @return The route parameters, empty if none
+	 */
+	protected RouteParameters getRouteParameters() {
+		return NavigationParameterUtils.serializeRouteParameters(routeParameters);
+	}
+
+	/**
 	 * Get the navigation path.
+	 * <p>
+	 * For builders bound to a navigation target, the path is composed by the navigation target URL, resolved using the
+	 * declared route parameters, followed by any declared path parameter.
+	 * </p>
 	 * @return the navigation path
 	 */
 	protected String getPath() {
+		if (routeResolver != null) {
+			return routeResolver.apply(getRouteParameters()) + path;
+		}
 		return path.toString();
 	}
 
@@ -105,7 +148,7 @@ public abstract class AbstractNavigationURLBuilder<B extends NavigationURLBuilde
 	protected Location getLocation(boolean encode) {
 		final Map<String, List<String>> queryParameters = NavigationParameterUtils
 				.serializeQueryParameters(getQueryParameters());
-		return new Location(path.toString(), new QueryParameters(
+		return new Location(getPath(), new QueryParameters(
 				encode ? NavigationParameterUtils.encodeParameters(queryParameters) : queryParameters));
 	}
 
@@ -137,6 +180,23 @@ public abstract class AbstractNavigationURLBuilder<B extends NavigationURLBuilde
 			path.append("/");
 			path.append(p);
 		});
+		return getBuilder();
+	}
+
+	@Override
+	public B withRouteParameter(String name, Object value) {
+		if (name == null || name.trim().equals("")) {
+			throw new IllegalArgumentException("Route parameter name must be not null or blank");
+		}
+		if (routeResolver == null) {
+			throw new IllegalStateException(
+					"Route parameters are only supported when building the URL of a navigation target class");
+		}
+		if (value == null) {
+			routeParameters.remove(name);
+		} else {
+			routeParameters.put(name, value);
+		}
 		return getBuilder();
 	}
 

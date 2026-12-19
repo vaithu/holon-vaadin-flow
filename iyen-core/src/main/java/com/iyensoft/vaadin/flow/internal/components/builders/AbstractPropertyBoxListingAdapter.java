@@ -190,6 +190,7 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
     public SELF multiSelect()                                                                                {
         return self(); }
     public SELF autoCreateColumns(boolean autoCreate)                                                        { return self(); }
+    public SELF matrixView(int pageSize)                                                                     { return self(); }
     public SELF onItemClick(ComponentEventListener<ItemClickEvent<PropertyBox>> listener)                    { return self(); }
     public SELF onItemClickListener(ViewMode mode, ComponentEventListener<ItemClickEvent<PropertyBox>> l)    { return self(); }
     public SELF viewModeSupplier(Supplier<ViewMode> supplier)                                                { return self(); }

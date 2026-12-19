@@ -1,0 +1,139 @@
+{
+  "uid": "vaadin-loadtest-poc",
+  "title": "Vaadin load test (Phase 1 PoC)",
+  "schemaVersion": 39,
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "5s",
+  "panels": [
+    { "type": "row", "title": "Load generator (k6)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Protocol virtual users", "gridPos": { "x": 0, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "expr": "sum(k6_vus)", "legendFormat": "k6 VUs" } ]
+    },
+    {
+      "type": "timeseries", "title": "UIDL round-trip (k6)", "gridPos": { "x": 8, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "ms" } },
+      "targets": [
+        { "expr": "max(k6_vaadin_uidl_duration_p50)", "legendFormat": "p50" },
+        { "expr": "max(k6_vaadin_uidl_duration_p95)", "legendFormat": "p95" },
+        { "expr": "max(k6_vaadin_uidl_duration_p99)", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Outcome rates (k6)", "gridPos": { "x": 16, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1 } },
+      "targets": [
+        { "expr": "avg(k6_vaadin_uidl_ok_rate)", "legendFormat": "UIDL ok" },
+        { "expr": "avg(k6_business_outcome_ok_rate)", "legendFormat": "business outcome ok" },
+        { "expr": "avg(k6_checks_rate)", "legendFormat": "checks" }
+      ]
+    },
+    { "type": "row", "title": "Application (Micrometer)", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Vaadin sessions and UIs (server)", "gridPos": { "x": 0, "y": 10, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(vaadin_sessions_active{application=\"sample-crm-app\"})", "legendFormat": "Vaadin sessions active" },
+        { "expr": "sum(vaadin_ui_active{application=\"sample-crm-app\"})", "legendFormat": "UIs active" },
+        { "expr": "sum(tomcat_sessions_active_current_sessions{application=\"sample-crm-app\"})", "legendFormat": "HTTP sessions" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Business transactions", "gridPos": { "x": 8, "y": 10, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [
+        { "expr": "sum by (outcome) (rate(crm_customer_saves_total[1m]))", "legendFormat": "saves/s {{outcome}}" },
+        { "expr": "sum(rate(crm_customer_search_seconds_count[1m]))", "legendFormat": "searches/s" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Server request latency p95", "gridPos": { "x": 16, "y": 10, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(crm_customer_save_seconds_bucket[1m])))", "legendFormat": "customer save" },
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(crm_customer_search_seconds_bucket[1m])))", "legendFormat": "customer search" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "JVM", "gridPos": { "x": 0, "y": 18, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(jvm_memory_used_bytes{application=\"sample-crm-app\",area=\"heap\"}) / 1024 / 1024", "legendFormat": "heap MiB" },
+        { "expr": "process_cpu_usage{application=\"sample-crm-app\"} * 100", "legendFormat": "process CPU %" },
+        { "expr": "jvm_threads_live_threads{application=\"sample-crm-app\"}", "legendFormat": "threads" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Connection pool (Hikari)", "gridPos": { "x": 12, "y": 18, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(hikaricp_connections_active)", "legendFormat": "active" },
+        { "expr": "sum(hikaricp_connections_pending)", "legendFormat": "pending" },
+        { "expr": "sum(increase(hikaricp_connections_timeout_total[1m]))", "legendFormat": "timeouts/min" }
+      ]
+    },
+    { "type": "row", "title": "Database (postgres-exporter)", "gridPos": { "x": 0, "y": 26, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "PostgreSQL transactions", "gridPos": { "x": 0, "y": 27, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [
+        { "expr": "sum(rate(pg_stat_database_xact_commit{datname=\"crm\"}[1m]))", "legendFormat": "commits/s" },
+        { "expr": "sum(rate(pg_stat_database_xact_rollback{datname=\"crm\"}[1m]))", "legendFormat": "rollbacks/s" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "PostgreSQL connections", "gridPos": { "x": 12, "y": 27, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "expr": "sum(pg_stat_database_numbackends{datname=\"crm\"})", "legendFormat": "backends" } ]
+    },
+    { "type": "row", "title": "Instrumentation (loadtest-spring-boot-starter)", "gridPos": { "x": 0, "y": 35, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Vaadin request latency p95 by type", "gridPos": { "x": 0, "y": 36, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [ { "expr": "histogram_quantile(0.95, sum by (le, type) (rate(vaadin_request_seconds_bucket{application=\"sample-crm-app\"}[1m])))", "legendFormat": "{{type}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "JDBC statement latency p95 by operation", "gridPos": { "x": 8, "y": 36, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [ { "expr": "histogram_quantile(0.95, sum by (le, operation) (rate(jdbc_statement_seconds_bucket{application=\"sample-crm-app\"}[1m])))", "legendFormat": "{{operation}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Slowest service methods (p95, top 10)", "gridPos": { "x": 16, "y": 36, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [ { "expr": "topk(10, histogram_quantile(0.95, sum by (le, class, method) (rate(service_method_seconds_bucket{application=\"sample-crm-app\"}[1m]))))", "legendFormat": "{{class}}.{{method}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Per-session memory (estimates)", "gridPos": { "x": 0, "y": 44, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [
+        { "expr": "max(vaadin_session_memory_heap_estimate_bytes{application=\"sample-crm-app\"})", "legendFormat": "heap delta / session" },
+        { "expr": "sum(rate(vaadin_session_memory_serialized_bytes_sum{application=\"sample-crm-app\"}[5m])) / sum(rate(vaadin_session_memory_serialized_bytes_count{application=\"sample-crm-app\"}[5m]))", "legendFormat": "serialized mean" },
+        { "expr": "max(vaadin_session_memory_serialized_bytes_max{application=\"sample-crm-app\"})", "legendFormat": "serialized max" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Database server (application view)", "gridPos": { "x": 8, "y": 44, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (state) (db_server_connections{application=\"sample-crm-app\"})", "legendFormat": "connections {{state}}" },
+        { "expr": "max(db_server_connections_max{application=\"sample-crm-app\"})", "legendFormat": "max connections" },
+        { "expr": "sum(db_server_lock_waits{application=\"sample-crm-app\"})", "legendFormat": "lock waits" },
+        { "expr": "sum by (outcome) (rate(db_server_transactions_total{application=\"sample-crm-app\"}[1m]))", "legendFormat": "tx/s {{outcome}}" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Tomcat threads", "gridPos": { "x": 16, "y": 44, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(tomcat_threads_busy_threads{application=\"sample-crm-app\"})", "legendFormat": "busy" },
+        { "expr": "sum(tomcat_threads_current_threads{application=\"sample-crm-app\"})", "legendFormat": "current" },
+        { "expr": "max(tomcat_threads_config_max_threads{application=\"sample-crm-app\"})", "legendFormat": "max" }
+      ]
+    }
+  ]
+}

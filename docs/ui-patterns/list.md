@@ -1,4 +1,4 @@
-# Pattern: list
+﻿# Pattern: list
 
 **Use when** the user wants to browse, search or filter many records. **Builder:** `EntityListBuilder`.
 **Working example:** `demo/.../ui/views/QuotationsListView.java`. **Test:** `demo/e2e/quotations-screens.spec.ts`.
@@ -11,16 +11,25 @@ declaration. Never write a second phone tree.
 
 ```java
 @Service
-public class QuotationService extends EntityService<Quotation> {
-    public QuotationService(Datastore datastore) { super(datastore, Quotation.class, DataTarget.named("crmquotation")); }
-    @Override protected QuerySort defaultSort() { return NUMBER.desc(); }
-    @Override protected QueryFilter search(String text) { return CUSTOMER.containsIgnoreCase(text).or(NUMBER.containsIgnoreCase(text)); }
-    // optional: @Override protected void beforeSave(Quotation q) { … }  derive or default values before saving
+@Transactional(readOnly = true)
+public class QuotationService {
+    private final BeanDatastoreHelper<Quotation> quotations;
+    public QuotationService(Datastore datastore) { this.quotations = BeanDatastoreHelper.of(datastore, Quotation.class); }
+
+    public Stream<Quotation> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        return quotations.findStableSlice(limit, offset, withSearch(text, filter), sort).toList().stream();
+    }
+    public Integer positionOf(Quotation item, String text, QueryFilter filter, QuerySort sort) {
+        long index = quotations.positionOf(item, withSearch(text, filter), sort);
+        return index < 0 ? null : (int) Math.min(index, Integer.MAX_VALUE);
+    }
+    public long count(QueryFilter filter) { return filter == null ? quotations.count() : quotations.count(filter); }
 }
 ```
-`EntityService<T>` (demo `data.service`) implements `EntityListBuilder.DataSource`, `findById`, `findFirst` and `save`. It pages
-with `restrict(limit, offset)`, so `fetch` honours `offset` and `limit`. Never load all rows.
-
+The entity carries the mapping (`@Entity`, `@Identifier`). The view declares
+`Components.entityList(Quotation.class).rows(service::fetch).count(service::count).positionOf(service::positionOf)`.
+`findStableSlice` pages with `restrict(limit, offset)` and adds the id as a tie-break, so `fetch` honours `offset` and
+`limit` and `positionOf` agrees with it. Never load all rows.
 ### Threshold and alert rows
 
 Use `Components.thresholdListing()` for inventory, budgets or other threshold comparisons.
@@ -83,21 +92,17 @@ Components.entityList(Quotation.class, service)
     .phoneRow(q -> new PhoneRow(UIUtils.initials(q.getCustomerName()),        // phone row
             q.getCustomerName(), q.getNumber() + " · " + q.validity(),
             UIUtils.formatMoneyWhole(q.getTotal(), q.getCurrency()), amountTone(q)))
-    .masterRow(q -> new MasterRow(q.getNumber(), UIUtils.ago(q.getLastActivity()),  // row beside a desktop detail
-            q.getCustomerName(), q.getNumber() + " · " + q.validity(),
-            UIUtils.formatMoney(q.getTotal(), q.getCurrency()), amountTone(q),
-            q.getStatus(), STATUS_TONES.get(q.getStatus())))
     .idOf(Quotation::getId)
     .route(QuotationsListView.class)                                          // detail and form return here, labelled with the title
-    .detail(QuotationDetailView.class)                                        // a tap opens it, passing the id as ?id=
-    .create("New quotation", QuotationsNewView.class);
+    .detail(QuotationDetailView.class)                                        // a tap opens it, passing the id as the :id route parameter (or ?id= if the route has none)
+    .create("New quotation", QuotationsFormView.class);
 ```
-The route view extends `EntityListView<T>` and passes the declaration up: `super(definition(service))`. `.title(...)` is
+The route view extends `EntityListView<T>`, keeps its services as fields and declares the screen by overriding `define()`. `.title(...)` is
 navigation metadata, not visible header content; declare the visible header with `.header(...)`. Its function receives
 the unfiltered row count and must return a fresh `MaterialHeader` for each render. Use `MaterialHeader` slots for
 breadcrumbs, subtitle, media, tags and direct components; the framework appends its responsive search and create
 controls. Use `onOpen` and `onCreate` only when a tap or the create button does something other than navigate. Keep
-`definition(service)` as a static method; the detail view reuses it for its master pane.
+`define()` as the override; the detail view reuses it for its master pane with `new XListView(service).define()`.
 
 ## Image-led records
 
@@ -110,6 +115,9 @@ Use self-describing formatted values (including currency and units) for thumbnai
 columns; the phone uses a bounded `VirtualList` with the same managed listing query pipeline.
 No `allRowsVisible` or per-entity CSS is needed.
 The latest `.phoneComponent(...)` or `.mediaRows(...)` declaration wins.
+`phoneRow(...)` and `mediaRows(...)` records are drawn on the client (Lit), so no server component, element or
+listener exists per row; prefer them for scale. `phoneComponent(...)` stays server-side and is the escape hatch for
+rows that need real components.
 When `.detail(...)` or `.onOpen(...)` is declared, media cards show a trailing chevron on both phone
 platforms. The whole row is keyboard-focusable with link semantics, Enter/Space activation, a visible
 focus outline and pressed/hover feedback. Cards without an open action have no chevron or link
@@ -127,10 +135,33 @@ semantics; informational summaries remain non-interactive.
 ```
 
 `.caption()` places the result count and optional sort menu. The first sort choice is the phone default;
-the selected `QuerySort` reaches the same `DataSource.fetch(offset, limit, text, filter, sort)` used by the
+the selected `QuerySort` reaches the same `rows(offset, limit, text, filter, sort)` function used by the
 desktop. Desktop column sorting is unaffected. `.resultLabel(...)` changes the noun after the count without
-changing navigation metadata. Like `DataSource.count(filter)`, the caption counts the active chip filter,
+changing navigation metadata. Like `.count(filter)`, the caption counts the active chip filter,
 not free-text search matches.
+
+### Device-specific slots in a composed list
+
+Register named components on the desktop and/or phone presentation, then place them in the shared layout sequence.
+Each slot supplier is evaluated only for its device and each time that screen is rendered. The order of `.slot(...)`,
+`.title()`, `.stats()` and `.rows()` in `layout(...)` is the rendered order:
+
+```java
+.on(DesktopListPresentation.<Quotation>builder()
+        .slot("overview", () -> desktopOverview(service))
+        .slot("after-stats", () -> desktopNotice(service))
+        .build())
+.on(PhoneListPresentation.<Quotation>builder()
+        .slot("overview", () -> phoneOverview(service))
+        .slot("after-stats", () -> phoneNotice(service))
+        .build())
+.layout(l -> l.slot("overview").title().stats().slot("after-stats").rows())
+```
+
+In this example, the overview comes before the title, while the notice comes after statistics and before the rows.
+The same layout order applies on both devices, but each renders its own components. A slot not registered for the
+active device is omitted. Register a component with `DesktopListPresentation.Builder.slot(...)` or
+`PhoneListPresentation.Builder.slot(...)`; placing its name with `Layout.slot(...)` is required for it to appear.
 
 Phone lists have one scrolling surface: title, summaries, search, filters and records scroll together,
 while bottom tab navigation stays fixed. Controls and trailing custom blocks are virtual items surrounding
@@ -153,10 +184,13 @@ an overdue balance with `AccentColor.ERROR`. Keep thumbnail values self-describi
 an all-account receivables summary, four everyday filters and phone sorting; specialist criteria remain
 available through the listing's advanced filter panel. Its desktop still uses the sortable table and bulk actions.
 
+The detail definition owns the desktop master-pane label and row with `.masterHeading(...)` and `.masterRowContent(...)`;
+the list definition owns the records, filters, search and table/phone list presentations. See [detail.md](detail.md).
+
 ## Choices
 
-- **Status colour:** one `static final Map<String, AccentColor> STATUS_TONES` in the list view, `null` (missing key) is
-  neutral. Reuse it for the detail header's `StatusBadge` variant and in `MasterRow`.
+- **Status colour:** one `static final Map<String, AccentColor> STATUS_TONES` per entity, `null` (missing key) is
+  neutral. Reuse it for the detail header's `StatusBadge` variant, detail master-pane `MasterRow`, phone row and grid pill.
 - **Amount tone** on a phone row is separate from the status: `AccentColor.ERROR` for overdue, `SUCCESS` for settled.
 - **Own content above the list:** `.top(() -> component)`. **A fully custom phone row:** `.phoneComponent(item -> row)`.
 - **Page size:** `.pageSize(n)` sets the desktop page size. Phone lists fetch bounded windows without a pager;
@@ -169,7 +203,7 @@ available through the listing's advanced filter panel. Its desktop still uses th
   column is rendered on the client (a `LitRenderer`), so a row costs no server-side component, and the menu is a popover
   in the browser's top layer, so the grid and the card never clip it. The predicate is optional; `.destructiveRowAction(...)` shows the entry in the error colour. The table is rebuilt after an
   action, so the row, the chip counts and the summary show the effect. A phone shows no actions column; the same actions
-  go in the detail with `.menuAction(...)`.
+  go in the detail with `.entityAction(EntityDetailConfigurator.ActionType.MENU, ...)`.
 - **Bulk actions (desktop table):** `.bulkAction(VaadinIcon.PAUSE, "Put on hold", rows -> rows.stream().filter(Supplier::active).forEach(service::putOnHold))`
   adds a checkbox column; once rows are ticked, the table's toolbar shows the count, a Clear button and the declared
   actions (`.destructiveBulkAction(...)` in the error colour). Pass a predicate to enable the button only while every ticked
@@ -184,7 +218,7 @@ available through the listing's advanced filter panel. Its desktop still uses th
 
 Both states are built by the list; declare only what is specific to the app.
 
-- **Load error:** automatic. When `DataSource.fetch(...)` (or the header count) throws, the screen is replaced by an error
+- **Load error:** automatic. When the `.rows(...)` function (or the header count) throws, the screen is replaced by an error
   state with a "Try again" button that rebuilds it. Add the diagnostic line with
   `.errorDetail(error -> "GET /v1/contacts → 503")`; the app supplies the text.
 - **No access:** `.permissions(auth::isPermitted).accessRequires("contacts:read", "scope=contacts:read · missing")`. A user
@@ -208,9 +242,10 @@ The skeleton above shows the key calls. Real lists also set `.columnHeader(prope
 
 ## A new entity needs
 
-A JPA/Holon bean with `@Identifier`, a `@Service` implementing `EntityListBuilder.DataSource<T>` with
-`StringProperty STATUS` (and any property you filter or sort on), `findById`, `findFirst`, `count` and `fetch`, and
-seed SQL registered in `spring.sql.init.data-locations`. Copy `Quotation`, `QuotationService` and `crm-quotation-data.sql`.
+A JPA/Holon bean with `@Identifier`, a `@Service` with `StringProperty STATUS` (and any property you filter or sort
+on), `findById`, `findFirst`, `count`, `fetch` and `positionOf`, bound with `.rows(...)`, `.count(...)` and
+`.positionOf(...)`, and seed SQL registered in `spring.sql.init.data-locations`. Copy `Quotation`, `QuotationService`
+and `crm-quotation-data.sql`.
 
 ## Your own blocks anywhere: `.layout(...)`
 
@@ -303,4 +338,8 @@ Desktop/phone captures and selection/empty-list recovery checks are in `demo/e2e
 
 ## Current filter (for export)
 
-`.currentFilter(holder::set)` hands you a `Supplier<ListFilter>` for the list's live criteria, resolved in this order: filter panel (advanced search, then simple filter), then chip plus search text, otherwise `ListFilter.none()`. Pass it to `ExportDialog` (`applyFiltersOption` + `applyFiltersRequired(!filter.isActive())`). See `CustomersListView`.
+`.provideCurrentFilter(holder::set)` hands you a `Supplier<ListFilter>` for the list's live criteria, resolved in this order: filter panel (advanced search, then simple filter), then chip plus search text, otherwise `ListFilter.none()`. Pass it to `ExportDialog` (`applyFiltersOption` + `applyFiltersRequired(!filter.isActive())`). See `CustomersListView`.
+
+## Routes
+
+The list URL carries no state: `/quotations`. The detail is driven by the id alone: `/quotations/:id`, with the master pane scrolled so the opened row is at the top. A saved form opens the detail of the new row. For that, the list declares `.detail(...)`, the form passes the list with `.returnToList(listDefinition)`, and the save action must leave the new id on the entity (`q.setId(service.save(q).getId())`).

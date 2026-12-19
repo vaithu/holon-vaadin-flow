@@ -17,16 +17,19 @@ import com.vaadin.flow.router.Route;
 @Route(value = "sales-orders-new", layout = DemoMainLayout.class)
 public final class SalesOrderNewView extends EntityFormView<SalesOrder> {
 
+    private final SalesOrderService service;
+
     public SalesOrderNewView(SalesOrderService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormBuilder<SalesOrder> definition(SalesOrderService service) {
+    @Override
+    protected EntityFormBuilder<SalesOrder> define() {
         return Components.entityForm(SalesOrder.class, SalesOrder::new)
-                .label("order")
-                .list(SalesOrdersListView.definition(service))
-                .progressLabel("Order")
-                .defaults(o -> {
+                .entityLabel("order")
+                .returnToList("Sales orders", SalesOrdersListView.class)
+                .stepProgressLabel("Order")
+                .initialValues(o -> {
                     o.setStatus(SalesOrder.STATUS_NEW);
                     o.setOrderedAt(Instant.now());
                     o.setCurrency("EUR");
@@ -35,12 +38,12 @@ public final class SalesOrderNewView extends EntityFormView<SalesOrder> {
                     o.setDelivery(BigDecimal.ZERO);
                     o.setTaxPct(new BigDecimal("19"));
                 })
-                .step("Customer", "Who is ordering",
+                .formStep("Customer", "Who is ordering",
                         s -> s.avatar().fields("customerName", "contact", "email", "phone"))
-                .step("Pricing", "Amounts before the lines are added",
+                .formStep("Pricing", "Amounts before the lines are added",
                         s -> s.fields("subtotal", "discount", "delivery", "taxPct"))
-                .step("Notes", "Anything the warehouse should know", s -> s.fields("notes"))
-                .save(o -> {
+                .formStep("Notes", "Anything the warehouse should know", s -> s.fields("notes"))
+                .saveEntity(o -> {
                     o.setNumber(service.nextNumber());
                     service.save(o);
                     return null;

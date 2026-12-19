@@ -1,0 +1,23 @@
+{
+    "vaadinSessionsCreated":  70,
+    "vaadinSessionsActive":  31,
+    "vaadinUisCreated":  105,
+    "audit":  {
+                  "saves":  33,
+                  "distinct_sessions":  33,
+                  "distinct_users":  10,
+                  "distinct_customers":  31,
+                  "first_save":  "2026-11-28T16:31:10.088Z",
+                  "last_save":  "2026-11-28T16:43:58.582Z"
+              },
+    "customersModified":  31,
+    "postgres":  {
+                     "xact_commit":  495,
+                     "xact_rollback":  0,
+                     "tup_fetched":  328675,
+                     "tup_inserted":  10199,
+                     "tup_updated":  42,
+                     "deadlocks":  0,
+                     "numbackends":  20
+                 }
+}

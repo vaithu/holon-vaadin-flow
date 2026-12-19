@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.jewellery;
 
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
@@ -13,17 +15,21 @@ import com.vaadin.flow.router.Route;
 @Route(value = "jewellery-collection", layout = JewelleryShopLayout.class)
 public final class JewelleryCollectionView extends EntityListView<JewelleryPiece> {
 
+    private final JewelleryDemoData data;
+
     public JewelleryCollectionView() {
-        super(definition(new JewelleryDemoData()));
+        this.data = new JewelleryDemoData();
     }
 
-    static EntityListBuilder<JewelleryPiece> definition(JewelleryDemoData data) {
-        return JewelleryInventoryView.definition(data)
+    @Override
+    protected EntityListBuilder<JewelleryPiece> define() {
+        return new JewelleryInventoryView(data).define()
                 .title("Collection")
                 .route(JewelleryCollectionView.class)
                 .header(total -> Components.materialHeader().headline("Collection")
                         .subtitle(Components.span().text("Stock health / read-only sample").build()).build())
-                .mediaRows(JewelleryInventoryView::mediaRow, EntityListBuilder.MediaPresentation.THUMBNAIL)
+                .on(PhoneListPresentation.<JewelleryPiece>builder()
+                        .mediaRows(JewelleryInventoryView::mediaRow, EntityListBuilder.MediaPresentation.THUMBNAIL).build())
                 .layout(l -> l.title().add(() -> summary(data)).search().filters().caption().rows());
     }
 

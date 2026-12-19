@@ -35,10 +35,10 @@ public class FormModeDemoConfig {
     /** 5 fields: opens in a sheet. */
     public static EntityFormDefinition<DemoContact> contactForm(DemoStore<DemoContact> store) {
         return EntityFormDefinition.of(DemoContact.class, DemoContact::new, form -> form
-                        .label("contact")
-                        .list(ContactsListView.definition(store))
-                        .step("Contact", "Who they are", s -> s.fields("firstName", "lastName", "company"))
-                        .step("Reach", "How to contact them", s -> s.fields("email", "phone")))
+                        .entityLabel("contact")
+                        .returnToList("Contacts", ContactsListView.class)
+                        .formStep("Contact", "Who they are", s -> s.fields("firstName", "lastName", "company"))
+                        .formStep("Reach", "How to contact them", s -> s.fields("email", "phone")))
                 .resource("contacts")
                 .load(store::findById)
                 .save(c -> saveContact(store, c));
@@ -60,13 +60,13 @@ public class FormModeDemoConfig {
     /** 12 fields: opens on a page. */
     public static EntityFormDefinition<DemoEmployee> employeeForm(DemoStore<DemoEmployee> store) {
         return EntityFormDefinition.of(DemoEmployee.class, DemoEmployee::new, form -> form
-                        .label("employee")
-                        .list(EmployeesListView.definition(store))
-                        .step("Person", "Name and contact",
+                        .entityLabel("employee")
+                        .returnToList("Employees", EmployeesListView.class)
+                        .formStep("Person", "Name and contact",
                                 s -> s.fields("firstName", "lastName", "email", "phone"))
-                        .step("Work", "Role and reporting line",
+                        .formStep("Work", "Role and reporting line",
                                 s -> s.fields("jobTitle", "department", "manager"))
-                        .step("Address", "Where they live",
+                        .formStep("Address", "Where they live",
                                 s -> s.fields("street", "city", "postalCode", "country")))
                 .load(store::findById)
                 .pages(EmployeeFormView.class, EmployeeFormView.class)

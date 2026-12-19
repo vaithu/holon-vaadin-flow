@@ -46,16 +46,17 @@ class EntityScreenStructureTest {
             "com.vaadin.flow.component.splitlayout.SplitLayout");
 
     /** Calls every list definition must make. */
-    private static final Set<String> LIST_REQUIRED = Set.of("entityList", "route", "detail", "header", "filter", "stats",
-            "searchPrompt", "mediaRows", "resultLabel", "sortOption", "layout", "masterRow", "idOf", "bulkAction",
+    private static final Set<String> LIST_REQUIRED = Set.of("entityList", "route", "detail", "header", "stats",
+            "searchPrompt", "mediaRows", "resultLabel", "sortOption", "layout", "idOf", "bulkAction",
             "requires", "create");
 
     /** Calls every detail definition must make; {@code panel} must be called at least twice. */
-    private static final Set<String> DETAIL_REQUIRED = Set.of("entityDetail", "lookup", "initial", "breadcrumb",
-            "header", "hero", "overviewTab", "tab", "editForm");
+    private static final Set<String> DETAIL_REQUIRED = Set.of("entityDetail", "entityLookup", "initialEntity",
+            "breadcrumbPrefix", "masterHeading", "header", "heroStrip", "overviewTabLabel", "tab",
+            "editFormDefinition");
 
     /** Calls every form definition must make. */
-    private static final Set<String> FORM_REQUIRED = Set.of("of", "list", "resource", "load", "pages", "save", "step");
+    private static final Set<String> FORM_REQUIRED = Set.of("of", "resource", "load", "pages", "save", "formStep");
 
     /** Screens that predate the rules. Do not add to this set. Fix the screen and delete its line. */
     private static final Set<String> LEGACY = Set.of(
@@ -86,7 +87,6 @@ class EntityScreenStructureTest {
             "com.holonplatform.vaadin.flow.demo.ui.views.ProductsNewView",
             "com.holonplatform.vaadin.flow.demo.ui.views.QuotationDetailView",
             "com.holonplatform.vaadin.flow.demo.ui.views.QuotationsListView",
-            "com.holonplatform.vaadin.flow.demo.ui.views.QuotationsNewView",
             "com.holonplatform.vaadin.flow.demo.ui.views.SalesInvoiceDetailView",
             "com.holonplatform.vaadin.flow.demo.ui.views.SalesInvoicesListView",
             "com.holonplatform.vaadin.flow.demo.ui.views.SalesInvoicesNewView",
@@ -188,9 +188,11 @@ class EntityScreenStructureTest {
         if (!c.isAnnotatedWith("com.vaadin.flow.router.Route")) {
             found.add("must carry @Route");
         }
-        if (c.getMethods().stream().noneMatch(m -> isDefinition(m, kind))) {
-            found.add("must declare `static " + kind.definitionReturn
-                    + "<..> definition(<Service>)` and pass it to super");
+        long hooks = c.getMethods().stream().filter(m -> isDefinition(m, kind)).count();
+        if (hooks == 0) {
+            found.add("must override `protected " + kind.definitionReturn + "<..> define()`");
+        } else if (hooks > 1) {
+            found.add("must override exactly one of define() and defineShared()");
         }
         Set<String> called = c.getMethodCallsFromSelf().stream().map(call -> call.getTarget().getName())
                 .collect(Collectors.toSet());
@@ -199,8 +201,14 @@ class EntityScreenStructureTest {
                 found.add("definition must call ." + name + "(...)");
             }
         }
+        if (kind == Kind.LIST && !called.contains("filter") && !called.contains("chips")) {
+            found.add("definition must declare filters with .filter(...) or .chips(...)");
+        }
+        if (kind == Kind.FORM && !called.contains("list") && !called.contains("returnToList")) {
+            found.add("definition must declare its return target with .list(...) or .returnToList(...)");
+        }
         boolean usesList = c.getMethodCallsFromSelf().stream()
-                .anyMatch(call -> call.getTarget().getName().equals("definition")
+                .anyMatch(call -> call.getTarget().getName().equals("define")
                         && call.getTargetOwner().getSimpleName().endsWith("ListView"));
         if (kind == Kind.DETAIL) {
             long panels = c.getMethodCallsFromSelf().stream()
@@ -210,11 +218,8 @@ class EntityScreenStructureTest {
             }
             if (!usesList) {
                 found.add("detail must derive from its list (master layout): "
-                        + "Components.entityDetail(<Entity>ListView.definition(service))");
+                        + "Components.entityDetail(new <Entity>ListView(service).define())");
             }
-        }
-        if (kind == Kind.FORM && !usesList) {
-            found.add("form must name its list: .list(<Entity>ListView.definition(service))");
         }
         Collection<String> raw = c.getDirectDependenciesFromSelf().stream().map(d -> d.getTargetClass().getName())
                 .filter(RAW_LAYOUTS::contains).collect(Collectors.toCollection(TreeSet::new));
@@ -229,8 +234,14 @@ class EntityScreenStructureTest {
     }
 
     private static boolean isDefinition(JavaMethod m, Kind kind) {
-        return m.getName().equals("definition") && m.getModifiers().contains(JavaModifier.STATIC)
-                && m.getRawReturnType().getSimpleName().startsWith(kind.definitionReturn);
+        return switch (kind) {
+            case FORM -> !m.getModifiers().contains(JavaModifier.STATIC)
+                    && (m.getName().equals("define") && m.getRawReturnType().getSimpleName().equals("EntityFormBuilder")
+                            || m.getName().equals("defineShared")
+                                    && m.getRawReturnType().getSimpleName().equals("EntityFormDefinition"));
+            default -> m.getName().equals("define") && !m.getModifiers().contains(JavaModifier.STATIC)
+                    && m.getRawReturnType().getSimpleName().startsWith(kind.definitionReturn);
+        };
     }
 
     private static String simple(String name) {

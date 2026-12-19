@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.core.datastore.DataSource;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -33,12 +34,11 @@ class DefaultEntityListBuilderFiltersTest {
             first.setName("First");
             Member second = new Member();
             second.setName("Second");
-            Component list = Components.entityList(Member.class, new EntityListBuilder.DataSource<Member>() {
-                public Stream<Member> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-                    return Stream.of(first, second).skip(offset).limit(limit);
-                }
-                public long count(QueryFilter filter) { return 2; }
-            }).columns("name").layout(layout -> layout.title().rows().add(() -> new Span("After rows"))).build();
+            Component list = Components.entityList(Member.class)
+                    .rows((from, max, term, criteria, order) -> Stream.of(first, second).skip(from).limit(max))
+                    .count(criteria -> 2)
+                    .positionOf((it, term, criteria, order) -> it == first ? 0 : it == second ? 1 : null)
+                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).layout(layout -> layout.title().rows().add(() -> new Span("After rows"))).build();
             var feed = tree(list).filter(com.vaadin.flow.component.virtuallist.VirtualList.class::isInstance)
                     .map(component -> (com.vaadin.flow.component.virtuallist.VirtualList<?>) component).findFirst().orElseThrow();
             try (var entries = feed.getDataProvider().fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -59,19 +59,20 @@ class DefaultEntityListBuilderFiltersTest {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
             AtomicLong requestedOffset = new AtomicLong();
             AtomicLong requestedLimit = new AtomicLong();
-            Component list = Components.entityList(Member.class, new EntityListBuilder.DataSource<Member>() {
-                public Stream<Member> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-                    requestedOffset.set(offset);
-                    requestedLimit.set(limit);
-                    return java.util.stream.IntStream.range(offset, offset + limit)
-                            .mapToObj(index -> {
-                                Member member = new Member();
-                                member.setName("Member " + index);
-                                return member;
-                            });
-                }
-                public long count(QueryFilter filter) { return 100_000; }
-            }).columns("name").build();
+            Component list = Components.entityList(Member.class)
+                    .rows((from, max, term, criteria, order) -> {
+                        requestedOffset.set(from);
+                        requestedLimit.set(max);
+                        return java.util.stream.IntStream.range(from, from + max)
+                                .mapToObj(index -> {
+                                    Member member = new Member();
+                                    member.setName("Member " + index);
+                                    return member;
+                                });
+                    })
+                    .count(criteria -> 100_000)
+                    .positionOf((it, term, criteria, order) -> null)
+                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).build();
             var feed = tree(list).filter(com.vaadin.flow.component.virtuallist.VirtualList.class::isInstance)
                     .map(component -> (com.vaadin.flow.component.virtuallist.VirtualList<?>) component).findFirst().orElseThrow();
             try (var entries = feed.getDataProvider().fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -117,9 +118,11 @@ class DefaultEntityListBuilderFiltersTest {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
             Component list = definition()
-                    .mediaRows(item -> new EntityListBuilder.MediaRow("image.svg", item.getName(),
-                            null, null, null, java.util.List.of()), EntityListBuilder.MediaPresentation.COVER)
-                    .phoneComponent(item -> new Span(item.getName())).build();
+                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation.<Member>builder()
+                            .mediaRows(item -> new EntityListBuilder.MediaRow("image.svg", item.getName(),
+                                    null, null, null, java.util.List.of()), EntityListBuilder.MediaPresentation.COVER)
+                            .component(item -> new Span(item.getName())).build())
+                    .build();
             assertFalse(tree(list).anyMatch(component -> component.getElement().getClassList().contains("entity-list--media")));
         }
     }
@@ -133,14 +136,17 @@ class DefaultEntityListBuilderFiltersTest {
                 var requestedSort = new java.util.concurrent.atomic.AtomicReference<QuerySort>();
                 var bundle = new java.util.concurrent.atomic.AtomicReference<ListingBundle<Member>>();
                 var requestedLimit = new AtomicLong();
-                Components.entityList(Member.class, new EntityListBuilder.DataSource<Member>() {
-                    public Stream<Member> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-                        requestedSort.set(sort);
-                        requestedLimit.set(limit);
-                        return Stream.empty();
-                    }
-                    public long count(QueryFilter filter) { return 100_000; }
-                }).columns("name").resultLabel("members").sortOption("Name descending", nameOrder)
+                Components.entityList(Member.class)
+                        .rows((from, max, term, criteria, order) -> {
+                            requestedSort.set(order);
+                            requestedLimit.set(max);
+                            return Stream.<Member>empty();
+                        })
+                        .count(criteria -> 100_000)
+                        .positionOf((it, term, criteria, order) -> null)
+                        .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build())
+                .resultLabel("members")
+                .on(com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation.<Member>builder().sortOption("Name descending", nameOrder).build())
                         .listing(table -> table.withBuildPostProcessor(bundle::set)).build();
                 try (var rows = bundle.get().grid().getDataProvider()
                         .fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -206,17 +212,16 @@ class DefaultEntityListBuilderFiltersTest {
             invocation.<Consumer<ListingOptions<Member>>>getArgument(0).accept(listing);
             return master;
         }).when(master).listing(any());
-        definition().advancedFilters(enabled).master(master);
+        definition().advancedFilters(enabled).configureMasterPane(master);
         return listing;
     }
 
     private EntityListBuilder<Member> definition() {
-        return Components.entityList(Member.class, new EntityListBuilder.DataSource<>() {
-            public Stream<Member> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
-                return Stream.empty();
-            }
-            public long count(QueryFilter filter) { return 0; }
-        }).columns("name").searchPrompt("Search members");
+        return Components.entityList(Member.class)
+                .rows((from, max, term, criteria, order) -> Stream.<Member>empty())
+                .count(criteria -> 0)
+                .positionOf((it, term, criteria, order) -> null)
+                .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).searchPrompt("Search members");
     }
 
     public static class Member {

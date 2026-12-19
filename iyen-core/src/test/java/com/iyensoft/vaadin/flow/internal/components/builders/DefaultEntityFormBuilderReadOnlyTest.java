@@ -14,7 +14,7 @@ class DefaultEntityFormBuilderReadOnlyTest {
     @Test
     void readOnly_appendsPropertyToExplicitFields() {
         EntityFormBuilder.Form<FormBean> form = Components.entityForm(FormBean.class, FormBean::new)
-                .step("Details", "", step -> step.fields("name").readOnly("operatingCountry"))
+                .formStep("Details", "", step -> step.fields("name").readOnly("operatingCountry"))
                 .build();
 
         assertFalse(input(form, "name").isReadOnly());
@@ -24,7 +24,7 @@ class DefaultEntityFormBuilderReadOnlyTest {
     @Test
     void readOnly_keepsImplicitFieldsAndMarksRequestedProperty() {
         EntityFormBuilder.Form<FormBean> form = Components.entityForm(FormBean.class, FormBean::new)
-                .step("Details", "", step -> step.readOnly("operatingCountry"))
+                .formStep("Details", "", step -> step.readOnly("operatingCountry"))
                 .build();
 
         assertFalse(input(form, "name").isReadOnly());
@@ -34,7 +34,7 @@ class DefaultEntityFormBuilderReadOnlyTest {
     @Test
     void readOnly_appendsPropertyWhenFieldsAreDeclaredAfterIt() {
         EntityFormBuilder.Form<FormBean> form = Components.entityForm(FormBean.class, FormBean::new)
-                .step("Details", "", step -> step.readOnly("operatingCountry").fields("name"))
+                .formStep("Details", "", step -> step.readOnly("operatingCountry").fields("name"))
                 .build();
 
         assertFalse(input(form, "name").isReadOnly());

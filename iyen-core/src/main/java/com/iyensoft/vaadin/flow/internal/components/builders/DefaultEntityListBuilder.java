@@ -17,16 +17,17 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.query.QueryFilter;
+import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.iyensoft.vaadin.flow.components.*;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
@@ -37,18 +38,18 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
-import com.vaadin.flow.router.QueryParameters;
-import com.vaadin.flow.router.RouteConfiguration;
 import com.vaadin.flow.server.VaadinSession;
 
 import java.util.*;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.iyensoft.vaadin.flow.components.Kpis;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -57,14 +58,15 @@ import java.util.function.Supplier;
  * @param <T> the entity type
  * @since 12.0.1
  */
-public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
+public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<T, EntityListBuilder<T>>
+        implements EntityListBuilder<T>, EntityListPresentationTarget<T> {
 
     static final String STYLESHEET = "entity-list.css";
 
     /**
      * TEMP-MEASURE: skips a region when the request carries shellSkip=part[,part].
      */
-    private static boolean skip(String part) {
+    static boolean skip(String part) {
         var request = com.vaadin.flow.server.VaadinService.getCurrentRequest();
         String v = request == null ? null : request.getParameter("shellSkip");
         return v != null && java.util.Arrays.asList(v.split(",")).contains(part);
@@ -73,165 +75,79 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     private static final int MASTER_LIMIT = 100;
 
     private final Class<T> beanType;
-    private final DataSource<T> source;
-    private final Map<String, QueryFilter> filters = new LinkedHashMap<>();
     private final Map<String, String> headers = new LinkedHashMap<>();
-    private String title = "";
-    private Function<Long, MaterialHeader> header;
     private Supplier<Component> stats;
     private Supplier<Component> phoneStats;
-    private Supplier<Component> top;
-    private List<LayoutItem> layoutItems;
-
-    /**
-     * One block of a composed layout: a framework part, or a component of the caller.
-     */
-    private record LayoutItem(String part, Supplier<Component> custom) {
-    }
-
+    private final Map<String, Supplier<Component>> desktopSlots = new LinkedHashMap<>();
+    private final Map<String, Supplier<Component>> phoneSlots = new LinkedHashMap<>();
     private Function<T, Component> phoneComponent;
     private Function<T, MediaRow> mediaRow;
     private MediaPresentation mediaPresentation;
-    private String resultLabel;
     private final Map<String, com.holonplatform.core.query.QuerySort> sortOptions = new LinkedHashMap<>();
     private String[] columns = new String[0];
     private Consumer<List<? extends Grid.Column<T>>> columnStyler;
-    private Consumer<ListingBundleBuilder<T>> table;
-    private String searchPrompt = UIUtils.translate("Search…", "entity_list.search_prompt");
-    private boolean advancedFilters = true;
-    private String phoneSearchPrompt;
     private Consumer<Supplier<ListFilter>> filterReceiver;
     private int pageSize = 10;
-    private int phoneLimit = 200;
     private Function<T, PhoneRow> phoneRow;
-    private Function<T, MasterRow> masterRow;
     private Consumer<MobileTabBarBuilder> tabs;
-    private Consumer<T> onOpen;
-    private String createLabel;
-    private Runnable onCreate;
-    private Runnable refreshHook = () -> {
-    };
-    private Class<? extends Component> listRoute;
-    private final List<RowActionSpec<T>> rowActions = new ArrayList<>();
 
-    /**
-     * One entry of the actions column: {@code visibleFor} is null when the entry applies to every row.
-     */
-    private record RowActionSpec<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
-                                    Consumer<E> handler) {
-    }
+    private boolean built;
 
-    private final List<BulkActionSpec<T>> bulkActions = new ArrayList<>();
-
-    /**
-     * One button of the toolbar that acts on the ticked rows: {@code appliesTo} is null when it fits every row.
-     */
-    private record BulkActionSpec<E>(VaadinIcon icon, String label, boolean destructive, Predicate<E> appliesTo,
-                                     Consumer<List<E>> handler, String permission) {
-    }
-
-    private com.iyensoft.vaadin.flow.components.AccessPolicy policy;
-    private String accessPermission;
-    private String accessDetail;
-    private Function<Throwable, String> errorDetail;
-
-    private static final Function<Object, Object> IDENTITY = Function.identity();
-    private Function<T, ?> id = (Function<T, ?>) IDENTITY;
-
-    public DefaultEntityListBuilder(Class<T> beanType, DataSource<T> source) {
+    public DefaultEntityListBuilder(Class<T> beanType) {
+        super(new Div());
         this.beanType = Objects.requireNonNull(beanType, "beanType must not be null");
-        this.source = Objects.requireNonNull(source, "source must not be null");
     }
 
     @Override
-    public EntityListBuilder<T> title(String title) {
-        this.title = Objects.requireNonNull(title);
+    public EntityListPresentationTarget<T> desktopStats(Supplier<Component> stats) {
+        this.stats = Objects.requireNonNull(stats);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> header(Function<Long, MaterialHeader> header) {
-        this.header = Objects.requireNonNull(header, "header must not be null");
+    public EntityListPresentationTarget<T> phoneStats(Supplier<Component> stats) {
+        this.phoneStats = Objects.requireNonNull(stats);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> filter(String label, QueryFilter filter) {
-        filters.put(Objects.requireNonNull(label), filter);
+    public EntityListPresentationTarget<T> desktopStats(Function<Kpis, Component> stats) {
+        Objects.requireNonNull(stats);
+        return desktopStats(() -> stats.apply(new Kpis(kpiQueries)));
+    }
+
+    @Override
+    public EntityListPresentationTarget<T> phoneStats(Function<Kpis, Component> stats) {
+        Objects.requireNonNull(stats);
+        return phoneStats(() -> stats.apply(new Kpis(kpiQueries)));
+    }
+
+    @Override
+    public EntityListPresentationTarget<T> desktopSlot(String name, Supplier<Component> component) {
+        registerSlot(desktopSlots, name, component);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> stats(Supplier<Component> stats) {
-        this.stats = stats;
-        this.phoneStats = null;
+    public EntityListPresentationTarget<T> phoneSlot(String name, Supplier<Component> component) {
+        registerSlot(phoneSlots, name, component);
         return this;
     }
 
-    @Override
-    public EntityListBuilder<T> stats(Supplier<Component> desktopStats, Supplier<Component> phoneStats) {
-        this.stats = Objects.requireNonNull(desktopStats);
-        this.phoneStats = Objects.requireNonNull(phoneStats);
-        return this;
+    private static void registerSlot(Map<String, Supplier<Component>> slots, String name,
+            Supplier<Component> component) {
+        Objects.requireNonNull(name, "slot name must not be null");
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("slot name must not be blank");
+        }
+        Objects.requireNonNull(component, "slot component supplier must not be null");
+        if (slots.putIfAbsent(name, component) != null) {
+            throw new IllegalArgumentException("A slot named '" + name + "' is already registered for this device");
+        }
     }
 
     @Override
-    public EntityListBuilder<T> top(Supplier<Component> top) {
-        this.top = top;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> layout(Consumer<Layout> layout) {
-        List<LayoutItem> items = new ArrayList<>();
-        layout.accept(new Layout() {
-            private Layout part(String name) {
-                items.add(new LayoutItem(name, null));
-                return this;
-            }
-
-            @Override
-            public Layout title() {
-                return part("title");
-            }
-
-            @Override
-            public Layout search() {
-                return part("search");
-            }
-
-            @Override
-            public Layout filters() {
-                return part("filters");
-            }
-
-            @Override
-            public Layout caption() {
-                return part("caption");
-            }
-
-            @Override
-            public Layout stats() {
-                return part("stats");
-            }
-
-            @Override
-            public Layout rows() {
-                return part("rows");
-            }
-
-            @Override
-            public Layout add(Supplier<Component> component) {
-                items.add(new LayoutItem(null, component));
-                return this;
-            }
-        });
-        this.layoutItems = items;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> phoneComponent(Function<T, Component> row) {
+    public EntityListPresentationTarget<T> phoneComponent(Function<T, Component> row) {
         this.mediaRow = null;
         this.mediaPresentation = null;
         this.phoneComponent = row;
@@ -239,74 +155,50 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     }
 
     @Override
-    public EntityListBuilder<T> resultLabel(String label) {
-        this.resultLabel = Objects.requireNonNull(label);
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> sortOption(String label, com.holonplatform.core.query.QuerySort sort) {
+    public EntityListPresentationTarget<T> sortOption(String label, com.holonplatform.core.query.QuerySort sort) {
         sortOptions.put(Objects.requireNonNull(label), sort);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> columns(String... propertyNames) {
+    public EntityListPresentationTarget<T> columns(String... propertyNames) {
         this.columns = propertyNames;
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> columns(List<? extends PathProperty<?>> properties) {
+    public EntityListPresentationTarget<T> columns(List<? extends PathProperty<?>> properties) {
         this.columns = Objects.requireNonNull(properties, "properties must not be null").stream()
                 .map(PathProperty::relativeName).toArray(String[]::new);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> columnHeader(String propertyName, String header) {
+    public EntityListPresentationTarget<T> columnHeader(String propertyName, String header) {
         headers.put(propertyName, header);
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> columnStyler(Consumer<List<? extends Grid.Column<T>>> styler) {
+    public EntityListPresentationTarget<T> columnStyler(Consumer<List<? extends Grid.Column<T>>> styler) {
         this.columnStyler = styler;
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> listing(Consumer<ListingBundleBuilder<T>> customizer) {
-        this.table = customizer;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> searchPrompt(String prompt) {
-        this.searchPrompt = prompt;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> advancedFilters(boolean enabled) {
-        this.advancedFilters = enabled;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> pageSize(int size) {
+    public EntityListPresentationTarget<T> pageSize(int size) {
         this.pageSize = size;
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> phoneRow(Function<T, PhoneRow> row) {
+    public EntityListPresentationTarget<T> phoneRow(Function<T, PhoneRow> row) {
         this.phoneRow = row;
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> mediaRows(Function<T, MediaRow> row, MediaPresentation presentation) {
+    public EntityListPresentationTarget<T> mediaRows(Function<T, MediaRow> row, MediaPresentation presentation) {
         this.mediaRow = Objects.requireNonNull(row);
         this.mediaPresentation = Objects.requireNonNull(presentation);
         this.phoneComponent = this::mediaCard;
@@ -386,238 +278,100 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     }
 
     @Override
-    public EntityListBuilder<T> masterRow(Function<T, MasterRow> row) {
-        this.masterRow = row;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> phoneSearchPrompt(String prompt) {
-        this.phoneSearchPrompt = prompt;
-        return this;
-    }
-
-    @Override
     public EntityListBuilder<T> currentFilter(Consumer<Supplier<ListFilter>> receiver) {
         this.filterReceiver = receiver;
         return this;
     }
 
-    @Override
-    public EntityListBuilder<T> phoneLimit(int max) {
-        this.phoneLimit = max;
-        return this;
-    }
+
 
     @Override
-    public EntityListBuilder<T> tabBar(Consumer<MobileTabBarBuilder> tabs) {
+    public EntityListPresentationTarget<T> tabBar(Consumer<MobileTabBarBuilder> tabs) {
         this.tabs = tabs;
         return this;
     }
 
     @Override
-    public EntityListBuilder<T> onOpen(Consumer<T> onOpen) {
-        this.onOpen = onOpen;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> onCreate(String label, Runnable onCreate) {
-        this.createLabel = label;
-        this.onCreate = onCreate;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> route(Class<? extends Component> listView) {
-        this.listRoute = Objects.requireNonNull(listView);
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> detail(Class<? extends Component> detailView) {
-        Objects.requireNonNull(detailView);
-        // the identity is read when a row is opened, after the bean has been inspected for its key
-        this.onOpen = item -> UI.getCurrent().navigate(RouteConfiguration.forSessionScope().getUrl(detailView),
-                                                       QueryParameters.simple(Map.of("id", String.valueOf(id.apply(item)))));
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> create(String label, Class<? extends Component> formView) {
-        Objects.requireNonNull(formView);
-        return onCreate(label, () -> UI.getCurrent().navigate(formView));
-    }
-
-    @Override
-    public EntityListBuilder<T> create(String label, com.iyensoft.vaadin.flow.components.EntityFormDefinition<?> definition) {
-        return create(label, definition, com.iyensoft.vaadin.flow.components.EntityFormMode.AUTO);
-    }
-
-    @Override
-    public EntityListBuilder<T> create(String label, com.iyensoft.vaadin.flow.components.EntityFormDefinition<?> definition,
-                                       com.iyensoft.vaadin.flow.components.EntityFormMode mode) {
-        Objects.requireNonNull(definition, "definition must not be null");
-        Objects.requireNonNull(mode, "mode must not be null");
-        if (!definition.mayCreate()) {
-            return this;
-        }
-        return onCreate(label, () -> {
-            if (!definition.mayCreate()) {
-                return;
-            }
-            if (definition.resolve(mode) == com.iyensoft.vaadin.flow.components.EntityFormMode.SHEET) {
-                com.iyensoft.vaadin.flow.components.EntityFormSheet.create(definition)
-                        .onSaved(() -> refreshHook.run()).open();
-            } else {
-                com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView.navigateToCreate(definition);
-            }
-        });
-    }
-
-    @Override
-    public EntityListBuilder<T> rowAction(VaadinIcon icon, String label, Consumer<T> handler) {
-        return addRowAction(icon, label, null, false, handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> rowAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-                                          Consumer<T> handler) {
-        return addRowAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), false,
-                            handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> destructiveRowAction(VaadinIcon icon, String label, Consumer<T> handler) {
-        return addRowAction(icon, label, null, true, handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> destructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-                                                     Consumer<T> handler) {
-        return addRowAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), true,
-                            handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> bulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler) {
-        return addBulkAction(icon, label, false, null, handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> destructiveBulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler) {
-        return addBulkAction(icon, label, true, null, handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> bulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo,
-                                           Consumer<List<T>> handler) {
-        return addBulkAction(icon, label, false, Objects.requireNonNull(appliesTo, "appliesTo must not be null"),
-                             handler);
-    }
-
-    @Override
-    public EntityListBuilder<T> destructiveBulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo,
-                                                      Consumer<List<T>> handler) {
-        return addBulkAction(icon, label, true, Objects.requireNonNull(appliesTo, "appliesTo must not be null"),
-                             handler);
-    }
-
-    private EntityListBuilder<T> addBulkAction(VaadinIcon icon, String label, boolean destructive,
-                                               Predicate<T> appliesTo, Consumer<List<T>> handler) {
-        bulkActions.add(new BulkActionSpec<>(icon, Objects.requireNonNull(label, "label must not be null"),
-                                             destructive, appliesTo, Objects.requireNonNull(handler, "An action needs a handler: " + label), null));
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> permissions(Predicate<String> permitted) {
-        this.policy = com.iyensoft.vaadin.flow.components.AccessPolicy.of(permitted);
-        return this;
-    }
-
-    private com.iyensoft.vaadin.flow.components.AccessPolicy policy() {
-        return policy != null ? policy : com.iyensoft.vaadin.flow.components.AccessPolicy.current();
-    }
-
-    @Override
-    public EntityListBuilder<T> requires(String permission) {
-        Objects.requireNonNull(permission, "permission must not be null");
-        if (bulkActions.isEmpty()) {
-            throw new IllegalStateException("requires(...) follows a bulkAction(...)");
-        }
-        int last = bulkActions.size() - 1;
-        BulkActionSpec<T> a = bulkActions.get(last);
-        bulkActions.set(last, new BulkActionSpec<>(a.icon(), a.label(), a.destructive(), a.appliesTo(), a.handler(),
-                                                   permission));
-        return this;
-    }
-
-    @Override
-    public boolean screenPermitted() {
+    public boolean isPermitted() {
         return accessPermission == null || policy().permits(accessPermission);
     }
 
     @Override
-    public String screenAccessDetail() {
+    public String accessDenialDetail() {
         return accessDetail;
     }
 
     @Override
-    public EntityListBuilder<T> accessRequires(String permission, String detail) {
-        this.accessPermission = Objects.requireNonNull(permission, "permission must not be null");
-        this.accessDetail = detail;
-        return this;
-    }
-
-    @Override
-    public EntityListBuilder<T> errorDetail(Function<Throwable, String> detail) {
-        this.errorDetail = Objects.requireNonNull(detail, "detail must not be null");
-        return this;
-    }
-
-    private EntityListBuilder<T> addRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-                                              boolean destructive, Consumer<T> handler) {
-        rowActions.add(new RowActionSpec<>(icon, Objects.requireNonNull(label, "label must not be null"), visibleFor,
-                                           destructive, Objects.requireNonNull(handler, "An action needs a handler: " + label)));
-        return this;
-    }
-
-    @Override
-    public String screenTitle() {
+    public String title() {
         return title;
     }
 
     @Override
-    public Class<? extends Component> listRoute() {
+    public Class<? extends Component> listViewRoute() {
         return listRoute;
     }
 
     @Override
-    public EntityListBuilder<T> idOf(Function<T, ?> id) {
-        this.id = Objects.requireNonNull(id);
-        return this;
+    public Class<? extends Component> detailViewRoute() {
+        return detailRoute;
     }
 
     @Override
-    public Consumer<MobileTabBarBuilder> tabBarConfigurer() {
+    public Function<T, AccentColor> statusToneOf() {
+        return statusTone;
+    }
+
+    @Override
+    public Function<T, MasterRow> masterRowFactory() {
+        return masterRow;
+    }
+
+    @Override
+    public String masterPaneTitle() {
+        return masterTitle;
+    }
+
+    @Override
+    public Consumer<MobileTabBarBuilder> tabBarConfiguration() {
         return tabs;
     }
 
     @Override
-    public Class<T> beanType() {
+    public Class<T> entityType() {
         return beanType;
     }
 
     @Override
-    public Function<T, ?> identity() {
+    public Function<T, ?> identityExtractor() {
+        java.lang.reflect.Field key = id == IDENTITY ? BeanFields.key(beanType) : null;
+        if (key != null) {
+            String name = key.getName();
+            return item -> read(item, name);
+        }
         return id;
     }
 
     @Override
-    public void master(MasterDetailConfigurator.MasterOptions<T> master) {
+    public void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master) {
+        configureMasterPane(master, null, title);
+    }
+
+    @Override
+    public void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master,
+            Function<T, MasterRow> masterRow) {
+        configureMasterPane(master, masterRow, title);
+    }
+
+    @Override
+    public void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master,
+            Function<T, MasterRow> masterRow, String masterTitle) {
         ensureFilters();
-        master.materialHeader(header -> header.variant(MaterialHeader.Variant.SMALL).headline(title));
+        master.materialHeader(header -> {
+            header.variant(MaterialHeader.Variant.SMALL).headline(masterTitle == null ? "" : masterTitle);
+            if (masterAction != null) {
+                header.trailing(masterAction.get());
+            }
+        });
         if (filters.size() > 1) {
             master.chips(chips -> {
                 filters.forEach((label, filter) -> {
@@ -630,18 +384,18 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             });
         }
         master.listing(listing -> {
-            listing.autoCreateColumns(columns.length == 0 && !hasPhoneRows()).search(searchPrompt);
+            listing.autoCreateColumns(columns.length == 0 && !hasPhoneRows() && masterRow == null).search(searchPrompt);
             if (advancedFilters && !skip("filter")) { // TEMP-MEASURE
                 listing.withFilterPanel();
             }
             if (columns.length > 0) {
                 listing.columns(columns);
             }
-            if (hasPhoneRows()) {
-                listing.mobileViewColumn(masterRenderer());
+            if (hasPhoneRows() || masterRow != null) {
+                listing.mobileViewColumn(masterRenderer(masterRow));
             }
-            listing.fetch((query, text, filter, sort) -> source.fetch(query.getOffset(), query.getLimit(), text,
-                                                                      filter, sort));
+            listing.fetch((query, text, filter, sort) -> rows.fetch(query.getOffset(), query.getLimit(), text,
+                                                                     filter, orDefault(sort)));
         });
         master.selectionKey(item -> id.apply(item));
     }
@@ -652,7 +406,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
 
     @Override
     public long totalCount() {
-        return source.count(null);
+        return counter.applyAsLong(null);
     }
 
     @Override
@@ -664,7 +418,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
         var filter = context != null ? context.queryFilter() : null;
         var sort = context != null ? context.querySort() : null;
         try {
-            return source.positionOf(item, text, filter, sort);
+            return locator.positionOf(item, text, filter, orDefault(sort));
         } catch (RuntimeException e) {
             // scrolling is cosmetic: a failed lookup must never break the detail screen
             return null;
@@ -676,7 +430,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
      * action, a button for it. A new component each time, because a phone and a desktop render never share one.
      */
     private Empty noItems() {
-        String what = title.isBlank() ? UIUtils.translate("items", "entity_list.items") : title.toLowerCase(java.util.Locale.ROOT);
+        String what = itemNoun();
         Empty empty = EmptyStates.noItems(UIUtils.translate("No {0} yet", "entity_list.empty_title", what),
                                           onCreate != null ? UIUtils.translate("Add the first one to get started.", "entity_list.empty_create")
                                                            : UIUtils.translate("There is nothing to show yet.", "entity_list.empty_none"));
@@ -685,6 +439,14 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                                     .withClickListener(e -> onCreate.run()).build());
         }
         return empty;
+    }
+
+    private String itemNoun() {
+        if (resultLabel != null && !resultLabel.isBlank()) {
+            return resultLabel;
+        }
+        return title.isBlank() ? UIUtils.translate("items", "entity_list.items")
+                : title.toLowerCase(java.util.Locale.ROOT);
     }
 
     /**
@@ -704,7 +466,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     /**
      * The master pane row beside a desktop detail: the caller's {@link MasterRow}, else the phone row without avatar.
      */
-    private Renderer<T> masterRenderer() {
+    private Renderer<T> masterRenderer(Function<T, MasterRow> masterRow) {
         if (masterRow != null) {
             return LitRendererBuilder.<T>mobileListItem()
                     .withVendor(item -> masterRow.apply(item).title())
@@ -735,13 +497,92 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     }
 
     private LitRenderer<T> rowRenderer() {
+        return rowBuilder().build();
+    }
+
+    private LitRendererBuilder.MobileListItemBuilder<T> rowBuilder() {
         return LitRendererBuilder.<T>mobileListItem().withAvatar(item -> phoneRow.apply(item).initials())
                 .withVendor(item -> phoneRow.apply(item).title())
                 .withMetaRef(item -> phoneRow.apply(item).subtitle())
                 .withAmount(item -> phoneRow.apply(item).value())
                 .withStatus(item -> phoneRow.apply(item).status() == null ? "" : phoneRow.apply(item).status(),
                             item -> statusVariant(MobileDetail.toneOf(phoneRow.apply(item).statusTone())))
-                .withRootVariant(item -> rowVariant(MobileDetail.toneOf(phoneRow.apply(item).tone()))).build();
+                .withRootVariant(item -> rowVariant(MobileDetail.toneOf(phoneRow.apply(item).tone())));
+    }
+
+    /**
+     * The client-side markup of a phone record, or null when the caller supplied its own component for the row.
+     */
+    private LitRendererBuilder.MobileListItemBuilder.Markup<T> phoneMarkup() {
+        if (mediaRow != null) {
+            return mediaMarkup();
+        }
+        return phoneComponent == null && phoneRow != null ? rowBuilder().markup() : null;
+    }
+
+    private static String statusBadgeClass(AccentColor tone) {
+        return switch (tone == null ? "" : tone.name()) {
+            case "SUCCESS" -> "st-badge st-badge--success";
+            case "WARNING" -> "st-badge st-badge--warning";
+            case "ERROR" -> "st-badge st-badge--danger";
+            case "INFO" -> "st-badge st-badge--info";
+            default -> "st-badge";
+        };
+    }
+
+    /**
+     * The media card as a Lit template: the same slots and classes the {@code vaadin-card} component carried, drawn
+     * on the client from one property holding the row's data.
+     */
+    private LitRendererBuilder.MobileListItemBuilder.Markup<T> mediaMarkup() {
+        boolean cover = mediaPresentation == MediaPresentation.COVER;
+        String mediaSlot = cover ? "media" : "header-prefix";
+        String presentation = mediaPresentation.name().toLowerCase(java.util.Locale.ROOT);
+        String badge = "${item.d.status ? html`<span class=\"${item.d.sc}\">${item.d.status}</span>` : ''}";
+        String metrics = "<div" + (cover ? " slot=\"footer\"" : "") + " class=\"entity-media-card__metrics\" "
+                + "style=\"--entity-media-columns:${item.d.cols}\">${item.d.metrics.map(m => html`"
+                + "<div class=\"entity-media-card__metric\"><span class=\"entity-media-card__label\">${m.l}</span>"
+                + "<span class=\"entity-media-card__value ${m.c}\">${m.v}</span></div>`)}</div>";
+        StringBuilder t = new StringBuilder();
+        t.append("<vaadin-card ").append(cover ? "theme=\"cover-media\" " : "")
+                .append("class=\"entity-media-card entity-media-card--").append(presentation)
+                .append("\" style=\"width:100%\">")
+                .append("${item.d.initials ? html`<vaadin-avatar slot=\"").append(mediaSlot)
+                .append("\" name=\"${item.d.title}\" abbr=\"${item.d.initials}\"></vaadin-avatar>` : html`<img slot=\"")
+                .append(mediaSlot).append("\" src=\"${item.d.image}\" alt=\"${item.d.title}\" loading=\"lazy\" ")
+                .append("decoding=\"async\">`}")
+                .append("<span slot=\"title\">${item.d.title}</span>");
+        if (onOpen != null) {
+            t.append("<vaadin-icon slot=\"header-suffix\" icon=\"vaadin:angle-right\" aria-hidden=\"true\" ")
+                    .append("class=\"entity-media-card__open\"></vaadin-icon>");
+        }
+        if (cover) {
+            t.append("<span slot=\"subtitle\">${item.d.sub}</span>").append(badge)
+                    .append("${item.d.cols ? html`").append(metrics).append("` : ''}");
+        } else {
+            t.append("<div slot=\"subtitle\" class=\"entity-media-card__summary\">")
+                    .append("<div class=\"entity-media-card__metadata\"><span>${item.d.sub}</span>").append(badge)
+                    .append("</div>${item.d.cols ? html`").append(metrics).append("` : ''}</div>");
+        }
+        t.append("</vaadin-card>");
+        com.vaadin.flow.function.ValueProvider<T, Object> data = item -> {
+            MediaRow row = Objects.requireNonNull(mediaRow.apply(item));
+            Map<String, Object> d = new LinkedHashMap<>();
+            d.put("title", row.title());
+            d.put("initials", row.initials());
+            d.put("image", row.image());
+            d.put("sub", row.subtitle() == null ? "" : row.subtitle());
+            boolean hasStatus = row.status() != null && !row.status().isBlank();
+            d.put("status", hasStatus ? row.status() : "");
+            d.put("sc", statusBadgeClass(row.statusTone()));
+            d.put("cols", row.metrics().isEmpty() ? 0 : Math.min(3, row.metrics().size()));
+            d.put("metrics", row.metrics().stream().map(m -> Map.of("l", m.label(), "v", m.value(), "c",
+                    m.tone() == null ? "" : "entity-media-card__value--" + m.tone().name().toLowerCase(java.util.Locale.ROOT)))
+                    .toList());
+            return com.vaadin.flow.internal.JacksonUtils.mapToJson(d);
+        };
+        Map<String, com.vaadin.flow.function.ValueProvider<T, ?>> properties = Map.of("d", data);
+        return new LitRendererBuilder.MobileListItemBuilder.Markup<>(t.toString(), properties);
     }
 
     private static LitRendererBuilder.MobileListItemBuilder.RowVariant rowVariant(MobileDetail.Tone tone) {
@@ -753,9 +594,27 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
     }
 
     @Override
-    public Component build() {
+    protected EntityListBuilder<T> getConfigurator() {
+        return this;
+    }
+
+    @Override
+    public Div build() {
+        if (rows == null) {
+            throw new IllegalStateException("rows(...) is required: declare where the list reads its rows");
+        }
+        if (locator == null) {
+            throw new IllegalStateException(
+                    "positionOf(...) is required: the detail screen uses it to scroll the list to the selected row");
+        }
+        Div host = getComponent();
         ensureFilters();
-        Div host = new Div();
+        if (!built) {
+            built = true;
+            applyPostProcessors();
+        }
+        // the same host every time; a repeated build renders again for the current view mode
+        host.removeAll();
         new EntityList(host);
         return host;
     }
@@ -835,10 +694,37 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
 
     private record ListState(String filter, String search, int pageSize, int page, List<String[]> sort,
                              String phoneSort,
-                             Object openedId) implements java.io.Serializable {
+                             Object openedId, int openedIndex) implements java.io.Serializable {
     }
 
-    private final class EntityList {
+    /**
+     * Records the entity a detail screen shows as the one the list of {@code listRoute} marks as last opened, so a
+     * row opened from a form redirect or a master selection is the marked one when the user returns to the list.
+     */
+    public static void markOpened(Class<?> listRoute, Object openedId) {
+        markOpened(listRoute, openedId, null);
+    }
+
+    /**
+     * As {@link #markOpened(Class, Object)}, also keeping the row's position in the unsearched list so the list can
+     * open on the page that holds it. A {@code null} position keeps the one known for the same entity.
+     */
+    public static void markOpened(Class<?> listRoute, Object openedId, Integer position) {
+        VaadinSession session = VaadinSession.getCurrent();
+        if (session == null || listRoute == null) {
+            return;
+        }
+        String key = "entity-list-state:" + listRoute.getName();
+        ListState kept = (ListState) session.getAttribute(key);
+        int index = position != null ? position
+                : kept != null && Objects.equals(kept.openedId(), openedId) ? kept.openedIndex() : -1;
+        session.setAttribute(key, kept == null
+                ? new ListState(null, "", 0, 1, new ArrayList<>(), null, openedId, index)
+                : new ListState(kept.filter(), kept.search(), kept.pageSize(), kept.page(), kept.sort(),
+                        kept.phoneSort(), openedId, index));
+    }
+
+    private final class EntityList implements ListRenderer.ListScreen {
 
         private final Div host;
 
@@ -887,8 +773,13 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                 return;
             }
             try {
-                Component page = layoutItems != null ? laidOut() : mobile ? phone() : desktop();
-                host.add(mobile && hasPhoneRows() ? scrollingFeed((Div) page) : page);
+                Component page = layoutItems != null ? laidOut()
+                                                     : (mobile ? ListRenderer.PHONE : ListRenderer.DESKTOP).render(this);
+                Component screen = mobile && hasPhoneRows() ? scrollingFeed((Div) page) : page;
+                if (mobile) {
+                    screen.getElement().getClassList().add("entity-list--phone");
+                }
+                host.add(screen);
             } catch (RuntimeException e) {
                 showError(e);
             }
@@ -905,7 +796,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             bundle = null;
             caption = null;
             host.removeAll();
-            String what = title.isBlank() ? UIUtils.translate("items", "entity_list.items") : title.toLowerCase(java.util.Locale.ROOT);
+            String what = itemNoun();
             host.add(EmptyStates.loadError(UIUtils.translate("Couldn''t load {0}", "entity_list.error_title", what),
                     UIUtils.translate("Nothing was changed. This is usually a temporary problem, so try again.",
                             "entity_list.error_description"),
@@ -954,6 +845,11 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             FeedEntry<T> first = new FeedEntry<>("controls", null, -1);
             FeedEntry<T> last = new FeedEntry<>("tail", null, -2);
             Integer[] end = {null};
+            ListState[] openedState = {savedState()};
+            var markup = phoneMarkup();
+            if (markup != null) {
+                feed.setRenderer(litFeedRenderer(markup, first, last, controls, tail, end, openedState));
+            } else {
             feed.setRenderer(new ComponentRenderer<Component, FeedEntry<T>>(entry -> {
                 if (entry == first) {
                     return controls;
@@ -961,7 +857,7 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                 if (entry == last) {
                     return tail;
                 }
-                Component content = phoneComponent != null ? phoneComponent.apply(entry.item()) : phoneRowComponent(entry.item());
+                Component content = phoneComponent.apply(entry.item());
                 Div row = new Div(content);
                 row.addClassName("entity-list__row");
                 row.setClassName("entity-list__row--first", entry.index() == 0);
@@ -983,7 +879,33 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                 }
                 return row;
             }));
+            }
+            // After a refresh a recycled row can keep a Lit part whose content was cleared, so it renders blank
+            // (and stays at opacity 0). Whichever renderer is assigned drops such a part before it draws.
+            feed.addAttachListener(event -> feed.getElement().executeJs("""
+                    if (this.__feedLitGuard) { return; }
+                    this.__feedLitGuard = true;
+                    let d, o = Object.getPrototypeOf(this);
+                    while (o && !(d = Object.getOwnPropertyDescriptor(o, 'renderer'))) { o = Object.getPrototypeOf(o); }
+                    if (!d || !d.set) { return; }
+                    // Preserve Vaadin's connector marker and renderer id, or its observer wraps forever.
+                    const guard = r => typeof r !== 'function' ? r : Object.assign((root, list, model) => {
+                        if (model && model.item !== undefined && root._$litPart$ && root.children.length === 0) {
+                            delete root._$litPart$;
+                            root.innerHTML = '';
+                        }
+                        return r.call(list, root, list, model);
+                    }, r);
+                    Object.defineProperty(this, 'renderer', {
+                        configurable: true,
+                        get() { return d.get.call(this); },
+                        set(r) { d.set.call(this, guard(r)); }
+                    });
+                    const current = d.get.call(this);
+                    if (current) { this.renderer = current; }
+                    """));
             feed.setDataProvider(DataProvider.fromCallbacks(query -> {
+                openedState[0] = savedState();
                 List<FeedEntry<T>> entries = new ArrayList<>();
                 int offset = query.getOffset();
                 int limit = query.getLimit();
@@ -1043,26 +965,44 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             return scrollingFeed(controls, bundle.grid().getDataProvider());
         }
 
-        private Component phoneRowComponent(T item) {
-            PhoneRow data = phoneRow.apply(item);
-            Div avatar = new Div(new Span(Objects.toString(data.initials(), "")));
-            avatar.addClassName("mli-av");
-            Div name = new Div(new Span(Objects.toString(data.title(), "")));
-            name.addClassName("mli-vendor");
-            Div meta = new Div(new Span(Objects.toString(data.subtitle(), "")));
-            meta.addClassName("mli-meta");
-            Div amount = new Div(new Span(Objects.toString(data.value(), "")));
-            amount.addClassName("mli-amt");
-            Div bottom = new Div(amount);
-            bottom.addClassName("mli-bot");
-            if (data.status() != null && !data.status().isBlank()) {
-                Span status = new Span(data.status());
-                status.setClassName(statusVariant(MobileDetail.toneOf(data.statusTone())).toStatusClass());
-                bottom.add(status);
+        /**
+         * Phone records drawn on the client: no server component, element or listener exists per row. Only the
+         * controls and the tail, which are real components, are hosted.
+         */
+        private Renderer<FeedEntry<T>> litFeedRenderer(LitRendererBuilder.MobileListItemBuilder.Markup<T> markup,
+                FeedEntry<T> first, FeedEntry<T> last, Component controls, Component tail, Integer[] end,
+                ListState[] openedState) {
+            String rowClass = "entity-list__row" + (phoneComponent == null && mediaRow == null ? " listing-bundle" : "");
+            StringBuilder row = new StringBuilder("<div class=\"").append(rowClass)
+                    .append(" ${item.rc}\" data-record-index=\"${item.ri}\"");
+            if (onOpen != null) {
+                row.append(" role=\"link\" tabindex=\"0\"")
+                        .append(" @click=\"${e => { const path = e.composedPath(); if (!path.slice(0, path.indexOf(e.currentTarget))")
+                        .append(".some(n => n.matches && n.matches('a, button, input, select, textarea, [role=button], [role=link]'))) openRow(); }}\"")
+                        .append(" @keydown=\"${e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' '))")
+                        .append(" { e.preventDefault(); openRow(); } }}\"");
             }
-            Div row = new Div(avatar, name, meta, bottom);
-            row.setClassName(rowVariant(MobileDetail.toneOf(data.tone())).toRootClass() + " mli-has-av");
-            return row;
+            row.append(">").append(markup.template()).append("</div>");
+            var renderer = new FeedRowRenderer<FeedEntry<T>>(
+                    entry -> entry == first ? controls : entry == last ? tail : null, row.toString());
+            renderer.withProperty(FeedRowRenderer.RECORD, entry -> entry.item() != null);
+            renderer.withProperty("ri", entry -> entry.item() == null ? null : String.valueOf(entry.index()));
+            renderer.withProperty("rc", entry -> {
+                if (entry.item() == null) {
+                    return null;
+                }
+                ListState state = openedState[0];
+                return (entry.index() == 0 ? "entity-list__row--first " : "")
+                        + (end[0] != null && entry.index() == end[0] - 1 ? "entity-list__row--last " : "")
+                        + (state != null && Objects.equals(id.apply(entry.item()), state.openedId())
+                                ? "entity-last-opened" : "");
+            });
+            markup.properties().forEach((name, provider) -> renderer.withProperty(name,
+                    entry -> entry.item() == null ? null : provider.apply(entry.item())));
+            if (onOpen != null) {
+                renderer.withFunction("openRow", entry -> open(entry.item()));
+            }
+            return renderer;
         }
 
         private QueryFilter chipFilter() {
@@ -1132,14 +1072,13 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                 }
             }
             String search = bundle.getSearchOptional().map(TextField::getValue).orElse("");
-            session.setAttribute(stateKey(), new ListState(filter, search, size, page, sort, phoneSort, id.apply(item)));
+            session.setAttribute(stateKey(), new ListState(filter, search, size, page, sort, phoneSort, id.apply(item), -1));
         }
 
         /**
          * Applies the kept search, order and page to the table just built; the page is not counted again.
          */
-        private void restore(ListState state) {
-            bundle.getSearchOptional().ifPresent(f -> {
+        private void restore(ListState state) {            bundle.getSearchOptional().ifPresent(f -> {
                 if (!state.search().isEmpty()) {
                     f.setValue(state.search());
                 }
@@ -1154,7 +1093,9 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             if (!orders.isEmpty()) {
                 bundle.grid().sort(orders);
             }
-            if (!mobile && state.page() > 1 && bundle.bar() != null) {
+            if (!mobile && bundle.bar() != null && state.openedIndex() >= 0 && state.search().isEmpty()) {
+                bundle.bar().restorePage(state.openedIndex() / bundle.bar().getPageSize() + 1);
+            } else if (!mobile && state.page() > 1 && bundle.bar() != null) {
                 bundle.bar().restorePage(state.page());
             }
         }
@@ -1184,6 +1125,13 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
                 if (item.custom() != null) {
                     block = new Div(item.custom().get());
                     block.addClassNames("entity-list__block");
+                } else if (item.slot() != null) {
+                    Supplier<Component> slot = (mobile ? phoneSlots : desktopSlots).get(item.slot());
+                    if (slot != null) {
+                        block = new Div(Objects.requireNonNull(slot.get(),
+                                "The component supplier for slot '" + item.slot() + "' returned null"));
+                        block.addClassNames("entity-list__block");
+                    }
                 } else {
                     switch (item.part()) {
                         case "title" -> block = header();
@@ -1220,33 +1168,46 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             return page;
         }
 
-        private Component phone() {
-            Div page = new Div();
-            phonePage = page;
-            page.addClassName("entity-list");
-            if (mediaRow != null) {
-                page.addClassName("entity-list--media");
-            }
-            if (!skip("header")) {
-                page.add(header());
-            } // TEMP-MEASURE
-            if (top != null) {
-                page.add(topComponent());
-            }
-            if (phoneStats != null) {
-                page.add(statistics());
-            }
-            if (filters.size() > 1 && !skip("chips")) { // TEMP-MEASURE
-                page.add(toolbar());
-            }
-            page.add(results(), table(true));
-            if (onCreate != null && !ios()) {
-                page.add(Components.fab(VaadinIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build());
-            }
-            return page;
+        // ------------------------------------------------ parts a ListRenderer places
+
+        @Override
+        public Component top() {
+            return top == null ? null : topComponent();
         }
 
-        private Component statistics() {
+        @Override
+        public Component chips() {
+            return filters.size() > 1 ? toolbar() : null;
+        }
+
+        @Override
+        public Component caption() {
+            return results();
+        }
+
+        @Override
+        public Component table() {
+            return table(true);
+        }
+
+        @Override
+        public Component createButton() {
+            return onCreate != null && !ios()
+                   ? Components.fab(VaadinIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build() : null;
+        }
+
+        @Override
+        public boolean media() {
+            return mediaRow != null;
+        }
+
+        @Override
+        public void markPhonePage(Div page) {
+            phonePage = page;
+        }
+
+        @Override
+        public Component statistics() {
             Supplier<Component> supplier = mobile ? phoneStats : stats;
             if (supplier == null) {
                 return null;
@@ -1274,7 +1235,9 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
          */
         private void refreshCaption() {
             if (caption != null) {
-                caption.setText(source.count(chipFilter()) + " " + (resultLabel == null ? title.toLowerCase(java.util.Locale.ROOT) : resultLabel));
+                long count = counter.applyAsLong(chipFilter());
+                String noun = itemNoun();
+                caption.setText(count < 0 ? noun : count + " " + noun);
             }
         }
 
@@ -1301,31 +1264,12 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
 
         // -------------------------------------------------------------- desktop
 
-        private Component desktop() {
-            Div page = new Div();
-            page.addClassName("entity-list");
-            if (!skip("header")) {
-                page.add(header());
-            } // TEMP-MEASURE
-            if (top != null) {
-                page.add(topComponent());
-            }
-            if (stats != null && !skip("stats")) { // TEMP-MEASURE
-                page.add(stats.get());
-            }
-            if (filters.size() > 1 && !skip("chips")) { // TEMP-MEASURE
-                page.add(toolbar());
-            }
-            if (!skip("table")) {
-                page.add(table(true));
-            } // TEMP-MEASURE
-            return page;
-        }
-
-        private Component header() {
-            long total = source.count(null);
+        @Override
+        public Component header() {
+            long total = counter.applyAsLong(null);
             MaterialHeader header = DefaultEntityListBuilder.this.header == null
-                                    ? Components.materialHeader().headline(title, new Span(total + " total")).build()
+                                    ? Components.materialHeader()
+                                            .headline(title, total < 0 ? new Span() : new Span(total + " total")).build()
                                     : Objects.requireNonNull(DefaultEntityListBuilder.this.header.apply(total),
                                                              "header function must return a MaterialHeader");
             header.setViewMode(ViewModeContext.getCurrent());
@@ -1444,8 +1388,8 @@ public class DefaultEntityListBuilder<T> implements EntityListBuilder<T> {
             });
             builder.fetch((query, searchText, f, sort) -> {
                 try {
-                    return source.fetch(query.getOffset(), query.getLimit(), searchText, combine(f),
-                            mobile && !sortOptions.isEmpty() ? sortOptions.get(phoneSort) : sort);
+                    return rows.fetch(query.getOffset(), query.getLimit(), searchText, combine(f),
+                            orDefault(mobile && !sortOptions.isEmpty() ? sortOptions.get(phoneSort) : sort));
                 } catch (RuntimeException e) {
                     fetchFailed(e);
                     return java.util.stream.Stream.empty();

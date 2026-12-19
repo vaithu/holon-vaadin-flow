@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +14,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -36,13 +38,19 @@ public final class SuppliersListView extends EntityListView<Supplier> {
             Supplier.STATUS_PENDING, AccentColor.INFO, Supplier.STATUS_ON_HOLD, AccentColor.WARNING,
             Supplier.STATUS_BLOCKED, AccentColor.ERROR);
 
+    private final SupplierService service;
+
     public SuppliersListView(SupplierService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** The supplier list declaration, shared with {@link SupplierDetailView} for its master pane. */
-    static EntityListBuilder<Supplier> definition(SupplierService service) {
-        return Components.entityList(Supplier.class, service)
+    @Override
+    protected EntityListBuilder<Supplier> define() {
+        return Components.entityList(Supplier.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(SuppliersListView.class)
                 .detail(SupplierDetailView.class)
                 .title("Suppliers")
@@ -51,24 +59,28 @@ public final class SuppliersListView extends EntityListView<Supplier> {
                         .headline("Suppliers", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Active", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE))
-                .filter("Pending", SupplierService.STATUS.eq(Supplier.STATUS_PENDING))
-                .filter("On hold", SupplierService.STATUS.eq(Supplier.STATUS_ON_HOLD))
-                .filter("Blocked", SupplierService.STATUS.eq(Supplier.STATUS_BLOCKED))
-                .stats(() -> stats(service))
-                .columns("number", "name", "category", "city", "paymentTerms", "status")
-                .columnHeader("number", "No.")
-                .columnHeader("name", "Supplier")
-                .columnHeader("paymentTerms", "Terms")
+                .chips("All", null)
+                .chips("Active", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE))
+                .chips("Pending", SupplierService.STATUS.eq(Supplier.STATUS_PENDING))
+                .chips("On hold", SupplierService.STATUS.eq(Supplier.STATUS_ON_HOLD))
+                .chips("Blocked", SupplierService.STATUS.eq(Supplier.STATUS_BLOCKED))
+                .on(DesktopListPresentation.<Supplier>builder()
+                    .stats(() -> stats(service))
+                    .columns("number", "name", "category", "city", "paymentTerms", "status")
+                    .columnHeader("number", "No.")
+                    .columnHeader("name", "Supplier")
+                    .columnHeader("paymentTerms", "Terms")
+                    .columnStyler(SuppliersListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by name, number or category…")
-                .columnStyler(SuppliersListView::styleColumns)
-                .phoneSearchPrompt("Search suppliers")
-                .phoneRow(s -> new PhoneRow(UIUtils.initials(s.getName()), s.getName(),
+
+                .on(PhoneListPresentation.<Supplier>builder()
+                    .row(s -> new PhoneRow(UIUtils.initials(s.getName()), s.getName(),
                         s.getNumber() + " · " + s.getCity(), s.getPaymentTerms(), null, s.getStatus(),
                         STATUS_TONES.get(s.getStatus())))
-                .masterRow(s -> new MasterRow(s.getName(), s.getNumber() + " · " + s.getCategory(),
-                        s.getPaymentTerms(), null, s.getStatus(), STATUS_TONES.get(s.getStatus())))
+                .build())
+
                 // the actions column (desktop): the horizontal ellipsis opens the entries that apply to the row
                 .rowAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)
                 .rowAction(VaadinIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(), service::reactivate)
@@ -84,21 +96,22 @@ public final class SuppliersListView extends EntityListView<Supplier> {
     }
 
     private static String summary(SupplierService service) {
-        return service.count("SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE)", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE)) + " active · "
-                + service.count("SupplierService.STATUS.eq(Supplier.STATUS_PENDING)", SupplierService.STATUS.eq(Supplier.STATUS_PENDING)) + " pending · "
-                + service.count("SupplierService.STATUS.eq(Supplier.STATUS_ON_HOLD)", SupplierService.STATUS.eq(Supplier.STATUS_ON_HOLD)) + " on hold";
+        var counts = service.statusCounts();
+        return counts.of(Supplier.STATUS_ACTIVE) + " active · "
+                + counts.of(Supplier.STATUS_PENDING) + " pending · "
+                + counts.of(Supplier.STATUS_ON_HOLD) + " on hold";
     }
 
     private static Component stats(SupplierService service) {
+        var counts = service.statusCounts();
         return Responsive.statRow(
-                tile("Suppliers", String.valueOf(service.count(null)), "all registered", null),
-                tile("Active", String.valueOf(service.count("SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE)", SupplierService.STATUS.eq(Supplier.STATUS_ACTIVE))),
+                tile("Suppliers", String.valueOf(counts.total()), "all registered", null),
+                tile("Active", String.valueOf(counts.of(Supplier.STATUS_ACTIVE)),
                         "can receive orders", AccentColor.GREEN),
-                tile("Pending", String.valueOf(service.count("SupplierService.STATUS.eq(Supplier.STATUS_PENDING)", SupplierService.STATUS.eq(Supplier.STATUS_PENDING))),
+                tile("Pending", String.valueOf(counts.of(Supplier.STATUS_PENDING)),
                         "awaiting approval", null),
                 tile("Needs attention",
-                        String.valueOf(service.count("on hold or blocked", SupplierService.STATUS.eq(Supplier.STATUS_ON_HOLD)
-                                .or(SupplierService.STATUS.eq(Supplier.STATUS_BLOCKED)))),
+                        String.valueOf(counts.of(Supplier.STATUS_ON_HOLD, Supplier.STATUS_BLOCKED)),
                         "on hold or blocked", AccentColor.WARNING)).build();
     }
 

@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +14,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
@@ -35,12 +37,18 @@ public final class TimesheetsListView extends EntityListView<Timesheet> {
     static final Map<String, AccentColor> STATUS_TONES = Map.of(Timesheet.STATUS_APPROVED, AccentColor.SUCCESS,
             Timesheet.STATUS_SUBMITTED, AccentColor.INFO, Timesheet.STATUS_REJECTED, AccentColor.ERROR);
 
+    private final TimesheetService service;
+
     public TimesheetsListView(TimesheetService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityListBuilder<Timesheet> definition(TimesheetService service) {
-        return Components.entityList(Timesheet.class, service)
+    @Override
+    protected EntityListBuilder<Timesheet> define() {
+        return Components.entityList(Timesheet.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(TimesheetsListView.class)
                 .detail(TimesheetDetailView.class)
                 .title("Timesheets")
@@ -49,25 +57,29 @@ public final class TimesheetsListView extends EntityListView<Timesheet> {
                         .headline("Timesheets", new Span(total + " total"))
                         .subtitle(new Span(count(service, Timesheet.STATUS_SUBMITTED) + " awaiting approval"))
                         .build())
-                .filter("All", null)
-                .filter("Draft", TimesheetService.STATUS.eq(Timesheet.STATUS_DRAFT))
-                .filter("Submitted", TimesheetService.STATUS.eq(Timesheet.STATUS_SUBMITTED))
-                .filter("Approved", TimesheetService.STATUS.eq(Timesheet.STATUS_APPROVED))
-                .filter("Rejected", TimesheetService.STATUS.eq(Timesheet.STATUS_REJECTED))
-                .stats(() -> stats(service))
-                .columns("number", "employeeName", "weekStart", "status", "approver", "totalHours")
-                .columnHeader("number", "Timesheet")
-                .columnHeader("employeeName", "Employee")
-                .columnHeader("weekStart", "Week")
-                .columnHeader("approver", "Approver")
-                .columnHeader("totalHours", "Hours")
+                .chips("All", null)
+                .chips("Draft", TimesheetService.STATUS.eq(Timesheet.STATUS_DRAFT))
+                .chips("Submitted", TimesheetService.STATUS.eq(Timesheet.STATUS_SUBMITTED))
+                .chips("Approved", TimesheetService.STATUS.eq(Timesheet.STATUS_APPROVED))
+                .chips("Rejected", TimesheetService.STATUS.eq(Timesheet.STATUS_REJECTED))
+                .on(DesktopListPresentation.<Timesheet>builder()
+                    .stats(() -> stats(service))
+                    .columns("number", "employeeName", "weekStart", "status", "approver", "totalHours")
+                    .columnHeader("number", "Timesheet")
+                    .columnHeader("employeeName", "Employee")
+                    .columnHeader("weekStart", "Week")
+                    .columnHeader("approver", "Approver")
+                    .columnHeader("totalHours", "Hours")
+                    .columnStyler(TimesheetsListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by employee or number…")
-                .columnStyler(TimesheetsListView::styleColumns)
-                .phoneSearchPrompt("Search timesheets")
-                .phoneRow(t -> new PhoneRow(UIUtils.initials(t.getEmployeeName()), t.getEmployeeName(),
+
+                .on(PhoneListPresentation.<Timesheet>builder()
+                    .row(t -> new PhoneRow(UIUtils.initials(t.getEmployeeName()), t.getEmployeeName(),
                         t.getNumber() + " · " + week(t), hours(t), tone(t)))
-                .masterRow(t -> new MasterRow(t.getEmployeeName(), t.getNumber() + " · " + week(t), hours(t),
-                        tone(t), t.getStatus(), STATUS_TONES.get(t.getStatus())))
+                .build())
+
                 .bulkAction(VaadinIcon.CHECK, "Approve", Timesheet::awaitsApproval,
                         rows -> rows.forEach(t -> service.transition(t, Timesheet.STATUS_SUBMITTED,
                                 Timesheet.STATUS_APPROVED, "Maria Schmidt")))
@@ -91,15 +103,16 @@ public final class TimesheetsListView extends EntityListView<Timesheet> {
     }
 
     private static long count(TimesheetService service, String status) {
-        return service.count("TimesheetService.STATUS.eq(" + status + ")", TimesheetService.STATUS.eq(status));
+        return service.statusCounts().of(status);
     }
 
     private static Component stats(TimesheetService service) {
+        var counts = service.statusCounts();
         return Responsive.statRow(
-                tile("Awaiting approval", String.valueOf(count(service, Timesheet.STATUS_SUBMITTED)), "submitted", AccentColor.INFO),
-                tile("Approved", String.valueOf(count(service, Timesheet.STATUS_APPROVED)), "ready for payroll", AccentColor.GREEN),
-                tile("Rejected", String.valueOf(count(service, Timesheet.STATUS_REJECTED)), "need a correction", AccentColor.ERROR),
-                tile("Drafts", String.valueOf(count(service, Timesheet.STATUS_DRAFT)), "not submitted", AccentColor.WARNING)).build();
+                tile("Awaiting approval", String.valueOf(counts.of(Timesheet.STATUS_SUBMITTED)), "submitted", AccentColor.INFO),
+                tile("Approved", String.valueOf(counts.of(Timesheet.STATUS_APPROVED)), "ready for payroll", AccentColor.GREEN),
+                tile("Rejected", String.valueOf(counts.of(Timesheet.STATUS_REJECTED)), "need a correction", AccentColor.ERROR),
+                tile("Drafts", String.valueOf(counts.of(Timesheet.STATUS_DRAFT)), "not submitted", AccentColor.WARNING)).build();
     }
 
     private static Component tile(String label, String value, String detail, AccentColor accent) {

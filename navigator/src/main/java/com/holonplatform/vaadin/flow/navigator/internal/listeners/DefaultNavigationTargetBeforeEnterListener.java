@@ -28,9 +28,11 @@ import com.holonplatform.vaadin.flow.navigator.exceptions.InvalidNavigationParam
 import com.holonplatform.vaadin.flow.navigator.exceptions.UnauthorizedNavigationException;
 import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration;
 import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration.QueryParameterDefinition;
+import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration.RouteParameterDefinition;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterListener;
 import com.vaadin.flow.router.ListenerPriority;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.server.VaadinRequest;
 import com.vaadin.flow.server.VaadinService;
 
@@ -95,6 +97,16 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 				}
 			}
 		}
+		// route template parameters
+		final RouteParameters routeParameters = event.getRouteParameters();
+		for (RouteParameterDefinition definition : configuration.getRouteParameters().values()) {
+			if (definition.isRequired() && !definition.getDefaultValue().isPresent()
+					&& (routeParameters == null || !routeParameters.get(definition.getName()).isPresent())) {
+				final String message = "Missing required route parameter: " + definition.getName();
+				event.rerouteToError(new InvalidNavigationParameterException(message), message);
+				return false;
+			}
+		}
 		return true;
 	}
 
@@ -105,6 +117,13 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 	 * @return <code>true</code> if the navigation should proceed, <code>false</code> otherwise
 	 */
 	private static boolean checkAuthentication(BeforeEnterEvent event, NavigationTargetConfiguration configuration) {
+		// check access always denied
+		if (configuration.isAccessDenied()) {
+			event.rerouteToError(ForbiddenNavigationException.class,
+					LocalizationProvider.localize(ForbiddenNavigationException.DEFAULT_MESSAGE,
+							ForbiddenNavigationException.DEFAULT_MESSAGE_CODE));
+			return false;
+		}
 		// check authentication required
 		if (configuration.isAuthenticationRequired()) {
 			// get AuthContext

@@ -1,0 +1,86 @@
+/*
+ * CRM mobile (light): a phone-only preset on top of Lime. Desktop is exactly Lime; nothing outside the phone media
+ * query below changes. Light only: the scheme is pinned to light on phones, so Dark/Auto never darken it.
+ * Look: soft grey canvas, borderless white cards with large radius, pill chips and buttons, a black floating pill
+ * tab bar with a lime active pill. Only brand tokens and brand-scoped rules; no view-specific CSS.
+ */
+@import url('brand-aura-lime.css');
+
+/* Same breakpoint as native-look.css (phones, plus touch tablets up to 1024px). */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+
+  :root {
+    color-scheme: light;
+  }
+
+  /* Tokens read by native-look.css. html[data-platform] outranks both its :root and its android blocks. */
+  html[data-platform] {
+    --native-page: #efeff2;
+    --native-surface: #ffffff;
+    --native-bar-surface: #0c0c0c;
+    --native-bar-blur: none;
+    --native-bar-height: 80px;
+    --native-sep-color: transparent;
+    --native-sep-inset-color: transparent;
+
+    --native-title-size: 30px;
+    --native-title-weight: 700;
+    --native-title-tracking: -0.02em;
+
+    --native-radius-group: 24px;
+    --native-radius-card: 24px;
+    --native-radius-button: 9999px;
+    --native-button-height: 52px;
+    --native-chip-radius: 9999px;
+    --native-chip-height: 38px;
+    --native-radius-field: 14px;
+    --native-radius-badge: 9999px;
+
+    /* Tonal = selected row / soft fills: a pale lime tint. Solid lime is used only for the tab pill below. */
+    --native-tonal: color-mix(in srgb, #c9f500 22%, #ffffff);
+    --native-on-tonal: #0c0c0c;
+    --native-accent: #486000;
+    --native-shadow-raised: 0 1px 2px rgba(12, 12, 12, 0.04), 0 8px 24px rgba(12, 12, 12, 0.06);
+  }
+
+  /* Create button: solid lime with an ink label (the tonal token above is only a soft tint). */
+  html[data-platform] body vaadin-button.fab,
+  html[data-platform] body .fab {
+    --vaadin-button-background: #c9f500;
+    --vaadin-button-text-color: #0c0c0c;
+    background: #c9f500;
+    color: #0c0c0c;
+  }
+
+  /* Floating black pill tab bar; the active tab is a lime pill with an ink label. */
+  html[data-platform] body vaadin-app-layout.nav-bottom:has(.bottom-tab-bar)::part(navbar) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  html[data-platform] body .bottom-tab-bar {
+    box-sizing: border-box;
+    height: 64px;
+    min-height: 64px;
+    margin: 0 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 9999px;
+    background: #0c0c0c;
+    color: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 10px 28px rgba(12, 12, 12, 0.22);
+  }
+  html[data-platform] body .bottom-tab-bar__tab {
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  html[data-platform] body .bottom-tab-bar__tab[highlight] {
+    background: #c9f500;
+    color: #0c0c0c;
+  }
+  html[data-platform] body .bottom-tab-bar__tab .bottom-tab-bar__icon,
+  html[data-platform] body .bottom-tab-bar__tab[highlight] .bottom-tab-bar__icon {
+    background: transparent;
+    color: inherit;
+  }
+}

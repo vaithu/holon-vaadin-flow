@@ -487,7 +487,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
         private void onChipSelected(QueryFilter filter) {
             this.activeChipFilter = filter;
             if (builtBundle != null) {
-                builtBundle.listing().getDataProvider().refreshAll();
+                builtBundle.selector().resetToPage1();
             }
         }
 

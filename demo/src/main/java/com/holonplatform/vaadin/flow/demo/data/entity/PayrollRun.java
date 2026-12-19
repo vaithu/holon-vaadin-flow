@@ -14,7 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /** The pay for one week: the approved timesheets of that week priced into gross pay. */
-@Entity(name = "crmpayrollrun")
+@Entity(name = "payrollrun")
 @Table(name = "crm_payroll_run")
 public class PayrollRun {
 

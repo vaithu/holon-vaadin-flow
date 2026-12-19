@@ -109,7 +109,7 @@ test('Mixed customer detail keeps panel titles and master rows dark on light sur
     localStorage.setItem('vaadin-theme', 'mixed');
     localStorage.setItem('vaadin-aura-theme', JSON.stringify({ s: 'brand-aura-payvora.css', p: {}, f: '' }));
   });
-  await page.goto('/crm-customer-detail?id=2029');
+  await page.goto('/crm-customers/2029');
   await expect(page.locator('.panel-title').first()).toBeVisible();
   await expect.poll(() => page.locator('.panel-title').first().evaluate(element =>
     getComputedStyle(element).color)).toBe('rgb(17, 17, 17)');

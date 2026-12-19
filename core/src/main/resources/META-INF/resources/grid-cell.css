@@ -222,7 +222,6 @@
 .gcb-success   { color: var(--app-success-text-color);   }
 .gcb-error     { color: var(--app-error-text-color);     }
 .gcb-warning   { color: var(--app-warning-text-color, #e65100); }
-.gcb-muted     { color: var(--app-disabled-text-color);  }
 
 /* ====================================================
    Row alignment modifiers
@@ -231,15 +230,6 @@
 .gcb-row.gcb-align-start   { align-items: flex-start; }
 .gcb-row.gcb-align-end     { align-items: flex-end;   }
 .gcb-row.gcb-align-center  { align-items: center;     }
-
-/* ====================================================
-   Compact variant – tighter padding
-   ==================================================== */
-
-.gcb.gcb-compact {
-    gap: 0;
-    padding: 0 var(--app-space-s);
-}
 
 /* ====================================================
    Icon size modifiers

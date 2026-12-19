@@ -19,7 +19,8 @@
  */
 
 /* Phones, plus touch tablets up to 1024px. A bare (pointer: coarse) also matched touch
-   laptops and desktop monitors and forced the mobile look onto them. */
+   laptops and desktop monitors and forced the mobile look onto them.
+   Entity-list rules target the phone presentation, never a tablet's desktop ListingBundle. */
 @media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
   /* ══════════════════════════════════════════════════════════════
      1. TOKENS  (iOS is the default when the platform is unknown)
@@ -742,12 +743,12 @@
      Scoped through .listing-bundle / .material-header so they win over the desktop
      renderer sheets (mobile-list-lit-renderer.css loads after this file).
      ══════════════════════════════════════════════════════════════ */
-  :is(.master-view, .entity-list) .material-header {
+  :is(.master-view, .entity-list--phone) .material-header {
     padding: var(--native-space-s) var(--native-gutter) var(--native-space-xs);
     border: 0;
     background: transparent;
   }
-  :is(.master-view, .entity-list) .material-header__headline-slot h3 {
+  :is(.master-view, .entity-list--phone) .material-header__headline-slot h3 {
     margin: 0;
     font-size: var(--native-title-size);
     font-weight: var(--native-title-weight);
@@ -757,11 +758,11 @@
   }
 
   /* Filter: one scrolling row, never wrapped */
-  :is(.master-view, .entity-list) .material-header__details,
-  :is(.master-view, .entity-list) .chip-group {
+  :is(.master-view, .entity-list--phone) .material-header__details,
+  :is(.master-view, .entity-list--phone) .chip-group {
     width: 100%;
   }
-  :is(.master-view, .entity-list) .chip-group {
+  :is(.master-view, .entity-list--phone) .chip-group {
     display: flex;
     flex-wrap: nowrap;
     gap: var(--native-space-s);
@@ -769,23 +770,23 @@
     scrollbar-width: none;
     padding: var(--native-space-xs) 0;
   }
-  :is(.master-view, .entity-list) .chip-group::-webkit-scrollbar {
+  :is(.master-view, .entity-list--phone) .chip-group::-webkit-scrollbar {
     display: none;
   }
-  :is(.master-view, .entity-list) .chip-group > * {
+  :is(.master-view, .entity-list--phone) .chip-group > * {
     flex: 0 0 auto;
     font-family: var(--native-font), sans-serif;
     font-size: var(--native-secondary-size);
     font-variant-numeric: tabular-nums;
     min-height: var(--native-chip-height);
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group {
     gap: 0;
     padding: var(--native-segment-padding);
     border-radius: var(--native-segment-radius);
     background: var(--native-field-fill);
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group > * {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group > * {
     flex: 1 0 auto;
     justify-content: center;
     border: 0;
@@ -794,7 +795,7 @@
     font-weight: 500;
     font-size: var(--native-caption-size);
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group > .chip-btn--active {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group > .chip-btn--active {
     background: var(--native-surface);
     box-shadow: var(--native-shadow-raised);
     color: var(--text-primary);
@@ -802,32 +803,32 @@
 
   /* A segmented control only reads with a few options (iOS shows at most four). With more, the filter becomes a
      scrolling row of pills, so no option is ever clipped. */
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group:has(> :nth-child(5)) {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group:has(> :nth-child(5)) {
     gap: var(--native-space-s);
     padding: var(--native-space-xs) 0;
     border-radius: 0;
     background: transparent;
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group:has(> :nth-child(5)) > * {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group:has(> :nth-child(5)) > * {
     flex: 0 0 auto;
     padding-inline: var(--native-space-m);
     border-radius: 9999px;
     background: var(--native-field-fill);
     color: var(--text-primary);
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list) .chip-group:has(> :nth-child(5)) > .chip-btn--active {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group:has(> :nth-child(5)) > .chip-btn--active {
     background: var(--native-accent);
     box-shadow: none;
     color: var(--text-inverse);
   }
 
   /* Search field and toolbar */
-  :is(.master-view, .entity-list, .customer-master-detail) .grid-toolbar {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) .grid-toolbar {
     padding: var(--native-space-xs) var(--native-gutter) var(--native-space-s);
     background: transparent;
     border: 0;
   }
-  :is(.master-view, .entity-list, .customer-master-detail) .grid-toolbar__search {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) .grid-toolbar__search {
     --vaadin-input-field-height: var(--native-field-height);
     --vaadin-input-field-background: var(--native-field-fill);
     --vaadin-input-field-border-width: 0;
@@ -837,7 +838,7 @@
     min-height: var(--native-field-height);
     font-size: var(--native-body-size);
   }
-  :is(.master-view, .entity-list, .customer-master-detail) .grid-toolbar__search::part(input-field) {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) .grid-toolbar__search::part(input-field) {
     min-height: var(--native-field-height);
     border: 0;
     box-shadow: none;
@@ -848,60 +849,85 @@
     display: none;
   }
   /* The listing's options (gear) stay next to the search field on the entity list */
-  .entity-list .grid-toolbar__row {
+  .entity-list--phone .grid-toolbar__row {
     align-items: center;
     gap: var(--native-space-s);
   }
-  .entity-list .grid-toolbar__options {
+  .entity-list--phone .grid-toolbar__options {
     min-width: var(--native-touch-target);
     min-height: var(--native-touch-target);
     color: var(--native-accent);
   }
 
   /* Grid becomes a plain list: no column header, no selection checkboxes, no cell borders */
-  :is(.master-view, .entity-list, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid) {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid) {
     border: 0;
     background: transparent;
     --vaadin-grid-cell-padding: 0;
   }
-  :is(.master-view, .entity-list, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid)::part(header-cell) {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid)::part(header-cell) {
     display: none;
   }
-  :is(.master-view, .entity-list, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid)::part(body-cell) {
+  :is(.master-view, .entity-list--phone, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid)::part(body-cell) {
     padding: 0;
     border: 0;
   }
-  html[data-platform="ios"] :is(.master-view, .entity-list, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid) {
+  html[data-platform="ios"] :is(.master-view, .entity-list--phone, .customer-master-detail) :is(.mdl-master-grid, .listing-bundle-grid) {
     margin: 0 var(--native-gutter);
     width: auto;
     border-radius: var(--native-radius-group);
     overflow: hidden;
     background: var(--native-surface);
   }
-  :is(.master-view, .entity-list) .grid-toolbar__row {
+  :is(.master-view, .entity-list--phone) .grid-toolbar__row {
     padding: 0;
   }
-  :is(.master-view, .entity-list) .material-header__content,
-  :is(.master-view, .entity-list) .material-header__body {
+  :is(.master-view, .entity-list--phone) .material-header__content,
+  :is(.master-view, .entity-list--phone) .material-header__body {
     width: 100%;
     max-width: none;
     grid-template-columns: minmax(0, 1fr);
     padding-right: 0;
   }
-  :is(.master-view, .entity-list) .chip-count {
+  :is(.master-view, .entity-list--phone) .chip-count {
     display: none;
+  }
+
+  /* Kanban lanes swipe horizontally on phones so every status stays nearby without a long stacked board. */
+  html .kanban-board-columns {
+    flex-direction: row;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 var(--native-gutter) var(--native-space-s);
+  }
+  html .kanban-board-column {
+    flex: 0 0 94%;
+    width: 94%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Threshold listings follow the page scroll on phones, even when a desktop height was declared. */
+  html vaadin-grid.threshold-alert-listing__grid,
+  html vaadin-grid.threshold-breakdown__grid {
+    height: auto !important;
+    flex: none;
   }
 
   /* Entity list page (EntityListBuilder): same list look as above, minus the desktop page chrome.
      The listing stays paged; only the pager chrome is slimmed down. */
-  .app-view:has(.entity-list) {
+  .app-view:has(.entity-list--phone) {
     padding: 0;
   }
   /* A flex column that fills the space above the tab bar. The listing's wrappers dissolve so header, search,
      filter, caption, list and pager are siblings, ordered below; the paged list scrolls inside the page. */
   /* "html" outranks entity-list.css: that sheet is loaded lazily with the view, so after a navigation it comes
      later in the cascade than this file and would bring its desktop padding back at equal specificity. */
-  html .entity-list {
+  html .entity-list--phone {
     --entity-list-search-order: 1;
     --entity-list-rows-order: 4;
     padding: 0;
@@ -909,15 +935,15 @@
     max-width: none;
     height: calc(100dvh - var(--native-bar-height));
   }
-  .entity-list .entity-list__card,
-  .entity-list .listing-bundle {
+  .entity-list--phone .entity-list__card,
+  .entity-list--phone .listing-bundle {
     display: contents;
   }
-  .entity-list .material-header { order: 0; }
-  .entity-list .grid-toolbar { order: var(--entity-list-search-order, 1); }
-  .entity-list .entity-list__toolbar { order: 2; width: auto; margin: 0 var(--native-gutter) var(--native-space-s); }
-  .entity-list .entity-list__caption { order: 3; }
-  .entity-list .listing-bundle-grid {
+  .entity-list--phone .material-header { order: 0; }
+  .entity-list--phone .grid-toolbar { order: var(--entity-list-search-order, 1); }
+  .entity-list--phone .entity-list__toolbar { order: 2; width: auto; margin: 0 var(--native-gutter) var(--native-space-s); }
+  .entity-list--phone .entity-list__caption { order: 3; }
+  .entity-list--phone .listing-bundle-grid {
     order: var(--entity-list-rows-order, 4);
     height: auto;
     flex: 1;
@@ -926,12 +952,12 @@
 
   /* A list with .layout(...): the page scrolls as a whole, so blocks above and below the rows are all reachable.
      The rows keep a bounded height (the grid fetches them in chunks) and scroll inside it. */
-  html .entity-list.entity-list--composed {
+  html .entity-list--composed.entity-list--phone {
     height: auto;
     min-height: calc(100dvh - var(--native-bar-height));
     padding-bottom: calc(var(--native-action-bar-height) + var(--native-space-m));
   }
-  .entity-list--composed .listing-bundle-grid {
+  .entity-list--composed.entity-list--phone .listing-bundle-grid {
     flex: none;
     height: calc(100dvh - var(--native-bar-height) - var(--native-action-bar-height));
   }
@@ -940,15 +966,15 @@
     display: none;
   }
   /* Your own components: they get the same gutters as the standard parts */
-  .entity-list .entity-list__top {
+  .entity-list--phone .entity-list__top {
     order: 0;
     padding: 0 var(--native-gutter) var(--native-space-s);
   }
   /* A block of your own in .layout(...): same gutter, its position comes from an inline order */
-  .entity-list .entity-list__block {
+  .entity-list--phone .entity-list__block {
     padding: 0 var(--native-gutter) var(--native-space-s);
   }
-  .entity-list .entity-list__row {
+  .entity-list--phone .entity-list__row {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -970,101 +996,101 @@
   .entity-detail .entity-detail__hero {
     padding: var(--native-space-m) var(--native-gutter);
   }
-  /* Header: an icon row (menu left, actions right) above the large title */
-  .entity-list .material-header {
+  /* Header: menu left, large title, actions right, all on one row */
+  .entity-list--phone .material-header {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "lead . trail" "title title title";
+    grid-template-areas: "lead title trail";
     align-items: center;
   }
-  .entity-list .material-header__leading { grid-area: lead; }
-  .entity-list .material-header__trailing {
+  .entity-list--phone .material-header__leading { grid-area: lead; }
+  .entity-list--phone .material-header__trailing {
     grid-area: trail;
     position: static;
     flex-wrap: nowrap;
   }
-  .entity-list .material-header__content {
+  .entity-list--phone .material-header__content {
     grid-area: title;
     padding-inline-end: 0;
   }
-  .entity-list .material-header__breadcrumb,
-  .entity-list .material-header__body,
-  .entity-list .material-header__headline-slot > span {
+  .entity-list--phone .material-header__breadcrumb,
+  .entity-list--phone .material-header__body,
+  .entity-list--phone .material-header__headline-slot > span {
     display: none;
   }
-  .entity-list .material-header__leading vaadin-drawer-toggle,
-  .entity-list .entity-list__search-toggle vaadin-button {
+  .entity-list--phone .material-header__leading vaadin-drawer-toggle,
+  .entity-list--phone .entity-list__search-toggle vaadin-button {
     margin: 0;
     color: var(--text-primary);
   }
-  .entity-list .entity-list__add vaadin-button {
+  .entity-list--phone .entity-list__add vaadin-button {
     margin: 0;
     color: var(--native-accent);
   }
 
   /* Count caption: grey uppercase on iOS, accent on Android */
-  .entity-list .entity-list__caption {
+  .entity-list--phone .entity-list__caption {
     padding: var(--native-space-m) var(--native-gutter) var(--native-space-xs);
     font-size: var(--native-secondary-size);
     color: var(--native-text-secondary);
   }
-  html[data-platform="ios"] .entity-list .entity-list__caption {
+  html[data-platform="ios"] .entity-list--phone .entity-list__caption {
     padding-inline: calc(var(--native-gutter) + var(--native-space-m));
     font-size: var(--native-caption-size);
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
-  html[data-platform="android"] .entity-list .entity-list__caption {
+  html[data-platform="android"] .entity-list--phone .entity-list__caption {
     color: var(--native-accent);
     font-weight: var(--native-weight-strong);
   }
 
   /* iOS: hairlines between grouped rows (the builder creates no menu, search icon or floating button for iOS) */
-  html[data-platform="ios"] .entity-list .listing-bundle-grid::part(body-cell) {
+  html[data-platform="ios"] .entity-list--phone .listing-bundle-grid::part(body-cell) {
     background: linear-gradient(var(--native-sep-inset-color), var(--native-sep-inset-color)) no-repeat right bottom
       / calc(100% - var(--native-space-m) - var(--native-avatar-size) - var(--native-row-padding)) var(--native-separator),
       var(--native-surface);
   }
   /* the surface sits on the cell, not the row content, so the mark on the opened row shows through */
-  html[data-platform="ios"] .entity-list .listing-bundle-grid .mli {
+  html[data-platform="ios"] .entity-list--phone .listing-bundle-grid .mli {
     background: transparent;
   }
   /* Rows drawn by the caller have no avatar: their hairline starts at the content, one gutter in */
-  html[data-platform="ios"] .entity-list .listing-bundle-grid:has(.entity-list__row)::part(body-cell) {
+  html[data-platform="ios"] .entity-list--phone .listing-bundle-grid:has(.entity-list__row)::part(body-cell) {
     background: linear-gradient(var(--native-sep-inset-color), var(--native-sep-inset-color)) no-repeat right bottom
       / calc(100% - var(--native-gutter)) var(--native-separator);
   }
-  html[data-platform="ios"] .entity-list .listing-bundle-grid::part(last-row-cell) {
+  html[data-platform="ios"] .entity-list--phone .listing-bundle-grid::part(last-row-cell) {
     background: none;
   }
   /* the row opened last keeps its hairline: only the colour is set, the gradient stays */
-  html[data-platform="ios"] .entity-list .listing-bundle-grid::part(body-cell entity-last-opened) {
+  html[data-platform="ios"] .entity-list--phone .listing-bundle-grid::part(body-cell entity-last-opened) {
     background-color: var(--app-primary-color-10pct);
   }
 
   /* Android: search opens from the header icon, outlined chips, flat rows, floating button instead of "+" */
-  .entity-list .listing-bundle-grid {
+  .entity-list--phone .listing-bundle-grid {
     --vaadin-grid-border-width: 0;
     box-shadow: none;
   }
-  html[data-platform="android"] .entity-list .listing-bundle-grid {
+  html[data-platform="android"] .entity-list--phone .listing-bundle-grid {
     --vaadin-grid-border-radius: 0;
     --vaadin-grid-cell-background-color: transparent;
   }
-  html[data-platform="android"] .entity-list:not(.entity-list--searching) .grid-toolbar {
+  html[data-platform="android"] .entity-list--phone:not(.entity-list--searching) .grid-toolbar {
     display: none;
   }
-  html[data-platform="android"] .entity-list .chip-group > * {
+  html[data-platform="android"] .entity-list--phone .chip-group > * {
     border: 1px solid var(--native-outline);
     border-radius: var(--native-chip-radius);
     background: transparent;
     color: var(--text-primary);
   }
-  html[data-platform="android"] .entity-list .chip-group > .chip-btn--active {
+  html[data-platform="android"] .entity-list--phone .chip-group > .chip-btn--active {
     border-color: transparent;
     background: var(--native-tonal);
   }
-  .entity-list > .fab {
+  .entity-list--phone > .fab {
     background: var(--native-tonal);
     background-color: var(--native-tonal) !important; /* fab.css forces a translucent fill; list rows must not show through */
     color: var(--native-accent);
@@ -1859,26 +1885,6 @@
     font-size: var(--native-body-size);
   }
 
-  html[data-platform="ios"] .breadcrumb__link,
-  html[data-platform="ios"] .breadcrumb__page {
-    font-size: var(--native-secondary-size);
-  }
-
-  html[data-platform="ios"] .breadcrumb__link {
-    color: var(--brand-text);
-    font-weight: 600;
-  }
-
-  html[data-platform="ios"] .breadcrumb__page {
-    color: var(--text-secondary);
-  }
-
-  html[data-platform="ios"] .breadcrumb__separator {
-    min-height: 1.5rem;
-    opacity: 0.55;
-  }
-
-
   /* ══════════════════════════════════════════════════════════════
      6. MOTION
      ══════════════════════════════════════════════════════════════ */
@@ -2231,7 +2237,6 @@
     --native-hero-grid-value-fluid: 14cqi;
     --native-visually-hidden-size: 1px;
   }
-
   html[data-platform] body {
     font-family: var(--native-font), sans-serif;
     font-size: var(--native-body-size);
@@ -2458,7 +2463,7 @@
   }
 
   /* Image-led lists use the same lazy Grid, without a second panel or grouped-row frame. */
-  html[data-platform] body .entity-list--media .listing-bundle-grid {
+  html[data-platform] body .entity-list--media.entity-list--phone .listing-bundle-grid {
     margin-inline: 0;
     width: 100%;
     --vaadin-grid-border-width: 0;
@@ -2471,44 +2476,44 @@
     --vaadin-grid-cell-padding: 0;
     --vaadin-grid-row-border-width: 0;
   }
-  html[data-platform] body .app-view:has(> .entity-list--media) {
+  html[data-platform] body .app-view:has(> .entity-list--media.entity-list--phone) {
     height: calc(100dvh - var(--native-bar-height) - env(safe-area-inset-bottom, 0px));
     min-height: 0;
     overflow: hidden;
   }
-  html[data-platform] body .entity-list.entity-list--media {
+  html[data-platform] body .entity-list--media.entity-list--phone {
     height: 100%;
     min-height: 0;
     padding-bottom: 0;
     overflow: hidden;
     box-sizing: border-box;
   }
-  html[data-platform] body .entity-list--media > :not(.listing-bundle-grid) {
+  html[data-platform] body .entity-list--media.entity-list--phone > :not(.listing-bundle-grid) {
     flex-shrink: 0;
   }
-  html[data-platform] body .entity-list--media .listing-bundle-grid {
+  html[data-platform] body .entity-list--media.entity-list--phone .listing-bundle-grid {
     flex: 1 1 0;
     height: auto;
     min-height: 0;
     scrollbar-width: none;
   }
-  html[data-platform] body .entity-list--media .listing-bundle-grid::part(table) {
+  html[data-platform] body .entity-list--media.entity-list--phone .listing-bundle-grid::part(table) {
     scrollbar-width: none;
   }
-  html[data-platform] body .entity-list--media .listing-bundle-grid vaadin-grid-cell-content {
+  html[data-platform] body .entity-list--media.entity-list--phone .listing-bundle-grid vaadin-grid-cell-content {
     padding: 0;
   }
-  html[data-platform] body .entity-list--media .material-header__body {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header__body {
     display: block;
     padding: 0;
     margin-top: var(--native-space-s);
   }
-  html[data-platform] body .entity-list--media .material-header__subtitle {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header__subtitle {
     font-size: var(--native-secondary-size);
     color: var(--text-secondary);
     line-height: 1.4;
   }
-  html[data-platform] body .entity-list .material-header vaadin-drawer-toggle {
+  html[data-platform] body .entity-list--phone .material-header vaadin-drawer-toggle {
     width: var(--native-touch-target);
     height: var(--native-touch-target);
     min-width: var(--native-touch-target);
@@ -2517,77 +2522,77 @@
     background: transparent;
     color: var(--text-primary);
   }
-  html[data-platform] body .entity-list--media .entity-list__results {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__results {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--native-space-s);
     padding: var(--native-space-s) var(--native-gutter) var(--native-gutter);
   }
-  html[data-platform] body .entity-list--media .entity-list__results .entity-list__caption {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__results .entity-list__caption {
     padding: 0;
     color: var(--text-primary);
     font-weight: 600;
   }
-  html[data-platform] body .entity-list--media .entity-list__results vaadin-button {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__results vaadin-button {
     color: var(--native-accent);
     margin: 0;
     font-size: var(--native-secondary-size);
   }
-  html[data-platform] body .entity-list--media .listing-bundle-grid::part(body-cell) {
+  html[data-platform] body .entity-list--media.entity-list--phone .listing-bundle-grid::part(body-cell) {
     padding: 0;
     background: transparent;
     border: 0;
     box-shadow: none;
   }
-  html[data-platform] body .entity-list--media .entity-list__row {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__row {
     padding: 0 var(--native-gutter) var(--native-content-gap);
     background: transparent;
   }
-  html[data-platform] body .entity-list--media .material-header {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header {
     padding-block: var(--native-gutter);
     grid-template-areas: "lead title trail";
     gap: var(--native-space-m);
     align-items: center;
   }
-  html[data-platform] body .entity-list--media .material-header:not(:has(.material-header__leading > *)) {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header:not(:has(.material-header__leading > *)) {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title trail";
   }
-  html[data-platform] body .entity-list--media .material-header__headline-slot h3 {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header__headline-slot h3 {
     font-size: var(--native-media-heading-size);
     font-weight: 650;
     letter-spacing: -0.035em;
   }
-  html[data-platform] body .entity-list.entity-list--media .grid-toolbar {
+  html[data-platform] body .entity-list--media.entity-list--phone .grid-toolbar {
     display: block;
     padding-bottom: var(--native-gutter);
   }
-  html[data-platform] body .entity-list--media .entity-list__search-toggle {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__search-toggle {
     display: none;
   }
-  html[data-platform] body .entity-list--media .grid-toolbar__search {
+  html[data-platform] body .entity-list--media.entity-list--phone .grid-toolbar__search {
     --vaadin-input-field-value-font-size: var(--native-body-size);
     --vaadin-input-field-background: var(--native-field-fill);
     width: 100%;
     font-size: var(--native-body-size);
   }
-  html[data-platform] body .entity-list--media .grid-toolbar__search::part(input-field) {
+  html[data-platform] body .entity-list--media.entity-list--phone .grid-toolbar__search::part(input-field) {
     border: 1px solid var(--native-sep-inset-color);
     background: var(--native-field-fill);
   }
-  html[data-platform] body .entity-list--media .grid-toolbar__options {
+  html[data-platform] body .entity-list--media.entity-list--phone .grid-toolbar__options {
     color: var(--native-accent);
     background: var(--native-tonal);
     border-radius: var(--native-radius-field);
   }
-  html[data-platform] body .entity-list--media .chip-group {
+  html[data-platform] body .entity-list--media.entity-list--phone .chip-group {
     gap: var(--native-space-s);
     padding: 0;
     background: transparent;
     border-radius: 0;
   }
-  html[data-platform] body .entity-list--media .chip-group > * {
+  html[data-platform] body .entity-list--media.entity-list--phone .chip-group > * {
     flex: 0 0 auto;
     min-height: var(--native-touch-target);
     border: 1px solid var(--native-sep-inset-color);
@@ -2599,12 +2604,12 @@
     font-weight: 400;
     box-shadow: none;
   }
-  html[data-platform] body .entity-list--media .chip-group > .chip-btn--active {
+  html[data-platform] body .entity-list--media.entity-list--phone .chip-group > .chip-btn--active {
     background: var(--btn-primary-bg);
     color: var(--on-brand);
     border-color: transparent;
   }
-  html[data-platform] body .entity-list--media .entity-list__caption {
+  html[data-platform] body .entity-list--media.entity-list--phone .entity-list__caption {
     padding: var(--native-gutter);
     color: var(--text-secondary);
     font-size: var(--native-secondary-size);
@@ -2660,7 +2665,7 @@
   }
   html[data-platform] body .entity-media-card [slot="subtitle"],
   html[data-platform] body .entity-media-card__label,
-  html[data-platform] body .entity-list--media .material-header__subtitle {
+  html[data-platform] body .entity-list--media.entity-list--phone .material-header__subtitle {
     font-weight: 400;
   }
   html[data-platform] body .entity-media-card--cover > .st-badge {
@@ -2786,7 +2791,7 @@
     min-height: 0;
     overflow: hidden;
   }
-  html[data-platform] body .entity-list.entity-list__feed-shell {
+  html[data-platform] body .entity-list--phone.entity-list__feed-shell {
     display: block;
     height: 100%;
     min-height: 0;
@@ -2831,23 +2836,23 @@
     box-sizing: border-box;
     background: transparent;
   }
-  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media) .entity-list__row {
+  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media.entity-list--phone) .entity-list__row {
     margin-inline: var(--native-gutter);
     width: calc(100% - var(--native-gutter) * 2);
     background: linear-gradient(var(--native-sep-inset-color), var(--native-sep-inset-color)) no-repeat right bottom
       / calc(100% - var(--native-space-m) - var(--native-avatar-size) - var(--native-row-padding)) var(--native-separator),
       var(--native-surface);
   }
-  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media) .entity-list__row--first {
+  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media.entity-list--phone) .entity-list__row--first {
     border-start-start-radius: var(--native-radius-card);
     border-start-end-radius: var(--native-radius-card);
   }
-  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media) .entity-list__row--last {
+  html[data-platform="ios"] body .entity-list__feed-shell:not(.entity-list--media.entity-list--phone) .entity-list__row--last {
     border-end-start-radius: var(--native-radius-card);
     border-end-end-radius: var(--native-radius-card);
     background-image: none;
   }
-  html[data-platform="android"] body .entity-list__feed-shell:not(.entity-list--media) .entity-list__row {
+  html[data-platform="android"] body .entity-list__feed-shell:not(.entity-list--media.entity-list--phone) .entity-list__row {
     background: transparent;
   }
   html[data-platform] body .entity-list__feed-shell .entity-list__feed .entity-list__row.entity-last-opened {

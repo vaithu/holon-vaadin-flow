@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.ItemListingMatrix;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.GridToolbar;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -22,10 +23,13 @@ public class ItemListingMatrixDemoView extends Div {
     public ItemListingMatrixDemoView() {
         addClassName("app-view");
         add(new H1("ItemListing matrix view"));
-        add(new Paragraph("Use the switch to transpose the current page: fields become rows "
-                + "and records become columns. The Pagination control fetches only five records "
+        add(new Paragraph("On desktop, use the toolbar's record-view button to transpose the current page: fields "
+                + "become rows and records become columns. The Pagination control fetches only five records "
                 + "at a time, even when the source is lazy."));
-        add(createExample().getComponent());
+        var example = createExample();
+        var toolbar = new GridToolbar();
+        toolbar.setMatrixListing(example);
+        add(toolbar, example.getComponent());
     }
 
     static BeanListing<BeanListingDemoView.Product> createExample() {

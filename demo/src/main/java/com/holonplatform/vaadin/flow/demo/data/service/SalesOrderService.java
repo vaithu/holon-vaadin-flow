@@ -3,26 +3,30 @@ package com.holonplatform.vaadin.flow.demo.data.service;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
+import com.holonplatform.core.datastore.beans.BeanDatastoreHelper;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.StringProperty;
-import com.holonplatform.core.query.BeanProjection;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.demo.data.entity.SalesOrder;
 import com.holonplatform.vaadin.flow.demo.data.entity.SalesOrderLine;
+import com.iyensoft.vaadin.flow.components.AccessPolicy;
 
 /**
- * Datastore-backed access to {@link SalesOrder}: lines, status changes, the amounts behind the pipeline, and what is
- * derived when an order is saved. Paged reads, lookups and saving come from {@link EntityService}.
+ * Database access for {@link SalesOrder}: lazy chunked reads, counts, lines, status changes, the amounts behind the
+ * pipeline and what is derived when an order is saved. Standalone Spring service over {@link BeanDatastoreHelper}.
  */
 @Service
-public class SalesOrderService extends EntityService<SalesOrder> {
+@Transactional(readOnly = true)
+public class SalesOrderService {
 
     public static final StringProperty NUMBER = StringProperty.create("number");
     public static final StringProperty CUSTOMER = StringProperty.create("customerName");
@@ -31,26 +35,66 @@ public class SalesOrderService extends EntityService<SalesOrder> {
     public static final StringProperty LINE_NUMBER = StringProperty.create("orderNumber");
     public static final PathProperty<Integer> LINE_POSITION = PathProperty.create("position", Integer.class);
 
-    private static final DataTarget<?> TARGET = DataTarget.named("salesorder");
-    private static final DataTarget<?> LINE_TARGET = DataTarget.named("salesorderline");
+    private static final PathProperty<Long> IDENTIFIER = PathProperty.create("id", Long.class);
+    private static final String RESOURCE = "salesorder";
+
+    private final BeanDatastoreHelper<SalesOrder> orders;
+    private final BeanDatastoreHelper<SalesOrderLine> orderLines;
+    private final java.util.function.Supplier<GroupedCounts> statusCounts;
 
     public SalesOrderService(Datastore datastore) {
-        super(datastore, SalesOrder.class, TARGET);
+        this.statusCounts = () -> GroupedCounts.load(datastore, SalesOrder.class, STATUS);
+        this.orders = BeanDatastoreHelper.of(datastore, SalesOrder.class);
+        this.orderLines = BeanDatastoreHelper.of(datastore, SalesOrderLine.class);
     }
 
-    @Override
-    protected QuerySort defaultSort() {
-        return ORDERED_AT.desc();
+    /** One chunk of rows in the order the list asks for (latest order first by default); never counts. */
+    public Stream<SalesOrder> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
+        return orders.findStableSlice(limit, offset, withSearch(text, filter), sort == null ? ORDERED_AT.desc() : sort)
+                .toList().stream();
     }
 
-    @Override
-    protected QueryFilter search(String text) {
-        return CUSTOMER.containsIgnoreCase(text).or(NUMBER.containsIgnoreCase(text));
+    /** Rows before the order in the list's order, by one count: scrolls the detail's list to the clicked row. */
+    public Integer positionOf(SalesOrder item, String text, QueryFilter filter, QuerySort sort) {
+        long index = orders.positionOf(item, withSearch(text, filter), sort == null ? ORDERED_AT.desc() : sort);
+        return index < 0 ? null : (int) Math.min(index, Integer.MAX_VALUE);
     }
 
-    /** Derives the total from subtotal, discount, delivery and tax, before the order is saved. */
-    @Override
-    protected void beforeSave(SalesOrder order) {
+    private static QueryFilter withSearch(String text, QueryFilter filter) {
+        if (text == null || text.isBlank()) {
+            return filter;
+        }
+        QueryFilter match = CUSTOMER.containsIgnoreCase(text).or(NUMBER.containsIgnoreCase(text));
+        return filter == null ? match : match.and(filter);
+    }
+
+    /** Row count of a filter ({@code null} = all). */
+    public long count(QueryFilter filter) {
+        return filter == null ? orders.count() : orders.count(filter);
+    }
+
+    /** Count per status in one grouped query: feeds the subtitle and the KPI cards. */
+    public GroupedCounts statusCounts() {
+        return statusCounts.get();
+    }
+
+    public Optional<SalesOrder> findById(Long id) {
+        return orders.findOne(IDENTIFIER.eq(id));
+    }
+
+    public Optional<SalesOrder> findFirst() {
+        return orders.findStableSlice(1, 0, null, ORDERED_AT.desc()).findFirst();
+    }
+
+    /**
+     * Derives the total from subtotal, discount, delivery and tax, then saves.
+     *
+     * @throws SecurityException when the caller lacks {@code salesorder:create} or {@code salesorder:update}
+     */
+    @Transactional
+    public SalesOrder save(SalesOrder order) {
+        AccessPolicy.current().require(
+                AccessPolicy.key(RESOURCE, order.getId() == null ? AccessPolicy.CREATE : AccessPolicy.UPDATE));
         BigDecimal discount = order.getDiscount() == null ? BigDecimal.ZERO : order.getDiscount();
         BigDecimal delivery = order.getDelivery() == null ? BigDecimal.ZERO : order.getDelivery();
         order.setTotal(order.getSubtotal().subtract(discount).add(delivery).add(order.tax()));
@@ -60,22 +104,22 @@ public class SalesOrderService extends EntityService<SalesOrder> {
         if (order.getOrderedAt() == null) {
             order.setOrderedAt(Instant.now());
         }
+        SalesOrder saved = orders.save(order).getResult().orElse(order);
+        return saved;
     }
 
     /** Sum of the totals of the orders in a status. */
     public BigDecimal totalOf(String status) {
-        return datastore.query(TARGET).filter(STATUS.eq(status)).stream(BeanProjection.of(SalesOrder.class))
-                .map(SalesOrder::getTotal).filter(java.util.Objects::nonNull)
+        return orders.findAll(STATUS.eq(status)).map(SalesOrder::getTotal).filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public List<SalesOrderLine> lines(String orderNumber) {
-        return datastore.query(LINE_TARGET).filter(LINE_NUMBER.eq(orderNumber)).sort(LINE_POSITION.asc())
-                .stream(BeanProjection.of(SalesOrderLine.class)).toList();
+        return orderLines.findAll(LINE_NUMBER.eq(orderNumber), LINE_POSITION.asc()).toList();
     }
 
     public String nextNumber() {
-        return "SO-%05d".formatted(countNow(null) + 88200);
+        return "SO-%05d".formatted(orders.count() + 88200);
     }
 
     /** Accepting an order confirms it. */
@@ -90,10 +134,9 @@ public class SalesOrderService extends EntityService<SalesOrder> {
     }
 
     private void changeStatus(SalesOrder order, String status) {
-        SalesOrder managed = entityManager().find(SalesOrder.class, order.getId());
-        if (managed != null) {
-            managed.setStatus(status);
-            discardKeptFigures();
-        }
+        findById(order.getId()).ifPresent(stored -> {
+            stored.setStatus(status);
+            orders.save(stored);
+        });
     }
 }

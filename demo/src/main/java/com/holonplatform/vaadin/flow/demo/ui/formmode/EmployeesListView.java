@@ -1,9 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui.formmode;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
@@ -15,20 +17,30 @@ import com.vaadin.flow.router.Route;
 @Route(value = "form-mode-employees", layout = DemoMainLayout.class)
 public final class EmployeesListView extends EntityListView<DemoEmployee> {
 
+    private final DemoStore<DemoEmployee> store;
+
     public EmployeesListView(DemoStore<DemoEmployee> store) {
-        super(definition(store));
+        this.store = store;
     }
 
-    static EntityListBuilder<DemoEmployee> definition(DemoStore<DemoEmployee> store) {
-        return Components.entityList(DemoEmployee.class, store)
+    @Override
+    protected EntityListBuilder<DemoEmployee> define() {
+        return Components.entityList(DemoEmployee.class)
+                .rows(store::fetch)
+                .count(store::count)
+                .positionOf(store::positionOf)
                 .route(EmployeesListView.class)
                 .detail(EmployeeDetailView.class)
                 .title("Employees")
-                .filter("All", null)
-                .columns("firstName", "lastName", "department", "city")
+                .chips("All", null)
+                .on(DesktopListPresentation.<DemoEmployee>builder()
+                    .columns("firstName", "lastName", "department", "city")
+                .build())
                 .searchPrompt("Search employees…")
-                .phoneRow(e -> new PhoneRow(UIUtils.initials(e.fullName()), e.fullName(), e.getDepartment(), "", null))
-                .masterRow(e -> new MasterRow(e.fullName(), e.getDepartment(), "", null, "", null))
+                .on(PhoneListPresentation.<DemoEmployee>builder()
+                    .row(e -> new PhoneRow(UIUtils.initials(e.fullName()), e.fullName(), e.getDepartment(), "", null))
+                .build())
+
                 .idOf(DemoEmployee::getId)
                 .create("New employee", FormModeDemoConfig.employeeForm(store));
     }

@@ -2,24 +2,20 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import java.util.List;
 
+import com.holonplatform.vaadin.flow.components.BeanListing;
+import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ChipGroup;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Responsive;
+import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.StatusBadge.Variant;
+import com.iyensoft.vaadin.flow.components.WidgetSize;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
-import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -29,7 +25,7 @@ import com.vaadin.flow.router.Route;
  */
 @PageTitle("Payments \u2014 Payvora")
 @Route(value = "payvora-payments", layout = DemoMainLayout.class)
-public final class PayvoraPaymentsView extends Div {
+public final class PayvoraPaymentsView extends ResponsiveDiv {
 
     private record Country(String code, String name, String volume, String share, String approval, String change,
             Variant tone) {
@@ -74,16 +70,11 @@ public final class PayvoraPaymentsView extends Div {
     }
 
     private Component header() {
-        var title = new H1("Payments");
+        var title = Components.h1().text("Payments").build();
         var range = ChipGroup.create().addChip("7D").addChip("30D").addChip("MTD", true).addChip("QTD").addChip("YTD");
-        var export = new Button("Export", VaadinIcon.DOWNLOAD_ALT.create());
-        export.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        var actions = new HorizontalLayout(range, export);
-        actions.setAlignItems(FlexComponent.Alignment.CENTER);
-        var row = new HorizontalLayout(title, actions);
-        row.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        row.setAlignItems(FlexComponent.Alignment.CENTER);
-        return row;
+        var export = Components.button().text("Export").icon(VaadinIcon.DOWNLOAD_ALT).primary().build();
+        var actions = Responsive.flex().row().wrap().gapM().alignCenter().add(range, export).build();
+        return Responsive.flex().row().wrap().gapM().alignCenter().justifyBetween().add(title, actions).build();
     }
 
     private Component kpis() {
@@ -91,83 +82,104 @@ public final class PayvoraPaymentsView extends Div {
                 kpi("Gross volume", "$1,284,560", "12.4%", "vs $1,142,847 last period"),
                 kpi("Approval rate", "94.6%", "0.6 pts", "48,920 of 51,712 payments"),
                 kpi("Declined payments", "2,792", "-6.1%", "1,914 soft \u00b7 878 hard"),
-                kpi("Average ticket", "$26.26", "3.7%", "Kettle Pro lifts weekend tickets")).build();
+                kpi("Average ticket", "$26.26", "3.7%", "Kettle Pro lifts weekend tickets"))
+                .minTileWidth(150)
+                .build();
     }
 
     private Component kpi(String label, String value, String delta, String detail) {
-        return Components.highlight(label, value).valueFirst(false).details(new Span(detail))
+        return Components.highlight(label, value).valueFirst(false)
+                .details(Components.span().text(detail).build())
                 .suffix(Components.statusBadge("\u2197 " + delta, Variant.SUCCESS)).build();
     }
 
     private Component body() {
-        var left = byCountry();
-        var right = riskRules();
-        var row = new HorizontalLayout(left, right);
-        row.setWidthFull();
-        row.setFlexGrow(3, left);
-        row.setFlexGrow(2, right);
-        row.setAlignItems(FlexComponent.Alignment.START);
-        var column = new VerticalLayout(row, flagged());
-        column.setPadding(false);
-        column.setWidth(null);
-        return column;
+        return Components.dashboard()
+                .columns(1)
+                .columns(ViewMode.TABLET, 2)
+                .columns(ViewMode.DESKTOP, 6)
+                .gap("1rem")
+                .denseLayout(true)
+                .add(Components.dashboardWidget().title("By country").colspan(4).content(byCountry()).build())
+                .add(Components.dashboardWidget().title("Risk rules").colspan(2).content(riskRules()).build())
+                .add(Components.dashboardWidget().title("Flagged for review").size(WidgetSize.FULL)
+                        .content(flagged()).build())
+                .build();
     }
 
     private Component byCountry() {
-        Grid<Country> grid = bareGrid();
-        grid.addColumn(Country::name).setHeader("Country").setFlexGrow(2);
-        grid.addColumn(Country::volume).setHeader("Volume");
-        grid.addColumn(Country::share).setHeader("Share");
-        grid.addColumn(Country::approval).setHeader("Approval");
-        grid.addComponentColumn(c -> Components.statusBadge(c.change(), c.tone())).setHeader("Change");
-        grid.setItems(COUNTRIES);
-        grid.setAllRowsVisible(true);
-        return Components.panel().header("By country").content(grid).build();
+        var listing = BeanListing.builder(Country.class, false)
+                .withColumn(Country::name).header("Country").flexGrow(2).add()
+                .withColumn(Country::volume).header("Volume").add()
+                .withColumn(Country::share).header("Share").add()
+                .withColumn(Country::approval).header("Approval").add()
+                .withComponentColumn(country -> Components.statusBadge(country.change(), country.tone()))
+                        .header("Change").add()
+                .items(query -> COUNTRIES.stream().skip(query.getOffset()).limit(query.getLimit()),
+                        query -> COUNTRIES.size())
+                .build();
+        listing.setMobileColumn(country -> Responsive.flex().column().gapS()
+                .add(Components.span().text(country.name() + " · " + country.code()).build(),
+                        Components.span().text(country.volume() + " · " + country.share()
+                                + " share · " + country.approval() + " approval").build(),
+                        Components.statusBadge(country.change(), country.tone()))
+                .build());
+        listing.setMobileHeader("Country");
+        Responsive.cardsOnMobile(listing, this);
+        listing.addThemeVariants(GridVariant.LUMO_NO_BORDER);
+        listing.getComponent().addClassName("grid--bare");
+        ((Grid<?>) listing.getComponent()).setAllRowsVisible(true);
+        return listing.getComponent();
     }
 
     private Component riskRules() {
-        var list = new VerticalLayout();
-        list.setPadding(false);
-        RULES.forEach(r -> list.add(ruleRow(r)));
-        return Components.panel().header("Risk rules").content(list).build();
+        var list = Responsive.flex().column().gapM();
+        RULES.forEach(rule -> list.add(ruleRow(rule)));
+        return list.build();
     }
 
     private Component ruleRow(Rule rule) {
-        var text = new Div(new Span(rule.title()));
-        text.add(new Div(new Span(rule.detail())));
-        var toggle = new Switch(rule.on());
-        var row = new HorizontalLayout(text, toggle);
-        row.setWidthFull();
-        row.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        row.setAlignItems(FlexComponent.Alignment.CENTER);
-        return row;
+        var text = Responsive.flex().column().gapS()
+                .add(Components.span().text(rule.title()).build(), Components.span().text(rule.detail()).build())
+                .build();
+        var toggle = Input.switch_().withValue(rule.on()).build().getComponent();
+        return Responsive.flex().row().wrap().gapM().justifyBetween().alignCenter().add(text, toggle).build();
     }
 
     private Component flagged() {
-        Grid<Flagged> grid = bareGrid();
-        grid.addColumn(Flagged::name).setHeader("Customer").setFlexGrow(2);
-        grid.addColumn(Flagged::amount).setHeader("Amount");
-        grid.addComponentColumn(f -> Components.statusBadge(f.risk(), f.riskTone())).setHeader("Risk");
-        grid.addColumn(Flagged::signal).setHeader("Signals").setFlexGrow(3);
-        grid.addColumn(Flagged::time).setHeader("Flagged");
-        grid.addComponentColumn(f -> decision()).setHeader("Decision");
-        grid.setItems(FLAGGED);
-        grid.setAllRowsVisible(true);
-        return Components.panel().header("Flagged for review").content(grid).build();
+        var listing = BeanListing.builder(Flagged.class, false)
+                .withColumn(Flagged::name).header("Customer").flexGrow(2).add()
+                .withColumn(Flagged::amount).header("Amount").add()
+                .withComponentColumn(flagged -> Components.statusBadge(flagged.risk(), flagged.riskTone()))
+                        .header("Risk").add()
+                .withColumn(Flagged::signal).header("Signals").flexGrow(3).add()
+                .withColumn(Flagged::time).header("Flagged").add()
+                .withComponentColumn(flagged -> decision()).header("Decision").add()
+                .items(query -> FLAGGED.stream().skip(query.getOffset()).limit(query.getLimit()),
+                        query -> FLAGGED.size())
+                .build();
+        listing.setMobileColumn(flagged -> Responsive.flex().column().gapS()
+                .add(Responsive.flex().row().wrap().gapM().justifyBetween()
+                                .add(Components.span().text(flagged.name() + " · " + flagged.order()).build(),
+                                        Components.span().text(flagged.amount()).build())
+                                .build(),
+                        Responsive.flex().row().wrap().gapM().justifyBetween()
+                                .add(Components.statusBadge(flagged.risk(), flagged.riskTone()),
+                                        Components.span().text(flagged.signal()).build())
+                                .build(),
+                        decision())
+                .build());
+        listing.setMobileHeader("Flagged payments");
+        Responsive.cardsOnMobile(listing, this);
+        listing.addThemeVariants(GridVariant.LUMO_NO_BORDER);
+        listing.getComponent().addClassName("grid--bare");
+        ((Grid<?>) listing.getComponent()).setAllRowsVisible(true);
+        return listing.getComponent();
     }
 
     private Component decision() {
-        var block = new Button("Block");
-        block.addThemeVariants(ButtonVariant.LUMO_SMALL);
-        var approve = new Button("Approve");
-        approve.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
-        return new HorizontalLayout(block, approve);
-    }
-
-    private static <T> Grid<T> bareGrid() {
-        Grid<T> grid = new Grid<>();
-        grid.addClassName("grid--bare");
-        grid.addThemeVariants(GridVariant.LUMO_NO_BORDER);
-        return grid;
+        var block = Components.button().text("Block").small().build();
+        var approve = Components.button().text("Approve").small().primary().build();
+        return Components.hl().spacing().addToStart(block, approve).build();
     }
 }

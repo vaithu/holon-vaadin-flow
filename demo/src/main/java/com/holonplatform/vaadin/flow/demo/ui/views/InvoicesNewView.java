@@ -18,16 +18,19 @@ import com.vaadin.flow.router.Route;
 @Route(value = "invoices-new", layout = DemoMainLayout.class)
 public final class InvoicesNewView extends EntityFormView<Invoice> {
 
+    private final InvoiceService service;
+
     public InvoicesNewView(InvoiceService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormBuilder<Invoice> definition(InvoiceService service) {
+    @Override
+    protected EntityFormBuilder<Invoice> define() {
         return Components.entityForm(Invoice.class, Invoice::new)
-                .label("invoice")
-                .list(InvoicesListView.definition(service))
-                .progressLabel("Invoice")
-                .defaults(i -> {
+                .entityLabel("invoice")
+                .returnToList("Invoices", InvoicesListView.class)
+                .stepProgressLabel("Invoice")
+                .initialValues(i -> {
                     i.setStatus(Invoice.STATUS_DRAFT);
                     i.setIssueDate(LocalDate.now());
                     i.setDueDate(LocalDate.now().plusDays(30));
@@ -35,14 +38,14 @@ public final class InvoicesNewView extends EntityFormView<Invoice> {
                     i.setAmount(BigDecimal.ZERO);
                     i.setTaxPct(new BigDecimal("19"));
                 })
-                .step("Supplier", "Who sent the invoice", s -> s.fields("supplierName", "supplierRef")
+                .formStep("Supplier", "Who sent the invoice", s -> s.fields("supplierName", "supplierRef")
                         .label("supplierName", "Supplier").label("supplierRef", "Supplier reference"))
-                .step("Dates", "When it was issued and when it falls due", s -> s.fields("issueDate", "dueDate"))
-                .step("Amounts", "The net amount and the tax",
+                .formStep("Dates", "When it was issued and when it falls due", s -> s.fields("issueDate", "dueDate"))
+                .formStep("Amounts", "The net amount and the tax",
                         s -> s.choices("currency", List.of("EUR", "USD", "GBP", "CHF"))
                                 .fields("amount", "taxPct").label("taxPct", "Tax %"))
-                .step("Notes", "Anything the approver should know", s -> s.fields("notes"))
-                .save(i -> {
+                .formStep("Notes", "Anything the approver should know", s -> s.fields("notes"))
+                .saveEntity(i -> {
                     i.setNumber(service.nextNumber());
                     service.save(i);
                     return null;

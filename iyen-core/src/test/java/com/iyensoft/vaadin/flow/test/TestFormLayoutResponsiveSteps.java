@@ -26,7 +26,7 @@ public class TestFormLayoutResponsiveSteps {
                 .build();
 
         final List<String> steps1 = Stream.of("""
-                      {"minWidth":"576px","columns":1,"labelsPosition":"top"}
+                      {"minWidth":"640px","columns":1,"labelsPosition":"top"}
                       """,
                         """
                                                      {"minWidth":"768px","columns":4,"labelsPosition":"top"}

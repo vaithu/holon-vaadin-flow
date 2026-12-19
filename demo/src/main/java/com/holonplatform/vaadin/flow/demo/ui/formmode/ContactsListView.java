@@ -1,9 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui.formmode;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
@@ -15,20 +17,30 @@ import com.vaadin.flow.router.Route;
 @Route(value = "form-mode-contacts", layout = DemoMainLayout.class)
 public final class ContactsListView extends EntityListView<DemoContact> {
 
+    private final DemoStore<DemoContact> store;
+
     public ContactsListView(DemoStore<DemoContact> store) {
-        super(definition(store));
+        this.store = store;
     }
 
-    static EntityListBuilder<DemoContact> definition(DemoStore<DemoContact> store) {
-        return Components.entityList(DemoContact.class, store)
+    @Override
+    protected EntityListBuilder<DemoContact> define() {
+        return Components.entityList(DemoContact.class)
+                .rows(store::fetch)
+                .count(store::count)
+                .positionOf(store::positionOf)
                 .route(ContactsListView.class)
                 .detail(ContactDetailView.class)
                 .title("Contacts")
-                .filter("All", null)
-                .columns("firstName", "lastName", "company", "email")
+                .chips("All", null)
+                .on(DesktopListPresentation.<DemoContact>builder()
+                    .columns("firstName", "lastName", "company", "email")
+                .build())
                 .searchPrompt("Search contacts…")
-                .phoneRow(c -> new PhoneRow(UIUtils.initials(c.fullName()), c.fullName(), c.getCompany(), "", null))
-                .masterRow(c -> new MasterRow(c.fullName(), c.getCompany(), "", null, "", null))
+                .on(PhoneListPresentation.<DemoContact>builder()
+                    .row(c -> new PhoneRow(UIUtils.initials(c.fullName()), c.fullName(), c.getCompany(), "", null))
+                .build())
+
                 .idOf(DemoContact::getId)
                 .layout(l -> l.title().add(() -> DemoAccess.roleBlock(() -> tryToSave(store))).search().filters()
                         .caption().rows())

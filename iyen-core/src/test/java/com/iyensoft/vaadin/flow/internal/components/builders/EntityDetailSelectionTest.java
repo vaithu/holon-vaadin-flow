@@ -5,6 +5,7 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
@@ -26,16 +27,17 @@ class EntityDetailSelectionTest {
             try (var modes = mockStatic(ViewModeContext.class)) {
                 modes.when(ViewModeContext::getCurrent).thenReturn(mode);
                 var back = new java.util.concurrent.atomic.AtomicInteger();
-                var detail = definition().standalone().backLabel("Back to roles").onBack(back::incrementAndGet).build();
-                assertTrue(containsDetail(detail.component()));
-                assertEquals(0, countComponents(detail.component(),
+                var builder = definition().detailOnly().backLinkLabel("Back to roles").backAction(back::incrementAndGet);
+            var detail = builder.build();
+                assertTrue(containsDetail(detail));
+                assertEquals(0, countComponents(detail,
                         com.iyensoft.vaadin.flow.components.MasterDetailLayout.class));
-                assertEquals(0, countComponents(detail.component(), com.vaadin.flow.component.grid.Grid.class));
-                assertEquals(0, countComponents(detail.component(), com.vaadin.flow.component.virtuallist.VirtualList.class));
+                assertEquals(0, countComponents(detail, com.vaadin.flow.component.grid.Grid.class));
+                assertEquals(0, countComponents(detail, com.vaadin.flow.component.virtuallist.VirtualList.class));
                 if (mode.isMobile()) {
-                    clickBack(detail.component());
+                    clickBack(detail);
                     assertEquals(1, back.get());
-                    assertTrue(containsDetail(detail.component()));
+                    assertTrue(containsDetail(detail));
                 }
             }
         }
@@ -45,11 +47,12 @@ class EntityDetailSelectionTest {
     void standaloneCanResolveARouteAfterBuildingWithoutAnInitialSelection() {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.DESKTOP);
-            var detail = definition().initial(Optional::empty).standalone().build();
-            assertFalse(containsDetail(detail.component()));
-            assertTrue(detail.openById("one"));
-            assertTrue(containsDetail(detail.component()));
-            assertEquals(0, countComponents(detail.component(), com.vaadin.flow.component.grid.Grid.class));
+            var builder = definition().initialEntity(Optional::empty).detailOnly();
+            var detail = builder.build();
+            assertFalse(containsDetail(detail));
+            assertTrue(builder.openById("one"));
+            assertTrue(containsDetail(detail));
+            assertEquals(0, countComponents(detail, com.vaadin.flow.component.grid.Grid.class));
         }
     }
 
@@ -69,24 +72,25 @@ class EntityDetailSelectionTest {
             Item one = new Item();
             Item two = new Item();
             two.setName("two");
-            var detail = definition()
-                    .initial(() -> Optional.of(one))
-                    .lookup(id -> switch (id) {
+            var builder = definition()
+                    .initialEntity(() -> Optional.of(one))
+                    .entityLookup(id -> switch (id) {
                         case "one" -> Optional.of(one);
                         case "two" -> Optional.of(two);
                         default -> Optional.empty();
                     })
                     .tab("Private", item -> "one".equals(item.getName()), item -> new Span("Private content"))
-                    .tile(VaadinIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {})
-                    .build();
+                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation.<Item>builder().tile(VaadinIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {}).build())
+                    ;
+            var detail = builder.build();
 
-            assertTrue(detail.openById("one"));
-            assertEquals(2, findTabs(detail.component()).getChildren().count());
-            assertEquals(1, countComponents(detail.component(), com.vaadin.flow.component.html.NativeButton.class));
+            assertTrue(builder.openById("one"));
+            assertEquals(2, findTabs(detail).getChildren().count());
+            assertEquals(1, countComponents(detail, com.vaadin.flow.component.html.NativeButton.class));
 
-            assertTrue(detail.openById("two"));
-            assertNull(findTabs(detail.component()));
-            assertEquals(0, countComponents(detail.component(), com.vaadin.flow.component.html.NativeButton.class));
+            assertTrue(builder.openById("two"));
+            assertNull(findTabs(detail));
+            assertEquals(0, countComponents(detail, com.vaadin.flow.component.html.NativeButton.class));
         }
     }
 
@@ -96,28 +100,30 @@ class EntityDetailSelectionTest {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.DESKTOP);
             Item one = new Item();
             var permitted = new java.util.concurrent.atomic.AtomicBoolean(true);
-            var detail = definition()
-                    .initial(() -> Optional.of(one))
+            var builder = definition()
+                    .initialEntity(() -> Optional.of(one))
                     .action("Edit", VaadinIcon.EDIT, item -> permitted.get(), item -> {})
-                    .primaryAction("Publish", VaadinIcon.CHECK, item -> permitted.get(), item -> {})
-                    .iconAction(VaadinIcon.PRINT, "Print", item -> permitted.get(), item -> {})
-                    .decision("Approve", VaadinIcon.CHECK, null, item -> permitted.get(), item -> {})
-                    .build();
+                    .action(ActionType.PRIMARY, "Publish", VaadinIcon.CHECK, item -> permitted.get(), item -> {})
+                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation.<Item>builder().iconAction(VaadinIcon.PRINT, "Print", item -> permitted.get(), item -> {}).build())
+                    .action(ActionType.DECISION, "Approve", VaadinIcon.CHECK, null,
+                            item -> permitted.get(), item -> {})
+                    ;
+            var detail = builder.build();
 
-            assertTrue(detail.openById("one"));
-            selectFirstDesktopItem(detail.component());
-            assertEquals(1, buttonTextCount(detail.component(), "Edit"));
-            assertEquals(1, buttonTextCount(detail.component(), "Publish"));
-            assertEquals(1, buttonAriaLabelCount(detail.component(), "Print"));
-            assertEquals(1, buttonTextCount(detail.component(), "Approve"));
+            assertTrue(builder.openById("one"));
+            selectFirstDesktopItem(detail);
+            assertEquals(1, buttonTextCount(detail, "Edit"));
+            assertEquals(1, buttonTextCount(detail, "Publish"));
+            assertEquals(1, buttonAriaLabelCount(detail, "Print"));
+            assertEquals(1, buttonTextCount(detail, "Approve"));
 
             permitted.set(false);
-            assertTrue(detail.openById("one"));
-            selectFirstDesktopItem(detail.component());
-            assertEquals(0, buttonTextCount(detail.component(), "Edit"));
-            assertEquals(0, buttonTextCount(detail.component(), "Publish"));
-            assertEquals(0, buttonAriaLabelCount(detail.component(), "Print"));
-            assertEquals(0, buttonTextCount(detail.component(), "Approve"));
+            assertTrue(builder.openById("one"));
+            selectFirstDesktopItem(detail);
+            assertEquals(0, buttonTextCount(detail, "Edit"));
+            assertEquals(0, buttonTextCount(detail, "Publish"));
+            assertEquals(0, buttonAriaLabelCount(detail, "Print"));
+            assertEquals(0, buttonTextCount(detail, "Approve"));
         }
     }
 
@@ -127,7 +133,7 @@ class EntityDetailSelectionTest {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
             var overviewCalls = new java.util.concurrent.atomic.AtomicInteger();
             var tabCalls = new java.util.concurrent.atomic.AtomicInteger();
-            var detail = definition()
+            var builder = definition()
                     .panel("Lazy overview", item -> {
                         overviewCalls.incrementAndGet();
                         return new Span("Overview payload");
@@ -135,20 +141,21 @@ class EntityDetailSelectionTest {
                     .tab("History", item -> {
                         tabCalls.incrementAndGet();
                         return new Span("History payload");
-                    }).build();
-            assertTrue(detail.openById("one"));
-            var tabs = findTabs(detail.component());
+                    });
+            var detail = builder.build();
+            assertTrue(builder.openById("one"));
+            var tabs = findTabs(detail);
             int initial = overviewCalls.get();
             assertEquals(0, tabCalls.get());
             tabs.setSelectedIndex(1);
             assertEquals(initial, overviewCalls.get());
             assertEquals(1, tabCalls.get());
-            assertEquals(0, textCount(detail.component(), "Overview payload"));
-            assertEquals(1, textCount(detail.component(), "History payload"));
+            assertEquals(0, textCount(detail, "Overview payload"));
+            assertEquals(1, textCount(detail, "History payload"));
             tabs.setSelectedIndex(0);
             assertEquals(initial + 1, overviewCalls.get());
-            assertEquals(0, textCount(detail.component(), "History payload"));
-            assertEquals(1, textCount(detail.component(), "Overview payload"));
+            assertEquals(0, textCount(detail, "History payload"));
+            assertEquals(1, textCount(detail, "Overview payload"));
             tabs.setSelectedIndex(1);
             assertEquals(1, tabCalls.get(), "cached tab content is reused for the same item");
         }
@@ -171,21 +178,22 @@ class EntityDetailSelectionTest {
                 bindings.put(invocation.getArgument(0), invocation.getArgument(1));
                 return null;
             });
-            var detail = definition()
-                    .cover(item -> new Span("Cover " + item.getName()))
-                    .footer(item -> new Span("Actions " + item.getName())).build();
-            assertTrue(detail.openById("one"));
+            var builder = definition()
+                    .coverMedia(item -> new Span("Cover " + item.getName()))
+                    .detailFooter(item -> new Span("Actions " + item.getName()));
+            var detail = builder.build();
+            assertTrue(builder.openById("one"));
             for (var mode : new ViewMode[]{ViewMode.DESKTOP, ViewMode.MOBILE, ViewMode.DESKTOP}) {
                 modes.when(ViewModeContext::getCurrent).thenReturn(mode);
-                bindings.get(detail.component()).accept(mode);
+                bindings.get(detail).accept(mode);
                 if (!mode.isMobile()) {
                     var master = (com.iyensoft.vaadin.flow.components.MasterDetailLayout<?>)
-                            detail.component().getChildren().findFirst().orElseThrow();
+                            detail.getChildren().findFirst().orElseThrow();
                     master.selectFirst(mode);
                 }
-                assertEquals(1, textCount(detail.component(), "Cover one"));
-                assertEquals(1, textCount(detail.component(), "Actions one"));
-                assertTrue(containsDetail(detail.component()));
+                assertEquals(1, textCount(detail, "Cover one"));
+                assertEquals(1, textCount(detail, "Actions one"));
+                assertTrue(containsDetail(detail));
             }
         }
     }
@@ -221,12 +229,12 @@ class EntityDetailSelectionTest {
     void declaredHeroStripIsRenderedInThePhoneDetail() {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
-            var definition = definition().hero(item -> Components.heroStrip()
+            var definition = definition().heroStrip(item -> Components.heroStrip()
                     .header(header -> header.name(item.getName())).build());
             var detail = definition.build();
 
-            assertTrue(detail.openById("one"));
-            assertTrue(containsHero(detail.component()));
+            assertTrue(definition.openById("one"));
+            assertTrue(containsHero(detail));
         }
     }
 
@@ -234,7 +242,7 @@ class EntityDetailSelectionTest {
     void defaultPhoneScreenStillStartsWithList() {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
-            var view = new EntityDetailView<>(definition()) {};
+            var view = definition().build();
             assertFalse(containsDetail(view));
         }
     }
@@ -260,11 +268,12 @@ class EntityDetailSelectionTest {
                 bindings.put(invocation.getArgument(0), invocation.getArgument(1));
                 return null;
             });
-            var detail = definition().build();
-            assertTrue(detail.openById("one"));
+            var builder = definition();
+            var detail = builder.build();
+            assertTrue(builder.openById("one"));
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
-            bindings.get(detail.component()).accept(ViewMode.MOBILE);
-            assertTrue(containsDetail(detail.component()));
+            bindings.get(detail).accept(ViewMode.MOBILE);
+            assertTrue(containsDetail(detail));
         }
     }
 
@@ -272,22 +281,34 @@ class EntityDetailSelectionTest {
     void embeddedSelectionDoesNotBypassLookupAuthorization() {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
-            var definition = definition().lookup(id -> { throw new SecurityException("Denied"); });
+            var definition = definition().entityLookup(id -> { throw new SecurityException("Denied"); });
             assertThrows(SecurityException.class, () -> new EntityDetailView<>(definition, "one") {});
+        }
+    }
+
+    @Test
+    void masterPaneTitleComesFromDetailDefinition() {
+        try (var modes = mockStatic(ViewModeContext.class)) {
+            modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.DESKTOP);
+            var builder = definition().masterHeading("Detail-owned title");
+            var detail = builder.build();
+
+            assertTrue(builder.openById("one"));
+            assertEquals(1, elementTextCount(detail, "Detail-owned title"));
+            assertEquals(0, elementTextCount(detail, "List-owned title"));
         }
     }
 
     private EntityDetailBuilder<Item> definition() {
         Item item = new Item();
-        var source = new EntityListBuilder.DataSource<Item>() {
-            public Stream<Item> fetch(int offset, int limit, String text,
-                    com.holonplatform.core.query.QueryFilter filter, com.holonplatform.core.query.QuerySort sort) {
-                return offset == 0 ? Stream.of(item) : Stream.empty();
-            }
-            public long count(com.holonplatform.core.query.QueryFilter filter) { return 1; }
-        };
-        return EntityDetailBuilder.create(Components.entityList(Item.class, source).columns("name").idOf(Item::getName))
-                .initial(() -> Optional.of(item)).lookup(id -> "one".equals(id) ? Optional.of(item) : Optional.empty())
+        return EntityDetailBuilder.create(Components.entityList(Item.class)
+                .rows((offset, limit, text, filter, sort) -> offset == 0 ? Stream.of(item) : Stream.<Item>empty())
+                .count(filter -> 1)
+                .positionOf((it, text, filter, sort) -> 0)
+                .title("List-owned title")
+                .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Item>builder()
+                        .columns("name").build()).idOf(Item::getName))
+                .initialEntity(() -> Optional.of(item)).entityLookup(id -> "one".equals(id) ? Optional.of(item) : Optional.empty())
                 .header(value -> Components.materialHeader().headline(value.getName()).build())
                 .panel("Details", value -> new Span("Explicit detail"));
     }
@@ -299,6 +320,11 @@ class EntityDetailSelectionTest {
 
     private boolean containsHero(Component component) {
         return component instanceof HeroStrip || component.getChildren().anyMatch(this::containsHero);
+    }
+
+    private long elementTextCount(Component component, String text) {
+        return (text.equals(component.getElement().getText()) ? 1 : 0)
+                + component.getChildren().mapToLong(child -> elementTextCount(child, text)).sum();
     }
 
     private boolean containsMaterialHeader(Component component) {

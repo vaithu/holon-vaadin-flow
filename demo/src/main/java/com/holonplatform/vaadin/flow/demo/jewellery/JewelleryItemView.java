@@ -9,6 +9,8 @@ import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.Component;
@@ -20,19 +22,27 @@ import com.vaadin.flow.router.Route;
 @Route(value = "jewellery-inventory-item", layout = JewelleryShopLayout.class)
 public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
 
+    private final JewelleryDemoData data;
+
     public JewelleryItemView() {
-        super(definition(new JewelleryDemoData()));
+        this.data = new JewelleryDemoData();
     }
 
-    static EntityDetailBuilder<JewelleryPiece> definition(JewelleryDemoData data) {
-        return Components.entityDetail(JewelleryInventoryView.definition(data))
-                .lookup(data::find).initial(data::first)
-                .cover(JewelleryInventoryView::productImage)
+    @Override
+    protected EntityDetailBuilder<JewelleryPiece> define() {
+        return Components.entityDetail(new JewelleryInventoryView(data).define())
+                .entityLookup(data::find)
+                .initialEntity(data::first)
+                .masterHeading("Inventory")
+                .masterRowContent(p -> new MasterRow(p.getName(), p.getId() + " / " + p.description(),
+                        JewelleryInventoryView.money(p), null, p.getStatus(),
+                        JewelleryInventoryView.STATUS_TONES.get(p.getStatus())))
+                .coverMedia(JewelleryInventoryView::productImage)
                 .header(p -> Components.materialHeader()
                         .headline(p.getName())
                         .subtitle(Components.span().text(p.getId() + " / " + p.description()).build())
                         .tags(JewelleryInventoryView.badge(p)).build())
-                .hero(p -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
+                .heroStrip(p -> Components.heroStrip().variant(HeroStrip.Variant.DARK).fullWidth()
                         .cell(c -> c.header("Retail price").content(JewelleryInventoryView.money(p)))
                         .cell(c -> c.header("Net weight").content(p.getWeight().toPlainString() + " g"))
                         .cell(c -> c.header("Purity").content(p.getPurity())).build())
@@ -42,14 +52,15 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
                         .addItem("Data source", "Illustrative fixtures / no stock mutations"))
                 .tab("Valuation", JewelleryItemView::valuation)
                 .tab("Certificates", JewelleryItemView::certificates)
-                .footer(p -> Components.layout().horizontal().width("100%").spacing()
+                .detailFooter(p -> Components.layout().horizontal().width("100%").spacing()
                         .addAndExpand(Components.layout().vertical()
                                 .add(Components.span().text("Retail price").build(),
                                         Components.span().text(JewelleryInventoryView.money(p)).build()).build())
                         .add(Components.button().text("Price breakdown").primary()
                                 .onClick(e -> openValuation(p)).build()).build())
-                .menuAction(VaadinIcon.FILE_TEXT, "View sample certificate", JewelleryItemView::openCertificate)
-                .layout(l -> l.hero().panels());
+                .action(ActionType.MENU, "View sample certificate", VaadinIcon.FILE_TEXT,
+                        JewelleryItemView::openCertificate)
+                .detailLayout(l -> l.hero().panels());
     }
 
     private static Component valuation(JewelleryPiece piece) {

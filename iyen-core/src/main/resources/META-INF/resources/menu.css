@@ -124,8 +124,21 @@ html[data-color-scheme="mixed"] vaadin-app-layout {
 html[data-color-scheme="mixed"] vaadin-app-layout::part(navbar),
 html[data-color-scheme="mixed"] vaadin-app-layout > :not([slot="drawer"]),
 html[data-color-scheme="mixed"] vaadin-dialog,
-html[data-color-scheme="mixed"] vaadin-context-menu-overlay {
+html[data-color-scheme="mixed"] vaadin-context-menu-overlay,
+html[data-color-scheme="mixed"] vaadin-date-picker-overlay,
+html[data-color-scheme="mixed"] vaadin-date-time-picker-date-picker-overlay,
+html[data-color-scheme="mixed"] vaadin-time-picker-overlay,
+html[data-color-scheme="mixed"] vaadin-combo-box-overlay,
+html[data-color-scheme="mixed"] vaadin-multi-select-combo-box-overlay,
+html[data-color-scheme="mixed"] vaadin-select-overlay {
     color-scheme: light;
+    /* Aura resolves these light-dark() tokens per element (dialogs are in its list, overlays are not),
+       so they would keep the root's dark values; resolve them again here. */
+    --vaadin-text-color: light-dark(var(--aura-neutral-light), var(--aura-neutral-dark));
+    --vaadin-text-color-secondary: color-mix(in oklch, var(--vaadin-text-color) 65%, transparent);
+    --vaadin-text-color-disabled: color-mix(in oklch, var(--vaadin-text-color) 33%, transparent);
+    --vaadin-border-color: color-mix(in srgb, var(--vaadin-text-color) 20%, transparent);
+    --vaadin-border-color-secondary: color-mix(in srgb, var(--vaadin-text-color) 10%, transparent);
 }
 
 html[data-color-scheme="mixed"] vaadin-app-layout::part(drawer) {

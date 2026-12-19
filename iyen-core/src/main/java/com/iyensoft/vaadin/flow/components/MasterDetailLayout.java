@@ -259,6 +259,7 @@ public class MasterDetailLayout<T> extends Div {
             if (itemIndexProvider != null) {
                 Integer index = ((ItemIndexProvider<T, Object>) itemIndexProvider).apply(item, null);
                 if (index == null || index < 0) return;
+                if (masterBundle.selector() != null) masterBundle.selector().reveal(index);
                 // wait a frame: right after navigation the grid has not rendered, and an early scroll is dropped
                 listing.getComponent().getElement()
                         .executeJs("requestAnimationFrame(() => this.scrollToIndex($0))", index);
@@ -357,6 +358,9 @@ public class MasterDetailLayout<T> extends Div {
      * repeatedly with an equivalent location is cheap and does not re-query the
      * backend.</p>
      *
+     * <p>Restoration never writes browser history: the router owns the navigation entry
+     * and may not have pushed it yet when this callback runs.</p>
+     *
      * @param location the location to resolve the {@code ?id=} target from; {@code null}
      *                 is treated as "no id", i.e. select the first row
      */
@@ -369,9 +373,9 @@ public class MasterDetailLayout<T> extends Div {
         autoSelectApplied = true;
         autoSelectTarget = id;
         if (id != null) {
-            restoreFromUrl(id);
+            restoreFromUrl(id, false);
         } else {
-            selectFirst(viewMode != null ? viewMode : ViewMode.DESKTOP);
+            selectFirst(viewMode != null ? viewMode : ViewMode.DESKTOP, false);
         }
     }
 
@@ -476,16 +480,24 @@ public class MasterDetailLayout<T> extends Div {
      * @param mode the current viewport mode (never auto-detected)
      */
     public void selectFirst(ViewMode mode) {
+        selectFirst(mode, true);
+    }
+
+    private void selectFirst(ViewMode mode, boolean pushUrl) {
         if (mode == null || mode.isMobile()) return;
         Optional<T> first;
+        // A supplied item (e.g. the record of a path route) may be anywhere in the list.
+        Scroll scroll = Scroll.START;
         if (initialItemSupplier != null) {
             first = initialItemSupplier.get();
+            if (itemIndexProvider != null) scroll = Scroll.ITEM;
         } else if (masterBundle != null) {
             first = masterBundle.listing().getFirstItem();
         } else {
             return;
         }
-        first.ifPresent(item -> applySelection(item, true, Scroll.START));
+        Scroll applied = scroll;
+        first.ifPresent(item -> applySelection(item, pushUrl, applied));
     }
 
     /**
@@ -542,18 +554,22 @@ public class MasterDetailLayout<T> extends Div {
      * first row is selected instead.</p>
      */
     public void restoreFromUrl(String id) {
+        restoreFromUrl(id, true);
+    }
+
+    private void restoreFromUrl(String id, boolean pushUrl) {
         if (urlSync == null) return;
         Optional<T> item = urlSync.load(id);
         if (item.isPresent()) {
-            applySelection(item.get(), true, Scroll.ITEM);
+            applySelection(item.get(), pushUrl, Scroll.ITEM);
             return;
         }
         if (id == null || id.isBlank()) return;
         // Stale or unknown id: drop it from the URL and fall back to the first row. The
         // recorded auto-select target is deliberately left as the requested id so the
         // fallback is not re-run within the same navigation; detach resets it.
-        clearUrlState(getElement(), viewMode);
-        selectFirst(viewMode != null ? viewMode : ViewMode.DESKTOP);
+        if (pushUrl) clearUrlState(getElement(), viewMode);
+        selectFirst(viewMode != null ? viewMode : ViewMode.DESKTOP, pushUrl);
     }
 
     /**

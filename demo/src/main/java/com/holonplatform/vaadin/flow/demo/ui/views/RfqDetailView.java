@@ -13,6 +13,7 @@ import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.StatusBadge;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -25,15 +26,22 @@ import com.vaadin.flow.router.Route;
 @Route(value = "rfq-detail", layout = DemoMainLayout.class)
 public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
 
+    private final RfqService service;
+
     public RfqDetailView(RfqService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityDetailBuilder<RequestForQuotation> definition(RfqService service) {
-        return Components.entityDetail(RfqListView.definition(service))
-                .lookup(id -> service.findById(Long.parseLong(id)))
-                .initial(service::findFirst)
-                .breadcrumb(new BreadcrumbsItem("Purchasing", IndexView.class),
+    @Override
+    protected EntityDetailBuilder<RequestForQuotation> define() {
+        return Components.entityDetail(new RfqListView(service).define())
+                .entityLookup(id -> service.findById(Long.parseLong(id)))
+                .initialEntity(service::findFirst)
+                .masterHeading("Requests for quotation")
+                .masterRowContent(r -> new MasterRow(r.getTitle(),
+                        r.getNumber() + " · " + r.getSupplierName(), null, null, r.getStatus(),
+                        RfqListView.STATUS_TONES.get(r.getStatus())))
+                .breadcrumbPrefix(new BreadcrumbsItem("Purchasing", IndexView.class),
                         new BreadcrumbsItem("RFQ", RfqListView.class))
                 .header(r -> Components.materialHeader()
                         .media(Components.avatar(r.getSupplierName()).build())
@@ -43,7 +51,7 @@ public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
                         .tags(Components.statusBadge(r.getStatus(),
                                 badge(RfqListView.STATUS_TONES.get(r.getStatus()))))
                         .build())
-                .hero(RfqDetailView::hero)
+                .heroStrip(RfqDetailView::hero)
                 .panel("Request", r -> Components.keyValueList().asFields()
                         .addItem("Number", display(r.getNumber()))
                         .addItem("Title", display(r.getTitle()))
@@ -53,9 +61,9 @@ public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
                         .addItem("Supplier", display(r.getSupplierName()))
                         .addItem("Contact", display(r.getContact()))
                         .addItem("Email", display(r.getEmail())))
-                .overviewTab("Overview")
+                .overviewTabLabel("Overview")
                 .tab("Activity", RfqDetailView::activity)
-                .editForm(RfqFormView.definition(service));
+                .editFormDefinition(new RfqFormView(service).defineShared());
     }
 
     private static HeroStrip hero(RequestForQuotation r) {

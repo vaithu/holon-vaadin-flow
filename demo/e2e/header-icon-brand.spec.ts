@@ -8,7 +8,7 @@ for (const brand of ['lime', 'agentpay', 'payvora', 'velora', 'acme', 'tailadmin
         s: `brand-aura-${brand}.css`, p: {}, f: '',
       }));
     }, brand);
-    await page.goto('/crm-customer-detail?id=469');
+    await page.goto('/crm-customers/469');
     const print = page.getByRole('button', { name: 'Print', exact: true });
     await expect(print).toBeVisible();
     await expect(print).toHaveAttribute('theme', /tertiary/);

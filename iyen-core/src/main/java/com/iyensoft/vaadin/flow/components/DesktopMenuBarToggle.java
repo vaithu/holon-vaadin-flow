@@ -22,12 +22,12 @@ public final class DesktopMenuBarToggle extends Button {
     private final AppLayout layout;
     private final MaterialAppBar appBar;
     private final Component nav;
-    private final NavModel model;
+    private final SideNavModel model;
 
     private MenuBar menuBar;
     private boolean topNavigation;
 
-    public DesktopMenuBarToggle(AppLayout layout, MaterialAppBar appBar, Component nav, NavModel model) {
+    public DesktopMenuBarToggle(AppLayout layout, MaterialAppBar appBar, Component nav, SideNavModel model) {
         this.layout = Objects.requireNonNull(layout, "layout must not be null");
         this.appBar = Objects.requireNonNull(appBar, "appBar must not be null");
         this.nav = Objects.requireNonNull(nav, "nav must not be null");

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+﻿import { expect, test } from '@playwright/test';
 
 /**
  * Quotations (list, detail, new form) on iOS, Android and desktop. Screenshots go to target/quotation-shots; the
@@ -57,7 +57,7 @@ for (const platform of [
         await noOverflow(page);
         await shot('3-lines');
 
-        await page.goto('/quotations-new', { waitUntil: 'domcontentloaded' });
+        await page.goto('/quotations/new', { waitUntil: 'domcontentloaded' });
         await expect(page.locator('.ecf')).toBeVisible({ timeout: 30_000 });
         await page.waitForTimeout(600);
         await noOverflow(page);
@@ -76,14 +76,14 @@ test.describe('quotations desktop', () => {
     await expect(page.getByText('Q-2026-1042').first()).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(600);
     await shot('1-list');
-    await page.goto('/quotation-detail', { waitUntil: 'domcontentloaded' });
+    await page.goto('/quotations/1', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('tab', { name: 'Line items' })).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(600);
     await shot('2-detail');
     await page.getByRole('tab', { name: 'Line items' }).click();
     await page.waitForTimeout(400);
     await shot('3-lines');
-    await page.goto('/quotations-new', { waitUntil: 'domcontentloaded' });
+    await page.goto('/quotations/new', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.ecf')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(600);
     await shot('4-new');

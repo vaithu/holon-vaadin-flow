@@ -9,6 +9,7 @@ import java.util.Locale;
 
 import com.holonplatform.core.beans.Identifier;
 import com.holonplatform.core.beans.Ignore;
+import com.holonplatform.core.i18n.Caption;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 
 import jakarta.persistence.Column;
@@ -28,7 +29,7 @@ import jakarta.validation.constraints.Size;
  * Sales quotation sent to a customer, the bean behind the Quotations list, detail and new views. The line items are
  * {@link QuotationLine}s that share its number.
  */
-@Entity(name = "crmquotation")
+@Entity(name = "quotation")
 @Table(name = "crm_quotation", indexes = @Index(name = "idx_crm_quotation_number", columnList = "number"))
 public class Quotation {
 
@@ -45,11 +46,13 @@ public class Quotation {
 
     @NotBlank
     @Size(max = 20)
+    @Caption("Quote")
     @Column(name = "number", nullable = false, length = 20)
     private String number;
 
     @NotBlank(message = "Customer is required")
     @Size(max = 120)
+    @Caption("Customer")
     @Column(name = "customer_name", nullable = false, length = 120)
     private String customerName;
 
@@ -67,10 +70,12 @@ public class Quotation {
     private String status;
 
     @NotNull(message = "Issue date is required")
+    @Caption("Issued")
     @Column(name = "issue_date", nullable = false)
     private LocalDate issueDate;
 
     @NotNull(message = "Valid-until date is required")
+    @Caption("Valid until")
     @Column(name = "valid_until", nullable = false)
     private LocalDate validUntil;
 

@@ -675,6 +675,22 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
 
         LitRenderer<T> build();
 
+        /**
+         * The row markup and its property bindings, for a host renderer that embeds the row in a larger template.
+         * The markup refers to the properties as {@code item.<name>}.
+         * @return the markup and the value providers it reads
+         */
+        Markup<T> markup();
+
+        /**
+         * Template markup together with the value providers it reads.
+         * @param template the template content
+         * @param properties the value providers, keyed by the name the template reads
+         * @param <T> the item type
+         */
+        record Markup<T>(String template, java.util.Map<String, ValueProvider<T, ?>> properties) {
+        }
+
         // ── Enum: row-level variant ───────────────────────────────────────────
 
         /**

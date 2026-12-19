@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +15,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -37,13 +39,19 @@ public final class InvoicesListView extends EntityListView<Invoice> {
             Invoice.STATUS_OPEN, AccentColor.INFO, Invoice.STATUS_OVERDUE, AccentColor.ERROR,
             Invoice.STATUS_DISPUTED, AccentColor.WARNING);
 
+    private final InvoiceService service;
+
     public InvoicesListView(InvoiceService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** The invoice list declaration, shared with {@link InvoiceDetailView} for its master pane. */
-    static EntityListBuilder<Invoice> definition(InvoiceService service) {
-        return Components.entityList(Invoice.class, service)
+    @Override
+    protected EntityListBuilder<Invoice> define() {
+        return Components.entityList(Invoice.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(InvoicesListView.class)
                 .detail(InvoiceDetailView.class)
                 .title("Invoices")
@@ -52,27 +60,30 @@ public final class InvoicesListView extends EntityListView<Invoice> {
                         .headline("Invoices", new Span(total + " total"))
                         .subtitle(new Span(summary(service)))
                         .build())
-                .filter("All", null)
-                .filter("Draft", InvoiceService.STATUS.eq(Invoice.STATUS_DRAFT))
-                .filter("Open", InvoiceService.STATUS.eq(Invoice.STATUS_OPEN))
-                .filter("Overdue", InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE))
-                .filter("Disputed", InvoiceService.STATUS.eq(Invoice.STATUS_DISPUTED))
-                .filter("Paid", InvoiceService.STATUS.eq(Invoice.STATUS_PAID))
-                .stats(() -> stats(service))
-                .columns("number", "supplierName", "status", "issueDate", "dueDate", "total")
-                .columnHeader("number", "Invoice")
-                .columnHeader("supplierName", "Supplier")
-                .columnHeader("issueDate", "Issued")
-                .columnHeader("dueDate", "Due")
+                .chips("All", null)
+                .chips("Draft", InvoiceService.STATUS.eq(Invoice.STATUS_DRAFT))
+                .chips("Open", InvoiceService.STATUS.eq(Invoice.STATUS_OPEN))
+                .chips("Overdue", InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE))
+                .chips("Disputed", InvoiceService.STATUS.eq(Invoice.STATUS_DISPUTED))
+                .chips("Paid", InvoiceService.STATUS.eq(Invoice.STATUS_PAID))
+                .on(DesktopListPresentation.<Invoice>builder()
+                    .stats(() -> stats(service))
+                    .columns("number", "supplierName", "status", "issueDate", "dueDate", "total")
+                    .columnHeader("number", "Invoice")
+                    .columnHeader("supplierName", "Supplier")
+                    .columnHeader("issueDate", "Issued")
+                    .columnHeader("dueDate", "Due")
+                    .columnStyler(InvoicesListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by invoice number or supplier…")
-                .columnStyler(InvoicesListView::styleColumns)
-                .phoneSearchPrompt("Search invoices")
-                .phoneRow(i -> new PhoneRow(UIUtils.initials(i.getSupplierName()), i.getSupplierName(),
+
+                .on(PhoneListPresentation.<Invoice>builder()
+                    .row(i -> new PhoneRow(UIUtils.initials(i.getSupplierName()), i.getSupplierName(),
                         i.getNumber() + " · " + i.dueText(), UIUtils.formatMoneyWhole(i.getTotal(), i.getCurrency()),
                         amountTone(i), i.getStatus(), STATUS_TONES.get(i.getStatus())))
-                .masterRow(i -> new MasterRow(i.getSupplierName(), i.getNumber() + " · " + i.dueText(),
-                        UIUtils.formatMoney(i.getTotal(), i.getCurrency()), amountTone(i), i.getStatus(),
-                        STATUS_TONES.get(i.getStatus())))
+                .build())
+
                 .idOf(Invoice::getId)
                 .create("New invoice", InvoicesNewView.class);
     }
@@ -89,9 +100,10 @@ public final class InvoicesListView extends EntityListView<Invoice> {
     }
 
     private static String summary(InvoiceService service) {
-        return service.count("InvoiceService.STATUS.eq(Invoice.STATUS_OPEN)", InvoiceService.STATUS.eq(Invoice.STATUS_OPEN)) + " open · "
-                + service.count("InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE)", InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE)) + " overdue · "
-                + service.count("InvoiceService.STATUS.eq(Invoice.STATUS_DISPUTED)", InvoiceService.STATUS.eq(Invoice.STATUS_DISPUTED)) + " disputed";
+        var counts = service.statusCounts();
+        return counts.of(Invoice.STATUS_OPEN) + " open · "
+                + counts.of(Invoice.STATUS_OVERDUE) + " overdue · "
+                + counts.of(Invoice.STATUS_DISPUTED) + " disputed";
     }
 
     private static Component stats(InvoiceService service) {
@@ -99,14 +111,15 @@ public final class InvoicesListView extends EntityListView<Invoice> {
         BigDecimal overdue = service.totalOf(Invoice.STATUS_OVERDUE);
         BigDecimal disputed = service.totalOf(Invoice.STATUS_DISPUTED);
         BigDecimal paid = service.totalOf(Invoice.STATUS_PAID);
+        var counts = service.statusCounts();
         return Responsive.statRow(
                 tile("Open", UIUtils.formatMoneyCompact(open, "EUR"),
-                        service.count("InvoiceService.STATUS.eq(Invoice.STATUS_OPEN)", InvoiceService.STATUS.eq(Invoice.STATUS_OPEN)) + " to pay", null),
+                        counts.of(Invoice.STATUS_OPEN) + " to pay", null),
                 tile("Overdue", UIUtils.formatMoneyCompact(overdue, "EUR"),
-                        service.count("InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE)", InvoiceService.STATUS.eq(Invoice.STATUS_OVERDUE)) + " late", AccentColor.WARNING),
+                        counts.of(Invoice.STATUS_OVERDUE) + " late", AccentColor.WARNING),
                 tile("Disputed", UIUtils.formatMoneyCompact(disputed, "EUR"), "held back", null),
                 tile("Paid", UIUtils.formatMoneyCompact(paid, "EUR"),
-                        service.count("InvoiceService.STATUS.eq(Invoice.STATUS_PAID)", InvoiceService.STATUS.eq(Invoice.STATUS_PAID)) + " settled", AccentColor.GREEN))
+                        counts.of(Invoice.STATUS_PAID) + " settled", AccentColor.GREEN))
                 .build();
     }
 

@@ -17,6 +17,7 @@ package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.vaadin.flow.components.FilterInputGroup;
 import com.holonplatform.vaadin.flow.components.ItemListing;
+import com.holonplatform.vaadin.flow.components.ItemListingMatrix;
 import com.holonplatform.vaadin.flow.components.SingleSelect;
 
 import java.util.Arrays;
@@ -344,6 +345,11 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         final int[] lastFetchedCount = { initialPageSize };
 
         managedDataView = listing.setItems(q -> {
+            if (ItemListingMatrix.isMatrixFetch()) {
+                // The matrix pages the whole result itself: no page offset, no look-ahead, no grid/pager side effects
+                return originalFetch.fetch(new Query<>(q.getOffset(), q.getLimit(), q.getSortOrders(), null, null))
+                        .limit(q.getLimit());
+            }
             final int limit = q.getLimit();
             // Fetch one extra row — if it comes back, a next page exists
             List<T> rows = originalFetch.fetch(new Query<>(
@@ -407,8 +413,9 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         itemCountCapped.markApplied(Boolean.FALSE);
 
         // Set initial grid page size so ItemListingPaginationBar.getPageSize() works
-        if (listing.getComponent() instanceof Grid<?> grid) {
-            grid.setPageSize(initialPageSize);
+        Grid<?> initialGrid = getGrid();
+        if (initialGrid != null) {
+            initialGrid.setPageSize(initialPageSize);
         }
 
         if (paginationBar != null) {
@@ -443,8 +450,9 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             // (see ItemListing#setItems(FilterInputGroup, FilteredFetchCallback)).
             managedDataView.setItemCountEstimate(1000);
             managedDataView.setItemCountEstimateIncrease(500);
-            if (listing.getComponent() instanceof Grid<?> g) {
-                g.setPageSize(50);
+            Grid<?> grid = getGrid();
+            if (grid != null) {
+                grid.setPageSize(50);
             }
         }
     }
@@ -493,7 +501,8 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             currentPageOffset[0] = 0;
             managedDataView.setItemCountCallback(cq -> currentPageSz[0]);
             itemCountCapped.markApplied(Boolean.FALSE);
-            if (listing.getComponent() instanceof Grid<?> grid) {
+            Grid<?> grid = getGrid();
+            if (grid != null) {
                 grid.setPageSize(currentPageSz[0]);
             }
             if (paginationBar != null) {
@@ -511,7 +520,8 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             managedDataView.setItemCountUnknown();
             managedDataView.setItemCountEstimate(1000);
             managedDataView.setItemCountEstimateIncrease(500);
-            if (listing.getComponent() instanceof Grid<?> grid) {
+            Grid<?> grid = getGrid();
+            if (grid != null) {
                 grid.setPageSize(50);
             }
         }
@@ -522,6 +532,19 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
      */
     public boolean isPaginatedMode() {
         return paginatedMode;
+    }
+
+    /**
+     * Makes row {@code index} reachable in one jump in virtual-scroll mode. The grid does not know the row count, so
+     * it would grow its size in steps while a scroll to a far row chases the end, fetching a chunk at every step. A
+     * size estimate just past the row lets the scroll land directly and fetch only around it; scrolling on past it
+     * grows the size as usual.
+     */
+    public void reveal(int index) {
+        if (managedDataView == null || paginatedMode || index < 0) {
+            return;
+        }
+        managedDataView.setItemCountEstimate(Math.max(1000, index + 50));
     }
 
     // -----------------------------------------------------------------------
@@ -612,7 +635,8 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             currentPageSz[0] = size;
             currentPageOffset[0] = 0; // reset to page 1
 
-            if (listing.getComponent() instanceof Grid<?> grid) {
+            Grid<?> grid = getGrid();
+            if (grid != null) {
                 if (!paginatedMode) {
                     // Virtual-scroll: use a large batch size so the infinite scroll
                     // feels smooth; never cap rows with a count callback.
@@ -645,7 +669,8 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         }
 
         // ── Unmanaged standalone ────────────────────────────────────────────
-        if (!(listing.getComponent() instanceof Grid<?> grid))
+        Grid<?> grid = getGrid();
+        if (grid == null)
             return;
         grid.setPageSize(size);
         try {
@@ -658,6 +683,13 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
             if (refreshListing)
                 listing.refresh();
         }
+    }
+
+    private Grid<?> getGrid() {
+        if (listing.getMatrixView().isPresent()) {
+            return listing.getGrid();
+        }
+        return listing.getComponent() instanceof Grid<?> grid ? grid : null;
     }
 
     // -----------------------------------------------------------------------

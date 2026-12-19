@@ -190,6 +190,19 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
 
     @Override
     public LitRenderer<T> build() {
+        LitRenderer<T> renderer = LitRenderer.of(template());
+        properties.forEach(renderer::withProperty);
+        functions.forEach((name, fn) ->
+                renderer.withFunction(name, (SerializableConsumer<T>) item -> fn.accept(item, "")));
+        return renderer;
+    }
+
+    @Override
+    public Markup<T> markup() {
+        return new Markup<>(template(), Map.copyOf(properties));
+    }
+
+    private String template() {
         var sb = new StringBuilder();
 
         // ── Root element — class is data-bound for variant support ────────
@@ -264,12 +277,7 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
         }
 
         sb.append("</div>");
-
-        LitRenderer<T> renderer = LitRenderer.of(sb.toString());
-        properties.forEach(renderer::withProperty);
-        functions.forEach((name, fn) ->
-                renderer.withFunction(name, (SerializableConsumer<T>) item -> fn.accept(item, "")));
-        return renderer;
+        return sb.toString();
     }
 
     // ── Private helpers ───────────────────────────────────────────────────

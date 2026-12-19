@@ -21,12 +21,12 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.lines.LineContext;
 import com.iyensoft.vaadin.flow.lines.LineEditor;
-import com.iyensoft.vaadin.flow.lines.LineEditorBuilder;
 import com.iyensoft.vaadin.flow.timegrid.WeekGridEditor;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.router.RouteConfiguration;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 
 import java.beans.IntrospectionException;
@@ -34,9 +34,6 @@ import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -44,205 +41,21 @@ import java.util.function.Supplier;
  *
  * @param <T> the entity type
  */
-public class DefaultEntityFormBuilder<T> implements EntityFormBuilder<T> {
-
-    private final Class<T> type;
-    private final Supplier<T> factory;
-    private String label = "item";
-    private String listTitle = com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Back", "entity_detail.back");
-    private Class<? extends Component> listTarget;
-    private String nameProperty;
-    private String progressLabel = com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Profile", "entity_form.progress_default");
-    private Consumer<T> defaults = t -> {
-    };
-    private Saver<T> saver = t -> null;
-    private T existing;
-    private final List<StepDef> steps = new ArrayList<>();
+public class DefaultEntityFormBuilder<T> extends AbstractEntityFormConfigurator<T, EntityFormBuilder<T>>
+        implements EntityFormBuilder<T> {
 
     public DefaultEntityFormBuilder(Class<T> type, Supplier<T> factory) {
-        this.type = type;
-        this.factory = factory;
+        super(type, factory);
     }
 
     @Override
-    public EntityFormBuilder<T> label(String label) {
-        this.label = label;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> list(EntityListBuilder<?> list) {
-        return list(list.screenTitle(), list.listRoute());
-    }
-
-    @Override
-    public EntityFormBuilder<T> list(String title, Class<? extends Component> target) {
-        this.listTitle = title;
-        this.listTarget = target;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> nameProperty(String property) {
-        this.nameProperty = property;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> defaults(Consumer<T> defaults) {
-        this.defaults = defaults;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> existing(T bean) {
-        this.existing = bean;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> progressLabel(String label) {
-        this.progressLabel = label;
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> step(String title, String subtitle, Consumer<Step<T>> config) {
-        StepDef def = new StepDef(title, subtitle);
-        config.accept(def);
-        steps.add(def);
-        return this;
-    }
-
-    @Override
-    public EntityFormBuilder<T> save(Saver<T> saver) {
-        this.saver = saver;
+    protected EntityFormBuilder<T> getConfigurator() {
         return this;
     }
 
     @Override
     public Form<T> build() {
         return new FormImpl();
-    }
-
-    // ------------------------------------------------------------------ definitions
-
-    private final class StepDef implements Step<T> {
-
-        private final String title;
-        private final String subtitle;
-        private boolean avatar;
-        private final List<String> fields = new ArrayList<>();
-        private final Map<String, Input<?>> inputs = new LinkedHashMap<>();
-        private final Map<String, String> labels = new LinkedHashMap<>();
-        private final List<String> readOnly = new ArrayList<>();
-        private LinesDef lines;
-        private GridDef grid;
-
-        StepDef(String title, String subtitle) {
-            this.title = title;
-            this.subtitle = subtitle;
-        }
-
-        @Override
-        public Step<T> avatar() {
-            this.avatar = true;
-            return this;
-        }
-
-        @Override
-        public Step<T> fields(String... properties) {
-            fields.addAll(List.of(properties));
-            appendReadOnlyFields();
-            return this;
-        }
-
-        @Override
-        public Step<T> readOnly(String property) {
-            if (!fields.isEmpty() && !fields.contains(property)) {
-                fields.add(property);
-            }
-            if (!readOnly.contains(property)) {
-                readOnly.add(property);
-            }
-            appendReadOnlyFields();
-            return this;
-        }
-
-        private void appendReadOnlyFields() {
-            if (!fields.isEmpty()) {
-                readOnly.stream().filter(property -> !fields.contains(property)).forEach(fields::add);
-            }
-        }
-
-        @Override
-        public Step<T> choices(String property, List<String> items) {
-            inputs.put(property, Input.singleSelect(String.class).items(items).fullWidth().build());
-            if (!fields.contains(property)) {
-                fields.add(property);
-            }
-            appendReadOnlyFields();
-            return this;
-        }
-
-        @Override
-        public Step<T> toggle(String property, String label) {
-            inputs.put(property, Input.switch_().label(label).build());
-            if (!fields.contains(property)) {
-                fields.add(property);
-            }
-            appendReadOnlyFields();
-            return this;
-        }
-
-        @Override
-        public Step<T> label(String property, String label) {
-            labels.put(property, label);
-            return this;
-        }
-
-        @Override
-        public Step<T> lines(Supplier<LineEditorBuilder> editor, Function<T, LineContext> context,
-                             BiConsumer<T, LineEditor> into) {
-            this.lines = new LinesDef(Objects.requireNonNull(editor, "editor"),
-                                      Objects.requireNonNull(context, "context"), Objects.requireNonNull(into, "into"));
-            return this;
-        }
-
-        @Override
-        public Step<T> weekGrid(Supplier<WeekGridEditor> editor, Function<T, LocalDate> weekOf,
-                                BiConsumer<T, WeekGridEditor> into) {
-            this.grid = new GridDef(Objects.requireNonNull(editor, "editor"), Objects.requireNonNull(weekOf, "weekOf"),
-                                    Objects.requireNonNull(into, "into"));
-            return this;
-        }
-    }
-
-    private final class GridDef {
-
-        private final Supplier<WeekGridEditor> editor;
-        private final Function<T, LocalDate> weekOf;
-        private final BiConsumer<T, WeekGridEditor> into;
-
-        GridDef(Supplier<WeekGridEditor> editor, Function<T, LocalDate> weekOf, BiConsumer<T, WeekGridEditor> into) {
-            this.editor = editor;
-            this.weekOf = weekOf;
-            this.into = into;
-        }
-    }
-
-    private final class LinesDef {
-
-        private final Supplier<LineEditorBuilder> editor;
-        private final Function<T, LineContext> context;
-        private final BiConsumer<T, LineEditor> into;
-
-        LinesDef(Supplier<LineEditorBuilder> editor, Function<T, LineContext> context,
-                 BiConsumer<T, LineEditor> into) {
-            this.editor = editor;
-            this.context = context;
-            this.into = into;
-        }
     }
 
     // ------------------------------------------------------------------ built form
@@ -311,6 +124,9 @@ public class DefaultEntityFormBuilder<T> implements EntityFormBuilder<T> {
                 if (s.lines != null) {
                     LineEditor lineEditor = s.lines.editor.get().context(s.lines.context.apply(draft)).build();
                     lineEditor.setWidthFull();
+                    if (s.lines.from != null) {
+                        s.lines.from.accept(draft, lineEditor);
+                    }
                     lineEditors.put(lineEditor, s.lines);
                     content.add(lineEditor);
                 }
@@ -380,7 +196,21 @@ public class DefaultEntityFormBuilder<T> implements EntityFormBuilder<T> {
 
         @Override
         public BreadcrumbsItem listCrumb() {
-            return new BreadcrumbsItem(listTitle, listTarget);
+            if (listTarget == null) {
+                return new BreadcrumbsItem(listTitle);
+            }
+            String path = RouteConfiguration.forSessionScope().getUrl(listTarget);
+            return new BreadcrumbsItem(listTitle, path);
+        }
+
+        @Override
+        public Class<? extends Component> detailRoute() {
+            return detailTarget;
+        }
+
+        @Override
+        public Object savedId() {
+            return identity == null ? null : identity.apply(draft);
         }
 
         @Override

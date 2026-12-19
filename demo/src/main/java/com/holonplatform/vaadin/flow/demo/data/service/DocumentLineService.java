@@ -25,6 +25,7 @@ import com.holonplatform.vaadin.flow.demo.data.entity.TaxRuleConfig;
 import com.holonplatform.core.property.PropertyBox;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.lines.AgreementDiscountPolicy;
+import com.iyensoft.vaadin.flow.lines.DiscountAgreement;
 import com.iyensoft.vaadin.flow.lines.LineContext;
 import com.iyensoft.vaadin.flow.lines.LineEditor;
 import com.iyensoft.vaadin.flow.lines.LineEditorBuilder;
@@ -100,18 +101,41 @@ public class DocumentLineService {
      *
      * @return the builder; the form supplies the context
      */
+    /** The configuration tables the line editor reads; they change rarely, so they are kept for a short while. */
+    private record Reference(List<LineField> fields, List<com.iyensoft.vaadin.flow.lines.TaxRule> rules,
+            List<CatalogItem> catalog, List<DiscountAgreement> agreements) {
+    }
+
+    private static final long REFERENCE_TTL_NANOS = 60_000_000_000L;
+    private Reference reference;
+    private long referenceAt;
+
+    private synchronized Reference reference() {
+        long now = System.nanoTime();
+        if (reference == null || now - referenceAt > REFERENCE_TTL_NANOS) {
+            reference = new Reference(
+                    datastore.query(DataTarget.named("linefield")).sort(POSITION.asc())
+                            .stream(BeanProjection.of(LineFieldConfig.class)).map(LineFieldConfig::toField).toList(),
+                    datastore.query(DataTarget.named("taxrule")).sort(POSITION.asc())
+                            .stream(BeanProjection.of(TaxRuleConfig.class)).map(TaxRuleConfig::toRule).toList(),
+                    datastore.query(DataTarget.named("catalogitem")).sort(NAME.asc())
+                            .stream(BeanProjection.of(CatalogItem.class)).toList(),
+                    datastore.query(DataTarget.named("discountagreement"))
+                            .stream(BeanProjection.of(DiscountAgreementConfig.class))
+                            .map(DiscountAgreementConfig::toAgreement).toList());
+            referenceAt = now;
+        }
+        return reference;
+    }
+
     public LineEditorBuilder editor() {
-        List<LineField> fields = datastore.query(DataTarget.named("linefield")).sort(POSITION.asc())
-                .stream(BeanProjection.of(LineFieldConfig.class)).map(LineFieldConfig::toField).toList();
-        RuleTaxEngine taxes = new RuleTaxEngine(datastore.query(DataTarget.named("taxrule")).sort(POSITION.asc())
-                .stream(BeanProjection.of(TaxRuleConfig.class)).map(TaxRuleConfig::toRule).toList());
-        List<CatalogItem> catalog = datastore.query(DataTarget.named("catalogitem")).sort(NAME.asc())
-                .stream(BeanProjection.of(CatalogItem.class)).toList();
+        Reference ref = reference();
+        List<LineField> fields = ref.fields();
+        RuleTaxEngine taxes = new RuleTaxEngine(ref.rules());
+        List<CatalogItem> catalog = ref.catalog();
         Map<String, String> groups = new LinkedHashMap<>();
         catalog.forEach(item -> groups.put(item.getName(), item.getItemGroup()));
-        AgreementDiscountPolicy discounts = new AgreementDiscountPolicy(datastore
-                .query(DataTarget.named("discountagreement")).stream(BeanProjection.of(DiscountAgreementConfig.class))
-                .map(DiscountAgreementConfig::toAgreement).toList(), groups::get);
+        AgreementDiscountPolicy discounts = new AgreementDiscountPolicy(ref.agreements(), groups::get);
 
         return LineEditor.builder(LineSchemaProvider.of(fields, taxes), taxes)
                 .title("Line items")
@@ -243,6 +267,17 @@ public class DocumentLineService {
         LineSchema schema = editor.getSchema();
         editor.setLines(stored.stream().map(line -> toLine(schema, line)).toList());
         return editor;
+    }
+
+    /**
+     * Fills a line editor with the stored lines of a document, so the document can be edited again.
+     *
+     * @param editor the editor of the document's form
+     * @param stored the stored lines, see {@link #lines(String, String)}
+     */
+    public void load(LineEditor editor, List<DocumentLine> stored) {
+        LineSchema schema = editor.getSchema();
+        editor.setLines(stored.stream().map(line -> toLine(schema, line)).toList());
     }
 
     private static PropertyBox toLine(LineSchema schema, DocumentLine stored) {

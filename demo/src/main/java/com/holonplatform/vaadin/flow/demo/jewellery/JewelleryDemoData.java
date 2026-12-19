@@ -13,10 +13,9 @@ import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.core.query.QuerySort.CompositeQuerySort;
 import com.holonplatform.core.query.QuerySort.PathQuerySort;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.DataSource;
 
 /** Bounded, read-only fixtures. Unsupported query expressions fail rather than being ignored. */
-public final class JewelleryDemoData implements DataSource<JewelleryPiece> {
+public final class JewelleryDemoData {
 
     private static final List<JewelleryPiece> PIECES = List.of(
             piece("JW-1001", "Aurora solitaire ring", "Rings", "18K", "4.8", "2480", "Available", "ring"),
@@ -46,20 +45,31 @@ public final class JewelleryDemoData implements DataSource<JewelleryPiece> {
                 "jewellery/" + image + ".svg");
     }
 
-    @Override
     public Stream<JewelleryPiece> fetch(int offset, int limit, String text, QueryFilter filter, QuerySort sort) {
         if (offset < 0 || limit < 0) {
             throw new IllegalArgumentException("Offset and limit must be non-negative");
         }
+        return ordered(text, filter, sort).skip(offset).limit(limit);
+    }
+
+    public Integer positionOf(JewelleryPiece item, String text, QueryFilter filter, QuerySort sort) {
+        List<JewelleryPiece> rows = ordered(text, filter, sort).toList();
+        for (int index = 0; index < rows.size(); index++) {
+            if (rows.get(index).getId().equals(item.getId())) {
+                return index;
+            }
+        }
+        return null;
+    }
+
+    private Stream<JewelleryPiece> ordered(String text, QueryFilter filter, QuerySort sort) {
         String needle = text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
         return PIECES.stream().filter(predicate(filter))
                 .filter(p -> (p.getId() + " " + p.getName() + " " + p.getCategory() + " " + p.getPurity()
                         + " " + p.getStatus()).toLowerCase(Locale.ROOT).contains(needle))
-                .sorted(comparator(sort).thenComparing(JewelleryPiece::getId))
-                .skip(offset).limit(limit);
+                .sorted(comparator(sort).thenComparing(JewelleryPiece::getId));
     }
 
-    @Override
     public long count(QueryFilter filter) {
         return PIECES.stream().filter(predicate(filter)).count();
     }

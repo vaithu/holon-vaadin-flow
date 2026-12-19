@@ -109,6 +109,11 @@
    app layout, so it must resolve light-dark() brand tokens as content does. */
 html[data-color-scheme="mixed"] .sheet {
     color-scheme: light;
+    /* Aura resolves its light-dark() text tokens per listed element and a sheet is not one, so
+       fields and pickers inside it would inherit the root's dark values (white text on white). */
+    --vaadin-text-color: light-dark(var(--aura-neutral-light), var(--aura-neutral-dark));
+    --vaadin-text-color-secondary: color-mix(in oklch, var(--vaadin-text-color) 65%, transparent);
+    --vaadin-text-color-disabled: color-mix(in oklch, var(--vaadin-text-color) 33%, transparent);
 }
 
 /* Closed state — hide after the slide-out animation (max 300 ms) completes. */

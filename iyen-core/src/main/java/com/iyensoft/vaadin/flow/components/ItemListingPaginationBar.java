@@ -415,7 +415,8 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
      */
     public void setPageSize(int pageSize) {
         if (pageSize <= 0) throw new IllegalArgumentException("Page size must be > 0");
-        if (listing.getComponent() instanceof Grid<?> grid) {
+        Grid<?> grid = getGrid();
+        if (grid != null) {
             grid.setPageSize(pageSize);
         }
         this.currentPage = 1;
@@ -459,10 +460,18 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
      * Returns the current page size from the underlying grid (default 50).
      */
     public int getPageSize() {
-        if (listing.getComponent() instanceof Grid<?> grid) {
+        Grid<?> grid = getGrid();
+        if (grid != null) {
             return Math.max(1, grid.getPageSize());
         }
         return 50;
+    }
+
+    private Grid<?> getGrid() {
+        if (listing.getMatrixView().isPresent()) {
+            return listing.getGrid();
+        }
+        return listing.getComponent() instanceof Grid<?> grid ? grid : null;
     }
 
     // -----------------------------------------------------------------------

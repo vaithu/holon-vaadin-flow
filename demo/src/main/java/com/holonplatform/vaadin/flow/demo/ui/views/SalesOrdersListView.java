@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +20,6 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
@@ -40,41 +42,49 @@ public final class SalesOrdersListView extends EntityListView<SalesOrder> {
             SalesOrder.STATUS_CONFIRMED, AccentColor.INFO, SalesOrder.STATUS_FULFILLED, AccentColor.SUCCESS,
             SalesOrder.STATUS_REJECTED, AccentColor.ERROR);
 
+    private final SalesOrderService service;
+
     public SalesOrdersListView(SalesOrderService service) {
-        super(definition(service));
+        this.service = service;
     }
 
     /** The order list declaration, shared with {@link SalesOrderDetailView} for its master pane. */
-    static EntityListBuilder<SalesOrder> definition(SalesOrderService service) {
-        return Components.entityList(SalesOrder.class, service)
+    @Override
+    protected EntityListBuilder<SalesOrder> define() {
+        return Components.entityList(SalesOrder.class)
+                .rows(service::fetch)
+                .count(service::count)
+                .positionOf(service::positionOf)
                 .route(SalesOrdersListView.class)
                 .detail(SalesOrderDetailView.class)
                 .title("Sales orders")
                 .header(total -> Components.materialHeader()
                         .breadcrumb(new BreadcrumbsItem("Sales", IndexView.class), new BreadcrumbsItem("Sales orders"))
                         .headline("Sales orders", new Span(total + " total"))
-                        .subtitle(new Span(service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW)) + " new · "
-                                + service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED)) + " shipped"))
+                        .subtitle(new Span(subtitle(service)))
                         .build())
-                .filter("All", null)
-                .filter("New", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW))
-                .filter("Confirmed", SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED))
-                .filter("Shipped", SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED))
-                .filter("Fulfilled", SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED))
-                .columns("number", "customerName", "status", "orderedAt", "total")
-                .columnHeader("number", "Order")
-                .columnHeader("customerName", "Customer")
-                .columnHeader("orderedAt", "Ordered")
+                .chips("All", null)
+                .chips("New", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW))
+                .chips("Confirmed", SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED))
+                .chips("Shipped", SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED))
+                .chips("Fulfilled", SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED))
+                .on(DesktopListPresentation.<SalesOrder>builder()
+                    .columns("number", "customerName", "status", "orderedAt", "total")
+                    .columnHeader("number", "Order")
+                    .columnHeader("customerName", "Customer")
+                    .columnHeader("orderedAt", "Ordered")
+                    .columnStyler(SalesOrdersListView::styleColumns)
+                .build())
+
                 .searchPrompt("Search by order number or customer…")
-                .columnStyler(SalesOrdersListView::styleColumns)
-                .phoneSearchPrompt("Search orders")
-                .phoneRow(o -> new PhoneRow(UIUtils.initials(o.getCustomerName()), o.getCustomerName(),
+
+                .on(PhoneListPresentation.<SalesOrder>builder()
+                    .row(o -> new PhoneRow(UIUtils.initials(o.getCustomerName()), o.getCustomerName(),
                         o.getNumber() + " · " + UIUtils.ago(o.getOrderedAt()),
                         UIUtils.formatMoney(o.getTotal(), o.getCurrency()), null, o.getStatus(),
                         STATUS_TONES.get(o.getStatus())))
-                .masterRow(o -> new MasterRow(o.getCustomerName(),
-                        o.getNumber() + " · " + o.getItemCount() + " items", UIUtils.formatMoney(o.getTotal(), o.getCurrency()), null,
-                        o.getStatus(), STATUS_TONES.get(o.getStatus())))
+                .build())
+
                 .idOf(SalesOrder::getId)
                 .layout(l -> l
                         .title()
@@ -89,17 +99,22 @@ public final class SalesOrdersListView extends EntityListView<SalesOrder> {
 
     // ---- your own blocks, placed anywhere in .layout(...) ----------------------------------------------------
 
+    private static String subtitle(SalesOrderService service) {
+        var counts = service.statusCounts();
+        return counts.of(SalesOrder.STATUS_NEW) + " new · " + counts.of(SalesOrder.STATUS_SHIPPED) + " shipped";
+    }
+
     private static Component kpis(SalesOrderService service) {
-        long open = service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW))
-                + service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED));
+        var counts = service.statusCounts();
+        long open = counts.of(SalesOrder.STATUS_NEW, SalesOrder.STATUS_CONFIRMED);
         Component[] tiles = {
-                Components.highlight("New orders", String.valueOf(service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW))))
+                Components.highlight("New orders", String.valueOf(counts.of(SalesOrder.STATUS_NEW)))
                         .details(new Span("waiting for a decision")).accentColor(AccentColor.WARNING).build(),
                 Components.highlight("Open value", UIUtils.formatMoneyCompact(
                         service.totalOf(SalesOrder.STATUS_NEW).add(service.totalOf(SalesOrder.STATUS_CONFIRMED)), "EUR"))
                         .details(new Span(open + " orders")).build(),
                 Components.highlight("Fulfilled", UIUtils.formatMoneyCompact(service.totalOf(SalesOrder.STATUS_FULFILLED), "EUR"))
-                        .details(new Span(service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED)) + " orders"))
+                        .details(new Span(counts.of(SalesOrder.STATUS_FULFILLED) + " orders"))
                         .accentColor(AccentColor.GREEN).build() };
         // small tiles, so three fit across a phone and still fill a desktop row
         return Responsive.statRow(tiles).minTileWidth(104).build();
@@ -107,11 +122,12 @@ public final class SalesOrdersListView extends EntityListView<SalesOrder> {
 
     /** The orders by status as one proportional bar. */
     private static Component pipelineBar(SalesOrderService service) {
-        long total = Math.max(1, service.count(null));
-        long fresh = service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_NEW));
-        long confirmed = service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_CONFIRMED));
-        long shipped = service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_SHIPPED));
-        long fulfilled = service.count("SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED)", SalesOrderService.STATUS.eq(SalesOrder.STATUS_FULFILLED));
+        var counts = service.statusCounts();
+        long total = Math.max(1, counts.total());
+        long fresh = counts.of(SalesOrder.STATUS_NEW);
+        long confirmed = counts.of(SalesOrder.STATUS_CONFIRMED);
+        long shipped = counts.of(SalesOrder.STATUS_SHIPPED);
+        long fulfilled = counts.of(SalesOrder.STATUS_FULFILLED);
         return Components.arAgingBar()
                 .header(h -> h.icon("#").title("Order pipeline").variant(ArAgingBar.Variant.INFO))
                 .content(c -> c

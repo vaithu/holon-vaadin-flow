@@ -1,0 +1,112 @@
+# Unit tests for rules/loadtest.yml:  promtool test rules docker/prometheus/tests/loadtest_test.yml
+rule_files:
+  - ../rules/loadtest.yml
+
+evaluation_interval: 15s
+# Tolerate floating-point rounding in rate() results.
+fuzzy_compare: true
+
+tests:
+  # k6 container uses 1.8 of 2 cores (90%) for longer than 1m -> alert; app uses 1 core and is not alerted.
+  - interval: 15s
+    input_series:
+      - series: 'container_cpu_usage_seconds_total{container_label_com_docker_compose_service="k6", id="/k6"}'
+        values: '0+27x20'
+      - series: 'container_spec_cpu_quota{container_label_com_docker_compose_service="k6", id="/k6"}'
+        values: '200000x20'
+      - series: 'container_spec_cpu_period{container_label_com_docker_compose_service="k6", id="/k6"}'
+        values: '100000x20'
+      - series: 'container_cpu_usage_seconds_total{container_label_com_docker_compose_service="crm-app", id="/app"}'
+        values: '0+15x20'
+      - series: 'container_spec_cpu_quota{container_label_com_docker_compose_service="crm-app", id="/app"}'
+        values: '200000x20'
+      - series: 'container_spec_cpu_period{container_label_com_docker_compose_service="crm-app", id="/app"}'
+        values: '100000x20'
+    promql_expr_test:
+      - expr: service:container_cpu_usage:cores{service="k6"}
+        eval_time: 3m
+        exp_samples:
+          - labels: 'service:container_cpu_usage:cores{container_label_com_docker_compose_service="k6", service="k6"}'
+            value: 1.8
+      - expr: service:container_cpu_limit:cores{service="crm-app"}
+        eval_time: 3m
+        exp_samples:
+          - labels: 'service:container_cpu_limit:cores{container_label_com_docker_compose_service="crm-app", service="crm-app"}'
+            value: 2
+    alert_rule_test:
+      - alertname: LoadGeneratorCpuSaturated
+        eval_time: 30s
+        exp_alerts: []
+      - alertname: LoadGeneratorCpuSaturated
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: k6
+            exp_annotations:
+              summary: k6 load generator is using more than 85% of its CPU limit
+              description: Response times measured while the generator is CPU-bound are not trustworthy. Add workers or raise K6_CPUS.
+
+  # Dropped iterations and application errors fire immediately; a quiet counter does not.
+  - interval: 15s
+    input_series:
+      - series: 'k6_dropped_iterations_total'
+        values: '0 0 0 0 5 5 5 5'
+      - series: 'k6_vaadin_app_errors_total'
+        values: '0x7'
+    alert_rule_test:
+      - alertname: LoadGeneratorDroppingIterations
+        eval_time: 30s
+        exp_alerts: []
+      - alertname: LoadGeneratorDroppingIterations
+        eval_time: 75s
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: k6 could not start all scheduled iterations
+              description: The arrival-rate executor ran out of VUs or CPU; the requested load was not generated.
+      - alertname: VaadinApplicationErrors
+        eval_time: 105s
+        exp_alerts: []
+
+  # Collector down for more than 1m -> critical.
+  - interval: 15s
+    input_series:
+      - series: 'up{job="otel-collector", instance="otel-collector:8889"}'
+        values: '1 1 0 0 0 0 0 0 0'
+    alert_rule_test:
+      - alertname: PlatformComponentDown
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: otel-collector
+              instance: otel-collector:8889
+            exp_annotations:
+              summary: Platform component otel-collector is not reachable
+
+  # 270 of 300 connections in use for more than 1m -> alert; lock waits of 0 stay quiet.
+  - interval: 15s
+    input_series:
+      - series: 'db_server_connections{application="crm", db_system="postgresql", state="active"}'
+        values: '200x12'
+      - series: 'db_server_connections{application="crm", db_system="postgresql", state="idle"}'
+        values: '70x12'
+      - series: 'db_server_connections_max{application="crm", db_system="postgresql"}'
+        values: '300x12'
+      - series: 'db_server_lock_waits{application="crm", db_system="postgresql"}'
+        values: '0x12'
+    alert_rule_test:
+      - alertname: DatabaseConnectionsNearLimit
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              application: crm
+            exp_annotations:
+              summary: "crm: database server above 85% of max_connections"
+              description: New connections will soon be refused; check pool sizes across application instances.
+      - alertname: DatabaseLockWaits
+        eval_time: 2m
+        exp_alerts: []

@@ -38,7 +38,6 @@ import com.holonplatform.vaadin.flow.components.builders.BeanListingBuilder.Data
 import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
 import com.holonplatform.vaadin.flow.components.events.*;
 import com.holonplatform.vaadin.flow.data.DatastoreDataProvider;
-import com.holonplatform.vaadin.flow.data.DatastoreLazyDataProvider;
 import com.holonplatform.vaadin.flow.data.ItemSort;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultShortcutConfigurator;
 import com.holonplatform.vaadin.flow.internal.components.support.ItemListingColumn;
@@ -516,7 +515,7 @@ public class DefaultBeanListing<T> extends AbstractItemListing<T, String> implem
         @Override
         public <P extends Property> DatastoreBeanListingBuilder<T> dataSource(Datastore datastore, DataTarget<?> target,
                                                                               Function<PropertyBox, T> itemConverter, Iterable<P> properties) {
-            final DatastoreLazyDataProvider<T, QueryFilter> datastoreDataProvider = DatastoreLazyDataProvider
+            final DatastoreDataProvider<T, QueryFilter> datastoreDataProvider = DatastoreDataProvider
                     .create(datastore, target, DatastoreDataProvider.asPropertySet(properties), itemConverter,
                             Function.identity());
             configureNoCountLazyItems(datastoreDataProvider);
@@ -530,7 +529,7 @@ public class DefaultBeanListing<T> extends AbstractItemListing<T, String> implem
          */
         @Override
         public DatastoreBeanListingBuilder<T> dataSource(Datastore datastore, DataTarget<?> target) {
-            final DatastoreLazyDataProvider<T, QueryFilter> datastoreDataProvider = DatastoreLazyDataProvider
+            final DatastoreDataProvider<T, QueryFilter> datastoreDataProvider = DatastoreDataProvider
                     .create(datastore, target, getInstance().getBeanType());
 
             configureNoCountLazyItems(datastoreDataProvider);
@@ -539,7 +538,7 @@ public class DefaultBeanListing<T> extends AbstractItemListing<T, String> implem
         }
 
         // Binds only a fetch callback and marks item count as unknown to avoid count callback wiring.
-        private void configureNoCountLazyItems(DatastoreLazyDataProvider<T, QueryFilter> datastoreDataProvider) {
+        private void configureNoCountLazyItems(DatastoreDataProvider<T, QueryFilter> datastoreDataProvider) {
             getInstance().setItems(query -> datastoreDataProvider.fetch(toFilterlessQuery(query))).setItemCountUnknown();
         }
 
@@ -682,33 +681,6 @@ public class DefaultBeanListing<T> extends AbstractItemListing<T, String> implem
         @SuppressWarnings("unused")
         public DefaultDatastoreBeanListingBuilder(DefaultBeanListingBuilder<T> builder,
                                                   DatastoreDataProvider<T, QueryFilter> datastoreDataProvider) {
-            super();
-            this.builder = builder;
-            this.queryConfigurator = new QueryConfigurator<>() {
-                @Override
-                public void addQueryConfigurationProvider(QueryConfigurationProvider queryConfigurationProvider) {
-                    datastoreDataProvider.addQueryConfigurationProvider(queryConfigurationProvider);
-                }
-
-                @Override
-                public void setDefaultSort(QuerySort defaultQuerySort) {
-                    datastoreDataProvider.setDefaultSort(defaultQuerySort);
-                }
-
-                @Override
-                public void setItemIdentifier(Function<T, Object> itemIdentifierProvider) {
-                    datastoreDataProvider.setItemIdentifier(itemIdentifierProvider);
-                }
-
-                @Override
-                public void setQuerySortOrderConverter(Function<QuerySortOrder, QuerySort> querySortOrderConverter) {
-                    datastoreDataProvider.setQuerySortOrderConverter(querySortOrderConverter);
-                }
-            };
-        }
-
-        public DefaultDatastoreBeanListingBuilder(DefaultBeanListingBuilder<T> builder,
-                                                  DatastoreLazyDataProvider<T, QueryFilter> datastoreDataProvider) {
             super();
             this.builder = builder;
             this.queryConfigurator = new QueryConfigurator<>() {

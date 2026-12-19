@@ -53,6 +53,18 @@ INSERT INTO crm_quotation_line (quotation_number, position, description, quantit
     ('Q-2026-1029', 1, 'Furnace sensor modules',              40,   315.00, 0.00),
     ('Q-2026-1029', 2, 'Calibration service (days)',           4,   980.00, 0.00);
 
+-- Temporary volume seed: 100 more quotations (Q-2026-1100..1199) with two lines each, to try paging and positionOf.
+INSERT INTO crm_quotation (number, customer_name, contact, email, status, issue_date, valid_until, currency, payment_terms, owner, subtotal, discount_pct, tax_pct, total, item_count, notes, last_activity)
+SELECT 'Q-2026-' || (1100 + x), 'Volume Customer ' || LPAD(CAST(x AS VARCHAR), 3, '0'), 'Contact ' || x, 'contact' || x || '@volume.example',
+    CASE MOD(x, 5) WHEN 0 THEN 'Draft' WHEN 1 THEN 'Sent' WHEN 2 THEN 'Accepted' WHEN 3 THEN 'Rejected' ELSE 'Expired' END,
+    DATEADD('DAY', -x, CURRENT_DATE), DATEADD('DAY', 30 - x, CURRENT_DATE), 'EUR', 'Net 30', 'Maria Schmidt', 0, MOD(x, 10), 19.00, 0, 0,
+    'Generated volume row ' || x, DATEADD('HOUR', -x, CURRENT_TIMESTAMP)
+FROM SYSTEM_RANGE(0, 99);
+
+INSERT INTO crm_quotation_line (quotation_number, position, description, quantity, unit_price, discount_pct)
+SELECT 'Q-2026-' || (1100 + x), p, 'Volume line ' || p, 1 + MOD(x, 7), 100.00 * (1 + MOD(x * p, 13)), 0.00
+FROM SYSTEM_RANGE(0, 99) r(x) CROSS JOIN SYSTEM_RANGE(1, 2) s(p);
+
 UPDATE crm_quotation q SET
     subtotal = (SELECT COALESCE(SUM(l.unit_price * l.quantity * (1 - COALESCE(l.discount_pct, 0) / 100)), 0) FROM crm_quotation_line l WHERE l.quotation_number = q.number),
     item_count = (SELECT COUNT(*) FROM crm_quotation_line l WHERE l.quotation_number = q.number);

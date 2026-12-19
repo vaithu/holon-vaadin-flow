@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-@Entity(name = "crmbalancesheetline")
+@Entity(name = "balancesheetline")
 @Table(name = "crm_balance_sheet_line", indexes = {
         @Index(name = "idx_crm_balance_sheet_group_position", columnList = "report_group, position")
 })

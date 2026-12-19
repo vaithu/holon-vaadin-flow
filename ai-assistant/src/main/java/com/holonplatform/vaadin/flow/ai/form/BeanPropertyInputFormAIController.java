@@ -6,6 +6,7 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.vaadin.flow.ai.datastore.PropertyValues;
 import com.holonplatform.vaadin.flow.components.BeanPropertyInputForm;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.ai.orchestrator.AIController;
 import com.vaadin.flow.component.ai.orchestrator.ResponseListener;
 import com.vaadin.flow.component.ai.provider.LLMProvider;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -141,8 +143,6 @@ public final class BeanPropertyInputFormAIController<T> implements AIController 
             throw new IllegalArgumentException("At least one field is required");
         }
 
-        T previousBean = form.getBean();
-
         PropertyBox.Builder boxBuilder = PropertyBox.builder(propertySet);
         List<String> appliedProperties = new ArrayList<>();
         for (JsonNode field : arguments.get("fields")) {
@@ -157,30 +157,53 @@ public final class BeanPropertyInputFormAIController<T> implements AIController 
             appliedProperties.add(name);
         }
 
-        T filled;
-        try {
-            T instance = beanType.getDeclaredConstructor().newInstance();
-            filled = propertySet.write(boxBuilder.build(), instance);
-            form.setBean(filled);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(
-                    "Could not instantiate [" + beanType.getName() + "] — a public no-args constructor is required", e);
-        }
-
-        List<FieldValueChange> changes = new ArrayList<>();
-        for (String name : appliedProperties) {
-            Object oldValue = previousBean != null ? propertySet.read(name, previousBean) : null;
-            Object newValue = propertySet.read(name, filled);
-            if (!Objects.equals(oldValue, newValue)) {
-                changes.add(new FieldValueChange(name, oldValue, newValue));
-                showHighlight(name);
+        PropertyBox box = boxBuilder.build();
+        applyOnUiThread(() -> {
+            T previousBean = form.getBean();
+            T filled;
+            try {
+                T instance = beanType.getDeclaredConstructor().newInstance();
+                filled = propertySet.write(box, instance);
+                form.setBean(filled);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Could not instantiate [" + beanType.getName()
+                        + "] — a public no-args constructor is required", e);
             }
-        }
-        if (!changes.isEmpty()) {
-            fieldValueChangeListeners.forEach(listener -> listener.accept(changes));
-        }
 
+            List<FieldValueChange> changes = new ArrayList<>();
+            for (String name : appliedProperties) {
+                Object oldValue = previousBean != null ? propertySet.read(name, previousBean) : null;
+                Object newValue = propertySet.read(name, filled);
+                if (!Objects.equals(oldValue, newValue)) {
+                    changes.add(new FieldValueChange(name, oldValue, newValue));
+                    showHighlight(name);
+                }
+            }
+            if (!changes.isEmpty()) {
+                fieldValueChangeListeners.forEach(listener -> listener.accept(changes));
+            }
+        });
         return "Form pre-filled with " + appliedProperties.size() + " field(s). Please review before saving.";
+    }
+
+    private void applyOnUiThread(Runnable action) {
+        UI ui = form.getComponent().getUI().orElse(null);
+        if (ui == null || ui.getSession() == null) {
+            action.run();
+            return;
+        }
+        try {
+            ui.access(action::run).get();
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new IllegalStateException("Failed to apply AI-filled values to the form", cause);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while applying AI-filled values to the form", e);
+        }
     }
 
     // ------------------------------------------------------------------ //

@@ -29,6 +29,23 @@
 			<scope>provided</scope>
 		</dependency>
 
+		<!-- Bean Validation API (optional): enables navigation parameters validation -->
+		<dependency>
+			<groupId>jakarta.validation</groupId>
+			<artifactId>jakarta.validation-api</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.hibernate.validator</groupId>
+			<artifactId>hibernate-validator</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.tomcat.embed</groupId>
+			<artifactId>tomcat-embed-el</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- Test -->
 		<dependency>
 			<groupId>ch.qos.logback</groupId>
@@ -68,4 +85,3 @@
 	</build>
 
 </project>
-

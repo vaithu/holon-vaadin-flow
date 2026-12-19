@@ -1,9 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.data.entity;
 
 import com.holonplatform.core.beans.Identifier;
-import com.holonplatform.core.beans.BeanPropertySet;
 import com.holonplatform.core.i18n.Caption;
-import com.holonplatform.core.property.PathProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,13 +14,16 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
 
 /**
  * CRM customer account, the bean behind the Customers list, detail and new views.
  */
-@Entity(name = "crmcustomer")
-@Table(name = "crm_customer", indexes = @Index(name = "idx_crm_customer_name", columnList = "name"))
+@Entity(name = "customer")
+@Table(name = "crm_customer", indexes = {
+        // the default order and the position lookup compare (name, id), so one index serves both
+        @Index(name = "idx_crm_customer_name_id", columnList = "name, id"),
+        @Index(name = "idx_crm_customer_created_id", columnList = "created_at, id"),
+        @Index(name = "idx_crm_customer_status_name", columnList = "status, name") })
 public class Customer {
 
     public static final String STATUS_ACTIVE = "Active";
@@ -33,12 +34,6 @@ public class Customer {
     public static final String TIER_STRATEGIC = "T1";
     public static final String TIER_GROWTH = "T2";
     public static final String TIER_STANDARD = "T3";
-
-    private static final BeanPropertySet<Customer> PROPERTY_SET = BeanPropertySet.create(Customer.class);
-    public static final List<PathProperty<?>> LIST_COLUMNS = List.of(
-            PROPERTY_SET.property("name"), PROPERTY_SET.property("region"), PROPERTY_SET.property("tier"),
-            PROPERTY_SET.property("owner"), PROPERTY_SET.property("openAr"), PROPERTY_SET.property("openOrders"),
-            PROPERTY_SET.property("arr"), PROPERTY_SET.property("status"), PROPERTY_SET.property("lastActivity"));
 
     @Identifier
     @Id
@@ -124,7 +119,22 @@ public class Customer {
     @Column(name = "last_activity")
     private Instant lastActivity;
 
+    @Caption("Created")
+    @Column(name = "created_at", updatable = false)
+    private Instant createdAt;
+
     public Customer() { /* JPA */ }
+
+    @jakarta.persistence.PrePersist
+    void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+    }
+
+    public Instant getCreatedAt() { return createdAt; }
+
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 
     public Long getId() { return id; }
 

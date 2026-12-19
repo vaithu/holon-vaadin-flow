@@ -18,14 +18,12 @@ import com.vaadin.flow.router.Route;
 @Route(value = "empty-entity-detail", layout = DemoMainLayout.class)
 public final class EmptyEntityDetailView extends EntityDetailView<Supplier> {
 
-    public EmptyEntityDetailView() {
-        super(definition());
-    }
-
-    static EntityDetailBuilder<Supplier> definition() {
-        return Components.entityDetail(EmptyEntityListView.definition())
-                .lookup(id -> Optional.empty())
-                .initial(Optional::empty)
+    @Override
+    protected EntityDetailBuilder<Supplier> define() {
+        return Components.entityDetail(new EmptyEntityListView().define())
+                .entityLookup(id -> Optional.empty())
+                .initialEntity(Optional::empty)
+                .masterHeading("Widgets")
                 .panel("Details", s -> Components.keyValueList().asFields()
                         .addItem("City", s.getCity() == null ? "—" : s.getCity()));
     }

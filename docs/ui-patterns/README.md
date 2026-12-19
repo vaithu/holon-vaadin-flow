@@ -10,9 +10,25 @@ theoretical. **Status** says what exists today; do not invent API marked "not ye
 |---|---|---|---|
 | browse, search or filter many records | `EntityListBuilder` | [list.md](list.md) | `QuotationsListView` |
 | open one record and see its facts | `EntityDetailBuilder` + `EntityDetailView` | [detail.md](detail.md) | `QuotationDetailView` |
-| create (or edit) a record | `EntityFormBuilder` + `EntityFormView` | [form.md](form.md) | `QuotationsNewView` |
+| create (or edit) a record | `EntityFormBuilder` + `EntityFormView` | [form.md](form.md) | `QuotationsFormView` |
 | a home/dashboard with KPIs | not yet (a `DashboardBuilder` is planned); compose `Highlight`, `HeroStrip`, `Responsive.statRow` | | |
 | trends and breakdown charts | not yet (an `AnalyticsBuilder` is planned); the `chartjs` module has the charts | | |
+
+## How the screen builders are structured
+
+The three screen builders follow the Holon configurator pattern, like every other builder in `core`:
+
+| Layer | List | Detail | Form |
+|---|---|---|---|
+| declarations (`XConfigurator<T, C>`) | `EntityListConfigurator` | `EntityDetailConfigurator` | `EntityFormConfigurator` |
+| public builder (adds `build()`) | `EntityListBuilder` | `EntityDetailBuilder` | `EntityFormBuilder` |
+| state and setters (internal) | `AbstractEntityListConfigurator` | `AbstractEntityDetailConfigurator` | `AbstractEntityFormConfigurator` |
+| rendering (internal) | `DefaultEntityListBuilder` | `DefaultEntityDetailBuilder` | `DefaultEntityFormBuilder` |
+
+Write screens against the builder interfaces and create them through `Components`. The list and detail builders are
+component builders: `build()` returns the one `Div` they configure, so calling it again returns the same instance. The
+form builder produces a model, not a component: every `build()` returns a new `EntityFormBuilder.Form`, so a page can
+reset or reopen the same declaration.
 
 ## Parts inside a screen
 
@@ -21,27 +37,27 @@ theoretical. **Status** says what exists today; do not invent API marked "not ye
 | a status (Sent, Accepted, Overdue) | one `Map<String, AccentColor>` per entity; `StatusBadge` in the detail header, `MasterRow`/`PhoneRow` tone, grid pill | list.md, detail.md |
 | an amount, date or "2h ago" | `UIUtils.formatMoney`, `formatMoneyWhole`, `formatMoneyCompact`, `formatDate`, `formatDateShort`, `ago` | |
 | a person or company with initials | `PhoneRow(initials, …)`, `UIUtils.initials`; `Components.avatar(name)` elsewhere | list.md |
-| label/value facts | `.panel(title, item -> Components.keyValueList().asFields().addItem(label, value))` | detail.md |
-| a block of your own content in a detail | `.panel(title, item -> component)` or `.content(item -> component)` | detail.md |
-| another view of the record (line items, history) | `.tab(label, item -> component)`; use `Components.keyValueList()` for rows | detail.md |
+| label/value facts | `.detailPanel(title, item -> Components.keyValueList().asFields().addItem(label, value))` | detail.md |
+| a block of your own content in a detail | `.detailPanel(title, item -> component)` or `.detailBody(item -> component)` | detail.md |
+| another view of the record (line items, history) | `.detailTab(label, item -> component)`; use `Components.keyValueList()` for rows | detail.md |
 | document lines whose columns, taxes and discounts depend on country, document type or customer | `LineEditor` (`s.lines(...)` in a form, `.readOnly()` in a detail) | [lines.md](lines.md) |
 | hours per project and day for one week (timesheet) | `WeekGridEditor` (`s.weekGrid(...)` in a form, `.readOnly()` in a detail) | [week-grid.md](week-grid.md) |
-| totals (subtotal, tax, total) | `TotalsCard` inside a `.panel(...)`, or `KeyValueList` inside `.panel(...)` for plain rows | detail.md |
+| totals (subtotal, tax, total) | `TotalsCard` inside a `.detailPanel(...)`, or `KeyValueList` inside `.detailPanel(...)` for plain rows | detail.md |
 | a service-backed tabular report with section rows and final totals | `Components.listing(...).rowVariants(...).summaryFooter(...)`; see below | `BalanceSheetReportView` |
 | a value against a threshold, budget or target, with optional alerts/actions | `Components.thresholdListing()` with `ALERT` or `BREAKDOWN` presentation | list.md; `ThresholdBreakdownListingDemoView` |
 | your own block (chart, bar, banner) between or around list parts | `.layout(l -> l.title().add(() -> block).rows())` on the list builder | list.md |
-| your own block (chart, bar, banner) between or around detail sections | `.layout(l -> l.hero().panel("Customer").add(o -> block).panels())` on the detail builder | detail.md |
-| a headline row of figures | `.stats(desktopTiles)` on the list, or `.stats(desktopTiles, phoneSummary)` for responsive presentation; `.hero(item -> Components.heroStrip()...build())` on the detail | list.md, detail.md |
-| a quick action on a detail | `.tile(icon, label, handler)` on phone; `.action` / `.primaryAction` / `.iconAction` on desktop | detail.md |
+| your own block (chart, bar, banner) between or around detail sections | `.detailLayout(l -> l.hero().panel("Customer").add(o -> block).panels())` on the detail builder | detail.md |
+| a headline row of figures | `.stats(desktopTiles)` on the list, or `.stats(desktopTiles, phoneSummary)` for responsive presentation; `.heroStrip(item -> Components.heroStrip()...build())` on the detail | list.md, detail.md |
+| a quick action on a detail | `.tile(icon, label, handler)` on phone; `.entityAction(...)` on desktop | detail.md |
 | an actions menu (⋯) on each row of the desktop table | `.rowAction(icon, label, [visibleFor,] handler)` and `.destructiveRowAction(...)` on the list; a phone reaches the same actions from the detail | list.md |
 | checkboxes on the desktop table, with actions in the toolbar once rows are ticked | `.bulkAction(icon, label, [appliesTo,] rows -> ...)` and `.destructiveBulkAction(...)` on the list; the handler gets the ticked rows | list.md |
-| an overflow menu (⋯) in the detail header | `.menuAction(icon, label, [visibleFor,] handler)` and `.destructiveMenuAction(...)` on the detail builder; the phone top bar's "more" menu carries the same entries | detail.md |
-| Accept / Reject (a decision) on a detail | `.decision(label, icon, tone, handler)` on the detail builder; an in-flow action row on phone | detail.md |
+| an overflow menu (⋯) in the detail header | `.entityAction(ActionType.MENU, label, icon, [visibleFor,] handler)` or `.entityAction(ActionType.DESTRUCTIVE_MENU, ...)`; the phone top bar's "more" menu carries the same entries | detail.md |
+| Accept / Reject (a decision) on a detail | `.entityAction(ActionType.DECISION, label, icon, tone, handler)` on the detail builder; an in-flow action row on phone | detail.md |
 | filter chips with counts | `.filter(label, QueryFilter)` on the list | list.md |
 | a floating create button | `.create(label, FormView.class)` on the list (a "+" on iOS, a FAB on Android); `.onCreate(label, handler)` for other actions | list.md |
 | an empty state | `Components.empty()` | |
 | export a list's data (format, date range, columns, filters, schedule) | `ExportDialog.builder()` with `ExportFormat` (+ `ExportWriter`), `ExportColumn`, `ExportOption`; sections are shown only when declared | `ExportDialog` Javadoc; `CustomersListView` (Export button via `.trailing(...)`) |
-| step-by-step progress | `EntityFormBuilder.step(...)` for form sections; `Components.stepper()` for current process stage | form.md |
+| step-by-step progress | `EntityFormBuilder.formStep(...)` for form sections; `Components.stepper()` for current process stage | form.md |
 | a workflow map with arrows and exception branches | `Components.workflowDiagram().graph(nodes, links)` in a detail panel | detail.md |
 | chronological event history | `Components.timelineStepper()` in a detail panel | detail.md |
 | bottom navigation | `Components.bottomTabBar()` in the shell layout (`DemoMainLayout`), not per list; tabs exist only on phones and tablets | |
@@ -155,7 +171,7 @@ product images are original local SVG illustrations. Prices, metal rates and hal
 illustrative, not live valuations or genuine certificates. There are no stock mutations or database dependencies.
 
 The inventory uses `.mediaRows(..., COVER)` while desktop keeps the sortable table. The collection uses the same
-content declaration with `THUMBNAIL` and a cohesive `.heroStrip().summary()` stock card. Details declare `.cover(...)` and `.footer(...)`,
+content declaration with `THUMBNAIL` and a cohesive `.heroStrip().summary()` stock card. Details declare `.coverMedia(...)` and `.detailFooter(...)`,
 including valuation and certificate tabs with bottom-sheet actions. Card assembly, mobile hierarchy and geometry
 live in the framework; there is no jewellery-specific CSS.
 

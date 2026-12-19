@@ -153,6 +153,12 @@ class TimelineStepper extends HTMLElement {
 
   _formatTs(ts) {
     try {
+      // A date-only value (2026-12-31) has no time of day: show the date only, parsed as a local date (not UTC).
+      const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ts);
+      if (dateOnly) {
+        return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3])
+          .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
       const d = new Date(ts);
       if (isNaN(d)) return ts;
       return d.toLocaleString(undefined, {

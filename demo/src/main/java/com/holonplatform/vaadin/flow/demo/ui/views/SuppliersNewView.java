@@ -16,30 +16,33 @@ import com.vaadin.flow.router.Route;
 @Route(value = "suppliers-new", layout = DemoMainLayout.class)
 public final class SuppliersNewView extends EntityFormView<Supplier> {
 
+    private final SupplierService service;
+
     public SuppliersNewView(SupplierService service) {
-        super(definition(service));
+        this.service = service;
     }
 
-    static EntityFormBuilder<Supplier> definition(SupplierService service) {
+    @Override
+    protected EntityFormBuilder<Supplier> define() {
         return Components.entityForm(Supplier.class, Supplier::new)
-                .label("supplier")
-                .list(SuppliersListView.definition(service))
-                .progressLabel("Supplier")
-                .defaults(s -> {
+                .entityLabel("supplier")
+                .returnToList("Suppliers", SuppliersListView.class)
+                .stepProgressLabel("Supplier")
+                .initialValues(s -> {
                     s.setStatus(Supplier.STATUS_PENDING);
                     s.setPaymentTerms("Net 30");
                 })
-                .step("Company", "Who the supplier is",
+                .formStep("Company", "Who the supplier is",
                         s -> s.avatar().fields("name")
                                 .choices("category", List.of("Raw materials", "Components", "Electronics",
                                         "Packaging", "Logistics", "Software", "Machinery", "Office")))
-                .step("Contact", "Who to talk to and where they are",
+                .formStep("Contact", "Who to talk to and where they are",
                         s -> s.fields("contact", "email", "city", "country"))
-                .step("Terms", "How they are paid and whether they can be used",
+                .formStep("Terms", "How they are paid and whether they can be used",
                         s -> s.choices("paymentTerms", List.of("Net 14", "Net 30", "Net 45", "Net 60"))
                                 .choices("status", List.of(Supplier.STATUS_PENDING, Supplier.STATUS_ACTIVE,
                                         Supplier.STATUS_ON_HOLD)))
-                .save(s -> {
+                .saveEntity(s -> {
                     if (service.existsByName(s.getName())) {
                         return "A supplier with this name already exists";
                     }

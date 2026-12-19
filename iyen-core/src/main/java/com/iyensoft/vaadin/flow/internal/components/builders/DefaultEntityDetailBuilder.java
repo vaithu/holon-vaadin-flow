@@ -16,7 +16,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -27,7 +26,6 @@ import java.util.function.Supplier;
 
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.iyensoft.vaadin.flow.components.Components;
-import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
@@ -35,7 +33,6 @@ import com.vaadin.flow.component.avatar.Avatar;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.builders.DetailPanelBuilder;
-import com.iyensoft.vaadin.flow.components.builders.DetailPanelConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
@@ -48,13 +45,12 @@ import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
-import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 
 /**
@@ -64,379 +60,117 @@ import com.vaadin.flow.component.tabs.Tabs;
  *
  * @since 12.0.1
  */
-public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
+public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigurator<T, EntityDetailBuilder<T>>
+        implements EntityDetailBuilder<T>, EntityDetailPresentationTarget<T> {
 
-    /** A tab that shows the caller's own component for the current item. */
-    private record ContentTab<E>(String label, Predicate<E> visibleFor, Function<E, Component> content) {
-    }
+    private DetailView view;
 
-    /** A titled panel with a component created for the item on display. */
-    private record Panel<E>(String title, Function<E, Component> content,
-            java.util.function.BiConsumer<E, DetailPanelConfigurator<?>> header) {
-    }
-
-    private record Tile<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, Consumer<E> handler) {
-    }
-
-    private record Decision<E>(String label, VaadinIcon icon, AccentColor tone, Predicate<E> visibleFor,
-            Consumer<E> handler) {
-    }
-
-    private record Action<E>(String label, VaadinIcon icon, boolean primary, boolean iconOnly, Predicate<E> visibleFor,
-            Consumer<E> handler) {
-    }
-
-    /** One entry of the header's ellipsis menu: {@code visibleFor} is null when it applies to every item. */
-    private record MenuAction<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
-            Consumer<E> handler) {
-    }
-
-    private final EntityListBuilder<T> list;
-    private com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator.HierarchicalDataSource<T> treeSource;
-    private Consumer<com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator.TreeOptions<T>> treeOptions;
-    private Function<T, MaterialHeader> header;
-    private Function<T, Component> cover;
-    private Function<T, Component> footer;
-    private Function<T, HeroStrip> hero;
-    private final List<Panel<T>> panels = new ArrayList<>();
-    private Function<T, Component> contentFn;
-    private List<LayoutItem<T>> layoutItems;
-
-    /** One block of a composed overview: a framework block (by kind and title) or a block of the caller. */
-    private record LayoutItem<E>(String kind, String title, Function<E, Component> custom) {
-    }
-    private final List<ContentTab<T>> contentTabs = new ArrayList<>();
-    private String overviewLabel = com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Overview", "entity_detail.overview");
-    private final List<Tile<T>> tiles = new ArrayList<>();
-    private final List<Action<T>> actions = new ArrayList<>();
-    private com.iyensoft.vaadin.flow.components.EntityFormMode formMode =
-            com.iyensoft.vaadin.flow.components.EntityFormMode.AUTO;
-    private Runnable refreshHook = () -> {
-    };
-    private final List<Decision<T>> decisions = new ArrayList<>();
-    private final List<MenuAction<T>> menuActions = new ArrayList<>();
-    private Function<String, Optional<T>> lookup = id -> Optional.empty();
-    private Supplier<Optional<T>> initial = Optional::empty;
-    private List<Crumb> breadcrumb = List.of();
-    private String backLabel;
-    private Class<? extends Component> backTarget;
-    private Runnable backAction;
-    private boolean standalone;
-    private Function<T, String> title;
-    private Function<T, String> subtitle;
     public DefaultEntityDetailBuilder(EntityListBuilder<T> list) {
-        this.list = Objects.requireNonNull(list, "list must not be null");
+        super(list);
+    }
+
+    public DefaultEntityDetailBuilder(Class<T> beanType) {
+        super(beanType);
     }
 
     @Override
-    public EntityDetailBuilder<T> standalone() {
-        standalone = true;
+    protected EntityDetailBuilder<T> getConfigurator() {
         return this;
     }
 
     @Override
-    public EntityDetailBuilder<T> lookup(Function<String, Optional<T>> lookup) {
-        this.lookup = Objects.requireNonNull(lookup);
-        return this;
+    protected Optional<com.vaadin.flow.component.HasEnabled> hasEnabled() {
+        return Optional.ofNullable(getComponent());
     }
 
     @Override
-    public EntityDetailBuilder<T> tree(com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator.HierarchicalDataSource<T> source,
-            Consumer<com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator.TreeOptions<T>> options) {
-        this.treeSource = Objects.requireNonNull(source);
-        this.treeOptions = Objects.requireNonNull(options);
-        return this;
+    protected Optional<com.vaadin.flow.component.HasSize> hasSize() {
+        return Optional.ofNullable(getComponent());
     }
 
     @Override
-    public EntityDetailBuilder<T> initial(Supplier<Optional<T>> initial) {
-        this.initial = Objects.requireNonNull(initial);
-        return this;
+    protected Optional<com.vaadin.flow.component.HasStyle> hasStyle() {
+        return Optional.ofNullable(getComponent());
     }
 
     @Override
-    public EntityDetailBuilder<T> breadcrumb(String... labels) {
-        this.breadcrumb = Crumb.of(labels);
-        return this;
+    protected Optional<com.vaadin.flow.component.shared.HasTooltip> hasTooltip() {
+        return Optional.empty();
     }
 
     @Override
-    public EntityDetailBuilder<T> breadcrumb(BreadcrumbsItem... items) {
-        this.breadcrumb = Crumb.of(items);
-        return this;
+    public Function<T, AccentColor> statusTone() {
+        return list.statusToneOf();
     }
 
     @Override
-    public EntityDetailBuilder<T> backLabel(String label) {
-        this.backLabel = label;
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> backLabel(String label, Class<? extends Component> target) {
-        this.backLabel = label;
-        this.backTarget = target;
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> onBack(Runnable action) {
-        this.backAction = Objects.requireNonNull(action);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> header(Function<T, MaterialHeader> header) {
-        this.header = Objects.requireNonNull(header);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> cover(Function<T, Component> cover) {
-        this.cover = Objects.requireNonNull(cover);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> footer(Function<T, Component> footer) {
-        this.footer = Objects.requireNonNull(footer);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> hero(Function<T, HeroStrip> hero) {
-        this.hero = Objects.requireNonNull(hero);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> panel(String title, Function<T, Component> content) {
-        panels.add(new Panel<>(Objects.requireNonNull(title), Objects.requireNonNull(content), null));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> panel(String title, Function<T, Component> content,
-            java.util.function.BiConsumer<T, DetailPanelConfigurator<?>> header) {
-        panels.add(new Panel<>(Objects.requireNonNull(title), Objects.requireNonNull(content),
-                Objects.requireNonNull(header)));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> tab(String label, Function<T, Component> content) {
-        return tab(label, item -> true, content);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> tab(String label, Predicate<T> visibleFor, Function<T, Component> content) {
-        contentTabs.add(new ContentTab<>(Objects.requireNonNull(label), Objects.requireNonNull(visibleFor),
-                Objects.requireNonNull(content)));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> overviewTab(String label) {
-        this.overviewLabel = Objects.requireNonNull(label);
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> content(Function<T, Component> content) {
-        this.contentFn = content;
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> tile(VaadinIcon icon, String label, Consumer<T> handler) {
+    public EntityDetailPresentationTarget<T> tile(VaadinIcon icon, String label, Consumer<T> handler) {
         return tile(icon, label, item -> true, handler);
     }
 
     @Override
-    public EntityDetailBuilder<T> tile(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
-        tiles.add(new Tile<>(Objects.requireNonNull(icon), Objects.requireNonNull(label),
-                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler, "A tile needs a handler: " + label)));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> action(String label, VaadinIcon icon, Consumer<T> handler) {
-        return action(label, icon, item -> true, handler);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> action(String label, VaadinIcon icon, Predicate<T> visibleFor, Consumer<T> handler) {
-        actions.add(new Action<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), false, false,
-                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler, "An action needs a handler: " + label)));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> layout(Consumer<Layout<T>> layout) {
-        List<LayoutItem<T>> items = new ArrayList<>();
-        layout.accept(new Layout<T>() {
-            @Override
-            public Layout<T> hero() {
-                items.add(new LayoutItem<>("hero", null, null));
-                return this;
-            }
-
-            @Override
-            public Layout<T> panel(String title) {
-                items.add(new LayoutItem<>("panel", title, null));
-                return this;
-            }
-
-            @Override
-            public Layout<T> panels() {
-                items.add(new LayoutItem<>("panels", null, null));
-                return this;
-            }
-
-            @Override
-            public Layout<T> content() {
-                items.add(new LayoutItem<>("content", null, null));
-                return this;
-            }
-
-            @Override
-            public Layout<T> add(Function<T, Component> block) {
-                items.add(new LayoutItem<>("custom", null, block));
-                return this;
-            }
-        });
-        this.layoutItems = items;
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> decision(String label, VaadinIcon icon, AccentColor tone, Consumer<T> handler) {
-        return decision(label, icon, tone, item -> true, handler);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> decision(String label, VaadinIcon icon, AccentColor tone, Predicate<T> visibleFor,
+    public EntityDetailPresentationTarget<T> tile(VaadinIcon icon, String label, Predicate<T> visibleFor,
             Consumer<T> handler) {
-        decisions.add(new Decision<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), tone,
-                Objects.requireNonNull(visibleFor),
-                Objects.requireNonNull(handler, "A decision needs a handler: " + label)));
+        addTile(icon, label, visibleFor, handler);
         return this;
     }
 
     @Override
-    public EntityDetailBuilder<T> editForm(com.iyensoft.vaadin.flow.components.EntityFormDefinition<T> definition) {
-        Objects.requireNonNull(definition, "definition must not be null");
-        String label = com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Edit", "entity_detail.edit");
-        Consumer<T> handler = item -> openEditForm(definition, item);
-        if (!definition.mayEdit()) {
-            return this;
-        }
-        primaryAction(label, VaadinIcon.EDIT, item -> definition.mayEdit(), handler);
-        return tile(VaadinIcon.EDIT, label, item -> definition.mayEdit(), handler);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> formMode(com.iyensoft.vaadin.flow.components.EntityFormMode mode) {
-        this.formMode = Objects.requireNonNull(mode, "mode must not be null");
-        return this;
-    }
-
-    private void openEditForm(com.iyensoft.vaadin.flow.components.EntityFormDefinition<T> definition, T item) {
-        if (definition.resolve(formMode) == com.iyensoft.vaadin.flow.components.EntityFormMode.SHEET) {
-            com.iyensoft.vaadin.flow.components.EntityFormSheet.edit(definition, reloadItem(item))
-                    .onSaved(() -> refreshHook.run()).open();
-        } else {
-            com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView.navigateToEdit(definition,
-                    String.valueOf(list.identity().apply(item)));
-        }
-    }
-
-    private T reloadItem(T item) {
-        return lookup.apply(String.valueOf(list.identity().apply(item))).orElse(item);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> primaryAction(String label, VaadinIcon icon, Consumer<T> handler) {
-        return primaryAction(label, icon, item -> true, handler);
-    }
-
-    @Override
-    public EntityDetailBuilder<T> primaryAction(String label, VaadinIcon icon, Predicate<T> visibleFor,
-            Consumer<T> handler) {
-        actions.add(new Action<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), true, false,
-                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler, "An action needs a handler: " + label)));
-        return this;
-    }
-
-    @Override
-    public EntityDetailBuilder<T> iconAction(VaadinIcon icon, String label, Consumer<T> handler) {
+    public EntityDetailPresentationTarget<T> iconAction(VaadinIcon icon, String label, Consumer<T> handler) {
         return iconAction(icon, label, item -> true, handler);
     }
 
     @Override
-    public EntityDetailBuilder<T> iconAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
+    public EntityDetailPresentationTarget<T> iconAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
             Consumer<T> handler) {
-        actions.add(new Action<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), false, true,
-                Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler, "An action needs a handler: " + label)));
+        addIconAction(icon, label, visibleFor, handler);
         return this;
     }
 
     @Override
-    public EntityDetailBuilder<T> menuAction(VaadinIcon icon, String label, Consumer<T> handler) {
-        return addMenuAction(icon, label, null, false, handler);
+    public boolean openById(String id) {
+        if (view == null) {
+            throw new IllegalStateException("build() must be called before openById(...)");
+        }
+        return view.openById(id);
     }
 
     @Override
-    public EntityDetailBuilder<T> menuAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-            Consumer<T> handler) {
-        return addMenuAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), false,
-                handler);
+    public Div build() {
+        return build(null);
     }
 
     @Override
-    public EntityDetailBuilder<T> destructiveMenuAction(VaadinIcon icon, String label, Consumer<T> handler) {
-        return addMenuAction(icon, label, null, true, handler);
+    public Div build(String openId) {
+        if (view == null) {
+            deriveBack();
+            deriveFromBean();
+            applyPostProcessors();
+            view = new DetailView(getComponent(), openId);
+        }
+        return getComponent();
     }
 
-    @Override
-    public EntityDetailBuilder<T> destructiveMenuAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-            Consumer<T> handler) {
-        return addMenuAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), true,
-                handler);
-    }
-
-    private EntityDetailBuilder<T> addMenuAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
-            boolean destructive, Consumer<T> handler) {
-        menuActions.add(new MenuAction<>(icon, Objects.requireNonNull(label, "label must not be null"), visibleFor,
-                destructive, Objects.requireNonNull(handler, "An action needs a handler: " + label)));
-        return this;
-    }
-
-    @Override
-    public Detail<T> build() {
-        deriveBack();
-        deriveFromBean();
-        return new DetailView(new Div());
-    }
-
-    /** The back label and target come from the list when the declaration gave none. */
+    /** The back target comes from the related list route; its label belongs to this detail declaration. */
     private void deriveBack() {
         if (backLabel == null) {
-            backLabel = list.screenTitle().isBlank() ? com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Back", "entity_detail.back") : list.screenTitle();
+            backLabel = masterTitle == null || masterTitle.isBlank()
+                    ? com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Back", "entity_detail.back")
+                    : masterTitle;
         }
         if (backTarget == null) {
-            backTarget = list.listRoute();
+            backTarget = list.listViewRoute();
         }
     }
 
     /** Fills in the title, subtitle and details section from the bean when the declaration omitted them. */
     private void deriveFromBean() {
-        java.lang.reflect.Field titleField = BeanFields.titleField(list.beanType());
+        java.lang.reflect.Field titleField = BeanFields.titleField(list.entityType());
         if (title == null && titleField != null) {
             title = e -> text(BeanFields.read(e, titleField.getName()));
         }
         if (subtitle == null && titleField != null) {
-            BeanFields.editable(list.beanType()).stream()
+            BeanFields.editable(list.entityType()).stream()
                     .filter(f -> f.getType() == String.class && !f.getName().equals(titleField.getName()))
                     .findFirst().ifPresent(f -> subtitle = e -> text(BeanFields.read(e, f.getName())));
         }
@@ -445,7 +179,7 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
             shown.add(titleField.getName());
         }
         if (panels.isEmpty()) {
-            List<java.lang.reflect.Field> fields = BeanFields.editable(list.beanType()).stream()
+            List<java.lang.reflect.Field> fields = BeanFields.editable(list.entityType()).stream()
                     .filter(f -> !shown.contains(f.getName())).toList();
             panel(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Details", "entity_detail.details"), e -> {
                 KeyValueList details = Components.keyValueList().asFields();
@@ -463,14 +197,14 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
         return value == null ? "—" : String.valueOf(value);
     }
 
-    private final class DetailView implements Detail<T> {
+    private final class DetailView {
 
         private final Div host;
         private T selected;
         private boolean detailScreen;
         private boolean mobile;
 
-        DetailView(Div host) {
+        DetailView(Div host, String openId) {
             this.host = host;
             host.addClassName("app-view");
             host.setHeightFull();
@@ -478,8 +212,12 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
             if (standalone) {
                 StyleSheetSupport.require(host, "master-detail-v2.css");
             }
-            selected = list.screenPermitted() ? initial.get().orElse(null) : null;
-            detailScreen = standalone;
+            if (list.isPermitted()) {
+                // the route names the record: read it once instead of the initial one and then the named one
+                Optional<T> named = openId == null ? Optional.empty() : lookup.apply(openId);
+                selected = named.or(initial).orElse(null);
+            }
+            detailScreen = standalone || ownMaster || (openId != null && selected != null);
             mobile = ViewModeContext.getCurrent().isMobile();
             refreshHook = () -> {
                 selected = reload(selected);
@@ -494,14 +232,8 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
             });
         }
 
-        @Override
-        public Component component() {
-            return host;
-        }
-
-        @Override
-        public boolean openById(String id) {
-            if (!list.screenPermitted()) {
+        boolean openById(String id) {
+            if (!list.isPermitted()) {
                 return false;
             }
             Optional<T> found = lookup.apply(id);
@@ -511,24 +243,28 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
 
         private void render() {
             host.removeAll();
-            if (!list.screenPermitted()) {
+            if (!list.isPermitted()) {
                 // like the list: nothing is built or read for a user who may not see the entity
                 host.add(com.iyensoft.vaadin.flow.components.EmptyStates.noAccess(
                         com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("You don't have access", "entity_list.denied_title"),
                         com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
                                 "Your role doesn't include this screen. Ask an administrator if you need it.",
-                                "entity_list.denied_description"), list.screenAccessDetail()));
+                                "entity_list.denied_description"), list.accessDenialDetail()));
                 return;
             }
             if (standalone && selected == null) {
-                host.add(com.iyensoft.vaadin.flow.components.EmptyStates.noItems(
-                        com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
-                                "Record not found", "entity_detail.not_found"),
-                        com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
-                                "Open a record from its list.", "entity_detail.open_from_list")));
+                host.add(recordNotFound());
                 return;
             }
             host.add(mobile ? phone() : desktop());
+        }
+
+        private Component recordNotFound() {
+            return com.iyensoft.vaadin.flow.components.EmptyStates.noItems(
+                    com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
+                            "Record not found", "entity_detail.not_found"),
+                    com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
+                            "Open a record from its list.", "entity_detail.open_from_list"));
         }
 
         private void show(T item) {
@@ -546,6 +282,9 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
 
         private Component phone() {
             if (!detailScreen || selected == null) {
+                if (ownMaster) {
+                    return recordNotFound();
+                }
                 return list.onOpen(this::show).build();
             }
             // The same pieces as the desktop detail (header, status badges, hero, panels); native-look.css arranges them for
@@ -604,7 +343,7 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
                 if (backAction != null) {
                     backAction.run();
                 } else if (backTarget != null) {
-                    host.getUI().ifPresent(ui -> ui.navigate(backTarget));
+                    UI.getCurrent().navigate(backTarget);
                 } else if (standalone) {
                     host.getUI().ifPresent(ui -> ui.getPage().getHistory().back());
                 } else {
@@ -643,7 +382,7 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
 
         /** The item as it is stored now, or the given one when it can no longer be found. */
         private T reload(T item) {
-            return lookup.apply(String.valueOf(list.identity().apply(item))).orElse(item);
+            return lookup.apply(String.valueOf(list.identityExtractor().apply(item))).orElse(item);
         }
 
         /**
@@ -731,15 +470,23 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
                 pane.sync(selected);
                 return pane.body();
             }
-            return Components.masterDetail(list.beanType())
+            return Components.masterDetail(list.entityType())
                     .fullHeight()
                     .viewMode(ViewModeContext.getCurrent())
-                    .withUrlSync(e -> String.valueOf(list.identity().apply(e)), id -> lookup.apply(id))
+                    .withUrlSync(e -> String.valueOf(list.identityExtractor().apply(e)), id -> lookup.apply(id))
                     .withInitialItem(() -> Optional.ofNullable(selected))
                     .withAutoSelect()
-                    .withListingItemIndexProvider(list::indexOf)
-                    .master(treeSource == null ? list::master : m -> m
-                            .materialHeader(h -> h.variant(MaterialHeader.Variant.SMALL).headline(list.screenTitle()))
+                    .withListingItemIndexProvider((item, context) -> {
+                        Integer position = list.indexOf(item, context);
+                        if (position != null && (context == null || context.searchText() == null
+                                || context.searchText().isBlank())) {
+                            DefaultEntityListBuilder.markOpened(backTarget, list.identityExtractor().apply(item), position);
+                        }
+                        return position;
+                    })
+                    .master(treeSource == null ? m -> list.configureMasterPane(m, masterRow, masterTitle) : m -> m
+                            .materialHeader(h -> h.variant(MaterialHeader.Variant.SMALL)
+                                    .headline(masterTitle == null ? "" : masterTitle))
                             .tree(treeSource, treeOptions))
                     .detail(d -> d
                             .withDetailSync(pane::sync)
@@ -986,6 +733,7 @@ public class DefaultEntityDetailBuilder<T> implements EntityDetailBuilder<T> {
             void sync(T e) {
                 current = e;
                 selected = e;
+                DefaultEntityListBuilder.markOpened(backTarget, list.identityExtractor().apply(e));
                 if (!menuActions.isEmpty()) {
                     menuHolder.removeAll();
                     MenuBar bar = menuFor(e);
