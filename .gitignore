@@ -75,6 +75,7 @@ frontend/
 !iyen-core/src/main/resources/META-INF/frontend/
 iyen-core/src/main/resources/META-INF/frontend/*
 !iyen-core/src/main/resources/META-INF/frontend/workflow-diagram.js
+!iyen-core/src/main/resources/META-INF/frontend/app-side-nav.js
 package.json
 webpack.config.js
 webpack.generated.js
