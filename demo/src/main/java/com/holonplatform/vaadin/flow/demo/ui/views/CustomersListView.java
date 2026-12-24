@@ -20,7 +20,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.PageTitle;
@@ -88,7 +88,7 @@ public final class CustomersListView extends EntityListView<Customer> {
                 .chips("All", null)
                 .listing(b -> b.matrixView(5)
                         .matrixHeading(c -> c.getName() + " · " + c.getNumber())
-                        )
+                )
                 .chips("Active", CustomerModel.STATUS.eq(Customer.STATUS_ACTIVE))
                 .chips("Overdue", CustomerModel.OVERDUE_DAYS.gt(0))
                 .chips("Churn-risk", CustomerModel.STATUS.eq(Customer.STATUS_CHURN_RISK))
@@ -99,10 +99,10 @@ public final class CustomersListView extends EntityListView<Customer> {
                 .statusTones(Customer::getStatus, STATUS_TONES)
                 // Multi-select is on by default; each toolbar action is shown only to users holding its permission.
                 // Try /crm-customers?as=viewer, ?as=manager or ?as=admin.
-                .bulkAction(VaadinIcon.DOWNLOAD_ALT, "Export selected",
+                .bulkAction(LucideIcon.DOWNLOAD, "Export selected",
                             rows -> Notification.show("Exporting " + rows.size() + " customers"))
                 .requires(PERM_EXPORT)
-                .bulkAction(VaadinIcon.WARNING, "Flag churn risk", c -> !Customer.STATUS_CHURN_RISK.equals(c.getStatus()),
+                .bulkAction(LucideIcon.TRIANGLE_ALERT, "Flag churn risk", c -> !Customer.STATUS_CHURN_RISK.equals(c.getStatus()),
                             rows -> rows.forEach(c -> {
                                 c.setStatus(Customer.STATUS_CHURN_RISK);
                                 service.save(c);
@@ -130,16 +130,13 @@ public final class CustomersListView extends EntityListView<Customer> {
                                                                   c.overdue() ? c.getOverdueDays() + "d overdue" : c.getStatus(),
                                                                   c.overdue() ? AccentColor.ERROR : statusTone.apply(c),
                                                                   List.of(new EntityListBuilder.MediaMetric("Outstanding",
-                                                                                                            UIUtils.formatMoneyWhole(c.openArOrZero(), "EUR") + " outstanding",
-                                                                                                            c.overdue() ? AccentColor.ERROR : null),
-                                                                          new EntityListBuilder.MediaMetric("Open orders",
-                                                                                                            c.getOpenOrders() + (c.getOpenOrders() == 1 ? " order" : " orders")))),
+                                                                                                            UIUtils.formatMoneyWhole(c.openArOrZero(), "EUR"),
+                                                                                                            c.overdue() ? AccentColor.ERROR : null))),
                            EntityListBuilder.MediaPresentation.THUMBNAIL)
                 .sortOption("Newest", CustomerModel.CREATED_AT.desc())
                 .sortOption("Name", CustomerModel.NAME.asc())
                 .sortOption("Outstanding: high to low", CustomerModel.OPEN_AR.desc())
                 .sortOption("Recently active", CustomerModel.LAST_ACTIVITY.desc())
-                .stats(CustomersListView::portfolioSummary)
                 .build();
     }
 
@@ -168,7 +165,7 @@ public final class CustomersListView extends EntityListView<Customer> {
      */
     private static Component exportButton(CustomerService service,
                                           java.util.concurrent.atomic.AtomicReference<java.util.function.Supplier<ListFilter>> currentFilter) {
-        return Components.button().text("Export").icon(VaadinIcon.DOWNLOAD_ALT)
+        return Components.button().text("Export").icon(LucideIcon.DOWNLOAD)
                 .withClickListener(e -> openExport(service, currentFilter.get().get()))
                 .build();
     }
@@ -180,11 +177,11 @@ public final class CustomersListView extends EntityListView<Customer> {
                                                       "No filter is set. Set a filter in the list first, or turn this on to export every record", false);
         ExportDialog.builder()
                 .title("Export customers")
-                .format(ExportFormat.of("csv", "CSV", "Best for spreadsheets", VaadinIcon.FILE_TABLE, "csv",
+                .format(ExportFormat.of("csv", "CSV", "Best for spreadsheets", LucideIcon.TABLE, "csv",
                                         "text/csv", (request, out) -> writeDelimited(service, listFilter, request, out, ',')))
-                .format(ExportFormat.of("tsv", "TSV", "Tab separated text", VaadinIcon.FILE_TEXT, "tsv",
+                .format(ExportFormat.of("tsv", "TSV", "Tab separated text", LucideIcon.FILE_TEXT, "tsv",
                                         "text/tab-separated-values", (request, out) -> writeDelimited(service, listFilter, request, out, '\t')))
-                .format(ExportFormat.of("json", "JSON", "Best for developers", VaadinIcon.CODE, "json",
+                .format(ExportFormat.of("json", "JSON", "Best for developers", LucideIcon.CODE, "json",
                                         "application/json", (request, out) -> writeJson(service, listFilter, request, out)))
                 .applyFiltersOption(filterOption)
                 .applyFiltersRequired(!listFilter.isActive())
@@ -290,7 +287,7 @@ public final class CustomersListView extends EntityListView<Customer> {
         return Responsive.statRow(
                         Components.highlight("Total customers", String.valueOf(total))
                                 .details(new Span("all accounts"))
-                                .prefix(Components.iconBadge(VaadinIcon.USER.create()).build()).build(),
+                                .prefix(Components.iconBadge(LucideIcon.USER.create()).build()).build(),
                         Components.highlight("★ T1 strategic", String.valueOf(strategic))
                                 .details(new Span(String.format(java.util.Locale.ROOT, "%.1f%% of base",
                                                                 total == 0 ? 0 : strategic * 100.0 / total)))
@@ -301,20 +298,6 @@ public final class CustomersListView extends EntityListView<Customer> {
                                 .details(new Span("recurring base")).build(),
                         Components.highlight("Churn risk", String.valueOf(churn))
                                 .details(new Span("follow-ups due")).accentColor(AccentColor.WARNING).build())
-                .build();
-    }
-
-    private static Component portfolioSummary(Kpis kpis) {
-        long total = kpis.get("status", GroupedCounts.class).total();
-        long overdue = kpis.count("overdue");
-        long churn = kpis.get("status", GroupedCounts.class).of(Customer.STATUS_CHURN_RISK);
-        return Components.heroStrip().variant(HeroStrip.Variant.DARK).summary().fullWidth()
-                .cell(c -> c.header("Outstanding receivables")
-                        .content(UIUtils.formatMoneyCompact(kpis.get("openAr", BigDecimal.class), "EUR"))
-                        .footer(total + " customers / all accounts"))
-                .cell(c -> c.header("Overdue").content(String.valueOf(overdue)))
-                .cell(c -> c.header("Churn risk").content(String.valueOf(churn)))
-                .cell(c -> c.header("ARR").content(UIUtils.formatMoneyCompact(kpis.get("arr", BigDecimal.class), "EUR")))
                 .build();
     }
 

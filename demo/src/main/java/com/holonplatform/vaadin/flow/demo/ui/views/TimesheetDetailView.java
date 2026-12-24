@@ -22,7 +22,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -73,12 +73,12 @@ public final class TimesheetDetailView extends EntityDetailView<Timesheet> {
                 .panel("Notes", t -> Components.keyValueList().asFields()
                         .addItem("Note", t.getNotes() == null ? "—" : t.getNotes()))
                 .on(PhoneDetailPresentation.<Timesheet>builder()
-                    .tile(VaadinIcon.CHECK, "Approve", t -> decide(service, t, Timesheet.STATUS_APPROVED))
-                    .tile(VaadinIcon.CLOSE, "Reject", t -> decide(service, t, Timesheet.STATUS_REJECTED))
+                    .tile(LucideIcon.CHECK, "Approve", t -> decide(service, t, Timesheet.STATUS_APPROVED))
+                    .tile(LucideIcon.X, "Reject", t -> decide(service, t, Timesheet.STATUS_REJECTED))
                 .build())
 
-                .action("Reject", VaadinIcon.CLOSE, t -> decide(service, t, Timesheet.STATUS_REJECTED))
-                .action(ActionType.PRIMARY, "Approve", VaadinIcon.CHECK,
+                .action("Reject", LucideIcon.X, t -> decide(service, t, Timesheet.STATUS_REJECTED))
+                .action(ActionType.PRIMARY, "Approve", LucideIcon.CHECK,
                         t -> decide(service, t, Timesheet.STATUS_APPROVED));
     }
 

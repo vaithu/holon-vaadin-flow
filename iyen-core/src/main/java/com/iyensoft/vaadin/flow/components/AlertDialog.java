@@ -29,8 +29,8 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
@@ -64,7 +64,7 @@ import java.util.function.BooleanSupplier;
  * AlertDialog.builder()
  *     .title("Are you absolutely sure?")
  *     .description("This action cannot be undone. This will permanently delete your account.")
- *     .headerIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE)
+ *     .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE)
  *     .size(AlertDialog.Size.LG)
  *     .cancelText("Cancel")
  *     .confirmText("Yes, delete account")
@@ -314,7 +314,7 @@ public class AlertDialog extends Dialog {
 
     private Button closeButton() {
         if (closeButton == null) {
-            closeButton = Components.button().icon(VaadinIcon.CLOSE)
+            closeButton = Components.button().icon(LucideIcon.X)
                     .styleName("alert-dialog__close-btn")
                     .ariaLabel(LocalizationProvider.localize("Close", "alert_dialog.close_aria"))
                     .withClickListener(e -> close()).build();
@@ -354,7 +354,7 @@ public class AlertDialog extends Dialog {
      * <pre>{@code
      * AlertDialog.builder()
      *     .title("Delete account?")
-     *     .headerIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE)
+     *     .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE)
      *     .variant(Alert.Variant.DESTRUCTIVE)
      *     .onConfirm(() -> accountService.delete(currentUser))
      *     .open();
@@ -483,7 +483,7 @@ public class AlertDialog extends Dialog {
      */
     public void setLoading(boolean loading) {
         if (loading) {
-            Icon spinner = new Icon(VaadinIcon.REFRESH);
+            SvgIcon spinner = LucideIcon.REFRESH_CW.create();
             spinner.addClassName("alert-dialog__spinner");
             this.actionButton.setIcon(spinner);
             this.actionButton.addClassName("alert-dialog__action--loading");

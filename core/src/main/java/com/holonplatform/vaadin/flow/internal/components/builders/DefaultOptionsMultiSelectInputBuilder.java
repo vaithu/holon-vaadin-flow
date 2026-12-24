@@ -68,6 +68,7 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		implements OptionsMultiSelectInputBuilder<T, ITEM> {
 
 	protected final DefaultHasLabelConfigurator<CheckboxGroup<ITEM>> labelConfigurator;
+		protected final DefaultHasHelperTextConfigurator<CheckboxGroup<ITEM>> helperTextConfigurator;
 
 	protected final List<SelectionListener<T>> selectionListeners = new ArrayList<>();
 
@@ -101,6 +102,8 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		labelConfigurator = new DefaultHasLabelConfigurator<>(getComponent(), label -> {
 			getComponent().setLabel(label);
 		}, this);
+		helperTextConfigurator = new DefaultHasHelperTextConfigurator<>(getComponent(), getComponent()::setHelperText,
+				this);
 	}
 
 	protected Class<? extends T> getType() {
@@ -375,6 +378,24 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		return getConfigurator();
 	}
 
+	@Override
+	public OptionsMultiSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public OptionsMultiSelectInputBuilder<T, ITEM> helperText(String helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public OptionsMultiSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+		helperTextConfigurator.helperComponent(component);
+		return getConfigurator();
+	}
+
 	// ------- extended builders
 
 	static class DefaultValidatableOptionsMultiSelectInputBuilder<T, ITEM>
@@ -636,6 +657,24 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		@Override
 		public ValidatableOptionsMultiSelectInputBuilder<T, ITEM> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsMultiSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsMultiSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsMultiSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -1098,6 +1137,24 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		}
 
 		@Override
+		public DatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
+		@Override
 		public <A> DatastoreOptionsMultiSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
 				SerializableFunction<Input<Set<T>>, A> adapter) {
 			builder.withAdapter(type, adapter);
@@ -1427,6 +1484,24 @@ public class DefaultOptionsMultiSelectInputBuilder<T, ITEM> extends
 		@Override
 		public ValidatableDatastoreOptionsMultiSelectInputBuilder<T, ITEM> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsMultiSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 

@@ -6,11 +6,10 @@ import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -61,15 +60,15 @@ public class SideNavDemoView extends Div {
         // so .build() must be called on the typed builder reference.
         var builder = SideNavBuilder.create().label("Platform");
 
-        builder.withNavItem("Playground", "/playground", VaadinIcon.ROCKET.create())
+        builder.withNavItem("Playground", "/playground", LucideIcon.ROCKET.create())
                 .expanded(true)
                 .withSubNavItem("History",  "/history")
                 .withSubNavItem("Starred",  "/starred")
                 .withSubNavItem("Settings", "/playground/settings")
                 .add();
-        builder.withNavItem("Models",        "/models",        VaadinIcon.CLUSTER.create()).add();
-        builder.withNavItem("Documentation", "/documentation", VaadinIcon.BOOK.create()).add();
-        builder.withNavItem("Settings",      "/settings",      VaadinIcon.COG.create()).add();
+        builder.withNavItem("Models",        "/models",        LucideIcon.NETWORK.create()).add();
+        builder.withNavItem("Documentation", "/documentation", LucideIcon.BOOK.create()).add();
+        builder.withNavItem("Settings",      "/settings",      LucideIcon.COG.create()).add();
 
         return new DemoExample("Basic — group label + icons + nested items", wrap(builder.build()), """
                 // label("Platform") renders a small uppercase section header.
@@ -78,15 +77,15 @@ public class SideNavDemoView extends Div {
                 // Hover, active, and child-item colours come entirely from menu.css.
                 var builder = SideNavBuilder.create().label("Platform");
 
-                builder.withNavItem("Playground", "/playground", VaadinIcon.ROCKET.create())
+                builder.withNavItem("Playground", "/playground", LucideIcon.ROCKET.create())
                     .expanded(true)
                     .withSubNavItem("History",  "/history")
                     .withSubNavItem("Starred",  "/starred")
                     .withSubNavItem("Settings", "/playground/settings")
                     .add();
-                builder.withNavItem("Models",        "/models",        VaadinIcon.CLUSTER.create()).add();
-                builder.withNavItem("Documentation", "/documentation", VaadinIcon.BOOK.create()).add();
-                builder.withNavItem("Settings",      "/settings",      VaadinIcon.COG.create()).add();
+                builder.withNavItem("Models",        "/models",        LucideIcon.NETWORK.create()).add();
+                builder.withNavItem("Documentation", "/documentation", LucideIcon.BOOK.create()).add();
+                builder.withNavItem("Settings",      "/settings",      LucideIcon.COG.create()).add();
 
                 var nav = builder.build();
                 """);
@@ -103,18 +102,18 @@ public class SideNavDemoView extends Div {
                 .label("Navigation")
                 .withSearch("Search menu…");
 
-        builder.withNavItem("Dashboard",    "/dashboard",    VaadinIcon.DASHBOARD.create()).add();
-        builder.withNavItem("Analytics",    "/analytics",    VaadinIcon.CHART.create())
+        builder.withNavItem("Dashboard",    "/dashboard",    LucideIcon.LAYOUT_DASHBOARD.create()).add();
+        builder.withNavItem("Analytics",    "/analytics",    LucideIcon.CHART_NO_AXES_COLUMN.create())
                 .withSubNavItem("Reports",    "/analytics/reports")
                 .withSubNavItem("Metrics",    "/analytics/metrics")
                 .withSubNavItem("Forecasts",  "/analytics/forecasts")
                 .add();
-        builder.withNavItem("Integrations", "/integrations", VaadinIcon.CONNECT.create())
+        builder.withNavItem("Integrations", "/integrations", LucideIcon.LINK.create())
                 .withSubNavItem("Webhooks",   "/integrations/webhooks")
                 .withSubNavItem("OAuth Apps", "/integrations/oauth")
                 .add();
-        builder.withNavItem("Team",     "/team",     VaadinIcon.GROUP.create()).add();
-        builder.withNavItem("Settings", "/settings", VaadinIcon.COG.create()).add();
+        builder.withNavItem("Team",     "/team",     LucideIcon.GROUP.create()).add();
+        builder.withNavItem("Settings", "/settings", LucideIcon.COG.create()).add();
 
         return new DemoExample("withSearch() — recursive item filter as you type", builder.buildWrapper(), """
                 // withSearch("placeholder") enables the TextField above the SideNav.
@@ -126,8 +125,8 @@ public class SideNavDemoView extends Div {
                     .label("Navigation")
                     .withSearch("Search menu…");
 
-                builder.withNavItem("Dashboard", "/dashboard", VaadinIcon.DASHBOARD.create()).add();
-                builder.withNavItem("Analytics", "/analytics", VaadinIcon.CHART.create())
+                builder.withNavItem("Dashboard", "/dashboard", LucideIcon.LAYOUT_DASHBOARD.create()).add();
+                builder.withNavItem("Analytics", "/analytics", LucideIcon.CHART_NO_AXES_COLUMN.create())
                     .withSubNavItem("Reports",   "/analytics/reports")
                     .withSubNavItem("Metrics",   "/analytics/metrics")
                     .withSubNavItem("Forecasts", "/analytics/forecasts")
@@ -149,12 +148,12 @@ public class SideNavDemoView extends Div {
                 .label("Workspace")
                 .withCollapse();
 
-        builder.withNavItem("Home",      "/home",      VaadinIcon.HOME.create()).add();
-        builder.withNavItem("Projects",  "/projects",  VaadinIcon.FOLDER.create()).add();
-        builder.withNavItem("Calendar",  "/calendar",  VaadinIcon.CALENDAR.create()).add();
-        builder.withNavItem("Inbox",     "/inbox",     VaadinIcon.ENVELOPE.create()).add();
-        builder.withNavItem("Reports",   "/reports",   VaadinIcon.LINE_CHART.create()).add();
-        builder.withNavItem("Settings",  "/settings",  VaadinIcon.COG.create()).add();
+        builder.withNavItem("Home",      "/home",      LucideIcon.HOME.create()).add();
+        builder.withNavItem("Projects",  "/projects",  LucideIcon.FOLDER.create()).add();
+        builder.withNavItem("Calendar",  "/calendar",  LucideIcon.CALENDAR.create()).add();
+        builder.withNavItem("Inbox",     "/inbox",     LucideIcon.MAIL.create()).add();
+        builder.withNavItem("Reports",   "/reports",   LucideIcon.LINE_CHART.create()).add();
+        builder.withNavItem("Settings",  "/settings",  LucideIcon.COG.create()).add();
 
         return new DemoExample("withCollapse() — icon-only rail on collapse", builder.buildWrapper(), """
                 // withCollapse() appends a chevron Button at the bottom of the wrapper.
@@ -169,8 +168,8 @@ public class SideNavDemoView extends Div {
                     .label("Workspace")
                     .withCollapse();
 
-                builder.withNavItem("Home",     "/home",     VaadinIcon.HOME.create()).add();
-                builder.withNavItem("Projects", "/projects", VaadinIcon.FOLDER.create()).add();
+                builder.withNavItem("Home",     "/home",     LucideIcon.HOME.create()).add();
+                builder.withNavItem("Projects", "/projects", LucideIcon.FOLDER.create()).add();
                 // … more items …
 
                 var wrapper = builder.buildWrapper();
@@ -189,15 +188,15 @@ public class SideNavDemoView extends Div {
                 .withSearch("Search menu…")
                 .withCollapse();
 
-        builder.withNavItem("Playground", "/playground", VaadinIcon.ROCKET.create())
+        builder.withNavItem("Playground", "/playground", LucideIcon.ROCKET.create())
                 .expanded(true)
                 .withSubNavItem("History",  "/playground/history")
                 .withSubNavItem("Starred",  "/playground/starred")
                 .withSubNavItem("Settings", "/playground/settings")
                 .add();
-        builder.withNavItem("Models",        "/models",        VaadinIcon.CLUSTER.create()).add();
-        builder.withNavItem("Documentation", "/documentation", VaadinIcon.BOOK.create()).add();
-        builder.withNavItem("Settings",      "/settings",      VaadinIcon.COG.create()).add();
+        builder.withNavItem("Models",        "/models",        LucideIcon.NETWORK.create()).add();
+        builder.withNavItem("Documentation", "/documentation", LucideIcon.BOOK.create()).add();
+        builder.withNavItem("Settings",      "/settings",      LucideIcon.COG.create()).add();
 
         return new DemoExample("Full-featured — label + icons + search + collapse", builder.buildWrapper(), """
                 // Combine withSearch() and withCollapse() freely — they compose independently.
@@ -210,15 +209,15 @@ public class SideNavDemoView extends Div {
                     .withSearch("Search menu…")
                     .withCollapse();
 
-                builder.withNavItem("Playground", "/playground", VaadinIcon.ROCKET.create())
+                builder.withNavItem("Playground", "/playground", LucideIcon.ROCKET.create())
                     .expanded(true)
                     .withSubNavItem("History",  "/playground/history")
                     .withSubNavItem("Starred",  "/playground/starred")
                     .withSubNavItem("Settings", "/playground/settings")
                     .add();
-                builder.withNavItem("Models",        "/models",        VaadinIcon.CLUSTER.create()).add();
-                builder.withNavItem("Documentation", "/documentation", VaadinIcon.BOOK.create()).add();
-                builder.withNavItem("Settings",      "/settings",      VaadinIcon.COG.create()).add();
+                builder.withNavItem("Models",        "/models",        LucideIcon.NETWORK.create()).add();
+                builder.withNavItem("Documentation", "/documentation", LucideIcon.BOOK.create()).add();
+                builder.withNavItem("Settings",      "/settings",      LucideIcon.COG.create()).add();
 
                 var wrapper = builder.buildWrapper();
                 """);

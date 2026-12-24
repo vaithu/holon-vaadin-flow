@@ -4,18 +4,16 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -136,9 +134,9 @@ public class MaterialHeaderDemoView extends Div {
                         .viewMode(mode) // ViewMode.DESKTOP or ViewMode.MOBILE
                         .headline("Invoices")
                         .trailing(
-                                new Button("Export", VaadinIcon.DOWNLOAD_ALT.create()),
-                                new Button("Share", VaadinIcon.SHARE.create()),
-                                new Button("Edit", VaadinIcon.EDIT.create()))
+                                new Button("Export", LucideIcon.DOWNLOAD.create()),
+                                new Button("Share", LucideIcon.SHARE.create()),
+                                new Button("Edit", LucideIcon.EDIT.create()))
                         .build();
 
                 // desktop: three buttons with icons
@@ -152,11 +150,11 @@ public class MaterialHeaderDemoView extends Div {
                 .viewMode(mode)
                 .headline("Invoices")
                 .trailing(
-                        new Button("Export", VaadinIcon.DOWNLOAD_ALT.create(),
+                        new Button("Export", LucideIcon.DOWNLOAD.create(),
                                 e -> Notification.show("Export requested")),
-                        new Button("Share", VaadinIcon.SHARE.create(),
+                        new Button("Share", LucideIcon.SHARE.create(),
                                 e -> Notification.show("Share requested")),
-                        new Button("Edit", VaadinIcon.EDIT.create(),
+                        new Button("Edit", LucideIcon.EDIT.create(),
                                 e -> Notification.show("Edit requested")))
                 .build();
     }

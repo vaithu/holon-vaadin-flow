@@ -22,7 +22,7 @@ import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -54,7 +54,7 @@ public final class CustomersDetailView extends EntityDetailView<Customer> {
                         .defaultSort(CustomerModel.CREATED_AT, QuerySort.SortDirection.DESCENDING)
                         .idOf(Customer::getId)
                         .searchPrompt("Search by name, VAT, city, contact…")
-                        .masterTitle("Customers", () -> Components.button().icon(VaadinIcon.PLUS)
+                        .masterTitle("Customers", () -> Components.button().icon(LucideIcon.PLUS)
                                 .text("New")
                                 .tertiary().ariaLabel("New customer").build())
                         .masterRow(c -> new MasterRow(c.getName(), c.getNumber() + " · " + c.getCity(),
@@ -67,6 +67,7 @@ public final class CustomersDetailView extends EntityDetailView<Customer> {
                         .chips("Overdue", CustomerModel.OVERDUE_DAYS.gt(0))
                         .chips("Churn-risk", CustomerModel.STATUS.eq(Customer.STATUS_CHURN_RISK)))
                 .backLinkLabel("Customers", CustomersListView.class)
+                .collapsibleMaster()
                 .entityLookup(id -> service.findById(Long.parseLong(id)))
                 .initialEntity(service::findFirst)
                 .detailContent(d -> d
@@ -84,14 +85,14 @@ public final class CustomersDetailView extends EntityDetailView<Customer> {
                         .panel("Account", CustomersDetailView::account)
                         .panel("Financials", CustomersDetailView::financials)
                         .on(PhoneDetailPresentation.<Customer>builder()
-                                .tile(VaadinIcon.FILE_TEXT, "New quote",
+                                .tile(LucideIcon.FILE_TEXT, "New quote",
                                         c -> UI.getCurrent().navigate(QuotationsFormView.class))
                                 .build())
                         .on(DesktopDetailPresentation.<Customer>builder()
-                                .iconAction(VaadinIcon.PRINT, "Print",
+                                .iconAction(LucideIcon.PRINTER, "Print",
                                         c -> UI.getCurrent().getPage().executeJs("window.print()"))
                                 .build())
-                        .action(ActionType.PRIMARY, "New quote", VaadinIcon.FILE_TEXT,
+                        .action(ActionType.PRIMARY, "New quote", LucideIcon.FILE_TEXT,
                                 c -> UI.getCurrent().navigate(QuotationsFormView.class)));
     }
 

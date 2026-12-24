@@ -5,17 +5,13 @@ import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
 import com.iyensoft.vaadin.flow.components.Components;
-import com.iyensoft.vaadin.flow.components.MaterialHeader;
-import com.iyensoft.vaadin.flow.components.PanelVariant;
 import com.iyensoft.vaadin.flow.components.builders.FormStepCardConfigurator;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
-import com.iyensoft.vaadin.flow.components.builders.MaterialHeaderBuilder;
 import com.iyensoft.vaadin.flow.components.builders.PanelConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.shared.HasTooltip;
 

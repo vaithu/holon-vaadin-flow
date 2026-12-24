@@ -4,7 +4,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.utils.Color;
 import com.iyensoft.vaadin.flow.components.Footer;
 import com.vaadin.flow.component.button.Button;

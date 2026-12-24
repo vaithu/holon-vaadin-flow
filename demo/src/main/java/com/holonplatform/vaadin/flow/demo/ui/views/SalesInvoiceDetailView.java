@@ -22,7 +22,7 @@ import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -98,7 +98,7 @@ public final class SalesInvoiceDetailView extends EntityDetailView<SalesInvoice>
                 .tab("Line items", i -> lines.viewer(DocumentLineService.context(DocumentLine.INVOICE,
                         i.getCountry(), i.getPlaceOfSupply(), i.getCustomerName(), i.getIssueDate()),
                         service.lines(i.getNumber())))
-                .on(DesktopDetailPresentation.<SalesInvoice>builder().iconAction(VaadinIcon.PRINT, "Print", i -> UI.getCurrent().getPage().executeJs("window.print()")).build());
+                .on(DesktopDetailPresentation.<SalesInvoice>builder().iconAction(LucideIcon.PRINTER, "Print", i -> UI.getCurrent().getPage().executeJs("window.print()")).build());
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * The phone presentation of an entity detail: a row of quick-action tiles under the header.
@@ -36,12 +36,12 @@ public final class PhoneDetailPresentation<T> implements DetailPresentation<T> {
         private Builder() {
         }
 
-        public Builder<T> tile(VaadinIcon icon, String label, Consumer<T> handler) {
+        public Builder<T> tile(LucideIcon icon, String label, Consumer<T> handler) {
             options.add(detail -> detail.tile(icon, label, handler));
             return this;
         }
 
-        public Builder<T> tile(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+        public Builder<T> tile(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
             options.add(detail -> detail.tile(icon, label, visibleFor, handler));
             return this;
         }

@@ -21,7 +21,7 @@ import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Default {@link MobileTabBarBuilder} implementation.
@@ -41,8 +41,8 @@ public class DefaultMobileTabBarBuilder implements MobileTabBarBuilder {
     }
 
     @Override
-    public MobileTabBarBuilder tab(VaadinIcon icon, String label, boolean active, Runnable onClick) {
-        Span pill = new Span(new Icon(icon));
+    public MobileTabBarBuilder tab(LucideIcon icon, String label, boolean active, Runnable onClick) {
+        Span pill = new Span(icon.create());
         pill.addClassName("md-tabbar__icon");
         Div tab = new Div(pill, new Span(label));
         tab.addClassName("md-tabbar__tab");
@@ -57,7 +57,7 @@ public class DefaultMobileTabBarBuilder implements MobileTabBarBuilder {
     }
 
     @Override
-    public MobileTabBarBuilder tab(VaadinIcon icon, Localizable label, boolean active, Runnable onClick) {
+    public MobileTabBarBuilder tab(LucideIcon icon, Localizable label, boolean active, Runnable onClick) {
         return tab(icon, MobileDetail.text(label), active, onClick);
     }
 

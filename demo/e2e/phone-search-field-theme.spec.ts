@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const ANDROID_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
-const brands = ['acme', 'agentpay', 'enterprise', 'finexy', 'gradient', 'inter', 'lime', 'payvora',
-  'premium-blue', 'tailadmin', 'velora'];
+const brands = ['acme', 'agentpay', 'finexy', 'lime', 'payvora'];
 
 test.use({ viewport: { width: 390, height: 844 }, userAgent: ANDROID_UA, isMobile: true, hasTouch: true });
 

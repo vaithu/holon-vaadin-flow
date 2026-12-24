@@ -22,7 +22,9 @@ import jakarta.validation.constraints.Size;
 
 /** An invoice received from a supplier, the bean behind the Invoices list, detail and new views. */
 @Entity(name = "invoice")
-@Table(name = "invoice", indexes = @Index(name = "idx_invoice_number", columnList = "number"))
+@Table(name = "invoice", indexes = { @Index(name = "idx_invoice_number", columnList = "number"),
+        @Index(name = "idx_invoice_number_id", columnList = "number, id"),
+        @Index(name = "idx_invoice_status", columnList = "status") })
 public class Invoice {
 
     public static final String STATUS_DRAFT = "Draft";

@@ -18,7 +18,7 @@ package com.iyensoft.vaadin.flow.components;
 import com.holonplatform.vaadin.flow.components.events.ClickEvent;
 import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -29,8 +29,8 @@ import java.io.Serializable;
  * pattern (a "speed-dial" of related actions revealed from the main FAB).
  *
  * <pre>{@code
- * FabMenuItem.of(VaadinIcon.EDIT, "Compose", e -> compose());
- * FabMenuItem.of(VaadinIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> takePhoto());
+ * FabMenuItem.of(LucideIcon.EDIT, "Compose", e -> compose());
+ * FabMenuItem.of(LucideIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> takePhoto());
  * }</pre>
  *
  * @see FabMenu
@@ -40,7 +40,7 @@ public class FabMenuItem implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final VaadinIcon icon;
+    private final LucideIcon icon;
     private final String label;
     private final Fab.Color color;
     private final ClickEventListener<Button, ClickEvent<Button>> clickListener;
@@ -53,7 +53,7 @@ public class FabMenuItem implements Serializable {
      * @param label         the item label, shown next to the icon
      * @param clickListener the action to run when the item is selected (may be null)
      */
-    public FabMenuItem(VaadinIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> clickListener) {
+    public FabMenuItem(LucideIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> clickListener) {
         this(icon, label, null, clickListener);
     }
 
@@ -65,7 +65,7 @@ public class FabMenuItem implements Serializable {
      * @param color         the item color ({@code null} = {@link Fab.Color#SURFACE})
      * @param clickListener the action to run when the item is selected (may be null)
      */
-    public FabMenuItem(VaadinIcon icon, String label, Fab.Color color,
+    public FabMenuItem(LucideIcon icon, String label, Fab.Color color,
             ClickEventListener<Button, ClickEvent<Button>> clickListener) {
         this.icon = icon;
         this.label = label;
@@ -81,7 +81,7 @@ public class FabMenuItem implements Serializable {
      * @param clickListener the action to run when the item is selected (may be null)
      * @return a new {@link FabMenuItem}
      */
-    public static FabMenuItem of(VaadinIcon icon, String label,
+    public static FabMenuItem of(LucideIcon icon, String label,
             ClickEventListener<Button, ClickEvent<Button>> clickListener) {
         return new FabMenuItem(icon, label, clickListener);
     }
@@ -95,7 +95,7 @@ public class FabMenuItem implements Serializable {
      * @param clickListener the action to run when the item is selected (may be null)
      * @return a new {@link FabMenuItem}
      */
-    public static FabMenuItem of(VaadinIcon icon, String label, Fab.Color color,
+    public static FabMenuItem of(LucideIcon icon, String label, Fab.Color color,
             ClickEventListener<Button, ClickEvent<Button>> clickListener) {
         return new FabMenuItem(icon, label, color, clickListener);
     }
@@ -105,7 +105,7 @@ public class FabMenuItem implements Serializable {
      *
      * @return the icon
      */
-    public VaadinIcon getIcon() {
+    public LucideIcon getIcon() {
         return icon;
     }
 

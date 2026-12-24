@@ -11,7 +11,7 @@ import com.iyensoft.vaadin.flow.components.GridToolbar;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
@@ -45,11 +45,11 @@ public abstract class AbstractGridToolbarConfigurator<C extends GridToolbarConfi
     @Override public C selectedCount(int count) { getComponent().setSelectedCount(count); return getConfigurator(); }
     @Override public C clearSelection(Runnable action) { getComponent().setClearSelectionAction(action); return getConfigurator(); }
     @Override public C bulkAction(Localizable label, Runnable action) { getComponent().addBulkAction(label, action); return getConfigurator(); }
-    @Override public C bulkAction(VaadinIcon icon, Localizable label, Runnable action) { getComponent().addBulkAction(icon, label, action); return getConfigurator(); }
-    @Override public C bulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
-    @Override public C destructiveBulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
+    @Override public C bulkAction(LucideIcon icon, Localizable label, Runnable action) { getComponent().addBulkAction(icon, label, action); return getConfigurator(); }
+    @Override public C bulkAction(LucideIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
+    @Override public C destructiveBulkAction(LucideIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, enabledWhen, action); return getConfigurator(); }
     @Override public C destructiveBulkAction(Localizable label, Runnable action) { getComponent().addDestructiveBulkAction(label, action); return getConfigurator(); }
-    @Override public C destructiveBulkAction(VaadinIcon icon, Localizable label, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, action); return getConfigurator(); }
+    @Override public C destructiveBulkAction(LucideIcon icon, Localizable label, Runnable action) { getComponent().addDestructiveBulkAction(icon, label, action); return getConfigurator(); }
 
     @Override public C optionsMenu(boolean enable) {
         if (enable) {

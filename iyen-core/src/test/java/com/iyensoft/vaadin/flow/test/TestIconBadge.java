@@ -2,7 +2,7 @@ package com.iyensoft.vaadin.flow.test;
 
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.IconBadge;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,7 +11,7 @@ class TestIconBadge {
 
     @Test
     void constructor_defaultVariant_doesNotAddModifierClass() {
-        IconBadge badge = new IconBadge(VaadinIcon.INFO_CIRCLE, Alert.Variant.DEFAULT);
+        IconBadge badge = new IconBadge(LucideIcon.CIRCLE_HELP, Alert.Variant.DEFAULT);
 
         assertNull(badge.getVariant());
         assertTrue(badge.getClassNames().contains("icon-badge"));
@@ -21,7 +21,7 @@ class TestIconBadge {
 
     @Test
     void setVariant_replacesPreviousModifierClass() {
-        IconBadge badge = new IconBadge(VaadinIcon.INFO_CIRCLE, Alert.Variant.WARNING);
+        IconBadge badge = new IconBadge(LucideIcon.CIRCLE_HELP, Alert.Variant.WARNING);
 
         badge.setVariant(Alert.Variant.SUCCESS);
 
@@ -32,7 +32,7 @@ class TestIconBadge {
 
     @Test
     void setVariant_null_clearsModifierClass() {
-        IconBadge badge = new IconBadge(VaadinIcon.INFO_CIRCLE, Alert.Variant.INFO);
+        IconBadge badge = new IconBadge(LucideIcon.CIRCLE_HELP, Alert.Variant.INFO);
 
         badge.setVariant(null);
 
@@ -42,7 +42,7 @@ class TestIconBadge {
 
     @Test
     void setText_addsTextSlotAndKeepsIconBadgeVisible() {
-        IconBadge badge = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO).build();
+        IconBadge badge = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO).build();
 
         badge.setText("Draft");
 
@@ -53,7 +53,7 @@ class TestIconBadge {
 
     @Test
     void setText_updatesText_andClearTextRestoresIconOnlyMode() {
-        IconBadge badge = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO).build();
+        IconBadge badge = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO).build();
 
         badge.setText("Draft");
         badge.setText("Published");
@@ -66,7 +66,7 @@ class TestIconBadge {
 
     @Test
     void builder_and_fluent_text_api_work_together() {
-        IconBadge badge = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.SM, "Draft").build();
+        IconBadge badge = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.SM, "Draft").build();
 
         assertEquals("Draft", badge.getText());
         assertTrue(badge.hasText());
@@ -80,8 +80,8 @@ class TestIconBadge {
 
     @Test
     void pill_text_mode_keeps_compact_and_spacious_size_presets() {
-        IconBadge compact = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
-        IconBadge spacious = IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
+        IconBadge compact = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
+        IconBadge spacious = IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
 
         assertEquals(IconBadge.Size.XS, compact.getBadgeSize());
         assertEquals(IconBadge.Size.XL, spacious.getBadgeSize());
@@ -101,8 +101,8 @@ class TestIconBadge {
 
     @Test
     void size_preset_roundTrips_for_new_variants() {
-        IconBadge xs = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.XS).build();
-        IconBadge xl = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.XL).build();
+        IconBadge xs = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XS).build();
+        IconBadge xl = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XL).build();
 
         assertEquals(IconBadge.Size.XS, xs.getBadgeSize());
         assertTrue(xs.getClassNames().contains("icon-badge--xs"));

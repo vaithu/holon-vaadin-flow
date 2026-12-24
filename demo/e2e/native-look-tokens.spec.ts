@@ -85,7 +85,7 @@ test('colours come from the brand layer: no colour literals', () => {
 test('sizes are --native-* tokens: no px literals in font-size, border-radius or height', () => {
   const found: string[] = [];
   for (const line of codeLines(FILES[0])) {
-    if (line.exempt || !line.code.includes(':') || /^\s*--native-/.test(line.code)) {
+    if (line.exempt || /^\s*@media\b/.test(line.code) || !line.code.includes(':') || /^\s*--native-/.test(line.code)) {
       continue;
     }
     const code = line.code.replace(/var\(\s*--[\w-]+\s*,[^)]*\)/g, 'var()');

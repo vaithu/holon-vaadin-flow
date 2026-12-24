@@ -62,7 +62,8 @@ flowchart LR
 8. **Emit**: `scenario.js` with executor choice (`per-vu-iterations` or `ramping-vus` via env) and thresholds.
 
 k6 resets the cookie jar per iteration, so each iteration is a new browser-like session: anonymous visit → login →
-work → logout.
+work → logout. This models journeys, not held users: for "N users connected at once" use one UI per VU with
+`noCookiesReset` (see [lessons-learnt.md](lessons-learnt.md)).
 
 ## Design decisions
 

@@ -7,11 +7,10 @@ import com.iyensoft.vaadin.flow.components.IconBadge;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -57,27 +56,27 @@ public class IconBadgeDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack","demo-stack--row");
 
-        row.add(IconBadge.builder(VaadinIcon.CIRCLE.create()).build());
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build());
-        row.add(IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO).build());
-        row.add(IconBadge.builder(VaadinIcon.WARNING.create(), Alert.Variant.WARNING).build());
-        row.add(IconBadge.builder(VaadinIcon.CLOSE_CIRCLE.create(), Alert.Variant.DESTRUCTIVE).build());
+        row.add(IconBadge.builder(LucideIcon.CIRCLE.create()).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build());
+        row.add(IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO).build());
+        row.add(IconBadge.builder(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.WARNING).build());
+        row.add(IconBadge.builder(LucideIcon.CIRCLE_X.create(), Alert.Variant.DESTRUCTIVE).build());
 
         return new DemoExample("Semantic Variants", row, """
                 // Neutral (no variant)
-                IconBadge.builder(VaadinIcon.CIRCLE.create()).build();
+                IconBadge.builder(LucideIcon.CIRCLE.create()).build();
 
                 // Success
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build();
 
                 // Info
-                IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO).build();
+                IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO).build();
 
                 // Warning
-                IconBadge.builder(VaadinIcon.WARNING.create(), Alert.Variant.WARNING).build();
+                IconBadge.builder(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.WARNING).build();
 
                 // Destructive
-                IconBadge.builder(VaadinIcon.CLOSE_CIRCLE.create(), Alert.Variant.DESTRUCTIVE).build();
+                IconBadge.builder(LucideIcon.CIRCLE_X.create(), Alert.Variant.DESTRUCTIVE).build();
                 """);
     }
 
@@ -85,27 +84,27 @@ public class IconBadgeDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack","demo-stack--row","demo-stack--align-center");
 
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XS).build());
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.SM).build());
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.DEFAULT).build());
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.LG).build());
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XS).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.SM).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.DEFAULT).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.LG).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL).build());
 
         return new DemoExample("Size Presets", row, """
                 // XS  — 1.75 rem / 28 px — dense inline chips
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XS).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XS).build();
 
                 // SM  — 2 rem / 32 px — compact, for inline / list use
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.SM).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.SM).build();
 
                 // DEFAULT — 2.75 rem / 44 px — matches AlertDialog header icon
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.DEFAULT).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.DEFAULT).build();
 
                 // LG  — 3.5 rem / 56 px — hero / empty-state use
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.LG).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.LG).build();
 
                 // XL  — 4.5 rem / 72 px — large status / dashboard use
-                IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL).build();
+                IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL).build();
                 """);
     }
 
@@ -114,31 +113,31 @@ public class IconBadgeDemoView extends Div {
         row.addClassNames("demo-stack","demo-stack--row");
 
         // builder() — bare neutral
-        row.add(IconBadge.builder(VaadinIcon.CIRCLE.create()).build());
+        row.add(IconBadge.builder(LucideIcon.CIRCLE.create()).build());
 
         // builder(icon, variant)
-        row.add(IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build());
+        row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build());
 
         // builder(icon, variant, size) — LG
-        row.add(IconBadge.builder(VaadinIcon.TRUCK.create(), Alert.Variant.WARNING, IconBadge.Size.LG).build());
+        row.add(IconBadge.builder(LucideIcon.TRUCK.create(), Alert.Variant.WARNING, IconBadge.Size.LG).build());
 
         // full chain
-        row.add(IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.SM).build());
+        row.add(IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.SM).build());
 
         return new DemoExample("Builder API", row, """
                 // Neutral badge via full chain
-                IconBadge badge = IconBadge.builder(VaadinIcon.CIRCLE.create()).build();
+                IconBadge badge = IconBadge.builder(LucideIcon.CIRCLE.create()).build();
 
                 // Shortest — icon + variant
-                IconBadge success = IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
+                IconBadge success = IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
                     .build();
 
                 // Icon + variant + explicit size
-                IconBadge lg = IconBadge.builder(VaadinIcon.TRUCK.create(), Alert.Variant.WARNING, IconBadge.Size.LG)
+                IconBadge lg = IconBadge.builder(LucideIcon.TRUCK.create(), Alert.Variant.WARNING, IconBadge.Size.LG)
                     .build();
 
                 // Full fluent chain
-                IconBadge info = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.SM).build();
+                IconBadge info = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.SM).build();
                 """);
     }
 
@@ -146,10 +145,10 @@ public class IconBadgeDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        var compactPill = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
+        var compactPill = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
         compactPill.text("Ready");
 
-        var spaciousPill = IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
+        var spaciousPill = IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
         spaciousPill.text("Published");
 
         row.add(compactPill);
@@ -158,10 +157,10 @@ public class IconBadgeDemoView extends Div {
         row.add(new Paragraph("Spacious pill: " + spaciousPill.getBadgeSize()));
 
         return new DemoExample("Text label — setText / update later", row, """
-                IconBadge compact = IconBadge.builder(VaadinIcon.INFO_CIRCLE.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
+                IconBadge compact = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
                 compact.text("Ready");
 
-                IconBadge spacious = IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
+                IconBadge spacious = IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XL, "Published").build();
                 spacious.text("Published");
 
                 // Clear and re-apply when needed
@@ -175,29 +174,29 @@ public class IconBadgeDemoView extends Div {
     }
 
     private DemoExample mutationExample() {
-        var badge = IconBadge.builder(VaadinIcon.CIRCLE.create(), null, IconBadge.Size.DEFAULT).build();
+        var badge = IconBadge.builder(LucideIcon.CIRCLE.create(), null, IconBadge.Size.DEFAULT).build();
 
         // Cycle through variants on each click (demo: show all states without buttons)
         // We demonstrate the API by building five mutated states side-by-side.
         var row = new Div();
         row.addClassNames("demo-stack","demo-stack--row");
 
-        var b1 = IconBadge.builder(VaadinIcon.STAR.create(), Alert.Variant.INFO).build();
+        var b1 = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO).build();
         b1.setBadgeSize(IconBadge.Size.LG);
         row.add(b1);
 
-        var b2 = IconBadge.builder(VaadinIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
+        var b2 = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
         b2.setVariant(Alert.Variant.WARNING);
         row.add(b2);
 
-        var b3 = IconBadge.builder(VaadinIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
+        var b3 = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
         b3.setVariant(Alert.Variant.SUCCESS);
-        b3.setIcon(VaadinIcon.CHECK);
+        b3.setIcon(LucideIcon.CHECK);
         row.add(b3);
 
-        var b4 = IconBadge.builder(VaadinIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
+        var b4 = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO, IconBadge.Size.LG).build();
         b4.setVariant(Alert.Variant.DESTRUCTIVE);
-        b4.setIcon(VaadinIcon.CLOSE);
+        b4.setIcon(LucideIcon.X);
         b4.setBadgeSize(IconBadge.Size.SM);
         row.add(b4);
 
@@ -205,14 +204,14 @@ public class IconBadgeDemoView extends Div {
 
         return new DemoExample("Runtime Mutation", row, """
                 // Start with INFO/LG, then resize to LG explicitly
-                IconBadge b = IconBadge.builder(VaadinIcon.STAR.create(), Alert.Variant.INFO).build();
+                IconBadge b = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO).build();
                 b.setBadgeSize(IconBadge.Size.LG);
 
                 // Swap variant at runtime
                 b.setVariant(Alert.Variant.WARNING);
 
                 // Change icon and variant together
-                b.setIcon(VaadinIcon.CHECK);
+                b.setIcon(LucideIcon.CHECK);
                 b.setVariant(Alert.Variant.SUCCESS);
 
                 // Shrink back

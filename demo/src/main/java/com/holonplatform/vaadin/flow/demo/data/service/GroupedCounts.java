@@ -19,6 +19,11 @@ public final class GroupedCounts {
         this.counts = counts;
     }
 
+    /** A snapshot over counts already read, for a service that reads count and total in one query. */
+    public static GroupedCounts of(Map<String, Long> counts) {
+        return new GroupedCounts(Map.copyOf(counts));
+    }
+
     /** Runs the grouped query now. */
     public static GroupedCounts load(Datastore datastore, Class<?> beanType, PathProperty<String> column) {
         var count = column.count();

@@ -24,6 +24,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 
@@ -181,7 +182,7 @@ public interface MenuBarConfigurator<C extends MenuBarConfigurator<C>>
      * @param clickEventListener The click listener (not null)
      * @return this
      */
-    C withMenuItem(Icon icon, String text, MenuItemClickListener clickEventListener);
+    C withMenuItem(SvgIcon icon, String text, MenuItemClickListener clickEventListener);
 
     /**
      * Add a new menu item that displays the given icon followed by the given localizable text, with a click listener.
@@ -196,7 +197,7 @@ public interface MenuBarConfigurator<C extends MenuBarConfigurator<C>>
      * @return this
      * @see com.holonplatform.vaadin.flow.i18n.LocalizationProvider
      */
-    C withMenuItem(Icon icon, Localizable text, MenuItemClickListener clickEventListener);
+    C withMenuItem(SvgIcon icon, Localizable text, MenuItemClickListener clickEventListener);
 
     /**
      * Sets the event which opens the sub menus of the root level buttons.
@@ -395,7 +396,7 @@ public interface MenuBarConfigurator<C extends MenuBarConfigurator<C>>
          * @param clickEventListener The click listener (not null)
          * @return this
          */
-        SubMenuBuilder<P> withMenuItem(Icon icon, String text, MenuItemClickListener clickEventListener);
+        SubMenuBuilder<P> withMenuItem(SvgIcon icon, String text, MenuItemClickListener clickEventListener);
 
         /**
          * Add a child item that displays the given icon followed by the given localizable text, with a click listener,
@@ -411,7 +412,7 @@ public interface MenuBarConfigurator<C extends MenuBarConfigurator<C>>
          * @return this
          * @see com.holonplatform.vaadin.flow.i18n.LocalizationProvider
          */
-        SubMenuBuilder<P> withMenuItem(Icon icon, Localizable text, MenuItemClickListener clickEventListener);
+        SubMenuBuilder<P> withMenuItem(SvgIcon icon, Localizable text, MenuItemClickListener clickEventListener);
 
         /**
          * Add a separator between items.

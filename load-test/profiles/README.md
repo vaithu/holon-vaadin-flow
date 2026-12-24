@@ -20,4 +20,6 @@ result.
 
 Think time (1 s between actions, 3 s between pages) is a starting point. Measure real users and set
 `thinkTime` from what you observe, because the number of concurrent users a server can sustain depends
-directly on it.
+directly on it. In the demo runs, 5 s was 6–10× harsher than real users, who act every 30–60 s; use
+`actionMs` of 30000 for a held-user capacity test, and keep 1–3 s only for stress. See
+[../docs/lessons-learnt.md](../docs/lessons-learnt.md).

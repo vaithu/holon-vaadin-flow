@@ -32,7 +32,7 @@ import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 /**
@@ -54,14 +54,14 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     /**
      * One entry of the actions column: {@code visibleFor} is null when the entry applies to every row.
      */
-    protected record RowActionSpec<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
+    protected record RowActionSpec<E>(LucideIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
             Consumer<E> handler) {
     }
 
     /**
      * One button of the toolbar that acts on the ticked rows: {@code appliesTo} is null when it fits every row.
      */
-    protected record BulkActionSpec<E>(VaadinIcon icon, String label, boolean destructive, Predicate<E> appliesTo,
+    protected record BulkActionSpec<E>(LucideIcon icon, String label, boolean destructive, Predicate<E> appliesTo,
             Consumer<List<E>> handler, String permission) {
     }
 
@@ -308,28 +308,28 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     }
 
     @Override
-    public C rowAction(VaadinIcon icon, String label, Consumer<T> handler) {
+    public C rowAction(LucideIcon icon, String label, Consumer<T> handler) {
         return addRowAction(icon, label, null, false, handler);
     }
 
     @Override
-    public C rowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C rowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         return addRowAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), false,
                 handler);
     }
 
     @Override
-    public C destructiveRowAction(VaadinIcon icon, String label, Consumer<T> handler) {
+    public C destructiveRowAction(LucideIcon icon, String label, Consumer<T> handler) {
         return addRowAction(icon, label, null, true, handler);
     }
 
     @Override
-    public C destructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C destructiveRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         return addRowAction(icon, label, Objects.requireNonNull(visibleFor, "visibleFor must not be null"), true,
                 handler);
     }
 
-    private C addRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, boolean destructive,
+    private C addRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, boolean destructive,
             Consumer<T> handler) {
         rowActions.add(new RowActionSpec<>(icon, Objects.requireNonNull(label, "label must not be null"), visibleFor,
                 destructive, Objects.requireNonNull(handler, "An action needs a handler: " + label)));
@@ -337,29 +337,29 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     }
 
     @Override
-    public C bulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler) {
+    public C bulkAction(LucideIcon icon, String label, Consumer<List<T>> handler) {
         return addBulkAction(icon, label, false, null, handler);
     }
 
     @Override
-    public C destructiveBulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler) {
+    public C destructiveBulkAction(LucideIcon icon, String label, Consumer<List<T>> handler) {
         return addBulkAction(icon, label, true, null, handler);
     }
 
     @Override
-    public C bulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler) {
+    public C bulkAction(LucideIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler) {
         return addBulkAction(icon, label, false, Objects.requireNonNull(appliesTo, "appliesTo must not be null"),
                 handler);
     }
 
     @Override
-    public C destructiveBulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo,
+    public C destructiveBulkAction(LucideIcon icon, String label, Predicate<T> appliesTo,
             Consumer<List<T>> handler) {
         return addBulkAction(icon, label, true, Objects.requireNonNull(appliesTo, "appliesTo must not be null"),
                 handler);
     }
 
-    private C addBulkAction(VaadinIcon icon, String label, boolean destructive, Predicate<T> appliesTo,
+    private C addBulkAction(LucideIcon icon, String label, boolean destructive, Predicate<T> appliesTo,
             Consumer<List<T>> handler) {
         bulkActions.add(new BulkActionSpec<>(icon, Objects.requireNonNull(label, "label must not be null"),
                 destructive, appliesTo, Objects.requireNonNull(handler, "An action needs a handler: " + label), null));

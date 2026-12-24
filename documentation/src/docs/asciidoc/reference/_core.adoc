@@ -478,34 +478,27 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.
 
 ===== Layouts
 
-The Vaadin Flow base layouts can be created and configured using the following builders:
+Vaadin Flow layouts can be created and configured using the unified layout builder:
 
-* *Vertical layout: * `Components.vl()`.
-* *Horizontal layout: * `Components.hl()`.
+* *Vertical layout: * `Components.layout().vertical()`.
+* *Horizontal layout: * `Components.layout().horizontal()`.
 * *Form layout: * `Components.formLayout()`.
 
 [source, java]
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.java[tag=layouts,indent=0]
 ----
-<1> Get a `VerticalLayout` builder
-<2> Enable spacing
-<3> Enable margins
-<4> Set the default component alignment
-<5> Set the justify content mode
-<6> Set width and height to 100%
-<7> Add a CSS style class name 
-<8> Add a Button component
-<9> Add two label components
-<10> Add a component and set its alignment 
-<11> Get a `HorizontalLayout` builder 
-<12> Add a component
-<13> Add another component
-<14> Set the flex grow ratio for the first component
-<15> Get a `FormLayout` builder 
-<16> Add a component
-<17> Add a FormItem slot with a component and its label
-<18> Set the responsive steps
+<1> Get a `LayoutBuilder`
+<2> Set the direction to vertical
+<3> Set spacing
+<4> Add a component
+<5> Get a `LayoutBuilder`
+<6> Set the direction to horizontal
+<7> Add a component
+<8> Get a `FormLayout` builder
+<9> Add a component
+<10> Add a FormItem slot with a component and its label
+<11> Set the responsive steps
 
 ===== Context menu
 

@@ -9,14 +9,13 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -121,7 +120,7 @@ public class InputGroupDemoView extends Div {
     private DemoExample searchBarExample() {
         var searchField = new TextField();
         searchField.setPlaceholder("Search products…");
-        searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
+        searchField.setPrefixComponent(LucideIcon.SEARCH.create());
 
         var searchBtn = new Button("Search");
 
@@ -130,7 +129,7 @@ public class InputGroupDemoView extends Div {
         return new DemoExample("Search Field + Button", group, """
                 TextField search = new TextField();
                 search.setPlaceholder("Search products…");
-                search.setPrefixComponent(VaadinIcon.SEARCH.create());
+                search.setPrefixComponent(LucideIcon.SEARCH.create());
 
                 InputGroup group = new InputGroup(search, new Button("Search"));
                 """);

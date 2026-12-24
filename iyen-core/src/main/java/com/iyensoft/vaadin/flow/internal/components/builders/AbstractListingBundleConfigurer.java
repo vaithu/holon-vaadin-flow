@@ -30,10 +30,8 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.grid.ItemClickEvent;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.QuerySortOrder;
@@ -101,7 +99,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private final List<ListingBundleConfigurer.RowAction<T>> rowActions = new ArrayList<>();
     private boolean highPerformanceActions;
     /** The trigger of the actions dropdown; null keeps the renderer's default (vertical dots). */
-    private VaadinIcon rowActionsIcon;
+    private LucideIcon rowActionsIcon;
     private Empty emptyState;
     private Empty noResultsState;
     private String gridHeaderTitle;
@@ -370,19 +368,19 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
 
     @Override
     public C withEditAction(Consumer<T> onEdit) {
-        rowActions.add(ListingBundleConfigurer.RowAction.of(VaadinIcon.EDIT, "Edit", Objects.requireNonNull(onEdit)));
+        rowActions.add(ListingBundleConfigurer.RowAction.of(LucideIcon.EDIT, "Edit", Objects.requireNonNull(onEdit)));
         return getConfigurator();
     }
 
     @Override
     public C withDeleteAction(Consumer<T> onDelete) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(
-                VaadinIcon.TRASH, "Delete", Objects.requireNonNull(onDelete), true));
+                LucideIcon.TRASH, "Delete", Objects.requireNonNull(onDelete), true));
         return getConfigurator();
     }
 
     @Override
-    public C withRowAction(VaadinIcon icon, String label, Consumer<T> handler) {
+    public C withRowAction(LucideIcon icon, String label, Consumer<T> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(
                 icon,
                 Objects.requireNonNull(label),
@@ -399,14 +397,14 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     }
 
     @Override
-    public C withRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C withRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(icon, Objects.requireNonNull(label),
                 Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler), false));
         return getConfigurator();
     }
 
     @Override
-    public C withDestructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C withDestructiveRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(icon, Objects.requireNonNull(label),
                 Objects.requireNonNull(visibleFor), Objects.requireNonNull(handler), true));
         return getConfigurator();
@@ -444,7 +442,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     }
 
     @Override
-    public C withRowActionsIcon(VaadinIcon icon) {
+    public C withRowActionsIcon(LucideIcon icon) {
         this.rowActionsIcon = Objects.requireNonNull(icon, "icon must not be null");
         return getConfigurator();
     }
@@ -458,7 +456,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     @Override
     public C emptyState() {
         return emptyState(Empty.builder()
-                .icon(new Icon(VaadinIcon.INBOX))
+                .icon(LucideIcon.INBOX.create())
                 .title(LocalizationProvider.localize("No items", "listing.empty_title"))
                 .description(LocalizationProvider.localize("There are no items to display.", "listing.empty_description"))
                 .build());
@@ -473,7 +471,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     @Override
     public C noResultsState() {
         return noResultsState(Empty.builder()
-                .icon(new Icon(VaadinIcon.SEARCH))
+                .icon(LucideIcon.SEARCH.create())
                 .title(LocalizationProvider.localize("No results found", "listing.no_results_title"))
                 .description(LocalizationProvider.localize("No records match the current search or filter criteria. Try adjusting your search.", "listing.no_results_description"))
                 .build());
@@ -687,12 +685,12 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                     menu.attribute("?hidden", "${!item.rowActionsAny}");
                     menu.triggerAriaLabel(LocalizationProvider.localize("More actions", "listing_bundle.more_actions_aria"));
                     if (rowActionsIcon != null) {
-                        menu.triggerIcon("vaadin:" + rowActionsIcon.name().toLowerCase().replace('_', '-'));
+                        menu.triggerIcon(rowActionsIcon.path());
                     }
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<T> action = actions.get(i);
                         String iconName = action.icon() == null ? null
-                                : "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                                : action.icon().path();
                         menu.withItem(iconName, action.label(), action.destructive() ? "error" : null, "action" + i,
                                 hiddenBinding(action, i));
                     }
@@ -742,8 +740,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
                                 b.attribute("?hidden", hidden);
                             }
                             if (action.icon() != null) {
-                                // EDIT → vaadin:edit,  ELLIPSIS_DOTS_V → vaadin:ellipsis-dots-v
-                                String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                                String iconName = action.icon().path();
                                 b.theme(action.destructive() ? "icon tertiary error" : "icon tertiary")
                                         .onClick(functionName)
                                         .attribute("title", action.label())

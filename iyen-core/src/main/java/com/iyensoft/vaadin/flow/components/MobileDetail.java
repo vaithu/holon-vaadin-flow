@@ -36,14 +36,12 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.IFrame;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.server.VaadinRequest;
-import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.VaadinSession;
 
 /**
@@ -242,7 +240,7 @@ public final class MobileDetail {
     /** Back control: "‹ label" on iOS, an arrow on Android. */
     public static Button backButton(String iosLabel, Runnable onBack) {
         boolean ios = platform() == Platform.IOS;
-        Button b = iconButton(ios ? VaadinIcon.ANGLE_LEFT : VaadinIcon.ARROW_LEFT, "Back", onBack);
+        Button b = iconButton(ios ? LucideIcon.CHEVRON_LEFT : LucideIcon.ARROW_LEFT, "Back", onBack);
         if (ios) {
             b.setText(iosLabel);
             b.addClassName("md-back--labelled");
@@ -252,13 +250,13 @@ public final class MobileDetail {
 
     /** The overflow control: three dots, horizontal on iOS and vertical on Android. */
     public static Button moreButton(Runnable onClick) {
-        return iconButton(platform() == Platform.IOS ? VaadinIcon.ELLIPSIS_H : VaadinIcon.ELLIPSIS_V,
+        return iconButton(platform() == Platform.IOS ? LucideIcon.ELLIPSIS : LucideIcon.ELLIPSIS_VERTICAL,
                 "More", onClick);
     }
 
     /** Round icon-only tertiary button with an accessible label. */
-    public static Button iconButton(VaadinIcon icon, String ariaLabel, Runnable onClick) {
-        Button b = new Button(new Icon(icon));
+    public static Button iconButton(LucideIcon icon, String ariaLabel, Runnable onClick) {
+        Button b = new Button(icon.create());
         b.addThemeVariants(ButtonVariant.TERTIARY);
         b.addClassName("md-icon-btn");
         b.setAriaLabel(ariaLabel);
@@ -371,7 +369,7 @@ public final class MobileDetail {
         Div row = new Div(avatar(initials), text, v);
         row.addClassName("md-list-row");
         if (platform() == Platform.IOS) {
-            Icon chevron = VaadinIcon.ANGLE_RIGHT.create();
+            SvgIcon chevron = LucideIcon.CHEVRON_RIGHT.create();
             chevron.addClassName("md-list-row__chevron");
             row.add(chevron);
         }
@@ -419,7 +417,7 @@ public final class MobileDetail {
 
     /** Extended floating action button (Android's add control). */
     public static Button fab(String label, Runnable onClick) {
-        Button b = new Button(label, new Icon(VaadinIcon.PLUS));
+        Button b = new Button(label, LucideIcon.PLUS.create());
         b.addClassName("md-fab");
         b.addClickListener(e -> onClick.run());
         return b;
@@ -539,7 +537,7 @@ public final class MobileDetail {
     public static TextField search(String placeholder) {
         TextField search = new TextField();
         search.setPlaceholder(placeholder);
-        search.setPrefixComponent(new Icon(VaadinIcon.SEARCH));
+        search.setPrefixComponent(LucideIcon.SEARCH.create());
         search.setWidthFull();
         search.addClassName("md-search");
         return search;
@@ -554,8 +552,8 @@ public final class MobileDetail {
      * @param onClick the click action
      * @return the button
      */
-    public static Button primaryAction(String label, VaadinIcon icon, Runnable onClick) {
-        Button button = new Button(label, new Icon(icon), e -> onClick.run());
+    public static Button primaryAction(String label, LucideIcon icon, Runnable onClick) {
+        Button button = new Button(label, icon.create(), e -> onClick.run());
         button.addClassName("md-add");
         button.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         return button;
@@ -619,7 +617,7 @@ public final class MobileDetail {
         Div text = withClass(new Div(new Span(title), new Span(subtitle)), "md-item__text");
         Div row = withClass(new Div(avatar(number), text), "md-nav-row");
         if (platform() == Platform.IOS) {
-            Icon chevron = VaadinIcon.ANGLE_RIGHT.create();
+            SvgIcon chevron = LucideIcon.CHEVRON_RIGHT.create();
             chevron.addClassName("md-list-row__chevron");
             row.add(chevron);
         }

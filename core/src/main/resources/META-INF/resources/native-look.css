@@ -76,6 +76,7 @@
     --native-space-xs: 4px;
     --native-space-s: 8px;
     --native-space-m: 12px;
+    --native-space-xl: 24px;
 
     /* Controls: search field, segmented filter, avatar, rows */
     --native-field-height: 36px;
@@ -757,16 +758,16 @@
     color: var(--text-primary);
   }
 
-  /* Filter: one scrolling row, never wrapped */
+  /* Filters wrap within the available master-pane or list width. */
   :is(.master-view, .entity-list--phone) .material-header__details,
   :is(.master-view, .entity-list--phone) .chip-group {
     width: 100%;
   }
   :is(.master-view, .entity-list--phone) .chip-group {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--native-space-s);
-    overflow-x: auto;
+    overflow-x: visible;
     scrollbar-width: none;
     padding: var(--native-space-xs) 0;
   }
@@ -801,8 +802,7 @@
     color: var(--text-primary);
   }
 
-  /* A segmented control only reads with a few options (iOS shows at most four). With more, the filter becomes a
-     scrolling row of pills, so no option is ever clipped. */
+  /* A segmented control only reads with a few options (iOS shows at most four). With more, use wrapping pills. */
   html[data-platform="ios"] :is(.master-view, .entity-list--phone) .chip-group:has(> :nth-child(5)) {
     gap: var(--native-space-s);
     padding: var(--native-space-xs) 0;
@@ -823,6 +823,18 @@
   }
 
   /* Search field and toolbar */
+  /* iOS Safari zooms the page when a focused input's text is under 16px and never zooms back. */
+  html :is(vaadin-text-field, vaadin-text-area, vaadin-email-field, vaadin-password-field, vaadin-number-field,
+    vaadin-integer-field, vaadin-big-decimal-field, vaadin-combo-box, vaadin-select, vaadin-date-picker,
+    vaadin-time-picker, vaadin-date-time-picker, vaadin-multi-select-combo-box) {
+    --vaadin-input-field-value-font-size: max(16px, var(--native-body-size));
+    --grid-search-font-size: max(16px, var(--native-body-size));
+  }
+  html :is(vaadin-text-field, vaadin-text-area, vaadin-email-field, vaadin-password-field, vaadin-number-field,
+    vaadin-integer-field, vaadin-big-decimal-field, vaadin-combo-box, vaadin-select, vaadin-date-picker,
+    vaadin-time-picker, vaadin-date-time-picker, vaadin-multi-select-combo-box) :is(input, textarea) {
+    font-size: max(16px, var(--native-body-size));
+  }
   :is(.master-view, .entity-list--phone, .customer-master-detail) .grid-toolbar {
     padding: var(--native-space-xs) var(--native-gutter) var(--native-space-s);
     background: transparent;
@@ -857,6 +869,20 @@
     min-width: var(--native-touch-target);
     min-height: var(--native-touch-target);
     color: var(--native-accent);
+  }
+  /* Square, padding-free buttons so the 18px icon is never clipped by the button's own box */
+  html body .entity-list--phone .grid-toolbar__row vaadin-button:is(.grid-toolbar__options, .grid-toolbar__filter) {
+    box-sizing: border-box;
+    flex: 0 0 var(--native-touch-target);
+    width: var(--native-touch-target);
+    min-width: var(--native-touch-target);
+    height: var(--native-touch-target);
+    min-height: var(--native-touch-target);
+    padding: 0;
+    overflow: visible;
+  }
+  html body .entity-list--phone .grid-toolbar__filter-trigger {
+    flex: 0 0 auto;
   }
 
   /* Grid becomes a plain list: no column header, no selection checkboxes, no cell borders */
@@ -1027,6 +1053,10 @@
     margin: 0;
     color: var(--native-accent);
   }
+  .entity-list--phone .entity-list__add vaadin-icon {
+    width: var(--native-icon-size-l);
+    height: var(--native-icon-size-l);
+  }
 
   /* Count caption: grey uppercase on iOS, accent on Android */
   .entity-list--phone .entity-list__caption {
@@ -1045,7 +1075,7 @@
     font-weight: var(--native-weight-strong);
   }
 
-  /* iOS: hairlines between grouped rows (the builder creates no menu, search icon or floating button for iOS) */
+  /* iOS: hairlines between grouped rows (the builder creates no search icon or floating button for iOS) */
   html[data-platform="ios"] .entity-list--phone .listing-bundle-grid::part(body-cell) {
     background: linear-gradient(var(--native-sep-inset-color), var(--native-sep-inset-color)) no-repeat right bottom
       / calc(100% - var(--native-space-m) - var(--native-avatar-size) - var(--native-row-padding)) var(--native-separator),
@@ -1068,7 +1098,7 @@
     background-color: var(--app-primary-color-10pct);
   }
 
-  /* Android: search opens from the header icon, outlined chips, flat rows, floating button instead of "+" */
+  /* Android: search opens from the header icon, with outlined chips and flat rows. */
   .entity-list--phone .listing-bundle-grid {
     --vaadin-grid-border-width: 0;
     box-shadow: none;
@@ -1098,6 +1128,22 @@
     right: var(--native-gutter);
     bottom: calc(var(--native-bar-height) + var(--native-gutter) + env(safe-area-inset-bottom, 0px));
     z-index: 3;
+  }
+  @media (max-width: 360px), (max-height: 700px) {
+    html[data-platform="android"] .entity-list--phone > .fab {
+      top: calc(var(--native-space-m) + var(--native-space-s));
+      right: calc(var(--native-gutter) + var(--native-touch-target) + var(--native-space-xs));
+      bottom: auto;
+      width: var(--native-touch-target);
+      min-width: var(--native-touch-target);
+      height: var(--native-touch-target);
+      min-height: var(--native-touch-target);
+      padding: 0;
+      border-radius: var(--native-radius-button);
+    }
+    html[data-platform="android"] .entity-list--phone > .fab::part(label) {
+      display: none;
+    }
   }
 
   /* Rows: name + amount on line 1, secondary line + status on line 2 */
@@ -1298,9 +1344,9 @@
     width: var(--native-icon-size-m);
     height: var(--native-icon-size-m);
   }
-  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[icon="vaadin:bell"]),
-  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[icon="vaadin:globe"]),
-  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[icon="vaadin:moon"]),
+  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[src$="/lucide/bell.svg"]),
+  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[src$="/lucide/globe.svg"]),
+  .nav-bottom .material-app-bar__trailing vaadin-button:has(vaadin-icon[src$="/lucide/moon.svg"]),
   .nav-bottom .material-app-bar--search .app-bar__search {
     display: none;
   }
@@ -1361,6 +1407,9 @@
     border: 0;
     box-shadow: none;
     background: transparent;
+  }
+  .entity-detail__header:has(+ .entity-detail__body-content) .material-header {
+    padding-block-end: 0;
   }
   .entity-detail .material-header vaadin-avatar {
     --vaadin-avatar-size: var(--native-hero-avatar-size);
@@ -1796,8 +1845,10 @@
     font-weight: var(--native-weight-strong);
   }
   :is(.ecf, .entity-detail) > .sab vaadin-button[theme~="primary"] {
-    --vaadin-button-background: var(--native-accent);
-    --vaadin-button-text-color: var(--text-inverse);
+    --vaadin-button-background: var(--btn-primary-bg);
+    --vaadin-button-text-color: var(--on-brand);
+    background: var(--btn-primary-bg);
+    color: var(--on-brand);
     min-height: var(--native-button-height);
     border-radius: var(--native-radius-button);
   }
@@ -1869,9 +1920,9 @@
   }
 
   html[data-platform="ios"] vaadin-button[theme~="primary"]::part(base) {
-    background: var(--brand-500);
-    border: 1px solid var(--brand-500);
-    color: var(--text-inverse);
+    background: var(--btn-primary-bg);
+    border: 1px solid var(--btn-primary-bg);
+    color: var(--on-brand);
   }
 
   html[data-platform="ios"] vaadin-button:not([theme~="primary"]):not([theme~="tertiary"])::part(base) {
@@ -1936,7 +1987,7 @@
 
   html .access-control-editor__grant-select,
   html .access-control-editor__grant-select::part(input-field) {
-    --vaadin-input-field-value-font-size: var(--native-caption-size);
+    --vaadin-input-field-value-font-size: max(16px, var(--native-body-size));
     font-size: var(--native-caption-size);
   }
 
@@ -2278,10 +2329,10 @@
     padding: var(--native-space-m);
   }
 
-  /* A sectioned form owns its single surface; don't inset its children a second time. */
+  /* The form body owns the inset surface; step cards must not add another side gutter. */
   html[data-platform] body .ecf:not(.ecf--cards) .d-body {
     width: auto;
-    /*margin-inline: var(--native-gutter);*/
+    margin-inline: var(--native-gutter);
     /*margin-top: var(--native-space-m);*/
     margin-bottom: var(--native-space-m);
     padding: 0;
@@ -2771,8 +2822,8 @@
   }
   /* A fade on the trailing edge tells the user the chip row scrolls. */
   html[data-platform] body .entity-list__feed-controls .entity-list__toolbar {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--native-space-xl, 24px)), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--native-space-xl, 24px)), transparent);
+    -webkit-mask-image: linear-gradient(to right, var(--text-primary) calc(100% - var(--native-space-xl)), transparent);
+    mask-image: linear-gradient(to right, var(--text-primary) calc(100% - var(--native-space-xl)), transparent);
   }
   /* Compact rows stack each metric as a visible label over its value, like the cover card. */
   /* Beside a thumbnail the summary is narrow: three or more metrics wrap to two columns. */
@@ -2805,6 +2856,11 @@
     width: 100%;
     scrollbar-width: none;
     padding-bottom: calc(var(--native-gutter) * 6); /* the last row scrolls clear of the floating action button */
+  }
+  @media (min-width: 361px) and (min-height: 701px) {
+    html[data-platform="android"] body .entity-list__feed-shell:has(> .fab) > .entity-list__feed {
+      height: calc(100% - var(--native-action-bar-height) - var(--native-space-m));
+    }
   }
   html[data-platform] body .entity-list__feed-controls {
     display: flex;

@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.test;
 
 import com.holonplatform.vaadin.flow.components.SingleSelect;
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +29,15 @@ class TestOptionsSingleSelectInputBuilder {
                 .label("Gender")
                 .build();
         assertNotNull(select);
+    }
+
+    @Test
+    void helperText_setsHelperText() {
+        SingleSelect<String> select = OptionsSingleSelectConfigurator.<String>create(String.class)
+                .helperText("Choose an option")
+                .build();
+
+        assertEquals("Choose an option", ((RadioButtonGroup<?>) select.getComponent()).getHelperText());
     }
 
     @Test

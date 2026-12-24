@@ -6,7 +6,7 @@ import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.io.Serial;
 import java.text.MessageFormat;
@@ -125,18 +125,18 @@ public class WizardFrame extends Panel {
         // ── Navigation buttons ─────────────────────────────────────────────
         this.backButton = buildButton(backBtnConfig,
                 LocalizationProvider.localize("Back", "wizard.back_btn"),
-                VaadinIcon.CHEVRON_LEFT, false);
+                LucideIcon.CHEVRON_LEFT, false);
         this.backButton.addClickListener(e -> goBack());
 
         this.nextButton = buildButton(nextBtnConfig,
                 LocalizationProvider.localize("Next", "wizard.next_btn"),
-                VaadinIcon.CHEVRON_RIGHT, true);
+                LucideIcon.CHEVRON_RIGHT, true);
         this.nextButton.addClickListener(e -> goNext());
 
         // Finish button is styled separately (typically primary) and only shown on the last step
         this.finishButton = buildButton(finishBtnConfig,
                 LocalizationProvider.localize("Finish", "wizard.finish_btn"),
-                VaadinIcon.CHECK, true);
+                LucideIcon.CHECK, true);
         this.finishButton.addClickListener(e -> goFinish());
 
         // ── Step counter label ─────────────────────────────────────────────
@@ -289,7 +289,7 @@ public class WizardFrame extends Panel {
 
     private static Button buildButton(Consumer<ButtonBuilder> config,
                                       String defaultText,
-                                      VaadinIcon icon,
+                                      LucideIcon icon,
                                       boolean iconAfterText) {
         var builder = Components.button().text(defaultText)
                 .icon(icon.create()).iconAfterText(iconAfterText);

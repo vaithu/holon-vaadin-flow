@@ -1,7 +1,6 @@
 package com.iyensoft.vaadin.flow.lines;
 
 import com.holonplatform.core.property.PropertyBox;
-import com.vaadin.flow.function.SerializablePredicate;
 
 import java.util.Collection;
 import java.util.List;

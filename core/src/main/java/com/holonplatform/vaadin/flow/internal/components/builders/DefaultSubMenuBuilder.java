@@ -28,6 +28,7 @@ import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 
 import java.util.function.Function;
 
@@ -94,7 +95,7 @@ public class DefaultSubMenuBuilder<P> implements SubMenuBuilder<P> {
     }
 
     @Override
-    public SubMenuBuilder<P> withMenuItem(Icon icon, String text, MenuItemClickListener clickEventListener) {
+    public SubMenuBuilder<P> withMenuItem(SvgIcon icon, String text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
         icon.getStyle().setWidth("1.25rem");
@@ -109,7 +110,7 @@ public class DefaultSubMenuBuilder<P> implements SubMenuBuilder<P> {
     }
 
     @Override
-    public SubMenuBuilder<P> withMenuItem(Icon icon, Localizable text, MenuItemClickListener clickEventListener) {
+    public SubMenuBuilder<P> withMenuItem(SvgIcon icon, Localizable text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
         icon.getStyle().setWidth("1.25rem");

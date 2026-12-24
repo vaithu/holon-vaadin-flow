@@ -7,7 +7,7 @@
  *   vaadin-shell-theme.css  -> look of every vaadin-button, driven by the [theme] attribute
  *                              (primary, error, contrast, tertiary ...) through Aura's
  *                              --vaadin-button-* tokens.
- *   buttons.css (this file) -> layout, size and shape modifiers only. No colour variants.
+ *   buttons.css (this file) -> layout, size and shape modifiers, plus common close-button feedback.
  *
  * vaadin-button (V25) has no ::part(button); everything is set on the host with the
  * --vaadin-button-* tokens, which Aura reads.
@@ -70,6 +70,19 @@ vaadin-button.btn--icon.btn--icon-rounded {
 
 vaadin-button.btn--icon.btn--icon-rounded:not([disabled]):hover {
     --vaadin-button-border-color: var(--comp-border-hover, var(--zinc-300, #d4d4d8));
+}
+
+/* Close actions use the same destructive hover feedback wherever the shared factory is used. */
+html vaadin-button.btn--close:not([disabled]):hover {
+    --vaadin-button-background: var(--err-light);
+    --vaadin-button-text-color: var(--err-text);
+    --vaadin-button-border-color: var(--err-light);
+    background: var(--err-light);
+    color: var(--err-text);
+}
+
+html vaadin-button.btn--close:not([disabled]):hover vaadin-icon {
+    color: var(--err-text);
 }
 
 /* Sizes ----------------------------------------------------------------- */

@@ -1,6 +1,5 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.EntityFormDefinition;
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
 import java.math.BigDecimal;

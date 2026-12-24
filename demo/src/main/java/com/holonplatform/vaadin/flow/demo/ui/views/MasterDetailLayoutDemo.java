@@ -7,10 +7,10 @@ import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -86,9 +86,8 @@ public class MasterDetailLayoutDemo extends Div {
                     .columns("name", "category", "price", "active")
                     .multiSelect()
                     .mobileViewHeader(
-                            Components.hl()
-                                    .addToStart(new Span("Product Name"))
-                                    .addToEnd(new Span("Price"))
+                            Components.layout().horizontal().justifyContent(JustifyContent.BETWEEN)
+                                    .add(new Span("Product Name"), new Span("Price"))
                                     .build()
                     )
                     .mobileViewColumn(

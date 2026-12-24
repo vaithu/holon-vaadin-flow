@@ -18,15 +18,15 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMobileTilesBuilder;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Builder to create a row of equal-width quick-action tiles: icon above label on a phone, inline buttons on desktop.
  *
  * <pre>{@code
  * Div tiles = Components.mobileTiles()
- *         .tile(VaadinIcon.PHONE, "Call", this::call)
- *         .tile(VaadinIcon.ENVELOPE, Localizable.of("Email", "customer.email"), this::mail)
+ *         .tile(LucideIcon.PHONE, "Call", this::call)
+ *         .tile(LucideIcon.MAIL, Localizable.of("Email", "customer.email"), this::mail)
  *         .build();
  * }</pre>
  *
@@ -43,7 +43,7 @@ public interface MobileTilesBuilder {
      * @param onClick the click action, may be {@code null}
      * @return this
      */
-    MobileTilesBuilder tile(VaadinIcon icon, String label, Runnable onClick);
+    MobileTilesBuilder tile(LucideIcon icon, String label, Runnable onClick);
 
     /**
      * Adds a tile with a localizable label.
@@ -52,7 +52,7 @@ public interface MobileTilesBuilder {
      * @param onClick the click action, may be {@code null}
      * @return this
      */
-    MobileTilesBuilder tile(VaadinIcon icon, Localizable label, Runnable onClick);
+    MobileTilesBuilder tile(LucideIcon icon, Localizable label, Runnable onClick);
 
     /**
      * Builds the tiles container.

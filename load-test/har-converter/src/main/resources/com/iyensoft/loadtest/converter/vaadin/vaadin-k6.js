@@ -14,8 +14,10 @@ export const businessOutcomes = new Rate('business_outcome_ok');
 const ACTION_THINK_MS = Number(__ENV.ACTION_THINK_MS || 1500);
 const PAGE_THINK_MS = Number(__ENV.PAGE_THINK_MS || 3000);
 const THINK_JITTER = Number(__ENV.THINK_JITTER || 0.25);
-// Vaadin's default heartbeat interval; a UI without requests for 3 intervals is closed by the server.
-const HEARTBEAT_INTERVAL_MS = Number(__ENV.HEARTBEAT_INTERVAL || 300) * 1000;
+// Fallback heartbeat interval (Vaadin default). The server closes a UI after 3 missed intervals, and UIDL requests
+// do NOT count as a sign of life, so the interval the application is configured with matters: init() takes it from
+// the bootstrap response, HEARTBEAT_INTERVAL (seconds) overrides it.
+const DEFAULT_HEARTBEAT_MS = Number(__ENV.HEARTBEAT_INTERVAL || 300) * 1000;
 
 // Keep in sync with NodeModel.LOCATOR_KEYS in the converter.
 const LOCATOR_KEYS = ['id', 'label', 'text', 'headerTitle', 'placeholder'];
@@ -123,6 +125,7 @@ export class VaadinSession {
 		this.nodes = {};
 		this.servletPath = '/';
 		this.lastContact = Date.now();
+		this.heartbeatMs = DEFAULT_HEARTBEAT_MS;
 	}
 
 	url(pathAndQuery) {
@@ -167,6 +170,9 @@ export class VaadinSession {
 		this.clientId = config.uidl.clientId;
 		this.servletPath = pathAndQuery.split('?')[0] || '/';
 		this.lastContact = Date.now();
+		if (!__ENV.HEARTBEAT_INTERVAL && typeof config.heartbeatInterval === 'number' && config.heartbeatInterval > 0) {
+			this.heartbeatMs = config.heartbeatInterval * 1000;
+		}
 		this.keys = {};
 		this.items = {};
 		this.nodes = {};
@@ -227,8 +233,10 @@ export class VaadinSession {
 				parseError = true;
 			}
 		}
+		// 'resynchronize' means the server lost the UI state (e.g. an expired UI): the load it generates is not real.
 		const appError = json !== null && json.meta !== undefined
-				&& (json.meta.appError !== undefined || (json.meta.sessionExpired === true && !endsSession));
+				&& (json.meta.appError !== undefined || json.meta.resynchronize !== undefined
+						|| (json.meta.sessionExpired === true && !endsSession));
 		if (appError) {
 			appErrors.add(1, { name });
 		}
@@ -259,7 +267,7 @@ export class VaadinSession {
 		return res;
 	}
 
-	/** Vaadin heartbeat keeping the UI alive (normally every 5 minutes). */
+	/** Vaadin heartbeat keeping the UI alive (once per interval the server is configured with). */
 	heartbeat(servletPath, name) {
 		const res = http.post(this.url(`${servletPath}?v-r=heartbeat&v-uiId=${this.uiId}`), null, {
 			redirects: 0,
@@ -277,7 +285,7 @@ export class VaadinSession {
 	think(kind) {
 		let left = thinkMs(kind);
 		while (left > 0) {
-			const untilHeartbeat = this.lastContact + HEARTBEAT_INTERVAL_MS - Date.now();
+			const untilHeartbeat = this.lastContact + this.heartbeatMs - Date.now();
 			if (this.uiId === null || untilHeartbeat >= left) {
 				sleep(left / 1000);
 				return;

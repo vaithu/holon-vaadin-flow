@@ -310,6 +310,24 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     box-shadow: inset 4px 0 0 var(--mdl-selected-accent);
 }
 
+.mdl-master-toggle {
+    display: none;
+}
+
+.mdl-master-expand {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .master-detail-container.mdl-master-collapsed .mdl-master-expand {
+        display: inline-flex;
+    }
+
+    .mdl-master-toggle {
+        display: inline-flex;
+    }
+}
+
 .listing-bundle {
     display: flex;
     flex-direction: column;
@@ -333,6 +351,22 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     .separator {
         display: block;
         background-color: var(--mdl-selected-accent);
+    }
+
+    .master-detail-container {
+        position: relative;
+    }
+
+    .master-detail-container.mdl-master-collapsed > .master-view,
+    .master-detail-container.mdl-master-collapsed > .separator {
+        display: none;
+    }
+
+    .mdl-master-toggle {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        z-index: 20;
     }
 
     .detail-view {
@@ -404,13 +438,13 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     .master-detail-container .mdl-master-grid vaadin-grid-cell-content {
         padding: 0;
     }
-    /* Pane head: title on 14/16/10, filters on 8/16/10 in one scrolling row of small chips */
+    /* Pane head: title on 14/16/10, filters on 8/16/10 with small chips wrapping as needed */
     .master-view .material-header--small {
         padding: var(--sp-4) var(--sp-4) var(--sp-2);
     }
     .master-view .chip-group {
-        flex-wrap: nowrap;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        overflow-x: visible;
         gap: var(--sp-2);
         padding: var(--sp-2) var(--sp-4);
         border-bottom: var(--border-subtle);
@@ -527,15 +561,15 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
 
 @media (min-width: 768px) {
     .detail-view .entity-detail__tabs {
-        margin: var(--vaadin-padding-m, 12px) 0 0;
+        margin: 0;
         border-radius: 0;
-        padding-inline: var(--sp-6);
+        /*padding-inline: var(--sp-6);*/
         width: auto !important; /* the lazy tabs set 100% inline, which overflows its side margins */
     }
     .detail-view .entity-detail__overview,
     .detail-view .entity-detail__content {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        grid-template-columns: repeat(auto-fit,         minmax(min(100%, 32rem), 1fr));
         align-items: start;
         gap: var(--sp-4);
         padding: var(--sp-5) var(--sp-6);
@@ -543,6 +577,11 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     /* Panels sit side by side when there is room; anything else (strip, tabs, custom blocks) spans the row. */
     .detail-view .entity-detail__overview > :not(.iyen-panel),
     .detail-view .entity-detail__content > :not(.iyen-panel) {
+        grid-column: 1 / -1;
+    }
+    /* A panel holding a wide table (the week grid) takes the whole row. */
+    .detail-view .entity-detail__overview > .iyen-panel:has(.week-grid),
+    .detail-view .entity-detail__content > .iyen-panel:has(.week-grid) {
         grid-column: 1 / -1;
     }
     .detail-view .entity-detail__overview .hstrip {
@@ -572,9 +611,16 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
         padding: var(--sp-4);
     }
     .detail-view .kv-list--fields {
-        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
         row-gap: var(--sp-4);
         column-gap: var(--sp-5);
+    }
+    .detail-view .kv-list--fields .kv-item--wide {
+        grid-column: 1 / -1;
+    }
+    .detail-view .kv-list--fields .kv-value a {
+        color: var(--text-accent, inherit);
+        overflow-wrap: anywhere;
     }
     .detail-view .kv-list--fields .kv-item {
         gap: var(--sp-1);

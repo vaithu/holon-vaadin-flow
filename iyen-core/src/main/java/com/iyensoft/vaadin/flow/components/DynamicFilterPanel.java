@@ -55,7 +55,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
@@ -374,7 +374,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
 
         // Validation error bar — hidden until Apply is clicked with no complete
         // criteria.
-        var errIcon = new Icon(VaadinIcon.EXCLAMATION_CIRCLE);
+        var errIcon = LucideIcon.CIRCLE_ALERT.create();
         errIcon.addClassName("filter-panel__validation-error-icon");
         validationErrorText = Components.span().text(LocalizationProvider.localize(
                 "Please fill in at least one filter condition before applying.", "filter.validation_error")).build();
@@ -1662,7 +1662,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             valueContainer = Components.div().styleName("filter-panel__value-container").build();
 
             Button removeBtn = Components.button()
-                    .icon(VaadinIcon.TRASH)
+                    .icon(LucideIcon.TRASH)
                     .tertiary()
                     .tooltip("Remove selected filter")
                     .styleName("filter-panel__remove")

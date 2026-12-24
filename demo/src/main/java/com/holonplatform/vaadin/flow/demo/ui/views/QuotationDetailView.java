@@ -29,7 +29,7 @@ import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
@@ -139,17 +139,17 @@ public final class QuotationDetailView extends EntityDetailView<Quotation> {
                         .tab("Line items", q -> lineItems(service, documentLines, q))
                         .tab("Activity", QuotationDetailView::activity)
                         .on(PhoneDetailPresentation.<Quotation>builder()
-                            .tile(VaadinIcon.PAPERPLANE, "Send",
+                            .tile(LucideIcon.SEND, "Send",
                                 q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q))
-                            .tile(VaadinIcon.COPY, "Duplicate", q -> duplicate(service, q))
+                            .tile(LucideIcon.COPY, "Duplicate", q -> duplicate(service, q))
                         .build())
 
                         .on(DesktopDetailPresentation.<Quotation>builder()
-                            .iconAction(VaadinIcon.PRINT, "Print", q -> UI.getCurrent().getPage().executeJs("window.print()"))
+                            .iconAction(LucideIcon.PRINTER, "Print", q -> UI.getCurrent().getPage().executeJs("window.print()"))
                         .build())
                         .editFormDefinition(new QuotationsFormView(service, documentLines).defineShared())
-                        .action("Duplicate", VaadinIcon.COPY, q -> duplicate(service, q))
-                        .action(ActionType.PRIMARY, "Send", VaadinIcon.PAPERPLANE,
+                        .action("Duplicate", LucideIcon.COPY, q -> duplicate(service, q))
+                        .action(ActionType.PRIMARY, "Send", LucideIcon.SEND,
                                 q -> Quotation.STATUS_DRAFT.equals(q.getStatus()), q -> send(service, q)));
     }
 

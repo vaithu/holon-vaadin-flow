@@ -9,7 +9,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -212,7 +212,7 @@ public class MaterialAppBar extends Div implements HasTheme {
             return;
         }
 
-        overflowButton = new Button(VaadinIcon.ELLIPSIS_V.create());
+        overflowButton = new Button(LucideIcon.ELLIPSIS_VERTICAL.create());
         overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
         overflowButton.addClassName("material-app-bar__overflow");
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_app_bar.more_actions_aria"));

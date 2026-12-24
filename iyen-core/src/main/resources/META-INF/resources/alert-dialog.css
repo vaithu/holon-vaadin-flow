@@ -655,7 +655,7 @@ vaadin-dialog[theme~="alert-dialog"][theme~="alert-dialog-2xl"] {
  * Both beat the shell primary base (0,1,1) and hover (0,3,1) rules.
  * !important on box-shadow guarantees the host-level shadow is replaced. */
 vaadin-button[theme~="primary"].alert-dialog__action--warning {
-    --vaadin-button-primary-background:   var(--warn, #ca8a04) !important;
+    --vaadin-button-background:   var(--warn, #ca8a04) !important;
     --vaadin-button-text-color:   #ffffff !important;
     --vaadin-button-border-color: var(--warn, #ca8a04) !important;
     --vaadin-button-shadow:
@@ -667,7 +667,7 @@ vaadin-button[theme~="primary"].alert-dialog__action--warning {
 }
 
 vaadin-button[theme~="primary"].alert-dialog__action--warning:not([disabled]):hover {
-    --vaadin-button-primary-background:   var(--warn-dark, #a16207) !important;
+    --vaadin-button-background:   var(--warn-dark, #a16207) !important;
     --vaadin-button-border-color: var(--warn-dark, #a16207) !important;
     --vaadin-button-shadow:
         0 3px 7px 0   color-mix(in srgb, var(--warn, #ca8a04) 45%, transparent),
@@ -679,7 +679,7 @@ vaadin-button[theme~="primary"].alert-dialog__action--warning:not([disabled]):ho
 
 /* INFO — filled blue */
 vaadin-button[theme~="primary"].alert-dialog__action--info {
-    --vaadin-button-primary-background:   var(--info, #2563eb) !important;
+    --vaadin-button-background:   var(--info, #2563eb) !important;
     --vaadin-button-text-color:   #ffffff !important;
     --vaadin-button-border-color: var(--info, #2563eb) !important;
     --vaadin-button-shadow:
@@ -691,7 +691,7 @@ vaadin-button[theme~="primary"].alert-dialog__action--info {
 }
 
 vaadin-button[theme~="primary"].alert-dialog__action--info:not([disabled]):hover {
-    --vaadin-button-primary-background:   var(--info-dark, #1d4ed8) !important;
+    --vaadin-button-background:   var(--info-dark, #1d4ed8) !important;
     --vaadin-button-border-color: var(--info-dark, #1d4ed8) !important;
     --vaadin-button-shadow:
         0 3px 7px 0   color-mix(in srgb, var(--info, #2563eb) 45%, transparent),

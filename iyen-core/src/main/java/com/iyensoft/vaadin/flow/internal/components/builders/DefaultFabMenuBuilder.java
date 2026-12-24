@@ -18,7 +18,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.iyensoft.vaadin.flow.components.builders.FabMenuBuilder;
 import com.iyensoft.vaadin.flow.components.Fab;
 import com.iyensoft.vaadin.flow.components.FabMenu;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Default {@link FabMenuBuilder} implementation.
@@ -29,11 +29,11 @@ public class DefaultFabMenuBuilder extends AbstractFabMenuConfigurator<FabMenuBu
         super(new FabMenu());
     }
 
-    public DefaultFabMenuBuilder(VaadinIcon icon) {
+    public DefaultFabMenuBuilder(LucideIcon icon) {
         super(new FabMenu(icon));
     }
 
-    public DefaultFabMenuBuilder(VaadinIcon icon, Fab.Color color) {
+    public DefaultFabMenuBuilder(LucideIcon icon, Fab.Color color) {
         super(new FabMenu(icon, color));
     }
 

@@ -21,15 +21,16 @@ import org.junit.jupiter.api.Test;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.html.Anchor;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.server.StreamResourceRegistry;
 import com.vaadin.flow.server.VaadinSession;
 
 class ExportDialogTest {
 
-    private static final ExportFormat CSV = ExportFormat.of("csv", "CSV", "Spreadsheets", VaadinIcon.FILE_TABLE,
+    private static final ExportFormat CSV = ExportFormat.of("csv", "CSV", "Spreadsheets", LucideIcon.TABLE,
             "csv", "text/csv", (request, out) -> out.write("x".getBytes()));
-    private static final ExportFormat JSON = ExportFormat.of("json", "JSON", "Developers", VaadinIcon.CODE, "json",
+    private static final ExportFormat JSON = ExportFormat.of("json", "JSON", "Developers", LucideIcon.CODE, "json",
             "application/json", (request, out) -> out.write("{}".getBytes()));
 
     private UI ui;
@@ -132,6 +133,11 @@ class ExportDialogTest {
         assertThat(request.to()).isEqualTo(LocalDate.of(2026, 1, 31));
         assertThat(request.applyFilters()).isTrue();
         assertThat(request.scheduled()).isFalse();
+        Anchor download = ui.getChildren().filter(Anchor.class::isInstance).map(Anchor.class::cast)
+                .findFirst().orElseThrow();
+        assertThat(download.isDownload()).isTrue();
+        assertThat(download.getHref()).isNotBlank();
+        assertThat(download.getParent()).contains(ui);
     }
 
     @Test

@@ -4,7 +4,7 @@ import com.holonplatform.vaadin.flow.internal.components.builders.DefaultTabConf
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabVariant;
 import com.vaadin.flow.signals.Signal;
@@ -43,7 +43,7 @@ public interface TabConfigurator<C extends TabConfigurator<C>>
     return (C) this;
   }
 
-    C icon(VaadinIcon icon);
+    C icon(LucideIcon icon);
 
     C icon(Icon icon);
 
@@ -55,8 +55,8 @@ public interface TabConfigurator<C extends TabConfigurator<C>>
 
     C iconOnTop();
 
-    default C add(String label, VaadinIcon icon) {
-        icon(icon.create());
+    default C add(String label, LucideIcon icon) {
+        icon(icon);
         return span(label);
     }
 

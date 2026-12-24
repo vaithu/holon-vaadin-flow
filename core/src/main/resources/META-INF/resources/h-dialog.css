@@ -281,21 +281,6 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
     height: 1rem;
 }
 
-/* Hover: destructive red. The theme drives hover through host-level variables with
-   very high specificity, so the part and the slotted icon are styled directly. */
-.h-dialog__close-btn:not([disabled]):hover {
-    color: var(--err-text);
-}
-
-.h-dialog__close-btn:not([disabled]):hover::part(button) {
-    background: var(--err-light);
-    color: var(--err-text);
-}
-
-.h-dialog__close-btn:not([disabled]):hover vaadin-icon {
-    color: var(--err-text);
-}
-
 /* --------------------------------------------------------------------------
  * Structured header — title + description
  * -------------------------------------------------------------------------- */
@@ -432,7 +417,7 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
 
    Usage in Java:
      DialogBuilder.delete(cb)
-         .withHeaderIcon(new Icon(VaadinIcon.WARNING), IconVariant.DESTRUCTIVE)
+         .withHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), IconVariant.DESTRUCTIVE)
          .withTitle("Are you absolutely sure?")
          ...
 

@@ -4,14 +4,13 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.builders.TabsBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
@@ -97,10 +96,10 @@ public class TabsDemoView extends Div {
     private DemoExample iconsExample() {
         var tabs = TabsBuilder.create()
                 .withTab(
-                    new Tab(VaadinIcon.HOME.create(),  new Span("Home")),
-                    new Tab(VaadinIcon.GROUP.create(), new Span("Team")),
-                    new Tab(VaadinIcon.CHART.create(), new Span("Analytics")),
-                    new Tab(VaadinIcon.COG.create(),   new Span("Settings"))
+                    new Tab(LucideIcon.HOME.create(),  new Span("Home")),
+                    new Tab(LucideIcon.GROUP.create(), new Span("Team")),
+                    new Tab(LucideIcon.CHART_NO_AXES_COLUMN.create(), new Span("Analytics")),
+                    new Tab(LucideIcon.COG.create(),   new Span("Settings"))
                 )
                 .build();
 
@@ -109,10 +108,10 @@ public class TabsDemoView extends Div {
                 // The icon is placed before the label text using the Tab(icon, span) constructor.
                 TabsBuilder.create()
                     .withTab(
-                        new Tab(VaadinIcon.HOME.create(),  new Span("Home")),
-                        new Tab(VaadinIcon.GROUP.create(), new Span("Team")),
-                        new Tab(VaadinIcon.CHART.create(), new Span("Analytics")),
-                        new Tab(VaadinIcon.COG.create(),   new Span("Settings"))
+                        new Tab(LucideIcon.HOME.create(),  new Span("Home")),
+                        new Tab(LucideIcon.GROUP.create(), new Span("Team")),
+                        new Tab(LucideIcon.CHART_NO_AXES_COLUMN.create(), new Span("Analytics")),
+                        new Tab(LucideIcon.COG.create(),   new Span("Settings"))
                     )
                     .build();
                 """);
@@ -331,9 +330,9 @@ public class TabsDemoView extends Div {
 
         var tabs = TabsBuilder.create()
                 .withTab(overviewLabel)
-                .withTab(analyticsLabel, VaadinIcon.CHART.create())
+                .withTab(analyticsLabel, LucideIcon.CHART_NO_AXES_COLUMN.create())
                 .withTab(reportsLabel,   5)
-                .withTab(settingsLabel,  VaadinIcon.COG.create())
+                .withTab(settingsLabel,  LucideIcon.COG.create())
                 .build();
 
         return new DemoExample("i18n labels via Localizable (messageCode + fallback)", tabs, """
@@ -346,9 +345,9 @@ public class TabsDemoView extends Div {
 
                 TabsBuilder.create()
                     .withTab(overviewLabel)                              // plain i18n label
-                    .withTab(analyticsLabel, VaadinIcon.CHART.create()) // i18n label + icon
+                    .withTab(analyticsLabel, LucideIcon.CHART_NO_AXES_COLUMN.create()) // i18n label + icon
                     .withTab(reportsLabel,   5)                          // i18n label + badge
-                    .withTab(settingsLabel,  VaadinIcon.COG.create())   // i18n label + icon
+                    .withTab(settingsLabel,  LucideIcon.COG.create())   // i18n label + icon
                     .build();
 
                 // Quick shorthand (fallback only, no message code):

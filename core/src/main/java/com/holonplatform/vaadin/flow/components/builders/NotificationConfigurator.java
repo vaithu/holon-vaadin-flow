@@ -4,7 +4,7 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultNotitificationConfigurator;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.data.binder.ValidationException;
@@ -125,7 +125,7 @@ ComponentConfigurator<C>,
 
     C div(Div div);
 
-    C icon(VaadinIcon icon);
+    C icon(LucideIcon icon);
 
     C icon(Icon icon);
 

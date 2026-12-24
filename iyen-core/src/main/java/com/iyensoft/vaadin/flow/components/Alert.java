@@ -5,7 +5,6 @@ import com.iyensoft.vaadin.flow.components.builders.AlertBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.Icon;
 
 import java.io.Serial;
 
@@ -15,7 +14,7 @@ import java.io.Serial;
  * <p>Composition:
  * <pre>
  * Alert
- *  ├── Icon            (optional — {@link #setIcon(Icon)})
+ *  ├── Icon            (optional — {@link #setIcon(Component)})
  *  ├── AlertTitle      ({@link #setTitle(AlertTitle)} / {@link #setTitle(String)} / {@link #setTitle(Localizable)})
  *  ├── AlertDescription({@link #setDescription(AlertDescription)} / {@link #setDescription(String)})
  *  └── AlertAction     ({@link #setAction(AlertAction)} / {@link #setAction(Component...)})
@@ -24,7 +23,7 @@ import java.io.Serial;
  * <p>Preferred usage via builder:
  * <pre>{@code
  * Alert alert = Alert.builder(Alert.Variant.DESTRUCTIVE)
- *     .icon(new Icon(VaadinIcon.WARNING))
+ *     .icon(LucideIcon.TRIANGLE_ALERT.create())
  *     .title(Localizable.builder()
  *             .message("Something went wrong")
  *             .messageCode("alert.title.error")
@@ -229,7 +228,7 @@ public class Alert extends Div {
      *
      * @param icon the Vaadin icon to display, or {@code null} to clear
      */
-    public void setIcon(Icon icon) {
+    public void setIcon(Component icon) {
         if (icon == null) {
             clearIcon();
             return;

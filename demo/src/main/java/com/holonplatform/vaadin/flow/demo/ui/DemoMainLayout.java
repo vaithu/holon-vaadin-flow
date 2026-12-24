@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui;
 import com.holonplatform.vaadin.flow.components.AppearanceMenu;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.holonplatform.vaadin.flow.demo.ui.views.*;
 import com.holonplatform.vaadin.flow.demo.itemgroups.ItemGroupsView;
 import com.iyensoft.vaadin.flow.components.SideNavModel;
@@ -14,9 +15,11 @@ import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import org.vaadin.lineawesome.LineAwesomeIcon;
+
+import java.util.Locale;
 
 /**
  * Root application layout -- shared by every demo view.
@@ -39,166 +42,166 @@ public final class DemoMainLayout extends AppLayout {
      */
     private static final SideNavModel MENU = SideNavModel.builder()
                 .group("Layout & Structure", "icons/nav/layout.svg", g -> g
-                        .item("Layout",        LayoutDemoView.class,            VaadinIcon.GRID_V)
-                        .item("SplitLayout",   SplitLayoutDemoView.class,       VaadinIcon.SPLIT)
-                        .item("Sheet",         SheetDemoView.class,             VaadinIcon.CLIPBOARD_TEXT)
-                        .item("Scroller",      ScrollerDemoView.class,          VaadinIcon.RESIZE_V)
-                        .item("RowBuilder",    RowColumnBuilderDemoView.class,  VaadinIcon.GRID_H)
-                        .item("VaadinLayouts", VaadinLayoutsDemoView.class,     VaadinIcon.CUBES)
-                        .item("Div",           DivDemoView.class,               VaadinIcon.ANGLE_RIGHT)
+                        .item("Layout",        LayoutDemoView.class,            LucideIcon.LAYOUT_GRID)
+                        .item("SplitLayout",   SplitLayoutDemoView.class,       LucideIcon.SPLIT)
+                        .item("Sheet",         SheetDemoView.class,             LucideIcon.CLIPBOARD)
+                        .item("Scroller",      ScrollerDemoView.class,          LucideIcon.MOVE_VERTICAL)
+                        .item("RowBuilder",    RowColumnBuilderDemoView.class,  LucideIcon.LAYOUT_GRID)
+                        .item("VaadinLayouts", VaadinLayoutsDemoView.class,     LucideIcon.BOXES)
+                        .item("Div",           DivDemoView.class,               LucideIcon.CHEVRON_RIGHT)
                         )
                 .group("Responsive", "icons/nav/smartphone.svg", g -> g
-                        .item("ResponsiveDiv",     ResponsiveDivDemoView.class,     VaadinIcon.RESIZE_V)
-                        .item("ResponsiveDivSlot", ResponsiveDivSlotDemoView.class, VaadinIcon.RESIZE_V)
-                        .item("Responsive Layouts", ResponsiveLayoutsDemoView.class, VaadinIcon.RESIZE_H)
-                        .item("ViewMode",          ViewModeDemoView.class,          VaadinIcon.DESKTOP)
-                        .item("ViewModeContext",   ViewModeContextDemoView.class,   VaadinIcon.CONNECT)
-                        .item("Native Look",       NativeLookDemoView.class,        VaadinIcon.MOBILE)
-                        .item("Customers Mobile",  CustomersMobileDemoView.class,   VaadinIcon.USERS)
-                        .item("CRM Customers",     CustomersListView.class,         VaadinIcon.BRIEFCASE)
-                        .item("CRM Quotations",    QuotationsListView.class,        VaadinIcon.FILE_TEXT)
-                        .item("RFQ (sheet)",       RfqListView.class,               VaadinIcon.QUESTION_CIRCLE)
-                        .item("Vehicles (page)",   VehicleListView.class,           VaadinIcon.CAR)
-                        .item("Drivers (sheet)",   DriverListView.class,            VaadinIcon.USER_CARD)
-                        .item("Timesheets",        TimesheetsListView.class,        VaadinIcon.CLOCK)
-                        .item("Contacts (sheet)",  com.holonplatform.vaadin.flow.demo.ui.formmode.ContactsListView.class, VaadinIcon.USER)
-                        .item("Employees (page)",  com.holonplatform.vaadin.flow.demo.ui.formmode.EmployeesListView.class, VaadinIcon.USERS)
-                        .item("Payroll",           PayrollListView.class,           VaadinIcon.WALLET)
-                        .item("Sales Invoices",    SalesInvoicesListView.class,     VaadinIcon.INVOICE)
-                        .item("Payvora Payments",  PayvoraPaymentsView.class,       VaadinIcon.CREDIT_CARD)
-                        .item("Sales Orders", SalesOrdersListView.class, VaadinIcon.CART)
-                        .item("Suppliers", SuppliersListView.class, VaadinIcon.TRUCK)
-                        .item("Invoices", InvoicesListView.class, VaadinIcon.INVOICE)
-                        .item("Balance Sheet", BalanceSheetReportView.class, VaadinIcon.BOOK)
-                        .item("Item groups", ItemGroupsView.class, VaadinIcon.LIST)
-                        .item("Jewellery shop", com.holonplatform.vaadin.flow.demo.jewellery.JewelleryInventoryView.class, VaadinIcon.SHOP)
+                        .item("ResponsiveDiv",     ResponsiveDivDemoView.class,     LucideIcon.MOVE_VERTICAL)
+                        .item("ResponsiveDivSlot", ResponsiveDivSlotDemoView.class, LucideIcon.MOVE_VERTICAL)
+                        .item("Responsive Layouts", ResponsiveLayoutsDemoView.class, LucideIcon.MOVE_HORIZONTAL)
+                        .item("ViewMode",          ViewModeDemoView.class,          LucideIcon.MONITOR)
+                        .item("ViewModeContext",   ViewModeContextDemoView.class,   LucideIcon.LINK)
+                        .item("Native Look",       NativeLookDemoView.class,        LucideIcon.SMARTPHONE)
+                        .item("Customers Mobile",  CustomersMobileDemoView.class,   LucideIcon.USERS)
+                        .item("CRM Customers",     CustomersListView.class,         LucideIcon.BRIEFCASE)
+                        .item("CRM Quotations",    QuotationsListView.class,        LucideIcon.FILE_TEXT)
+                        .item("RFQ (sheet)",       RfqListView.class,               LucideIcon.CIRCLE_QUESTION_MARK)
+                        .item("Vehicles (page)",   VehicleListView.class,           LucideIcon.CAR)
+                        .item("Drivers (sheet)",   DriverListView.class,            LucideIcon.CONTACT)
+                        .item("Timesheets",        TimesheetsListView.class,        LucideIcon.CLOCK)
+                        .item("Contacts (sheet)",  com.holonplatform.vaadin.flow.demo.ui.formmode.ContactsListView.class, LucideIcon.USER)
+                        .item("Employees (page)",  com.holonplatform.vaadin.flow.demo.ui.formmode.EmployeesListView.class, LucideIcon.USERS)
+                        .item("Payroll",           PayrollListView.class,           LucideIcon.WALLET)
+                        .item("Sales Invoices",    SalesInvoicesListView.class,     LucideIcon.RECEIPT)
+                        .item("Payvora Payments",  PayvoraPaymentsView.class,       LucideIcon.CREDIT_CARD)
+                        .item("Sales Orders", SalesOrdersListView.class, LucideIcon.SHOPPING_CART)
+                        .item("Suppliers", SuppliersListView.class, LucideIcon.TRUCK)
+                        .item("Invoices", InvoicesListView.class, LucideIcon.RECEIPT)
+                        .item("Balance Sheet", BalanceSheetReportView.class, LucideIcon.BOOK)
+                        .item("Item groups", ItemGroupsView.class, LucideIcon.LIST)
+                        .item("Jewellery shop", com.holonplatform.vaadin.flow.demo.jewellery.JewelleryInventoryView.class, LucideIcon.STORE)
                         )
                 .group("Navigation", "icons/nav/menu.svg", g -> g
-                        .item("AppShellLayout",   AppShellLayoutDemoView.class,   VaadinIcon.VIEWPORT)
-                        .item("Breadcrumb",       BreadcrumbDemoView.class,       VaadinIcon.ARROW_RIGHT)
-                        .item("SideNav",          SideNavDemoView.class,          VaadinIcon.MENU)
-                        .item("Pagination",       PaginationDemoView.class,       VaadinIcon.ELLIPSIS_H)
-                        .item("PageSizeSelector", PageSizeSelectorDemoView.class, VaadinIcon.LIST)
+                        .item("AppShellLayout",   AppShellLayoutDemoView.class,   LucideIcon.MONITOR)
+                        .item("Breadcrumb",       BreadcrumbDemoView.class,       LucideIcon.ARROW_RIGHT)
+                        .item("SideNav",          SideNavDemoView.class,          LucideIcon.MENU)
+                        .item("Pagination",       PaginationDemoView.class,       LucideIcon.ELLIPSIS)
+                        .item("PageSizeSelector", PageSizeSelectorDemoView.class, LucideIcon.LIST)
                         )
                 .group("Tabs & Steppers", "icons/nav/folder.svg", g -> g
-                        .item("Tab",             TabsDemoView.class,            VaadinIcon.FOLDER)
-                        .item("LazyTabs",        LazyTabsDemoView.class,        VaadinIcon.FOLDER)
-                        .item("TabSheet",        TabSheetDemoView.class,        VaadinIcon.FILE)
-                        .item("FlowStepper",     FlowStepperDemoView.class,     VaadinIcon.PROGRESSBAR)
-                        .item("TimelineStepper", TimelineStepperDemoView.class, VaadinIcon.CLOCK)
+                        .item("Tab",             TabsDemoView.class,            LucideIcon.FOLDER)
+                        .item("LazyTabs",        LazyTabsDemoView.class,        LucideIcon.FOLDER)
+                        .item("TabSheet",        TabSheetDemoView.class,        LucideIcon.FILE)
+                        .item("FlowStepper",     FlowStepperDemoView.class,     LucideIcon.LOADER_CIRCLE)
+                        .item("TimelineStepper", TimelineStepperDemoView.class, LucideIcon.CLOCK)
                         )
                 .group("Data & Listings", "icons/nav/table.svg", g -> g
-                        .item("Product CRUD (JPA)",      ProductCrudDemoView.class,         VaadinIcon.DATABASE)
-                        .item("BeanListing",             BeanListingDemoView.class,         VaadinIcon.TABLE)
-                        .item("ItemListing Matrix",      ItemListingMatrixDemoView.class,   VaadinIcon.TABLE)
-                        .item("PropertyListing",         PropertyListingDemoView.class,     VaadinIcon.TABLE)
-                        .item("KanbanBoard",             KanbanBoardDemoView.class,         VaadinIcon.TASKS)
-                        .item("PawnItemGrid",            PawnItemGridDemoView.class,        VaadinIcon.MONEY)
-                        .item("ListingBundle",           ListingBundleDemoView.class,       VaadinIcon.DATABASE)
-                        .item("Threshold breakdowns",    ThresholdBreakdownListingDemoView.class, VaadinIcon.BAR_CHART)
-                        .item("FilterPanel",             FilterPanelDemoView.class,         VaadinIcon.FILTER)
-                        .item("Chart of Accounts",       ChartOfAccountsDemoView.class,     VaadinIcon.BOOK)
-                        .item("MasterDetail (Products)", MasterDetailDemoV2.class,          VaadinIcon.SPLIT)
-                        .item("MasterDetail (Customer 360)", CustomerMasterDetailMaterialView.class, VaadinIcon.OFFICE)
-                        .item("MasterDetail (Bills AP)", BillsMasterDetailView.class,       VaadinIcon.FILE_TEXT)
-                        .item("MasterDetail (Orders)",   OrdersMasterDetailView.class,      VaadinIcon.CART)
+                        .item("Product CRUD (JPA)",      ProductCrudDemoView.class,         LucideIcon.DATABASE)
+                        .item("BeanListing",             BeanListingDemoView.class,         LucideIcon.TABLE)
+                        .item("ItemListing Matrix",      ItemListingMatrixDemoView.class,   LucideIcon.TABLE)
+                        .item("PropertyListing",         PropertyListingDemoView.class,     LucideIcon.TABLE)
+                        .item("KanbanBoard",             KanbanBoardDemoView.class,         LucideIcon.LIST_CHECKS)
+                        .item("PawnItemGrid",            PawnItemGridDemoView.class,        LucideIcon.BANKNOTE)
+                        .item("ListingBundle",           ListingBundleDemoView.class,       LucideIcon.DATABASE)
+                        .item("Threshold breakdowns",    ThresholdBreakdownListingDemoView.class, LucideIcon.BAR_CHART)
+                        .item("FilterPanel",             FilterPanelDemoView.class,         LucideIcon.FILTER)
+                        .item("Chart of Accounts",       ChartOfAccountsDemoView.class,     LucideIcon.BOOK)
+                        .item("MasterDetail (Products)", MasterDetailDemoV2.class,          LucideIcon.SPLIT)
+                        .item("MasterDetail (Customer 360)", CustomerMasterDetailMaterialView.class, LucideIcon.BUILDING)
+                        .item("MasterDetail (Bills AP)", BillsMasterDetailView.class,       LucideIcon.FILE_TEXT)
+                        .item("MasterDetail (Orders)",   OrdersMasterDetailView.class,      LucideIcon.SHOPPING_CART)
                         )
                 .group("Forms & Input", "icons/nav/edit.svg", g -> g
-                        .item("EntityFormPanel",   EntityFormPanelDemoView.class,          VaadinIcon.FORM)
-                        .item("Wizard (Desktop)",  WizardDesktopDemoView.class,            VaadinIcon.USER)
-                        .item("Wizard (Mobile)",   WizardMobileDemoView.class,             VaadinIcon.MOBILE)
-                        .item("New Customer (CRM)", NewCustomerDemoView.class,             VaadinIcon.OFFICE)
-                        .item("BeanInputForm",     BeanInputFormDemoView.class,            "vaadin:edit")
-                        .item("PropertyInputForm", PropertyInputFormDemoView.class,        VaadinIcon.PENCIL)
-                        .item("CollabFormSupport", CollaborationFormSupportDemoView.class, VaadinIcon.USERS)
-                        .item("Inputs",            InputsDemoView.class,                   VaadinIcon.KEYBOARD)
-                        .item("InputGroup",        InputGroupDemoView.class,               VaadinIcon.LIST_UL)
-                        .item("InputOTP",          InputOTPDemoView.class,                 VaadinIcon.LOCK)
-                        .item("IntegerField",      IntegerFieldDemoView.class,             VaadinIcon.PLUS)
-                        .item("NumberField",       NumberFieldDemoView.class,              VaadinIcon.HASH)
-                        .item("MultiSelect",       MultiSelectDemoView.class,              VaadinIcon.CHECK_SQUARE)
-                        .item("SingleSelect",      SingleSelectDemoView.class,             VaadinIcon.DOT_CIRCLE)
-                        .item("Select",            SelectDemoView.class,                   VaadinIcon.ANGLE_DOWN)
-                        .item("ValidatableInput",  ValidatableInputDemoView.class,         VaadinIcon.CHECK)
-                        .item("FormLayout",        FormLayoutDemoView.class,               VaadinIcon.FORM)
+                        .item("EntityFormPanel",   EntityFormPanelDemoView.class,          LucideIcon.FORM)
+                        .item("Wizard (Desktop)",  WizardDesktopDemoView.class,            LucideIcon.USER)
+                        .item("Wizard (Mobile)",   WizardMobileDemoView.class,             LucideIcon.SMARTPHONE)
+                        .item("New Customer (CRM)", NewCustomerDemoView.class,             LucideIcon.BUILDING)
+                        .item("BeanInputForm",     BeanInputFormDemoView.class,            LucideIcon.PENCIL)
+                        .item("PropertyInputForm", PropertyInputFormDemoView.class,        LucideIcon.PENCIL)
+                        .item("CollabFormSupport", CollaborationFormSupportDemoView.class, LucideIcon.USERS)
+                        .item("Inputs",            InputsDemoView.class,                   LucideIcon.KEYBOARD)
+                        .item("InputGroup",        InputGroupDemoView.class,               LucideIcon.LIST)
+                        .item("InputOTP",          InputOTPDemoView.class,                 LucideIcon.LOCK)
+                        .item("IntegerField",      IntegerFieldDemoView.class,             LucideIcon.PLUS)
+                        .item("NumberField",       NumberFieldDemoView.class,              LucideIcon.HASH)
+                        .item("MultiSelect",       MultiSelectDemoView.class,              LucideIcon.CHECK_SQUARE)
+                        .item("SingleSelect",      SingleSelectDemoView.class,             LucideIcon.CIRCLE_DOT)
+                        .item("Select",            SelectDemoView.class,                   LucideIcon.CHEVRON_DOWN)
+                        .item("ValidatableInput",  ValidatableInputDemoView.class,         LucideIcon.CHECK)
+                        .item("FormLayout",        FormLayoutDemoView.class,               LucideIcon.FORM)
                         )
                 .group("Feedback & Overlay", "icons/nav/bell.svg", g -> g
-                        .item("Alert",          AlertDemoView.class,          VaadinIcon.WARNING)
-                        .item("AlertDialog",    AlertDialogDemoView.class,    VaadinIcon.EXCLAMATION_CIRCLE)
-                        .item("AlertModal",     AlertModalDemoView.class,     VaadinIcon.EXCLAMATION)
-                        .item("Notification",   NotificationDemoView.class,   VaadinIcon.BELL)
-                        .item("Dialog",         DialogDemoView.class,         VaadinIcon.MODAL)
-                        .item("Popover",        PopoverDemoView.class,        VaadinIcon.COMMENT)
-                        .item("Tooltip",        TooltipDemoView.class,        VaadinIcon.INFO_CIRCLE)
-                        .item("Empty",          EmptyDemoView.class,          VaadinIcon.INBOX)
-                        .item("BulkItemPicker", BulkItemPickerDemoView.class, VaadinIcon.PLUS_CIRCLE)
+                        .item("Alert",          AlertDemoView.class,          LucideIcon.TRIANGLE_ALERT)
+                        .item("AlertDialog",    AlertDialogDemoView.class,    LucideIcon.CIRCLE_ALERT)
+                        .item("AlertModal",     AlertModalDemoView.class,     LucideIcon.CIRCLE_ALERT)
+                        .item("Notification",   NotificationDemoView.class,   LucideIcon.BELL)
+                        .item("Dialog",         DialogDemoView.class,         LucideIcon.SQUARE)
+                        .item("Popover",        PopoverDemoView.class,        LucideIcon.MESSAGE_SQUARE)
+                        .item("Tooltip",        TooltipDemoView.class,        LucideIcon.CIRCLE_HELP)
+                        .item("Empty",          EmptyDemoView.class,          LucideIcon.INBOX)
+                        .item("BulkItemPicker", BulkItemPickerDemoView.class, LucideIcon.PLUS_CIRCLE)
                         )
                 .group("Content & Display", "icons/nav/file-text.svg", g -> g
-                        .item("Highlight",          HighlightDemoView.class,          VaadinIcon.CHART)
-                        .item("KeyValuePairs",      KeyValuePairsDemoView.class,      VaadinIcon.LIST)
-                        .item("KeyValueList",       KeyValueListDemoView.class,       VaadinIcon.LIST_UL)
-                        .item("HeroStrip",          HeroStripDemoView.class,          VaadinIcon.GRID_BIG)
-                        .item("DoubleLabel",        DoubleLabelDemoView.class,        VaadinIcon.FONT)
-                        .item("PriceList",          PriceListDemoView.class,          VaadinIcon.MONEY)
-                        .item("TotalsCard",         TotalsCardDemoView.class,         VaadinIcon.FILE_TEXT)
-                        .item("ListItem",           ListItemDemoView.class,           VaadinIcon.LIST_UL)
-                        .item("LitRendererBuilder", LitRendererBuilderDemoView.class, VaadinIcon.CODE)
-                        .item("MaterialHeader",     MaterialHeaderDemoView.class,     VaadinIcon.HEADER)
-                        .item("MaterialAppBar",     MaterialAppBarDemoView.class,     VaadinIcon.VIEWPORT)
-                        .item("GridToolbar",        GridToolbarDemoView.class,        VaadinIcon.TOOLBOX)
-                        .item("ComponentView",      ComponentViewDemoView.class,      VaadinIcon.EYE)
-                        .item("Label",              LabelDemoView.class,              VaadinIcon.FONT)
+                        .item("Highlight",          HighlightDemoView.class,          LucideIcon.CHART_NO_AXES_COLUMN)
+                        .item("KeyValuePairs",      KeyValuePairsDemoView.class,      LucideIcon.LIST)
+                        .item("KeyValueList",       KeyValueListDemoView.class,       LucideIcon.LIST)
+                        .item("HeroStrip",          HeroStripDemoView.class,          LucideIcon.GRID_2X2)
+                        .item("DoubleLabel",        DoubleLabelDemoView.class,        LucideIcon.TYPE)
+                        .item("PriceList",          PriceListDemoView.class,          LucideIcon.BANKNOTE)
+                        .item("TotalsCard",         TotalsCardDemoView.class,         LucideIcon.FILE_TEXT)
+                        .item("ListItem",           ListItemDemoView.class,           LucideIcon.LIST)
+                        .item("LitRendererBuilder", LitRendererBuilderDemoView.class, LucideIcon.CODE)
+                        .item("MaterialHeader",     MaterialHeaderDemoView.class,     LucideIcon.HEADING)
+                        .item("MaterialAppBar",     MaterialAppBarDemoView.class,     LucideIcon.MONITOR)
+                        .item("GridToolbar",        GridToolbarDemoView.class,        LucideIcon.TOOLBOX)
+                        .item("ComponentView",      ComponentViewDemoView.class,      LucideIcon.EYE)
+                        .item("Label",              LabelDemoView.class,              LucideIcon.TYPE)
                         )
                 .group("Buttons & Controls", "icons/nav/pointer.svg", g -> g
-                        .item("Button",       ButtonDemoView.class,      VaadinIcon.CURSOR)
-                        .item("ButtonGroup",  ButtonGroupDemoView.class, VaadinIcon.SLIDERS)
-                        .item("NativeButton", NativeButtonDemoView.class,VaadinIcon.HAND)
-                        .item("ContextMenu",  ContextMenuDemoView.class, VaadinIcon.ELLIPSIS_V)
-                        .item("MenuBar",      MenuBarDemoView.class,     VaadinIcon.MENU)
-                        .item("TransferList", TransferListDemoView.class,VaadinIcon.ARROWS)
-                        .item("Fab",          FabDemoView.class,         VaadinIcon.PLUS_CIRCLE)
+                        .item("Button",       ButtonDemoView.class,      LucideIcon.MOUSE_POINTER)
+                        .item("ButtonGroup",  ButtonGroupDemoView.class, LucideIcon.SLIDERS)
+                        .item("NativeButton", NativeButtonDemoView.class,LucideIcon.HAND)
+                        .item("ContextMenu",  ContextMenuDemoView.class, LucideIcon.ELLIPSIS_VERTICAL)
+                        .item("MenuBar",      MenuBarDemoView.class,     LucideIcon.MENU)
+                        .item("TransferList", TransferListDemoView.class,LucideIcon.MOVE)
+                        .item("Fab",          FabDemoView.class,         LucideIcon.PLUS_CIRCLE)
                         )
                 .group("Rich Components", "icons/nav/line-chart.svg", g -> g
-                        .item("ChartJs",  ChartJsDemoView.class,  VaadinIcon.LINE_CHART)
-                        .item("Quill",    QuillDemoView.class,    VaadinIcon.EDIT)
-                        .item("Calendar", CalendarDemoView.class, VaadinIcon.CALENDAR)
-                        .item("BPMN",     BpmnDemoView.class,     VaadinIcon.SITEMAP)
-                        .item("Invoice approval", InvoiceApprovalDemoView.class, VaadinIcon.FILE_TEXT)
-                        .item("Onboarding", OnboardingDemoView.class, VaadinIcon.USER_CHECK)
-                        .item("Carousel", CarouselDemoView.class, VaadinIcon.PICTURE)
-                        .item("LiveChat", LiveChatDemoView.class, VaadinIcon.CHAT)
-                        .item("AI assistant", AiAssistantDemoView.class, VaadinIcon.MAGIC)
+                        .item("ChartJs",  ChartJsDemoView.class,  LucideIcon.LINE_CHART)
+                        .item("Quill",    QuillDemoView.class,    LucideIcon.EDIT)
+                        .item("Calendar", CalendarDemoView.class, LucideIcon.CALENDAR)
+                        .item("BPMN",     BpmnDemoView.class,     LucideIcon.NETWORK)
+                        .item("Invoice approval", InvoiceApprovalDemoView.class, LucideIcon.FILE_TEXT)
+                        .item("Onboarding", OnboardingDemoView.class, LucideIcon.USER_CHECK)
+                        .item("Carousel", CarouselDemoView.class, LucideIcon.IMAGE)
+                        .item("LiveChat", LiveChatDemoView.class, LucideIcon.MESSAGE_CIRCLE)
+                        .item("AI assistant", AiAssistantDemoView.class, LucideIcon.WAND_SPARKLES)
                         )
                 .group("Badges & Indicators", "icons/nav/tag.svg", g -> g
-                        .item("Badge",       BadgeDemoView.class,       VaadinIcon.TAG)
-                        .item("IconBadge",   IconBadgeDemoView.class,   VaadinIcon.CIRCLE)
-                        .item("Tag",         TagDemoView.class,         VaadinIcon.TAGS)
-                        .item("StatusBadge", StatusBadgeDemoView.class, VaadinIcon.DOT_CIRCLE)
-                        .item("ArAgingBar",  ArAgingBarDemoView.class,  VaadinIcon.BAR_CHART)
-                        .item("Chip",        ChipDemoView.class,        VaadinIcon.FILTER)
-                        .item("Avatar",      AvatarDemoView.class,      VaadinIcon.USER)
-                        .item("VaadinIcon",  VaadinIconDemoView.class,  VaadinIcon.STAR)
-                        .item("Ribbons",     RibbonDemoView.class,      VaadinIcon.BOOKMARK)
+                        .item("Badge",       BadgeDemoView.class,       LucideIcon.TAG)
+                        .item("IconBadge",   IconBadgeDemoView.class,   LucideIcon.CIRCLE)
+                        .item("Tag",         TagDemoView.class,         LucideIcon.TAGS)
+                        .item("StatusBadge", StatusBadgeDemoView.class, LucideIcon.CIRCLE_DOT)
+                        .item("ArAgingBar",  ArAgingBarDemoView.class,  LucideIcon.BAR_CHART)
+                        .item("Chip",        ChipDemoView.class,        LucideIcon.FILTER)
+                        .item("Avatar",      AvatarDemoView.class,      LucideIcon.USER)
+                        .item("LucideIcon",  LucideIconDemoView.class,  LucideIcon.STAR)
+                        .item("Ribbons",     RibbonDemoView.class,      LucideIcon.BOOKMARK)
                         )
                 .group("Containers", "icons/nav/copy.svg", g -> g
-                        .item("Card",                     CardDemoView.class,                     VaadinIcon.COPY)
-                        .item("Panel",                    PanelDemoView.class,                    VaadinIcon.COG)
-                        .item("MasterDetailConfigurator", MasterDetailConfiguratorDemoView.class, VaadinIcon.SPLIT)
-                        .item("Details",       DetailsDemoView.class,       VaadinIcon.ANGLE_DOWN)
-                        .item("Accordion",     AccordionDemoView.class,     VaadinIcon.ALIGN_JUSTIFY)
-                        .item("LazyComponent", LazyComponentDemoView.class, VaadinIcon.HOURGLASS)
-                        .item("Separator",     SeparatorDemoView.class,     VaadinIcon.MINUS)
-                        .item("Dashboard",     DashboardDemoView.class,     VaadinIcon.DASHBOARD)
+                        .item("Card",                     CardDemoView.class,                     LucideIcon.COPY)
+                        .item("Panel",                    PanelDemoView.class,                    LucideIcon.COG)
+                        .item("MasterDetailConfigurator", MasterDetailConfiguratorDemoView.class, LucideIcon.SPLIT)
+                        .item("Details",       DetailsDemoView.class,       LucideIcon.CHEVRON_DOWN)
+                        .item("Accordion",     AccordionDemoView.class,     LucideIcon.ALIGN_JUSTIFY)
+                        .item("LazyComponent", LazyComponentDemoView.class, LucideIcon.HOURGLASS)
+                        .item("Separator",     SeparatorDemoView.class,     LucideIcon.MINUS)
+                        .item("Dashboard",     DashboardDemoView.class,     LucideIcon.LAYOUT_DASHBOARD)
                         )
                 .group("Patterns", "icons/nav/zap.svg", g -> g
-                        .item("ViewComponent", ViewComponentDemoView.class, VaadinIcon.SITEMAP)
-                        .item("Signals",       SignalsDemoView.class,       VaadinIcon.BOLT)
-                        .item("Sign In",       SignInPageDemoView.class,    VaadinIcon.SIGN_IN)
-                        .item("Sign Up",       SignUpPageDemoView.class,    VaadinIcon.USER)
-                        .item("Forgot Password", ForgotPasswordPageDemoView.class, VaadinIcon.KEY)
-                        .item("Reset Password", ResetPasswordPageDemoView.class, VaadinIcon.UNLOCK)
-                        .item("Two Step Verification", TwoStepVerificationPageDemoView.class, VaadinIcon.SHIELD)
-                        .item("Access Control Editor", AccessControlEditorDemoView.class, VaadinIcon.SHIELD)
+                        .item("ViewComponent", ViewComponentDemoView.class, LucideIcon.NETWORK)
+                        .item("Signals",       SignalsDemoView.class,       LucideIcon.BOLT)
+                        .item("Sign In",       SignInPageDemoView.class,    LucideIcon.LOG_IN)
+                        .item("Sign Up",       SignUpPageDemoView.class,    LucideIcon.USER)
+                        .item("Forgot Password", ForgotPasswordPageDemoView.class, LucideIcon.KEY)
+                        .item("Reset Password", ResetPasswordPageDemoView.class, LucideIcon.UNLOCK)
+                        .item("Two Step Verification", TwoStepVerificationPageDemoView.class, LucideIcon.SHIELD)
+                        .item("Access Control Editor", AccessControlEditorDemoView.class, LucideIcon.SHIELD)
                         )
                 .build();
 
@@ -238,11 +241,11 @@ public final class DemoMainLayout extends AppLayout {
         setPrimarySection(AppLayout.Section.DRAWER);
         // On phones the bottom tab bar replaces the app bar in this navbar (hidden on desktop).
         var tabBar = Components.bottomTabBar()
-                .exactTab(VaadinIcon.HOME, "Home", IndexView.class)
-                .tab(VaadinIcon.USERS, "Customers", CustomersListView.class, "crm-customer")
-                .tab(VaadinIcon.FILE_TEXT, "Quotes", QuotationsListView.class, "quotation")
-                .tab(VaadinIcon.CART, "Sales", SalesOrdersListView.class, "sales-order")
-                .tab(VaadinIcon.CUBE, "Orders", OrdersMasterDetailView.class);
+                .exactTab(LucideIcon.HOME, "Home", IndexView.class)
+                .tab(LucideIcon.USERS, "Customers", CustomersListView.class, "crm-customer")
+                .tab(LucideIcon.FILE_TEXT, "Quotes", QuotationsListView.class, "quotation")
+                .tab(LucideIcon.SHOPPING_CART, "Sales", SalesOrdersListView.class, "sales-order")
+                .tab(LucideIcon.BOX, "Orders", OrdersMasterDetailView.class);
         addToNavbar(true, appBar, tabBar);
         addToDrawer(createDrawerHeader(), nav);
 
@@ -292,13 +295,13 @@ public final class DemoMainLayout extends AppLayout {
     private static Component createSearchField() {
         var search = new TextField();
         search.setPlaceholder("Search docs, components\u2026");
-        search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        search.setPrefixComponent(LucideIcon.SEARCH.create());
         search.addClassName("app-bar__search");
         return search;
     }
 
     private static Component createNotificationsButton() {
-        var button = new Button(VaadinIcon.BELL.create());
+        var button = new Button(LucideIcon.BELL.create());
         button.addThemeVariants(ButtonVariant.TERTIARY);
         Components.lazyContextMenu(button, menu -> {
             menu.addItem("\uD83D\uDD14 New release: Vaadin 25.2");
@@ -309,15 +312,13 @@ public final class DemoMainLayout extends AppLayout {
     }
 
     private static Component createLanguagesButton() {
-        var button = new Button(VaadinIcon.GLOBE.create());
-        button.addThemeVariants(ButtonVariant.TERTIARY);
-        Components.lazyContextMenu(button, menu -> {
-            menu.addItem("\uD83C\uDDFA\uD83C\uDDF8 English (US)");
-            menu.addItem("\uD83C\uDDE9\uD83C\uDDEA Deutsch");
-            menu.addItem("\uD83C\uDDEB\uD83C\uDDF7 Fran\u00E7ais");
-            menu.addItem("\uD83C\uDDEF\uD83C\uDDF5 \u65E5\u672C\u8A9E");
-        }).openOnClick();
-        return button;
+        return Components.languageButton(
+                language -> com.vaadin.flow.component.UI.getCurrent()
+                        .setLocale(Locale.forLanguageTag(language)),
+                new LanguageSelector.Language("en-US", "\uD83C\uDDFA\uD83C\uDDF8 English (US)"),
+                new LanguageSelector.Language("de", "\uD83C\uDDE9\uD83C\uDDEA Deutsch"),
+                new LanguageSelector.Language("fr", "\uD83C\uDDEB\uD83C\uDDF7 Fran\u00E7ais"),
+                new LanguageSelector.Language("ja", "\uD83C\uDDEF\uD83C\uDDF5 \u65E5\u672C\u8A9E"));
     }
 
     private static Component createUserAvatar() {

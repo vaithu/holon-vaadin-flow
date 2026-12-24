@@ -190,6 +190,15 @@ public interface MasterDetailConfigurator<T, C extends MasterDetailConfigurator<
     C withAutoSelect();
 
     /**
+     * Sets the initial desktop state of the master pane and whether a built-in toggle button is shown.
+     * At runtime use {@code MasterDetailLayout#setMasterCollapsed(boolean)} / {@code toggleMaster()}.
+     *
+     * @param collapsed    {@code true} to start with the master pane collapsed
+     * @param toggleButton {@code true} to show a button that lets the user collapse and expand it
+     */
+    C withCollapsibleMaster(boolean collapsed, boolean toggleButton);
+
+    /**
      * Supplies a direct backend loader used to auto-select the first master row on desktop
      * (see {@code MasterDetailLayout#selectFirst}), instead of pulling it from the master
      * listing's lazy data view.

@@ -23,7 +23,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -80,10 +80,10 @@ public final class TimesheetsListView extends EntityListView<Timesheet> {
                         t.getNumber() + " · " + week(t), hours(t), tone(t)))
                 .build())
 
-                .bulkAction(VaadinIcon.CHECK, "Approve", Timesheet::awaitsApproval,
+                .bulkAction(LucideIcon.CHECK, "Approve", Timesheet::awaitsApproval,
                         rows -> rows.forEach(t -> service.transition(t, Timesheet.STATUS_SUBMITTED,
                                 Timesheet.STATUS_APPROVED, "Maria Schmidt")))
-                .destructiveBulkAction(VaadinIcon.CLOSE, "Reject", Timesheet::awaitsApproval,
+                .destructiveBulkAction(LucideIcon.X, "Reject", Timesheet::awaitsApproval,
                         rows -> rows.forEach(t -> service.transition(t, Timesheet.STATUS_SUBMITTED,
                                 Timesheet.STATUS_REJECTED, "Maria Schmidt")))
                 .idOf(Timesheet::getId)

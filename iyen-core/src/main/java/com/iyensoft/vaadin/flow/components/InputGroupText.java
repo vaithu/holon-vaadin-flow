@@ -30,7 +30,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * to provide a prefix or suffix label, symbol, or icon.
  *
  * <p>Common prefixes: {@code @}, {@code $}, {@code https://}, {@code +1}
- * <br>Common suffixes: {@code .com}, {@code .00}, {@code kg}, a VaadinIcon icon
+ * <br>Common suffixes: {@code .com}, {@code .00}, {@code kg}, a LucideIcon icon
  *
  * <p><strong>Examples:</strong>
  *
@@ -40,9 +40,9 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * new InputGroupText("https://")   // -> <span class="input-group__text">https://</span>
  * }</pre>
  *
- * <p>Icon prefix (VaadinIcon):
+ * <p>Icon prefix (LucideIcon):
  * <pre>{@code
- * new InputGroupText(VaadinIcon.SEARCH.create())
+ * new InputGroupText(LucideIcon.SEARCH.create())
  * }</pre>
  *
  * <p>Multiple content pieces:

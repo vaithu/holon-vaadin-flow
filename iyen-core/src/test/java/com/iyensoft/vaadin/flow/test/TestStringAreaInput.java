@@ -25,8 +25,8 @@ import com.holonplatform.vaadin.flow.test.util.LocalizationTestUtils;
 import com.holonplatform.vaadin.flow.test.util.TestAdapter;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasPrefix;
 import com.vaadin.flow.component.shared.HasSuffix;
 import com.vaadin.flow.component.textfield.*;
@@ -362,7 +362,7 @@ public class TestStringAreaInput {
 	@Test
 	public void testPrefixAndSuffix() {
 
-		final Icon prefix = VaadinIcon.PICTURE.create();
+		final SvgIcon prefix = LucideIcon.IMAGE.create();
 		final Button suffix = new Button("suffix");
 
 		Input<String> input = Input.stringArea().prefixComponent(prefix).suffixComponent(suffix).build();

@@ -15,7 +15,7 @@ import com.iyensoft.vaadin.flow.components.WidgetSize;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -72,7 +72,7 @@ public final class PayvoraPaymentsView extends ResponsiveDiv {
     private Component header() {
         var title = Components.h1().text("Payments").build();
         var range = ChipGroup.create().addChip("7D").addChip("30D").addChip("MTD", true).addChip("QTD").addChip("YTD");
-        var export = Components.button().text("Export").icon(VaadinIcon.DOWNLOAD_ALT).primary().build();
+        var export = Components.button().text("Export").icon(LucideIcon.DOWNLOAD).primary().build();
         var actions = Responsive.flex().row().wrap().gapM().alignCenter().add(range, export).build();
         return Responsive.flex().row().wrap().gapM().alignCenter().justifyBetween().add(title, actions).build();
     }
@@ -180,6 +180,6 @@ public final class PayvoraPaymentsView extends ResponsiveDiv {
     private Component decision() {
         var block = Components.button().text("Block").small().build();
         var approve = Components.button().text("Approve").small().primary().build();
-        return Components.hl().spacing().addToStart(block, approve).build();
+        return Components.layout().horizontal().spacing().add(block, approve).build();
     }
 }

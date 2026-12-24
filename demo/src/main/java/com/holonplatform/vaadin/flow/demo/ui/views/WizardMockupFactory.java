@@ -11,7 +11,7 @@ import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -284,7 +284,7 @@ public final class WizardMockupFactory {
                         Components.h3().text("New Customer").build(
                         ))
                 .add(
-                        Components.iconBadge(VaadinIcon.PLUS.create())
+                        Components.iconBadge(LucideIcon.PLUS.create())
                                 .size(IconBadge.Size.XS)
                                 .variant(Alert.Variant.INFO)
                                 .text("New")

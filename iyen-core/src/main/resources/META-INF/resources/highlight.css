@@ -77,6 +77,35 @@
 .highlight--accent-red    { border-left-color: var(--highlight-color-red);    }
 .highlight--accent-blue   { border-left-color: var(--highlight-color-blue);   }
 
+/* ── Attention pulse ─────────────────────────────────────────────────────── */
+
+.highlight--accent-orange { --highlight-pulse-color: var(--highlight-color-orange); }
+.highlight--accent-red    { --highlight-pulse-color: var(--highlight-color-red); }
+.highlight--value-error   { --highlight-pulse-color: var(--err-text); }
+
+.highlight--accent-orange,
+.highlight--accent-red,
+.highlight--value-error {
+    animation: highlight-attention-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes highlight-attention-pulse {
+    0%, 100% {
+        box-shadow: var(--shadow-xs), 0 0 0 0 color-mix(in srgb, var(--highlight-pulse-color) 0%, transparent);
+    }
+    50% {
+        box-shadow: var(--shadow-xs), 0 0 0 6px color-mix(in srgb, var(--highlight-pulse-color) 24%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlight--accent-orange,
+    .highlight--accent-red,
+    .highlight--value-error {
+        animation: none;
+    }
+}
+
 /* ── Value colour (status variants): only the large value changes ───────── */
 
 .highlight--value-success .highlight__value { color: var(--ok-dark, #1e7a53); }

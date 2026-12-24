@@ -37,6 +37,7 @@ import com.holonplatform.vaadin.flow.data.DatastoreDataProvider;
 import com.holonplatform.vaadin.flow.data.ItemConverter;
 import com.holonplatform.vaadin.flow.internal.data.PropertyItemConverter;
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.data.provider.DataProvider;
@@ -530,6 +531,24 @@ public class DefaultPropertyOptionsMultiSelectInputBuilder<T> extends AbstractPr
 		return this;
 	}
 
+	@Override
+	public PropertyOptionsMultiSelectInputBuilder<T> helperText(Localizable helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyOptionsMultiSelectInputBuilder<T> helperText(String helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyOptionsMultiSelectInputBuilder<T> helperComponent(Component component) {
+		builder.helperComponent(component);
+		return this;
+	}
+
 	// ------- extended builders
 
 	static class DefaultValidatablePropertyOptionsMultiSelectInputBuilder<T>
@@ -842,6 +861,24 @@ public class DefaultPropertyOptionsMultiSelectInputBuilder<T> extends AbstractPr
 		@Override
 		public ValidatablePropertyOptionsMultiSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsMultiSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsMultiSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsMultiSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -1399,6 +1436,24 @@ public class DefaultPropertyOptionsMultiSelectInputBuilder<T> extends AbstractPr
 			return this;
 		}
 
+		@Override
+		public DatastorePropertyOptionsMultiSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyOptionsMultiSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyOptionsMultiSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1771,6 +1826,24 @@ public class DefaultPropertyOptionsMultiSelectInputBuilder<T> extends AbstractPr
 		@Override
 		public ValidatableDatastorePropertyOptionsMultiSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsMultiSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsMultiSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsMultiSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 

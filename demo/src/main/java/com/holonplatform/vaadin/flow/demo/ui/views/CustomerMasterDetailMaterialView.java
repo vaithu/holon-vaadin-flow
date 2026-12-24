@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.StatusVariant;
@@ -27,9 +28,7 @@ import com.vaadin.flow.component.card.CardVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -63,7 +62,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     Span subtitle;
     BreadcrumbsItem numberPage;
     BreadcrumbsItem namePage;
-    HorizontalLayout tags;
+    Layout tags;
 
     public CustomerMasterDetailMaterialView(ProductService productService,
                                             CustomerDetailService customerDetailService) {
@@ -216,22 +215,22 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     }
 
     private Component detailTags() {
-        tags = Components.hl()
+        tags = Components.layout().horizontal()
                 .spacing()
-                .alignItems(FlexComponent.Alignment.CENTER)
+                .alignItems(AlignItems.CENTER)
                 .build();
         return tags;
     }
 
     private Component[] detailActions() {
         return new Component[]{
-                Components.button().icon(VaadinIcon.PRINT).tertiary()
+                Components.button().icon(LucideIcon.PRINTER).tertiary()
                         .iconRounded()
                         .build(),
-                Components.button().icon(VaadinIcon.COPY).tertiary().iconRounded().build(),
-                Components.button().icon(VaadinIcon.DOWNLOAD_ALT).tertiary().iconRounded().build(),
-                Components.button().text("Send via WhatsApp").icon(VaadinIcon.COMMENT).build(),
-                Components.button().text("Re-send dunning").icon(VaadinIcon.ENVELOPE).primary().build()
+                Components.button().icon(LucideIcon.COPY).tertiary().iconRounded().build(),
+                Components.button().icon(LucideIcon.DOWNLOAD).tertiary().iconRounded().build(),
+                Components.button().text("Send via WhatsApp").icon(LucideIcon.MESSAGE_SQUARE).build(),
+                Components.button().text("Re-send dunning").icon(LucideIcon.MAIL).primary().build()
         };
     }
 

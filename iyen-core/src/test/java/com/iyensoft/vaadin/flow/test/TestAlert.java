@@ -26,7 +26,7 @@ import com.iyensoft.vaadin.flow.components.AlertTitle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -117,7 +117,7 @@ class TestAlert {
 
         assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be absent initially");
 
-        alert.setIcon(new Icon(VaadinIcon.INFO_CIRCLE));
+        alert.setIcon(LucideIcon.CIRCLE_HELP.create());
 
         assertTrue(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be added after setIcon");
     }
@@ -125,7 +125,7 @@ class TestAlert {
     @Test
     void clearIcon_removesHasIconClass() {
         Alert alert = new Alert();
-        alert.setIcon(new Icon(VaadinIcon.WARNING));
+        alert.setIcon(LucideIcon.TRIANGLE_ALERT.create());
 
         assertTrue(alert.getClassNames().contains("alert--has-icon"));
 
@@ -137,7 +137,7 @@ class TestAlert {
     @Test
     void setIcon_null_clearsIcon() {
         Alert alert = new Alert();
-        alert.setIcon(new Icon(VaadinIcon.WARNING));
+        alert.setIcon(LucideIcon.TRIANGLE_ALERT.create());
         alert.setIcon(null);
 
         assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be absent after setIcon(null)");
@@ -387,7 +387,7 @@ class TestAlert {
         Button signIn = new Button("Sign in");
 
         Alert alert = AlertBuilder.create(Alert.Variant.DESTRUCTIVE)
-                .icon(new Icon(VaadinIcon.WARNING))
+                .icon(LucideIcon.TRIANGLE_ALERT.create())
                 .title("Something went wrong")
                 .description("Your session expired.")
                 .action(signIn)
@@ -417,7 +417,7 @@ class TestAlert {
     @Test
     void alertBuilder_clearIcon_removesIcon() {
         Alert alert = AlertBuilder.create()
-                .icon(new Icon(VaadinIcon.INFO_CIRCLE))
+                .icon(LucideIcon.CIRCLE_HELP.create())
                 .clearIcon()
                 .build();
 

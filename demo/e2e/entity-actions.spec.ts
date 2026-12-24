@@ -50,7 +50,7 @@ test.describe('desktop', () => {
     const menus = page.locator('vaadin-grid-cell-content button.holon-action-menu__trigger');
     await expect(menus.first()).toBeVisible();
     expect(await menus.count()).toBeGreaterThan(1);
-    await expect(page.locator('button.holon-action-menu__trigger vaadin-icon[icon="vaadin:ellipsis-h"]').first()).toBeAttached();
+    await expect(page.locator('button.holon-action-menu__trigger vaadin-icon[src$="/lucide/ellipsis.svg"]').first()).toBeAttached();
 
     // an Active supplier can be put on hold or blocked, but not reactivated
     await rowMenuButton(page).click();
@@ -89,7 +89,7 @@ test.describe('desktop', () => {
     await page.goto('/supplier-detail', { waitUntil: 'domcontentloaded' });
     const menuButton = page.locator('.entity-detail__menu vaadin-menu-bar-button').first();
     await expect(menuButton).toBeVisible({ timeout: LOAD });
-    await expect(page.locator('.entity-detail__menu vaadin-icon[icon="vaadin:ellipsis-h"]')).toBeAttached();
+    await expect(page.locator('.entity-detail__menu vaadin-icon[src$="/lucide/ellipsis.svg"]')).toBeAttached();
 
     // the first supplier is Active: Put on hold and Block, no Reactivate
     await menuButton.click();

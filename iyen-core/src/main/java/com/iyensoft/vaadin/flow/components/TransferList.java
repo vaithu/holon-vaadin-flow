@@ -10,7 +10,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.shared.Registration;
 
 import java.util.*;
@@ -126,13 +126,13 @@ public class TransferList extends Div {
                 LocalizationProvider.localize("Available items", "transfer_list.available_region_aria"));
 
         //  Controls column €
-        moveRightBtn = buildCtrlButton(VaadinIcon.ANGLE_RIGHT,
+        moveRightBtn = buildCtrlButton(LucideIcon.CHEVRON_RIGHT,
                 LocalizationProvider.localize("Move selected items to the right", "transfer_list.move_right_aria"));
-        moveAllRightBtn = buildCtrlButton(VaadinIcon.ANGLE_DOUBLE_RIGHT,
+        moveAllRightBtn = buildCtrlButton(LucideIcon.CHEVRONS_RIGHT,
                 LocalizationProvider.localize("Move all items to the right", "transfer_list.move_all_right_aria"));
-        moveLeftBtn = buildCtrlButton(VaadinIcon.ANGLE_LEFT,
+        moveLeftBtn = buildCtrlButton(LucideIcon.CHEVRON_LEFT,
                 LocalizationProvider.localize("Move selected items to the left", "transfer_list.move_left_aria"));
-        moveAllLeftBtn = buildCtrlButton(VaadinIcon.ANGLE_DOUBLE_LEFT,
+        moveAllLeftBtn = buildCtrlButton(LucideIcon.CHEVRONS_LEFT,
                 LocalizationProvider.localize("Move all items to the left", "transfer_list.move_all_left_aria"));
 
         moveRightBtn.addClickListener(e -> moveHighlightedRight());
@@ -394,7 +394,7 @@ public class TransferList extends Div {
         // Check box visual
         Div checkBox = Components.div().styleName("transfer-list__item-check").build();
         if (isHighlighted) {
-            checkBox.add(VaadinIcon.CHECK.create());
+            checkBox.add(LucideIcon.CHECK.create());
         }
 
         Span labelSpan = Components.span().text(item.label()).styleName("transfer-list__item-label").build();
@@ -448,7 +448,7 @@ public class TransferList extends Div {
         row.getChildren().findFirst().ifPresent(checkBox -> {
             checkBox.getElement().removeAllChildren();
             if (highlighted) {
-                checkBox.getElement().appendChild(VaadinIcon.CHECK.create().getElement());
+                checkBox.getElement().appendChild(LucideIcon.CHECK.create().getElement());
             }
         });
     }
@@ -469,7 +469,7 @@ public class TransferList extends Div {
         return result;
     }
 
-    private static Button buildCtrlButton(VaadinIcon icon, String ariaLabel) {
+    private static Button buildCtrlButton(LucideIcon icon, String ariaLabel) {
         Button btn = Components.button().icon(icon).tertiary().styleName("transfer-list__ctrl-btn").ariaLabel(ariaLabel).build();
         btn.setEnabled(false); // initially disabled  enabled by updateMoveButtonStates
         return btn;

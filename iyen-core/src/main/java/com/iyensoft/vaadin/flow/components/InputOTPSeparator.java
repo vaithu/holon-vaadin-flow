@@ -20,7 +20,7 @@ import java.io.Serial;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
@@ -34,7 +34,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * </pre>
  *
  * <p>Mirrors the shadcn/ui {@code InputOTPSeparator} element. Swap the default en-dash
- * for any component (e.g. a {@link VaadinIcon} icon, or a plain {@link Span}).
+ * for any component (e.g. a {@link LucideIcon} icon, or a plain {@link Span}).
  *
  * <p>All visual styling is defined in {@code input-otp.css}.
  *
@@ -59,11 +59,11 @@ public class InputOTPSeparator extends Div {
     }
 
     /**
-     * Creates a separator using a {@link VaadinIcon} icon.
+     * Creates a separator using a {@link LucideIcon} icon.
      *
      * @param icon the icon to render as separator content (not null)
      */
-    public InputOTPSeparator(VaadinIcon icon) {
+    public InputOTPSeparator(LucideIcon icon) {
         addClassName("input-otp__separator");
         getElement().setAttribute("aria-hidden", "true");
         getElement().setAttribute("role", "presentation");

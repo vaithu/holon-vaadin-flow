@@ -1,7 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
-import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;

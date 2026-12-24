@@ -7,13 +7,12 @@ import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("Button – Holon Demo")
@@ -76,16 +75,16 @@ public class ButtonDemoView extends Div {
 
     private DemoExample iconButtonExample() {
         var iconBtn = ButtonBuilder.create().text("Add")
-                .icon(VaadinIcon.PLUS).primary().build();
+                .icon(LucideIcon.PLUS).primary().build();
         var iconOnly = ButtonBuilder.create()
-                .icon(VaadinIcon.SEARCH).icon().build();
+                .icon(LucideIcon.SEARCH).icon().build();
 
         var layout = new HorizontalLayout(iconBtn, iconOnly);
         return new DemoExample("With Icons", layout, """
                 ButtonBuilder.create().text("Add")
-                    .icon(VaadinIcon.PLUS).primary().build();
+                    .icon(LucideIcon.PLUS).primary().build();
                 ButtonBuilder.create()
-                    .icon(VaadinIcon.SEARCH).icon().build();""");
+                    .icon(LucideIcon.SEARCH).icon().build();""");
     }
 
     private DemoExample deleteButtonExample() {

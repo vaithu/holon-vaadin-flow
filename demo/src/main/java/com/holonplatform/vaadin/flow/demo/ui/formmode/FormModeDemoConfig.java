@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.iyensoft.vaadin.flow.components.EntityFormDefinition;
-import com.iyensoft.vaadin.flow.components.Components;
 
 /**
  * The two form-mode demo entities. {@link DemoContact} has 5 fields and so edits in a sheet; {@link DemoEmployee}

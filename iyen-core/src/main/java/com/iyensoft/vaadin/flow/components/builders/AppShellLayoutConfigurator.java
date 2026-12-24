@@ -2,6 +2,7 @@ package com.iyensoft.vaadin.flow.components.builders;
 
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.AppShellLayout;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultAppShellLayoutConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -34,7 +35,31 @@ public interface AppShellLayoutConfigurator<C extends AppShellLayoutConfigurator
 
     C notifications(int badgeCount, String... items);
 
+    /**
+     * Adds display-only language labels to the menu.
+     *
+     * @param langs the labels shown to the user
+     * @return this configurator
+     */
     C languages(String... langs);
+
+    /**
+     * Adds selectable languages to the menu. Register a listener with
+     * {@link #withLanguageListener(Consumer)} to handle the selected language code.
+     *
+     * @param languages the languages offered, in menu order
+     * @return this configurator
+     */
+    C languageOptions(LanguageSelector.Language... languages);
+
+    /**
+     * Handles a language selected from the menu. This listener is used with the typed
+     * {@link #languageOptions(LanguageSelector.Language...)} method.
+     *
+     * @param listener receives the selected language code
+     * @return this configurator
+     */
+    C withLanguageListener(Consumer<String> listener);
 
     C themeToggle();
 

@@ -18,7 +18,7 @@ package com.holonplatform.vaadin.flow.examples;
 
 import com.iyensoft.vaadin.flow.components.Components;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 @SuppressWarnings("unused")
 public class ExampleDialog {
@@ -38,7 +38,7 @@ public class ExampleDialog {
 		Components.dialog.confirm() // <1>
 				.withContent("Default text", "message.code") // <2>
 				.okButtonConfigurator(button -> { // <3>
-					button.text("My text").icon(VaadinIcon.CHECK);
+					button.text("My text").icon(LucideIcon.CHECK);
 				}).open(); // <4>
 
 		Components.dialog.showConfirm("Default text", "message.code"); // <5>

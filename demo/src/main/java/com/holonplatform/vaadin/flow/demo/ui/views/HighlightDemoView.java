@@ -16,11 +16,10 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -111,26 +110,26 @@ public class HighlightDemoView extends Div {
                 .build());
 
         preview.add(Highlight.builder("New Users", "512")
-                .prefix(VaadinIcon.USER.create())
+                .prefix(LucideIcon.USER.create())
                 .ariaLabel("New Users KPI")
                 .build());
 
         preview.add(Highlight.builder("Growth Rate", "+12.5%")
-                .prefix(VaadinIcon.TRENDING_UP.create())
-                .suffix(VaadinIcon.ARROW_UP.create())
+                .prefix(LucideIcon.TRENDING_UP.create())
+                .suffix(LucideIcon.ARROW_UP.create())
                 .build());
 
         return new DemoExample("With Prefix & Suffix", preview, """
                 // Prefix and suffix slots accept any Component.
                 Highlight.builder("New Users", "512")
-                    .prefix(VaadinIcon.USER.create())
+                    .prefix(LucideIcon.USER.create())
                     .ariaLabel("New Users KPI")   // WAI-ARIA for screen readers
                     .build();
 
                 // Constructor-style prefix shorthand:
                 Highlight.builder("Growth Rate", "+12.5%")
-                    .prefix(VaadinIcon.TRENDING_UP.create())
-                    .suffix(VaadinIcon.ARROW_UP.create())
+                    .prefix(LucideIcon.TRENDING_UP.create())
+                    .suffix(LucideIcon.ARROW_UP.create())
                     .build();
                 """);
     }
@@ -257,13 +256,13 @@ public class HighlightDemoView extends Div {
                 .build();
 
         record Stat(String metric, String value, AccentColor accent,
-                    Alert.Variant badge, VaadinIcon icon) {
+                    Alert.Variant badge, LucideIcon icon) {
         }
         var stats = java.util.List.of(
-                new Stat("Downloads", "101.1K", AccentColor.PURPLE, Alert.Variant.INFO, VaadinIcon.DOWNLOAD),
-                new Stat("Purchases", "12.2K", AccentColor.ORANGE, Alert.Variant.WARNING, VaadinIcon.CART),
-                new Stat("Customers", "5.3K", AccentColor.PURPLE, Alert.Variant.SUCCESS, VaadinIcon.USERS),
-                new Stat("Channels", "7", AccentColor.TEAL, Alert.Variant.INFO, VaadinIcon.DESKTOP)
+                new Stat("Downloads", "101.1K", AccentColor.PURPLE, Alert.Variant.INFO, LucideIcon.DOWNLOAD),
+                new Stat("Purchases", "12.2K", AccentColor.ORANGE, Alert.Variant.WARNING, LucideIcon.SHOPPING_CART),
+                new Stat("Customers", "5.3K", AccentColor.PURPLE, Alert.Variant.SUCCESS, LucideIcon.USERS),
+                new Stat("Channels", "7", AccentColor.TEAL, Alert.Variant.INFO, LucideIcon.MONITOR)
         );
 
         for (var s : stats) {
@@ -290,7 +289,7 @@ public class HighlightDemoView extends Div {
                     .valueFirst()                              // number above heading
                     .accentColor(AccentColor.PURPLE)           // left border stripe
                     .details(trend)
-                    .suffix(IconBadge.builder(VaadinIcon.DOWNLOAD, Alert.Variant.INFO).build())
+                    .suffix(IconBadge.builder(LucideIcon.DOWNLOAD, Alert.Variant.INFO).build())
                     .ariaLabel("Downloads KPI")                // WAI-ARIA
                     .build();
                 """);
@@ -317,7 +316,7 @@ public class HighlightDemoView extends Div {
             double pct = (double) p.done() / p.total();
             boolean done = p.done() == p.total();
 
-            var folderIcon = VaadinIcon.FOLDER.create();
+            var folderIcon = LucideIcon.FOLDER.create();
             folderIcon.addClassName(done ? "demo-highlight-icon--green" : "demo-highlight-icon--purple");
 
             String progressText = done ? "Complete!" : ((int) (pct * 100)) + "% complete";
@@ -325,7 +324,7 @@ public class HighlightDemoView extends Div {
             grid.add(Highlight.builder(p.name(), p.done() + "/" + p.total() + " Tasks")
                     .valueFirst()
                     .accentColor(p.accent())
-                    .cardHeader(folderIcon, VaadinIcon.PICTURE.create())
+                    .cardHeader(folderIcon, LucideIcon.IMAGE.create())
                     .progressLabel(progressText)
                     .progress(pct)
                     .ariaLabel(p.name() + " project card")
@@ -340,8 +339,8 @@ public class HighlightDemoView extends Div {
                     .valueFirst()
                     .accentColor(AccentColor.PURPLE)
                     .cardHeader(
-                        VaadinIcon.FOLDER.create(),    // left icon slot
-                        VaadinIcon.PICTURE.create()    // right action slot
+                        LucideIcon.FOLDER.create(),    // left icon slot
+                        LucideIcon.IMAGE.create()    // right action slot
                     )
                     .progressLabel("40% complete")
                     .progress(0.4)                     // 0.0 – 1.0
@@ -410,18 +409,18 @@ public class HighlightDemoView extends Div {
                 .build();
 
         record Stock(String name, String fullName, String price, String pct,
-                     boolean up, Alert.Variant badgeVariant, VaadinIcon icon) {
+                     boolean up, Alert.Variant badgeVariant, LucideIcon icon) {
         }
 
         var stocks = java.util.List.of(
-                new Stock("Apple, Inc", "Apple, Inc", "$1,232.00", "11.01%", true, Alert.Variant.DEFAULT, VaadinIcon.CIRCLE),
-                new Stock("Paypal, Inc", "Paypal, Inc", "$965.00", "9.05%", false, Alert.Variant.INFO, VaadinIcon.CREDIT_CARD),
-                new Stock("Tesla, Inc", "Tesla, Inc", "$1,232.00", "11.01%", true, Alert.Variant.DESTRUCTIVE, VaadinIcon.CAR),
-                new Stock("Amazon.com, Inc", "Amazon.com, Inc", "$2,567.00", "11.01%", true, Alert.Variant.WARNING, VaadinIcon.PACKAGE)
+                new Stock("Apple, Inc", "Apple, Inc", "$1,232.00", "11.01%", true, Alert.Variant.DEFAULT, LucideIcon.CIRCLE),
+                new Stock("Paypal, Inc", "Paypal, Inc", "$965.00", "9.05%", false, Alert.Variant.INFO, LucideIcon.CREDIT_CARD),
+                new Stock("Tesla, Inc", "Tesla, Inc", "$1,232.00", "11.01%", true, Alert.Variant.DESTRUCTIVE, LucideIcon.CAR),
+                new Stock("Amazon.com, Inc", "Amazon.com, Inc", "$2,567.00", "11.01%", true, Alert.Variant.WARNING, LucideIcon.PACKAGE)
         );
 
         for (var s : stocks) {
-            var arrow = (s.up() ? VaadinIcon.ARROW_UP : VaadinIcon.ARROW_DOWN).create();
+            var arrow = (s.up() ? LucideIcon.ARROW_UP : LucideIcon.ARROW_DOWN).create();
             arrow.addClassName(s.up() ? "demo-highlight-trend-icon--positive"
                     : "demo-highlight-trend-icon--negative");
 
@@ -445,12 +444,12 @@ public class HighlightDemoView extends Div {
                 // arrow icon + percentage as inline metric beside the price.
 
                 Span trend = new Span();
-                trend.add(VaadinIcon.ARROW_UP.create(), new Span("11.01%"));
+                trend.add(LucideIcon.ARROW_UP.create(), new Span("11.01%"));
 
                 Highlight.builder("Apple, Inc", "$1,232.00")
                     .subheading("Apple, Inc")                     // muted secondary line
                     .valueFontSize(Font.Size.XLARGE)
-                    .prefix(IconBadge.builder(VaadinIcon.CIRCLE).build())
+                    .prefix(IconBadge.builder(LucideIcon.CIRCLE).build())
                     .inlineMetric(trend)                          // beside the price
                     .ariaLabel("Apple, Inc stock price")
                     .build();
@@ -468,26 +467,26 @@ public class HighlightDemoView extends Div {
 
         record KpiSpark(String label, String value, String trend, boolean up,
                         String lineColor, String fillColor, Number[] points,
-                        Alert.Variant badge, VaadinIcon icon) {
+                        Alert.Variant badge, LucideIcon icon) {
         }
 
         var items = java.util.List.of(
                 new KpiSpark("Total Revenue", "$48,295", "+12.5% vs last month", true,
                         "rgb(249,115,22)", "rgba(249,115,22,0.12)",
                         new Number[]{38, 40, 37, 43, 45, 42, 48, 51, 49, 55, 59, 62},
-                        Alert.Variant.WARNING, VaadinIcon.DOLLAR),
+                        Alert.Variant.WARNING, LucideIcon.DOLLAR_SIGN),
                 new KpiSpark("Active Users", "2,847", "+8.2% vs last month", true,
                         "rgb(13,148,136)", "rgba(13,148,136,0.12)",
                         new Number[]{22, 24, 21, 26, 28, 25, 29, 31, 30, 33, 35, 37},
-                        Alert.Variant.INFO, VaadinIcon.GROUP),
+                        Alert.Variant.INFO, LucideIcon.GROUP),
                 new KpiSpark("Total Orders", "1,432", "-3.1% vs last month", false,
                         "rgb(100,116,139)", "rgba(100,116,139,0.12)",
                         new Number[]{18, 17, 19, 16, 15, 17, 16, 14, 15, 13, 14, 12},
-                        Alert.Variant.DEFAULT, VaadinIcon.CART),
+                        Alert.Variant.DEFAULT, LucideIcon.SHOPPING_CART),
                 new KpiSpark("Page Views", "284K", "+24.7% vs last month", true,
                         "rgb(234,179,8)", "rgba(234,179,8,0.12)",
                         new Number[]{30, 33, 31, 36, 38, 35, 40, 44, 42, 49, 53, 58},
-                        Alert.Variant.WARNING, VaadinIcon.EYE)
+                        Alert.Variant.WARNING, LucideIcon.EYE)
         );
 
         for (var k : items) {
@@ -541,7 +540,7 @@ public class HighlightDemoView extends Div {
 
                 Highlight.builder("Total Revenue", "$48,295")
                     .details(new Span("↗ +12.5% vs last month"))
-                    .suffix(IconBadge.builder(VaadinIcon.DOLLAR, Alert.Variant.WARNING).build())
+                    .suffix(IconBadge.builder(LucideIcon.DOLLAR_SIGN, Alert.Variant.WARNING).build())
                     .sparkline(sparkline)
                     .ariaLabel("Total Revenue KPI with trend chart")
                     .build();

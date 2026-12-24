@@ -3,7 +3,6 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Fab;
 import com.iyensoft.vaadin.flow.components.FabMenu;
 import com.iyensoft.vaadin.flow.components.FabMenuItem;
@@ -11,7 +10,7 @@ import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -63,23 +62,23 @@ public class FabDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.SURFACE).build());
-        row.add(Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY).build());
-        row.add(Fab.builder(VaadinIcon.STAR, Fab.Color.SECONDARY).build());
-        row.add(Fab.builder(VaadinIcon.HEART, Fab.Color.TERTIARY).build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.SURFACE).build());
+        row.add(Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY).build());
+        row.add(Fab.builder(LucideIcon.STAR, Fab.Color.SECONDARY).build());
+        row.add(Fab.builder(LucideIcon.HEART, Fab.Color.TERTIARY).build());
 
         return new DemoExample("Color Schemes", row, """
                 // Surface (default, low emphasis)
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.SURFACE).build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.SURFACE).build();
 
                 // Primary — the most prominent action
-                Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY).build();
+                Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY).build();
 
                 // Secondary
-                Fab.builder(VaadinIcon.STAR, Fab.Color.SECONDARY).build();
+                Fab.builder(LucideIcon.STAR, Fab.Color.SECONDARY).build();
 
                 // Tertiary — for visual variety
-                Fab.builder(VaadinIcon.HEART, Fab.Color.TERTIARY).build();
+                Fab.builder(LucideIcon.HEART, Fab.Color.TERTIARY).build();
                 """);
     }
 
@@ -87,19 +86,19 @@ public class FabDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.SMALL).build());
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.DEFAULT).build());
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.LARGE).build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.SMALL).build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.DEFAULT).build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.LARGE).build());
 
         return new DemoExample("Size Presets", row, """
                 // Small — 40dp container / 24dp icon
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.SMALL).build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.SMALL).build();
 
                 // Default — 56dp container / 24dp icon
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.DEFAULT).build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.DEFAULT).build();
 
                 // Large — 96dp container / 36dp icon
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.LARGE).build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.LARGE).build();
                 """);
     }
 
@@ -107,8 +106,8 @@ public class FabDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        var compose = Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY).extended("Compose").build();
-        var collapsed = Fab.builder(VaadinIcon.PLUS, Fab.Color.SECONDARY).extended("New item").build();
+        var compose = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY).extended("Compose").build();
+        var collapsed = Fab.builder(LucideIcon.PLUS, Fab.Color.SECONDARY).extended("New item").build();
         collapsed.collapse();
 
         row.add(compose);
@@ -117,12 +116,12 @@ public class FabDemoView extends Div {
 
         return new DemoExample("Extended FAB", row, """
                 // Extended — pill shape with icon + label
-                Fab compose = Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY)
+                Fab compose = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY)
                     .extended("Compose")
                     .build();
 
                 // Collapse back to icon-only at runtime (e.g. on scroll)
-                Fab fab = Fab.builder(VaadinIcon.PLUS, Fab.Color.SECONDARY).extended("New item").build();
+                Fab fab = Fab.builder(LucideIcon.PLUS, Fab.Color.SECONDARY).extended("New item").build();
                 fab.collapse();
                 """);
     }
@@ -131,15 +130,15 @@ public class FabDemoView extends Div {
         var row = new Div();
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).build());
-        row.add(Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).lowered().build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).build());
+        row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).lowered().build());
 
         return new DemoExample("Lowered (reduced elevation)", row, """
                 // Standard elevation
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).build();
 
                 // Lowered — for FABs overlapping other elevated surfaces (e.g. bottom app bar)
-                Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY).lowered().build();
+                Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).lowered().build();
                 """);
     }
 
@@ -148,18 +147,18 @@ public class FabDemoView extends Div {
         row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
 
         row.add(Fab.builder().build());
-        row.add(Fab.builder(VaadinIcon.CHECK).build());
-        row.add(Fab.builder(VaadinIcon.TRASH, Fab.Color.TERTIARY).size(Fab.Size.LARGE).build());
+        row.add(Fab.builder(LucideIcon.CHECK).build());
+        row.add(Fab.builder(LucideIcon.TRASH, Fab.Color.TERTIARY).size(Fab.Size.LARGE).build());
 
         return new DemoExample("Builder API", row, """
-                // Bare — VaadinIcon.PLUS, surface color, default size
+                // Bare — LucideIcon.PLUS, surface color, default size
                 Fab.builder().build();
 
                 // Icon only
-                Fab.builder(VaadinIcon.CHECK).build();
+                Fab.builder(LucideIcon.CHECK).build();
 
                 // Full chain
-                Fab.builder(VaadinIcon.TRASH, Fab.Color.TERTIARY)
+                Fab.builder(LucideIcon.TRASH, Fab.Color.TERTIARY)
                     .size(Fab.Size.LARGE)
                     .onClick(e -> confirmDelete())
                     .build();
@@ -174,7 +173,7 @@ public class FabDemoView extends Div {
                 "screen edge — M3 recommends a single, consistently placed FAB per screen."));
 
         return new DemoExample("Fixed Position (bottom-end)", row, """
-                Fab fab = Fab.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY)
+                Fab fab = Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY)
                     .position(Fab.Position.BOTTOM_END)
                     .onClick(e -> createNewItem())
                     .build();
@@ -186,11 +185,11 @@ public class FabDemoView extends Div {
         row.addClassNames("demo-stack", "demo-stack--row");
         row.getStyle().set("min-height", "260px").set("align-items", "flex-end");
 
-        var menu = FabMenu.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY)
-                .item(VaadinIcon.EDIT, "Compose", e -> UIUtils.showNotification("Compose selected"))
-                .item(VaadinIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> UIUtils.showNotification("Photo selected"))
-                .item(VaadinIcon.UPLOAD, "Attach", e -> UIUtils.showNotification("Attach selected"))
-                .item(FabMenuItem.of(VaadinIcon.TRASH, "Unavailable", e -> {}).enabled(false))
+        var menu = FabMenu.builder(LucideIcon.PLUS, Fab.Color.PRIMARY)
+                .item(LucideIcon.EDIT, "Compose", e -> UIUtils.showNotification("Compose selected"))
+                .item(LucideIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> UIUtils.showNotification("Photo selected"))
+                .item(LucideIcon.UPLOAD, "Attach", e -> UIUtils.showNotification("Attach selected"))
+                .item(FabMenuItem.of(LucideIcon.TRASH, "Unavailable", e -> {}).enabled(false))
                 .build();
 
         row.add(menu);
@@ -199,11 +198,11 @@ public class FabDemoView extends Div {
                 "selection); tap the scrim or the FAB again to close without choosing."));
 
         return new DemoExample("FAB Menu (speed-dial)", row, """
-                FabMenu menu = FabMenu.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY)
+                FabMenu menu = FabMenu.builder(LucideIcon.PLUS, Fab.Color.PRIMARY)
                     .position(Fab.Position.BOTTOM_END)   // dock to a screen corner in real usage
-                    .item(VaadinIcon.EDIT, "Compose", e -> compose())
-                    .item(VaadinIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> takePhoto())
-                    .item(VaadinIcon.UPLOAD, "Attach", e -> attach())
+                    .item(LucideIcon.EDIT, "Compose", e -> compose())
+                    .item(LucideIcon.CAMERA, "Photo", Fab.Color.TERTIARY, e -> takePhoto())
+                    .item(LucideIcon.UPLOAD, "Attach", e -> attach())
                     .build();
 
                 // Programmatic control
@@ -214,7 +213,7 @@ public class FabDemoView extends Div {
 
                 // Disable the full-screen scrim, or add items later
                 menu.setBackdrop(false);
-                menu.addItem(FabMenuItem.of(VaadinIcon.TRASH, "Delete", Fab.Color.SECONDARY, e -> delete()));
+                menu.addItem(FabMenuItem.of(LucideIcon.TRASH, "Delete", Fab.Color.SECONDARY, e -> delete()));
                 """);
     }
 }

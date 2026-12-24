@@ -147,7 +147,7 @@ test.describe('workflow desktop', () => {
       test.setTimeout(600_000);
       await page.goto('/flow-stepper');
       const appearance = page.locator('vaadin-button')
-        .filter({ has: page.locator('vaadin-icon[icon="vaadin:adjust"]') });
+        .filter({ has: page.locator('vaadin-icon[src$="/lucide/palette.svg"]') });
       const openGallery = async () => {
         await appearance.click();
         await page.getByRole('menuitem', { name: 'Appearance', exact: true }).click();

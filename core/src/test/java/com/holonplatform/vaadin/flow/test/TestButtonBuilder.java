@@ -3,7 +3,7 @@ package com.holonplatform.vaadin.flow.test;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -64,7 +64,7 @@ class TestButtonBuilder {
     @Test
     void icon_component_setsIcon() {
         Button btn = ButtonBuilder.create()
-                .icon(VaadinIcon.PLUS.create())
+                .icon(LucideIcon.PLUS.create())
                 .build();
         assertNotNull(btn.getIcon());
     }
@@ -91,7 +91,7 @@ class TestButtonBuilder {
     void iconAfterText_sets() {
         Button btn = ButtonBuilder.create()
                 .text("Next")
-                .icon(VaadinIcon.ARROW_RIGHT.create())
+                .icon(LucideIcon.ARROW_RIGHT.create())
                 .iconAfterText(true)
                 .build();
         assertTrue(btn.isIconAfterText());
@@ -287,7 +287,7 @@ class TestButtonBuilder {
     void fluent_chain_fullExample() {
         Button btn = ButtonBuilder.create()
                 .text("Delete")
-                .icon(VaadinIcon.TRASH.create())
+                .icon(LucideIcon.TRASH.create())
                 .error()
                 .disableOnClick()
                 .ariaLabel("Delete item")

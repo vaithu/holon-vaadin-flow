@@ -27,7 +27,7 @@ import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
@@ -101,18 +101,18 @@ public abstract class AbstractFabMenuConfigurator<C extends FabMenuConfigurator<
     }
 
     @Override
-    public C icons(VaadinIcon closedIcon, VaadinIcon openIcon) {
+    public C icons(LucideIcon closedIcon, LucideIcon openIcon) {
         getComponent().setTriggerIcons(closedIcon, openIcon);
         return getConfigurator();
     }
 
     @Override
-    public C item(VaadinIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> onClick) {
+    public C item(LucideIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> onClick) {
         return item(FabMenuItem.of(icon, label, onClick));
     }
 
     @Override
-    public C item(VaadinIcon icon, String label, Fab.Color color,
+    public C item(LucideIcon icon, String label, Fab.Color color,
             ClickEventListener<Button, ClickEvent<Button>> onClick) {
         return item(FabMenuItem.of(icon, label, color, onClick));
     }

@@ -37,7 +37,7 @@ for (const platform of PLATFORMS) {
         await expect(trigger).toBeVisible();
         await expect(trigger).toHaveCount(1);
         expect(await trigger.evaluate(button =>
-          button.querySelector('vaadin-icon')?.getAttribute('icon'))).toBe('vaadin:ellipsis-v');
+          button.querySelector('vaadin-icon')?.getAttribute('src'))).toBe('assets/lucide/ellipsis-vertical.svg');
         await trigger.click();
         const save = page.getByRole('menuitem', { name: 'Save customer', exact: true });
         await expect(save).toBeVisible();
@@ -112,8 +112,8 @@ for (const platform of PLATFORMS) {
         });
         expect(m.listLeft, `${where}: list starts at the screen edge`).toBe(0);
         expect(m.listWidth, `${where}: list spans the screen`).toBe(m.innerWidth);
-        expect(m.titleLeft, `${where}: title follows the Android drawer control or iOS gutter`)
-          .toBe(platform.name === 'android' ? 76 : GUTTER);
+        expect(m.titleLeft, `${where}: title follows the drawer control`)
+          .toBe(platform.name === 'android' ? 76 : 72);
         expect(m.wrapped, `${where}: rows with a wrapped secondary line`).toBe(0);
         if (m.segmented) {
           expect(m.options, `${where}: segmented control with too many options`).toBeLessThanOrEqual(4);
@@ -163,7 +163,7 @@ for (const platform of PLATFORMS) {
             await page.locator('.entity-detail__back').click();
             await expect(page.locator('.entity-list .entity-media-card').first()).toBeVisible({ timeout: 30_000 });
           } else if (step === 'new') {
-            const create = page.locator(platform.name === 'ios' ? '.entity-list__add vaadin-button' : '.entity-list > .fab');
+            const create = page.locator('.entity-list__add vaadin-button:visible, .entity-list > .fab:visible');
             await create.click();
             await expect(page.locator('.fsc').first()).toBeVisible({ timeout: 30_000 });
           } else if (step === 'discard-back') {

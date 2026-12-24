@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
@@ -20,7 +21,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 
@@ -134,20 +135,20 @@ final class ResponsiveLayoutCases {
 
     private static Component usersStats() {
         return Responsive.statRow(
-                        stat("Users", "2", "2 total", VaadinIcon.USER, null, null),
-                        stat("Active", "1", "Can sign in", VaadinIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS,
+                        stat("Users", "2", "2 total", LucideIcon.USER, null, null),
+                        stat("Active", "1", "Can sign in", LucideIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS,
                                 AccentColor.SUCCESS),
-                        stat("Invited", "1", "Waiting to accept", VaadinIcon.ENVELOPE, null, null),
-                        stat("Deactivated", "0", "Cannot sign in", VaadinIcon.BAN, null, null))
-                .wideLast(stat("Seats used", "2 / 3", "Active and invited users", VaadinIcon.USERS, null, null))
+                        stat("Invited", "1", "Waiting to accept", LucideIcon.MAIL, null, null),
+                        stat("Deactivated", "0", "Cannot sign in", LucideIcon.BAN, null, null))
+                .wideLast(stat("Seats used", "2 / 3", "Active and invited users", LucideIcon.USERS, null, null))
                 .build();
     }
 
     private static Component dashboard() {
         Component kpis = Responsive.statRow(
-                stat("Revenue", "$28,340", "↑ 8.1% vs last month", VaadinIcon.DOLLAR, null, null),
-                stat("Orders", "1,364", "↑ 3% vs last week", VaadinIcon.CART, null, null),
-                stat("Refunds", "12", "↓ 2.4% vs last week", VaadinIcon.REFRESH, null, null)).build();
+                stat("Revenue", "$28,340", "↑ 8.1% vs last month", LucideIcon.DOLLAR_SIGN, null, null),
+                stat("Orders", "1,364", "↑ 3% vs last week", LucideIcon.SHOPPING_CART, null, null),
+                stat("Refunds", "12", "↓ 2.4% vs last week", LucideIcon.REFRESH_CW, null, null)).build();
 
         Component main = panel("Sales over time", "Main content: chart or main listing goes here.", 220);
         Component side = panel("Recent activity", "Sidebar: activity feed, quick actions.", 220);
@@ -197,9 +198,8 @@ final class ResponsiveLayoutCases {
     private static Component gridCards(ProductService service) {
         ListingBundle<Product> bundle = Components.listing(Product.class)
                 .columns("name", "category", "price", "active")
-                .mobileViewHeader(Components.hl()
-                        .addToStart(new Span("Product Name"))
-                        .addToEnd(new Span("Price"))
+                .mobileViewHeader(Components.layout().horizontal().justifyContent(JustifyContent.BETWEEN)
+                        .add(new Span("Product Name"), new Span("Price"))
                         .build())
                 .mobileViewColumn(Components.<Product>mobileGridColumnLit()
                         .flexDirection(FlexDirection.ROW)
@@ -227,7 +227,7 @@ final class ResponsiveLayoutCases {
 
     // ── Building blocks ───────────────────────────────────────────────────────
 
-    private static Component stat(String heading, String value, String detail, VaadinIcon icon,
+    private static Component stat(String heading, String value, String detail, LucideIcon icon,
             Alert.Variant variant, AccentColor accent) {
         HighlightBuilder b = Highlight.builder(heading, value)
                 .prefix(variant == null ? IconBadge.builder(icon.create()).build()
@@ -247,7 +247,7 @@ final class ResponsiveLayoutCases {
     }
 
     private static Component productCard(String name) {
-        Div d = new Div(VaadinIcon.PICTURE.create(), new Span(name));
+        Div d = new Div(LucideIcon.IMAGE.create(), new Span(name));
         d.addClassName("rl-product");
         return d;
     }

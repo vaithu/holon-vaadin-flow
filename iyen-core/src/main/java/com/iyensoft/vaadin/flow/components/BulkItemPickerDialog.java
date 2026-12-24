@@ -2,7 +2,6 @@ package com.iyensoft.vaadin.flow.components;
 
 import java.io.Serial;
 
-import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.iyensoft.vaadin.flow.components.builders.BulkItemPickerDialogBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
@@ -14,7 +13,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -199,7 +198,7 @@ public class BulkItemPickerDialog extends Dialog {
         searchField.setAriaLabel(LocalizationProvider.localize("Search items", "bulk_picker.search_aria"));
         searchField.setClearButtonVisible(true);
         searchField.addClassName("bip__search");
-        searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
+        searchField.setPrefixComponent(LucideIcon.SEARCH.create());
         // Lazy mode: wait for the user to pause typing before triggering a search.
         // This prevents a round-trip on every keystroke  critical for provider mode.
         searchField.setValueChangeMode(ValueChangeMode.LAZY);
@@ -215,7 +214,7 @@ public class BulkItemPickerDialog extends Dialog {
 
         //  Pagination bar (hidden until a paged provider is set) €
         prevBtn = Components.button()
-                .icon(VaadinIcon.ANGLE_LEFT)
+                .icon(LucideIcon.CHEVRON_LEFT)
                 .styleName("bip__pagination-btn")
                 .tertiary()
                 .ariaLabel(LocalizationProvider.localize("Previous page", "bulk_picker.prev_page_aria"))
@@ -225,7 +224,7 @@ public class BulkItemPickerDialog extends Dialog {
         pageInfoSpan = Components.span().styleName("bip__pagination-info").build();
 
         nextBtn = Components.button()
-                .icon(VaadinIcon.ANGLE_RIGHT)
+                .icon(LucideIcon.CHEVRON_RIGHT)
                 .styleName("bip__pagination-btn")
                 .tertiary()
                 .ariaLabel(LocalizationProvider.localize("Next page", "bulk_picker.next_page_aria"))
@@ -679,10 +678,10 @@ public class BulkItemPickerDialog extends Dialog {
         Div checkDiv = Components.div().styleName("bip__item-check").build();
         if (isSelected) {
             checkDiv.addClassName("bip__item-check--checked");
-            checkDiv.add(VaadinIcon.CHECK_CIRCLE.create());
+            checkDiv.add(LucideIcon.CHECK_CIRCLE.create());
         } else {
             checkDiv.addClassName("bip__item-check--unchecked");
-            checkDiv.add(VaadinIcon.CIRCLE.create());
+            checkDiv.add(LucideIcon.CIRCLE.create());
         }
 
         Div row = Components.div().add(info, checkDiv).styleName("bip__item").build();

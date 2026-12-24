@@ -3,7 +3,7 @@ package com.iyensoft.vaadin.flow.components;
 import java.io.Serializable;
 import java.util.Objects;
 
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * A file format offered by the {@link ExportDialog}: how it is presented (label, description, icon)
@@ -17,7 +17,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  * @param mimeType      download content type
  * @param writer        produces the file
  */
-public record ExportFormat(String id, String label, String description, VaadinIcon icon, String fileExtension,
+public record ExportFormat(String id, String label, String description, LucideIcon icon, String fileExtension,
         String mimeType, ExportWriter writer) implements Serializable {
 
     public ExportFormat {
@@ -34,7 +34,7 @@ public record ExportFormat(String id, String label, String description, VaadinIc
      *
      * @return a new format
      */
-    public static ExportFormat of(String id, String label, String description, VaadinIcon icon,
+    public static ExportFormat of(String id, String label, String description, LucideIcon icon,
             String fileExtension, String mimeType, ExportWriter writer) {
         return new ExportFormat(id, label, description, icon, fileExtension, mimeType, writer);
     }

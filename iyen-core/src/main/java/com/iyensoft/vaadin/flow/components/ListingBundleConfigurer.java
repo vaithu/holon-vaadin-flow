@@ -14,7 +14,7 @@ import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.grid.ItemClickEvent;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.function.SerializableFunction;
@@ -59,22 +59,22 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * @param visibleFor  optional condition: the action is offered only for the rows where it is true
      *                    ({@code null} = offered on every row)
      */
-    record RowAction<T>(VaadinIcon icon, String label, Consumer<T> handler, boolean destructive,
+    record RowAction<T>(LucideIcon icon, String label, Consumer<T> handler, boolean destructive,
             Predicate<T> visibleFor) {
         /** Convenience factory — no icon, non-destructive. */
         public static <T> RowAction<T> of(String label, Consumer<T> handler) {
             return new RowAction<>(null, label, handler, false, null);
         }
         /** Convenience factory — with icon, non-destructive. */
-        public static <T> RowAction<T> of(VaadinIcon icon, String label, Consumer<T> handler) {
+        public static <T> RowAction<T> of(LucideIcon icon, String label, Consumer<T> handler) {
             return new RowAction<>(icon, label, handler, false, null);
         }
         /** Convenience factory — with icon and explicit destructive flag. */
-        public static <T> RowAction<T> of(VaadinIcon icon, String label, Consumer<T> handler, boolean destructive) {
+        public static <T> RowAction<T> of(LucideIcon icon, String label, Consumer<T> handler, boolean destructive) {
             return new RowAction<>(icon, label, handler, destructive, null);
         }
         /** Convenience factory — offered only for the rows where {@code visibleFor} is true. */
-        public static <T> RowAction<T> of(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler,
+        public static <T> RowAction<T> of(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler,
                 boolean destructive) {
             return new RowAction<>(icon, label, handler, destructive, visibleFor);
         }
@@ -297,7 +297,7 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * @param label   display text
      * @param handler called with the row item when the action is selected
      */
-    C withRowAction(VaadinIcon icon, String label, Consumer<T> handler);
+    C withRowAction(LucideIcon icon, String label, Consumer<T> handler);
 
     /**
      * Adds a text-only custom action to the per-row actions column.
@@ -316,13 +316,13 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
      * @param visibleFor the rows that get this action
      * @param handler    called with the row item when the action is selected
      */
-    C withRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
+    C withRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
 
     /**
-     * Like {@link #withRowAction(VaadinIcon, String, Predicate, Consumer)}, for an action that is hard to undo: it is
+     * Like {@link #withRowAction(LucideIcon, String, Predicate, Consumer)}, for an action that is hard to undo: it is
      * styled with the {@code error} theme.
      */
-    C withDestructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
+    C withDestructiveRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
 
     // ── High-performance mode ─────────────────────────────────────────────────
 
@@ -347,13 +347,13 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     /**
      * Sets the icon of the button that opens the per-row actions dropdown. The default is the vertical dots; use
-     * {@link VaadinIcon#ELLIPSIS_H} for the horizontal ones. Has no effect with {@link #withHighPerformanceActions()},
+     * {@link LucideIcon#ELLIPSIS_H} for the horizontal ones. Has no effect with {@link #withHighPerformanceActions()},
      * which shows one button per action.
      *
      * @param icon the icon of the trigger
      * @return this
      */
-    C withRowActionsIcon(VaadinIcon icon);
+    C withRowActionsIcon(LucideIcon icon);
 
     // ── Empty state ───────────────────────────────────────────────────────────
 
@@ -371,7 +371,7 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     /**
      * Adds a default empty state shown when the grid has no items at all.
-     * The default uses a {@code VaadinIcon.INBOX} icon, "No items" title, and a short description.
+     * The default uses a {@code LucideIcon.INBOX} icon, "No items" title, and a short description.
      *
      * @return this configurator
      */
@@ -390,7 +390,7 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     /**
      * Adds a default no-results state shown when search/filter is active but yields no records.
-     * The default uses a {@code VaadinIcon.SEARCH} icon, "No results found" title, and a hint.
+     * The default uses a {@code LucideIcon.SEARCH} icon, "No results found" title, and a hint.
      *
      * @return this configurator
      */

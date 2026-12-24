@@ -21,6 +21,7 @@ import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.Mobi
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.StatusVariant;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -142,8 +143,8 @@ public class BillsMasterDetailView extends Div {
     }
 
     private Component masterBadges() {
-        return Components.hl().spacing()
-                .addToStart(
+        return Components.layout().horizontal().spacing()
+                .add(
                         Components.iconBadge().size(Size.SM).variant(Variant.WARNING)
                                 .text("Exceptions").build(),
                         Components.iconBadge().size(Size.SM).variant(Variant.DESTRUCTIVE)
@@ -152,9 +153,8 @@ public class BillsMasterDetailView extends Div {
     }
 
     private Component mobileHeader() {
-        return Components.hl()
-                .addToStart(new Span("Vendor"))
-                .addToEnd(new Span("Amount"))
+        return Components.layout().horizontal().justifyContent(JustifyContent.BETWEEN)
+                .add(new Span("Vendor"), new Span("Amount"))
                 .build();
     }
 

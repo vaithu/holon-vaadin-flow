@@ -9,7 +9,7 @@ import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Sheet host of an {@link EntityFormDefinition}: the form body in a {@link Sheet} titled "New x" or "Edit x", with
@@ -175,7 +175,7 @@ public final class EntityFormSheet<T> implements HasUnsavedChanges {
                 .title(t("Discard changes?", "entity_form.discard_title"))
                 .description(t("All unsaved changes will be lost. This cannot be undone.",
                                "entity_form.discard_description"))
-                .headerIcon(VaadinIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
+                .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                 .cancelText(t("Keep editing", "entity_form.keep_editing"))
                 .confirmText(t("Discard", "entity_form.discard"))
                 .variant(Alert.Variant.DESTRUCTIVE)

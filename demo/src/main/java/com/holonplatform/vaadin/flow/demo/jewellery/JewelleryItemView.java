@@ -14,7 +14,7 @@ import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.Act
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -58,7 +58,7 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
                                         Components.span().text(JewelleryInventoryView.money(p)).build()).build())
                         .add(Components.button().text("Price breakdown").primary()
                                 .onClick(e -> openValuation(p)).build()).build())
-                .action(ActionType.MENU, "View sample certificate", VaadinIcon.FILE_TEXT,
+                .action(ActionType.MENU, "View sample certificate", LucideIcon.FILE_TEXT,
                         JewelleryItemView::openCertificate)
                 .detailLayout(l -> l.hero().panels());
     }
@@ -104,14 +104,14 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
                                 .details(Components.span().text("No genuine hallmark or laboratory certificate is supplied.").build())
                                 .build(),
                         Components.card().width("100%")
-                                .headerPrefix(VaadinIcon.FILE_TEXT.create())
+                                .headerPrefix(LucideIcon.FILE_TEXT.create())
                                 .title(Components.span().text("Hallmark record"))
                                 .subtitle(Components.span().text(piece.getId() + " / " + piece.getPurity() + " gold").build())
-                                .headerSuffix(Components.button().icon(VaadinIcon.ANGLE_RIGHT)
+                                .headerSuffix(Components.button().icon(LucideIcon.CHEVRON_RIGHT)
                                         .ariaLabel("View sample certificate").tertiary()
                                         .onClick(e -> openCertificate(piece)).build()).build(),
                         Components.card().width("100%")
-                                .headerPrefix(VaadinIcon.FILE_TEXT.create())
+                                .headerPrefix(LucideIcon.FILE_TEXT.create())
                                 .title(Components.span().text("Stone assessment"))
                                 .subtitle(Components.span().text("Not supplied / requires an independent laboratory").build())
                                 .build())

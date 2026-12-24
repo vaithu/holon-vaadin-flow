@@ -42,7 +42,7 @@ import com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Base {@link EntityDetailConfigurator} implementation: it records the declaration of the detail screen, which a
@@ -63,19 +63,19 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
             BiConsumer<E, DetailPanelConfigurator<?>> header) {
     }
 
-    protected record Tile<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, Consumer<E> handler) {
+    protected record Tile<E>(LucideIcon icon, String label, Predicate<E> visibleFor, Consumer<E> handler) {
     }
 
-    protected record Decision<E>(String label, VaadinIcon icon, AccentColor tone, Predicate<E> visibleFor,
+    protected record Decision<E>(String label, LucideIcon icon, AccentColor tone, Predicate<E> visibleFor,
             Consumer<E> handler) {
     }
 
-    protected record Action<E>(String label, VaadinIcon icon, boolean primary, boolean iconOnly,
+    protected record Action<E>(String label, LucideIcon icon, boolean primary, boolean iconOnly,
             Predicate<E> visibleFor, Consumer<E> handler) {
     }
 
     /** One entry of the header's ellipsis menu: {@code visibleFor} is null when it applies to every item. */
-    protected record MenuAction<E>(VaadinIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
+    protected record MenuAction<E>(LucideIcon icon, String label, Predicate<E> visibleFor, boolean destructive,
             Consumer<E> handler) {
     }
 
@@ -111,6 +111,7 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
     protected Class<? extends Component> backTarget;
     protected Runnable backAction;
     protected boolean standalone;
+    protected boolean collapsibleMaster;
     protected Function<T, String> title;
     protected Function<T, String> subtitle;
 
@@ -175,6 +176,12 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
     @Override
     public C masterHeading(String title) {
         this.masterTitle = Objects.requireNonNull(title);
+        return getConfigurator();
+    }
+
+    @Override
+    public C collapsibleMaster() {
+        this.collapsibleMaster = true;
         return getConfigurator();
     }
 
@@ -315,17 +322,17 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
     }
 
     @Override
-    public C action(String label, VaadinIcon icon, Consumer<T> handler) {
+    public C action(String label, LucideIcon icon, Consumer<T> handler) {
         return addHeaderAction(label, icon, false, item -> true, handler);
     }
 
     @Override
-    public C action(String label, VaadinIcon icon, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C action(String label, LucideIcon icon, Predicate<T> visibleFor, Consumer<T> handler) {
         return addHeaderAction(label, icon, false, visibleFor, handler);
     }
 
     @Override
-    public C action(ActionType type, String label, VaadinIcon icon, Consumer<T> handler) {
+    public C action(ActionType type, String label, LucideIcon icon, Consumer<T> handler) {
         if (Objects.requireNonNull(type, "type must not be null") == ActionType.DECISION) {
             throw new IllegalArgumentException("A decision action needs a tone");
         }
@@ -333,7 +340,7 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
     }
 
     @Override
-    public C action(ActionType type, String label, VaadinIcon icon, Predicate<T> visibleFor, Consumer<T> handler) {
+    public C action(ActionType type, String label, LucideIcon icon, Predicate<T> visibleFor, Consumer<T> handler) {
         if (Objects.requireNonNull(type, "type must not be null") == ActionType.DECISION) {
             throw new IllegalArgumentException("A decision action needs a tone");
         }
@@ -341,19 +348,19 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
     }
 
     @Override
-    public C action(ActionType type, String label, VaadinIcon icon, AccentColor tone, Consumer<T> handler) {
+    public C action(ActionType type, String label, LucideIcon icon, AccentColor tone, Consumer<T> handler) {
         requireDecisionType(type);
         return addDeclaredAction(type, label, icon, tone, item -> true, handler);
     }
 
     @Override
-    public C action(ActionType type, String label, VaadinIcon icon, AccentColor tone, Predicate<T> visibleFor,
+    public C action(ActionType type, String label, LucideIcon icon, AccentColor tone, Predicate<T> visibleFor,
             Consumer<T> handler) {
         requireDecisionType(type);
         return addDeclaredAction(type, label, icon, tone, visibleFor, handler);
     }
 
-    private C addHeaderAction(String label, VaadinIcon icon, boolean primary, Predicate<T> visibleFor,
+    private C addHeaderAction(String label, LucideIcon icon, boolean primary, Predicate<T> visibleFor,
             Consumer<T> handler) {
         actions.add(new Action<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), primary, false,
                 Objects.requireNonNull(visibleFor),
@@ -361,7 +368,7 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
         return getConfigurator();
     }
 
-    private C addDeclaredAction(ActionType type, String label, VaadinIcon icon, AccentColor tone,
+    private C addDeclaredAction(ActionType type, String label, LucideIcon icon, AccentColor tone,
             Predicate<T> visibleFor, Consumer<T> handler) {
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(label, "label must not be null");
@@ -391,8 +398,8 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
         if (!definition.mayEdit()) {
             return getConfigurator();
         }
-        action(ActionType.PRIMARY, label, VaadinIcon.EDIT, item -> definition.mayEdit(), handler);
-        addTile(VaadinIcon.EDIT, label, item -> definition.mayEdit(), handler);
+        action(ActionType.PRIMARY, label, LucideIcon.EDIT, item -> definition.mayEdit(), handler);
+        addTile(LucideIcon.EDIT, label, item -> definition.mayEdit(), handler);
         return getConfigurator();
     }
 
@@ -402,19 +409,19 @@ public abstract class AbstractEntityDetailConfigurator<T, C extends EntityDetail
         return getConfigurator();
     }
 
-    protected void addTile(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    protected void addTile(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         tiles.add(new Tile<>(Objects.requireNonNull(icon), Objects.requireNonNull(label),
                 Objects.requireNonNull(visibleFor),
                 Objects.requireNonNull(handler, "A tile needs a handler: " + label)));
     }
 
-    protected void addIconAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+    protected void addIconAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
         actions.add(new Action<>(Objects.requireNonNull(label), Objects.requireNonNull(icon), false, true,
                 Objects.requireNonNull(visibleFor),
                 Objects.requireNonNull(handler, "An action needs a handler: " + label)));
     }
 
-    private C addMenuAction(VaadinIcon icon, String label, Predicate<T> visibleFor, boolean destructive,
+    private C addMenuAction(LucideIcon icon, String label, Predicate<T> visibleFor, boolean destructive,
             Consumer<T> handler) {
         menuActions.add(new MenuAction<>(icon, Objects.requireNonNull(label, "label must not be null"), visibleFor,
                 destructive, Objects.requireNonNull(handler, "An action needs a handler: " + label)));

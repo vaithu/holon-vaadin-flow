@@ -68,7 +68,7 @@ public final class ItemGroupsView extends ComponentView implements BeforeEnterOb
         var sort = Components.button().text(message("Sort", "sort")).secondary()
                 .onClick(e -> alphabetical.set(!alphabetical.peek())).build();
         sort.getElement().bindAttribute("aria-pressed", alphabetical.map(String::valueOf));
-        var actions = Components.hl().spacing()
+        var actions = Components.layout().horizontal().spacing()
                 .add(disabledAction("＋ Add group", "addGroup", true), sort).build();
         actions.addClassName("item-groups-actions");
 

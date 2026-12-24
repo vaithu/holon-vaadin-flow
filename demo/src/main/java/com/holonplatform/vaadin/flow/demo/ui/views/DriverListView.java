@@ -25,7 +25,7 @@ import com.iyensoft.vaadin.flow.utils.Font;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -82,7 +82,7 @@ public final class DriverListView extends EntityListView<Driver> {
                 .layout(l -> l.title().stats().search().filters().caption().rows())
                 .idOf(Driver::getId)
                 .statusTones(Driver::getStatus, STATUS_TONES)
-                .bulkAction(VaadinIcon.PAUSE, "Put on leave", d -> Driver.STATUS_ACTIVE.equals(d.getStatus()),
+                .bulkAction(LucideIcon.PAUSE, "Put on leave", d -> Driver.STATUS_ACTIVE.equals(d.getStatus()),
                         rows -> rows.forEach(d -> {
                             d.setStatus(Driver.STATUS_ON_LEAVE);
                             service.save(d);
@@ -101,15 +101,15 @@ public final class DriverListView extends EntityListView<Driver> {
         GroupedCounts counts = s.statusCounts();
         long total = counts.total();
         return Responsive.statRow(
-                tile("Drivers", total, "registered", AccentColor.PURPLE, VaadinIcon.USERS, Alert.Variant.INFO),
+                tile("Drivers", total, "registered", AccentColor.PURPLE, LucideIcon.USERS, Alert.Variant.INFO),
                 tile(Driver.STATUS_ACTIVE, counts.of(Driver.STATUS_ACTIVE),
-                        share(counts.of(Driver.STATUS_ACTIVE), total), AccentColor.GREEN, VaadinIcon.CHECK_CIRCLE,
+                        share(counts.of(Driver.STATUS_ACTIVE), total), AccentColor.GREEN, LucideIcon.CHECK_CIRCLE,
                         Alert.Variant.SUCCESS),
                 tile(Driver.STATUS_ON_LEAVE, counts.of(Driver.STATUS_ON_LEAVE),
-                        share(counts.of(Driver.STATUS_ON_LEAVE), total), AccentColor.INFO, VaadinIcon.CLOCK,
+                        share(counts.of(Driver.STATUS_ON_LEAVE), total), AccentColor.INFO, LucideIcon.CLOCK,
                         Alert.Variant.INFO),
                 tile(Driver.STATUS_SUSPENDED, counts.of(Driver.STATUS_SUSPENDED),
-                        share(counts.of(Driver.STATUS_SUSPENDED), total), AccentColor.WARNING, VaadinIcon.BAN,
+                        share(counts.of(Driver.STATUS_SUSPENDED), total), AccentColor.WARNING, LucideIcon.BAN,
                         Alert.Variant.WARNING)).build();
     }
 
@@ -117,7 +117,7 @@ public final class DriverListView extends EntityListView<Driver> {
         return (total == 0 ? 0 : Math.round(100.0 * part / total)) + "% of drivers";
     }
 
-    private static Component tile(String label, long value, String detail, AccentColor accent, VaadinIcon icon,
+    private static Component tile(String label, long value, String detail, AccentColor accent, LucideIcon icon,
             Alert.Variant variant) {
         return Components.highlight(label, UIUtils.formatUnits((int) value))
                 .valueFontSize(Font.Size.XXLARGE)

@@ -347,7 +347,7 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
      * <p>Usage:</p>
      * <pre>{@code
      * DialogBuilder.delete(cb)
-     *     .withHeaderIcon(new Icon(VaadinIcon.WARNING), IconVariant.DESTRUCTIVE)
+     *     .withHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), IconVariant.DESTRUCTIVE)
      *     .withTitle("Are you absolutely sure?")
      *     .withDescription("This action cannot be undone.")
      *     .open();
@@ -392,7 +392,7 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
      * <p>Pair with {@link #centered()} for the fully-centred layout:</p>
      * <pre>{@code
      * DialogBuilder.delete(cb)
-     *     .withHeaderIcon(new Icon(VaadinIcon.WARNING), IconVariant.DESTRUCTIVE)
+     *     .withHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), IconVariant.DESTRUCTIVE)
      *     .withTitle("Are you absolutely sure?")
      *     .withDescription("This action cannot be undone.")
      *     .centered()
@@ -462,7 +462,7 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
      *
      * <pre>{@code
      * DialogBuilder.confirm()
-     *     .closeIcon(new Icon(VaadinIcon.CLOSE))
+     *     .closeIcon(LucideIcon.X.create())
      *     .withTitle("Confirm action")
      *     .open();
      * }</pre>

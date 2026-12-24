@@ -8,7 +8,7 @@ import com.iyensoft.vaadin.flow.internal.components.builders.DefaultIconBadgeCon
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.IconBadge;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Configurator for {@link IconBadge} components.
@@ -35,12 +35,12 @@ public interface IconBadgeConfigurator<C extends IconBadgeConfigurator<C>>
     C size(IconBadge.Size size);
 
     /**
-     * Sets the icon from a {@link VaadinIcon} constant.
+     * Sets the icon from a {@link LucideIcon} constant.
      *
-     * @param icon the VaadinIcon (not null)
+     * @param icon the LucideIcon (not null)
      * @return this configurator
      */
-    C icon(VaadinIcon icon);
+    C icon(LucideIcon icon);
 
     /**
      * Sets the icon from any component.

@@ -33,12 +33,11 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.Query;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.renderer.LitRenderer;
@@ -219,7 +218,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         var card = Components.card().width("100%")
                 .title(Components.span().text(row.title()));
         if (onOpen != null) {
-            var chevron = VaadinIcon.ANGLE_RIGHT.create();
+            var chevron = LucideIcon.CHEVRON_RIGHT.create();
             chevron.addClassName("entity-media-card__open");
             chevron.getElement().setAttribute("aria-hidden", "true");
             card.headerSuffix(chevron);
@@ -365,11 +364,24 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
     @Override
     public void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master,
             Function<T, MasterRow> masterRow, String masterTitle) {
+        configureMasterPane(master, masterRow, masterTitle, null);
+    }
+
+    @Override
+    public void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master,
+            Function<T, MasterRow> masterRow, String masterTitle,
+            java.util.function.Supplier<Component> extraTrailing) {
         ensureFilters();
         master.materialHeader(header -> {
             header.variant(MaterialHeader.Variant.SMALL).headline(masterTitle == null ? "" : masterTitle);
-            if (masterAction != null) {
+            if (masterAction != null && extraTrailing != null) {
+                var trailing = new Div(masterAction.get(), extraTrailing.get());
+                trailing.getStyle().set("display", "flex").set("align-items", "center");
+                header.trailing(trailing);
+            } else if (masterAction != null) {
                 header.trailing(masterAction.get());
+            } else if (extraTrailing != null) {
+                header.trailing(extraTrailing.get());
             }
         });
         if (filters.size() > 1) {
@@ -435,7 +447,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                                           onCreate != null ? UIUtils.translate("Add the first one to get started.", "entity_list.empty_create")
                                                            : UIUtils.translate("There is nothing to show yet.", "entity_list.empty_none"));
         if (onCreate != null) {
-            empty.setAction(Components.button().text(createLabel).icon(VaadinIcon.PLUS).primary()
+            empty.setAction(Components.button().text(createLabel).icon(LucideIcon.PLUS).primary()
                                     .withClickListener(e -> onCreate.run()).build());
         }
         return empty;
@@ -553,7 +565,8 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 .append("decoding=\"async\">`}")
                 .append("<span slot=\"title\">${item.d.title}</span>");
         if (onOpen != null) {
-            t.append("<vaadin-icon slot=\"header-suffix\" icon=\"vaadin:angle-right\" aria-hidden=\"true\" ")
+            t.append("<vaadin-icon slot=\"header-suffix\" src=\"").append(LucideIcon.CHEVRON_RIGHT.path())
+                    .append("\" aria-hidden=\"true\" ")
                     .append("class=\"entity-media-card__open\"></vaadin-icon>");
         }
         if (cover) {
@@ -890,9 +903,16 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                     if (!d || !d.set) { return; }
                     // Preserve Vaadin's connector marker and renderer id, or its observer wraps forever.
                     const guard = r => typeof r !== 'function' ? r : Object.assign((root, list, model) => {
-                        if (model && model.item !== undefined && root._$litPart$ && root.children.length === 0) {
-                            delete root._$litPart$;
-                            root.innerHTML = '';
+                        if (model && model.item !== undefined && root._$litPart$) {
+                            // A fast scroll can leave a recycled element holding the controls (or a record) that its
+                            // new item no longer is, so it paints a second copy.
+                            const held = root.firstElementChild;
+                            const hasRecord = !!held && held.hasAttribute('data-record-index');
+                            if (root.children.length === 0 || (model.item.lit !== undefined
+                                    && (model.item.lit ? !hasRecord : hasRecord))) {
+                                delete root._$litPart$;
+                                root.innerHTML = '';
+                            }
                         }
                         return r.call(list, root, list, model);
                     }, r);
@@ -1162,7 +1182,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             }
             if (mobile) {
                 if (onCreate != null && !ios()) {
-                    page.add(Components.fab(VaadinIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build());
+                    page.add(Components.fab(LucideIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build());
                 }
             }
             return page;
@@ -1193,7 +1213,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         @Override
         public Component createButton() {
             return onCreate != null && !ios()
-                   ? Components.fab(VaadinIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build() : null;
+                   ? Components.fab(LucideIcon.PLUS).extended(createLabel).onClick(e -> onCreate.run()).build() : null;
         }
 
         @Override
@@ -1248,7 +1268,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             if (sortOptions.isEmpty()) {
                 return caption;
             }
-            var button = Components.button().text(phoneSort).icon(VaadinIcon.SORT)
+            var button = Components.button().text(phoneSort).icon(LucideIcon.ARROW_UP_DOWN)
                     .ariaLabel(UIUtils.translate("Sort records", "entity_list.sort")).tertiary().build();
             var menu = new com.vaadin.flow.component.contextmenu.ContextMenu(button);
             menu.setOpenOnClick(true);
@@ -1273,14 +1293,14 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                                     : Objects.requireNonNull(DefaultEntityListBuilder.this.header.apply(total),
                                                              "header function must return a MaterialHeader");
             header.setViewMode(ViewModeContext.getCurrent());
-            if (mobile && !ios()) {
-                // Android's top-left menu icon; iOS navigates with the tab bar and has none
+            if (mobile) {
+                // The side navigation drawer remains available alongside the bottom tab bar on both platforms.
                 header.addToLeading(new DrawerToggle());
             }
             List<Component> trailing = new ArrayList<>();
             if (mobile && !ios()) {
                 // Android: search opens from this icon; iOS always shows the field and has no icon
-                Div searchToggle = new Div(Components.button().icon(VaadinIcon.SEARCH).tertiary().ariaLabel(UIUtils.translate("Search", "grid_toolbar.search_aria"))
+                Div searchToggle = new Div(Components.button().icon(LucideIcon.SEARCH).tertiary().ariaLabel(UIUtils.translate("Search", "grid_toolbar.search_aria"))
                                                    .withClickListener(e -> phonePage.getClassNames().set("entity-list--searching",
                                                                                                          !phonePage.hasClassName("entity-list--searching")))
                                                    .build());
@@ -1288,14 +1308,14 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 trailing.add(searchToggle);
             }
             if (onCreate != null && ios()) {
-                // iOS shows the create action as a plus in the header, Android as the floating button
-                Div add = new Div(Components.button().icon(VaadinIcon.PLUS).tertiary().ariaLabel(createLabel)
+                // iOS uses a header action; Android keeps one FAB and adapts it to compact viewports.
+                Div add = new Div(Components.button().icon(LucideIcon.PLUS).tertiary().ariaLabel(createLabel)
                                           .withClickListener(e -> onCreate.run()).build());
                 add.addClassName("entity-list__add");
                 trailing.add(add);
             }
             if (onCreate != null && !mobile) {
-                trailing.add(Components.button().text(createLabel).icon(VaadinIcon.PLUS).primary()
+                trailing.add(Components.button().text(createLabel).icon(LucideIcon.PLUS).primary()
                                      .withClickListener(e -> onCreate.run()).build());
             }
             trailing.forEach(header::addToTrailing);
@@ -1399,6 +1419,10 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 addRowActions(builder);
             }
             builder.withListingPostProcessor(listing -> {
+                if (onOpen != null) {
+                    // rows open a detail: show the hand pointer (rule in pagination.css)
+                    listing.hasStyle().ifPresent(style -> style.addClassName("listing-bundle-clickable"));
+                }
                 if (selectable) {
                     // the default 45px leaves 17px inside the cell padding, which clips the 16px checkbox
                     listing.getElement().getChildren()
@@ -1468,7 +1492,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             if (rowActions.isEmpty()) {
                 return;
             }
-            builder.withRowActionsIcon(VaadinIcon.ELLIPSIS_H);
+            builder.withRowActionsIcon(LucideIcon.ELLIPSIS);
             for (RowActionSpec<T> a : rowActions) {
                 Consumer<T> run = item -> {
                     a.handler().accept(item);

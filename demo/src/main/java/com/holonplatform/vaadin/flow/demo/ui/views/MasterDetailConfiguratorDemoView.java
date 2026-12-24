@@ -23,7 +23,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.signals.Signal;
@@ -231,6 +231,7 @@ public class MasterDetailConfiguratorDemoView extends Div {
                     .materialHeader(h -> h.headline("Order Details"))
                     .content(selectionLabel, signalLabel, tabs.buildHorizontal())
                     .styleName("card", "flex-grow-1"))
+                .withCollapsibleMaster(false, true)
                 .build();
 
         // selectionSignal() — reactive binding; no imperative handler needed for this label
@@ -251,8 +252,11 @@ public class MasterDetailConfiguratorDemoView extends Div {
         var notifyBtn = new Button("notifyDataChanged()", e -> layout.notifyDataChanged());
         notifyBtn.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
         notifyBtn.addThemeName("contrast");
+        var collapseBtn = new Button("toggleMaster()", e -> layout.toggleMaster());
+        collapseBtn.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+        collapseBtn.setId("toggle-master-btn");
 
-        var opsRow = new Div(new Span("Runtime ops:"), selectFirstBtn, clearBtn, notifyBtn);
+        var opsRow = new Div(new Span("Runtime ops:"), selectFirstBtn, clearBtn, notifyBtn, collapseBtn);
         opsRow.addClassNames("d-flex", "gap-2",
                 "align-items-center", "mb-2");
 
@@ -343,9 +347,9 @@ public class MasterDetailConfiguratorDemoView extends Div {
     }
 
     private DemoExample fluentNodeExample() {
-        Button addBtn = new Button("New", VaadinIcon.PLUS.create());
+        Button addBtn = new Button("New", LucideIcon.PLUS.create());
         addBtn.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
-        Button filterBtn = new Button("Filter", VaadinIcon.FILTER.create());
+        Button filterBtn = new Button("Filter", LucideIcon.FILTER.create());
         filterBtn.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
 
         Button saveBtn = new Button("Save");

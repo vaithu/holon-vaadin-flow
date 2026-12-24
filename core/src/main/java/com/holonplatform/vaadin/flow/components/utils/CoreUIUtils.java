@@ -1,16 +1,18 @@
 package com.holonplatform.vaadin.flow.components.utils;
 
 import com.holonplatform.vaadin.flow.components.HasComponent;
+import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.ComponentEventListener;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.menubar.MenuBar;
@@ -46,6 +48,17 @@ public final class CoreUIUtils {
                 .text(title)
                 .title(title)
                 .styleNames(titleStyles());
+    }
+
+    public static Button createCloseButton() {
+        Button close = ButtonBuilder.create()
+                .icon(LucideIcon.X)
+                .styleName("btn--close h-dialog__close-btn")
+                .tooltipText("Close")
+                .ariaLabel("Close")
+                .build();
+        close.getElement().getThemeList().remove("error");
+        return close;
     }
 
     public static String[] titleStyles() {
@@ -103,7 +116,7 @@ public final class CoreUIUtils {
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
         MenuBar menuBar = localizeMenuBar(new MenuBar());
         menuBar.addThemeVariants(MenuBarVariant.TERTIARY);
-        MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
+        MenuItem menuItem = menuBar.addItem(LucideIcon.LAYOUT_GRID.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);
         SubMenu subMenu = menuItem.getSubMenu();
 
@@ -146,11 +159,11 @@ public final class CoreUIUtils {
         private Icon() {
         }
 
-        public static com.vaadin.flow.component.icon.Icon createStatusIcon(String status) {
+        public static com.vaadin.flow.component.icon.SvgIcon createStatusIcon(String status) {
             boolean isAvailable = "Available".equals(status);
-            com.vaadin.flow.component.icon.Icon icon = isAvailable
-                    ? VaadinIcon.CHECK.create()
-                    : VaadinIcon.CLOSE.create();
+            com.vaadin.flow.component.icon.SvgIcon icon = isAvailable
+                    ? LucideIcon.CHECK.create()
+                    : LucideIcon.X.create();
             icon.getElement().getThemeList().add(isAvailable ? "badge success" : "badge error");
             icon.addClassName("padding-xsmall");
             return icon;

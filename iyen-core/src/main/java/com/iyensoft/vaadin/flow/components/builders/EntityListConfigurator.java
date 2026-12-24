@@ -33,7 +33,7 @@ import com.iyensoft.vaadin.flow.components.ListingBundleBuilder;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.internal.components.builders.EntityListPresentationTarget;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Configurator for a complete, responsive entity list screen. The framework owns everything that is the same for
@@ -266,33 +266,33 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
 
     /**
      * Adds an entry to the actions column of the table: a trailing column with a horizontal-ellipsis
-     * ({@link VaadinIcon#ELLIPSIS_H}) button that opens the menu of the declared actions for that row. The column is
+     * ({@link LucideIcon#ELLIPSIS_H}) button that opens the menu of the declared actions for that row. The column is
      * added when at least one action is declared. The list is refreshed after an action has run, so the row, the chip
      * counts and the summary show its effect.
      * <p>
      * The column is part of the table, which is the desktop layout. A phone shows rows without it: the same actions are
      * reached from the detail screen, see
-     * {@link EntityDetailConfigurator#entityAction(EntityDetailConfigurator.ActionType, String, VaadinIcon, Consumer)}.
+     * {@link EntityDetailConfigurator#entityAction(EntityDetailConfigurator.ActionType, String, LucideIcon, Consumer)}.
      * </p>
-     * <pre>{@code .rowAction(VaadinIcon.EDIT, "Edit", s -> UI.getCurrent().navigate(...))}</pre>
+     * <pre>{@code .rowAction(LucideIcon.EDIT, "Edit", s -> UI.getCurrent().navigate(...))}</pre>
      * @param icon    the icon of the entry
      * @param label   the label of the entry
      * @param handler runs with the row's entity
      * @return this
      */
-    C rowAction(VaadinIcon icon, String label, Consumer<T> handler);
+    C rowAction(LucideIcon icon, String label, Consumer<T> handler);
 
     /**
-     * Like {@link #rowAction(VaadinIcon, String, Consumer)}, offered only for the rows where {@code visibleFor} is
+     * Like {@link #rowAction(LucideIcon, String, Consumer)}, offered only for the rows where {@code visibleFor} is
      * true, so every row shows the actions that apply to it. A row where none applies shows no menu.
-     * <pre>{@code .rowAction(VaadinIcon.PAUSE, "Put on hold", Customer::active, service::putOnHold)}</pre>
+     * <pre>{@code .rowAction(LucideIcon.PAUSE, "Put on hold", Customer::active, service::putOnHold)}</pre>
      * @param icon       the icon of the entry
      * @param label      the label of the entry
      * @param visibleFor the rows that get this entry
      * @param handler    runs with the row's entity
      * @return this
      */
-    C rowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
+    C rowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
 
     /**
      * An action that is hard to undo, such as a delete or a block: shown in the error colour. Offered on every row.
@@ -301,10 +301,10 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param handler runs with the row's entity
      * @return this
      */
-    C destructiveRowAction(VaadinIcon icon, String label, Consumer<T> handler);
+    C destructiveRowAction(LucideIcon icon, String label, Consumer<T> handler);
 
     /**
-     * Like {@link #destructiveRowAction(VaadinIcon, String, Consumer)}, offered only for the rows where
+     * Like {@link #destructiveRowAction(LucideIcon, String, Consumer)}, offered only for the rows where
      * {@code visibleFor} is true.
      * @param icon       the icon of the entry
      * @param label      the label of the entry
@@ -312,7 +312,7 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param handler    runs with the row's entity
      * @return this
      */
-    C destructiveRowAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
+    C destructiveRowAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler);
 
     /**
      * Adds an action on several rows at once. Declaring one adds a checkbox column to the table; once rows are
@@ -331,37 +331,37 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param handler runs with the ticked rows, never empty
      * @return this
      */
-    C bulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler);
+    C bulkAction(LucideIcon icon, String label, Consumer<List<T>> handler);
 
     /**
-     * Like {@link #bulkAction(VaadinIcon, String, Consumer)}, for an action that is hard to undo, such as a delete: the
+     * Like {@link #bulkAction(LucideIcon, String, Consumer)}, for an action that is hard to undo, such as a delete: the
      * toolbar button is shown in the error colour.
      * @param icon    the icon of the toolbar button
      * @param label   the label of the toolbar button
      * @param handler runs with the ticked rows, never empty
      * @return this
      */
-    C destructiveBulkAction(VaadinIcon icon, String label, Consumer<List<T>> handler);
+    C destructiveBulkAction(LucideIcon icon, String label, Consumer<List<T>> handler);
 
     /**
-     * Like {@link #bulkAction(VaadinIcon, String, Consumer)}, available only for rows it applies to: the toolbar button
+     * Like {@link #bulkAction(LucideIcon, String, Consumer)}, available only for rows it applies to: the toolbar button
      * is enabled while at least one row is ticked and <em>every</em> ticked row satisfies {@code appliesTo}, and
      * disabled otherwise. The handler then gets rows it can act on, so it need not filter.
      * <p>
      * The condition is asked each time the selection changes and reads only the ticked entities, so use a plain method
      * of the entity such as {@code Supplier::active}, never a query.
      * </p>
-     * <pre>{@code .bulkAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))}</pre>
+     * <pre>{@code .bulkAction(LucideIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))}</pre>
      * @param icon      the icon of the toolbar button
      * @param label     the label of the toolbar button
      * @param appliesTo the rows the action applies to
      * @param handler   runs with the ticked rows, never empty, all of which satisfy {@code appliesTo}
      * @return this
      */
-    C bulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler);
+    C bulkAction(LucideIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler);
 
     /**
-     * Like {@link #bulkAction(VaadinIcon, String, Predicate, Consumer)}, for an action that is hard to undo: the
+     * Like {@link #bulkAction(LucideIcon, String, Predicate, Consumer)}, for an action that is hard to undo: the
      * toolbar button is shown in the error colour.
      * @param icon      the icon of the toolbar button
      * @param label     the label of the toolbar button
@@ -369,7 +369,7 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param handler   runs with the ticked rows, never empty, all of which satisfy {@code appliesTo}
      * @return this
      */
-    C destructiveBulkAction(VaadinIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler);
+    C destructiveBulkAction(LucideIcon icon, String label, Predicate<T> appliesTo, Consumer<List<T>> handler);
 
     /**
      * Overrides, for this list only, the {@link com.iyensoft.vaadin.flow.components.AccessPolicy#current() application
@@ -384,7 +384,7 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
     /**
      * Restricts the bulk action declared just before to users holding {@code permission}, see
      * {@link #permissions(Predicate)}.
-     * <pre>{@code .bulkAction(VaadinIcon.TRASH, "Delete", rows -> ...).requires("quotation:DELETE")}</pre>
+     * <pre>{@code .bulkAction(LucideIcon.TRASH, "Delete", rows -> ...).requires("quotation:DELETE")}</pre>
      * @param permission the permission the user needs
      * @return this
      */

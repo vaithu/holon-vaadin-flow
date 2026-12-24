@@ -23,8 +23,8 @@ import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.Mobi
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.StatusVariant;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -439,9 +439,9 @@ public class LitRendererBuilderDemoView extends Div {
     ) {
         String priorityIcon() {
             return switch (priority) {
-                case HIGH   -> "vaadin:arrow-up";
-                case MEDIUM -> "vaadin:minus";
-                case LOW    -> "vaadin:arrow-down";
+                case HIGH   -> LucideIcon.ARROW_UP.path();
+                case MEDIUM -> LucideIcon.MINUS.path();
+                case LOW    -> LucideIcon.ARROW_DOWN.path();
             };
         }
         CellStyle.PillStyle statePill() {
@@ -500,7 +500,7 @@ public class LitRendererBuilderDemoView extends Div {
             String name, String email, String department, String role,
             String location, boolean remote, String startDate
     ) {
-        String locationIcon() { return remote ? "vaadin:home" : "vaadin:building"; }
+        String locationIcon() { return (remote ? LucideIcon.HOUSE : LucideIcon.BUILDING).path(); }
         String locationLabel() { return remote ? location + " (remote)" : location; }
     }
 
@@ -726,8 +726,8 @@ public class LitRendererBuilderDemoView extends Div {
         grid.setAllRowsVisible(true);
 
         return new DemoExample("6 — Task List with Dynamic Icon Media", grid, """
-                // mediaIcon() with ValueProvider — icon name resolved per row
-                // Priority icon changes per task (vaadin:arrow-up / minus / arrow-down)
+                // mediaIcon() with ValueProvider — SVG path resolved per row
+                // Priority icon changes per task (LucideIcon.ARROW_UP / MINUS / ARROW_DOWN)
                 var renderer = LitRendererBuilder.<Task>gridCell()
                     .mediaIcon(Task::priorityIcon, CellStyle.icon().lg())
                     .addRow(row -> row
@@ -749,7 +749,7 @@ public class LitRendererBuilderDemoView extends Div {
                 .mediaAvatar(Customer::fullName)
                 .addRow(row -> row
                         .startText(Customer::fullName, CellStyle.text().title())
-                        .endIcon("vaadin:chevron-right", CellStyle.icon().muted()))
+                        .endIcon(LucideIcon.CHEVRON_RIGHT.path(), CellStyle.icon().muted()))
                 .addRow(row -> row
                         .startSpan(Customer::email, CellStyle.span().caption()))
                 .onItemClick("openCustomer")
@@ -769,7 +769,7 @@ public class LitRendererBuilderDemoView extends Div {
                     .mediaAvatar(Customer::fullName)
                     .addRow(row -> row
                         .startText(Customer::fullName, CellStyle.text().title())
-                        .endIcon  ("vaadin:chevron-right", CellStyle.icon().muted()))
+                        .endIcon  (LucideIcon.CHEVRON_RIGHT.path(), CellStyle.icon().muted()))
                     .addRow(row -> row
                         .startSpan(Customer::email, CellStyle.span().caption()))
                     .onItemClick("openCustomer")
@@ -831,12 +831,12 @@ public class LitRendererBuilderDemoView extends Div {
                         .startText(Task::title, CellStyle.text().title())
                         .endPill(Task::stateLabel, Task::statePill))
                 .addRow(row -> row
-                        .startIcon("vaadin:user",     CellStyle.icon().muted().sm())
+                        .startIcon(LucideIcon.USER.path(), CellStyle.icon().muted().sm())
                         .startSpan(Task::assignee,    CellStyle.span().sm().secondary())
-                        .endIcon("vaadin:calendar",   CellStyle.icon().muted().sm())
+                        .endIcon(LucideIcon.CALENDAR.path(), CellStyle.icon().muted().sm())
                         .endText(Task::dueDate,       CellStyle.text().caption()))
                 .addRow(row -> row
-                        .startIcon("vaadin:folder-o", CellStyle.icon().muted().sm())
+                        .startIcon(LucideIcon.FOLDER.path(), CellStyle.icon().muted().sm())
                         .startPill(Task::category,    CellStyle.pill().neutral())
                         .endSpan(Task::id,            CellStyle.span().xs().muted()))
                 .build();
@@ -855,12 +855,12 @@ public class LitRendererBuilderDemoView extends Div {
                         .startText(Task::title,      CellStyle.text().title())
                         .endPill  (Task::stateLabel, Task::statePill))
                     .addRow(row -> row
-                        .startIcon ("vaadin:user",     CellStyle.icon().muted().sm())
+                        .startIcon (LucideIcon.USER.path(), CellStyle.icon().muted().sm())
                         .startSpan (Task::assignee,    CellStyle.span().sm().secondary())
-                        .endIcon   ("vaadin:calendar", CellStyle.icon().muted().sm())
+                        .endIcon   (LucideIcon.CALENDAR.path(), CellStyle.icon().muted().sm())
                         .endText   (Task::dueDate,     CellStyle.text().caption()))
                     .addRow(row -> row
-                        .startIcon ("vaadin:folder-o", CellStyle.icon().muted().sm())
+                        .startIcon (LucideIcon.FOLDER.path(), CellStyle.icon().muted().sm())
                         .startPill (Task::category,    CellStyle.pill().neutral())
                         .endSpan   (Task::id,          CellStyle.span().xs().muted()))
                     .build();

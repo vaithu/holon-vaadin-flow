@@ -4,13 +4,12 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.builders.HeroStripBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -263,7 +262,7 @@ public class HeroStripDemoView extends Div {
         preview.add(
             Components.heroStrip()
                 .variant(HeroStrip.Variant.DEFAULT)
-                .header(h -> h.thumbIcon(VaadinIcon.BUILDING.create())
+                .header(h -> h.thumbIcon(LucideIcon.BUILDING.create())
                         .ribbon("T1")
                         .name("Helix Robotics SE")
                         .starred(true)
@@ -284,7 +283,7 @@ public class HeroStripDemoView extends Div {
         preview.add(
             Components.heroStrip()
                 .variant(HeroStrip.Variant.SUCCESS)
-                .header(h -> h.thumbIcon(VaadinIcon.USER.create())
+                .header(h -> h.thumbIcon(LucideIcon.USER.create())
                         .ribbon("NEW")
                         .name("New customer")
                         .meta("will assign C-2026-0343 · owner Elena Lindqvist"))
@@ -301,7 +300,7 @@ public class HeroStripDemoView extends Div {
         preview.add(
             Components.heroStrip()
                 .variant(HeroStrip.Variant.DEFAULT)
-                .header(h -> h.thumbIcon(VaadinIcon.TRENDING_UP.create())
+                .header(h -> h.thumbIcon(LucideIcon.TRENDING_UP.create())
                         .ribbon("NEGOTIATION")
                         .name("Service-Tier 2yr")
                         .starred(true)
@@ -322,7 +321,7 @@ public class HeroStripDemoView extends Div {
                 // a wrapping row of status tag pills, then the metrics grid.
                 Components.heroStrip()
                     .variant(HeroStrip.Variant.DEFAULT)
-                    .header(h -> h.thumbIcon(VaadinIcon.BUILDING.create())
+                    .header(h -> h.thumbIcon(LucideIcon.BUILDING.create())
                             .ribbon("T1")
                             .name("Helix Robotics SE")
                             .starred(true)
@@ -341,7 +340,7 @@ public class HeroStripDemoView extends Div {
                 // New-customer draft header — SUCCESS gradient, "NEW" ribbon, no star, draft/auto-save tags.
                 Components.heroStrip()
                     .variant(HeroStrip.Variant.SUCCESS)
-                    .header(h -> h.thumbIcon(VaadinIcon.USER.create())
+                    .header(h -> h.thumbIcon(LucideIcon.USER.create())
                             .ribbon("NEW")
                             .name("New customer")
                             .meta("will assign C-2026-0343 · owner Elena Lindqvist"))
@@ -357,7 +356,7 @@ public class HeroStripDemoView extends Div {
                 // TagVariant.HOT tag (warm gold gradient pill instead of a flat translucent colour).
                 Components.heroStrip()
                     .variant(HeroStrip.Variant.DEFAULT)
-                    .header(h -> h.thumbIcon(VaadinIcon.TRENDING_UP.create())
+                    .header(h -> h.thumbIcon(LucideIcon.TRENDING_UP.create())
                             .ribbon("NEGOTIATION")
                             .name("Service-Tier 2yr")
                             .starred(true)
@@ -611,11 +610,11 @@ public class HeroStripDemoView extends Div {
         preview.add(
             Components.heroStrip()
                 .variant(HeroStrip.Variant.DEFAULT)
-                .cell(c -> c.header("Buildable").content("18").footer("kits").icon(VaadinIcon.CUBE.create()))
-                .cell(c -> c.header("Sales price").content("€4,820").footer("35.6%").icon(VaadinIcon.MONEY.create()))
-                .cell(c -> c.header("Cost rollup").content("€3,104").footer("4 SKU").icon(VaadinIcon.CALC.create()))
-                .cell(c -> c.header("Built YTD").content("142").footer("kits").icon(VaadinIcon.CALENDAR.create()))
-                .cell(c -> c.header("Attach rate").content("68%").footer("SO 138").icon(VaadinIcon.TRENDING_UP.create()))
+                .cell(c -> c.header("Buildable").content("18").footer("kits").icon(LucideIcon.BOX.create()))
+                .cell(c -> c.header("Sales price").content("€4,820").footer("35.6%").icon(LucideIcon.BANKNOTE.create()))
+                .cell(c -> c.header("Cost rollup").content("€3,104").footer("4 SKU").icon(LucideIcon.CALCULATOR.create()))
+                .cell(c -> c.header("Built YTD").content("142").footer("kits").icon(LucideIcon.CALENDAR.create()))
+                .cell(c -> c.header("Attach rate").content("68%").footer("SO 138").icon(LucideIcon.TRENDING_UP.create()))
                 .responsive()  // ← Enable responsive wrapping for mobile/tablet screens
                 .build()
         );
@@ -635,15 +634,15 @@ public class HeroStripDemoView extends Div {
                 Components.heroStrip()
                     .variant(HeroStrip.Variant.DEFAULT)
                     .cell(c -> c.header("Buildable").content("18").footer("kits")
-                        .icon(VaadinIcon.CUBE.create()))                    // ← NEW: icon property
+                        .icon(LucideIcon.BOX.create()))                    // ← NEW: icon property
                     .cell(c -> c.header("Sales price").content("€4,820").footer("35.6%")
-                        .icon(VaadinIcon.MONEY.create()))
+                        .icon(LucideIcon.BANKNOTE.create()))
                     .cell(c -> c.header("Cost rollup").content("€3,104").footer("4 SKU")
-                        .icon(VaadinIcon.CALC.create()))
+                        .icon(LucideIcon.CALCULATOR.create()))
                     .cell(c -> c.header("Built YTD").content("142").footer("kits")
-                        .icon(VaadinIcon.CALENDAR.create()))
+                        .icon(LucideIcon.CALENDAR.create()))
                     .cell(c -> c.header("Attach rate").content("68%").footer("SO 138")
-                        .icon(VaadinIcon.TRENDING_UP.create()))
+                        .icon(LucideIcon.TRENDING_UP.create()))
                     .responsive()                                          // ← Enable responsive wrapping
                     .build();
 

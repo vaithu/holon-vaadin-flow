@@ -40,13 +40,24 @@ public class Highlight extends Layout {
      *
      * <p>Pass directly to {@code ChartJsBuilder.options(Highlight.SPARKLINE_OPTIONS)}.
      */
-    public static final String SPARKLINE_OPTIONS =
-            "{\"responsive\":true,\"maintainAspectRatio\":false," +
-            "\"animation\":false," +
-            "\"plugins\":{\"legend\":{\"display\":false},\"tooltip\":{\"enabled\":false}}," +
-            "\"scales\":{\"x\":{\"display\":false},\"y\":{\"display\":false}}," +
-            "\"elements\":{\"point\":{\"radius\":0,\"hoverRadius\":0}}," +
-            "\"layout\":{\"padding\":0}}";
+    public static final String SPARKLINE_OPTIONS = """
+            {
+              "responsive": true,
+              "maintainAspectRatio": false,
+              "animation": false,
+              "plugins": {
+                "legend": {"display": false},
+                "tooltip": {"enabled": false}
+              },
+              "scales": {
+                "x": {"display": false},
+                "y": {"display": false}
+              },
+              "elements": {
+                "point": {"radius": 0, "hoverRadius": 0}
+              },
+              "layout": {"padding": 0}
+            }""";
 
     // ── AccentColor ───────────────────────────────────────────────────────────
 

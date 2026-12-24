@@ -6,7 +6,6 @@ import com.holonplatform.vaadin.flow.LazyComponent;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultTabSheetConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.tabs.TabSheetVariant;
@@ -37,14 +36,14 @@ public interface TabSheetConfigurator<C extends TabSheetConfigurator<C>>
     C withTab(String tabText,
               Initializer<Component> initializer);
 
-    C withTab(Icon icon, String tabText, Component component);
+    C withTab(Component icon, String tabText, Component component);
 
-    C withTab(Icon icon, String tabText, Initializer<Component> initializer);
+    C withTab(Component icon, String tabText, Initializer<Component> initializer);
 
     C withTab(String tabText,
               LazyComponent component);
 
-    C withTab(Icon icon, String tabText, LazyComponent component);
+    C withTab(Component icon, String tabText, LazyComponent component);
 
     // ── Localizable overloads ──────────────────────────────────────────────
 
@@ -74,7 +73,7 @@ public interface TabSheetConfigurator<C extends TabSheetConfigurator<C>>
      * @param content tab content component (not null)
      * @return this configurator
      */
-    C withTab(Icon icon, Localizable tabText, Component content);
+    C withTab(Component icon, Localizable tabText, Component content);
 
     /**
      * Adds a lazy tab with an icon and a localizable tab label.
@@ -84,7 +83,7 @@ public interface TabSheetConfigurator<C extends TabSheetConfigurator<C>>
      * @param initializer content initializer (not null)
      * @return this configurator
      */
-    C withTab(Icon icon, Localizable tabText, Initializer<Component> initializer);
+    C withTab(Component icon, Localizable tabText, Initializer<Component> initializer);
 
     /**
      * Adds a lazy-component tab with a localizable tab label.
@@ -103,7 +102,7 @@ public interface TabSheetConfigurator<C extends TabSheetConfigurator<C>>
      * @param component lazy component (not null)
      * @return this configurator
      */
-    C withTab(Icon icon, Localizable tabText, LazyComponent component);
+    C withTab(Component icon, Localizable tabText, LazyComponent component);
 
     C bordered();
 

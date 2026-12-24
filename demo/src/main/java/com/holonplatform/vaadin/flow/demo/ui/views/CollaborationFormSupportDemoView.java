@@ -3,7 +3,6 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.CollaborationFormSupport;
 import com.vaadin.collaborationengine.UserInfo;
@@ -15,7 +14,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -424,7 +423,7 @@ public class CollaborationFormSupportDemoView extends Div {
         var form = new FormLayout(nameField, emailField, roleField, ageField);
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 2));
 
-        var saveBtn = new Button(VaadinIcon.CHECK.create(), e -> {
+        var saveBtn = new Button(LucideIcon.CHECK.create(), e -> {
             var draft = new Contact();
             if (collab.binder().writeBeanIfValid(draft))
                 showSuccess(userName + " saved: " + draft.getName());

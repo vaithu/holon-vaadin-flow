@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const brand of ['lime', 'agentpay', 'payvora', 'velora', 'acme', 'tailadmin']) {
+for (const brand of ['lime', 'agentpay', 'payvora', 'acme']) {
   test(`${brand} gives the Print header action a themed outline`, async ({ page }) => {
     await page.addInitScript(brand => {
       localStorage.setItem('vaadin-theme', 'light');

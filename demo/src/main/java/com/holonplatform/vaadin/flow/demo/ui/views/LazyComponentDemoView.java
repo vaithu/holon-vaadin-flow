@@ -9,7 +9,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.PageTitle;
@@ -18,7 +18,6 @@ import com.vaadin.flow.router.Route;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -99,7 +98,7 @@ public class LazyComponentDemoView extends Div {
         var closeBtn = new Button("Close", e -> dialog.close());
         dialog.getFooter().add(closeBtn);
 
-        var openBtn = new Button("Open dialog", VaadinIcon.EXTERNAL_LINK.create(),
+        var openBtn = new Button("Open dialog", LucideIcon.EXTERNAL_LINK.create(),
                 e -> dialog.open());
 
         return new DemoExample("Inside a Dialog", openBtn, """

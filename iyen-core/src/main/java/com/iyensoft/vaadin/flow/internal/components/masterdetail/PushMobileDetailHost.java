@@ -7,7 +7,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.util.List;
 
@@ -88,7 +88,7 @@ public final class PushMobileDetailHost implements MobileDetailHost {
     }
 
     private Button backButton() {
-        Button back = new Button(VaadinIcon.ARROW_LEFT.create());
+        Button back = new Button(LucideIcon.ARROW_LEFT.create());
         back.addThemeVariants(ButtonVariant.TERTIARY);
         back.addClassName("mdl-push-back");
         back.getElement().setAttribute("aria-label", "Back");

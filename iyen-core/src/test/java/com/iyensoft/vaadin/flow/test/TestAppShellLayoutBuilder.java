@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.iyensoft.vaadin.flow.components.LanguageSelector.Language;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultAppShellLayoutBuilder;
 
 class TestAppShellLayoutBuilder {
@@ -42,6 +43,31 @@ class TestAppShellLayoutBuilder {
         var sut = new DefaultAppShellLayoutBuilder();
 
         assertThrows(NullPointerException.class, () -> sut.user(u -> u.menu(null)));
+    }
+
+    @Test
+    void typedLanguages_requireASelectionListener() {
+        var sut = new DefaultAppShellLayoutBuilder();
+        sut.languageOptions(new Language("en", "English"));
+
+        assertThrows(IllegalStateException.class, sut::build);
+    }
+
+    @Test
+    void typedLanguages_buildWithASelectionListener() {
+        var sut = new DefaultAppShellLayoutBuilder();
+        sut.languageOptions(new Language("en", "English"))
+                .withLanguageListener(code -> {});
+
+        sut.build();
+    }
+
+    @Test
+    void displayOnlyLanguages_buildThroughTheSharedLanguageButton() {
+        var sut = new DefaultAppShellLayoutBuilder();
+        sut.languages("English", "Deutsch");
+
+        sut.build();
     }
 
     @SuppressWarnings("unchecked")

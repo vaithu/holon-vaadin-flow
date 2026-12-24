@@ -16,7 +16,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.router.RouteConfiguration;
@@ -31,13 +31,13 @@ import com.vaadin.flow.router.RouteConfiguration;
  * A server-side menu-bar projection is available through {@link #toMenuBar()} when needed.
  * <pre>{@code
  * static final NavModel MENU = NavModel.builder()
- *         .item("Home", IndexView.class, VaadinIcon.HOME)
+ *         .item("Home", IndexView.class, LucideIcon.HOME)
  *         .group("CRM", "icons/nav/users.svg", g -> g
- *                 .item("Customers", CustomersListView.class, VaadinIcon.BRIEFCASE)
- *                 .item("Quotations", QuotationsListView.class, VaadinIcon.FILE_TEXT))
+ *                 .item("Customers", CustomersListView.class, LucideIcon.BRIEFCASE)
+ *                 .item("Quotations", QuotationsListView.class, LucideIcon.FILE_TEXT))
  *         .build();
  * }</pre>
- * An icon is an icon-set name ({@code "vaadin:home"}, {@code "vaadin:edit"}, or a {@link VaadinIcon}) or the path of an
+ * An icon is a {@link LucideIcon}, a custom icon-set name, or the path of an
  * image ({@code "icons/nav/users.svg"}).
  *
  * @since 12.0.1
@@ -148,23 +148,37 @@ public final class SideNavModel implements Serializable {
             if (i > 0) {
                 out.append(',');
             }
-            out.append("{\"label\":");
+            out.append("""
+                    {"label":
+                    """.strip());
             quote(text(node.label(), locale), out);
             if (node.ariaLabel() != null) {
-                out.append(",\"aria\":");
+                out.append("""
+                        ,"aria":
+                        """.strip());
                 quote(text(node.ariaLabel(), locale), out);
             }
             String path = node.view() != null ? route(node.view()) : node.path();
             if (path != null) {
-                out.append(",\"path\":");
+                out.append("""
+                        ,"path":
+                        """.strip());
                 quote(path, out);
             }
             if (node.icon() != null) {
-                out.append(node.icon().contains(":") ? ",\"icon\":" : ",\"src\":");
+                out.append(node.icon().matches("[\\w-]+:[\\w-]+")
+                        ? """
+                                ,"icon":
+                                """.strip()
+                        : """
+                                ,"src":
+                                """.strip());
                 quote(node.icon(), out);
             }
             if (!node.children().isEmpty()) {
-                out.append(",\"children\":");
+                out.append("""
+                        ,"children":
+                        """.strip());
                 write(node.children(), locale, out);
             }
             out.append('}');
@@ -218,7 +232,7 @@ public final class SideNavModel implements Serializable {
          * @param icon  the icon, or null for none
          * @return this
          */
-        public Builder item(String label, Class<? extends Component> view, VaadinIcon icon) {
+        public Builder item(String label, Class<? extends Component> view, LucideIcon icon) {
             return item(Localizable.of(Objects.requireNonNull(label, "label")), view, icon);
         }
 
@@ -229,7 +243,7 @@ public final class SideNavModel implements Serializable {
          * @param icon  the icon, or null for none
          * @return this
          */
-        public Builder item(Localizable label, Class<? extends Component> view, VaadinIcon icon) {
+        public Builder item(Localizable label, Class<? extends Component> view, LucideIcon icon) {
             return item(label, view, icon == null ? null : iconName(icon));
         }
 
@@ -340,9 +354,9 @@ public final class SideNavModel implements Serializable {
             return new SideNavModel(List.copyOf(nodes));
         }
 
-        /** The icon-set name a {@link VaadinIcon} has in the browser, e.g. {@code vaadin:grid-v}. */
-        private static String iconName(VaadinIcon icon) {
-            return "vaadin:" + icon.name().toLowerCase(java.util.Locale.ENGLISH).replace('_', '-');
+        /** The SVG asset path a {@link LucideIcon} has in the browser. */
+        private static String iconName(LucideIcon icon) {
+            return icon.path();
         }
     }
 

@@ -1,6 +1,6 @@
 ﻿import { test, expect, type Page } from '@playwright/test';
 
-for (const brand of ['lime', 'inter', 'gradient', 'enterprise', 'tailadmin', 'premium-blue', 'payvora', 'velora', 'acme']) {
+for (const brand of ['lime', 'payvora', 'acme']) {
   test(`${brand} shell is edge-to-edge with square page headers and a right-edge scroller`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.addInitScript(brand => {
@@ -63,8 +63,8 @@ for (const brand of ['lime', 'inter', 'gradient', 'enterprise', 'tailadmin', 'pr
 
 async function gallery(page: Page) {
   await page.locator('vaadin-button')
-    .filter({ has: page.locator('vaadin-icon[icon="vaadin:adjust"]') }).click();
-  await page.getByText('Themesâ€¦', { exact: true }).click();
+    .filter({ has: page.locator('vaadin-icon[src$="/lucide/palette.svg"]') }).click();
+  await page.getByRole('menuitem', { name: 'Appearance', exact: true }).click();
 }
 
 test('Payvora is discovered and applies its green accent, grey canvas and round popups', async ({ page }) => {
@@ -72,7 +72,7 @@ test('Payvora is discovered and applies its green accent, grey canvas and round 
   await page.addInitScript(() => localStorage.setItem('vaadin-theme', 'light'));
   await page.goto('/sales-invoices');
   await gallery(page);
-  await page.getByRole('button', { name: 'Payvora', exact: true }).click();
+  await page.getByRole('radio', { name: 'Payvora Brand file', exact: true }).click();
   await expect.poll(() => page.evaluate(() =>
     document.documentElement.style.getPropertyValue('--dialog-radius').trim())).toBe('1.75rem');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -114,38 +114,10 @@ test('Payvora is discovered and applies its green accent, grey canvas and round 
   await expect(page).toHaveScreenshot('payvora-new-customer.png', { animations: 'disabled' });
 
   await gallery(page);
-  await page.getByRole('button', { name: 'Velora', exact: true }).click();
+  await page.getByRole('radio', { name: 'Lime Brand file', exact: true }).click();
   await expect.poll(() => page.evaluate(() =>
     document.documentElement.style.getPropertyValue('--payvora-finish').trim())).toBe('');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
 });
-
-for (const scheme of ['light', 'dark', 'mixed']) {
-  test(`velora top menu is readable in ${scheme}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.addInitScript(scheme => {
-      localStorage.setItem('vaadin-theme', scheme);
-      localStorage.setItem('vaadin-aura-theme', JSON.stringify({ s: 'brand-aura-velora.css', p: {}, f: '' }));
-    }, scheme);
-    await page.goto('/crm-customers-new');
-    await page.locator('.app-bar__layout-toggle').click();
-    const tab = page.locator('.app-bar__nav-menubar vaadin-menu-bar-button').first();
-    await tab.click();
-    const item = page.locator('vaadin-menu-bar-item').filter({ hasText: 'Layout' }).first();
-    await expect(item).toBeVisible();
-    const lum = (css: string) => page.evaluate(c => {
-      const el = document.createElement('canvas').getContext('2d')!;
-      el.fillStyle = c; el.fillRect(0, 0, 1, 1);
-      const [r, g, b] = el.getImageData(0, 0, 1, 1).data;
-      return (r + g + b) / 3;
-    }, css);
-    const colour = (loc: typeof tab) => loc.evaluate(e => getComputedStyle(e).color);
-    // bar sits on dark teal: label light; overlay is a light surface: label dark
-    expect(await lum(await colour(tab))).toBeGreaterThan(180);
-    const overlayLight = scheme !== 'dark';
-    const itemLum = await lum(await colour(item));
-    if (overlayLight) { expect(itemLum).toBeLessThan(110); } else { expect(itemLum).toBeGreaterThan(150); }
-  });
-}
 
 

@@ -24,7 +24,7 @@ import com.iyensoft.vaadin.flow.components.LineItemEditor;
 import com.iyensoft.vaadin.flow.components.LineItemEditor.Column;
 import com.iyensoft.vaadin.flow.components.TotalsCard;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.util.List;
 import java.util.function.BiFunction;
@@ -137,12 +137,12 @@ public interface LineItemEditorConfigurator<T, C extends LineItemEditorConfigura
     C emptyState(String title, String description);
 
     /**
-     * Sets the empty-state icon. Default {@link VaadinIcon#STOCK}.
+     * Sets the empty-state icon. Default {@link LucideIcon#STOCK}.
      *
      * @param icon the empty-state icon
      * @return this configurator for chaining
      */
-    C emptyIcon(VaadinIcon icon);
+    C emptyIcon(LucideIcon icon);
 
     /**
      * Sets the "Add item" button text. Default {@code "Add item"}.

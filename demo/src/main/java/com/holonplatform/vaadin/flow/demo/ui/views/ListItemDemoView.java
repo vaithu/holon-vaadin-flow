@@ -8,11 +8,10 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("ListItem – Holon Demo")
@@ -75,19 +74,19 @@ public class ListItemDemoView extends Div {
 
     private DemoExample withDividerExample() {
         var container = new Div();
-        var item1 = new ListItem(VaadinIcon.ENVELOPE.create(), "Messages", "3 unread");
+        var item1 = new ListItem(LucideIcon.MAIL.create(), "Messages", "3 unread");
         item1.setDividerVisible(true);
-        var item2 = new ListItem(VaadinIcon.BELL.create(), "Notifications", "12 new");
+        var item2 = new ListItem(LucideIcon.BELL.create(), "Notifications", "12 new");
         item2.setDividerVisible(true);
-        var item3 = new ListItem(VaadinIcon.COG.create(), "Settings", "");
+        var item3 = new ListItem(LucideIcon.COG.create(), "Settings", "");
 
         container.add(item1, item2, item3);
 
         return new DemoExample("With Dividers", container, """
-                var item1 = new ListItem(VaadinIcon.ENVELOPE.create(), "Messages", "3 unread");
+                var item1 = new ListItem(LucideIcon.MAIL.create(), "Messages", "3 unread");
                 item1.setDividerVisible(true);
-                var item2 = new ListItem(VaadinIcon.BELL.create(), "Notifications", "12 new");
+                var item2 = new ListItem(LucideIcon.BELL.create(), "Notifications", "12 new");
                 item2.setDividerVisible(true);
-                var item3 = new ListItem(VaadinIcon.COG.create(), "Settings", "");""");
+                var item3 = new ListItem(LucideIcon.COG.create(), "Settings", "");""");
     }
 }

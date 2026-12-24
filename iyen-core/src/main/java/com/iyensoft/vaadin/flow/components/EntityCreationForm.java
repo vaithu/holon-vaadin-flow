@@ -5,7 +5,7 @@ import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -206,7 +206,7 @@ public class EntityCreationForm extends Div {
      */
     public EntityCreationForm setBackAction(String label, Runnable action) {
         Objects.requireNonNull(action, "action must not be null");
-        Button back = new Button(label, VaadinIcon.ANGLE_LEFT.create(), e -> action.run());
+        Button back = new Button(label, LucideIcon.CHEVRON_LEFT.create(), e -> action.run());
         back.addThemeVariants(ButtonVariant.TERTIARY);
         back.addClassName("ecf__back");
         if (label != null) {

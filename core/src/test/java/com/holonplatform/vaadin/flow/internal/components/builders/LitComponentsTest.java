@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import org.junit.jupiter.api.Test;
 
@@ -91,5 +92,14 @@ class LitComponentsTest {
                 .addRow(r -> r.end(c -> c.badge(b -> b.text("${item.status}"))))
                 .build());
         assertThat(t).contains("<div class=\"gcb-end\"><vaadin-badge>${item.status}</vaadin-badge></div>");
+    }
+
+    @Test
+    void nestedLucideIconsUseSvgSources() {
+        String t = templateOf(builder()
+                .element("div", div -> div.icon(LucideIcon.USER).prefixIcon(LucideIcon.PENCIL))
+                .build());
+        assertThat(t).contains("<vaadin-icon src=\"assets/lucide/user.svg\"></vaadin-icon>")
+                .contains("<vaadin-icon src=\"assets/lucide/pencil.svg\" slot=\"prefix\"></vaadin-icon>");
     }
 }

@@ -3,7 +3,6 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.LineItemEditor;
 import com.iyensoft.vaadin.flow.components.LineItemEditor.Column;
 import com.iyensoft.vaadin.flow.components.TotalsCard;
@@ -13,7 +12,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
@@ -160,7 +159,7 @@ public class LineItemEditorDemoView extends Div {
                 .addButtonText("Add product")
                 .rowFactory(CartLine::new)
                 .emptyState("Your cart is empty", "Add a product to start your order.")
-                .emptyIcon(VaadinIcon.CART)
+                .emptyIcon(LucideIcon.SHOPPING_CART)
                 .addColumn(Column.<CartLine>of("product", "Product", line -> {
                     var f = new TextField();
                     f.setWidthFull();
@@ -198,7 +197,7 @@ public class LineItemEditorDemoView extends Div {
                     .addButtonText("Add product")
                     .rowFactory(CartLine::new)
                     .emptyState("Your cart is empty", "Add a product to start your order.")
-                    .emptyIcon(VaadinIcon.CART)
+                    .emptyIcon(LucideIcon.SHOPPING_CART)
                     .addColumn(Column.of("product", "Product", line -> productField(line)).flexGrow(2))
                     .addColumn(Column.of("qty", "Qty", line -> qtyField(line)).width("90px"))
                     .addColumn(Column.of("unitPrice", "Price", line -> priceField(line)).width("120px"))
@@ -260,7 +259,7 @@ public class LineItemEditorDemoView extends Div {
                 .rowFactory(PawnAppraisalItem::new)
                 .initialRows(1)
                 .emptyState("No items added yet", "Add the gold item being pawned to start the appraisal.")
-                .emptyIcon(VaadinIcon.DIAMOND)
+                .emptyIcon(LucideIcon.DIAMOND)
                 .addColumn(Column.<PawnAppraisalItem>of("description", "Item", line -> {
                     var f = new TextField();
                     f.setWidthFull();
@@ -327,7 +326,7 @@ public class LineItemEditorDemoView extends Div {
                     .rowFactory(PawnAppraisalItem::new)
                     .emptyState("No items added yet",
                                  "Add the gold item being pawned to start the appraisal.")
-                    .emptyIcon(VaadinIcon.DIAMOND)
+                    .emptyIcon(LucideIcon.DIAMOND)
                     .addColumn(Column.of("description", "Item",  line -> descriptionField(line)).flexGrow(2))
                     .addColumn(Column.of("weight", "Weight (g)", line -> weightField(line)).width("110px"))
                     .addColumn(Column.of("purity", "Purity",     line -> purityCombo(line)).width("100px"))

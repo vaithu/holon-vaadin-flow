@@ -27,7 +27,7 @@ import com.iyensoft.vaadin.flow.components.Fab;
 import com.iyensoft.vaadin.flow.components.FabMenu;
 import com.iyensoft.vaadin.flow.components.FabMenuItem;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * {@link FabMenu} (Material Design 3 FAB Menu / "speed-dial") component configurator.
@@ -98,7 +98,7 @@ public interface FabMenuConfigurator<C extends FabMenuConfigurator<C>> extends C
      * @param openIcon   icon shown when the menu is open (not null)
      * @return this configurator
      */
-    C icons(VaadinIcon closedIcon, VaadinIcon openIcon);
+    C icons(LucideIcon closedIcon, LucideIcon openIcon);
 
     /**
      * Adds an action item with the default (surface) color.
@@ -108,7 +108,7 @@ public interface FabMenuConfigurator<C extends FabMenuConfigurator<C>> extends C
      * @param onClick the action to run when the item is selected (may be null)
      * @return this configurator
      */
-    C item(VaadinIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> onClick);
+    C item(LucideIcon icon, String label, ClickEventListener<Button, ClickEvent<Button>> onClick);
 
     /**
      * Adds a fully-specified action item.
@@ -119,7 +119,7 @@ public interface FabMenuConfigurator<C extends FabMenuConfigurator<C>> extends C
      * @param onClick the action to run when the item is selected (may be null)
      * @return this configurator
      */
-    C item(VaadinIcon icon, String label, Fab.Color color, ClickEventListener<Button, ClickEvent<Button>> onClick);
+    C item(LucideIcon icon, String label, Fab.Color color, ClickEventListener<Button, ClickEvent<Button>> onClick);
 
     /**
      * Adds a pre-built {@link FabMenuItem} descriptor.

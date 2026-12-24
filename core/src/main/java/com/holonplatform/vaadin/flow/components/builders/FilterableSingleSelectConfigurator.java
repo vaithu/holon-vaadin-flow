@@ -49,7 +49,7 @@ import java.util.function.Function;
 public interface FilterableSingleSelectConfigurator<T, ITEM, B extends FilterableSingleSelectConfigurator<T, ITEM, B>>
         extends SingleSelectableInputConfigurator<T, ITEM, B>, HasSizeConfigurator<B>, HasLabelConfigurator<B>,
         HasPlaceholderConfigurator<B>, HasPatternConfigurator<B>, HasAutofocusConfigurator<B>,
-        HasLazyDataViewConfigurator<T, ITEM, B>,
+        HasLazyDataViewConfigurator<T, ITEM, B>, HasHelperTextConfigurator<B>,
         FocusableConfigurator<Component, B> {
 
     /**

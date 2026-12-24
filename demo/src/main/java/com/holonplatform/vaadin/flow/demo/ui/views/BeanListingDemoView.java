@@ -16,7 +16,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -25,7 +25,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -441,7 +440,7 @@ public class BeanListingDemoView extends Div {
             countLabel.setText(filtered.size() + " of " + PRODUCTS.size() + " products shown");
         });
 
-        var resetBtn = new Button("Reset filters", VaadinIcon.CLOSE_CIRCLE.create());
+        var resetBtn = new Button("Reset filters", LucideIcon.CIRCLE_X.create());
         resetBtn.addClickListener(e -> filterGroup.resetAll());
 
         var filterRow = new Div(
@@ -531,7 +530,7 @@ public class BeanListingDemoView extends Div {
 
         var countLabel = new Span(PRODUCTS.size() + " products shown");
 
-        var resetBtn = new Button("Reset filters", VaadinIcon.CLOSE_CIRCLE.create());
+        var resetBtn = new Button("Reset filters", LucideIcon.CIRCLE_X.create());
         resetBtn.addClickListener(e -> form.resetAll());
 
         // ── Wire: re-filter in-memory on every input change ────────────────────

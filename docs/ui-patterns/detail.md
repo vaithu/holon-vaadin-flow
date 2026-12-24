@@ -1,4 +1,4 @@
-﻿# Pattern: detail
+# Pattern: detail
 
 Embedded details whose host route requires query parameters can declare
 `.backLinkLabel("Roles").backAction(() -> navigateToRoleDirectory())`. The callback must
@@ -65,8 +65,8 @@ public final class QuotationDetailView extends EntityDetailView<Quotation> {
             .detailPanel("Totals", q -> Components.keyValueList().asFields()
                     .addItem("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency())))
             .detailTab("Line items", q -> lineItems(service, q))                 // your own component per tab (document lines: lines.md)
-            .tile(VaadinIcon.PAPERPLANE, "Send", null)                           // phone quick actions
-            .entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Convert to order", VaadinIcon.CART, null); // desktop header button
+            .tile(LucideIcon.SEND, "Send", null)                           // phone quick actions
+            .entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Convert to order", LucideIcon.SHOPPING_CART, null); // desktop header button
     }
 }
 ```
@@ -96,7 +96,7 @@ Tabs and actions can also be conditional: the overloads taking `visibleFor` are 
 
 ```java
 .detailTab("Audit", item -> authContext.isPermitted("quotation:audit"), item -> auditTrail(item))
-.entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Send", VaadinIcon.PAPERPLANE,
+.entityAction(EntityDetailConfigurator.ActionType.PRIMARY, "Send", LucideIcon.SEND,
         item -> authContext.isPermitted("quotation:send"), service::send)
 ```
 
@@ -208,7 +208,7 @@ Use `.detailTab(label, item -> component)` for tabs with entity-specific content
 
 ## Accept / Reject
 
-Use `.entityAction(ActionType.DECISION, label, icon, tone, handler)`, at most two: `.entityAction(ActionType.DECISION, "Reject", VaadinIcon.CLOSE, AccentColor.ERROR, o -> service.reject(o))` and `.entityAction(ActionType.DECISION, "Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, o -> service.accept(o))`. On a phone they are equal-width coloured buttons at the end of the scrollable content; on desktop they are coloured buttons in the header. Do not also add them as `.tile` or `.entityAction(ActionType.PRIMARY, ...)`.
+Use `.entityAction(ActionType.DECISION, label, icon, tone, handler)`, at most two: `.entityAction(ActionType.DECISION, "Reject", LucideIcon.X, AccentColor.ERROR, o -> service.reject(o))` and `.entityAction(ActionType.DECISION, "Accept", LucideIcon.CHECK, AccentColor.SUCCESS, o -> service.accept(o))`. On a phone they are equal-width coloured buttons at the end of the scrollable content; on desktop they are coloured buttons in the header. Do not also add them as `.tile` or `.entityAction(ActionType.PRIMARY, ...)`.
 
 ## Your own blocks anywhere: `.detailLayout(...)`
 

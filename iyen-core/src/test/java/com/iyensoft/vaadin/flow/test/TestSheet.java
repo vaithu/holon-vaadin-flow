@@ -70,6 +70,37 @@ class TestSheet {
     }
 
     @Test
+    void sideSheetsAreResizableInBothModesAndKeepExplicitOptOut() {
+        for (Sheet.Side side : new Sheet.Side[] { Sheet.Side.LEFT, Sheet.Side.RIGHT }) {
+            Sheet sheet = new Sheet(side);
+            assertTrue(sheet.isResizable());
+            sheet.setMode(Sheet.Mode.STANDARD);
+            assertTrue(sheet.isResizable());
+            sheet.setMode(Sheet.Mode.MODAL);
+            assertTrue(sheet.isResizable());
+
+            sheet.setResizable(false);
+            sheet.setMode(Sheet.Mode.STANDARD);
+            sheet.setSide(Sheet.Side.BOTTOM);
+            sheet.setSide(side);
+            assertFalse(sheet.isResizable());
+        }
+    }
+
+    @Test
+    void desktopWidthReplacesDraggedWidthAndCanRestoreDefault() {
+        Sheet sheet = new Sheet(Sheet.Side.RIGHT);
+        sheet.getStyle().set("--sheet-resized-width", "700px");
+
+        sheet.setDesktopWidth("40vw");
+
+        assertEquals("40vw", sheet.getStyle().get("--sheet-width"));
+        assertNull(sheet.getStyle().get("--sheet-resized-width"));
+        sheet.setDesktopWidth(null);
+        assertNull(sheet.getStyle().get("--sheet-width"));
+    }
+
+    @Test
     void setHeader_null_keepsTitleAndDescription() {
         Sheet sheet = new Sheet();
         sheet.setTitle("Title");
@@ -102,6 +133,18 @@ class TestSheet {
     void constructor_closeOnBackdropClickIsTrue() {
         Sheet sheet = new Sheet();
         assertTrue(sheet.isCloseOnBackdropClick());
+    }
+
+    @Test
+    void constructor_isModalAndRequiresExplicitClose() {
+        Sheet sheet = new Sheet();
+        assertTrue(sheet.isModal());
+        sheet.addClassName("sheet--open");
+
+        sheet.closeFromSwipe();
+        sheet.closeFromHistory();
+
+        assertTrue(sheet.isOpen());
     }
 
     @Test
@@ -175,6 +218,7 @@ class TestSheet {
     @Test
     void closeFromHistory_whenOpen_closesSheet() {
         Sheet sheet = new Sheet();
+        sheet.setModal(false);
         sheet.addClassName("sheet--open"); // simulate open without live UI
 
         // Simulate back button
@@ -187,6 +231,7 @@ class TestSheet {
     void closeFromHistory_whenAlreadyClosed_isNoOp() {
         AtomicInteger callCount = new AtomicInteger(0);
         Sheet sheet = new Sheet();
+        sheet.setModal(false);
         sheet.setOnClose(callCount::incrementAndGet);
         // Sheet is NOT open — stale history entry
 
@@ -351,6 +396,17 @@ class TestSheet {
         Sheet sheet = new Sheet();
         sheet.setCloseOnBackdropClick(false);
         assertFalse(sheet.isCloseOnBackdropClick());
+    }
+
+    @Test
+    void setModal_false_allowsAutomaticDismissal() {
+        Sheet sheet = new Sheet();
+        sheet.setModal(false);
+        sheet.addClassName("sheet--open");
+
+        sheet.closeFromSwipe();
+
+        assertFalse(sheet.isOpen());
     }
 
     @Test
@@ -561,6 +617,8 @@ class TestSheet {
 
         Sheet first  = new Sheet(Sheet.Side.BOTTOM);
         Sheet second = new Sheet(Sheet.Side.BOTTOM);
+        first.setModal(false);
+        second.setModal(false);
         first.setOnClose(() -> firstClosedAt.set(closeOrder.incrementAndGet()));
         second.setOnClose(() -> secondClosedAt.set(closeOrder.incrementAndGet()));
 
@@ -754,6 +812,7 @@ class TestSheet {
     void onClose_firesViaHistory() {
         AtomicBoolean fired = new AtomicBoolean(false);
         Sheet sheet = new Sheet();
+        sheet.setModal(false);
         sheet.setOnClose(() -> fired.set(true));
         sheet.addClassName("sheet--open");
 

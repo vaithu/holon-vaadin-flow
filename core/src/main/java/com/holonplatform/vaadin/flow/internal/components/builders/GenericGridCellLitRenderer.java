@@ -125,7 +125,8 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
 
     @Override
     public GenericGridCellLitRenderer<T> mediaIcon(String iconName, CellStyle.IconStyle style) {
-        mediaHtml = "<vaadin-icon class=\"" + style.toCss() + "\" icon=\"" + iconName + "\"></vaadin-icon>";
+        mediaHtml = "<vaadin-icon class=\"" + style.toCss() + "\""
+                + DefaultLitRendererBuilder.iconAttributes(iconName) + "></vaadin-icon>";
         return this;
     }
 
@@ -138,7 +139,7 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
     public GenericGridCellLitRenderer<T> mediaIcon(ValueProvider<T, String> iconProvider,
                                                     CellStyle.IconStyle style) {
         var iconProp = bind(iconProvider);
-        mediaHtml = "<vaadin-icon class=\"" + style.toCss() + "\" icon=\"${item." + iconProp + "}\"></vaadin-icon>";
+        mediaHtml = DefaultLitRendererBuilder.dynamicIcon(iconProp, style.toCss());
         return this;
     }
 
@@ -306,12 +307,13 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         }
 
         private String iconFrag(String iconName, CellStyle.IconStyle s) {
-            return "<vaadin-icon class=\"" + s.toCss() + "\" icon=\"" + iconName + "\"></vaadin-icon>";
+            return "<vaadin-icon class=\"" + s.toCss() + "\""
+                    + DefaultLitRendererBuilder.iconAttributes(iconName) + "></vaadin-icon>";
         }
 
         private String dynIconFrag(ValueProvider<T, String> ip, CellStyle.IconStyle s) {
             var prop = bind(ip);
-            return "<vaadin-icon class=\"" + s.toCss() + "\" icon=\"${item." + prop + "}\"></vaadin-icon>";
+            return DefaultLitRendererBuilder.dynamicIcon(prop, s.toCss());
         }
 
         // ── Start slot ───────────────────────────────────────────────────────

@@ -14,7 +14,7 @@ import com.iyensoft.vaadin.flow.components.MobileDetail.Tone;
 import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Formatting and small building blocks shared by the CRM customer views.
@@ -91,16 +91,16 @@ final class CrmUi {
     }
 
     static void customersTabs(MobileTabBarBuilder tabs) {
-        tabs.tab(VaadinIcon.HOME_O, "Home", false, null)
-                .tab(VaadinIcon.USERS, "Customers", true, null)
-                .tab(VaadinIcon.CUBE, "Orders", false, null);
+        tabs.tab(LucideIcon.HOUSE, "Home", false, null)
+                .tab(LucideIcon.USERS, "Customers", true, null)
+                .tab(LucideIcon.BOX, "Orders", false, null);
     }
 
     static void quotationsTabs(MobileTabBarBuilder tabs) {
-        tabs.tab(VaadinIcon.HOME_O, "Home", false, null)
-                .tab(VaadinIcon.USERS, "Customers", false, null)
-                .tab(VaadinIcon.FILE_TEXT, "Quotes", true, null)
-                .tab(VaadinIcon.CUBE, "Orders", false, null);
+        tabs.tab(LucideIcon.HOUSE, "Home", false, null)
+                .tab(LucideIcon.USERS, "Customers", false, null)
+                .tab(LucideIcon.FILE_TEXT, "Quotes", true, null)
+                .tab(LucideIcon.BOX, "Orders", false, null);
     }
 
     static Component tabBar() {
@@ -109,7 +109,7 @@ final class CrmUi {
         return tabs.build();
     }
 
-    static Component iconButton(VaadinIcon icon, String label) {
+    static Component iconButton(LucideIcon icon, String label) {
         return Components.button().icon(icon).tertiary().ariaLabel(label).build();
     }
 }

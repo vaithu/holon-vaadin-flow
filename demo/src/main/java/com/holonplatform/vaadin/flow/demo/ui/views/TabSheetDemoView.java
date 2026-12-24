@@ -8,11 +8,10 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("TabSheet – Holon Demo")
@@ -53,19 +52,19 @@ public class TabSheetDemoView extends Div {
 
     private DemoExample withIconsExample() {
         var tabSheet = TabSheetBuilder.create()
-                .withTab(new Icon(VaadinIcon.HOME), "Home",
+                .withTab(LucideIcon.HOME.create(), "Home",
                         new Span("Home tab content"))
-                .withTab(new Icon(VaadinIcon.USER), "Profile",
+                .withTab(LucideIcon.USER.create(), "Profile",
                         new Span("Profile tab content"))
-                .withTab(new Icon(VaadinIcon.COG), "Settings",
+                .withTab(LucideIcon.COG.create(), "Settings",
                         new Span("Settings tab content"))
                 .build();
 
         return new DemoExample("With Icons", tabSheet, """
                 TabSheetBuilder.create()
-                    .withTab(new Icon(VaadinIcon.HOME), "Home", content)
-                    .withTab(new Icon(VaadinIcon.USER), "Profile", content)
-                    .withTab(new Icon(VaadinIcon.COG), "Settings", content)
+                    .withTab(LucideIcon.HOME.create(), "Home", content)
+                    .withTab(LucideIcon.USER.create(), "Profile", content)
+                    .withTab(LucideIcon.COG.create(), "Settings", content)
                     .build();""");
     }
 }

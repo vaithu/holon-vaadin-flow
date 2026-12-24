@@ -10,14 +10,13 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 import java.util.ArrayList;
 import java.util.List;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -230,7 +229,7 @@ public class TimelineStepperDemoView extends Div {
         // Counter for new real-time events
         final int[] counter = {3};
 
-        var pushBtn = new Button("Push new event", VaadinIcon.REFRESH.create(), e -> {
+        var pushBtn = new Button("Push new event", LucideIcon.REFRESH_CW.create(), e -> {
             int n = counter[0]++;
             timeline.prependEntries(List.of(
                     new AuditEntry("r" + n,

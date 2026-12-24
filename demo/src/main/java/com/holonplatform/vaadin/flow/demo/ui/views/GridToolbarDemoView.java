@@ -12,7 +12,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
@@ -50,7 +50,7 @@ public class GridToolbarDemoView extends Div {
         var plainPreview = buildPlainPreview();
         var filterPreview = buildFilterPreview();
 
-        var mobileToggle = new Button("Simulate mobile width (380px)", VaadinIcon.MOBILE.create(), event -> {
+        var mobileToggle = new Button("Simulate mobile width (380px)", LucideIcon.SMARTPHONE.create(), event -> {
             boolean mobile = plainPreview.getElement().getClassList().contains("grid-toolbar-preview--mobile");
             plainPreview.getElement().getClassList().set("grid-toolbar-preview--mobile", !mobile);
             plainPreview.getStyle().set("max-width", mobile ? "920px" : "380px");

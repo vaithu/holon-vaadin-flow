@@ -49,7 +49,7 @@ import java.util.function.Function;
 public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigurator<T, ITEM, B>>
 		extends SingleSelectableInputConfigurator<T, ITEM, B>, HasSizeConfigurator<B>, HasLabelConfigurator<B>,
 		HasPlaceholderConfigurator<B>, HasAutofocusConfigurator<B>, FocusableConfigurator<Component, B>,
-		HasItemEnableConfigurator<ITEM, B> {
+		HasItemEnableConfigurator<ITEM, B>, HasHelperTextConfigurator<B> {
 
 	/**
 	 * Sets the {@link ComponentRenderer} responsible to render the individual items in the list of possible choices.

@@ -16,7 +16,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import jakarta.persistence.Column;
@@ -390,7 +390,7 @@ public class FilterPanelDemoView extends Div {
         badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
         badge.setVisible(false);
 
-        var openBtn = new Button("Filters", VaadinIcon.FILTER.create(),
+        var openBtn = new Button("Filters", LucideIcon.FILTER.create(),
                 e -> dialog.open());
 
         // Wrapper positions the badge over the button corner via CSS.
@@ -431,7 +431,7 @@ public class FilterPanelDemoView extends Div {
                 // ── Badge on the trigger button (overlaid at top-right corner) ───────
                 var badge   = new Badge("0");
                 badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
-                var openBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> dialog.open());
+                var openBtn = new Button("Filters", LucideIcon.FILTER.create(), e -> dialog.open());
 
                 badge.addClassName("demo-filter-active-badge"); // positions badge over button
                 var btnWrap = new Div(openBtn, badge);
@@ -514,7 +514,7 @@ public class FilterPanelDemoView extends Div {
         badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
         badge.setVisible(false);
 
-        var triggerBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> {
+        var triggerBtn = new Button("Filters", LucideIcon.FILTER.create(), e -> {
             sheet.setContent(panel);  // moves panel from inlineWrapper into the sheet
             sheet.open();
         });
@@ -575,7 +575,7 @@ public class FilterPanelDemoView extends Div {
                         // Trigger button + badge — visible on mobile only (CSS).
                         var badge      = new Badge("0");
                         badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
-                        var triggerBtn = new Button("Filters", VaadinIcon.FILTER.create(), e -> {
+                        var triggerBtn = new Button("Filters", LucideIcon.FILTER.create(), e -> {
                             sheet.setContent(panel);  // moves panel into the sheet
                             sheet.open();
                         });

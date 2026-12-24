@@ -1,23 +1,26 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.AppShellLayout;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+
+import java.util.Locale;
 
 /**
  * Demo page for the {@link AppShellLayout} component.
@@ -63,8 +66,8 @@ public class AppShellLayoutDemoView extends Div {
 
     private DemoExample minimalExample() {
         var nav = SideNavBuilder.create()
-                .withNavItem("Home",     "/",         VaadinIcon.HOME.create()).add()
-                .withNavItem("Settings", "/settings", VaadinIcon.COG.create()).add()
+                .withNavItem("Home",     "/",         LucideIcon.HOME.create()).add()
+                .withNavItem("Settings", "/settings", LucideIcon.COG.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -74,8 +77,8 @@ public class AppShellLayoutDemoView extends Div {
 
         return new DemoExample("Minimal — brand + nav", preview(shell), """
                 var nav = SideNavBuilder.create()
-                        .withNavItem("Home",     "/",         VaadinIcon.HOME.create()).add()
-                        .withNavItem("Settings", "/settings", VaadinIcon.COG.create()).add()
+                        .withNavItem("Home",     "/",         LucideIcon.HOME.create()).add()
+                        .withNavItem("Settings", "/settings", LucideIcon.COG.create()).add()
                         .buildWrapper();
 
                 AppShellLayout shell = Components.appShell()
@@ -89,8 +92,8 @@ public class AppShellLayoutDemoView extends Div {
 
     private DemoExample withSearchExample() {
         var nav = SideNavBuilder.create()
-                .withNavItem("Dashboard", "/dashboard", VaadinIcon.DASHBOARD.create()).add()
-                .withNavItem("Reports",   "/reports",   VaadinIcon.CHART.create()).add()
+                .withNavItem("Dashboard", "/dashboard", LucideIcon.LAYOUT_DASHBOARD.create()).add()
+                .withNavItem("Reports",   "/reports",   LucideIcon.CHART_NO_AXES_COLUMN.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -104,8 +107,8 @@ public class AppShellLayoutDemoView extends Div {
                         .navbarBrand("Portal", "v2.0")
                         .search("Search docs, components…")
                         .nav(SideNavBuilder.create()
-                                .withNavItem("Dashboard", "/dashboard", VaadinIcon.DASHBOARD.create()).add()
-                                .withNavItem("Reports",   "/reports",   VaadinIcon.CHART.create()).add()
+                                .withNavItem("Dashboard", "/dashboard", LucideIcon.LAYOUT_DASHBOARD.create()).add()
+                                .withNavItem("Reports",   "/reports",   LucideIcon.CHART_NO_AXES_COLUMN.create()).add()
                                 .buildWrapper())
                         .build();
                 """);
@@ -115,7 +118,7 @@ public class AppShellLayoutDemoView extends Div {
 
     private DemoExample withNotificationsAndLanguagesExample() {
         var nav = SideNavBuilder.create()
-                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                .withNavItem("Home", "/", LucideIcon.HOME.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -124,11 +127,12 @@ public class AppShellLayoutDemoView extends Div {
                         "🔔 New release: v25.2",
                         "✅ Build passed — 847 tests",
                         "📦 3 dependencies outdated")
-                .languages(
-                        "🇺🇸 English (US)",
-                        "🇩🇪 Deutsch",
-                        "🇫🇷 Français",
-                        "🇯🇵 日本語")
+                .languageOptions(
+                        new LanguageSelector.Language("en-US", "🇺🇸 English (US)"),
+                        new LanguageSelector.Language("de", "🇩🇪 Deutsch"),
+                        new LanguageSelector.Language("fr", "🇫🇷 Français"),
+                        new LanguageSelector.Language("ja", "🇯🇵 日本語"))
+                .withLanguageListener(code -> UI.getCurrent().setLocale(Locale.forLanguageTag(code)))
                 .nav(nav)
                 .build();
 
@@ -139,11 +143,12 @@ public class AppShellLayoutDemoView extends Div {
                                 "🔔 New release: v25.2",
                                 "✅ Build passed — 847 tests",
                                 "📦 3 dependencies outdated")
-                        .languages(
-                                "🇺🇸 English (US)",
-                                "🇩🇪 Deutsch",
-                                "🇫🇷 Français",
-                                "🇯🇵 日本語")
+                        .languageOptions(
+                                new LanguageSelector.Language("en-US", "🇺🇸 English (US)"),
+                                new LanguageSelector.Language("de", "🇩🇪 Deutsch"),
+                                new LanguageSelector.Language("fr", "🇫🇷 Français"),
+                                new LanguageSelector.Language("ja", "🇯🇵 日本語"))
+                        .withLanguageListener(code -> UI.getCurrent().setLocale(Locale.forLanguageTag(code)))
                         .nav(nav)
                         .build();
                 """);
@@ -153,7 +158,7 @@ public class AppShellLayoutDemoView extends Div {
 
     private DemoExample themeToggleExample() {
         var nav = SideNavBuilder.create()
-                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                .withNavItem("Home", "/", LucideIcon.HOME.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -167,7 +172,7 @@ public class AppShellLayoutDemoView extends Div {
                         .navbarBrand("Theme toggle")
                         .themeToggle()
                         .nav(SideNavBuilder.create()
-                                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                                .withNavItem("Home", "/", LucideIcon.HOME.create()).add()
                                 .buildWrapper())
                         .build();
                 """);
@@ -181,10 +186,10 @@ public class AppShellLayoutDemoView extends Div {
         var nav = SideNavBuilder.create()
                 .withSearch("Filter components…")
                 .withCollapse()
-                .withNavItem("Home",      "/",          VaadinIcon.HOME.create()).add()
-                .withNavItem("Analytics", "/analytics", VaadinIcon.LINE_CHART.create()).add()
-                .withNavItem("Users",     "/users",     VaadinIcon.USERS.create()).add()
-                .withNavItem("Settings",  "/settings",  VaadinIcon.COG.create()).add()
+                .withNavItem("Home",      "/",          LucideIcon.HOME.create()).add()
+                .withNavItem("Analytics", "/analytics", LucideIcon.LINE_CHART.create()).add()
+                .withNavItem("Users",     "/users",     LucideIcon.USERS.create()).add()
+                .withNavItem("Settings",  "/settings",  LucideIcon.COG.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -232,7 +237,7 @@ public class AppShellLayoutDemoView extends Div {
 
     private DemoExample customizeEndExample() {
         var nav = SideNavBuilder.create()
-                .withNavItem("Home", "/", VaadinIcon.HOME.create()).add()
+                .withNavItem("Home", "/", LucideIcon.HOME.create()).add()
                 .buildWrapper();
 
         var shell = Components.appShell()
@@ -284,7 +289,7 @@ public class AppShellLayoutDemoView extends Div {
     }
 
     private static VerticalLayout buildDrawerHeader(String appName) {
-        var appLogo = VaadinIcon.CUBES.create();
+        var appLogo = LucideIcon.BOXES.create();
         appLogo.setSize("48px");
         appLogo.setColor("green");
 

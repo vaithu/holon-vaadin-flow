@@ -31,7 +31,7 @@ import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.internal.components.builders.EntityDetailPresentationTarget;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Declarations of a complete, responsive master-detail screen. The master uses the {@link EntityListBuilder} for its
@@ -103,6 +103,13 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @return this
      */
     C masterHeading(String title);
+
+    /**
+     * Lets the user collapse the desktop master pane with a button next to the master title, and expand it again
+     * with a button shown while collapsed. No effect on phones.
+     * @return this
+     */
+    C collapsibleMaster();
 
     /**
      * The entity shown when none is requested.
@@ -316,17 +323,17 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @param handler the handler (required)
      * @return this
      */
-    C action(String label, VaadinIcon icon, Consumer<T> handler);
+    C action(String label, LucideIcon icon, Consumer<T> handler);
 
     /**
-     * Like {@link #action(String, VaadinIcon, Consumer)}, offered only for entities where {@code visibleFor} is true.
+     * Like {@link #action(String, LucideIcon, Consumer)}, offered only for entities where {@code visibleFor} is true.
      * @param label      the label
      * @param icon       the icon
      * @param visibleFor the entities whose action is shown
      * @param handler    the handler (required)
      * @return this
      */
-    C action(String label, VaadinIcon icon, Predicate<T> visibleFor, Consumer<T> handler);
+    C action(String label, LucideIcon icon, Predicate<T> visibleFor, Consumer<T> handler);
 
     /**
      * Adds an action with a non-standard presentation. For a decision, use an overload that also accepts its tone.
@@ -337,10 +344,10 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @return this
      * @throws IllegalArgumentException if {@code type} is {@link ActionType#DECISION}
      */
-    C action(ActionType type, String label, VaadinIcon icon, Consumer<T> handler);
+    C action(ActionType type, String label, LucideIcon icon, Consumer<T> handler);
 
     /**
-     * Like {@link #action(ActionType, String, VaadinIcon, Consumer)}, offered only for entities where
+     * Like {@link #action(ActionType, String, LucideIcon, Consumer)}, offered only for entities where
      * {@code visibleFor} is true.
      * @param type       the presentation type (required)
      * @param label      the label
@@ -350,12 +357,12 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @return this
      * @throws IllegalArgumentException if {@code type} is {@link ActionType#DECISION}
      */
-    C action(ActionType type, String label, VaadinIcon icon, Predicate<T> visibleFor, Consumer<T> handler);
+    C action(ActionType type, String label, LucideIcon icon, Predicate<T> visibleFor, Consumer<T> handler);
 
     /**
      * Adds a decision button such as Accept or Reject. On a phone it is a coloured button in the action row at the
      * end of the scrollable content; on desktop it is a coloured button in the header. Declare at most two.
-     * <pre>{@code .action(ActionType.DECISION, "Reject", VaadinIcon.CLOSE, AccentColor.ERROR,
+     * <pre>{@code .action(ActionType.DECISION, "Reject", LucideIcon.X, AccentColor.ERROR,
      *         order -> service.reject(order))}</pre>
      * @param type    must be {@link ActionType#DECISION}
      * @param label   the label
@@ -365,10 +372,10 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @return this
      * @throws IllegalArgumentException if {@code type} is not {@link ActionType#DECISION}
      */
-    C action(ActionType type, String label, VaadinIcon icon, AccentColor tone, Consumer<T> handler);
+    C action(ActionType type, String label, LucideIcon icon, AccentColor tone, Consumer<T> handler);
 
     /**
-     * Like {@link #action(ActionType, String, VaadinIcon, AccentColor, Consumer)}, offered only for entities where
+     * Like {@link #action(ActionType, String, LucideIcon, AccentColor, Consumer)}, offered only for entities where
      * {@code visibleFor} is true.
      * @param type       must be {@link ActionType#DECISION}
      * @param label      the label
@@ -379,7 +386,7 @@ public interface EntityDetailConfigurator<T, C extends EntityDetailConfigurator<
      * @return this
      * @throws IllegalArgumentException if {@code type} is not {@link ActionType#DECISION}
      */
-    C action(ActionType type, String label, VaadinIcon icon, AccentColor tone, Predicate<T> visibleFor,
+    C action(ActionType type, String label, LucideIcon icon, AccentColor tone, Predicate<T> visibleFor,
             Consumer<T> handler);
 
     /**

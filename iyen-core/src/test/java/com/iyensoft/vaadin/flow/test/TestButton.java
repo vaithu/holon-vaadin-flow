@@ -24,7 +24,8 @@ import com.holonplatform.vaadin.flow.test.util.LocalizationTestUtils;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.dom.ElementConstants;
 import org.junit.jupiter.api.Test;
 
@@ -195,34 +196,34 @@ public class TestButton {
 	@Test
 	public void testIcon() {
 
-		Button button = ButtonBuilder.create().icon(VaadinIcon.ASTERISK).build();
+		Button button = ButtonBuilder.create().icon(LucideIcon.ASTERISK).build();
+		assertNotNull(button.getIcon());
+		assertTrue(button.getIcon() instanceof SvgIcon);
+
+		button = ButtonBuilder.create().icon(LucideIcon.ASTERISK.create()).build();
+		assertNotNull(button.getIcon());
+		assertTrue(button.getIcon() instanceof SvgIcon);
+
+		button = ButtonBuilder.create().icon("custom", "asterisk").build();
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof Icon);
 
-		button = ButtonBuilder.create().icon(new Icon(VaadinIcon.ASTERISK)).build();
+		button = ButtonBuilder.create().icon(new Icon("custom", "asterisk")).build();
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof Icon);
 
-		button = ButtonBuilder.create().icon("vaadin", "asterisk").build();
-		assertNotNull(button.getIcon());
-		assertTrue(button.getIcon() instanceof Icon);
-
-		button = ButtonBuilder.create().icon(new Icon("vaadin", "asterisk")).build();
-		assertNotNull(button.getIcon());
-		assertTrue(button.getIcon() instanceof Icon);
-
-		button = ButtonBuilder.create().iconConfigurator(VaadinIcon.ASTERISK).size("20px").styleName("test")
+		button = ButtonBuilder.create().iconConfigurator(LucideIcon.ASTERISK).size("20px").styleName("test")
 				.color("green").add().build();
 		assertNotNull(button.getIcon());
-		assertTrue(button.getIcon() instanceof Icon);
+		assertTrue(button.getIcon() instanceof SvgIcon);
 
-		Icon icon = (Icon) button.getIcon();
+		SvgIcon icon = (SvgIcon) button.getIcon();
 		assertEquals("20px", icon.getStyle().get(ElementConstants.STYLE_WIDTH));
 		assertEquals("20px", icon.getStyle().get(ElementConstants.STYLE_HEIGHT));
 //		assertEquals("green", icon.getStyle().get("fill"));
 		assertEquals("test", icon.getClassName());
 
-		button = ButtonBuilder.create().iconConfigurator(new Icon("vaadin", "asterisk")).size("20px")
+		button = ButtonBuilder.create().iconConfigurator(new Icon("custom", "asterisk")).size("20px")
 				.styleName("test").color("green").add().build();
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof Icon);
@@ -233,13 +234,13 @@ public class TestButton {
 //		assertEquals("green", iicon.getStyle().get(ElementConstants.STYLE_COLOR));
 		assertEquals("test", iicon.getClassName());
 
-		button = ButtonBuilder.create().icon(VaadinIcon.ASTERISK).build();
+		button = ButtonBuilder.create().icon(LucideIcon.ASTERISK).build();
 		assertFalse(button.isIconAfterText());
 
-		button = ButtonBuilder.create().icon(VaadinIcon.ASTERISK).iconAfterText(false).build();
+		button = ButtonBuilder.create().icon(LucideIcon.ASTERISK).iconAfterText(false).build();
 		assertFalse(button.isIconAfterText());
 
-		button = ButtonBuilder.create().icon(VaadinIcon.ASTERISK).iconAfterText(true).build();
+		button = ButtonBuilder.create().icon(LucideIcon.ASTERISK).iconAfterText(true).build();
 		assertTrue(button.isIconAfterText());
 
 	}

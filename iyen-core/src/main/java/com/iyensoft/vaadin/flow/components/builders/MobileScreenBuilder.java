@@ -30,7 +30,7 @@ import com.vaadin.flow.component.html.Div;
  * MobileDetail.phone()
  *         .back("Customers", this::showList)
  *         .content(hero, tiles, sections)
- *         .tabBar(tabs -&gt; tabs.tab(VaadinIcon.USERS, "Customers", true, null))
+ *         .tabBar(tabs -&gt; tabs.tab(LucideIcon.USERS, "Customers", true, null))
  *         .build();
  * </pre>
  *

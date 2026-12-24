@@ -18,7 +18,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.grid.ItemClickEvent;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
@@ -204,12 +204,12 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
 
     public SELF withEditAction(Consumer<PropertyBox> onEdit)                            { delegate.withEditAction(onEdit);           return self(); }
     public SELF withDeleteAction(Consumer<PropertyBox> onDelete)                        { delegate.withDeleteAction(onDelete);        return self(); }
-    public SELF withRowAction(VaadinIcon icon, String label, Consumer<PropertyBox> h)   { delegate.withRowAction(icon, label, h);     return self(); }
-    public SELF withRowAction(VaadinIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withRowAction(icon, label, visibleFor, h); return self(); }
-    public SELF withDestructiveRowAction(VaadinIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withDestructiveRowAction(icon, label, visibleFor, h); return self(); }
+    public SELF withRowAction(LucideIcon icon, String label, Consumer<PropertyBox> h)   { delegate.withRowAction(icon, label, h);     return self(); }
+    public SELF withRowAction(LucideIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withRowAction(icon, label, visibleFor, h); return self(); }
+    public SELF withDestructiveRowAction(LucideIcon icon, String label, java.util.function.Predicate<PropertyBox> visibleFor, Consumer<PropertyBox> h) { delegate.withDestructiveRowAction(icon, label, visibleFor, h); return self(); }
     public SELF withRowAction(String label, Consumer<PropertyBox> h)                    { delegate.withRowAction(label, h);           return self(); }
     public SELF withHighPerformanceActions()                                            { delegate.withHighPerformanceActions();      return self(); }
-    public SELF withRowActionsIcon(VaadinIcon icon)                                     { delegate.withRowActionsIcon(icon);          return self(); }
+    public SELF withRowActionsIcon(LucideIcon icon)                                     { delegate.withRowActionsIcon(icon);          return self(); }
 
     // ── Empty state ───────────────────────────────────────────────────────────
 

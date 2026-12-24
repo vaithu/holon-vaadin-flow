@@ -42,7 +42,7 @@ import com.vaadin.flow.component.icon.Icon;
  * <p>Preferred usage via builder:</p>
  * <pre>{@code
  * Empty empty = Empty.builder()
- *     .icon(new Icon(VaadinIcon.INBOX))
+ *     .icon(LucideIcon.INBOX.create())
  *     .title("No results found")
  *     .description("Try adjusting your search or filter to find what you're looking for.")
  *     .action(new Button("Clear filters"))

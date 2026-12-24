@@ -16,7 +16,7 @@ import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.Act
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -93,8 +93,8 @@ public final class InvoiceDetailView extends EntityDetailView<Invoice> {
                 })
                 .panel("Notes", i -> Components.keyValueList().asFields()
                         .addItem("Note", display(i.getNotes())))
-                .action(ActionType.DECISION, "Dispute", VaadinIcon.WARNING, AccentColor.WARNING, service::dispute)
-                .action(ActionType.DECISION, "Mark paid", VaadinIcon.CHECK, AccentColor.SUCCESS, service::markPaid);
+                .action(ActionType.DECISION, "Dispute", LucideIcon.TRIANGLE_ALERT, AccentColor.WARNING, service::dispute)
+                .action(ActionType.DECISION, "Mark paid", LucideIcon.CHECK, AccentColor.SUCCESS, service::markPaid);
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

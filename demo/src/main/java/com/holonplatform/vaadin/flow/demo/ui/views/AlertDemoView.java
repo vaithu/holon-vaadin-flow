@@ -7,11 +7,10 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -111,17 +110,17 @@ public class AlertDemoView extends Div {
 
         preview.add(
             Alert.builder(Alert.Variant.DESTRUCTIVE)
-                .icon(VaadinIcon.EXCLAMATION_CIRCLE.create())
+                .icon(LucideIcon.CIRCLE_ALERT.create())
                 .title("Authentication Error")
                 .description("Your session has expired. Please sign in again.")
                 .build(),
             Alert.builder(Alert.Variant.SUCCESS)
-                .icon(VaadinIcon.CHECK_CIRCLE.create())
+                .icon(LucideIcon.CHECK_CIRCLE.create())
                 .title("Profile Updated")
                 .description("Your changes have been saved and are now live.")
                 .build(),
             Alert.builder(Alert.Variant.INFO)
-                .icon(VaadinIcon.INFO_CIRCLE.create())
+                .icon(LucideIcon.CIRCLE_HELP.create())
                 .title("Maintenance Scheduled")
                 .description("The system will be unavailable on Sunday, 2–4 AM UTC.")
                 .build()
@@ -129,13 +128,13 @@ public class AlertDemoView extends Div {
 
         return new DemoExample("With Icon", preview, """
                 Alert.builder(Alert.Variant.DESTRUCTIVE)
-                    .icon(VaadinIcon.EXCLAMATION_CIRCLE.create())
+                    .icon(LucideIcon.CIRCLE_ALERT.create())
                     .title("Authentication Error")
                     .description("Your session has expired. Please sign in again.")
                     .build();
 
                 Alert.builder(Alert.Variant.SUCCESS)
-                    .icon(VaadinIcon.CHECK_CIRCLE.create())
+                    .icon(LucideIcon.CHECK_CIRCLE.create())
                     .title("Profile Updated")
                     .description("Your changes have been saved and are now live.")
                     .build();
@@ -147,7 +146,7 @@ public class AlertDemoView extends Div {
 
         preview.add(
             Alert.builder(Alert.Variant.WARNING)
-                .icon(VaadinIcon.CLOCK.create())
+                .icon(LucideIcon.CLOCK.create())
                 .title("Session Expiring")
                 .description("Your session will expire in 5 minutes. Extend it to avoid losing unsaved work.")
                 .action(new Button("Extend Session"))
@@ -161,7 +160,7 @@ public class AlertDemoView extends Div {
 
         return new DemoExample("With Action", preview, """
                 Alert.builder(Alert.Variant.WARNING)
-                    .icon(VaadinIcon.CLOCK.create())
+                    .icon(LucideIcon.CLOCK.create())
                     .title("Session Expiring")
                     .description("Your session will expire in 5 minutes.")
                     .action(new Button("Extend Session"))
@@ -200,14 +199,14 @@ public class AlertDemoView extends Div {
 
         preview.add(
             Alert.builder(Alert.Variant.DESTRUCTIVE)
-                .icon(VaadinIcon.EXCLAMATION_CIRCLE.create())
+                .icon(LucideIcon.CIRCLE_ALERT.create())
                 .title("Delete Account")
                 .description("This action is permanent and cannot be undone.")
                 .action(new Button("Delete"), new Button("Cancel"))
                 .inlineAction()
                 .build(),
             Alert.builder(Alert.Variant.WARNING)
-                .icon(VaadinIcon.CLOCK.create())
+                .icon(LucideIcon.CLOCK.create())
                 .title("Session Expiring")
                 .description("Your session will expire in 5 minutes.")
                 .action(new Button("Extend"))
@@ -226,7 +225,7 @@ public class AlertDemoView extends Div {
                 // Combine with any variant and optional icon.
 
                 Alert.builder(Alert.Variant.DESTRUCTIVE)
-                    .icon(VaadinIcon.EXCLAMATION_CIRCLE.create())
+                    .icon(LucideIcon.CIRCLE_ALERT.create())
                     .title("Delete Account")
                     .description("This action is permanent and cannot be undone.")
                     .action(new Button("Delete"), new Button("Cancel"))
@@ -234,7 +233,7 @@ public class AlertDemoView extends Div {
                     .build();
 
                 Alert.builder(Alert.Variant.WARNING)
-                    .icon(VaadinIcon.CLOCK.create())
+                    .icon(LucideIcon.CLOCK.create())
                     .title("Session Expiring")
                     .description("Your session will expire in 5 minutes.")
                     .action(new Button("Extend"))

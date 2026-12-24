@@ -9,14 +9,12 @@ import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
 import com.iyensoft.vaadin.flow.components.ArAgingBar;
 
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
-import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.TimelineStepper;
 import com.iyensoft.vaadin.flow.components.TimelineStepper.AuditEntry;
 import com.iyensoft.vaadin.flow.components.TimelineStepper.Severity;
@@ -27,6 +25,7 @@ import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
@@ -79,7 +78,8 @@ public class CustomerMasterDetailView extends Div {
                         .materialHeader(header -> header.headline("Customers").details(masterBadges()).trailing(Components.button().preset(ButtonPreset.NEW).build()))
 
                         .listing(listing -> listing.autoCreateColumns(false).columns("id", "name", "category", "price", "active")
-                                .mobileViewHeader(Components.hl().addToStart(new Span("Customer")).addToEnd(new Span("Open AR")).build())
+                                .mobileViewHeader(Components.layout().horizontal().justifyContent(JustifyContent.BETWEEN)
+                                        .add(new Span("Customer"), new Span("Open AR")).build())
                                 .mobileViewColumn(mobileColumn()).search("Search customer #, name, VAT...").withFilterPanel()
                                 .fetch((query, text, filter, sort) -> productService.fetch(query.getOffset(), query.getLimit(), text, filter, sort)))
                         .selectionKey(Product::getId))
@@ -90,7 +90,7 @@ public class CustomerMasterDetailView extends Div {
     }
 
     private Component masterBadges() {
-        return Components.hl().spacing().addToStart(
+        return Components.layout().horizontal().spacing().add(
                 Components.iconBadge().size(Size.SM).variant(Variant.INFO).text("342").build(),
                 Components.iconBadge().size(Size.SM).variant(Variant.WARNING).text("Overdue").build()).build();
     }
@@ -126,7 +126,7 @@ public class CustomerMasterDetailView extends Div {
         return tags;
     }
 
-    private Component detailActions() {return Components.hl().spacing().addToStart(Components.button().text("Send via WhatsApp").tertiary().build(), Components.button().text("Re-send dunning").primary().build()).build();}
+    private Component detailActions() {return Components.layout().horizontal().spacing().add(Components.button().text("Send via WhatsApp").tertiary().build(), Components.button().text("Re-send dunning").primary().build()).build();}
 
     private Component detailTabs() {
         LazyTabsBuilder builder = LazyTabsBuilder.create().withEagerTab("Overview", new OverviewTab())

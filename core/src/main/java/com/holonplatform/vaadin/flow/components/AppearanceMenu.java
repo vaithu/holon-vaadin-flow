@@ -3,6 +3,7 @@ package com.holonplatform.vaadin.flow.components;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ContextMenuBuilder;
 import com.holonplatform.vaadin.flow.components.utils.ColorSchemeSupport;
+import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.JarURLConnection;
@@ -29,7 +30,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Runtime colour-scheme switcher and theme gallery for an application shell.
@@ -42,11 +43,14 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  * <li><b>Random</b>: generated on demand and reshuffled with a button.</li>
  * </ul>
  * Picking a swatch only previews it; "Apply" persists it in {@code localStorage}, "Revert" or Esc goes back. The
- * default brand is {@value #DEFAULT_BRAND}.
+ * default brand is Lime on desktop and Acme on mobile.
  */
 public final class AppearanceMenu {
 
 	private static final String DEFAULT_BRAND = "lime";
+	private static final String MOBILE_DEFAULT_BRAND = "acme";
+	private static final String DEFAULT_BRAND_STYLESHEET = "brand-aura-" + DEFAULT_BRAND + ".css";
+	private static final String MOBILE_DEFAULT_BRAND_STYLESHEET = "brand-aura-" + MOBILE_DEFAULT_BRAND + ".css";
 	private static final String SCHEME_KEY = "vaadin-theme";
 	private static final String THEME_KEY = "vaadin-aura-theme";
 	private static final String TEXT_SIZE_KEY = "vaadin-text-size";
@@ -90,6 +94,7 @@ public final class AppearanceMenu {
 			return (async () => {
 			const root = document.documentElement.style;
 			const version = window.__auraThemeVersion = (window.__auraThemeVersion || 0) + 1;
+			const defaultTheme = () => ({ s: matchMedia('(max-width: 767px)').matches ? $7 : $6 });
 			const apply = async t => {
 				let sheet;
 				const stylesheet = t ? (t.s || 'brand-aura-common.css') : '';
@@ -156,9 +161,9 @@ public final class AppearanceMenu {
 				const t = given(); if (!await apply(t)) return;
 				try { localStorage.setItem($0, JSON.stringify(t)); } catch (_) {}
 			} else if (mode === 'reset') {
-				await apply(null);
+				await apply(defaultTheme());
 				try { localStorage.removeItem($0); } catch (_) {}
-			} else await apply(stored());
+			} else await apply(stored() || defaultTheme());
 			})();
 			""";
 
@@ -166,7 +171,7 @@ public final class AppearanceMenu {
 	}
 
 	public static Button create() {
-		var button = ButtonBuilder.create().icon(VaadinIcon.ADJUST).tertiary().tooltipText("Appearance").build();
+		var button = ButtonBuilder.create().icon(LucideIcon.PALETTE).tertiary().tooltipText("Appearance").build();
 
 		var menu = ContextMenuBuilder.create().openOnClick(true)
 				.withItem("Light").checkable().add()
@@ -174,7 +179,7 @@ public final class AppearanceMenu {
 				.withItem("Auto").checkable().add()
 				.withItem("Mixed").checkable().add()
 				.withItem("Appearance").add()
-				.withItem("Reset to " + DEFAULT_BRAND).add()
+				.withItem("Reset to default").add()
 				.build(button);
 
 		var items = menu.getItems();
@@ -202,7 +207,7 @@ public final class AppearanceMenu {
 			(ColorSchemeSupport.isDark(ui) ? dark : light).setChecked(true);
 			ui.getPage().executeJs("try{return localStorage.getItem($0)||''}catch(_){return ''}", SCHEME_KEY)
 					.then(String.class, scheme -> {
-						String restored = List.of("light", "dark", "auto", "mixed").contains(scheme) ? scheme : "auto";
+						String restored = List.of("light", "dark", "auto", "mixed").contains(scheme) ? scheme : "mixed";
 						ColorSchemeSupport.setScheme(ui, restored);
 						for (int i = 0; i < 4; i++) items.get(i).setChecked(
 								List.of("light", "dark", "auto", "mixed").get(i).equals(restored));
@@ -259,11 +264,9 @@ public final class AppearanceMenu {
 		var title = new H3("Appearance");
 		title.addClassName("h-dialog__title");
 		var subtitle = span("Theme, colour scheme and text size", "h-dialog__description");
-		var close = ButtonBuilder.create().icon(VaadinIcon.CLOSE).styleName("h-dialog__close-btn")
-				.tooltipText("Close").build();
-		close.getElement().setAttribute("aria-label", "Close");
-		close.getElement().getThemeList().remove("error");
+		var close = CoreUIUtils.createCloseButton();
 		close.addClickListener(e -> dialog.close());
+
 		dialog.getHeader().add(div("h-dialog__header-text", title, subtitle), close);
 
 		Runnable refresh = () -> cards.forEach((t, c) -> {
@@ -289,8 +292,10 @@ public final class AppearanceMenu {
 		presets().forEach(t -> presetRow.add(themeCard.apply(t)));
 		ui.getPage().executeJs("""
 				const stored = localStorage.getItem($0);
-				return stored ? (JSON.parse(stored)?.s || '') : 'brand-aura-lime.css';
-				""", THEME_KEY).then(String.class, stylesheet -> {
+				return stored ? (JSON.parse(stored)?.s || '')
+						: (matchMedia('(max-width: 767px)').matches ? $2 : $1);
+				""", THEME_KEY, DEFAULT_BRAND_STYLESHEET, MOBILE_DEFAULT_BRAND_STYLESHEET)
+				.then(String.class, stylesheet -> {
 					if (selected[0] == null) {
 						cards.keySet().stream().filter(t -> t.stylesheet().equals(stylesheet)).findFirst()
 								.ifPresent(t -> selected[0] = t);
@@ -310,7 +315,7 @@ public final class AppearanceMenu {
 			refresh.run();
 		};
 		shuffle.run();
-		var shuffleButton = ButtonBuilder.create().text("Shuffle").icon(VaadinIcon.RANDOM).link()
+		var shuffleButton = ButtonBuilder.create().text("Shuffle").icon(LucideIcon.SHUFFLE).link()
 				.styleName("appearance-picker__action").onClick(e -> shuffle.run()).build();
 
 		var pendingScheme = new String[1];
@@ -318,8 +323,8 @@ public final class AppearanceMenu {
 		var schemeCards = new LinkedHashMap<String, Div>();
 		var schemeRow = cardGrid();
 		schemeRow.addClassName("apr__cards--schemes");
-		var schemeIcons = Map.of("light", VaadinIcon.SUN_O, "dark", VaadinIcon.MOON_O, "auto", VaadinIcon.ADJUST,
-				"mixed", VaadinIcon.SPLIT);
+		var schemeIcons = Map.of("light", LucideIcon.SUN, "dark", LucideIcon.MOON, "auto", LucideIcon.SLIDERS,
+				"mixed", LucideIcon.SPLIT);
 		for (String scheme : List.of("light", "dark", "auto", "mixed")) {
 			var label = Character.toUpperCase(scheme.charAt(0)) + scheme.substring(1);
 			var icon = div("apr__icon");
@@ -332,18 +337,18 @@ public final class AppearanceMenu {
 			schemeCards.put(scheme, card);
 			schemeRow.add(card);
 		}
-		ui.getPage().executeJs("return localStorage.getItem($0) || 'auto'", SCHEME_KEY)
+		ui.getPage().executeJs("return localStorage.getItem($0) || 'mixed'", SCHEME_KEY)
 				.then(String.class, scheme -> {
 					schemeCards.forEach((s, c) -> c.getClassNames().set("apr__card--selected", s.equals(scheme)));
 				});
 
 		var sizeValue = span("100%", "apr__size-value");
 		Runnable showSize = () -> sizeValue.setText(pendingSize[0] + "%");
-		var smaller = ButtonBuilder.create().icon(VaadinIcon.MINUS).tooltipText("Smaller text").onClick(e -> {
+		var smaller = ButtonBuilder.create().icon(LucideIcon.MINUS).tooltipText("Smaller text").onClick(e -> {
 			pendingSize[0] = Math.max(70, pendingSize[0] - 10);
 			showSize.run();
 		}).build();
-		var larger = ButtonBuilder.create().icon(VaadinIcon.PLUS).tooltipText("Larger text").onClick(e -> {
+		var larger = ButtonBuilder.create().icon(LucideIcon.PLUS).tooltipText("Larger text").onClick(e -> {
 			pendingSize[0] = Math.min(150, pendingSize[0] + 10);
 			showSize.run();
 		}).build();
@@ -424,7 +429,8 @@ public final class AppearanceMenu {
 		var values = generated ? String.join("\n", theme.properties().values()) : "";
 		var font = theme == null ? "" : theme.fontUrl();
 		var stylesheet = theme == null ? "" : theme.stylesheet();
-		ui.getPage().executeJs(SCRIPT, THEME_KEY, mode, keys, values, font, stylesheet);
+		ui.getPage().executeJs(SCRIPT, THEME_KEY, mode, keys, values, font, stylesheet, DEFAULT_BRAND_STYLESHEET,
+				MOBILE_DEFAULT_BRAND_STYLESHEET);
 	}
 
 	/** Discovers {@code brand-aura-*.css} on the classpath, the default brand first. */
@@ -451,10 +457,9 @@ public final class AppearanceMenu {
 						}
 					}
 					var font = FONT_IMPORT.matcher(css);
-					var label = id.equals("tailadmin") ? "TailAdmin"
-							: Arrays.stream(id.split("-"))
-									.map(w -> Character.toUpperCase(w.charAt(0)) + w.substring(1))
-									.collect(Collectors.joining(" "));
+					var label = Arrays.stream(id.split("-"))
+							.map(w -> Character.toUpperCase(w.charAt(0)) + w.substring(1))
+							.collect(Collectors.joining(" "));
 					themes.add(new Theme(label, properties, font.find() ? font.group(1) : "",
 							label + " brand file", name));
 				}

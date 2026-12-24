@@ -75,6 +75,7 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 	protected final DefaultHasEnabledConfigurator enabledConfigurator;
 	protected final DefaultHasLabelConfigurator<Select<ITEM>> labelConfigurator;
 	protected final DefaultHasPlaceholderConfigurator<Select<ITEM>> placeholderConfigurator;
+	protected final DefaultHasHelperTextConfigurator<Select<ITEM>> helperTextConfigurator;
 
 	protected final List<SelectionListener<T>> selectionListeners = new ArrayList<>();
 
@@ -113,6 +114,8 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 		placeholderConfigurator = new DefaultHasPlaceholderConfigurator<>(getComponent(), placeholder -> {
 			getComponent().setPlaceholder(placeholder);
 		}, this);
+		helperTextConfigurator = new DefaultHasHelperTextConfigurator<>(getComponent(), getComponent()::setHelperText,
+				this);
 	}
 
 	protected Class<? extends T> getType() {
@@ -491,6 +494,24 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 	@Override
 	public SingleSelectInputBuilder<T, ITEM> label(Localizable label) {
 		labelConfigurator.label(label);
+		return getConfigurator();
+	}
+
+	@Override
+	public SingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public SingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public SingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+		helperTextConfigurator.helperComponent(component);
 		return getConfigurator();
 	}
 
@@ -1036,6 +1057,24 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 		@Override
 		public ValidatableSingleSelectInputBuilder<T, ITEM> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -1635,6 +1674,24 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 			return this;
 		}
 
+		@Override
+		public DatastoreSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * @see
@@ -2195,6 +2252,24 @@ public class DefaultSingleSelectInputBuilder<T, ITEM>
 		@Override
 		public ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 

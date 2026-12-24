@@ -27,7 +27,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
@@ -65,7 +64,7 @@ public abstract class AbstractAlertConfigurator<C extends AlertConfigurator<C>>
     }
 
     @Override
-    public C icon(Icon icon) {
+    public C icon(Component icon) {
         getComponent().setIcon(icon);
         return getConfigurator();
     }

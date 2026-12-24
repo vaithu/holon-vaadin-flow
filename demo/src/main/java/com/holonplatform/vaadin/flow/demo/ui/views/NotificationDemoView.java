@@ -9,7 +9,7 @@ import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Anchor;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -178,13 +178,13 @@ public class NotificationDemoView extends Div {
 
     private DemoExample iconExample() {
         var ok = button("Success with icon", () -> Components.notification()
-                .icon(VaadinIcon.CHECK_CIRCLE).text("Financial report generated").success().topEnd().open());
+                .icon(LucideIcon.CHECK_CIRCLE).text("Financial report generated").success().topEnd().open());
         var err = button("Error with icon", () -> Components.notification()
-                .icon(VaadinIcon.WARNING).text("Upload failed").error().autoClose(false).topEnd().open());
+                .icon(LucideIcon.TRIANGLE_ALERT).text("Upload failed").error().autoClose(false).topEnd().open());
         return new DemoExample("Icons", new HorizontalLayout(ok, err), """
-                Components.notification().icon(VaadinIcon.CHECK_CIRCLE)
+                Components.notification().icon(LucideIcon.CHECK_CIRCLE)
                     .text("Financial report generated").success().topEnd().open();
-                Components.notification().icon(VaadinIcon.WARNING)
+                Components.notification().icon(LucideIcon.TRIANGLE_ALERT)
                     .text("Upload failed").error().autoClose(false).topEnd().open();""");
     }
 

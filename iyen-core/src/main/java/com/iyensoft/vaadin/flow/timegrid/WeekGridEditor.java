@@ -26,7 +26,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
@@ -296,6 +296,7 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         for (int d = 0; d < DAYS; d++) {
             Span cell = new Span(dayLabel(d, TextStyle.SHORT) + " " + day(d).getDayOfMonth());
             cell.addClassName("wg-cell");
+            cell.setClassName("wg-weekend", isWeekend(d));
             cell.getElement().setAttribute("data-i", String.valueOf(d));
             head.add(cell);
         }
@@ -328,7 +329,7 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         rowTotals.put(row.key(), total);
         line.add(total);
         if (!readOnly) {
-            Button remove = new Button(VaadinIcon.CLOSE_SMALL.create());
+            Button remove = new Button(LucideIcon.X.create());
             remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
             remove.addClassName("wg-remove");
             remove.setAriaLabel("Remove " + row.label());
@@ -346,8 +347,10 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
     private Div cell(Row row, BigDecimal[] week, int day) {
         Div cell = new Div();
         cell.addClassName("wg-cell");
+        cell.setClassName("wg-weekend", isWeekend(day));
         cell.getElement().setAttribute("data-i", String.valueOf(day));
         if (readOnly) {
+            cell.setClassName("wg-zero", week[day] == null || week[day].signum() == 0);
             cell.add(new Span(hoursText(week[day])));
             return cell;
         }
@@ -382,6 +385,7 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         for (int d = 0; d < DAYS; d++) {
             Span cell = new Span();
             cell.addClassName("wg-cell");
+            cell.setClassName("wg-weekend", isWeekend(d));
             cell.getElement().setAttribute("data-i", String.valueOf(d));
             dayTotals.add(cell);
             foot.add(cell);
@@ -455,6 +459,11 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
 
     private static String hoursText(BigDecimal value) {
         return value == null || value.signum() == 0 ? "–" : UIUtils.formatDecimal(value);
+    }
+
+    private boolean isWeekend(int index) {
+        DayOfWeek dow = day(index).getDayOfWeek();
+        return dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY;
     }
 
     private LocalDate day(int index) {

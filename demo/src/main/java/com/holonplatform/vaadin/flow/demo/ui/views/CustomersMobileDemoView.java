@@ -61,7 +61,7 @@ public class CustomersMobileDemoView extends Div {
         return new DemoExample(title + " – list, detail, new customer", row, """
                 MobileDetail.root(true).add(
                         MobileDetail.screen(MobileDetail.title("Customers"), MobileDetail.filter(...), MobileDetail.list(rows)),
-                        MobileDetail.tabBar().tab(VaadinIcon.USERS, "Customers", true, null).build());
+                        MobileDetail.tabBar().tab(LucideIcon.USERS, "Customers", true, null).build());
                 """);
     }
 

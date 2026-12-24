@@ -9,7 +9,7 @@ import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * A small labelled chip with an optional icon/avatar prefix.
@@ -42,11 +42,11 @@ public class Tag extends Span {
         this(prefix, text, Color.Text.SECONDARY);
     }
 
-    public Tag(VaadinIcon icon, String text, Color.Text color) {
+    public Tag(LucideIcon icon, String text, Color.Text color) {
         this(icon.create(), text, color);
     }
 
-    public Tag(VaadinIcon icon, String text) {
+    public Tag(LucideIcon icon, String text) {
         this(icon, text, Color.Text.SECONDARY);
     }
 
@@ -68,11 +68,11 @@ public class Tag extends Span {
         this(prefix, resolve(text), color);
     }
 
-    public Tag(VaadinIcon icon, Localizable text) {
+    public Tag(LucideIcon icon, Localizable text) {
         this(icon.create(), resolve(text), Color.Text.SECONDARY);
     }
 
-    public Tag(VaadinIcon icon, Localizable text, Color.Text color) {
+    public Tag(LucideIcon icon, Localizable text, Color.Text color) {
         this(icon.create(), resolve(text), color);
     }
 

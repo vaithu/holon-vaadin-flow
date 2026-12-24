@@ -7,12 +7,11 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("Tooltip – Holon Demo")
@@ -46,7 +45,7 @@ public class TooltipDemoView extends Div {
                 .build();
 
         var btn2 = ButtonBuilder.create()
-                .icon(VaadinIcon.TRASH)
+                .icon(LucideIcon.TRASH)
                 .icon()
                 .tooltip("Delete this item permanently")
                 .build();
@@ -64,7 +63,7 @@ public class TooltipDemoView extends Div {
                     .build();
 
                 ButtonBuilder.create()
-                    .icon(VaadinIcon.TRASH).icon()
+                    .icon(LucideIcon.TRASH).icon()
                     .tooltip("Delete this item permanently")
                     .build();
 

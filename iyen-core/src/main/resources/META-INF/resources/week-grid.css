@@ -2,7 +2,7 @@
 /* Hours per row and per day. Desktop: seven day columns. Phone: a day strip and the selected day's cells only. */
 
 .week-grid {
-    --wg-columns: minmax(140px, 1.6fr) repeat(7, minmax(60px, 1fr)) 72px 32px;
+    --wg-columns: minmax(200px, 2.4fr) repeat(7, minmax(48px, 1fr)) 72px 32px;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -11,7 +11,7 @@
 }
 
 .week-grid--readonly {
-    --wg-columns: minmax(140px, 1.6fr) repeat(7, minmax(60px, 1fr)) 72px;
+    --wg-columns: minmax(200px, 2.4fr) repeat(7, minmax(48px, 1fr)) 72px;
 }
 
 .wg-days {
@@ -31,15 +31,33 @@
     background: var(--surface-2);
     color: var(--text-secondary);
     font-size: 0.8125rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    font-weight: 500;
 }
 
 .wg-foot {
     border-bottom: 0;
+    border-top: 2px solid var(--border-strong, var(--zinc-200));
     background: var(--surface-2);
     font-weight: 600;
+}
+
+/* a week that does not fit scrolls sideways instead of being clipped */
+.week-grid {
+    overflow-x: auto;
+}
+
+.week-grid > .wg-line {
+    min-width: 44rem;
+}
+
+/* weekend columns are quieter so the working week reads at a glance */
+.wg-head .wg-weekend {
+    color: var(--text-muted, var(--text-secondary));
+}
+
+.wg-cell.wg-zero,
+.wg-cell.wg-weekend.wg-zero {
+    color: var(--text-muted, var(--text-secondary));
 }
 
 .wg-cell,
@@ -151,6 +169,15 @@
     /* the strip carries the day names, the table header is redundant */
     .wg-head {
         display: none;
+    }
+
+    /* phone shows one day at a time, so nothing scrolls and no column is tinted */
+    .week-grid {
+        overflow-x: visible;
+    }
+
+    .week-grid > .wg-line {
+        min-width: 0;
     }
 
     .wg-line {

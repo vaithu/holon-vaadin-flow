@@ -28,7 +28,7 @@ import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.CallbackDataProvider;
 import com.vaadin.flow.data.provider.Query;
@@ -156,7 +156,7 @@ public final class PropertyListingBundleBuilder {
      */
     private boolean highPerformanceActions;
     /** The trigger of the actions dropdown; null keeps the renderer's default (vertical dots). */
-    private VaadinIcon rowActionsIcon;
+    private LucideIcon rowActionsIcon;
     /**
      * Optional post-processor applied to the built listing before assembling the bundle.
      */
@@ -392,7 +392,7 @@ public final class PropertyListingBundleBuilder {
      * The column is added automatically when at least one action is registered.
      */
     public PropertyListingBundleBuilder withEditAction(Consumer<PropertyBox> onEdit) {
-        rowActions.add(ListingBundleConfigurer.RowAction.of(VaadinIcon.EDIT, "Edit",
+        rowActions.add(ListingBundleConfigurer.RowAction.of(LucideIcon.EDIT, "Edit",
                                                             Objects.requireNonNull(onEdit, "onEdit must not be null")));
         return this;
     }
@@ -403,7 +403,7 @@ public final class PropertyListingBundleBuilder {
      * @see #withEditAction(Consumer)
      */
     public PropertyListingBundleBuilder withDeleteAction(Consumer<PropertyBox> onDelete) {
-        rowActions.add(ListingBundleConfigurer.RowAction.of(VaadinIcon.TRASH, "Delete",
+        rowActions.add(ListingBundleConfigurer.RowAction.of(LucideIcon.TRASH, "Delete",
                                                             Objects.requireNonNull(onDelete, "onDelete must not be null"), true));
         return this;
     }
@@ -411,7 +411,7 @@ public final class PropertyListingBundleBuilder {
     /**
      * Adds a custom action (with icon) to the per-row actions column.
      */
-    public PropertyListingBundleBuilder withRowAction(VaadinIcon icon, String label,
+    public PropertyListingBundleBuilder withRowAction(LucideIcon icon, String label,
                                                       Consumer<PropertyBox> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(icon,
                                                             Objects.requireNonNull(label, "label must not be null"),
@@ -432,9 +432,9 @@ public final class PropertyListingBundleBuilder {
     /**
      * Adds a custom action that is offered only for the rows where {@code visibleFor} is true.
      *
-     * @see ListingBundleConfigurer#withRowAction(VaadinIcon, String, java.util.function.Predicate, Consumer)
+     * @see ListingBundleConfigurer#withRowAction(LucideIcon, String, java.util.function.Predicate, Consumer)
      */
-    public PropertyListingBundleBuilder withRowAction(VaadinIcon icon, String label,
+    public PropertyListingBundleBuilder withRowAction(LucideIcon icon, String label,
                                                       java.util.function.Predicate<PropertyBox> visibleFor,
                                                       Consumer<PropertyBox> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(icon,
@@ -445,9 +445,9 @@ public final class PropertyListingBundleBuilder {
     }
 
     /**
-     * Like {@link #withRowAction(VaadinIcon, String, java.util.function.Predicate, Consumer)}, styled as destructive.
+     * Like {@link #withRowAction(LucideIcon, String, java.util.function.Predicate, Consumer)}, styled as destructive.
      */
-    public PropertyListingBundleBuilder withDestructiveRowAction(VaadinIcon icon, String label,
+    public PropertyListingBundleBuilder withDestructiveRowAction(LucideIcon icon, String label,
                                                                  java.util.function.Predicate<PropertyBox> visibleFor,
                                                                  Consumer<PropertyBox> handler) {
         rowActions.add(ListingBundleConfigurer.RowAction.of(icon,
@@ -489,9 +489,9 @@ public final class PropertyListingBundleBuilder {
     /**
      * Sets the icon of the button that opens the per-row actions dropdown; the default is the vertical dots.
      *
-     * @see ListingBundleConfigurer#withRowActionsIcon(VaadinIcon)
+     * @see ListingBundleConfigurer#withRowActionsIcon(LucideIcon)
      */
-    public PropertyListingBundleBuilder withRowActionsIcon(VaadinIcon icon) {
+    public PropertyListingBundleBuilder withRowActionsIcon(LucideIcon icon) {
         this.rowActionsIcon = Objects.requireNonNull(icon, "icon must not be null");
         return this;
     }
@@ -567,13 +567,13 @@ public final class PropertyListingBundleBuilder {
 
     /**
      * Enables a default empty state shown when the grid has no items.
-     * Uses a {@code VaadinIcon.INBOX} icon, "No items" title, and a short description.
+     * Uses a {@code LucideIcon.INBOX} icon, "No items" title, and a short description.
      *
      * @return this builder
      */
     public PropertyListingBundleBuilder emptyState() {
         return emptyState(Empty.builder()
-                                  .icon(new Icon(VaadinIcon.INBOX))
+                                  .icon(LucideIcon.INBOX.create())
                                   .title(LocalizationProvider.localize("No items", "listing.empty_title"))
                                   .description(LocalizationProvider.localize("There are no items to display.", "listing.empty_description"))
                                   .build());
@@ -592,13 +592,13 @@ public final class PropertyListingBundleBuilder {
 
     /**
      * Enables a default no-results state shown when search/filter is active but yields no records.
-     * Uses a {@code VaadinIcon.SEARCH} icon, "No results found" title, and a hint.
+     * Uses a {@code LucideIcon.SEARCH} icon, "No results found" title, and a hint.
      *
      * @return this builder
      */
     public PropertyListingBundleBuilder noResultsState() {
         return noResultsState(Empty.builder()
-                                      .icon(new Icon(VaadinIcon.SEARCH))
+                                      .icon(LucideIcon.SEARCH.create())
                                       .title(LocalizationProvider.localize("No results found", "listing.no_results_title"))
                                       .description(LocalizationProvider.localize("No records match the current search or filter criteria. Try adjusting your search.", "listing.no_results_description"))
                                       .build());
@@ -772,12 +772,12 @@ public final class PropertyListingBundleBuilder {
                     menu.attribute("?hidden", "${!item.rowActionsAny}");
                     menu.triggerAriaLabel(LocalizationProvider.localize("More actions", "listing_bundle.more_actions_aria"));
                     if (rowActionsIcon != null) {
-                        menu.triggerIcon("vaadin:" + rowActionsIcon.name().toLowerCase().replace('_', '-'));
+                        menu.triggerIcon(rowActionsIcon.path());
                     }
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
                         String iconName = action.icon() == null ? null
-                                : "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                                : action.icon().path();
                         menu.withItem(iconName, action.label(), action.destructive() ? "error" : null, "action" + i,
                                 hiddenBinding(action, i));
                     }
@@ -822,7 +822,7 @@ public final class PropertyListingBundleBuilder {
                                 b.attribute("?hidden", hidden);
                             }
                             if (action.icon() != null) {
-                                String iconName = "vaadin:" + action.icon().name().toLowerCase().replace('_', '-');
+                                String iconName = action.icon().path();
                                 b.theme(action.destructive() ? "icon tertiary error" : "icon tertiary")
                                         .onClick(functionName)
                                         .attribute("title", action.label())

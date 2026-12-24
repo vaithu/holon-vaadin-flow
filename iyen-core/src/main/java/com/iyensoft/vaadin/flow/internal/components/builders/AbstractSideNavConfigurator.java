@@ -18,7 +18,7 @@ import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
@@ -232,7 +232,7 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
                     .placeholder(searchPlaceholder)
                     .styleName("sidenav-search")
                     .clearButtonVisible(true)
-                    .prefixComponent(VaadinIcon.SEARCH.create())
+                    .prefixComponent(LucideIcon.SEARCH.create())
                     .valueChangeMode(ValueChangeMode.LAZY)
                     .withValueChangeListener(e -> filterRecursive(e.getValue()))
                     .build();
@@ -255,7 +255,7 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
             // shrinking the actual drawer and letting the main content fill the space.
             Button toggle = Components.button()
                     .styleName("sidenav-collapse-toggle")
-                    .icon(VaadinIcon.CHEVRON_LEFT)
+                    .icon(LucideIcon.CHEVRON_LEFT)
                     .withClickListener(e -> {
                         if (host.hasClassName("sidenav-host--collapsed")) {
                             // Expand

@@ -15,7 +15,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -88,7 +88,7 @@ public class ResponsiveDivDemoView extends Div {
 
         var textBlock  = DivBuilder.create().styleName("demo-rdiv-text-block").add(h3, p).build();
         var imageBlock = DivBuilder.create().styleName("demo-rdiv-image-block")
-                .add(VaadinIcon.PICTURE.create(), new Span("Product screenshot")).build();
+                .add(LucideIcon.IMAGE.create(), new Span("Product screenshot")).build();
 
         var hero = Responsive.flex()
                 .column().gapM()
@@ -119,14 +119,14 @@ public class ResponsiveDivDemoView extends Div {
      * The most common grid pattern in marketing / dashboard pages.
      */
     private DemoExample responsiveGridExample() {
-        record Feature(VaadinIcon icon, String title, String text) {}
+        record Feature(LucideIcon icon, String title, String text) {}
         var features = java.util.List.of(
-                new Feature(VaadinIcon.ROCKET, "Blazing Fast",  "Server-push only what changed. No wasted round‑trips."),
-                new Feature(VaadinIcon.SHIELD, "Secure",        "Spring Security + CSRF protection out of the box."),
-                new Feature(VaadinIcon.GLOBE,  "i18n Ready",    "Full internationalisation via Holon i18n APIs."),
-                new Feature(VaadinIcon.HEART,  "Accessible",    "WAI-ARIA roles and keyboard navigation built in."),
-                new Feature(VaadinIcon.MAGIC,  "Themeable",     "Aura token system — one variable to rebrand."),
-                new Feature(VaadinIcon.CODE,   "Open Source",   "Apache 2.0 licensed, backed by Holon Platform.")
+                new Feature(LucideIcon.ROCKET, "Blazing Fast",  "Server-push only what changed. No wasted round‑trips."),
+                new Feature(LucideIcon.SHIELD, "Secure",        "Spring Security + CSRF protection out of the box."),
+                new Feature(LucideIcon.GLOBE,  "i18n Ready",    "Full internationalisation via Holon i18n APIs."),
+                new Feature(LucideIcon.HEART,  "Accessible",    "WAI-ARIA roles and keyboard navigation built in."),
+                new Feature(LucideIcon.WAND_SPARKLES,  "Themeable",     "Aura token system — one variable to rebrand."),
+                new Feature(LucideIcon.CODE,   "Open Source",   "Apache 2.0 licensed, backed by Holon Platform.")
         );
 
         var grid = Responsive.grid()
@@ -260,7 +260,7 @@ public class ResponsiveDivDemoView extends Div {
                 .alignCenter().gapS()
                 .hide(ViewMode.DESKTOP)
                 .styleName("demo-rdiv-mobile-nav")
-                .add(VaadinIcon.MENU.create(), new Span("Menu"))
+                .add(LucideIcon.MENU.create(), new Span("Menu"))
                 .build();
 
         var desktopNav = Responsive.flex()
@@ -372,12 +372,12 @@ public class ResponsiveDivDemoView extends Div {
      * controls the visual surface.</p>
      */
     private DemoExample cardSurfaceExample() {
-        record Stat(VaadinIcon icon, String value, String label, String sub) {}
+        record Stat(LucideIcon icon, String value, String label, String sub) {}
         var stats = java.util.List.of(
-                new Stat(VaadinIcon.DOLLAR,          "$284K",  "Revenue",   "+12% vs last month"),
-                new Stat(VaadinIcon.PACKAGE,         "3 842",  "Orders",    "+5% vs last month"),
-                new Stat(VaadinIcon.USER,            "18 204", "Customers", "+3% vs last month"),
-                new Stat(VaadinIcon.TRENDING_UP,     "$73.98", "Avg Order", "-1% vs last month")
+                new Stat(LucideIcon.DOLLAR_SIGN,          "$284K",  "Revenue",   "+12% vs last month"),
+                new Stat(LucideIcon.PACKAGE,         "3 842",  "Orders",    "+5% vs last month"),
+                new Stat(LucideIcon.USER,            "18 204", "Customers", "+3% vs last month"),
+                new Stat(LucideIcon.TRENDING_UP,     "$73.98", "Avg Order", "-1% vs last month")
         );
 
         // Bordered cards — use for regular content tiles
@@ -454,12 +454,12 @@ public class ResponsiveDivDemoView extends Div {
 
         var searchBox = DivBuilder.create()
                 .styleName("demo-rdiv-search")
-                .add(VaadinIcon.SEARCH.create(), new Span("Search…"))
+                .add(LucideIcon.SEARCH.create(), new Span("Search…"))
                 .build();
 
         var actions = DivBuilder.create()
                 .styleName("demo-rdiv-actions")
-                .add(VaadinIcon.BELL.create(), VaadinIcon.USER.create())
+                .add(LucideIcon.BELL.create(), LucideIcon.USER.create())
                 .build();
 
         var toolbar = Responsive.flex()
@@ -520,7 +520,7 @@ public class ResponsiveDivDemoView extends Div {
         // ── Chart panel — elevated card (prominent main content)
         var chartPlaceholder = DivBuilder.create()
                 .styleName("demo-rdiv-chart-placeholder")
-                .add(VaadinIcon.TRENDING_UP.create())
+                .add(LucideIcon.TRENDING_UP.create())
                 .build();
         var chartPanel = Responsive.flex()
                 .column().gapS().elevated()
@@ -535,7 +535,7 @@ public class ResponsiveDivDemoView extends Div {
         for (String activity : new String[]{"User signed up", "Order #1842 placed", "Export completed", "Report generated"}) {
             feedPanel.add(DivBuilder.create()
                     .styleName("demo-rdiv-feed-item")
-                    .add(VaadinIcon.CIRCLE.create(), new Span(activity))
+                    .add(LucideIcon.CIRCLE.create(), new Span(activity))
                     .build());
         }
 

@@ -3,7 +3,6 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.BulkItemPickerDialog;
 import com.iyensoft.vaadin.flow.components.BulkPickerItem;
 import com.vaadin.flow.component.button.Button;

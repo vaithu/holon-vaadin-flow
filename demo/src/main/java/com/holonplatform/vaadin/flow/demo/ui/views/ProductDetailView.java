@@ -9,7 +9,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -42,7 +42,7 @@ public final class ProductDetailView extends EntityDetailView<Product> {
                 // your own components: a panel among the sections, and free content below them
                 // a trailing button in the panel header, built for the product on display
                 .panel("Pricing", p -> new Span("List price " + p.getPrice() + " · " + p.getCategory()),
-                        (p, header) -> header.actions(Components.button().text("Edit price").icon(VaadinIcon.EDIT)
+                        (p, header) -> header.actions(Components.button().text("Edit price").icon(LucideIcon.EDIT)
                                 .tertiary()
                                 .withClickListener(e -> Notification.show("Edit price of " + p.getName())).build()))
                 .detailBody(p -> new Span("Created " + UIUtils.ago(p.getCreatedDate())))

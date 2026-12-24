@@ -29,7 +29,7 @@ import com.iyensoft.vaadin.flow.components.Alert;
  * <p>Usage:
  * <pre>{@code
  * Alert alert = Alert.builder(Alert.Variant.DESTRUCTIVE)
- *     .icon(new Icon(VaadinIcon.WARNING))
+ *     .icon(LucideIcon.TRIANGLE_ALERT.create())
  *     .title(Localizable.builder()
  *             .message("Something went wrong")
  *             .messageCode("alert.title.error")

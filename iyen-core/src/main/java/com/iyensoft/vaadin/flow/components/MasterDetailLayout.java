@@ -5,6 +5,9 @@ import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.UrlSelectionSync;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.data.provider.ItemIndexProvider;
@@ -87,6 +90,9 @@ public class MasterDetailLayout<T> extends Div {
 
     /** CSS width used for the master panel when the desktop media query applies. */
     private String desktopMasterWidth;
+
+    private static final String COLLAPSED_CLASS = "mdl-master-collapsed";
+    private Button masterToggle;
 
     // ── Constructor ─────────────────────────────────────────────────────────────
 
@@ -443,6 +449,56 @@ public class MasterDetailLayout<T> extends Div {
             style.remove("--mdl-master-width");
         } else {
             style.set("--mdl-master-width", desktopMasterWidth);
+        }
+        return this;
+    }
+
+    /**
+     * Collapses or expands the master pane on desktop widths. Has no visual effect on phones,
+     * where the master and detail are already shown one at a time.
+     *
+     * @param collapsed {@code true} to hide the master pane, {@code false} to show it
+     * @return this layout
+     */
+    public MasterDetailLayout<T> setMasterCollapsed(boolean collapsed) {
+        getElement().getClassList().set(COLLAPSED_CLASS, collapsed);
+        getElement().setAttribute("aria-expanded", Boolean.toString(!collapsed));
+        if (masterToggle != null) {
+            masterToggle.setIcon((collapsed ? LucideIcon.CHEVRONS_RIGHT : LucideIcon.CHEVRONS_LEFT).create());
+            masterToggle.setTooltipText(collapsed ? "Expand list" : "Collapse list");
+        }
+        return this;
+    }
+
+    /** @return {@code true} if the master pane is currently collapsed. */
+    public boolean isMasterCollapsed() {
+        return getElement().getClassList().contains(COLLAPSED_CLASS);
+    }
+
+    /** Toggles the master pane between collapsed and expanded. */
+    public void toggleMaster() {
+        setMasterCollapsed(!isMasterCollapsed());
+    }
+
+    /**
+     * Shows or hides a built-in button (desktop only) that lets the user collapse and expand
+     * the master pane manually.
+     *
+     * @param visible {@code true} to add the toggle button
+     * @return this layout
+     */
+    public MasterDetailLayout<T> setMasterToggleVisible(boolean visible) {
+        if (visible && masterToggle == null) {
+            masterToggle = new Button();
+            masterToggle.addClassName("mdl-master-toggle");
+            masterToggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+            masterToggle.addClickListener(e -> toggleMaster());
+            masterToggle.getElement().setAttribute("aria-label", "Toggle list");
+            add(masterToggle);
+            setMasterCollapsed(isMasterCollapsed());
+        } else if (!visible && masterToggle != null) {
+            remove(masterToggle);
+            masterToggle = null;
         }
         return this;
     }

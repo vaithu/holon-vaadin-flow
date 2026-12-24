@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * The desktop presentation of an entity detail: icon buttons in the header.
@@ -36,12 +36,12 @@ public final class DesktopDetailPresentation<T> implements DetailPresentation<T>
         private Builder() {
         }
 
-        public Builder<T> iconAction(VaadinIcon icon, String label, Consumer<T> handler) {
+        public Builder<T> iconAction(LucideIcon icon, String label, Consumer<T> handler) {
             options.add(detail -> detail.iconAction(icon, label, handler));
             return this;
         }
 
-        public Builder<T> iconAction(VaadinIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
+        public Builder<T> iconAction(LucideIcon icon, String label, Predicate<T> visibleFor, Consumer<T> handler) {
             options.add(detail -> detail.iconAction(icon, label, visibleFor, handler));
             return this;
         }

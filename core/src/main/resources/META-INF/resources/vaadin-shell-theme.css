@@ -96,7 +96,7 @@ vaadin-app-layout {
 }
 
 .d-body {
-  /*padding: var(--app-space-m);*/
+  padding: var(--app-space-m);
   display: flex;
   flex-direction: column;
   gap: var(--app-space-m);

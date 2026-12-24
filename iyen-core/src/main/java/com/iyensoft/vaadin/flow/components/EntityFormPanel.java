@@ -33,7 +33,6 @@ import com.iyensoft.vaadin.flow.internal.components.EntityFormLayoutSupport;
 import com.iyensoft.vaadin.flow.internal.components.EntityFormRequiredFieldSupport;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Lime's yellow-green accent (#c9f500 / #bce600 / #486000) must not leak into other brands.
-for (const brand of ['mint', 'acme', 'agentpay', 'finexy', 'payvora', 'tailadmin']) {
+for (const brand of ['mint', 'acme', 'agentpay', 'finexy', 'payvora']) {
   for (const scheme of ['light', 'dark']) {
     test(`${brand} (${scheme}) shows no lime colours`, async ({ page }) => {
       await page.addInitScript(([brand, scheme]) => {

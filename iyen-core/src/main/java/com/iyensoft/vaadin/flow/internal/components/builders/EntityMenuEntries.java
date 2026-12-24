@@ -20,8 +20,8 @@ import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 
@@ -50,7 +50,7 @@ final class EntityMenuEntries {
         MenuBar bar = new MenuBar();
         bar.addThemeVariants(MenuBarVariant.TERTIARY);
         bar.addClassName(className);
-        MenuItem button = bar.addItem(VaadinIcon.ELLIPSIS_H.create());
+        MenuItem button = bar.addItem(LucideIcon.ELLIPSIS.create());
         button.getElement().setAttribute("aria-label",
                 com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("More actions", "entity_menu.more_actions"));
         ellipsis.accept(button);
@@ -66,11 +66,11 @@ final class EntityMenuEntries {
      * @param destructive true for an action that is hard to undo
      * @param onClick     runs when the entry is chosen
      */
-    static void addEntry(SubMenu menu, VaadinIcon icon, String label, boolean destructive, Runnable onClick) {
+    static void addEntry(SubMenu menu, LucideIcon icon, String label, boolean destructive, Runnable onClick) {
         Span text = new Span(label);
         Component content = text;
         if (icon != null) {
-            Icon glyph = icon.create();
+            SvgIcon glyph = icon.create();
             glyph.addClassName("entity-menu__icon");
             Div row = new Div(glyph, text);
             row.addClassName("entity-menu__entry");

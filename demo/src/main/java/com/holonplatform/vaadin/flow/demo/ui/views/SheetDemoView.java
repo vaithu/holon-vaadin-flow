@@ -4,7 +4,6 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.SheetStack;
 import com.vaadin.flow.component.button.Button;
@@ -17,7 +16,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.TextField;
@@ -80,7 +79,7 @@ public class SheetDemoView extends Div {
                 .content(new Paragraph("Add content here — buttons, lists, forms, etc."))
                 .build();
 
-        var triggerBtn = new Button("Open Bottom Sheet", VaadinIcon.ARROW_UP.create());
+        var triggerBtn = new Button("Open Bottom Sheet", LucideIcon.ARROW_UP.create());
         triggerBtn.addClickListener(e -> sheet.open());
 
         return new DemoExample("Bottom (default — action sheet pattern)", triggerBtn, """
@@ -106,7 +105,7 @@ public class SheetDemoView extends Div {
                 .onClose(() -> Notification.show("Filter: " + filterBox.getValue()))
                 .build();
 
-        var triggerBtn = new Button("Open Filter Panel", VaadinIcon.FILTER.create());
+        var triggerBtn = new Button("Open Filter Panel", LucideIcon.FILTER.create());
         triggerBtn.addClickListener(e -> sheet.open());
 
         return new DemoExample("Right (filter / detail panel)", triggerBtn, """
@@ -131,7 +130,7 @@ public class SheetDemoView extends Div {
                 .content(navItems)
                 .build();
 
-        var menuBtn = new Button("Open Nav Sheet", VaadinIcon.MENU.create());
+        var menuBtn = new Button("Open Nav Sheet", LucideIcon.MENU.create());
         menuBtn.addClickListener(e -> sheet.open());
 
         return new DemoExample("Left (navigation drawer)", menuBtn, """
@@ -239,7 +238,7 @@ public class SheetDemoView extends Div {
                 .onOpen(query::focus)
                 .build();
 
-        var triggerBtn = new Button("Open Top Sheet", VaadinIcon.SEARCH.create());
+        var triggerBtn = new Button("Open Top Sheet", LucideIcon.SEARCH.create());
         triggerBtn.addClickListener(e -> sheet.open());
 
         return new DemoExample("Top (shadcn side=\"top\" — search / announcement)", triggerBtn, """
@@ -296,7 +295,7 @@ public class SheetDemoView extends Div {
                 })
                 .build();
 
-        var triggerBtn = new Button("Open Lazy Sheet (open twice to see)", VaadinIcon.CLOCK.create());
+        var triggerBtn = new Button("Open Lazy Sheet (open twice to see)", LucideIcon.CLOCK.create());
         triggerBtn.addClickListener(e -> sheet.open());
 
         return new DemoExample("Lazy Content (loaded once on first open)", triggerBtn, """
@@ -408,7 +407,7 @@ public class SheetDemoView extends Div {
             categoryDiv.add(catRow);
         }
 
-        var triggerBtn = new Button("Browse Catalogue", VaadinIcon.LIST.create());
+        var triggerBtn = new Button("Browse Catalogue", LucideIcon.LIST.create());
         triggerBtn.addClickListener(e -> {
             categorySignal.set("");
             productSignal.set("");

@@ -9,7 +9,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
@@ -40,7 +40,7 @@ public abstract class AbstractIconBadgeConfigurator<C extends IconBadgeConfigura
     }
 
     @Override
-    public C icon(VaadinIcon icon) {
+    public C icon(LucideIcon icon) {
         getComponent().setIcon(icon);
         return getConfigurator();
     }

@@ -29,7 +29,7 @@ import com.iyensoft.vaadin.flow.components.Empty;
  * <p>Usage:</p>
  * <pre>{@code
  * Empty empty = Empty.builder()
- *     .icon(new Icon(VaadinIcon.INBOX))
+ *     .icon(LucideIcon.INBOX.create())
  *     .title("No results found")
  *     .description("Try adjusting your search or filter to find what you're looking for.")
  *     .action(new Button("Clear filters"))

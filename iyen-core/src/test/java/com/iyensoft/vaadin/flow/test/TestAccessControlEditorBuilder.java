@@ -9,7 +9,6 @@ import com.iyensoft.vaadin.flow.components.AccessControlEditor.Role;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.RoleGroup;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.Action;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.Scope;
-import com.iyensoft.vaadin.flow.components.AccessControlEditor.GrantKind;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.SaveRequest;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.SaveResult;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.EditingPolicy;

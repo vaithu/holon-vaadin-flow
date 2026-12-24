@@ -20,18 +20,18 @@ import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultFabMenuBuilder;
 import com.iyensoft.vaadin.flow.components.Fab;
 import com.iyensoft.vaadin.flow.components.FabMenu;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Fluent builder for {@link FabMenu} (Material Design 3 FAB Menu / "speed-dial") components.
  *
  * <p>Usage:
  * <pre>{@code
- * FabMenu menu = FabMenu.builder(VaadinIcon.PLUS, Fab.Color.PRIMARY)
+ * FabMenu menu = FabMenu.builder(LucideIcon.PLUS, Fab.Color.PRIMARY)
  *     .position(Fab.Position.BOTTOM_END)
- *     .item(VaadinIcon.EDIT, "Compose", e -> compose())
- *     .item(VaadinIcon.CAMERA, "Photo", e -> takePhoto())
- *     .item(VaadinIcon.UPLOAD, "Attach", e -> attach())
+ *     .item(LucideIcon.EDIT, "Compose", e -> compose())
+ *     .item(LucideIcon.CAMERA, "Photo", e -> takePhoto())
+ *     .item(LucideIcon.UPLOAD, "Attach", e -> attach())
  *     .build();
  * }</pre>
  *
@@ -45,7 +45,7 @@ public interface FabMenuBuilder extends FabMenuConfigurator<FabMenuBuilder>, Com
     // -----------------------------------------------------------------------
 
     /**
-     * Create a {@link FabMenuBuilder} with a {@link VaadinIcon#PLUS} primary trigger.
+     * Create a {@link FabMenuBuilder} with a {@link LucideIcon#PLUS} primary trigger.
      *
      * @return a new {@link FabMenuBuilder}
      */
@@ -59,7 +59,7 @@ public interface FabMenuBuilder extends FabMenuConfigurator<FabMenuBuilder>, Com
      * @param icon the trigger's closed-state icon (not null)
      * @return a new {@link FabMenuBuilder}
      */
-    static FabMenuBuilder create(VaadinIcon icon) {
+    static FabMenuBuilder create(LucideIcon icon) {
         return new DefaultFabMenuBuilder(icon);
     }
 
@@ -70,7 +70,7 @@ public interface FabMenuBuilder extends FabMenuConfigurator<FabMenuBuilder>, Com
      * @param color the trigger (and default item) color scheme
      * @return a new {@link FabMenuBuilder}
      */
-    static FabMenuBuilder create(VaadinIcon icon, Fab.Color color) {
+    static FabMenuBuilder create(LucideIcon icon, Fab.Color color) {
         return new DefaultFabMenuBuilder(icon, color);
     }
 }

@@ -4,7 +4,7 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.*;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultTabsConfigurator;
 import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.tabs.TabsVariant;
@@ -77,7 +77,7 @@ public interface TabsConfigurator<C extends TabsConfigurator<C>>
     /**
      * Adds a tab with a leading {@code icon} and a plain string {@code label}.
      */
-    C withTab(String label, Icon icon);
+    C withTab(String label, Component icon);
 
     // ── i18n labeled tabs ─────────────────────────────────────────────────────
 
@@ -91,7 +91,7 @@ public interface TabsConfigurator<C extends TabsConfigurator<C>>
     C withTab(Localizable label);
 
     /** Adds an i18n-labeled tab with a leading {@link Icon}. */
-    C withTab(Localizable label, Icon icon);
+    C withTab(Localizable label, Component icon);
 
     /** Adds an i18n-labeled tab with a numeric counter badge. */
     C withTab(Localizable label, int counter);

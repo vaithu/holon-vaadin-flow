@@ -5,8 +5,8 @@ import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.Alert.Variant;
 import com.iyensoft.vaadin.flow.components.IconBadge.Size;
@@ -21,7 +21,7 @@ import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.Route;
@@ -199,9 +199,9 @@ public class MasterDetailDemoV2 extends Div {
             return new Component[]{
                     Components.menuBar()
                             .withThemeVariants(MenuBarVariant.TERTIARY)
-                            .withMenuItem(VaadinIcon.ELLIPSIS_V.create())
+                            .withMenuItem(LucideIcon.ELLIPSIS_VERTICAL.create())
                             .withSubMenu(s ->
-                                                 s.withMenuItem(VaadinIcon.EDIT.create(),"Edit", event -> {})
+                                                 s.withMenuItem(LucideIcon.EDIT.create(),"Edit", event -> {})
                                                          .withMenuItem("Clone Product", event -> {})
                                                          .withMenuItem("Mark Inactive", event -> {})
 
@@ -235,17 +235,16 @@ public class MasterDetailDemoV2 extends Div {
     }
 
     private Component masterBadges() {
-        return Components.hl().spacing()
-                .addToStart(
+        return Components.layout().horizontal().spacing()
+                .add(
                         Components.iconBadge().size(Size.SM).variant(Variant.SUCCESS).text("All").build(),
                         Components.iconBadge().size(Size.SM).variant(Variant.DESTRUCTIVE).text("Unavailable").build())
                 .build();
     }
 
     private Component mobileHeader() {
-        return Components.hl()
-                .addToStart(new Span("Product Name"))
-                .addToEnd(new Span("Price"))
+        return Components.layout().horizontal().justifyContent(JustifyContent.BETWEEN)
+                .add(new Span("Product Name"), new Span("Price"))
                 .build();
     }
 

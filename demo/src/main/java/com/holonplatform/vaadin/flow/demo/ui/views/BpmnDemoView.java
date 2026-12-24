@@ -18,7 +18,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -110,16 +110,16 @@ public class BpmnDemoView extends Div {
             return () -> {};  // Return empty registration (no cleanup needed)
         });
 
-        var undo = new Button(VaadinIcon.ARROW_BACKWARD.create(), e -> designer.undo());
+        var undo = new Button(LucideIcon.ARROW_LEFT.create(), e -> designer.undo());
         undo.setTooltipText("Undo");
-        var redo = new Button(VaadinIcon.ARROW_FORWARD.create(), e -> designer.redo());
+        var redo = new Button(LucideIcon.ARROW_RIGHT.create(), e -> designer.redo());
         redo.setTooltipText("Redo");
-        var fit = new Button(VaadinIcon.EXPAND_FULL.create(), e -> designer.zoomToFit());
+        var fit = new Button(LucideIcon.MAXIMIZE.create(), e -> designer.zoomToFit());
         fit.setTooltipText("Zoom to fit");
 
         var importMenu = buildImportMenu(designer, pendingImport);
 
-        var export = new Button("Export BPMN XML", VaadinIcon.DOWNLOAD.create(), e -> {
+        var export = new Button("Export BPMN XML", LucideIcon.DOWNLOAD.create(), e -> {
             UI ui = UI.getCurrent();
             designer.getDiagramXml().thenAccept(xml ->
                                                         ui.access(() -> {
@@ -182,7 +182,7 @@ public class BpmnDemoView extends Div {
     private MenuBar buildImportMenu(BpmnDesigner designer, String[] pendingImport) {
         var menu = new MenuBar();
         var root = menu.addItem(new HorizontalLayout(
-                VaadinIcon.UPLOAD.create(), new Span("Import BPMN")));
+                LucideIcon.UPLOAD.create(), new Span("Import BPMN")));
         var items = root.getSubMenu();
 
         items.addItem("From file…", e -> openFileImportDialog(designer, pendingImport));
@@ -442,13 +442,13 @@ public class BpmnDemoView extends Div {
             return () -> {};  // Return empty registration (no cleanup needed)
         });
 
-        var replay = new Button("Replay state", VaadinIcon.REFRESH.create(), e -> {
+        var replay = new Button("Replay state", LucideIcon.REFRESH_CW.create(), e -> {
             viewer.clearMarkers();
             viewer.clearOverlays();
             applyRuntimeState(viewer);
         });
 
-        var clear = new Button("Clear", VaadinIcon.ERASER.create(), e -> {
+        var clear = new Button("Clear", LucideIcon.ERASER.create(), e -> {
             viewer.clearMarkers();
             viewer.clearOverlays();
         });
@@ -496,7 +496,7 @@ public class BpmnDemoView extends Div {
         report.setPadding(false);
         report.setSpacing(false);
 
-        var validate = new Button("Validate", VaadinIcon.CHECK_CIRCLE.create(), e -> {
+        var validate = new Button("Validate", LucideIcon.CHECK_CIRCLE.create(), e -> {
             UI ui = UI.getCurrent();
             designer.getDiagramXml().thenAccept(xml ->
                                                         ui.access(() -> renderValidationReport(report, xml)));

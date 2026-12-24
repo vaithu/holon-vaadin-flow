@@ -31,7 +31,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
 import com.vaadin.flow.component.grid.FooterRow;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.function.SerializableFunction;
@@ -158,6 +158,7 @@ public final class ListingBundle<T> extends Div {
                          Empty noResultsState,
                          ListingQueryContextTracker queryContextTracker) {
         super();
+        setHeightFull();
         this.listing = listing;
         this.bar = bar;
         this.selector = selector;
@@ -175,6 +176,7 @@ public final class ListingBundle<T> extends Div {
         // Make the grid fill its container by default — avoids every view having
         // to set width/flex manually. The rule lives in pagination.css.
         listing.getGrid().addClassName("listing-bundle-grid");
+        listing.getGrid().setColumnReorderingAllowed(true);
 
         if (title != null) {
             headerTitle = Components.h2()
@@ -311,6 +313,44 @@ public final class ListingBundle<T> extends Div {
      */
     public Grid<T> grid() {
         return listing.getGrid();
+    }
+
+    /**
+     * Enables or disables automatic width for the column identified by its key.
+     *
+     * @param column the column key
+     * @param autoWidth whether the grid should size the column automatically
+     * @return this bundle
+     * @throws IllegalArgumentException if no column has the given key
+     */
+    public ListingBundle<T> autoWidth(String column, boolean autoWidth) {
+        Objects.requireNonNull(column, "column must not be null");
+        Grid.Column<T> gridColumn = grid().getColumnByKey(column);
+        if (gridColumn == null) {
+            throw new IllegalArgumentException("Unknown listing column: " + column);
+        }
+        gridColumn.setAutoWidth(autoWidth);
+        return this;
+    }
+
+    /**
+     * Enables automatic width for the column identified by its key.
+     *
+     * @param column the column key
+     * @return this bundle
+     */
+    public ListingBundle<T> autoWidth(String column) {
+        return autoWidth(column, true);
+    }
+
+    /**
+     * Enables automatic width for every grid column.
+     *
+     * @return this bundle
+     */
+    public ListingBundle<T> columnsAutoWidth() {
+        grid().getColumns().forEach(column -> column.setAutoWidth(true));
+        return this;
     }
 
     /**
@@ -698,7 +738,7 @@ public final class ListingBundle<T> extends Div {
 
             final SortRow[] self = new SortRow[1];
             var removeBtn = Components.button()
-                    .icon(VaadinIcon.TRASH)
+                    .icon(LucideIcon.TRASH)
                     .tertiary()
                     .ariaLabel("Remove sort level", "listing_bundle.sort_dialog.remove_aria")
                     .tooltip("Remove sort level", "listing_bundle.sort_dialog.remove_tooltip")
@@ -751,7 +791,7 @@ public final class ListingBundle<T> extends Div {
 
         var addSortBtn = Components.button()
                 .text("Add sort level", "listing_bundle.sort_dialog.add_level")
-                .icon(VaadinIcon.PLUS)
+                .icon(LucideIcon.PLUS)
                 .tertiary()
                 .onClick(e -> addRow.run())
                 .build();

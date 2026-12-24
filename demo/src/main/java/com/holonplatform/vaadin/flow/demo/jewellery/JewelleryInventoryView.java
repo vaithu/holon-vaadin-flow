@@ -13,7 +13,6 @@ import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder.PhoneRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Image;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.StringProperty;

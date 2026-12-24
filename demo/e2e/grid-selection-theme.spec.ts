@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const brand of ['acme', 'agentpay', 'finexy', 'payvora', 'tailadmin']) {
+for (const brand of ['acme', 'agentpay', 'finexy', 'payvora']) {
   test(`${brand} grid selection checkboxes fit without changing data-cell padding`, async ({ page }) => {
     await page.addInitScript(brand => {
       localStorage.setItem('vaadin-theme', 'light');

@@ -72,6 +72,12 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     }
 
     @Override
+    public C desktopWidth(String width) {
+        getComponent().setDesktopWidth(width);
+        return getConfigurator();
+    }
+
+    @Override
     public C minResizeWidth(int minWidthPx) {
         getComponent().setMinResizeWidth(minWidthPx);
         return getConfigurator();
@@ -134,6 +140,12 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     @Override
     public C content(Component... components) {
         getComponent().setContent(components);
+        return getConfigurator();
+    }
+
+    @Override
+    public C modal(boolean modal) {
+        getComponent().setModal(modal);
         return getConfigurator();
     }
 

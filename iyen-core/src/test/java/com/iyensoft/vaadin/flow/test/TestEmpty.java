@@ -26,7 +26,7 @@ import com.iyensoft.vaadin.flow.components.EmptyTitle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -210,7 +210,7 @@ class TestEmpty {
     @Test
     void setIcon_icon_doesNotThrow() {
         Empty empty = new Empty();
-        empty.setIcon(new Icon(VaadinIcon.INBOX));
+        empty.setIcon(LucideIcon.INBOX.create());
         // No exception = success; visibility toggled server-side
         assertNotNull(empty);
     }
@@ -225,7 +225,7 @@ class TestEmpty {
     @Test
     void clearIcon_doesNotThrow() {
         Empty empty = new Empty();
-        empty.setIcon(new Icon(VaadinIcon.INBOX));
+        empty.setIcon(LucideIcon.INBOX.create());
         empty.clearIcon(); // must not throw
         assertNotNull(empty);
     }
@@ -233,7 +233,7 @@ class TestEmpty {
     @Test
     void setIcon_null_clearsIcon() {
         Empty empty = new Empty();
-        empty.setIcon(new Icon(VaadinIcon.INBOX));
+        empty.setIcon(LucideIcon.INBOX.create());
         empty.setIcon((Icon) null); // clears via null guard
         assertNotNull(empty);
     }
@@ -265,7 +265,7 @@ class TestEmpty {
     @Test
     void emptyBuilder_fullChain_allPropertiesSet() {
         Empty empty = EmptyBuilder.create()
-                .icon(new Icon(VaadinIcon.INBOX))
+                .icon(LucideIcon.INBOX.create())
                 .title("No results found")
                 .description("Try adjusting your search or filter.")
                 .action(new Button("Clear filters"))
@@ -334,7 +334,7 @@ class TestEmpty {
     @Test
     void emptyBuilder_clearIcon_doesNotThrow() {
         Empty empty = EmptyBuilder.create()
-                .icon(new Icon(VaadinIcon.INBOX))
+                .icon(LucideIcon.INBOX.create())
                 .clearIcon()
                 .build();
         assertNotNull(empty);

@@ -18,10 +18,10 @@ package com.holonplatform.vaadin.flow.internal.components.builders;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator.IconConfigurator;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.Component;
 
 /**
- * Default {@link IconConfigurator} implementation using an {@link Icon}.
+ * Default {@link IconConfigurator} implementation using an icon component.
  * 
  * @param <C> Parent configurator type
  *
@@ -31,7 +31,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 
 	private final C parent;
 
-	private final Icon icon;
+	private final Component icon;
 
 	private final DefaultHasStyleConfigurator styleConfigurator;
 
@@ -40,7 +40,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 * @param parent Parent configurator (not null)
 	 * @param icon Icon instance (not null)
 	 */
-	public DefaultIconConfigurator(C parent, Icon icon) {
+	public DefaultIconConfigurator(C parent, Component icon) {
 		super();
 		ObjectUtils.argumentNotNull(parent, "Parent must be not null");
 		ObjectUtils.argumentNotNull(icon, "Icon must be not null");
@@ -56,7 +56,8 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> size(String size) {
-		icon.setSize(size);
+		icon.getElement().getStyle().set("width", size);
+		icon.getElement().getStyle().set("height", size);
 		return this;
 	}
 
@@ -67,7 +68,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> color(String color) {
-		icon.setColor(color);
+		icon.getElement().getStyle().set("color", color);
 		return this;
 	}
 

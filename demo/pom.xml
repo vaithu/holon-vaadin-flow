@@ -147,6 +147,18 @@
             <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
 
+        <!-- Load test (DemoLoadTest): PostgreSQL, the app image and k6 as Testcontainers (versions from the Spring Boot BOM) -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Executable structure rules for entity screens (EntityScreenStructureTest) -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
@@ -213,16 +225,6 @@
                     <layers>
                         <enabled>true</enabled>
                     </layers>
-                    <nativeImage>
-                        <buildArgs>
-                            <!-- Vaadin 25 compatibility -->
-                            <buildArg>--enable-preview</buildArg>
-                            <!-- Sealed interface support -->
-                            <buildArg>--enable-url-protocols=https</buildArg>
-                            <!-- Better error messages -->
-                            <buildArg>--strict-image-heap</buildArg>
-                        </buildArgs>
-                    </nativeImage>
                 </configuration>
             </plugin>
             <plugin>

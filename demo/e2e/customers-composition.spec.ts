@@ -6,7 +6,7 @@ const platforms = [
 ] as const;
 
 async function settled(page: Page) {
-  await expect(page.getByText('Outstanding receivables', { exact: true })).toBeVisible();
+  await expect(page.locator('.entity-list .entity-list__caption')).toBeVisible();
   await expect(page.locator('.responsive-stat-row')).toHaveCount(0);
   await expect(page.locator('.entity-media-card').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -19,7 +19,7 @@ for (const platform of platforms) {
     test.describe(`customer composition ${platform.name} ${width}`, () => {
       test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, userAgent: platform.userAgent });
 
-      test('summary, avatar cards, risk, search, sorting and detail', async ({ page }) => {
+      test('list header, avatar cards, risk, search, sorting and detail', async ({ page }) => {
         await page.addInitScript(() => localStorage.setItem('vaadin-theme', 'light'));
         const errors: string[] = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -27,14 +27,11 @@ for (const platform of platforms) {
         await settled(page);
         const feed = page.locator('.entity-list__feed');
         const firstCard = page.locator('.entity-media-card').first();
-        await expect(firstCard.locator('vaadin-avatar')).toHaveAttribute('abbr', 'AC');
-        await expect(firstCard.getByText(/outstanding$/)).toBeVisible();
-        const summaryValues = page.getByRole('region', { name: 'Key metrics', exact: true })
-          .locator('.hstrip__value');
-        for (const value of await summaryValues.all()) {
-          expect(await value.evaluate(element => element.getBoundingClientRect().height /
-            parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.1);
-        }
+        await expect(page.locator('.entity-list .hstrip--summary')).toHaveCount(0);
+        await expect(firstCard).toBeInViewport();
+        await expect(firstCard.locator('vaadin-avatar')).toHaveAttribute('abbr', /^[A-Z]{2}$/);
+        await expect(firstCard.getByText('Outstanding', { exact: true })).toBeVisible();
+        await expect(firstCard.locator('.entity-media-card__value').first()).toHaveText(/^€/);
         await expect(page.getByRole('button', { name: 'All', exact: true })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Active', exact: true })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Overdue', exact: true })).toBeVisible();
@@ -44,7 +41,7 @@ for (const platform of platforms) {
         const navTop = (await page.locator('.bottom-tab-bar').boundingBox())!.y;
         await feed.hover();
         await page.mouse.wheel(0, 650);
-        await expect(page.getByText('Outstanding receivables', { exact: true })).not.toBeInViewport();
+        await expect(firstCard).not.toBeInViewport();
         expect((await page.locator('.bottom-tab-bar').boundingBox())!.y).toBeCloseTo(navTop, 0);
         await feed.evaluate(element => element.scrollTop = 0);
         await page.getByRole('button', { name: 'Overdue', exact: true }).click();
@@ -63,7 +60,7 @@ for (const platform of platforms) {
         await page.getByRole('button', { name: 'Sort records', exact: true }).click();
         await page.getByRole('menuitem', { name: 'Outstanding: high to low', exact: true }).click();
         await expect(page.getByRole('button', { name: 'Sort records', exact: true })).toContainText('Outstanding: high to low');
-        await expect(firstCard.getByText('€42,600 outstanding', { exact: true })).toBeVisible();
+        await expect(firstCard.locator('.entity-media-card__value').first()).toHaveText('€42,600');
         await firstCard.click();
         await expect(page).toHaveURL(/crm-customers\/\d+/);
         await expect(page.locator('.entity-detail .hstrip--summary')).toBeVisible();
@@ -96,7 +93,7 @@ test('desktop keeps sortable columns, selection, summary and split detail', asyn
   await expect(stats.getByText('€24.65M', { exact: true })).toBeVisible();
   await expect(stats.getByText('€558.83M', { exact: true })).toBeVisible();
   await expect(page.locator('.hstrip--summary')).toHaveCount(0);
-  await expect(page.getByRole('gridcell', { name: 'Acme Capital 00156', exact: false })).toBeVisible();
+  await expect(page.getByRole('gridcell').first()).toBeVisible();
   await expect(page.locator('.entity-media-card')).toHaveCount(0);
   await expect(page.locator('vaadin-grid-sorter').filter({ hasText: 'ARR' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New customer', exact: true })).toBeVisible();

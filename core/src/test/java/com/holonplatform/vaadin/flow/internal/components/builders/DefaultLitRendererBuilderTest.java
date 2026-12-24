@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import org.junit.jupiter.api.Test;
 
@@ -108,9 +109,9 @@ class DefaultLitRendererBuilderTest {
     @Test
     void div_nestedIcon() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .div(d -> d.icon(i -> i.icon("vaadin:user")))
+                .div(d -> d.icon(i -> i.src(LucideIcon.USER.path())))
                 .build();
-        assertThat(templateOf(r)).isEqualTo("<div><vaadin-icon icon=\"vaadin:user\"></vaadin-icon></div>");
+        assertThat(templateOf(r)).isEqualTo("<div><vaadin-icon src=\"assets/lucide/user.svg\"></vaadin-icon></div>");
     }
 
     @Test
@@ -272,13 +273,13 @@ class DefaultLitRendererBuilderTest {
     void button_withIcon() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
                 .vaadinButton(b -> b
-                        .icon(i -> i.icon("vaadin:trash"))
+                        .icon(i -> i.src(LucideIcon.TRASH.path()))
                         .text("Remove")
                         .onClick("onRemove")
                         .disabled("${item.locked}"))
                 .build();
         String html = templateOf(r);
-        assertThat(html).contains("<vaadin-icon icon=\"vaadin:trash\">");
+        assertThat(html).contains("<vaadin-icon src=\"assets/lucide/trash.svg\">");
         assertThat(html).contains("@click=\"${onRemove}\"");
         assertThat(html).contains("?disabled=\"${item.locked}\"");
         assertThat(html).contains("Remove");
@@ -289,9 +290,9 @@ class DefaultLitRendererBuilderTest {
     @Test
     void icon_withName() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .icon(i -> i.icon("vaadin:check"))
+                .icon(i -> i.icon("custom:check"))
                 .build();
-        assertThat(templateOf(r)).isEqualTo("<vaadin-icon icon=\"vaadin:check\"></vaadin-icon>");
+        assertThat(templateOf(r)).isEqualTo("<vaadin-icon icon=\"custom:check\"></vaadin-icon>");
     }
 
     @Test
@@ -300,6 +301,48 @@ class DefaultLitRendererBuilderTest {
                 .icon(i -> i.src("${item.iconUrl}"))
                 .build();
         assertThat(templateOf(r)).isEqualTo("<vaadin-icon src=\"${item.iconUrl}\"></vaadin-icon>");
+    }
+
+    @Test
+    void actionMenu_usesSvgPathsAndPreservesCustomIconSets() {
+        String html = templateOf(LitRendererBuilder.<String>create()
+                .actionMenu(menu -> menu
+                        .withItem(LucideIcon.PENCIL.path(), "Edit", "edit")
+                        .withItem("custom:trash", "Delete", "error", "remove", "${item.hidden}")
+                        .withItem("Details", "details"))
+                .build());
+
+        assertThat(html).contains("<vaadin-icon src=\"assets/lucide/ellipsis-vertical.svg\"></vaadin-icon>")
+                .contains("<vaadin-icon src=\"assets/lucide/pencil.svg\" slot=\"prefix\"></vaadin-icon>")
+                .contains("<vaadin-icon icon=\"custom:trash\" slot=\"prefix\"></vaadin-icon>")
+                .contains("?hidden=\"${item.hidden}\"")
+                .doesNotContain("vaadin:");
+
+        String customTrigger = templateOf(LitRendererBuilder.<String>create()
+                .actionMenu(menu -> menu.triggerIcon(LucideIcon.ELLIPSIS.path()))
+                .build());
+        assertThat(customTrigger).contains("<vaadin-icon src=\"assets/lucide/ellipsis.svg\"></vaadin-icon>");
+    }
+
+    @Test
+    void gridCell_rendersStaticAndDynamicSvgIcons() {
+        String html = templateOf(LitRendererBuilder.<String>gridCell()
+                .mediaIcon(LucideIcon.HOUSE.path())
+                .addRow(row -> row.startIcon(LucideIcon.USER.path())
+                        .endIcon("custom:check"))
+                .addRow(row -> row.startIcon(item -> item)
+                        .endIcon(item -> item))
+                .build());
+
+        assertThat(html).contains("src=\"assets/lucide/house.svg\"")
+                .contains("src=\"assets/lucide/user.svg\"")
+                .contains("icon=\"custom:check\"")
+                .contains("src=\"${", "icon=\"${");
+
+        String dynamicMedia = templateOf(LitRendererBuilder.<String>gridCell()
+                .mediaIcon(item -> item)
+                .build());
+        assertThat(dynamicMedia).contains("src=\"${", "icon=\"${");
     }
 
     // ── checkbox (top-level) ─────────────────────────────────────────────────

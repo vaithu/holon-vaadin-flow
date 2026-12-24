@@ -21,7 +21,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -125,7 +125,7 @@ public class OnboardingDemoView extends Div {
         var role = new TextField("Role");
         role.setValue("Backend developer");
 
-        var register = new Button("Register hire", VaadinIcon.USER_CHECK.create(), e -> {
+        var register = new Button("Register hire", LucideIcon.USER_CHECK.create(), e -> {
             if (name.isEmpty() || role.isEmpty()) {
                 error("Enter a name and a role.");
                 return;
@@ -180,7 +180,7 @@ public class OnboardingDemoView extends Div {
         taskGrid.addColumn(TaskInfo::name).setHeader("Task").setAutoWidth(true);
         taskGrid.addColumn(t -> TIME.format(t.created())).setHeader("Waiting since").setAutoWidth(true);
         taskGrid.addComponentColumn(t -> {
-            var done = new Button("Mark done", VaadinIcon.CHECK.create(), e -> complete(t));
+            var done = new Button("Mark done", LucideIcon.CHECK.create(), e -> complete(t));
             done.addThemeVariants(ButtonVariant.SUCCESS, ButtonVariant.SMALL);
             return done;
         }).setHeader("Action").setAutoWidth(true);

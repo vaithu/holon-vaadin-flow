@@ -22,7 +22,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.Grid;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -82,15 +82,15 @@ public final class SuppliersListView extends EntityListView<Supplier> {
                 .build())
 
                 // the actions column (desktop): the horizontal ellipsis opens the entries that apply to the row
-                .rowAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)
-                .rowAction(VaadinIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(), service::reactivate)
-                .destructiveRowAction(VaadinIcon.BAN, "Block", s -> !s.blocked(), service::block)
+                .rowAction(LucideIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)
+                .rowAction(LucideIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(), service::reactivate)
+                .destructiveRowAction(LucideIcon.BAN, "Block", s -> !s.blocked(), service::block)
                 // the checkbox column, and toolbar buttons that appear once rows are ticked and are enabled only while every
                 // ticked row is one the action applies to
-                .bulkAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))
-                .bulkAction(VaadinIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(),
+                .bulkAction(LucideIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))
+                .bulkAction(LucideIcon.PLAY, "Reactivate", s -> s.onHold() || s.blocked(),
                         rows -> rows.forEach(service::reactivate))
-                .destructiveBulkAction(VaadinIcon.BAN, "Block", s -> !s.blocked(), rows -> rows.forEach(service::block))
+                .destructiveBulkAction(LucideIcon.BAN, "Block", s -> !s.blocked(), rows -> rows.forEach(service::block))
                 .idOf(Supplier::getId)
                 .create("New supplier", SuppliersNewView.class);
     }

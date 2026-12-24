@@ -10,7 +10,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.TableRow;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -86,7 +86,7 @@ public class ComparisonMatrixDemoView extends Div {
         mark(row(matrix, "Cash discount (2/10)", "−€852", "—", "—", "—"), 1, "b");
 
         Button awardPo = Components.button().text(Localizable.of("Award → PO", "rfq.demo.awardPo"))
-                .icon(VaadinIcon.CHECK).onClick(e -> demoAction()).build();
+                .icon(LucideIcon.CHECK).onClick(e -> demoAction()).build();
         awardPo.addClassName("award-po");
         Button award = Components.button().text(Localizable.of("Award", "rfq.demo.award"))
                 .onClick(e -> demoAction()).build();

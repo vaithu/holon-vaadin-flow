@@ -3,13 +3,12 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -73,8 +72,8 @@ public class BreadcrumbDemoView extends Div {
     private DemoExample prefixIconsExample() {
         var bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
         bc.add(
-                new BreadcrumbsItem("Home", "/", VaadinIcon.HOME.create()),
-                new BreadcrumbsItem("Orders", "/orders", VaadinIcon.PACKAGE.create()),
+                new BreadcrumbsItem("Home", "/", LucideIcon.HOME.create()),
+                new BreadcrumbsItem("Orders", "/orders", LucideIcon.PACKAGE.create()),
                 new BreadcrumbsItem("Order Details")
         );
 
@@ -82,8 +81,8 @@ public class BreadcrumbDemoView extends Div {
                 // An item can include an icon (or other content) in its prefix slot.
                 Breadcrumbs bc = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
                 bc.add(
-                    new BreadcrumbsItem("Home",   "/",       VaadinIcon.HOME.create()),
-                    new BreadcrumbsItem("Orders", "/orders", VaadinIcon.PACKAGE.create()),
+                    new BreadcrumbsItem("Home",   "/",       LucideIcon.HOME.create()),
+                    new BreadcrumbsItem("Orders", "/orders", LucideIcon.PACKAGE.create()),
                     new BreadcrumbsItem("Order Details")
                 );
                 """);

@@ -3,30 +3,29 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 
-@PageTitle("VaadinIcon – Holon Demo")
-@Route(value = "VaadinIcon", layout = DemoMainLayout.class)
-public class VaadinIconDemoView extends Div {
+@PageTitle("LucideIcon – Holon Demo")
+@Route(value = "LucideIcon", layout = DemoMainLayout.class)
+public class LucideIconDemoView extends Div {
 
-    public VaadinIconDemoView() {
+    public LucideIconDemoView() {
         addClassName("app-view");
 
-        var title = new H1("VaadinIcon");
+        var title = new H1("LucideIcon");
 
         var desc = new Paragraph(
-                "VaadinIcon is Vaadin's built-in icon enum with 600+ icons from the Vaadin icon set. "
-                + "Each value has a create() method that produces an Icon component.");
+                "LucideIcon provides access to the Lucide icon set. "
+                + "Each value has a create() method that produces an SVG icon component.");
 
         var examples = Responsive.flex().column().gapL().build();
 
@@ -37,14 +36,14 @@ public class VaadinIconDemoView extends Div {
     }
 
     private DemoExample basicExample() {
-        Icon icon = VaadinIcon.HOME.create();
+        SvgIcon icon = LucideIcon.HOME.create();
 
         var row = new HorizontalLayout(icon, new Span("Home icon"));
         row.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
         row.setSpacing(true);
 
         return new DemoExample("Basic Usage", row, """
-                Icon icon = VaadinIcon.HOME.create();""");
+                SvgIcon icon = LucideIcon.HOME.create();""");
     }
 
     private DemoExample commonIconsExample() {
@@ -52,27 +51,27 @@ public class VaadinIconDemoView extends Div {
         layout.setSpacing(true);
         layout.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
 
-        layout.add(iconWithLabel(VaadinIcon.SEARCH,       "Search"));
-        layout.add(iconWithLabel(VaadinIcon.COG,          "Settings"));
-        layout.add(iconWithLabel(VaadinIcon.TRASH,        "Delete"));
-        layout.add(iconWithLabel(VaadinIcon.PLUS,         "Add"));
-        layout.add(iconWithLabel(VaadinIcon.EDIT,         "Edit"));
-        layout.add(iconWithLabel(VaadinIcon.HEART,        "Favorite"));
-        layout.add(iconWithLabel(VaadinIcon.CHECK_CIRCLE, "Check"));
-        layout.add(iconWithLabel(VaadinIcon.WARNING,      "Warning"));
+        layout.add(iconWithLabel(LucideIcon.SEARCH,       "Search"));
+        layout.add(iconWithLabel(LucideIcon.COG,          "Settings"));
+        layout.add(iconWithLabel(LucideIcon.TRASH,        "Delete"));
+        layout.add(iconWithLabel(LucideIcon.PLUS,         "Add"));
+        layout.add(iconWithLabel(LucideIcon.EDIT,         "Edit"));
+        layout.add(iconWithLabel(LucideIcon.HEART,        "Favorite"));
+        layout.add(iconWithLabel(LucideIcon.CHECK_CIRCLE, "Check"));
+        layout.add(iconWithLabel(LucideIcon.TRIANGLE_ALERT,      "Warning"));
 
         return new DemoExample("Common Icons", layout, """
-                VaadinIcon.SEARCH.create();
-                VaadinIcon.COG.create();
-                VaadinIcon.TRASH.create();
-                VaadinIcon.PLUS.create();
-                VaadinIcon.EDIT.create();
-                VaadinIcon.HEART.create();
-                VaadinIcon.CHECK_CIRCLE.create();
-                VaadinIcon.WARNING.create();""");
+                LucideIcon.SEARCH.create();
+                LucideIcon.COG.create();
+                LucideIcon.TRASH.create();
+                LucideIcon.PLUS.create();
+                LucideIcon.EDIT.create();
+                LucideIcon.HEART.create();
+                LucideIcon.CHECK_CIRCLE.create();
+                LucideIcon.TRIANGLE_ALERT.create();""");
     }
 
-    private static Div iconWithLabel(VaadinIcon icon, String label) {
+    private static Div iconWithLabel(LucideIcon icon, String label) {
         var container = new Div();
         container.addClassNames("flex-col", "items-center", "gap-xs");
         container.add(icon.create());

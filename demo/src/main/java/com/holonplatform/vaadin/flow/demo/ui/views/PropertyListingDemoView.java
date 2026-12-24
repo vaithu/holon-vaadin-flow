@@ -17,7 +17,6 @@ import com.vaadin.flow.router.Route;
 
 import java.util.Arrays;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("PropertyListing – Holon Demo")

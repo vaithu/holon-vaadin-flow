@@ -18,7 +18,7 @@ package com.holonplatform.vaadin.flow.components.builders;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Configurator for components which supports an icon.
@@ -37,11 +37,11 @@ public interface HasIconConfigurator<C extends HasIconConfigurator<C>> {
 	C icon(Component icon);
 
 	/**
-	 * Set the component icon using a {@link VaadinIcon}. If <code>null</code>, the icon is removed.
+	 * Set the component icon using a {@link LucideIcon}. If <code>null</code>, the icon is removed.
 	 * @param icon The icon to set (may be null)
 	 * @return this
 	 */
-	default C icon(VaadinIcon icon) {
+	default C icon(LucideIcon icon) {
 		return icon((icon != null) ? icon.create() : null);
 	}
 
@@ -59,15 +59,22 @@ public interface HasIconConfigurator<C extends HasIconConfigurator<C>> {
 
 
 	/**
-	 * Obtain an {@link IconConfigurator} for given {@link VaadinIcon} representation to create the icon and content it
+	 * Obtain an {@link IconConfigurator} for given {@link LucideIcon} representation to create the icon and content it
 	 * to che component using {@link IconConfigurator#add()}.
 	 * @param icon The icon to create and content to the component (not null)
 	 * @return The icon configurator
 	 */
-	default IconConfigurator<C> iconConfigurator(VaadinIcon icon) {
+	default IconConfigurator<C> iconConfigurator(LucideIcon icon) {
 		ObjectUtils.argumentNotNull(icon, "Icon must be not null");
-		return iconConfigurator(icon.create());
+		return iconConfigurator((Component) icon.create());
 	}
+
+	/**
+	 * Obtain an {@link IconConfigurator} for a component icon.
+	 * @param icon The icon component to configure (not null)
+	 * @return The icon configurator
+	 */
+	IconConfigurator<C> iconConfigurator(Component icon);
 
 	/**
 	 * Obtain an {@link IconConfigurator} for given icon to create it and content it to che component using

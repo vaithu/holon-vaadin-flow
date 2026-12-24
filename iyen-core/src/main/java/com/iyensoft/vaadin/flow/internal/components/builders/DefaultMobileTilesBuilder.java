@@ -21,7 +21,7 @@ import com.iyensoft.vaadin.flow.components.builders.MobileTilesBuilder;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Default {@link MobileTilesBuilder} implementation.
@@ -41,8 +41,8 @@ public class DefaultMobileTilesBuilder implements MobileTilesBuilder {
     }
 
     @Override
-    public MobileTilesBuilder tile(VaadinIcon icon, String label, Runnable onClick) {
-        Button button = new Button(label, new Icon(icon));
+    public MobileTilesBuilder tile(LucideIcon icon, String label, Runnable onClick) {
+        Button button = new Button(label, icon.create());
         button.addClassName("md-tile");
         if (onClick != null) {
             button.addClickListener(e -> onClick.run());
@@ -52,7 +52,7 @@ public class DefaultMobileTilesBuilder implements MobileTilesBuilder {
     }
 
     @Override
-    public MobileTilesBuilder tile(VaadinIcon icon, Localizable label, Runnable onClick) {
+    public MobileTilesBuilder tile(LucideIcon icon, Localizable label, Runnable onClick) {
         return tile(icon, MobileDetail.text(label), onClick);
     }
 

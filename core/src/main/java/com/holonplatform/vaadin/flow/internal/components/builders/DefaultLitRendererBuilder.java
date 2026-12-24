@@ -18,6 +18,7 @@ package com.holonplatform.vaadin.flow.internal.components.builders;
 import com.holonplatform.vaadin.flow.components.builders.LitElement;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableConsumer;
@@ -47,6 +48,22 @@ import java.util.function.Consumer;
  * @since 10.0.0
  */
 public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
+
+    static String iconAttributes(String source) {
+        if (source == null) {
+            return "";
+        }
+        String attribute = source.startsWith("${") || source.matches("[\\w-]+:[\\w-]+") ? "icon" : "src";
+        return " " + attribute + "=\"" + LitElementImpl.escape(source) + "\"";
+    }
+
+    static String dynamicIcon(String property, String className) {
+        String value = "item." + property;
+        String isIconName = "/^[\\w-]+:[\\w-]+$/.test(" + value + ")";
+        String tag = "<vaadin-icon class=\"" + className + "\"";
+        return "${" + isIconName + " ? html`" + tag + " .icon=\"${" + value + "}\"></vaadin-icon>`"
+                + " : html`" + tag + " .src=\"${" + value + " || ''}\"></vaadin-icon>`}";
+    }
 
     private final List<String>                                    fragments  = new ArrayList<>();
     private final Map<String, ValueProvider<T, ?>>                properties = new LinkedHashMap<>();
@@ -559,7 +576,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
         String render() {
             var sb = new StringBuilder("<vaadin-icon");
-            if (iconName != null) sb.append(" icon=\"").append(iconName).append('"');
+            sb.append(iconAttributes(iconName));
             if (src      != null) sb.append(" src=\"").append(src).append('"');
             appendCommonAttrs(sb);
             return sb.append("></vaadin-icon>").toString();
@@ -648,7 +665,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         private static final java.util.concurrent.atomic.AtomicInteger MENU_SEQUENCE =
                 new java.util.concurrent.atomic.AtomicInteger();
 
-        private String triggerIcon = "vaadin:ellipsis-dots-v";
+        private String triggerIcon = LucideIcon.ELLIPSIS_VERTICAL.path();
         private String triggerAriaLabel = "More actions";
         private final List<Item> items = new ArrayList<>();
 
@@ -693,7 +710,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
                     .append(triggerAriaLabel).append('"')
                     .append(" popovertarget=\"").append(id).append('"')
                     .append(" style=\"anchor-name: ").append(anchor).append("\">")
-                    .append("<vaadin-icon icon=\"").append(triggerIcon).append("\"></vaadin-icon>")
+                    .append("<vaadin-icon").append(iconAttributes(triggerIcon)).append("></vaadin-icon>")
                     .append("</button>");
 
             sb.append("<div class=\"holon-action-menu__panel\" role=\"menu\" popover id=\"").append(id).append('"')
@@ -709,8 +726,8 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
                         .append(" @click=\"${(e) => { e.currentTarget.closest('[popover]').hidePopover(); ")
                         .append(item.functionName()).append("(); }}\">");
                 if (item.iconName() != null) {
-                    sb.append("<vaadin-icon icon=\"").append(item.iconName())
-                            .append("\" slot=\"prefix\"></vaadin-icon>");
+                    sb.append("<vaadin-icon").append(iconAttributes(item.iconName()))
+                            .append(" slot=\"prefix\"></vaadin-icon>");
                 }
                 sb.append(item.label());
                 sb.append("</vaadin-button>");

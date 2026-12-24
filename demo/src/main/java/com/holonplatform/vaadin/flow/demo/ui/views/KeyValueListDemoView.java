@@ -8,7 +8,6 @@ import com.iyensoft.vaadin.flow.components.KeyValueItem.DeltaDirection;
 import com.iyensoft.vaadin.flow.components.KeyValueItem.PillVariant;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;

@@ -17,8 +17,8 @@ package com.iyensoft.vaadin.flow.components;
 
 import java.io.Serial;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
@@ -29,7 +29,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * <pre>
  * &lt;div class="carousel__previous [carousel__button--disabled]"
  *      aria-label="Previous slide" role="button" tabindex="0"&gt;
- *   &lt;vaadin-icon class="carousel__button-icon" icon="vaadin:chevron-left"&gt;&lt;/vaadin-icon&gt;
+ *   &lt;vaadin-icon class="carousel__button-icon" src="assets/lucide/chevron-left.svg"&gt;&lt;/vaadin-icon&gt;
  * &lt;/div&gt;
  * </pre>
  *
@@ -56,7 +56,7 @@ public class CarouselPrevious extends Div {
                 LocalizationProvider.localize("Previous slide", "carousel.previous_aria"));
         getElement().setAttribute("tabindex", "0");
 
-        Icon icon = new Icon(VaadinIcon.CHEVRON_LEFT);
+        SvgIcon icon = LucideIcon.CHEVRON_LEFT.create();
         icon.addClassName("carousel__button-icon");
         add(icon);
     }

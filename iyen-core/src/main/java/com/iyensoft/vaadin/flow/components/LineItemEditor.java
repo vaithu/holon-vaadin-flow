@@ -40,7 +40,7 @@ import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.dataview.GridListDataView;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
@@ -376,7 +376,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
 
         String addItemText = LocalizationProvider.localize("Add item", "line_item_editor.add_item_btn");
         this.addText = addItemText;
-        this.addBtn = Components.button().text(addItemText).icon(VaadinIcon.PLUS).tertiary()
+        this.addBtn = Components.button().text(addItemText).icon(LucideIcon.PLUS).tertiary()
                 .withClickListener(e -> addRows(requestedRows())).build();
         addBtn.addThemeVariants(ButtonVariant.SMALL);
         this.toolbarActions = Components.div().add(addBtn).styleName("ile-toolbar-actions").build();
@@ -387,10 +387,10 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         this.keysHint = Components.span().styleName("ile-keys-hint").build();
         this.gridWrapper = Components.div().add(grid, keysHint).styleName("ile-table").build();
 
-        this.emptyAddBtn = Components.button().text(addItemText).icon(VaadinIcon.PLUS).primary()
+        this.emptyAddBtn = Components.button().text(addItemText).icon(LucideIcon.PLUS).primary()
                 .withClickListener(e -> addRow()).build();
         this.emptyState = Empty.builder()
-                .icon(VaadinIcon.FORKLIFT.create())
+                .icon(LucideIcon.FORKLIFT.create())
                 .title(LocalizationProvider.localize("No items added yet", "line_item_editor.empty_title"))
                 .description(LocalizationProvider.localize("Add an item to get started.",
                         "line_item_editor.empty_description"))
@@ -498,7 +498,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         deleteColumn = grid.addColumn(Components.<T>litRenderer()
                 .vaadinButton(b -> b.className("ile-delete-btn").theme("tertiary error small icon")
                         .attribute("aria-label", "${item.removeLabel}").onClick("remove")
-                        .icon(i -> i.icon("vaadin:close")))
+                        .icon(i -> i.src(LucideIcon.X.path())))
                 .withProperty("removeLabel", row -> LocalizationProvider.localize("Remove item",
                         "line_item_editor.delete_row_aria"))
                 .withFunction("remove", (row, ignored) -> removeRow(row))
@@ -559,7 +559,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         selectionEnabled = enabled;
         if (enabled) {
             if (deleteSelectedBtn == null) {
-                deleteSelectedBtn = Components.button().icon(VaadinIcon.TRASH).error().tertiary()
+                deleteSelectedBtn = Components.button().icon(LucideIcon.TRASH).error().tertiary()
                         .withClickListener(e -> deleteSelected()).build();
                 deleteSelectedBtn.addThemeVariants(ButtonVariant.SMALL);
                 deleteSelectedBtn.addClassName("ile-delete-selected-btn");
@@ -731,9 +731,9 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         emptyState.setDescription(resolveText(description));
     }
 
-    /** Sets the empty-state icon. Default {@link VaadinIcon#FORKLIFT}. */
-    public void setEmptyIcon(VaadinIcon icon) {
-        emptyState.setIcon((icon != null ? icon : VaadinIcon.FORKLIFT).create());
+    /** Sets the empty-state icon. Default {@link LucideIcon#FORKLIFT}. */
+    public void setEmptyIcon(LucideIcon icon) {
+        emptyState.setIcon((icon != null ? icon : LucideIcon.FORKLIFT).create());
     }
 
     /** Sets the "Add item" button text (both the toolbar action and the empty-state action). */
@@ -1720,7 +1720,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
 
         Button deleteBtn = Components.button()
                 .text(LocalizationProvider.localize("Remove", "line_item_editor.mobile_form_remove_btn"))
-                .icon(VaadinIcon.TRASH).error().tertiary()
+                .icon(LucideIcon.TRASH).error().tertiary()
                 .withClickListener(e -> removeRow(row)).build();
         deleteBtn.addThemeVariants(ButtonVariant.SMALL);
 
@@ -1765,7 +1765,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
     // ── Generic catalog / bulk-content picker dialog ─────────────────────────
 
     private void addItemPickerButton() {
-        pickerBtn = Components.button().text(pickerButtonText).icon(VaadinIcon.SEARCH).tertiary()
+        pickerBtn = Components.button().text(pickerButtonText).icon(LucideIcon.SEARCH).tertiary()
                 .withClickListener(e -> openItemPickerDialog()).build();
         pickerBtn.addThemeVariants(ButtonVariant.SMALL);
         toolbarActions.add(pickerBtn);
@@ -1837,7 +1837,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                         Div itemRow = Components.div().add(textCol).styleName("ile-bulk-item-row").build();
                         if (sel) {
                             itemRow.addClassName("ile-bulk-item-row--selected");
-                            var check = VaadinIcon.CHECK_CIRCLE.create();
+                            var check = LucideIcon.CHECK_CIRCLE.create();
                             check.addClassName("ile-bulk-item-check");
                             check.getElement().setAttribute("aria-hidden", "true");
                             itemRow.add(check);
@@ -1861,14 +1861,14 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 Span nameLabel = Components.span().text(String.valueOf(pickerPrimaryLabel.apply(s)))
                         .styleName("ile-bulk-selected-name").build();
 
-                Button minusBtn = Components.button().icon(VaadinIcon.MINUS).tertiary()
+                Button minusBtn = Components.button().icon(LucideIcon.MINUS).tertiary()
                         .styleName("ile-bulk-qty-btn")
                         .ariaLabel("Decrease quantity", "line_item_editor.picker_decrease_qty_aria")
                         .build();
                 minusBtn.addThemeVariants(ButtonVariant.SMALL);
                 Span qtySpan = Components.span().text(String.valueOf(qHolder[0])).styleName("ile-bulk-qty-value")
                         .build();
-                Button plusBtn = Components.button().icon(VaadinIcon.PLUS).tertiary()
+                Button plusBtn = Components.button().icon(LucideIcon.PLUS).tertiary()
                         .styleName("ile-bulk-qty-btn")
                         .ariaLabel("Increase quantity", "line_item_editor.picker_increase_qty_aria")
                         .build();
@@ -1913,7 +1913,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 .tertiary().withClickListener(e -> dialog.close()).build();
         var confirmBtn = Components.button()
                 .text(LocalizationProvider.localize("Add Items", "line_item_editor.picker_add_btn"))
-                .icon(VaadinIcon.PLUS).primary().build();
+                .icon(LucideIcon.PLUS).primary().build();
         confirmBtn.addClickListener(e -> {
             if (selection.isEmpty()) {
                 return;

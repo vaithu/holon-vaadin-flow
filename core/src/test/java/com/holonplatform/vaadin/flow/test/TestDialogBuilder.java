@@ -10,7 +10,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -145,7 +145,7 @@ class TestDialogBuilder {
         @Test
         void closeIcon_replacesIcon() {
             Dialog dialog = DialogBuilder.message()
-                    .closeIcon(new Icon(VaadinIcon.CLOSE))
+                    .closeIcon(LucideIcon.X.create())
                     .build();
             assertNotNull(dialog);
         }
@@ -188,7 +188,7 @@ class TestDialogBuilder {
             // withHeaderIcon uses it to remove a previously-added icon — verify the limitation.
             MessageDialogBuilder builder = DialogBuilder.message();
             assertThrows(UnsupportedOperationException.class,
-                    () -> builder.withHeaderIcon(new Icon(VaadinIcon.WARNING), IconVariant.WARNING));
+                    () -> builder.withHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), IconVariant.WARNING));
         }
 
         @Test

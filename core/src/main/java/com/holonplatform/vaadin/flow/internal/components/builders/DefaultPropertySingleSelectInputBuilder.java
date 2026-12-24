@@ -700,6 +700,24 @@ public class DefaultPropertySingleSelectInputBuilder<T> extends AbstractProperty
 		return this;
 	}
 
+	@Override
+	public PropertySingleSelectInputBuilder<T> helperText(Localizable helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertySingleSelectInputBuilder<T> helperText(String helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertySingleSelectInputBuilder<T> helperComponent(Component component) {
+		builder.helperComponent(component);
+		return this;
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * 
@@ -1290,6 +1308,24 @@ public class DefaultPropertySingleSelectInputBuilder<T> extends AbstractProperty
 		@Override
 		public ValidatablePropertySingleSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertySingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertySingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertySingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -1931,6 +1967,24 @@ public class DefaultPropertySingleSelectInputBuilder<T> extends AbstractProperty
 		@Override
 		public DatastorePropertySingleSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertySingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertySingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertySingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -2631,6 +2685,24 @@ public class DefaultPropertySingleSelectInputBuilder<T> extends AbstractProperty
 		@Override
 		public ValidatableDatastorePropertySingleSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertySingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertySingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertySingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 

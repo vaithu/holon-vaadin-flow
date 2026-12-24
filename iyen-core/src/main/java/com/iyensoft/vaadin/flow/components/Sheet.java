@@ -36,8 +36,8 @@ import java.util.function.Supplier;
  * (for {@link Side#LEFT} / {@link Side#RIGHT}) and Bottom sheet (for {@link Side#BOTTOM}) specs.
  *
  * <p>Unlike a modal {@link com.vaadin.flow.component.dialog.Dialog}, the Sheet slides in from a
- * viewport edge. The Sheet integrates with the browser History API so the hardware
- * <em>back</em> button on Android and mobile browsers closes it naturally (Modal mode only).</p>
+ * viewport edge. The Sheet can integrate with the browser History API so the hardware
+ * <em>back</em> button on Android and mobile browsers closes a non-modal sheet naturally.</p>
  *
  * <p>Supported sides:</p>
  * <ul>
@@ -49,7 +49,7 @@ import java.util.function.Supplier;
  * <p>Per M3, {@link Side#LEFT} / {@link Side#RIGHT} sheets support two {@link Mode}s:</p>
  * <ul>
  *   <li>{@link Mode#MODAL} (default)  dimming scrim, blocks interaction with the background,
- *       {@code role="dialog"}/{@code aria-modal="true"}, closes on scrim click / hardware back.
+ *       {@code role="dialog"}/{@code aria-modal="true"}.
  *       Recommended for compact (mobile) screens.</li>
  *   <li>{@link Mode#STANDARD}  no scrim; the background stays fully interactive
  *       ({@code role="complementary"}, no {@code aria-modal}); the panel is resizable by
@@ -122,10 +122,17 @@ public class Sheet extends Div {
                         if (window.__vaadinSheets.length > 0) {
                             var id = window.__vaadinSheets.pop();
                             var el = document.getElementById(id);
-                            if (el && el.$server) el.$server.closeFromHistory();
+                            if (el && el.dataset.modal === 'true') {
+                                window.__vaadinSheets.push(id);
+                                history.pushState({__vs: id}, document.title, el.dataset.historyUrl);
+                            } else if (el && el.$server) {
+                                el.$server.closeFromHistory();
+                            }
                         }
                     });
                 }
+                var el = document.getElementById(sheetId);
+                if (el) el.dataset.historyUrl = window.location.href;
                 window.__vaadinSheets.push(sheetId);
                 history.pushState({__vs: sheetId}, document.title);
             })($0);
@@ -142,7 +149,7 @@ public class Sheet extends Div {
             """;
 
     // -----------------------------------------------------------------------
-    // JS  drag-to-resize (Mode.STANDARD, LEFT/RIGHT only)
+    // JS  drag-to-resize (LEFT/RIGHT only)
     // -----------------------------------------------------------------------
 
     private static final String JS_ENABLE_RESIZE = """
@@ -151,7 +158,7 @@ public class Sheet extends Div {
                 handle.__resizeBound = true;
                 let startX = 0, startWidth = 0, dragging = false;
                 handle.addEventListener('pointerdown', function(ev) {
-                    if (handle.offsetParent === null) return;
+                    if (ev.button !== 0 || handle.offsetParent === null) return;
                     dragging = true;
                     startX = ev.clientX;
                     startWidth = panel.getBoundingClientRect().width;
@@ -162,19 +169,23 @@ public class Sheet extends Div {
                     if (!dragging) return;
                     const isLeftSide = sheetEl.classList.contains('sheet--left');
                     const delta = isLeftSide ? (ev.clientX - startX) : (startX - ev.clientX);
-                    const minW = parseFloat(handle.dataset.minWidth || '256');
-                    const maxW = parseFloat(handle.dataset.maxWidth || '400');
+                    const viewportWidth = document.documentElement.clientWidth;
+                    const maxW = Math.min(viewportWidth,
+                            parseFloat(handle.dataset.maxWidth) || viewportWidth);
+                    const minW = Math.min(parseFloat(handle.dataset.minWidth), maxW);
                     const newWidth = Math.max(minW, Math.min(maxW, startWidth + delta));
-                    panel.style.width = newWidth + 'px';
+                    sheetEl.style.setProperty('--sheet-resized-width', newWidth + 'px');
                 });
-                handle.addEventListener('pointerup', function(ev) {
+                const end = function(ev) {
                     if (!dragging) return;
                     dragging = false;
-                    try { handle.releasePointerCapture(ev.pointerId); } catch (e) {}
+                    if (handle.hasPointerCapture(ev.pointerId)) handle.releasePointerCapture(ev.pointerId);
                     if (sheetEl.$server && sheetEl.$server.onPanelResized) {
-                        sheetEl.$server.onPanelResized(parseFloat(panel.style.width));
+                        sheetEl.$server.onPanelResized(panel.getBoundingClientRect().width);
                     }
-                });
+                };
+                handle.addEventListener('pointerup', end);
+                handle.addEventListener('pointercancel', end);
             })($0, $1, $2);
             """;
 
@@ -271,14 +282,15 @@ public class Sheet extends Div {
     private SheetDescription currentDescription;
 
     private boolean closeOnBackdropClick = true;
+    private boolean modal = true;
     private boolean historyEnabled       = true;
     private boolean historyEntryPushed   = false;
     private boolean backdropVisible      = true;
     private boolean belowHeader          = false;
     private boolean customHeaderVisible   = false;
-    private boolean resizable            = false;
+    private boolean resizable            = true;
     private int     minWidthPx           = 256;
-    private int     maxWidthPx           = 400;
+    private int     maxWidthPx           = 0;
 
     private Supplier<Component[]> lazyContentSupplier;
     private Runnable onOpenCallback;
@@ -306,7 +318,7 @@ public class Sheet extends Div {
 
         // Backdrop  full-screen dimmed overlay
         Div backdrop = Components.div().styleName("sheet__backdrop").build();
-        backdrop.addClickListener(e -> { if (closeOnBackdropClick) close(); });
+        backdrop.addClickListener(e -> { if (!modal && closeOnBackdropClick) close(); });
 
         // Panel  the visible sliding surface
         this.panel = Components.div().styleName("sheet__panel").build();
@@ -329,6 +341,7 @@ public class Sheet extends Div {
         rebuildPanel();
         add(backdrop, panel);
 
+        getElement().setAttribute("data-modal", String.valueOf(modal));
         setSide(side);
         setMode(Mode.MODAL);
         syncHeaderVisibility();
@@ -416,18 +429,18 @@ public class Sheet extends Div {
 
     /**
      * Called from JS when {@code popstate} fires and this sheet is top of the stack.
-     * The browser has already consumed the history entry  no further manipulation needed.
+     * The browser has already consumed the history entry; modal sheets are kept open.
      */
     @ClientCallable
     public void closeFromHistory() {
-        if (!isOpen()) return;
+        if (!isOpen() || modal) return;
         doInternalClose();
     }
 
     /** Called from JS when the user swipes the bottom-sheet handle down far enough to dismiss it. */
     @ClientCallable
     public void closeFromSwipe() {
-        close();
+        if (!modal) close();
     }
 
     // -----------------------------------------------------------------------
@@ -476,11 +489,10 @@ public class Sheet extends Div {
      * <ul>
      *   <li>{@link Mode#MODAL}  restores the dimming scrim (per {@link #isBackdropVisible()}),
      *       {@code role="dialog"}, {@code aria-modal="true"}, browser-history integration
-     *       (per {@link #isHistoryEnabled()}), and disables resizing.</li>
+     *       (per {@link #isHistoryEnabled()}).</li>
      *   <li>{@link Mode#STANDARD}  hides the scrim, keeps the background interactive,
      *       switches to {@code role="complementary"} (no {@code aria-modal}), disables browser
-     *       history integration (a standard sheet is not a navigational "screen"), and enables
-     *       drag-to-resize on the panel's inner edge.</li>
+     *       history integration (a standard sheet is not a navigational "screen").</li>
      * </ul>
      *
      * @param mode the mode to apply (not null)
@@ -489,7 +501,6 @@ public class Sheet extends Div {
         this.mode = mode;
         boolean standard = mode == Mode.STANDARD && isSideEdge();
         setClassName("sheet--standard", standard);
-        this.resizable = standard;
         this.historyEnabled = !standard;
         updateResizeHandleVisibility();
         if (standard) {
@@ -504,10 +515,8 @@ public class Sheet extends Div {
     }
 
     /**
-     * Enables/disables drag-to-resize on the panel's inner edge. Automatically set by
-     * {@link #setMode(Mode)} (enabled for {@link Mode#STANDARD}, disabled for
-     * {@link Mode#MODAL}); call after {@link #setMode(Mode)} to override.
-     * Only applies to {@link Side#LEFT} / {@link Side#RIGHT} sheets.
+     * Enables/disables drag-to-resize on the panel's inner edge. Enabled by default for
+     * {@link Side#LEFT} / {@link Side#RIGHT} sheets, independently of {@link Mode}.
      *
      * @param resizable {@code true} to allow the user to drag-resize the panel
      */
@@ -517,7 +526,25 @@ public class Sheet extends Div {
     }
 
     /** @return {@code true} if the panel can be drag-resized by the user */
-    public boolean isResizable() { return resizable; }
+    public boolean isResizable() { return resizable && isSideEdge(); }
+
+    /**
+     * Sets the panel width on viewports at least 600 px wide. For example, {@code "40vw"}
+     * expands a left/right sheet to 40% of the viewport. Compact-screen sizing is unchanged.
+     * Replaces any width selected by dragging; subsequent drags can resize it again.
+     *
+     * @param width a CSS width, or {@code null} to restore the default
+     */
+    public void setDesktopWidth(String width) {
+        if (width == null) {
+            getStyle().remove("--sheet-width");
+        } else {
+            getStyle().set("--sheet-width", width);
+        }
+        getStyle().remove("--sheet-resized-width");
+        // Dragging owns this property on the client, outside Flow's tracked style state.
+        getElement().executeJs("this.style.removeProperty('--sheet-resized-width');");
+    }
 
     /**
      * Sets the minimum panel width (in pixels) allowed while drag-resizing.
@@ -537,9 +564,9 @@ public class Sheet extends Div {
 
     /**
      * Sets the maximum panel width (in pixels) allowed while drag-resizing.
-     * Default: {@code 400} (M3 recommended maximum side sheet width).
+     * Default: {@code 0}, which allows resizing up to the viewport width.
      *
-     * @param maxWidthPx the maximum width in pixels (&gt; {@link #getMinResizeWidth()})
+     * @param maxWidthPx the maximum width in pixels, or {@code 0} for the viewport width
      */
     public void setMaxResizeWidth(int maxWidthPx) {
         this.maxWidthPx = maxWidthPx;
@@ -548,7 +575,7 @@ public class Sheet extends Div {
         }
     }
 
-    /** @return the maximum drag-resize width in pixels (default {@code 400}) */
+    /** @return the maximum drag-resize width in pixels, or {@code 0} for the viewport width */
     public int getMaxResizeWidth() { return maxWidthPx; }
 
     /**
@@ -706,6 +733,29 @@ public class Sheet extends Div {
     // Behaviour API
     // -----------------------------------------------------------------------
 
+    /**
+     * Sets whether closing the sheet requires an explicit action.
+     *
+     * <p>When modal (the default), backdrop clicks, swipe gestures, and browser back do not close
+     * the sheet. Use the close button or call {@link #close()} explicitly. When non-modal, these
+     * dismissal mechanisms are enabled according to their respective settings.</p>
+     *
+     * @param modal {@code true} to require an explicit close action
+     */
+    public void setModal(boolean modal) {
+        this.modal = modal;
+        getElement().setAttribute("data-modal", String.valueOf(modal));
+    }
+
+    /** @return {@code true} when an explicit close action is required (default) */
+    public boolean isModal() { return modal; }
+
+    /**
+     * Sets whether clicking the backdrop closes the sheet. Only applies when the sheet is
+     * non-modal; modal sheets always require an explicit close action.
+     *
+     * @param closeOnBackdropClick {@code true} to close on backdrop click when non-modal
+     */
     public void setCloseOnBackdropClick(boolean closeOnBackdropClick) {
         this.closeOnBackdropClick = closeOnBackdropClick;
     }
@@ -917,9 +967,9 @@ public class Sheet extends Div {
     public void setOnClose(Runnable onClose) { this.onCloseCallback = onClose; }
 
     /**
-     * Installs a guard asked before {@link #close()} closes the sheet (close button, backdrop, swipe, Escape).
-     * When it returns {@code false} the sheet stays open, so the owner can ask for confirmation first and call
-     * {@link #close()} again. Closing from the browser history is not guarded.
+     * Installs a guard asked before {@link #close()} closes the sheet. When it returns
+     * {@code false} the sheet stays open, so the owner can ask for confirmation first and call
+     * {@link #close()} again. Closing from browser history is not guarded.
      *
      * @param closeGuard the guard, {@code null} for none
      */

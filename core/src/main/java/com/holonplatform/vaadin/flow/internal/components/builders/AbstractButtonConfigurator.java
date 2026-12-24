@@ -32,7 +32,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import tools.jackson.databind.JsonNode;
 
 import java.util.Optional;
@@ -160,6 +160,12 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public IconConfigurator<C> iconConfigurator(Icon icon) {
+		return iconConfigurator((Component) icon);
+	}
+
+	@Override
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public IconConfigurator<C> iconConfigurator(Component icon) {
 		return new DefaultIconConfigurator(this, icon);
 	}
 
@@ -491,15 +497,17 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	}
 
     private C close() {
-		return icon(VaadinIcon.CLOSE.create())
+		return icon(LucideIcon.X.create())
 				.text("Close", "close.code")
 				.iconAfterText(false)
 				.tooltip("Close", "tooltip.close.code")
+				.styleName("btn--close h-dialog__close-btn")
+                .withFocusShortcutKey(Key.KEY_W, KeyModifier.CONTROL)
 				;
     }
 
 	private C cancel() {
-		return icon(VaadinIcon.CLOSE.create())
+		return icon(LucideIcon.X.create())
 				.text("Cancel", "cancel.code")
 				.iconAfterText(false)
 				.tooltip("Cancel", "tooltip.cancel.code")
@@ -507,7 +515,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
     }
 
 	private C reset() {
-		return icon(VaadinIcon.ERASER.create())
+		return icon(LucideIcon.ERASER.create())
 				.text("Reset", "reset.code")
 				.iconAfterText(false)
 				.tooltip("Reset", "tooltip.reset.code")
@@ -520,7 +528,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C newButton() {
-		return icon(VaadinIcon.PLUS.create())
+		return icon(LucideIcon.PLUS.create())
 				.text("New", "new.code")
 				.withFocusShortcutKey(Key.KEY_N, KeyModifier.CONTROL)
 				.tooltip("Create New Record", "tooltip.new.code")
@@ -533,7 +541,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C edit() {
-        return icon(VaadinIcon.EDIT.create())
+        return icon(LucideIcon.EDIT.create())
                 .text("Edit", "edit.code")
                 .iconAfterText(false)
                 .tooltip("Edit Record", "tooltip.edit.code");
@@ -546,7 +554,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C duplicate() {
-        return icon(VaadinIcon.COPY)
+        return icon(LucideIcon.COPY)
                 .text("Duplicate", "duplicate.code")
                 .tooltip("Create Duplicate Record", "tooltip.duplicate.code");
 	}
@@ -557,7 +565,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C export() {
-		return icon(VaadinIcon.DOWNLOAD.create())
+		return icon(LucideIcon.DOWNLOAD.create())
 				.text("Export", "export.code")
 				.tooltip("Export Records", "tooltip.export.code")
 				;
@@ -569,7 +577,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C importt() {
-		return icon(VaadinIcon.UPLOAD.create())
+		return icon(LucideIcon.UPLOAD.create())
 				.text("Import", "import.code")
 				.tooltip("Import Records", "tooltip.import.code")
 				;
@@ -581,21 +589,21 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	 * @return this configurator
 	 */
 	public C refresh() {
-		return icon(VaadinIcon.REFRESH.create())
+		return icon(LucideIcon.REFRESH_CW.create())
 				.text("Refresh", "refresh.code")
 				.tooltip("Refresh Records", "tooltip.refresh.code")
 				;
 	}
 
 	public C delete() {
-		return icon(VaadinIcon.TRASH.create())
+		return icon(LucideIcon.TRASH.create())
 				.text("Delete", "delete.code")
 				.tooltip("Delete Record(s)", "tooltip.delete.code")
 				.error();
 	}
 
 	public C save() {
-		return icon(VaadinIcon.CHECK.create())
+		return icon(LucideIcon.CHECK.create())
 				.text("Save", "save.code")
 				.tooltip("Save Record(s)", "tooltip.save.code")
 				.primary();

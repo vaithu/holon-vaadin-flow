@@ -14,7 +14,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
@@ -519,7 +519,7 @@ public final class CollaborationFormSupport<T> implements Serializable {
     private Button buildToggleButton() {
         Button btn = Components.button()
                 .text("Collaborate", "collab.collaborate")
-                .icon(VaadinIcon.USERS)
+                .icon(LucideIcon.USERS)
                 .tertiary()
                 .styleName(CLASS_INACTIVE)
                 .withClickListener(e -> toggle())
@@ -529,14 +529,14 @@ public final class CollaborationFormSupport<T> implements Serializable {
             boolean on = enabledSignal.get();
             if (on) {
                 btn.setText(LocalizationProvider.localize("Stop sharing", "collab.stop_sharing"));
-                btn.setIcon(VaadinIcon.USER.create());
+                btn.setIcon(LucideIcon.USER.create());
                 btn.removeThemeVariants(ButtonVariant.TERTIARY);
                 btn.addThemeVariants(ButtonVariant.PRIMARY);
                 btn.removeClassName(CLASS_INACTIVE);
                 btn.addClassName(CLASS_ACTIVE);
             } else {
                 btn.setText(LocalizationProvider.localize("Collaborate", "collab.collaborate"));
-                btn.setIcon(VaadinIcon.USERS.create());
+                btn.setIcon(LucideIcon.USERS.create());
                 btn.removeThemeVariants(ButtonVariant.PRIMARY);
                 btn.addThemeVariants(ButtonVariant.TERTIARY);
                 btn.removeClassName(CLASS_ACTIVE);

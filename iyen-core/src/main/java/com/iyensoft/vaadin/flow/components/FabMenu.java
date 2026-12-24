@@ -22,7 +22,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.shared.Registration;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 
@@ -59,16 +59,16 @@ import java.util.List;
  * <p>Visual styling lives in {@code fab-menu.css}; open-stack positioning is adjusted
  * client-side to keep actions within the viewport and ancestor scrollers.</p>
  *
- * <p>Preferred usage — via the {@link com.holonplatform.vaadin.flow.components.Components}
+ * <p>Preferred usage — via the {@link Components}
  * factory or the builder:</p>
  * <pre>{@code
- * FabMenu menu = Components.fabMenu(VaadinIcon.PLUS, Fab.Color.PRIMARY)
+ * FabMenu menu = Components.fabMenu(LucideIcon.PLUS, Fab.Color.PRIMARY)
  *     .position(Fab.Position.BOTTOM_END)
  *     .orientation(FabMenu.Orientation.VERTICAL)
  *     .labelPlacement(FabMenu.LabelPlacement.SIDE)
- *     .item(VaadinIcon.EDIT, "Compose", e -> compose())
- *     .item(VaadinIcon.CAMERA, "Photo", e -> takePhoto())
- *     .item(VaadinIcon.UPLOAD, "Attach", e -> attach())
+ *     .item(LucideIcon.EDIT, "Compose", e -> compose())
+ *     .item(LucideIcon.CAMERA, "Photo", e -> takePhoto())
+ *     .item(LucideIcon.UPLOAD, "Attach", e -> attach())
  *     .build();
  * }</pre>
  *
@@ -140,8 +140,8 @@ public class FabMenu extends Div {
         }
     }
 
-    private VaadinIcon closedIcon;
-    private VaadinIcon openIcon = VaadinIcon.CLOSE;
+    private LucideIcon closedIcon;
+    private LucideIcon openIcon = LucideIcon.X;
     private boolean open = false;
     private boolean backdrop = true;
     private Fab.Position currentPosition = Fab.Position.NONE;
@@ -154,10 +154,10 @@ public class FabMenu extends Div {
     // -----------------------------------------------------------------------
 
     /**
-     * Creates a FAB menu with a {@link VaadinIcon#PLUS} primary trigger.
+     * Creates a FAB menu with a {@link LucideIcon#PLUS} primary trigger.
      */
     public FabMenu() {
-        this(VaadinIcon.PLUS, Fab.Color.PRIMARY);
+        this(LucideIcon.PLUS, Fab.Color.PRIMARY);
     }
 
     /**
@@ -165,7 +165,7 @@ public class FabMenu extends Div {
      *
      * @param icon the trigger's closed-state icon (not null)
      */
-    public FabMenu(VaadinIcon icon) {
+    public FabMenu(LucideIcon icon) {
         this(icon, Fab.Color.PRIMARY);
     }
 
@@ -175,7 +175,7 @@ public class FabMenu extends Div {
      * @param icon  the trigger's closed-state icon (not null)
      * @param color the trigger (and default item) color scheme
      */
-    public FabMenu(VaadinIcon icon, Fab.Color color) {
+    public FabMenu(LucideIcon icon, Fab.Color color) {
         addClassName("fab-menu");
         this.closedIcon = icon;
 
@@ -193,7 +193,7 @@ public class FabMenu extends Div {
     // -----------------------------------------------------------------------
 
     /**
-     * Obtain a {@link FabMenuBuilder} with a {@link VaadinIcon#PLUS} primary trigger.
+     * Obtain a {@link FabMenuBuilder} with a {@link LucideIcon#PLUS} primary trigger.
      *
      * @return a new {@link FabMenuBuilder}
      */
@@ -207,7 +207,7 @@ public class FabMenu extends Div {
      * @param icon the trigger's closed-state icon (not null)
      * @return a new {@link FabMenuBuilder}
      */
-    public static FabMenuBuilder builder(VaadinIcon icon) {
+    public static FabMenuBuilder builder(LucideIcon icon) {
         return FabMenuBuilder.create(icon);
     }
 
@@ -218,7 +218,7 @@ public class FabMenu extends Div {
      * @param color the trigger (and default item) color scheme
      * @return a new {@link FabMenuBuilder}
      */
-    public static FabMenuBuilder builder(VaadinIcon icon, Fab.Color color) {
+    public static FabMenuBuilder builder(LucideIcon icon, Fab.Color color) {
         return FabMenuBuilder.create(icon, color);
     }
 
@@ -266,12 +266,12 @@ public class FabMenu extends Div {
 
     /**
      * Sets the trigger icons: shown when closed, and shown while the menu is open (typically a
-     * "close"/"X" icon). Defaults to the constructor icon and {@link VaadinIcon#CLOSE}.
+     * "close"/"X" icon). Defaults to the constructor icon and {@link LucideIcon}.
      *
      * @param closedIcon icon shown when the menu is closed (not null)
      * @param openIcon   icon shown when the menu is open (not null)
      */
-    public void setTriggerIcons(VaadinIcon closedIcon, VaadinIcon openIcon) {
+    public void setTriggerIcons(LucideIcon closedIcon, LucideIcon openIcon) {
         this.closedIcon = closedIcon;
         this.openIcon = openIcon;
         trigger.setIcon(open ? openIcon.create() : closedIcon.create());

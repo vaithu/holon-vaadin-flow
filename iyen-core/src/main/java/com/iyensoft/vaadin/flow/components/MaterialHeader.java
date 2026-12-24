@@ -18,7 +18,8 @@ import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 
 import java.util.ArrayList;
@@ -346,8 +347,15 @@ public class MaterialHeader extends Div implements HasTheme {
         return component instanceof Button button && menuLabel(button) != null;
     }
 
-    /** A copy of the button's icon (a component can only have one parent); only {@code Icon}s are supported. */
-    private static java.util.Optional<Icon> menuIcon(Button button) {
+    /** A copy of the button's icon, since a component can only have one parent. */
+    private static java.util.Optional<Component> menuIcon(Button button) {
+        if (button.getIcon() instanceof SvgIcon source && source.getSrc() != null) {
+            SvgIcon copy = new SvgIcon(source.getSrc());
+            if (source.getSymbol() != null) {
+                copy.setSymbol(source.getSymbol());
+            }
+            return java.util.Optional.of(copy);
+        }
         if (button.getIcon() instanceof Icon source) {
             Icon copy = new Icon();
             String name = source.getElement().getAttribute("icon");
@@ -384,7 +392,7 @@ public class MaterialHeader extends Div implements HasTheme {
         if (overflowMenu != null) {
             return;
         }
-        overflowButton = new Button(VaadinIcon.ELLIPSIS_V.create());
+        overflowButton = new Button(LucideIcon.ELLIPSIS_VERTICAL.create());
         overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
         overflowButton.addClassName("material-header__overflow");
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_header.more_actions_aria"));

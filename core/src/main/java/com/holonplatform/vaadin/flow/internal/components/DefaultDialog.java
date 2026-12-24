@@ -20,7 +20,6 @@ import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
-import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.DialogConfigurator;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -31,7 +30,6 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -123,12 +121,9 @@ public class DefaultDialog extends Dialog {
 
         // Close button lives in the header slot, after the title text, and is pushed to the
         // end of the flex row by CSS. It is attached only while it is shown.
-        this.closeButton = ButtonBuilder.create()
-                .icon(VaadinIcon.CLOSE)
-                .styleName("h-dialog__close-btn")
-                .ariaLabel(LocalizationProvider.localize("Close", "dialog.close_aria"))
-                .withClickListener(e -> attemptClose())
-                .build();
+        this.closeButton = CoreUIUtils.createCloseButton();
+        this.closeButton.setAriaLabel(LocalizationProvider.localize("Close", "dialog.close_aria"));
+        this.closeButton.addClickListener(e -> attemptClose());
         getHeader().add(this.closeButton);
         // Scrollable body content area
         this.body = CoreUIUtils.div("h-dialog__body");

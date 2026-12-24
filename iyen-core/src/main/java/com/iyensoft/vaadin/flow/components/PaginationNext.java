@@ -20,8 +20,8 @@ import java.io.Serial;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
@@ -32,7 +32,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * &lt;div class="pagination__next [pagination__link--disabled]"
  *      aria-label="Go to next page"&gt;
  *   &lt;span class="pagination__nav-label"&gt;Next&lt;/span&gt;
- *   &lt;vaadin-icon class="pagination__nav-icon" icon="vaadin:chevron-right"&gt;&lt;/vaadin-icon&gt;
+ *   &lt;vaadin-icon class="pagination__nav-icon" src="assets/lucide/chevron-right.svg"&gt;&lt;/vaadin-icon&gt;
  * &lt;/div&gt;
  * </pre>
  *
@@ -61,7 +61,7 @@ public class PaginationNext extends Div {
                 .styleName("pagination__nav-label").build();
         add(label);
 
-        Icon chevron = new Icon(VaadinIcon.CHEVRON_RIGHT);
+        SvgIcon chevron = LucideIcon.CHEVRON_RIGHT.create();
         chevron.addClassName("pagination__nav-icon");
         chevron.getElement().setAttribute("aria-hidden", "true");
         add(chevron);

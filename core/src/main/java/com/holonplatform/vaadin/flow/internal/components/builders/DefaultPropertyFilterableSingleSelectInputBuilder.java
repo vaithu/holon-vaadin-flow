@@ -700,6 +700,24 @@ public class DefaultPropertyFilterableSingleSelectInputBuilder<T> extends Abstra
 		return this;
 	}
 
+	@Override
+	public PropertyFilterableSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyFilterableSingleSelectInputBuilder<T> helperText(String helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyFilterableSingleSelectInputBuilder<T> helperComponent(Component component) {
+		builder.helperComponent(component);
+		return this;
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * 
@@ -1346,6 +1364,24 @@ public class DefaultPropertyFilterableSingleSelectInputBuilder<T> extends Abstra
 		@Override
 		public ValidatablePropertyFilterableSingleSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyFilterableSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyFilterableSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyFilterableSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -2158,6 +2194,24 @@ public class DefaultPropertyFilterableSingleSelectInputBuilder<T> extends Abstra
 			return this;
 		}
 
+		@Override
+		public DatastorePropertyFilterableSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyFilterableSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyFilterableSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -2903,6 +2957,24 @@ public class DefaultPropertyFilterableSingleSelectInputBuilder<T> extends Abstra
 		@Override
 		public ValidatableDatastorePropertyFilterableSingleSelectInputBuilder<T> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyFilterableSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyFilterableSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyFilterableSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 

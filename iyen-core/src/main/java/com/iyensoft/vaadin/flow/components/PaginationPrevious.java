@@ -20,8 +20,8 @@ import java.io.Serial;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 /**
@@ -31,7 +31,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * <pre>
  * &lt;div class="pagination__previous [pagination__link--disabled]"
  *      aria-label="Go to previous page"&gt;
- *   &lt;vaadin-icon class="pagination__nav-icon" icon="vaadin:chevron-left"&gt;&lt;/vaadin-icon&gt;
+ *   &lt;vaadin-icon class="pagination__nav-icon" src="assets/lucide/chevron-left.svg"&gt;&lt;/vaadin-icon&gt;
  *   &lt;span class="pagination__nav-label"&gt;Previous&lt;/span&gt;
  * &lt;/div&gt;
  * </pre>
@@ -56,7 +56,7 @@ public class PaginationPrevious extends Div {
                 LocalizationProvider.localize("Go to previous page", "pagination.previous_aria"));
         getElement().setAttribute("tabindex", "0");
 
-        Icon chevron = new Icon(VaadinIcon.CHEVRON_LEFT);
+        SvgIcon chevron = LucideIcon.CHEVRON_LEFT.create();
         chevron.addClassName("pagination__nav-icon");
         chevron.getElement().setAttribute("aria-hidden", "true");
         add(chevron);

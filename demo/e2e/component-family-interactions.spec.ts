@@ -75,7 +75,7 @@ for (const platform of platforms) {
         // Allow floating-point noise in Chromium's CSS-pixel geometry.
         expect(closeBounds.height).toBeGreaterThanOrEqual(44 - 0.001);
         expect(closeBounds.width).toBeGreaterThanOrEqual(44 - 0.001);
-        await expect(page.locator('vaadin-notification-card[theme~="n-error"] vaadin-icon[icon="vaadin:exclamation-circle"]')).toHaveCount(1);
+        await expect(page.locator('vaadin-notification-card[theme~="n-error"] vaadin-icon[src$="/lucide/circle-alert.svg"]')).toHaveCount(1);
         await expect(page.locator('vaadin-notification').last()).toHaveJSProperty('duration', 0);
         await expect(page.locator('vaadin-notification-card')).toHaveScreenshot(`save-error-${platform.name}-${width}.png`,
           { animations: 'disabled', maxDiffPixelRatio: 0.01 });
@@ -84,11 +84,11 @@ for (const platform of platforms) {
         await expect(error).toHaveCount(0);
         await page.getByRole('button', { name: 'Preview save warning', exact: true }).click();
         await expect(page.getByText('Review the customer details before saving.', { exact: true })).toBeVisible();
-        await expect(page.locator('vaadin-notification-card[theme~="n-warning"] vaadin-icon[icon="vaadin:warning"]')).toHaveCount(1);
+        await expect(page.locator('vaadin-notification-card[theme~="n-warning"] vaadin-icon[src$="/lucide/triangle-alert.svg"]')).toHaveCount(1);
         await close.click();
         await page.getByRole('button', { name: 'Preview saved notification', exact: true }).click();
         await expect(page.getByText('Customer saved', { exact: true })).toBeVisible();
-        await expect(page.locator('vaadin-notification-card[theme~="n-success"] vaadin-icon[icon="vaadin:check-circle"]')).toHaveCount(1);
+        await expect(page.locator('vaadin-notification-card[theme~="n-success"] vaadin-icon[src$="/lucide/check-circle.svg"]')).toHaveCount(1);
       });
 
       test('avatar uploads reject invalid files, recover and reset without hidden feedback', async ({ page }) => {
@@ -288,6 +288,18 @@ test('desktop confirmation dialog keeps declared actions and omits unused contro
     { animations: 'disabled', maxDiffPixelRatio: 0.01 });
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(dialog).not.toBeVisible();
+});
+
+test('warning confirmation action uses the warning fill', async ({ page }) => {
+  await page.goto('/alert-dialog');
+  await page.getByRole('button', { name: 'Open Warning', exact: true }).click();
+  const action = page.locator('.alert-dialog__action--warning');
+  await expect(action).toBeVisible();
+  const colors = await action.evaluate(el => ({
+    buttonBackground: getComputedStyle(el).getPropertyValue('--vaadin-button-background').trim(),
+    warningBackground: getComputedStyle(el).getPropertyValue('--warn').trim()
+  }));
+  expect(colors.buttonBackground).toBe(colors.warningBackground);
 });
 
 test('desktop feedback preserves form controls and distinguishes failed saves', async ({ page }) => {

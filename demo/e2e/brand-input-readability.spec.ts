@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const brands = ['acme', 'agentpay', 'enterprise', 'finexy', 'gradient', 'inter',
-  'lime', 'payvora', 'premium-blue', 'tailadmin', 'velora'];
+const brands = ['acme', 'agentpay', 'finexy', 'lime', 'payvora'];
 
 for (const brand of brands) {
   for (const scheme of ['light', 'dark']) {

@@ -122,8 +122,8 @@ complete stylesheet: root tokens (including the framework's `--surface-*`, `--te
 palette) and component-scoped rules. Apply persists the stylesheet name; Revert and Escape restore the
 previous preset. Random themes use Aura inputs over the shared common baseline instead.
 
-Keep brand values in the brand file, not in Java or per-entity CSS. `brand-aura-tailadmin.css` demonstrates
-the shared `--sidebar-*`, `--shell-search-*`, `--grid-header-*`, `--grid-body-*`, `--grid-search-*` and
+Keep brand values in the brand file, not in Java or per-entity CSS. Brand presets use shared
+`--sidebar-*`, `--shell-search-*`, `--grid-header-*`, `--grid-body-*`, `--grid-search-*` and
 `--entity-list-*` hooks for shell geometry, navigation states, table density and controls.
 Light/Dark remains a separate user choice; presets must not pin the content's color scheme.
 
@@ -131,13 +131,8 @@ Form inputs share readable 1px boundaries in `brand-aura-common.css`: neutral at
 stronger on hover, scheme-adjusted brand colour on focus, and error colour when invalid.
 These rules exclude app-bar and sidebar searches and preserve readonly/disabled behaviour.
 Surface aliases must not reference a Vaadin background token that refers back to them.
-`demo/e2e/brand-input-readability.spec.ts` checks all 11 presets in light and dark modes,
+`demo/e2e/brand-input-readability.spec.ts` checks five presets in light and dark modes,
 including a minimum 3:1 boundary-to-field contrast in each interactive state.
-
-`brand-aura-velora.css` is the teal, soft-surface preset inspired by the hospital reference. It keeps existing
-layouts and uses Aura inputs plus the shell palette bridge. Its explicitly scoped desktop extension adds
-the misted canvas and dark-teal app bar; switching presets removes those effects. Select **Velora** in
-**Appearance > Themes** to preview it, then Apply or Revert.
 
 `brand-aura-payvora.css` is the grey-canvas, lime-green, black-control preset (Inter, pill buttons). Popups
 take their round look from the optional `--dialog-*` tokens read by `h-dialog.css`.

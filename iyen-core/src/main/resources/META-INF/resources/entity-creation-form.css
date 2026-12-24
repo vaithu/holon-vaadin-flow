@@ -40,7 +40,7 @@
    onto ".d-body" usages elsewhere in the app. */
 .ecf .d-body {
   width: 100%;
-  padding-bottom: 88px; /* reserve space for the fixed desktop sticky action bar */
+  padding: var(--app-space-m) var(--app-space-m) 88px; /* reserve space for the fixed desktop sticky action bar */
 }
 
 /* Mobile: StickyActionBar switches to position: static (a normal in-flow block,

@@ -19,7 +19,7 @@ import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -91,12 +91,12 @@ public final class SupplierDetailView extends EntityDetailView<Supplier> {
                     return terms.addItem(orders);
                 })
                 // the ellipsis menu of the header (and of the phone top bar): the same entries as the table's actions column
-                .action(ActionType.MENU, "Put on hold", VaadinIcon.PAUSE, Supplier::active, service::putOnHold)
-                .action(ActionType.MENU, "Reactivate", VaadinIcon.PLAY, s -> s.onHold() || s.blocked(),
+                .action(ActionType.MENU, "Put on hold", LucideIcon.PAUSE, Supplier::active, service::putOnHold)
+                .action(ActionType.MENU, "Reactivate", LucideIcon.PLAY, s -> s.onHold() || s.blocked(),
                         service::reactivate)
-                .action(ActionType.DESTRUCTIVE_MENU, "Block", VaadinIcon.BAN, s -> !s.blocked(), service::block)
-                .on(PhoneDetailPresentation.<Supplier>builder().tile(VaadinIcon.FILE_TEXT, "New invoice", s -> UI.getCurrent().navigate(InvoicesNewView.class)).build())
-                .action(ActionType.PRIMARY, "New invoice", VaadinIcon.FILE_TEXT,
+                .action(ActionType.DESTRUCTIVE_MENU, "Block", LucideIcon.BAN, s -> !s.blocked(), service::block)
+                .on(PhoneDetailPresentation.<Supplier>builder().tile(LucideIcon.FILE_TEXT, "New invoice", s -> UI.getCurrent().navigate(InvoicesNewView.class)).build())
+                .action(ActionType.PRIMARY, "New invoice", LucideIcon.FILE_TEXT,
                         s -> UI.getCurrent().navigate(InvoicesNewView.class));
     }
 

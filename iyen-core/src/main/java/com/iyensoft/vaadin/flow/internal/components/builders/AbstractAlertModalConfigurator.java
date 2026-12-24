@@ -15,7 +15,6 @@ import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
@@ -34,7 +33,7 @@ public abstract class AbstractAlertModalConfigurator<C extends AlertModalConfigu
     }
 
     @Override public C variant(Alert.Variant variant) { getComponent().setVariant(variant); return getConfigurator(); }
-    @Override public C icon(Icon icon) { getComponent().setIcon(icon); return getConfigurator(); }
+    @Override public C icon(Component icon) { getComponent().setIcon(icon); return getConfigurator(); }
     @Override public C clearIcon() { getComponent().clearIcon(); return getConfigurator(); }
     @Override public C title(AlertTitle title) { getComponent().setTitle(title); return getConfigurator(); }
     @Override public C title(String text) { getComponent().setTitle(text); return getConfigurator(); }

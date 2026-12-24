@@ -5,7 +5,7 @@ import com.iyensoft.vaadin.flow.components.Empty;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -101,7 +101,7 @@ class TestEmptyBuilder {
         @Test
         void icon_vaadinIcon_setsIcon() {
             Empty empty = EmptyBuilder.create()
-                    .icon(new Icon(VaadinIcon.INBOX))
+                    .icon(LucideIcon.INBOX.create())
                     .build();
             assertNotNull(empty);
         }
@@ -117,7 +117,7 @@ class TestEmptyBuilder {
         @Test
         void clearIcon_removesIcon() {
             Empty empty = EmptyBuilder.create()
-                    .icon(new Icon(VaadinIcon.INBOX))
+                    .icon(LucideIcon.INBOX.create())
                     .clearIcon()
                     .build();
             assertNotNull(empty);
@@ -164,7 +164,7 @@ class TestEmptyBuilder {
     @Test
     void fluent_chain_fullExample() {
         Empty empty = EmptyBuilder.create()
-                .icon(new Icon(VaadinIcon.INBOX))
+                .icon(LucideIcon.INBOX.create())
                 .title("No results found")
                 .description("Try adjusting your search or filter.")
                 .action(new Span("Clear filters"))

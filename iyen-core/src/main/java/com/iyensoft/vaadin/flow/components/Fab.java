@@ -20,7 +20,7 @@ import com.iyensoft.vaadin.flow.components.builders.FabConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.io.Serial;
 
@@ -56,13 +56,13 @@ import java.io.Serial;
  * factory or the builder:</p>
  * <pre>{@code
  * // Simplest — surface FAB, default size, docked bottom-end
- * Fab fab = Fab.builder(VaadinIcon.PLUS)
+ * Fab fab = Fab.builder(LucideIcon.PLUS)
  *     .position(Fab.Position.BOTTOM_END)
  *     .onClick(e -> createNewItem())
  *     .build();
  *
  * // Primary, large, extended with a label
- * Fab compose = Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY)
+ * Fab compose = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY)
  *     .size(Fab.Size.LARGE)
  *     .extended("Compose")
  *     .position(Fab.Position.BOTTOM_END)
@@ -184,10 +184,10 @@ public class Fab extends Button {
     // -----------------------------------------------------------------------
 
     /**
-     * Creates a default-size, surface-colored, icon-only FAB with a {@link VaadinIcon#PLUS} icon.
+     * Creates a default-size, surface-colored, icon-only FAB with a {@link LucideIcon#PLUS} icon.
      */
     public Fab() {
-        this(VaadinIcon.PLUS.create(), Color.SURFACE);
+        this(LucideIcon.PLUS.create(), Color.SURFACE);
     }
 
     /**
@@ -195,7 +195,7 @@ public class Fab extends Button {
      *
      * @param icon the icon to display (not null)
      */
-    public Fab(VaadinIcon icon) {
+    public Fab(LucideIcon icon) {
         this(icon.create(), Color.SURFACE);
     }
 
@@ -205,7 +205,7 @@ public class Fab extends Button {
      * @param icon  the icon to display (not null)
      * @param color the color scheme ({@code null} = {@link Color#SURFACE})
      */
-    public Fab(VaadinIcon icon, Color color) {
+    public Fab(LucideIcon icon, Color color) {
         this(icon.create(), color);
     }
 
@@ -231,7 +231,7 @@ public class Fab extends Button {
 
     /**
      * Obtain a {@link FabBuilder} for a default surface FAB with no icon pre-set
-     * ({@link VaadinIcon#PLUS} is used until changed).
+     * ({@link LucideIcon#PLUS} is used until changed).
      *
      * @return a new {@link FabBuilder}
      */
@@ -245,7 +245,7 @@ public class Fab extends Button {
      * @param icon the icon to display (not null)
      * @return a new {@link FabBuilder}
      */
-    public static FabBuilder builder(VaadinIcon icon) {
+    public static FabBuilder builder(LucideIcon icon) {
         return FabBuilder.create(icon);
     }
 
@@ -253,7 +253,7 @@ public class Fab extends Button {
      * Obtain a {@link FabBuilder} pre-configured with icon and color.
      *
      * <pre>{@code
-     * Fab fab = Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY)
+     * Fab fab = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY)
      *     .size(Fab.Size.LARGE)
      *     .build();
      * }</pre>
@@ -262,7 +262,7 @@ public class Fab extends Button {
      * @param color the color scheme ({@code null} = {@link Color#SURFACE})
      * @return a new {@link FabBuilder}
      */
-    public static FabBuilder builder(VaadinIcon icon, Color color) {
+    public static FabBuilder builder(LucideIcon icon, Color color) {
         return FabBuilder.create(icon, color);
     }
 

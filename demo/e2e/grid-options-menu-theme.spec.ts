@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const brands = ['acme', 'agentpay', 'enterprise', 'finexy', 'gradient', 'inter', 'lime', 'payvora',
-  'premium-blue', 'tailadmin', 'velora'];
+const brands = ['acme', 'agentpay', 'finexy', 'lime', 'payvora'];
 
 for (const brand of brands) {
   for (const scheme of ['light', 'dark', 'mixed']) {
@@ -11,7 +10,7 @@ for (const brand of brands) {
         localStorage.setItem('vaadin-theme', scheme);
       }, { brand, scheme });
       await page.goto('/crm-customers?as=admin');
-      await page.locator('.grid-toolbar vaadin-icon[icon="vaadin:cog"]:visible').first().click();
+      await page.locator('.grid-toolbar vaadin-icon[src$="/lucide/cog.svg"]:visible').first().click();
       const refresh = page.getByRole('menuitem', { name: 'Refresh' });
       await expect(refresh).toBeVisible();
       const contrast = (part: string) => refresh.evaluate((item, { base, part }) => {

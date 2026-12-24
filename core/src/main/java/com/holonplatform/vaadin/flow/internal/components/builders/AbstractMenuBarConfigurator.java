@@ -28,6 +28,7 @@ import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.shared.HasTooltip;
@@ -159,7 +160,7 @@ public abstract class AbstractMenuBarConfigurator<C extends MenuBarConfigurator<
     }
 
     @Override
-    public C withMenuItem(Icon icon, String text, MenuItemClickListener clickEventListener) {
+    public C withMenuItem(SvgIcon icon, String text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
         MenuItem item = instance.addItem(icon);
@@ -171,7 +172,7 @@ public abstract class AbstractMenuBarConfigurator<C extends MenuBarConfigurator<
     }
 
     @Override
-    public C withMenuItem(Icon icon, Localizable text, MenuItemClickListener clickEventListener) {
+    public C withMenuItem(SvgIcon icon, Localizable text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
         MenuItem item = instance.addItem(icon);

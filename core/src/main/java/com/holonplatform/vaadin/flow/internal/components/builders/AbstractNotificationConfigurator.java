@@ -9,7 +9,7 @@ import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.shared.HasTooltip;
@@ -164,7 +164,7 @@ public abstract class AbstractNotificationConfigurator<C extends NotificationCon
     }
 
     @Override
-    public C icon(VaadinIcon icon) {
+    public C icon(LucideIcon icon) {
         getComponent().addComponentAsFirst(icon.create());
         return getConfigurator();
     }
@@ -177,7 +177,7 @@ public abstract class AbstractNotificationConfigurator<C extends NotificationCon
 
     private Button createCloseBtn() {
         final Button closeButton = ButtonBuilder.create()
-                .icon(new Icon("vaadin", "close"))
+                .icon(LucideIcon.X)
                 .styleName("btn--tertiary-inline")
                 .styleName("notification__close-btn")
                 .ariaLabel(LocalizationProvider.localize("Close", "notification.close_aria"))

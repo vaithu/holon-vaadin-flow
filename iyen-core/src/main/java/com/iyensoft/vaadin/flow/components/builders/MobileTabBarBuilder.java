@@ -18,7 +18,7 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMobileTabBarBuilder;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Builder to create a bottom tab bar for standalone mobile screens. Inside an {@code AppLayout} the shell's own bar is
@@ -38,7 +38,7 @@ public interface MobileTabBarBuilder {
      * @param onClick the click action, may be {@code null}
      * @return this
      */
-    MobileTabBarBuilder tab(VaadinIcon icon, String label, boolean active, Runnable onClick);
+    MobileTabBarBuilder tab(LucideIcon icon, String label, boolean active, Runnable onClick);
 
     /**
      * Adds a tab with a localizable label.
@@ -48,7 +48,7 @@ public interface MobileTabBarBuilder {
      * @param onClick the click action, may be {@code null}
      * @return this
      */
-    MobileTabBarBuilder tab(VaadinIcon icon, Localizable label, boolean active, Runnable onClick);
+    MobileTabBarBuilder tab(LucideIcon icon, Localizable label, boolean active, Runnable onClick);
 
     /**
      * Builds the tab bar.

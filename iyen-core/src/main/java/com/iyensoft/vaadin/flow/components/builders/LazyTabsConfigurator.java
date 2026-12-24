@@ -3,13 +3,12 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.*;
 import com.holonplatform.vaadin.flow.components.builders.DeferrableLocalizationConfigurator;
+import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultLazyTabsConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.ScrollIntoViewOption;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabVariant;
 import com.vaadin.flow.component.tabs.Tabs;
@@ -56,19 +55,19 @@ public interface LazyTabsConfigurator<C extends LazyTabsConfigurator<C>>
      * @return this configurator
      */
     C withEagerTabContents(String label, Div contents);
-    C withEagerTab(String label, Icon icon, Component component);
+    C withEagerTab(String label, Component icon, Component component);
     C withEagerTab(String label, int counter, Component component);
     C withEagerTab(String label, int counter, TabVariant tabVariant, Component component);
-    C withEagerTab(String label, Icon icon, TabVariant tabVariant, Component component);
+    C withEagerTab(String label, Component icon, TabVariant tabVariant, Component component);
     C withEagerTab(Tab tab, Component component);
 
     // ── Eager tabs (Localizable i18n label) ──────────────────────────────────
 
     C withEagerTab(Localizable label, Component component);
-    C withEagerTab(Localizable label, Icon icon, Component component);
+    C withEagerTab(Localizable label, Component icon, Component component);
     C withEagerTab(Localizable label, int counter, Component component);
     C withEagerTab(Localizable label, int counter, TabVariant tabVariant, Component component);
-    C withEagerTab(Localizable label, Icon icon, TabVariant tabVariant, Component component);
+    C withEagerTab(Localizable label, Component icon, TabVariant tabVariant, Component component);
 
     // ── Lazy tabs (String label) ──────────────────────────────────────────────
 
@@ -83,19 +82,19 @@ public interface LazyTabsConfigurator<C extends LazyTabsConfigurator<C>>
      */
     C withLazyTabContents(String label, Supplier<Div> factory);
     C withLazyTabContents(String label, int counter, Supplier<Div> factory);
-    C withLazyTab(String label, Icon icon, Supplier<Component> factory);
+    C withLazyTab(String label, Component icon, Supplier<Component> factory);
     C withLazyTab(String label, int counter, Supplier<Component> factory);
-    C withLazyTab(String label, Icon icon, TabVariant tabVariant, Supplier<Component> factory);
+    C withLazyTab(String label, Component icon, TabVariant tabVariant, Supplier<Component> factory);
     C withLazyTab(String label, int counter, TabVariant tabVariant, Supplier<Component> factory);
     C withLazyTab(Tab tab, Supplier<Component> factory);
 
     // ── Lazy tabs (Localizable i18n label) ───────────────────────────────────
 
     C withLazyTab(Localizable label, Supplier<Component> factory);
-    C withLazyTab(Localizable label, Icon icon, Supplier<Component> factory);
+    C withLazyTab(Localizable label, Component icon, Supplier<Component> factory);
     C withLazyTab(Localizable label, int counter, Supplier<Component> factory);
     C withLazyTab(Localizable label, int counter, TabVariant tabVariant, Supplier<Component> factory);
-    C withLazyTab(Localizable label, Icon icon, TabVariant tabVariant, Supplier<Component> factory);
+    C withLazyTab(Localizable label, Component icon, TabVariant tabVariant, Supplier<Component> factory);
 
     // ── Selection-driven counters ────────────────────────────────────────────
 
@@ -150,9 +149,8 @@ public interface LazyTabsConfigurator<C extends LazyTabsConfigurator<C>>
     Tabs getTabs();
 
     /**
-     * Assembles a side-by-side {@link HorizontalLayout} with the tab bar on the left
-     * and the content area on the right. Equivalent to the manual
-     * {@code new HorizontalLayout(getTabs(), getContentContainer())} pattern.
+     * Assembles a side-by-side {@link Layout} with the tab bar on the left
+     * and the content area on the right.
      *
      * <pre>{@code
      * var sidebar = LazyTabsConfigurator.configure(new VerticalLayout())
@@ -163,7 +161,7 @@ public interface LazyTabsConfigurator<C extends LazyTabsConfigurator<C>>
      *     .buildHorizontal();   // ← tabs left, content right
      * }</pre>
      */
-    HorizontalLayout buildHorizontal();
+    Layout buildHorizontal();
 
     /**
      * Attaches the configurator to an existing {@link Tabs} shell.

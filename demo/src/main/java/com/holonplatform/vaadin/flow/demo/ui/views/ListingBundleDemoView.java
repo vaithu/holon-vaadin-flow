@@ -15,7 +15,7 @@ import com.iyensoft.vaadin.flow.components.Empty;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -369,7 +369,7 @@ public class ListingBundleDemoView extends Div {
 
                 // Custom empty state:
                 // .emptyState(Empty.builder()
-                //     .icon(new Icon(VaadinIcon.ARCHIVE))
+                //     .icon(LucideIcon.ARCHIVE.create())
                 //     .title("No products yet")
                 //     .description("Add your first product to get started.")
                 //     .action(new Button("Add product", e -> navigator.navigateTo(AddView.class)))
@@ -395,12 +395,12 @@ public class ListingBundleDemoView extends Div {
                         ? Stream.empty()                                                    // empty dataset
                         : productService.fetch(q.getOffset(), q.getLimit(), text))          // real search
                 .emptyState(Empty.builder()
-                        .icon(new com.vaadin.flow.component.icon.Icon(VaadinIcon.INBOX))
+                        .icon(LucideIcon.INBOX.create())
                         .title("No items")
                         .description("The product catalogue is currently empty. Add your first product to get started.")
                         .build())
                 .noResultsState(Empty.builder()
-                        .icon(new com.vaadin.flow.component.icon.Icon(VaadinIcon.SEARCH))
+                        .icon(LucideIcon.SEARCH.create())
                         .title("No results found")
                         .description("No products match your search. Try different keywords or clear the search field.")
                         .build())
@@ -418,13 +418,13 @@ public class ListingBundleDemoView extends Div {
                             : productService.fetch(q.getOffset(), q.getLimit(), text))  // may trigger noResultsState
                     // Shown when dataset is empty and NO search/filter is active:
                     .emptyState(Empty.builder()
-                            .icon(new Icon(VaadinIcon.INBOX))
+                            .icon(LucideIcon.INBOX.create())
                             .title("No items")
                             .description("The product catalogue is currently empty.")
                             .build())
                     // Shown when search/filter is active but yields zero records:
                     .noResultsState(Empty.builder()
-                            .icon(new Icon(VaadinIcon.SEARCH))
+                            .icon(LucideIcon.SEARCH.create())
                             .title("No results found")
                             .description("No products match your search. Try different keywords.")
                             .build())

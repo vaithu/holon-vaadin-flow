@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.test;
 
 import com.holonplatform.vaadin.flow.components.MultiSelect;
 import com.holonplatform.vaadin.flow.components.builders.OptionsMultiSelectConfigurator;
+import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +29,15 @@ class TestOptionsMultiSelectInputBuilder {
                 .label("Hobbies")
                 .build();
         assertNotNull(select);
+    }
+
+    @Test
+    void helperText_setsHelperText() {
+        MultiSelect<String> select = OptionsMultiSelectConfigurator.<String>create(String.class)
+                .helperText("Choose one or more options")
+                .build();
+
+        assertEquals("Choose one or more options", ((CheckboxGroup<?>) select.getComponent()).getHelperText());
     }
 
     @Test

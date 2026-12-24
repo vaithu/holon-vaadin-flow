@@ -21,6 +21,31 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DefaultListingBundleBuilderTest {
 
+	@Test
+	void listingBundle_fillsAvailableHeight() {
+		ListingBundle<Person> bundle = Components.listing(Person.class).build();
+
+		assertThat(bundle.getStyle().get("height")).isEqualTo("100%");
+	}
+
+	@Test
+	void autoWidth_configuresColumnsByKey() {
+		var bundle = Components.listing(Person.class).columns("firstName", "lastName").build();
+		var firstName = bundle.grid().getColumnByKey("firstName");
+		var lastName = bundle.grid().getColumnByKey("lastName");
+
+		assertThat(bundle.autoWidth("firstName")).isSameAs(bundle);
+		assertThat(firstName.isAutoWidth()).isTrue();
+		assertThat(bundle.autoWidth("lastName", false)).isSameAs(bundle);
+		assertThat(lastName.isAutoWidth()).isFalse();
+		assertThat(bundle.columnsAutoWidth()).isSameAs(bundle);
+		assertThat(firstName.isAutoWidth()).isTrue();
+		assertThat(lastName.isAutoWidth()).isTrue();
+		assertThatThrownBy(() -> bundle.autoWidth("unknown"))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("Unknown listing column: unknown");
+	}
+
 	/**
 	 * When autoCreateColumns=false, columns() is a query-projection hint only.
 	 * No grid columns are created even if explicit column names are provided.

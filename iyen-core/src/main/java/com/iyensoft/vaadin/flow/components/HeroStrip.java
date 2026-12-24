@@ -42,7 +42,7 @@ import java.util.List;
  * <pre>{@code
  * Components.heroStrip()
  *     .variant(HeroStrip.Variant.INFO)
- *     .header(h -> h.thumbIcon(VaadinIcon.BUILDING.create())
+ *     .header(h -> h.thumbIcon(LucideIcon.BUILDING.create())
  *         .ribbon("T1")
  *         .name("Helix Robotics SE")
  *         .starred(true)

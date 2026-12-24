@@ -2,6 +2,7 @@ package com.holonplatform.vaadin.flow.test;
 
 import com.holonplatform.vaadin.flow.components.SingleSelect;
 import com.holonplatform.vaadin.flow.components.builders.FilterableSingleSelectConfigurator;
+import com.vaadin.flow.component.combobox.ComboBox;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +37,15 @@ class TestFilterableSingleSelectInputBuilder {
                 .placeholder("Search...")
                 .build();
         assertNotNull(select);
+    }
+
+    @Test
+    void helperText_setsHelperText() {
+        SingleSelect<String> select = FilterableSingleSelectConfigurator.<String>create(String.class)
+                .helperText("Choose an option")
+                .build();
+
+        assertEquals("Choose an option", ((ComboBox<?>) select.getComponent()).getHelperText());
     }
 
     @Test

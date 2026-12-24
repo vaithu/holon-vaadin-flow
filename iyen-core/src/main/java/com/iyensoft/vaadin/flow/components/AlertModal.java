@@ -21,7 +21,6 @@ import com.iyensoft.vaadin.flow.components.builders.AlertModalBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.icon.Icon;
 
 /**
  * Modal alert notification  a {@link Dialog} overlay wrapping an {@link Alert}.
@@ -38,7 +37,7 @@ import com.vaadin.flow.component.icon.Icon;
  * <pre>
  * AlertModal  (Dialog overlay)
  *  Alert
- *        Icon            (optional  {@link #setIcon(Icon)})
+ *        Icon            (optional  {@link #setIcon(Component)})
  *        AlertTitle      ({@link #setTitle(String)} / {@link #setTitle(Localizable)})
  *        AlertDescription({@link #setDescription(String)})
  *       AlertAction     ({@link #setAction(Component...)})
@@ -146,7 +145,7 @@ public class AlertModal extends Dialog {
     // Icon
     // -----------------------------------------------------------------------
 
-    public void setIcon(Icon icon) { inner.setIcon(icon); }
+    public void setIcon(Component icon) { inner.setIcon(icon); }
 
     public void clearIcon() { inner.clearIcon(); }
 

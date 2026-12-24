@@ -10,7 +10,7 @@ test('Appearance keeps its card grid after assignment picker styles load', async
   await page.goto('/new-customer-crm');
   await expect(page.locator('.ecf')).toBeVisible();
   await page.locator('vaadin-button')
-    .filter({ has: page.locator('vaadin-icon[icon="vaadin:adjust"]') }).click();
+    .filter({ has: page.locator('vaadin-icon[src$="/lucide/palette.svg"]') }).click();
   await page.getByRole('menuitem', { name: 'Appearance', exact: true }).click();
   const picker = page.locator('.appearance-picker');
   await expect(picker).toBeVisible();

@@ -18,7 +18,7 @@ import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.router.PageTitle;
@@ -749,7 +749,7 @@ public class EntityFormPanelDemoView extends Div {
         var result = resultSpan();
 
         var openBtn = new Button("Open Create Employee Dialog",
-                VaadinIcon.PLUS_CIRCLE.create());
+                LucideIcon.PLUS_CIRCLE.create());
         openBtn.addClickListener(e -> {
             var dialog = new Dialog();
             dialog.setHeaderTitle("Create Employee");
@@ -978,7 +978,7 @@ public class EntityFormPanelDemoView extends Div {
                 .noFooter()
                 .build();
 
-        var nextBtn = new Button("Next (validate externally)", VaadinIcon.ARROW_FORWARD.create());
+        var nextBtn = new Button("Next (validate externally)", LucideIcon.ARROW_RIGHT.create());
         nextBtn.addClickListener(e -> {
             if (panel.validate()) {
                 Employee emp = (Employee) ((com.holonplatform.vaadin.flow.components.BeanPropertyInputForm<?>) panel.getForm()).getBean();
@@ -1121,7 +1121,7 @@ public class EntityFormPanelDemoView extends Div {
         panel.setBean(record);      // pre-populate
         panel.setReadOnly(true);    // start in view mode
 
-        Button toggleBtn = new Button("✏ Edit", VaadinIcon.EDIT.create());
+        Button toggleBtn = new Button("✏ Edit", LucideIcon.EDIT.create());
         toggleRef[0] = toggleBtn;
         toggleBtn.addClickListener(e -> {
             boolean nowReadOnly = !panel.isReadOnly();

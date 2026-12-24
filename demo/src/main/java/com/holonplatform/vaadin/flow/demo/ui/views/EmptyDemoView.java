@@ -7,11 +7,10 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -69,14 +68,14 @@ public class EmptyDemoView extends Div {
 
     private DemoExample iconWithDescExample() {
         var empty = Empty.builder()
-                .icon(VaadinIcon.SEARCH.create())
+                .icon(LucideIcon.SEARCH.create())
                 .title("No results found")
                 .description("Try adjusting your search or filter to find what you're looking for.")
                 .build();
 
         return new DemoExample("Icon + Title + Description", empty, """
                 Empty empty = Empty.builder()
-                    .icon(VaadinIcon.SEARCH.create())
+                    .icon(LucideIcon.SEARCH.create())
                     .title("No results found")
                     .description("Try adjusting your search or filter to find what you're looking for.")
                     .build();
@@ -85,25 +84,25 @@ public class EmptyDemoView extends Div {
 
     private DemoExample withActionExample() {
         var empty = Empty.builder()
-                .icon(VaadinIcon.PLUS_CIRCLE.create())
+                .icon(LucideIcon.PLUS_CIRCLE.create())
                 .title("No products yet")
                 .description("Get started by adding your first product to the catalog.")
-                .action(new Button("Add Product", VaadinIcon.PLUS.create()))
+                .action(new Button("Add Product", LucideIcon.PLUS.create()))
                 .build();
 
         return new DemoExample("With Action Button", empty, """
                 Empty empty = Empty.builder()
-                    .icon(VaadinIcon.PLUS_CIRCLE.create())
+                    .icon(LucideIcon.PLUS_CIRCLE.create())
                     .title("No products yet")
                     .description("Get started by adding your first product.")
-                    .action(new Button("Add Product", VaadinIcon.PLUS.create()))
+                    .action(new Button("Add Product", LucideIcon.PLUS.create()))
                     .build();
                 """);
     }
 
     private DemoExample fullCompositionExample() {
         var empty = Empty.builder()
-                .icon(VaadinIcon.INBOX.create())
+                .icon(LucideIcon.INBOX.create())
                 .title("Your inbox is empty")
                 .description("When you receive messages, they will appear here. " +
                               "Start a conversation to see your messages.")
@@ -113,7 +112,7 @@ public class EmptyDemoView extends Div {
         return new DemoExample("Full Composition (icon + title + description + actions)", empty, """
                 // Multiple action buttons are all wrapped in the EmptyAction container.
                 Empty empty = Empty.builder()
-                    .icon(VaadinIcon.INBOX.create())
+                    .icon(LucideIcon.INBOX.create())
                     .title("Your inbox is empty")
                     .description("When you receive messages, they will appear here.")
                     .action(new Button("Compose Message"), new Button("Invite teammates"))
@@ -126,14 +125,14 @@ public class EmptyDemoView extends Div {
 
         // No notifications
         container.add(Empty.builder()
-                .icon(VaadinIcon.BELL.create())
+                .icon(LucideIcon.BELL.create())
                 .title("No notifications")
                 .description("You're all caught up. Notifications will appear here when they arrive.")
                 .build());
 
         // Empty cart
         container.add(Empty.builder()
-                .icon(VaadinIcon.CART.create())
+                .icon(LucideIcon.SHOPPING_CART.create())
                 .title("Your cart is empty")
                 .description("Add items from the catalog to start a new order.")
                 .action(new Button("Browse Catalog"))
@@ -141,32 +140,32 @@ public class EmptyDemoView extends Div {
 
         // Offline / error state
         container.add(Empty.builder()
-                .icon(VaadinIcon.CLOUD.create())
+                .icon(LucideIcon.CLOUD.create())
                 .title("Unable to load data")
                 .description("Check your connection and try again. Contact support if the problem persists.")
-                .action(new Button("Retry", VaadinIcon.REFRESH.create()))
+                .action(new Button("Retry", LucideIcon.REFRESH_CW.create()))
                 .build());
 
         return new DemoExample("Common Scenarios", container, """
                 // No notifications
                 Empty.builder()
-                    .icon(VaadinIcon.BELL.create())
+                    .icon(LucideIcon.BELL.create())
                     .title("No notifications")
                     .description("You're all caught up.")
                     .build();
 
                 // Empty cart
                 Empty.builder()
-                    .icon(VaadinIcon.CART.create())
+                    .icon(LucideIcon.SHOPPING_CART.create())
                     .title("Your cart is empty")
                     .action(new Button("Browse Catalog"))
                     .build();
 
                 // Error / offline state
                 Empty.builder()
-                    .icon(VaadinIcon.CLOUD.create())
+                    .icon(LucideIcon.CLOUD.create())
                     .title("Unable to load data")
-                    .action(new Button("Retry", VaadinIcon.REFRESH.create()))
+                    .action(new Button("Retry", LucideIcon.REFRESH_CW.create()))
                     .build();
                 """);
     }

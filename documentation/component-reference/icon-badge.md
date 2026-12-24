@@ -34,7 +34,7 @@ Circular tinted icon badge — a {@link Div} wrapper that renders a vaadin-icon 
 - `boolean hasText()`
 - `void setBadgeSize(Size size)`
 - `void setIcon(Icon icon)`
-- `void setIcon(VaadinIcon icon)`
+- `void setIcon(LucideIcon icon)`
 
 ## Usage
 

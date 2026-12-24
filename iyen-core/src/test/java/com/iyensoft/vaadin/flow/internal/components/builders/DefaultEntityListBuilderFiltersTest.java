@@ -1,7 +1,5 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
-import com.holonplatform.core.datastore.DataSource;
-import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;

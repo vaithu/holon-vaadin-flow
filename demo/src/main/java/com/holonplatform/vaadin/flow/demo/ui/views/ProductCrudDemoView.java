@@ -13,7 +13,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -39,9 +39,9 @@ import com.vaadin.flow.component.dependency.StyleSheet;
  * registered on the builder. No raw {@code Button} or {@code MenuBar} construction
  * is required in view code.</p>
  * <pre>{@code
- * .withEditAction(product -> openForm(product))          // Edit action (VaadinIcon.EDIT)
- * .withDeleteAction(product -> confirmDelete(product))   // Delete action (VaadinIcon.TRASH)
- * .withRowAction(VaadinIcon.COPY, "Duplicate", p -> ...)  // any extra action
+ * .withEditAction(product -> openForm(product))          // Edit action (LucideIcon.EDIT)
+ * .withDeleteAction(product -> confirmDelete(product))   // Delete action (LucideIcon.TRASH)
+ * .withRowAction(LucideIcon.COPY, "Duplicate", p -> ...)  // any extra action
  * }</pre>
  *
  * <h3>2. High-performance mode — {@code withHighPerformanceActions()}</h3>
@@ -112,7 +112,7 @@ public class ProductCrudDemoView extends Div {
 
         var addButton = Components.button()
                 .text("Add product")
-                .icon(VaadinIcon.PLUS)
+                .icon(LucideIcon.PLUS)
                 .primary()
                 .onClick(e -> openForm(null))
                 .build();

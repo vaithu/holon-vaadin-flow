@@ -273,6 +273,17 @@ public interface EntityListBuilder<T>
     }
 
     /**
+     * Like {@link #configureMasterPane(MasterDetailConfigurator.MasterOptions, Function, String)}, with an extra
+     * component (for example a collapse button) shown after the master title action.
+     * @param extraTrailing creates the extra component, or null
+     */
+    default void configureMasterPane(MasterDetailConfigurator.MasterOptions<T> master,
+            Function<T, MasterRow> masterRow, String masterTitle,
+            java.util.function.Supplier<com.vaadin.flow.component.Component> extraTrailing) {
+        configureMasterPane(master, masterRow, masterTitle);
+    }
+
+    /**
      * @return the entity class
      */
     Class<T> entityType();

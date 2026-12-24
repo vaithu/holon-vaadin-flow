@@ -20,7 +20,7 @@ import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultFabBuilder;
 import com.iyensoft.vaadin.flow.components.Fab;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Fluent builder for {@link Fab} (Material Design 3 Floating Action Button) components.
@@ -28,13 +28,13 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  * <p>Usage:
  * <pre>{@code
  * // Shortest — icon-only, surface color, default size
- * Fab fab = Fab.builder(VaadinIcon.PLUS)
+ * Fab fab = Fab.builder(LucideIcon.PLUS)
  *     .position(Fab.Position.BOTTOM_END)
  *     .onClick(e -> createNewItem())
  *     .build();
  *
  * // Primary, large, extended with a label
- * Fab compose = Fab.builder(VaadinIcon.EDIT, Fab.Color.PRIMARY)
+ * Fab compose = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY)
  *     .size(Fab.Size.LARGE)
  *     .extended("Compose")
  *     .position(Fab.Position.BOTTOM_END)
@@ -59,7 +59,7 @@ public interface FabBuilder extends FabConfigurator<FabBuilder>, ComponentBuilde
     // -----------------------------------------------------------------------
 
     /**
-     * Create a {@link FabBuilder} for a default surface FAB with a {@link VaadinIcon#PLUS} icon.
+     * Create a {@link FabBuilder} for a default surface FAB with a {@link LucideIcon#PLUS} icon.
      *
      * @return a new {@link FabBuilder}
      */
@@ -73,7 +73,7 @@ public interface FabBuilder extends FabConfigurator<FabBuilder>, ComponentBuilde
      * @param icon the icon to display (not null)
      * @return a new {@link FabBuilder}
      */
-    static FabBuilder create(VaadinIcon icon) {
+    static FabBuilder create(LucideIcon icon) {
         return new DefaultFabBuilder(icon);
     }
 
@@ -84,7 +84,7 @@ public interface FabBuilder extends FabConfigurator<FabBuilder>, ComponentBuilde
      * @param color the color scheme ({@code null} = {@link Fab.Color#SURFACE})
      * @return a new {@link FabBuilder}
      */
-    static FabBuilder create(VaadinIcon icon, Fab.Color color) {
+    static FabBuilder create(LucideIcon icon, Fab.Color color) {
         return new DefaultFabBuilder(icon, color);
     }
 }

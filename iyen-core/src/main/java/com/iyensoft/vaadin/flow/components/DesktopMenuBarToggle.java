@@ -9,7 +9,7 @@ import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 
 /**
@@ -33,7 +33,7 @@ public final class DesktopMenuBarToggle extends Button {
         this.nav = Objects.requireNonNull(nav, "nav must not be null");
         this.model = Objects.requireNonNull(model, "model must not be null");
 
-        setIcon(VaadinIcon.GRID.create());
+        setIcon(LucideIcon.GRID.create());
         setAriaLabel(topNavigationLabel());
         addThemeVariants(ButtonVariant.TERTIARY);
         addClassName("app-bar__action-btn");
@@ -47,7 +47,7 @@ public final class DesktopMenuBarToggle extends Button {
             nav.removeClassName("app-bar__hidden");
             layout.setDrawerOpened(true);
             setDrawerTogglesHidden(false);
-            setIcon(VaadinIcon.GRID.create());
+            setIcon(LucideIcon.GRID.create());
             setAriaLabel(topNavigationLabel());
         } else {
             if (menuBar == null) {
@@ -60,7 +60,7 @@ public final class DesktopMenuBarToggle extends Button {
             nav.addClassName("app-bar__hidden");
             layout.setDrawerOpened(false);
             setDrawerTogglesHidden(true);
-            setIcon(VaadinIcon.MENU.create());
+            setIcon(LucideIcon.MENU.create());
             setAriaLabel(sideNavigationLabel());
         }
         topNavigation = !topNavigation;

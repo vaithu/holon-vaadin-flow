@@ -8,9 +8,10 @@ import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,6 +77,28 @@ class TestMaterialHeaderBuilder {
         assertTrue(only.getParent().isEmpty());
         assertEquals(1, header.getOverflowMenu().getItems().size());
         assertSame(header.getTrailingSlot(), badge.getParent().orElseThrow());
+    }
+
+    @Test
+    void trailing_copiesSvgIconsIntoMobileMenuWithoutReparentingTheOriginal() {
+        SvgIcon source = LucideIcon.DOWNLOAD.create();
+        source.setSymbol("download");
+        Button export = new Button("Export", source);
+        MaterialHeader header = Components.materialHeader()
+                .viewMode(ViewMode.MOBILE)
+                .trailing(export)
+                .build();
+
+        SvgIcon copy = (SvgIcon) header.getOverflowMenu().getItems().get(0)
+                .getChildren().filter(SvgIcon.class::isInstance).findFirst().orElseThrow();
+        assertNotSame(source, copy);
+        assertEquals(source.getSrc(), copy.getSrc());
+        assertEquals(source.getSymbol(), copy.getSymbol());
+        assertSame(export, source.getParent().orElseThrow());
+
+        header.setViewMode(ViewMode.DESKTOP);
+        assertSame(source, export.getIcon());
+        assertSame(header.getTrailingSlot(), export.getParent().orElseThrow());
     }
 
     @Test

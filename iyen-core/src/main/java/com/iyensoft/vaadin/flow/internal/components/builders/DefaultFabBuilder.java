@@ -17,7 +17,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.iyensoft.vaadin.flow.components.builders.FabBuilder;
 import com.iyensoft.vaadin.flow.components.Fab;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Default {@link FabBuilder} implementation.
@@ -28,11 +28,11 @@ public class DefaultFabBuilder extends AbstractFabConfigurator<FabBuilder> imple
         super(new Fab());
     }
 
-    public DefaultFabBuilder(VaadinIcon icon) {
+    public DefaultFabBuilder(LucideIcon icon) {
         super(new Fab(icon));
     }
 
-    public DefaultFabBuilder(VaadinIcon icon, Fab.Color color) {
+    public DefaultFabBuilder(LucideIcon icon, Fab.Color color) {
         super(new Fab(icon, color));
     }
 

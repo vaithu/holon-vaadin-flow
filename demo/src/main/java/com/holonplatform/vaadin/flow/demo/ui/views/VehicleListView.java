@@ -21,7 +21,7 @@ import com.iyensoft.vaadin.flow.internal.components.entity.EntityListView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -77,7 +77,7 @@ public final class VehicleListView extends EntityListView<Vehicle> {
                 .layout(l -> l.title().search().filters().caption().rows())
 
                 .idOf(Vehicle::getId)
-                .bulkAction(VaadinIcon.MAP_MARKER, "Move to Stockholm", v -> !"Stockholm".equals(v.getLocation()),
+                .bulkAction(LucideIcon.MAP_PIN, "Move to Stockholm", v -> !"Stockholm".equals(v.getLocation()),
                         rows -> rows.forEach(v -> {
                             v.setLocation("Stockholm");
                             service.save(v);

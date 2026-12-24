@@ -9,7 +9,7 @@ import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 
@@ -27,7 +27,7 @@ public class DefaultAccordionHeaderBuilder
     public DefaultAccordionHeaderBuilder() {
 
         addNewButton = ButtonBuilder.create()
-                .iconConfigurator(VaadinIcon.PLUS)
+                .iconConfigurator(LucideIcon.PLUS)
                 .styleNames("icon-size-small")
                 .add()
                 .text(LocalizationProvider.localize("Add New ", "accordion.add_new"))
@@ -36,7 +36,7 @@ public class DefaultAccordionHeaderBuilder
 
         statusButton = ButtonBuilder.create()
                 .iconAfterText(true)
-                .icon(VaadinIcon.CHEVRON_DOWN)
+                .icon(LucideIcon.CHEVRON_DOWN)
                 .text(LocalizationProvider.localize("Status: All", "accordion.status_all"))
                 .build();
 

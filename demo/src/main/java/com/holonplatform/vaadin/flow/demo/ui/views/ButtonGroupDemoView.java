@@ -8,12 +8,11 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 
@@ -86,9 +85,9 @@ public class ButtonGroupDemoView extends Div {
     // ── Example 2 ─────────────────────────────────────────────────────────────
 
     private DemoExample iconOnlyExample() {
-        var bold   = new Button(VaadinIcon.BOLD.create());
-        var italic = new Button(VaadinIcon.ITALIC.create());
-        var underl = new Button(VaadinIcon.UNDERLINE.create());
+        var bold   = new Button(LucideIcon.BOLD.create());
+        var italic = new Button(LucideIcon.ITALIC.create());
+        var underl = new Button(LucideIcon.UNDERLINE.create());
 
         // icon buttons — content btn--icon class for square sizing (from buttons.css)
         bold.addClassName("btn--icon");
@@ -100,11 +99,11 @@ public class ButtonGroupDemoView extends Div {
         return new DemoExample("Icon-only buttons", group, """
                 // Add the btn--icon class (from buttons.css) to each button for
                 // square sizing. No theme variants are used.
-                var bold   = new Button(VaadinIcon.BOLD.create());
+                var bold   = new Button(LucideIcon.BOLD.create());
                 bold.addClassName("btn--icon");
-                var italic = new Button(VaadinIcon.ITALIC.create());
+                var italic = new Button(LucideIcon.ITALIC.create());
                 italic.addClassName("btn--icon");
-                var underl = new Button(VaadinIcon.UNDERLINE.create());
+                var underl = new Button(LucideIcon.UNDERLINE.create());
                 underl.addClassName("btn--icon");
 
                 var group = new ButtonGroup(bold, italic, underl);
@@ -114,15 +113,15 @@ public class ButtonGroupDemoView extends Div {
     // ── Example 3 ─────────────────────────────────────────────────────────────
 
     private DemoExample mixedExample() {
-        var prev = new Button("Prev", VaadinIcon.ANGLE_LEFT.create());
-        var next = new Button("Next", VaadinIcon.ANGLE_RIGHT.create());
+        var prev = new Button("Prev", LucideIcon.CHEVRON_LEFT.create());
+        var next = new Button("Next", LucideIcon.CHEVRON_RIGHT.create());
         var group = new ButtonGroup(prev, next);
 
         return new DemoExample("Mixed icon + text buttons", group, """
                 // Vaadin Button(text, icon) places the icon as a suffix.
                 // For a prefix icon use Button(icon) then setText() separately.
-                var prev = new Button("Prev", VaadinIcon.ANGLE_LEFT.create());
-                var next = new Button("Next", VaadinIcon.ANGLE_RIGHT.create());
+                var prev = new Button("Prev", LucideIcon.CHEVRON_LEFT.create());
+                var next = new Button("Next", LucideIcon.CHEVRON_RIGHT.create());
                 var group = new ButtonGroup(prev, next);
                 """);
     }

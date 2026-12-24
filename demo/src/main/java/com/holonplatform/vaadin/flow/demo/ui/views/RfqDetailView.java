@@ -17,6 +17,9 @@ import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRo
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+import com.iyensoft.vaadin.flow.components.KeyValueItem;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -54,13 +57,13 @@ public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
                 .heroStrip(RfqDetailView::hero)
                 .panel("Request", r -> Components.keyValueList().asFields()
                         .addItem("Number", display(r.getNumber()))
-                        .addItem("Title", display(r.getTitle()))
                         .addItem("Owner", display(r.getOwner()))
-                        .addItem("Notes", display(r.getNotes())))
+                        .addItem(KeyValueItem.of("Title", display(r.getTitle())).setWide(true))
+                        .addItem(KeyValueItem.of("Notes", display(r.getNotes())).setWide(true)))
                 .panel("Supplier", r -> Components.keyValueList().asFields()
                         .addItem("Supplier", display(r.getSupplierName()))
                         .addItem("Contact", display(r.getContact()))
-                        .addItem("Email", display(r.getEmail())))
+                        .addItem(KeyValueItem.of("Email", email(r.getEmail())).setWide(true)))
                 .overviewTabLabel("Overview")
                 .tab("Activity", RfqDetailView::activity)
                 .editFormDefinition(new RfqFormView(service).defineShared());
@@ -99,6 +102,13 @@ public final class RfqDetailView extends EntityDetailView<RequestForQuotation> {
             case INFO -> StatusBadge.Variant.INFO;
             default -> StatusBadge.Variant.DEFAULT;
         };
+    }
+
+    private static Component email(String value) {
+        if (value == null || value.isBlank()) {
+            return new Span("—");
+        }
+        return new Anchor("mailto:" + value, value);
     }
 
     private static String display(Object value) {

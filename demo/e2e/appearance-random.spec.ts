@@ -14,7 +14,7 @@ for (const scheme of ['light', 'dark', 'mixed']) {
     await expect(button).toBeVisible();
     const original = await button.evaluate(element => getComputedStyle(element).backgroundColor);
     await page.locator('vaadin-button')
-      .filter({ has: page.locator('vaadin-icon[icon="vaadin:adjust"]') }).click();
+      .filter({ has: page.locator('vaadin-icon[src$="/lucide/palette.svg"]') }).click();
     await page.getByRole('menuitem', { name: 'Appearance', exact: true }).click();
     const card = page.locator('.appearance-picker .apr__cards').nth(1).getByRole('radio').first();
     const swatch = await card.locator('.apr__swatch').evaluate(element => {

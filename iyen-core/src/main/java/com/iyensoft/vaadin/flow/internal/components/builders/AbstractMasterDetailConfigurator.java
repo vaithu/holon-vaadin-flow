@@ -235,6 +235,12 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
     }
 
     @Override
+    public C withCollapsibleMaster(boolean collapsed, boolean toggleButton) {
+        getComponent().setMasterToggleVisible(toggleButton).setMasterCollapsed(collapsed);
+        return getConfigurator();
+    }
+
+    @Override
     public C withInitialItem(SerializableSupplier<Optional<T>> initialItemLoader) {
         getComponent().setInitialItemSupplier(initialItemLoader);
         return getConfigurator();

@@ -68,7 +68,7 @@ for (const platform of PLATFORMS) {
       await openList(page, 'light');
       await expect(page.locator('html')).toHaveAttribute('data-platform', platform.name);
 
-      // iOS: plus in the header; Android: floating button. Never both.
+      // iOS: plus in the header; Android: floating button at this viewport size. Never both.
       const fab = page.locator('.entity-list > .fab');
       const add = page.locator('.entity-list .entity-list__add');
       if (platform.name === 'ios') {
@@ -77,6 +77,9 @@ for (const platform of PLATFORMS) {
       } else {
         await expect(fab).toBeVisible();
         await expect(add).toBeHidden();
+        const contentBottom = await page.locator('.entity-list__feed').evaluate(element => element.getBoundingClientRect().bottom);
+        const fabTop = await fab.evaluate(element => element.getBoundingClientRect().top);
+        expect(contentBottom).toBeLessThanOrEqual(fabTop);
       }
 
       // Bottom bar: the tab bar (Home, Customers, Orders) replaces the shell app bar, Customers is current.
@@ -85,15 +88,14 @@ for (const platform of PLATFORMS) {
       await expect(page.locator('.bottom-tab-bar .bottom-tab-bar__tab[highlight]')).toHaveText('Customers');
       await expect(page.locator('vaadin-app-layout .material-app-bar')).toBeHidden();
 
-      // Android reaches the drawer from the header's menu button; iOS has no menu button.
+      // Both platforms reach the app's SideNav from the header's menu button.
       const menu = page.locator('.entity-list vaadin-drawer-toggle');
-      if (platform.name === 'android') {
-        await menu.click();
-        await expect(page.locator('vaadin-app-layout')).toHaveAttribute('drawer-opened', '');
-        await page.locator('vaadin-app-layout').evaluate((el: any) => { el.drawerOpened = false; });
-      } else {
-        await expect(menu).toBeHidden();
-      }
+      await expect(menu).toBeVisible();
+      await menu.click();
+      await expect(page.locator('vaadin-app-layout')).toHaveAttribute('drawer-opened', '');
+      await expect(page.locator('.sidenav-host vaadin-side-nav-item[current]')
+        .filter({ hasText: 'CRM Customers' })).toBeVisible();
+      await page.locator('vaadin-app-layout').evaluate((el: any) => { el.drawerOpened = false; });
 
       // Count caption under the filter ("20 customers", uppercase on iOS by CSS).
       await expect(page.locator('.entity-list .entity-list__caption')).toHaveText(/^\d+ customers$/i);
@@ -122,10 +124,21 @@ for (const platform of PLATFORMS) {
       const geometry = await page.evaluate(() => {
         const grid = document.querySelector('.entity-list__feed')!.getBoundingClientRect();
         const tab = document.querySelector('.bottom-tab-bar')!.getBoundingClientRect();
-        return { gridHeight: grid.height, gridBottom: grid.bottom, tabTop: tab.top };
+        const fab = document.querySelector('.entity-list > .fab');
+        return {
+          gridHeight: grid.height,
+          gridBottom: grid.bottom,
+          fabTop: fab ? fab.getBoundingClientRect().top : tab.top,
+          tabTop: tab.top,
+        };
       });
       expect(geometry.gridHeight).toBeGreaterThan(300);
-      expect(Math.abs(geometry.gridBottom - geometry.tabTop)).toBeLessThanOrEqual(3);
+      if (platform.name === 'android') {
+        expect(geometry.gridBottom).toBeLessThanOrEqual(geometry.fabTop);
+        expect(geometry.fabTop).toBeLessThan(geometry.tabTop);
+      } else {
+        expect(Math.abs(geometry.gridBottom - geometry.tabTop)).toBeLessThanOrEqual(3);
+      }
 
       // Overdue rows carry the exception tone.
       await page.getByRole('button', { name: 'Overdue', exact: true }).click();
@@ -170,7 +183,15 @@ for (const platform of PLATFORMS) {
         return feed.locator(`[data-record-index="${total - 1}"]`).count();
       }).toBe(1);
       await feed.locator(`[data-record-index="${total - 1}"]`).scrollIntoViewIfNeeded();
-      await expect(feed.locator(`[data-record-index="${total - 1}"]`)).toBeInViewport();
+      const lastRecord = feed.locator(`[data-record-index="${total - 1}"]`);
+      await expect(lastRecord).toBeInViewport();
+      const lastRecordBottom = await lastRecord.evaluate(element => element.getBoundingClientRect().bottom);
+      if (platform.name === 'android') {
+        const fabTop = await page.locator('.entity-list > .fab').evaluate(element => element.getBoundingClientRect().top);
+        expect(lastRecordBottom).toBeLessThanOrEqual(fabTop);
+      } else {
+        expect(lastRecordBottom).toBeLessThanOrEqual(navTop);
+      }
       await expect(header).not.toBeInViewport();
       expect((await navigation.boundingBox())!.y).toBeCloseTo(navTop, 0);
       await feed.evaluate(element => element.scrollTop = 0);
@@ -366,3 +387,61 @@ for (const platform of PLATFORMS) {
     });
   });
 }
+
+test.describe('compact Android list viewport', () => {
+  test.use({
+    viewport: { width: 320, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+    userAgent: ANDROID_UA,
+  });
+
+  test('keeps the create action clear of customer cards', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('vaadin-theme', 'light'));
+    await page.goto('/crm-customers');
+    const firstCard = page.locator('.entity-list .entity-media-card').first();
+    await expect(firstCard).toBeVisible({ timeout: 30_000 });
+
+    const fab = page.locator('.entity-list > .fab');
+    await expect(fab).toBeVisible();
+    await expect(page.locator('.entity-list .entity-list__add')).toBeHidden();
+    await expect(firstCard).toBeInViewport();
+
+    const geometry = await page.evaluate(() => {
+      const card = document.querySelector('.entity-list .entity-media-card')!.getBoundingClientRect();
+      const tab = document.querySelector('.bottom-tab-bar')!.getBoundingClientRect();
+      const create = document.querySelector('.entity-list > .fab')!.getBoundingClientRect();
+      return { cardBottom: card.bottom, cardTop: card.top, tabTop: tab.top, createBottom: create.bottom };
+    });
+    expect(geometry.cardBottom).toBeLessThan(geometry.tabTop);
+    expect(geometry.createBottom).toBeLessThan(geometry.cardTop);
+  });
+});
+
+test.describe('compact iOS list viewport', () => {
+  test.use({
+    viewport: { width: 320, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+    userAgent: IOS_UA,
+  });
+
+  test('keeps the first customer visible and the drawer reachable', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('vaadin-theme', 'light'));
+    await page.goto('/crm-customers');
+    const firstCard = page.locator('.entity-list .entity-media-card').first();
+    await expect(firstCard).toBeVisible({ timeout: 30_000 });
+
+    await expect(page.locator('.entity-list .entity-list__add vaadin-button')).toBeVisible();
+    await expect(page.locator('.entity-list > .fab')).toBeHidden();
+    await expect(firstCard).toBeInViewport();
+    await expect(page.locator('.entity-list vaadin-drawer-toggle')).toBeVisible();
+
+    const geometry = await page.evaluate(() => {
+      const card = document.querySelector('.entity-list .entity-media-card')!.getBoundingClientRect();
+      const tab = document.querySelector('.bottom-tab-bar')!.getBoundingClientRect();
+      return { cardBottom: card.bottom, tabTop: tab.top };
+    });
+    expect(geometry.cardBottom).toBeLessThan(geometry.tabTop);
+  });
+});

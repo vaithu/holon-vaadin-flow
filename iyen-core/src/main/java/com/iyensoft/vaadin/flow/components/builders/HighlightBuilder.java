@@ -33,7 +33,7 @@ import com.iyensoft.vaadin.flow.components.Highlight;
  *     .accentColor(Highlight.AccentColor.PURPLE)
  *     .valueFontSize(Font.Size.XXLARGE)
  *     .details(trendSpan)
- *     .suffix(IconBadge.of(VaadinIcon.DOLLAR, Alert.Variant.INFO))
+ *     .suffix(IconBadge.of(LucideIcon.DOLLAR_SIGN, Alert.Variant.INFO))
  *     .ariaLabel("Total Revenue KPI card")
  *     .build();
  * }</pre>

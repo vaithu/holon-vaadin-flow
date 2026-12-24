@@ -2,7 +2,7 @@ package com.iyensoft.vaadin.flow.components;
 
 import org.junit.jupiter.api.Test;
 import com.vaadin.flow.component.upload.Upload;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.server.streams.UploadMetadata;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,7 +35,7 @@ class InteractionLifecycleTest {
     }
     @Test
     void builderMenuCreatesOnlyItsTriggerUntilOpenedAndDiscardsItemsOnClose() throws Exception {
-        FabMenu menu = FabMenu.builder().item(VaadinIcon.EDIT, "Compose", e -> {}).build();
+        FabMenu menu = FabMenu.builder().item(LucideIcon.EDIT, "Compose", e -> {}).build();
         var buttons = FabMenu.class.getDeclaredField("itemButtons");
         buttons.setAccessible(true);
         assertTrue(((java.util.List<?>) buttons.get(menu)).isEmpty());
@@ -57,7 +57,7 @@ class InteractionLifecycleTest {
     @Test
     void explicitMenuButtonAccessPreservesCustomizationWithoutMountingClosedItems() {
         FabMenu menu = new FabMenu();
-        Fab button = menu.addItem(FabMenuItem.of(VaadinIcon.EDIT, "Compose", e -> {}));
+        Fab button = menu.addItem(FabMenuItem.of(LucideIcon.EDIT, "Compose", e -> {}));
         button.setEnabled(false);
         assertEquals(1, menu.getChildren().count());
         menu.open();
@@ -73,7 +73,7 @@ class InteractionLifecycleTest {
 
     @Test
     void collapsedFabRetainsItsAccessibleActionName() {
-        Fab button = new Fab(VaadinIcon.EDIT).extended("Compose");
+        Fab button = new Fab(LucideIcon.EDIT).extended("Compose");
         button.collapse();
         assertEquals("", button.getText());
         assertEquals("Compose", button.getElement().getAttribute("aria-label"));
@@ -135,7 +135,7 @@ class InteractionLifecycleTest {
         close.setAccessible(true);
         assertNull(close.get(sheet));
         assertNull(back.get(sheet));
-        assertNull(resize.get(sheet));
+        assertNotNull(resize.get(sheet));
         assertNull(handle.get(sheet));
         sheet.setShowBackButton(true);
         assertNotNull(back.get(sheet));
@@ -151,7 +151,13 @@ class InteractionLifecycleTest {
         assertNull(handle.get(sheet));
         assertNotNull(resize.get(sheet));
         sheet.setMode(Sheet.Mode.MODAL);
+        assertNotNull(resize.get(sheet));
+        sheet.setResizable(false);
         assertNull(resize.get(sheet));
+        sheet.setMode(Sheet.Mode.STANDARD);
+        assertNull(resize.get(sheet));
+        sheet.setResizable(true);
+        assertNotNull(resize.get(sheet));
         sheet.setShowCloseButton(true);
         assertNotNull(close.get(sheet));
         sheet.setShowCloseButton(false);

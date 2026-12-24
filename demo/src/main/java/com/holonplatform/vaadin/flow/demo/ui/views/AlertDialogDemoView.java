@@ -12,12 +12,11 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 /**
@@ -168,7 +167,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Delete project?")
                                 .description("All files and collaborators will be permanently removed. This cannot be undone.")
-                                .headerIcon(new Icon(VaadinIcon.TRASH), Alert.Variant.DESTRUCTIVE)
+                                .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                                 .variant(Alert.Variant.DESTRUCTIVE)
                                 .confirmText("Delete project")
                                 .onConfirm(() -> Notification.show("Project deleted"))
@@ -177,7 +176,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Deactivate account?")
                                 .description("All users assigned to this account will lose access until it is reactivated.")
-                                .headerIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.WARNING)
+                                .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.WARNING)
                                 .variant(Alert.Variant.WARNING)
                                 .confirmText("Deactivate")
                                 .onConfirm(() -> Notification.show("Account deactivated"))
@@ -186,7 +185,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Payment successful")
                                 .description("Your subscription has been activated. You now have access to all premium features.")
-                                .headerIcon(new Icon(VaadinIcon.CHECK_CIRCLE), Alert.Variant.SUCCESS)
+                                .headerIcon(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
                                 .variant(Alert.Variant.SUCCESS)
                                 .confirmText("Continue")
                                 .withCancelButton(false)
@@ -196,7 +195,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("New version available")
                                 .description("Version 11.0.0 is available with new features and bug fixes.")
-                                .headerIcon(new Icon(VaadinIcon.INFO_CIRCLE), Alert.Variant.INFO)
+                                .headerIcon(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO)
                                 .variant(Alert.Variant.INFO)
                                 .confirmText("Update now")
                                 .cancelText("Remind me later")
@@ -209,7 +208,7 @@ public class AlertDialogDemoView extends Div {
                 AlertDialog.builder()
                     .title("Delete project?")
                     .description("All files will be permanently removed.")
-                    .headerIcon(new Icon(VaadinIcon.TRASH), Alert.Variant.DESTRUCTIVE)
+                    .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                     .variant(Alert.Variant.DESTRUCTIVE)
                     .confirmText("Delete project")
                     .onConfirm(() -> projectService.delete(project))
@@ -218,7 +217,7 @@ public class AlertDialogDemoView extends Div {
                 // Neutral icon (no variant argument = neutral badge background)
                 AlertDialog.builder()
                     .title("Confirm transfer?")
-                    .headerIcon(new Icon(VaadinIcon.EXCHANGE))
+                    .headerIcon(LucideIcon.ARROW_LEFT_RIGHT.create())
                     .confirmText("Transfer")
                     .onConfirm(() -> service.transfer(amount))
                     .open();
@@ -233,7 +232,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Payment confirmed!")
                                 .description("Your order has been placed and will be shipped within 2 business days.")
-                                .headerIcon(new Icon(VaadinIcon.CHECK_CIRCLE), Alert.Variant.SUCCESS)
+                                .headerIcon(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
                                 .centered()
                                 .withCancelButton(false)
                                 .confirmText("Continue shopping")
@@ -243,7 +242,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Delete everything?")
                                 .description("All data in this workspace will be permanently erased.")
-                                .headerIcon(new Icon(VaadinIcon.TRASH), Alert.Variant.DESTRUCTIVE)
+                                .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                                 .centered()
                                 .variant(Alert.Variant.DESTRUCTIVE)
                                 .confirmText("Yes, delete all")
@@ -256,7 +255,7 @@ public class AlertDialogDemoView extends Div {
                 AlertDialog.builder()
                     .title("Payment confirmed!")
                     .description("Your order has been placed.")
-                    .headerIcon(new Icon(VaadinIcon.CHECK_CIRCLE), Alert.Variant.SUCCESS)
+                    .headerIcon(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
                     .centered()
                     .withCancelButton(false)
                     .confirmText("Continue")
@@ -543,7 +542,7 @@ public class AlertDialogDemoView extends Div {
                 // Replace the default × glyph with a custom icon
                 AlertDialog.builder()
                     .title("Info panel")
-                    .closeIcon(new Icon(VaadinIcon.CLOSE))
+                    .closeIcon(LucideIcon.X.create())
                     .confirmText("Dismiss")
                     .open();
                 """);
@@ -592,7 +591,7 @@ public class AlertDialogDemoView extends Div {
                         e -> AlertDialog.builder()
                                 .title("Irreversible action warning")
                                 .description("Once you proceed, this action cannot be reversed. Ensure you have backed up your data.")
-                                .headerIcon(new Icon(VaadinIcon.EXCLAMATION_CIRCLE), Alert.Variant.WARNING)
+                                .headerIcon(LucideIcon.CIRCLE_ALERT.create(), Alert.Variant.WARNING)
                                 .withCancelButton(false)
                                 .confirmText("I understand, proceed")
                                 .variant(Alert.Variant.WARNING)
@@ -613,7 +612,7 @@ public class AlertDialogDemoView extends Div {
                 // Single action with warning icon
                 AlertDialog.builder()
                     .title("Irreversible action warning")
-                    .headerIcon(new Icon(VaadinIcon.EXCLAMATION_CIRCLE), Alert.Variant.WARNING)
+                    .headerIcon(LucideIcon.CIRCLE_ALERT.create(), Alert.Variant.WARNING)
                     .withCancelButton(false)
                     .confirmText("I understand, proceed")
                     .variant(Alert.Variant.WARNING)

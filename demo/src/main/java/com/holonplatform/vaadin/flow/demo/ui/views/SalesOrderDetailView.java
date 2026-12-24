@@ -25,7 +25,7 @@ import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -83,8 +83,8 @@ public final class SalesOrderDetailView extends EntityDetailView<SalesOrder> {
                         .add(o -> lineChart(service, o))
                         .panels())
                 .tab("Lines", o -> lines(service, o))
-                .action(ActionType.DECISION, "Reject", VaadinIcon.CLOSE, AccentColor.ERROR, service::reject)
-                .action(ActionType.DECISION, "Accept", VaadinIcon.CHECK, AccentColor.SUCCESS, service::accept);
+                .action(ActionType.DECISION, "Reject", LucideIcon.X, AccentColor.ERROR, service::reject)
+                .action(ActionType.DECISION, "Accept", LucideIcon.CHECK, AccentColor.SUCCESS, service::accept);
     }
 
     private static StatusBadge.Variant statusVariant(AccentColor tone) {

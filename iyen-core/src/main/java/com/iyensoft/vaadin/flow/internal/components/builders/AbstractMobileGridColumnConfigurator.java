@@ -20,7 +20,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
@@ -147,7 +147,7 @@ public abstract class AbstractMobileGridColumnConfigurator<
 
         Button actionButton = Components.button()
                 .tertiaryInline()
-                .iconConfigurator(VaadinIcon.ELLIPSIS_V)
+                .iconConfigurator(LucideIcon.ELLIPSIS_VERTICAL)
                 .add()
                 .tooltipText("Action")
                 .build();

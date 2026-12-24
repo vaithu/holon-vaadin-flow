@@ -2,7 +2,7 @@ package com.iyensoft.vaadin.flow.components;
 
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Common empty-state compositions for data-driven views.
@@ -23,7 +23,7 @@ public final class EmptyStates {
      * @return configured empty state
      */
     public static Empty noItems(String title, String description) {
-        return create(VaadinIcon.INBOX, title, description);
+        return create(LucideIcon.INBOX, title, description);
     }
 
     /**
@@ -32,7 +32,7 @@ public final class EmptyStates {
      * @return configured empty state
      */
     public static Empty noResults() {
-        return create(VaadinIcon.SEARCH, "No results found",
+        return create(LucideIcon.SEARCH, "No results found",
                 "Try different search criteria or clear the filters.");
     }
 
@@ -43,7 +43,7 @@ public final class EmptyStates {
      * @return configured empty state
      */
     public static Empty relatedItems(String title) {
-        return create(VaadinIcon.LIST, title, null);
+        return create(LucideIcon.LIST, title, null);
     }
 
     /**
@@ -54,7 +54,7 @@ public final class EmptyStates {
      * @return configured empty state
      */
     public static Empty relatedItems(String title, String description) {
-        return create(VaadinIcon.LIST, title, description);
+        return create(LucideIcon.LIST, title, description);
     }
 
     /**
@@ -67,7 +67,7 @@ public final class EmptyStates {
      * @return configured error state
      */
     public static Empty loadError(String title, String description, String detail, Runnable retry) {
-        Empty empty = create(VaadinIcon.WARNING, title, description);
+        Empty empty = create(LucideIcon.TRIANGLE_ALERT, title, description);
         empty.setTone(Highlight.AccentColor.ERROR);
         empty.setDetail(detail);
         if (retry != null) {
@@ -86,15 +86,15 @@ public final class EmptyStates {
      * @return configured no-access state
      */
     public static Empty noAccess(String title, String description, String detail) {
-        Empty empty = create(VaadinIcon.LOCK, title, description);
+        Empty empty = create(LucideIcon.LOCK, title, description);
         empty.setTone(Highlight.AccentColor.WARNING);
         empty.setDetail(detail);
         return empty;
     }
 
-    private static Empty create(VaadinIcon icon, String title, String description) {
+    private static Empty create(LucideIcon icon, String title, String description) {
         Empty empty = Empty.builder()
-                .icon(new Icon(icon))
+                .icon(icon.create())
                 .title(title)
                 .build();
         if (description != null && !description.isBlank()) {

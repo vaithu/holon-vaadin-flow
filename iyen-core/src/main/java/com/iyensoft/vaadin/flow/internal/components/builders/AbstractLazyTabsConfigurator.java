@@ -2,6 +2,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.Layout;
 import com.holonplatform.vaadin.flow.components.builders.DeferrableLocalizationConfigurator;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -12,7 +13,6 @@ import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabVariant;
 import com.vaadin.flow.component.tabs.Tabs;
@@ -143,10 +143,8 @@ public <T> C withLazyTabContents(String label, SerializableFunction<T, Integer> 
 }
 
 @Override
-public HorizontalLayout buildHorizontal() {
-    HorizontalLayout layout = Components.hl().add(getComponent(), tabController.contentContainer).build();
-    layout.setPadding(false);
-    layout.setSpacing(false);
+public Layout buildHorizontal() {
+    Layout layout = Components.layout().horizontal().add(getComponent(), tabController.contentContainer).build();
     layout.setSizeFull();
     return layout;
 }
@@ -268,8 +266,10 @@ private C registerTab(Tab tab, Supplier<Component> supplier, boolean directConte
 }
 
 @Override
-public C withEagerTab(String label, Icon icon, Component component) {
-    return withEagerTab(new Tab(icon, Components.span().text(label).build()), component);
+public C withEagerTab(String label, Component icon, Component component) {
+    Tab tab = new Tab(Components.span().text(label).build());
+    tab.addComponentAsFirst(icon);
+    return withEagerTab(tab, component);
 }
 
 @Override
@@ -285,8 +285,9 @@ public C withEagerTab(String label, int counter, TabVariant tabVariant, Componen
 }
 
 @Override
-public C withEagerTab(String label, Icon icon, TabVariant tabVariant, Component component) {
-    Tab tab = new Tab(icon, Components.span().text(label).build());
+public C withEagerTab(String label, Component icon, TabVariant tabVariant, Component component) {
+    Tab tab = new Tab(Components.span().text(label).build());
+    tab.addComponentAsFirst(icon);
     tab.addThemeVariants(tabVariant);
     return withEagerTab(tab, component);
 }
@@ -299,7 +300,7 @@ public C withEagerTab(Localizable label, Component component) {
 }
 
 @Override
-public C withEagerTab(Localizable label, Icon icon, Component component) {
+public C withEagerTab(Localizable label, Component icon, Component component) {
     Tab tab = createTab(label);
     tab.addComponentAsFirst(icon);
     return withEagerTab(tab, component);
@@ -321,7 +322,7 @@ public C withEagerTab(Localizable label, int counter, TabVariant tabVariant, Com
 }
 
 @Override
-public C withEagerTab(Localizable label, Icon icon, TabVariant tabVariant, Component component) {
+public C withEagerTab(Localizable label, Component icon, TabVariant tabVariant, Component component) {
     Tab tab = createTab(label);
     tab.addComponentAsFirst(icon);
     tab.addThemeVariants(tabVariant);
@@ -355,8 +356,10 @@ public C withLazyTabContents(String label, int counter, Supplier<Div> factory) {
 }
 
 @Override
-public C withLazyTab(String label, Icon icon, Supplier<Component> factory) {
-    return withLazyTab(new Tab(icon, Components.span().text(label).build()), factory);
+public C withLazyTab(String label, Component icon, Supplier<Component> factory) {
+    Tab tab = new Tab(Components.span().text(label).build());
+    tab.addComponentAsFirst(icon);
+    return withLazyTab(tab, factory);
 }
 
 @Override
@@ -365,8 +368,9 @@ public C withLazyTab(String label, int counter, Supplier<Component> factory) {
 }
 
 @Override
-public C withLazyTab(String label, Icon icon, TabVariant tabVariant, Supplier<Component> factory) {
-    Tab tab = new Tab(icon, Components.span().text(label).build());
+public C withLazyTab(String label, Component icon, TabVariant tabVariant, Supplier<Component> factory) {
+    Tab tab = new Tab(Components.span().text(label).build());
+    tab.addComponentAsFirst(icon);
     tab.addThemeVariants(tabVariant);
     return withLazyTab(tab, factory);
 }
@@ -386,7 +390,7 @@ public C withLazyTab(Localizable label, Supplier<Component> factory) {
 }
 
 @Override
-public C withLazyTab(Localizable label, Icon icon, Supplier<Component> factory) {
+public C withLazyTab(Localizable label, Component icon, Supplier<Component> factory) {
     Tab tab = createTab(label);
     tab.addComponentAsFirst(icon);
     return withLazyTab(tab, factory);
@@ -408,7 +412,7 @@ public C withLazyTab(Localizable label, int counter, TabVariant tabVariant, Supp
 }
 
 @Override
-public C withLazyTab(Localizable label, Icon icon, TabVariant tabVariant, Supplier<Component> factory) {
+public C withLazyTab(Localizable label, Component icon, TabVariant tabVariant, Supplier<Component> factory) {
     Tab tab = createTab(label);
     tab.addComponentAsFirst(icon);
     tab.addThemeVariants(tabVariant);

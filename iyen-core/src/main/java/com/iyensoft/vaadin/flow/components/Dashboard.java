@@ -31,7 +31,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dnd.DragSource;
 import com.vaadin.flow.component.dnd.DropTarget;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.shared.Registration;
 
@@ -969,18 +969,18 @@ public class Dashboard extends Div {
 
         ItemToolbar(Component item) {
             this.item = item;
-            moveBackward = button(VaadinIcon.ARROW_LEFT, i18n.getMoveBackward(), () -> moveBy(item, -1));
-            moveForward = button(VaadinIcon.ARROW_RIGHT, i18n.getMoveForward(), () -> moveBy(item, 1));
-            Button remove = button(VaadinIcon.CLOSE_SMALL, i18n.getRemove(), () -> removeItem(item, true));
+            moveBackward = button(LucideIcon.ARROW_LEFT, i18n.getMoveBackward(), () -> moveBy(item, -1));
+            moveForward = button(LucideIcon.ARROW_RIGHT, i18n.getMoveForward(), () -> moveBy(item, 1));
+            Button remove = button(LucideIcon.X, i18n.getRemove(), () -> removeItem(item, true));
 
             ResponsiveDiv.FlexBuilder bar = ResponsiveDiv.flex()
                     .row().wrap().alignCenter().justifyEnd().gapXS()
                     .add(moveBackward, moveForward);
             if (item instanceof DashboardWidget widget) {
-                decreaseWidth = button(VaadinIcon.ANGLE_DOUBLE_LEFT, i18n.getDecreaseWidth(), () -> resize(widget, -1, 0));
-                increaseWidth = button(VaadinIcon.ANGLE_DOUBLE_RIGHT, i18n.getIncreaseWidth(), () -> resize(widget, 1, 0));
-                decreaseHeight = button(VaadinIcon.ANGLE_DOUBLE_UP, i18n.getDecreaseHeight(), () -> resize(widget, 0, -1));
-                increaseHeight = button(VaadinIcon.ANGLE_DOUBLE_DOWN, i18n.getIncreaseHeight(), () -> resize(widget, 0, 1));
+                decreaseWidth = button(LucideIcon.CHEVRONS_LEFT, i18n.getDecreaseWidth(), () -> resize(widget, -1, 0));
+                increaseWidth = button(LucideIcon.CHEVRONS_RIGHT, i18n.getIncreaseWidth(), () -> resize(widget, 1, 0));
+                decreaseHeight = button(LucideIcon.CHEVRONS_UP, i18n.getDecreaseHeight(), () -> resize(widget, 0, -1));
+                increaseHeight = button(LucideIcon.CHEVRONS_DOWN, i18n.getIncreaseHeight(), () -> resize(widget, 0, 1));
                 bar.add(decreaseWidth, increaseWidth, decreaseHeight, increaseHeight);
             } else {
                 decreaseWidth = null;
@@ -1006,7 +1006,7 @@ public class Dashboard extends Div {
             }
         }
 
-        private Button button(VaadinIcon icon, String label, SerializableRunnable action) {
+        private Button button(LucideIcon icon, String label, SerializableRunnable action) {
             Button button = new Button(icon.create());
             button.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ICON,
                     ButtonVariant.LUMO_SMALL);

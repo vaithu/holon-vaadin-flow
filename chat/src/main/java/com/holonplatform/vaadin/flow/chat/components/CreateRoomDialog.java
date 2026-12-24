@@ -13,7 +13,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -75,7 +75,7 @@ public class CreateRoomDialog extends Dialog {
         add(buildHeader(), buildForm(), buildFooter());
 
         // Accessible close button
-        Button closeBtn = new Button(VaadinIcon.CLOSE.create(), e -> close());
+        Button closeBtn = new Button(LucideIcon.X.create(), e -> close());
         closeBtn.addThemeVariants(ButtonVariant.TERTIARY);
         closeBtn.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Close dialog", ChatI18N.INVITE_CLOSE_ARIA));

@@ -25,7 +25,7 @@ import com.holonplatform.vaadin.flow.internal.components.DefaultDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.shared.Registration;
@@ -100,7 +100,7 @@ public class GridToolbar extends Div implements HasTheme {
         searchInput = Components.input.string()
                 .placeholder("Search", "grid_toolbar.search_placeholder")
                 .ariaLabel("Search", "grid_toolbar.search_aria")
-                .prefixComponent(VaadinIcon.SEARCH.create())
+                .prefixComponent(LucideIcon.SEARCH.create())
                 .valueChangeMode(ValueChangeMode.TIMEOUT)
                 .styleName("grid-toolbar__search")
                 .build();
@@ -217,7 +217,7 @@ public class GridToolbar extends Div implements HasTheme {
         }
 
         filterButton = Components.button()
-                .icon(VaadinIcon.FILTER.create())
+                .icon(LucideIcon.FILTER.create())
                 .icon()
                 .tertiary()
                 .ariaLabel("Open filters", "grid_toolbar.filter_aria")
@@ -476,7 +476,7 @@ public class GridToolbar extends Div implements HasTheme {
         }
         matrixListing.removeModeSwitch();
         matrixButton = Components.button()
-                .icon(VaadinIcon.TABLE.create())
+                .icon(LucideIcon.TABLE.create())
                 .icon()
                 .tertiary()
                 .ariaLabel("Record view", "grid_toolbar.matrix_aria")
@@ -564,15 +564,15 @@ public class GridToolbar extends Div implements HasTheme {
      * and as an item in the overflow "more" menu.
      * @param icon icon shown next to the label (not null)
      */
-    public void addBulkAction(VaadinIcon icon, Localizable label, Runnable action) {
+    public void addBulkAction(LucideIcon icon, Localizable label, Runnable action) {
         addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, false);
     }
 
-    public void addBulkAction(VaadinIcon icon, String label, Runnable action) {
+    public void addBulkAction(LucideIcon icon, String label, Runnable action) {
         addBulkAction(icon, (label == null) ? null : Localizable.builder().message(label).build(), action);
     }
 
-    public void addBulkAction(VaadinIcon icon, String defaultLabel, String messageCode, Runnable action) {
+    public void addBulkAction(LucideIcon icon, String defaultLabel, String messageCode, Runnable action) {
         addBulkAction(icon, Localizable.builder().message(defaultLabel).messageCode(messageCode).build(), action);
     }
 
@@ -593,15 +593,15 @@ public class GridToolbar extends Div implements HasTheme {
      * and as an item in the overflow "more" menu.
      * @param icon icon shown next to the label (not null)
      */
-    public void addDestructiveBulkAction(VaadinIcon icon, Localizable label, Runnable action) {
+    public void addDestructiveBulkAction(LucideIcon icon, Localizable label, Runnable action) {
         addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, true);
     }
 
-    public void addDestructiveBulkAction(VaadinIcon icon, String label, Runnable action) {
+    public void addDestructiveBulkAction(LucideIcon icon, String label, Runnable action) {
         addDestructiveBulkAction(icon, (label == null) ? null : Localizable.builder().message(label).build(), action);
     }
 
-    public void addDestructiveBulkAction(VaadinIcon icon, String defaultLabel, String messageCode, Runnable action) {
+    public void addDestructiveBulkAction(LucideIcon icon, String defaultLabel, String messageCode, Runnable action) {
         addDestructiveBulkAction(icon, Localizable.builder().message(defaultLabel).messageCode(messageCode).build(), action);
     }
 
@@ -613,21 +613,21 @@ public class GridToolbar extends Div implements HasTheme {
      * @param icon        icon shown next to the label (not null)
      * @param enabledWhen the condition on the current selection; null means always enabled
      */
-    public void addBulkAction(VaadinIcon icon, Localizable label, BooleanSupplier enabledWhen, Runnable action) {
+    public void addBulkAction(LucideIcon icon, Localizable label, BooleanSupplier enabledWhen, Runnable action) {
         addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, false, enabledWhen);
     }
 
-    /** Like {@link #addBulkAction(VaadinIcon, Localizable, BooleanSupplier, Runnable)}, for a destructive action. */
-    public void addDestructiveBulkAction(VaadinIcon icon, Localizable label, BooleanSupplier enabledWhen,
+    /** Like {@link #addBulkAction(LucideIcon, Localizable, BooleanSupplier, Runnable)}, for a destructive action. */
+    public void addDestructiveBulkAction(LucideIcon icon, Localizable label, BooleanSupplier enabledWhen,
             Runnable action) {
         addBulkAction(Objects.requireNonNull(icon, "icon must not be null"), label, action, true, enabledWhen);
     }
 
-    private void addBulkAction(VaadinIcon icon, Localizable localizableLabel, Runnable action, boolean destructive) {
+    private void addBulkAction(LucideIcon icon, Localizable localizableLabel, Runnable action, boolean destructive) {
         addBulkAction(icon, localizableLabel, action, destructive, null);
     }
 
-    private void addBulkAction(VaadinIcon icon, Localizable localizableLabel, Runnable action, boolean destructive,
+    private void addBulkAction(LucideIcon icon, Localizable localizableLabel, Runnable action, boolean destructive,
             BooleanSupplier enabledWhen) {
         Objects.requireNonNull(localizableLabel, "label must not be null");
         Objects.requireNonNull(action, "action must not be null");
@@ -724,7 +724,7 @@ public class GridToolbar extends Div implements HasTheme {
         }
 
         optionsMenuButton = Components.button()
-                .icon(VaadinIcon.COG.create())
+                .icon(LucideIcon.COG.create())
                 .icon()
                 .tertiary()
                 .ariaLabel("Grid options", "grid_toolbar.options_menu_aria")
@@ -787,7 +787,7 @@ public class GridToolbar extends Div implements HasTheme {
      * Adds an action item with an icon to the options menu.
      * Call {@link #enableOptionsMenu()} first if not already enabled.
      * The icon may be any icon component, e.g. a {@link com.vaadin.flow.component.icon.Icon} (from
-     * {@link VaadinIcon}) or a {@link com.vaadin.flow.component.icon.SvgIcon}
+     * {@link LucideIcon}) or a {@link com.vaadin.flow.component.icon.SvgIcon}
      * (e.g. from {@link org.vaadin.lineawesome.LineAwesomeIcon}).
      */
     public void addOptionsMenuAction(Component icon, Localizable label, Runnable action) {

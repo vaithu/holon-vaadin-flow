@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,6 +26,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
+import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
@@ -37,11 +40,13 @@ import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.vaadin.flow.component.html.NativeButton;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import com.iyensoft.vaadin.flow.components.StickyActionBar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.contextmenu.MenuItem;
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
@@ -50,7 +55,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tabs;
 
 /**
@@ -104,24 +109,24 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
     }
 
     @Override
-    public EntityDetailPresentationTarget<T> tile(VaadinIcon icon, String label, Consumer<T> handler) {
+    public EntityDetailPresentationTarget<T> tile(LucideIcon icon, String label, Consumer<T> handler) {
         return tile(icon, label, item -> true, handler);
     }
 
     @Override
-    public EntityDetailPresentationTarget<T> tile(VaadinIcon icon, String label, Predicate<T> visibleFor,
+    public EntityDetailPresentationTarget<T> tile(LucideIcon icon, String label, Predicate<T> visibleFor,
             Consumer<T> handler) {
         addTile(icon, label, visibleFor, handler);
         return this;
     }
 
     @Override
-    public EntityDetailPresentationTarget<T> iconAction(VaadinIcon icon, String label, Consumer<T> handler) {
+    public EntityDetailPresentationTarget<T> iconAction(LucideIcon icon, String label, Consumer<T> handler) {
         return iconAction(icon, label, item -> true, handler);
     }
 
     @Override
-    public EntityDetailPresentationTarget<T> iconAction(VaadinIcon icon, String label, Predicate<T> visibleFor,
+    public EntityDetailPresentationTarget<T> iconAction(LucideIcon icon, String label, Predicate<T> visibleFor,
             Consumer<T> handler) {
         addIconAction(icon, label, visibleFor, handler);
         return this;
@@ -339,7 +344,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
         /** Back link and the "more" menu, built from the declared actions. */
         private Component phoneBar() {
             // navigate to the list route when it is known, so the address bar and history follow; otherwise swap in place
-            Button back = new Button(backLabel, VaadinIcon.ANGLE_LEFT.create(), e -> {
+            Button back = new Button(backLabel, LucideIcon.CHEVRON_LEFT.create(), e -> {
                 if (backAction != null) {
                     backAction.run();
                 } else if (backTarget != null) {
@@ -362,7 +367,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 MenuBar more = new MenuBar();
                 more.addThemeVariants(MenuBarVariant.TERTIARY);
                 more.addClassName("entity-detail__more");
-                MenuItem root = more.addItem(VaadinIcon.ELLIPSIS_H.create());
+                MenuItem root = more.addItem(LucideIcon.ELLIPSIS.create());
                 root.getElement().setAttribute("aria-label",
                     com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("More", "entity_detail.more"));
                 availableActions.forEach(a -> root.getSubMenu().addItem(a.label(), e -> {
@@ -437,7 +442,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             Div row = new Div();
             row.addClassName("entity-detail__tiles");
             tiles.stream().filter(t -> selected != null && t.visibleFor().test(selected)).forEach(t -> {
-                Icon glyph = t.icon().create();
+                SvgIcon glyph = t.icon().create();
                 Span label = new Span(t.label());
                 NativeButton tile = new NativeButton();
                 tile.add(glyph, label);
@@ -470,7 +475,17 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 pane.sync(selected);
                 return pane.body();
             }
-            return Components.masterDetail(list.entityType())
+            var layoutRef = new java.util.concurrent.atomic.AtomicReference<MasterDetailLayout<T>>();
+            java.util.function.Supplier<Component> collapseButton = !collapsibleMaster ? null
+                    : () -> {
+                        var b = Components.button().icon(LucideIcon.CHEVRONS_LEFT).tertiary()
+                                .ariaLabel("Collapse list").build();
+                        b.setTooltipText("Collapse list");
+                        b.addClickListener(e -> layoutRef.get().setMasterCollapsed(true));
+                        b.addClassName("mdl-master-collapse");
+                        return b;
+                    };
+            MasterDetailLayout<T> built = Components.masterDetail(list.entityType())
                     .fullHeight()
                     .viewMode(ViewModeContext.getCurrent())
                     .withUrlSync(e -> String.valueOf(list.identityExtractor().apply(e)), id -> lookup.apply(id))
@@ -484,7 +499,9 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                         }
                         return position;
                     })
-                    .master(treeSource == null ? m -> list.configureMasterPane(m, masterRow, masterTitle) : m -> m
+                    .master(treeSource == null
+                            ? m -> list.configureMasterPane(m, masterRow, masterTitle, collapseButton)
+                            : m -> m
                             .materialHeader(h -> h.variant(MaterialHeader.Variant.SMALL)
                                     .headline(masterTitle == null ? "" : masterTitle))
                             .tree(treeSource, treeOptions))
@@ -492,6 +509,8 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                             .withDetailSync(pane::sync)
                             .content(pane.body()))
                     .build();
+            layoutRef.set(built);
+            return built;
         }
 
         /** The detail: composed from its MaterialHeader and the declared hero and panels. */
@@ -799,6 +818,24 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 result.setViewMode(ViewModeContext.getCurrent());
                 result.setSticky(true);
                 if (!phone) {
+                    if (collapsibleMaster) {
+                        // Shown by CSS only while the master pane is collapsed, like the app drawer toggle
+                        var expand = Components.button().icon(LucideIcon.CHEVRONS_RIGHT).tertiary()
+                                .ariaLabel("Expand list").build();
+                        expand.setTooltipText("Expand list");
+                        expand.addClassName("mdl-master-expand");
+                        expand.addClickListener(ev -> {
+                            Component c = expand;
+                            while (c != null && !(c instanceof MasterDetailLayout)) {
+                                c = c.getParent().orElse(null);
+                            }
+                            if (c instanceof MasterDetailLayout<?> layout) {
+                                layout.setMasterCollapsed(false);
+                            }
+                        });
+                        result.addToLeading(expand);
+                        result.getLeadingSlot().addComponentAsFirst(expand);
+                    }
                     List<BreadcrumbsItem> crumbs = new ArrayList<>(
                             breadcrumb.stream().map(Crumb::toItem).toList());
                     crumbs.add(new BreadcrumbsItem(name));
@@ -812,9 +849,28 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                         menuHolder.addClassName("entity-detail__menu-holder");
                         trailing.add(menuHolder);
                     }
+                    trailing.add(closeButton());
                     result.addToTrailing(trailing.toArray(Component[]::new));
                 }
                 return result;
+            }
+
+            /** Goes to the nearest breadcrumb with a path, otherwise back in the browser history. */
+            private Component closeButton() {
+                String target = breadcrumb.stream().map(Crumb::path).filter(p -> p != null && !p.isEmpty())
+                        .reduce((first, second) -> second).orElse(null);
+
+                Button close = CoreUIUtils.createCloseButton();
+                ButtonConfigurator.configure(close).tertiary().iconRounded()
+                        .withFocusShortcutKey(Key.KEY_W, KeyModifier.CONTROL);
+                close.addClickListener(event -> {
+                    if (target != null) {
+                        event.getSource().getUI().ifPresent(ui -> ui.navigate(target));
+                    } else {
+                        event.getSource().getUI().ifPresent(ui -> ui.getPage().getHistory().back());
+                    }
+                });
+                return close;
             }
 
             private Component action(Action<T> a) {

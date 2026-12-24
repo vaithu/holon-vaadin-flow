@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.vaadin.flow.component.html.Div;
@@ -124,7 +125,7 @@ class TestLazyTabsBuilder {
                 .withContainer(container)
                 .withEagerTab("Wrapped", new Span("w"));
 
-        HorizontalLayout layout = builder.buildHorizontal();
+        Layout layout = builder.buildHorizontal();
         assertNotNull(layout);
 
         var children = layout.getChildren().toList();

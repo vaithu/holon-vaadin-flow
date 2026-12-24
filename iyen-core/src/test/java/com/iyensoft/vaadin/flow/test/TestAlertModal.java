@@ -10,7 +10,7 @@ import com.iyensoft.vaadin.flow.components.AlertModal;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,14 +46,14 @@ class TestAlertModal {
     @Test
     void setIcon_delegatesToInnerAlert() {
         AlertModal modal = new AlertModal();
-        modal.setIcon(new Icon(VaadinIcon.INFO_CIRCLE));
+        modal.setIcon(LucideIcon.CIRCLE_HELP.create());
         assertTrue(modal.getAlert().getClassNames().contains("alert--has-icon"));
     }
 
     @Test
     void clearIcon_delegatesToInnerAlert() {
         AlertModal modal = new AlertModal();
-        modal.setIcon(new Icon(VaadinIcon.WARNING));
+        modal.setIcon(LucideIcon.TRIANGLE_ALERT.create());
         modal.clearIcon();
         assertFalse(modal.getAlert().getClassNames().contains("alert--has-icon"));
     }
@@ -138,7 +138,7 @@ class TestAlertModal {
     void alertModalBuilder_fluentChain() {
         Button signIn = new Button("Sign in");
         AlertModal modal = AlertModalBuilder.create(Alert.Variant.DESTRUCTIVE)
-                .icon(new Icon(VaadinIcon.WARNING))
+                .icon(LucideIcon.TRIANGLE_ALERT.create())
                 .title("Session expired")
                 .description("Please sign in again.")
                 .action(signIn)

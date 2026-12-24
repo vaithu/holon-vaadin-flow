@@ -16,8 +16,8 @@ import com.vaadin.flow.component.sidenav.SideNavItem;
  * Div nav = SideNavBuilder.create()
  *     .withSearch("Filter…")
  *     .withCollapse()
- *     .withNavItem("Products", ProductListView.class, VaadinIcon.PACKAGE.create()).add()
- *     .withNavItem("Customers", CustomerListView.class, VaadinIcon.MALE.create()).add()
+ *     .withNavItem("Products", ProductListView.class, LucideIcon.PACKAGE.create()).add()
+ *     .withNavItem("Customers", CustomerListView.class, LucideIcon.USER.create()).add()
  *     .buildWrapper();
  * }</pre>
  *

@@ -11,7 +11,7 @@ import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabVariant;
@@ -55,7 +55,7 @@ public abstract class AbstractTabConfigurator<C extends TabConfigurator<C>>
     }
 
     @Override
-    public C icon(VaadinIcon icon) {
+    public C icon(LucideIcon icon) {
         getComponent().add(icon.create());
         return getConfigurator();
     }

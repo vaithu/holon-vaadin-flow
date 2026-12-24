@@ -11,7 +11,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 
 /**
  * A small in-memory source shared by the two form-mode demo entities, so that the demo needs no table. The text

@@ -47,7 +47,8 @@ import java.util.function.Function;
  * @since 5.2.0
  */
 public interface OptionsSingleSelectConfigurator<T, ITEM, B extends OptionsSingleSelectConfigurator<T, ITEM, B>> extends
-		SingleSelectableInputConfigurator<T, ITEM, B>, HasLabelConfigurator<B>, HasItemEnableConfigurator<ITEM, B>
+		SingleSelectableInputConfigurator<T, ITEM, B>, HasLabelConfigurator<B>, HasItemEnableConfigurator<ITEM, B>,
+		HasHelperTextConfigurator<B>
 {
 
 	/**

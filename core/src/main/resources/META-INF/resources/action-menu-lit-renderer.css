@@ -8,7 +8,7 @@
  *   <div class="holon-action-menu">
  *     <button class="holon-action-menu__trigger" aria-label="More actions" popovertarget="holon-am-1-3"
  *             style="anchor-name: --holon-am-1-3">
- *       <vaadin-icon icon="vaadin:ellipsis-dots-v"></vaadin-icon>
+ *       <vaadin-icon src="assets/lucide/ellipsis-vertical.svg"></vaadin-icon>
  *     </button>
  *     <div class="holon-action-menu__panel" popover id="holon-am-1-3" style="position-anchor: --holon-am-1-3">
  *       <vaadin-button theme="tertiary">...</vaadin-button>

@@ -29,6 +29,7 @@ import com.iyensoft.vaadin.flow.components.Sheet;
  *     .title("Filter options")
  *     .description("Narrow down your results.")
  *     .content(myFilterForm)
+ *     .modal(false)
  *     .closeOnBackdropClick(true)
  *     .onClose(() -> applyFilters())
  *     .build();

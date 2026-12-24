@@ -26,7 +26,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.List;
@@ -119,7 +119,7 @@ public abstract class AbstractLineItemEditorConfigurator<T, C extends LineItemEd
     }
 
     @Override
-    public C emptyIcon(VaadinIcon icon) {
+    public C emptyIcon(LucideIcon icon) {
         getComponent().setEmptyIcon(icon);
         return getConfigurator();
     }

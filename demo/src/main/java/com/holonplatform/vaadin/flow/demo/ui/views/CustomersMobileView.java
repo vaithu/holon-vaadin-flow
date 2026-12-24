@@ -11,7 +11,7 @@ import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * The Customers list, customer detail and New customer form, built only from {@link MobileDetail} blocks and Holon
@@ -97,9 +97,9 @@ public class CustomersMobileView extends Div {
 
     private Component tabBar() {
         return MobileDetail.tabBar()
-                .tab(VaadinIcon.HOME_O, "Home", false, null)
-                .tab(VaadinIcon.USERS, "Customers", true, null)
-                .tab(VaadinIcon.CUBE, "Orders", false, null)
+                .tab(LucideIcon.HOUSE, "Home", false, null)
+                .tab(LucideIcon.USERS, "Customers", true, null)
+                .tab(LucideIcon.BOX, "Orders", false, null)
                 .build();
     }
 
@@ -110,11 +110,11 @@ public class CustomersMobileView extends Div {
     private Component listBody() {
         Div body = new Div();
         if (ios()) {
-            body.add(MobileDetail.topBar(null, MobileDetail.iconButton(VaadinIcon.PLUS, "Add customer", () -> go(Screen.FORM))),
+            body.add(MobileDetail.topBar(null, MobileDetail.iconButton(LucideIcon.PLUS, "Add customer", () -> go(Screen.FORM))),
                     MobileDetail.title("Customers"), MobileDetail.search("Search customers"));
         } else {
-            body.add(MobileDetail.topBar(MobileDetail.iconButton(VaadinIcon.MENU, "Menu", null),
-                    MobileDetail.iconButton(VaadinIcon.SEARCH, "Search", null)), MobileDetail.title("Customers"));
+            body.add(MobileDetail.topBar(MobileDetail.iconButton(LucideIcon.MENU, "Menu", null),
+                    MobileDetail.iconButton(LucideIcon.SEARCH, "Search", null)), MobileDetail.title("Customers"));
         }
         body.add(filterBar(), MobileDetail.caption(CUSTOMERS.size() + " customers"), MobileDetail.list(rows(false)));
         return body;
@@ -155,9 +155,9 @@ public class CustomersMobileView extends Div {
         return MobileDetail.stack(
                 MobileDetail.hero(c.initials(), c.name(), c.city() + " · customer since 2022", MobileDetail.tag("Overdue", Tone.DANGER)),
                 MobileDetail.tiles()
-                        .tile(VaadinIcon.PHONE, "Call", null)
-                        .tile(VaadinIcon.ENVELOPE_O, "Message", null)
-                        .tile(VaadinIcon.INVOICE, "Invoice", null)
+                        .tile(LucideIcon.PHONE, "Call", null)
+                        .tile(LucideIcon.MAIL, "Message", null)
+                        .tile(LucideIcon.RECEIPT, "Invoice", null)
                         .build(),
                 MobileDetail.sections(
                         MobileDetail.section("Account")
@@ -212,7 +212,7 @@ public class CustomersMobileView extends Div {
     // -------------------------------------------------------------- desktop
 
     private Component desktop() {
-        Button add = MobileDetail.primaryAction("New customer", VaadinIcon.PLUS, () -> go(Screen.FORM));
+        Button add = MobileDetail.primaryAction("New customer", LucideIcon.PLUS, () -> go(Screen.FORM));
         Component head = MobileDetail.masterHead(MobileDetail.title("Customers"), add, MobileDetail.search("Search customers"), filterBar());
 
         Component detail = screen == Screen.FORM

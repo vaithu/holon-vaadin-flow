@@ -76,6 +76,10 @@ html {
   --text-secondary: var(--vaadin-text-color-secondary);
   --text-tertiary: color-mix(in oklch, var(--vaadin-text-color) 66%, var(--aura-background-color));
   --text-disabled: var(--vaadin-text-color-disabled);
+  /* Read by app-shell.css and vaadin-shell-theme.css; no theme but agentpay defined them. */
+  --text-mute: var(--text-tertiary);
+  --text-dim: var(--text-tertiary);
+  --line: var(--zinc-200);
   --text-link: var(--aura-accent-text-color);
   --text-inverse: #ffffff;
   --text-strong: var(--text-primary);

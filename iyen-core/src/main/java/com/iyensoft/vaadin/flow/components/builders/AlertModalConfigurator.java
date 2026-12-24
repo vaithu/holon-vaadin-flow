@@ -14,7 +14,6 @@ import com.iyensoft.vaadin.flow.components.AlertTitle;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.icon.Icon;
 
 /**
  * Configurator for {@link AlertModal} components.
@@ -27,7 +26,7 @@ public interface AlertModalConfigurator<C extends AlertModalConfigurator<C>>
 
     C variant(Alert.Variant variant);
 
-    C icon(Icon icon);
+    C icon(Component icon);
 
     C clearIcon();
 

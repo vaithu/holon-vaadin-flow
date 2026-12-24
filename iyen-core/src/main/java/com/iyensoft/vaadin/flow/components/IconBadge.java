@@ -5,20 +5,19 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 import java.io.Serial;
 
 /**
- * Circular tinted icon badge — a {@link Div} wrapper that renders a vaadin-icon
+ * Circular tinted icon badge — a {@link Div} wrapper that renders an SVG icon
  * inside a round, semantically-colored circle, matching the AlertDialog header
  * icon pattern and the shadcn/ui icon-badge convention.
  *
  * <p>DOM structure:</p>
  * <pre>
  * &lt;div class="icon-badge icon-badge--{variant} [icon-badge--{size}] [icon-badge--has-text]"&gt;
- *   &lt;vaadin-icon icon="…"/&gt;
+ *   &lt;svg-icon&gt;…&lt;/svg-icon&gt;
  *   &lt;span class="icon-badge__text"&gt;…&lt;/span&gt;
  * &lt;/div&gt;
  * </pre>
@@ -29,13 +28,13 @@ import java.io.Serial;
  * <p>Preferred usage:</p>
  * <pre>{@code
  * // Via Components factory (shortest)
- * IconBadge badge = Components.iconBadge(VaadinIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS);
+ * IconBadge badge = Components.iconBadge(LucideIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS);
  *
  * // Direct construction
- * IconBadge badge = new IconBadge(VaadinIcon.TRUCK.create(), Alert.Variant.WARNING);
+ * IconBadge badge = new IconBadge(LucideIcon.TRUCK.create(), Alert.Variant.WARNING);
  *
  * // With explicit size
- * IconBadge badge = new IconBadge(VaadinIcon.INFO_CIRCLE.create(),
+ * IconBadge badge = new IconBadge(LucideIcon.CIRCLE_HELP.create(),
  *                                  Alert.Variant.INFO,
  *                                  IconBadge.Size.LG);
  * }</pre>
@@ -62,10 +61,10 @@ public class IconBadge extends Div {
     /**
      * Obtain an {@link IconBadgeBuilder} pre-configured with the given icon.
      *
-     * @param icon the VaadinIcon to display (not null)
+     * @param icon the LucideIcon to display (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    public static IconBadgeBuilder builder(Icon icon) {
+    public static IconBadgeBuilder builder(Component icon) {
         return IconBadgeBuilder.create(icon);
     }
 
@@ -73,16 +72,16 @@ public class IconBadge extends Div {
      * Obtain an {@link IconBadgeBuilder} pre-configured with icon and variant.
      *
      * <pre>{@code
-     * IconBadge badge = IconBadge.builder(VaadinIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
+     * IconBadge badge = IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
      *     .size(IconBadge.Size.LG)
      *     .build();
      * }</pre>
      *
-     * @param icon    the VaadinIcon to display (not null)
+     * @param icon    the LucideIcon to display (not null)
      * @param variant the semantic color variant (null = neutral)
      * @return a new {@link IconBadgeBuilder}
      */
-    public static IconBadgeBuilder builder(Icon icon, Alert.Variant variant) {
+    public static IconBadgeBuilder builder(Component icon, Alert.Variant variant) {
         return IconBadgeBuilder.create(icon, variant);
     }
 
@@ -94,7 +93,7 @@ public class IconBadge extends Div {
      * @param size    the size preset (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    public static IconBadgeBuilder builder(Icon icon, Alert.Variant variant, Size size) {
+    public static IconBadgeBuilder builder(Component icon, Alert.Variant variant, Size size) {
         return IconBadgeBuilder.create(icon, variant, size);
     }
 
@@ -107,7 +106,7 @@ public class IconBadge extends Div {
      * @param text the text to display, or {@code null} / blank to keep icon-only mode
      * @return a new {@link IconBadgeBuilder}
      */
-    public static IconBadgeBuilder builder(Icon icon, Alert.Variant variant, Size size, String text) {
+    public static IconBadgeBuilder builder(Component icon, Alert.Variant variant, Size size, String text) {
         return IconBadgeBuilder.create(icon, variant, size).text(text);
     }
 
@@ -199,36 +198,36 @@ public class IconBadge extends Div {
     }
 
     // -----------------------------------------------------------------------
-    // VaadinIcon convenience constructors
+    // LucideIcon convenience constructors
     // -----------------------------------------------------------------------
 
     /**
-     * Creates a neutral badge from a {@link VaadinIcon} enum constant.
+     * Creates a neutral badge from a {@link LucideIcon} enum constant.
      *
-     * @param icon the VaadinIcon (not null)
+     * @param icon the LucideIcon (not null)
      */
-    public IconBadge(VaadinIcon icon) {
+    public IconBadge(LucideIcon icon) {
         this(icon.create(), null, Size.DEFAULT);
     }
 
     /**
-     * Creates a badge from a {@link VaadinIcon} enum constant with the given variant.
+     * Creates a badge from a {@link LucideIcon} enum constant with the given variant.
      *
-     * @param icon    the VaadinIcon (not null)
+     * @param icon    the LucideIcon (not null)
      * @param variant the color variant ({@code null} = neutral default)
      */
-    public IconBadge(VaadinIcon icon, Alert.Variant variant) {
+    public IconBadge(LucideIcon icon, Alert.Variant variant) {
         this(icon.create(), variant, Size.DEFAULT);
     }
 
     /**
-     * Creates a fully-specified badge from a {@link VaadinIcon} enum constant.
+     * Creates a fully-specified badge from a {@link LucideIcon} enum constant.
      *
-     * @param icon    the VaadinIcon (not null)
+     * @param icon    the LucideIcon (not null)
      * @param variant the color variant ({@code null} = neutral default)
      * @param size    the size preset (not null)
      */
-    public IconBadge(VaadinIcon icon, Alert.Variant variant, Size size) {
+    public IconBadge(LucideIcon icon, Alert.Variant variant, Size size) {
         this(icon.create(), variant, size);
     }
 
@@ -251,18 +250,18 @@ public class IconBadge extends Div {
         return new IconBadge(icon, variant, size);
     }
 
-    /** @see #IconBadge(VaadinIcon) */
-    public static IconBadge of(VaadinIcon icon) {
+    /** @see #IconBadge(LucideIcon) */
+    public static IconBadge of(LucideIcon icon) {
         return new IconBadge(icon);
     }
 
-    /** @see #IconBadge(VaadinIcon, Alert.Variant) */
-    public static IconBadge of(VaadinIcon icon, Alert.Variant variant) {
+    /** @see #IconBadge(LucideIcon, Alert.Variant) */
+    public static IconBadge of(LucideIcon icon, Alert.Variant variant) {
         return new IconBadge(icon, variant);
     }
 
-    /** @see #IconBadge(VaadinIcon, Alert.Variant, Size) */
-    public static IconBadge of(VaadinIcon icon, Alert.Variant variant, Size size) {
+    /** @see #IconBadge(LucideIcon, Alert.Variant, Size) */
+    public static IconBadge of(LucideIcon icon, Alert.Variant variant, Size size) {
         return new IconBadge(icon, variant, size);
     }
 
@@ -420,17 +419,17 @@ public class IconBadge extends Div {
      *
      * @param icon the replacement icon (not null)
      */
-    public void setIcon(Icon icon) {
+    public void setIcon(Component icon) {
         iconSlot.removeAll();
         iconSlot.add(icon);
     }
 
     /**
-     * Replaces the current icon with the given {@link VaadinIcon} constant.
+     * Replaces the current icon with the given {@link LucideIcon} constant.
      *
-     * @param icon the VaadinIcon constant (not null)
+     * @param icon the LucideIcon constant (not null)
      */
-    public void setIcon(VaadinIcon icon) {
+    public void setIcon(LucideIcon icon) {
         setIcon(icon.create());
     }
 }

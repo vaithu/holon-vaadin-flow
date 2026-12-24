@@ -1,7 +1,7 @@
 package com.holonplatform.vaadin.flow.test;
 
 import com.holonplatform.vaadin.flow.components.builders.TabBuilder;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tab;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +58,7 @@ class TestTabBuilder {
     @Test
     void icon_vaadinIcon() {
         Tab tab = TabBuilder.create()
-                .icon(VaadinIcon.HOME)
+                .icon(LucideIcon.HOME)
                 .build();
         assertTrue(tab.getComponentCount() > 0);
     }
@@ -82,7 +82,7 @@ class TestTabBuilder {
     @Test
     void add_labelAndIcon() {
         Tab tab = TabBuilder.create()
-                .add("Home", VaadinIcon.HOME)
+                .add("Home", LucideIcon.HOME)
                 .build();
         assertTrue(tab.getComponentCount() > 0);
     }

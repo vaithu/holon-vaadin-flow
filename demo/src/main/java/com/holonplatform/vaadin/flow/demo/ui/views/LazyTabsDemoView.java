@@ -3,14 +3,13 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsConfigurator;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -201,13 +200,13 @@ public class LazyTabsDemoView extends Div {
         var container = createContainerDiv();
         var tabs = LazyTabsBuilder.create()
                 .withContainer(container)
-                .withEagerTab("Home",     VaadinIcon.HOME.create(),
+                .withEagerTab("Home",     LucideIcon.HOME.create(),
                         new Paragraph("Home — eager tab with a leading icon."))
-                .withEagerTab("Team",     VaadinIcon.USERS.create(),
+                .withEagerTab("Team",     LucideIcon.USERS.create(),
                         new Paragraph("Team — eager tab with a leading icon."))
                 .withLazyTab("Inbox",    12,
                         () -> new Paragraph("Inbox — lazy tab, badge shows 12 unread."))
-                .withLazyTab("Settings", VaadinIcon.COG.create(),
+                .withLazyTab("Settings", LucideIcon.COG.create(),
                         () -> new Paragraph("Settings — lazy tab with a leading icon."))
                 .withLazyTab("Alerts",   0,
                         () -> new Paragraph("Alerts — lazy tab, badge shows 0."))
@@ -216,11 +215,11 @@ public class LazyTabsDemoView extends Div {
         return new DemoExample("Icons and counter badges",
                 createWrapperDiv(tabs, container), """
                 // Icon before label (eager):
-                .withEagerTab("Home", VaadinIcon.HOME.create(),  new HomePanel())
-                .withEagerTab("Team", VaadinIcon.USERS.create(), new TeamPanel())
+                .withEagerTab("Home", LucideIcon.HOME.create(),  new HomePanel())
+                .withEagerTab("Team", LucideIcon.USERS.create(), new TeamPanel())
 
                 // Icon before label (lazy):
-                .withLazyTab("Settings", VaadinIcon.COG.create(), () -> new SettingsPanel())
+                .withLazyTab("Settings", LucideIcon.COG.create(), () -> new SettingsPanel())
 
                 // Numeric badge counter (lazy):
                 .withLazyTab("Inbox",  12, () -> new InboxPanel())
@@ -228,7 +227,7 @@ public class LazyTabsDemoView extends Div {
 
                 // Counter + TabVariant (e.g. icon on top):
                 .withLazyTab("Inbox", 5, () -> new InboxPanel())
-                .withEagerTab("Home", VaadinIcon.HOME.create(),
+                .withEagerTab("Home", LucideIcon.HOME.create(),
                         new HomePanel())
                 """);
     }

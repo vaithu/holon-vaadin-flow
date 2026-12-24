@@ -44,7 +44,8 @@ import com.vaadin.flow.component.checkbox.CheckboxGroup;
  * @since 5.2.0
  */
 public interface OptionsMultiSelectConfigurator<T, ITEM, B extends OptionsMultiSelectConfigurator<T, ITEM, B>> extends
-		MultiSelectableInputConfigurator<T, ITEM, B>, HasLabelConfigurator<B>, HasItemEnableConfigurator<ITEM, B> {
+		MultiSelectableInputConfigurator<T, ITEM, B>, HasLabelConfigurator<B>, HasItemEnableConfigurator<ITEM, B>,
+		HasHelperTextConfigurator<B> {
 
 	// ------- specific configurators
 

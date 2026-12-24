@@ -76,13 +76,15 @@ public abstract class AbstractTabSheetConfigurator<C extends TabSheetConfigurato
     }
 
     @Override
-    public C withTab(Icon icon, String tabText, Component component) {
-        getComponent().add(new Tab(icon, new Span(tabText)), component);
+    public C withTab(Component icon, String tabText, Component component) {
+        Tab tab = new Tab(new Span(tabText));
+        tab.addComponentAsFirst(icon);
+        getComponent().add(tab, component);
         return getConfigurator();
     }
 
     @Override
-    public C withTab(Icon icon, String tabText, Initializer<Component> initializer) {
+    public C withTab(Component icon, String tabText, Initializer<Component> initializer) {
         return withTab(icon, tabText, initializer.get());
     }
 
@@ -97,8 +99,10 @@ public abstract class AbstractTabSheetConfigurator<C extends TabSheetConfigurato
     }
 
     @Override
-    public C withTab(Icon icon, String tabText, LazyComponent component) {
-        getComponent().add(new Tab(icon, new Span(tabText)), component);
+    public C withTab(Component icon, String tabText, LazyComponent component) {
+        Tab tab = new Tab(new Span(tabText));
+        tab.addComponentAsFirst(icon);
+        getComponent().add(tab, component);
         return getConfigurator();
     }
 
@@ -127,12 +131,12 @@ public abstract class AbstractTabSheetConfigurator<C extends TabSheetConfigurato
     }
 
     @Override
-    public C withTab(Icon icon, Localizable tabText, Component content) {
+    public C withTab(Component icon, Localizable tabText, Component content) {
         return withTab(icon, resolve(tabText), content);
     }
 
     @Override
-    public C withTab(Icon icon, Localizable tabText, Initializer<Component> initializer) {
+    public C withTab(Component icon, Localizable tabText, Initializer<Component> initializer) {
         return withTab(icon, resolve(tabText), initializer.get());
     }
 
@@ -142,7 +146,7 @@ public abstract class AbstractTabSheetConfigurator<C extends TabSheetConfigurato
     }
 
     @Override
-    public C withTab(Icon icon, Localizable tabText, LazyComponent component) {
+    public C withTab(Component icon, Localizable tabText, LazyComponent component) {
         return withTab(icon, resolve(tabText), component);
     }
 

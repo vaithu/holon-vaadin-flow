@@ -60,3 +60,10 @@
 .entity-detail__menu-holder {
   display: inline-flex;
 }
+.entity-detail__menu vaadin-menu-bar-button::part(suffix) {
+  display: none;
+}
+.entity-detail__menu vaadin-menu-bar-button vaadin-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}

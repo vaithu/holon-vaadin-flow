@@ -11,8 +11,8 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.SvgIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.HighlightCondition;
 import com.vaadin.flow.router.HighlightConditions;
 import com.vaadin.flow.router.RouterLink;
@@ -26,9 +26,9 @@ import com.vaadin.flow.router.RouterLink;
  * {@link RouterLink}, so navigation, the current-tab highlight and accessibility come from Vaadin.
  * <pre>{@code
  * addToNavbar(true, appBar, Components.bottomTabBar()
- *         .tab(VaadinIcon.HOME_O, "Home", IndexView.class)
- *         .tab(VaadinIcon.USERS, "Customers", CustomersListView.class)
- *         .tab(VaadinIcon.CUBE, "Orders", OrdersView.class));
+ *         .tab(LucideIcon.HOUSE, "Home", IndexView.class)
+ *         .tab(LucideIcon.USERS, "Customers", CustomersListView.class)
+ *         .tab(LucideIcon.BOX, "Orders", OrdersView.class));
  * }</pre>
  * <p>
  * <b>The tabs exist only on phones and tablets.</b> The bar remembers the tab declarations and creates their
@@ -47,7 +47,7 @@ public class BottomTabBar extends Nav {
     private static final String BAR_CLASS = "bottom-tab-bar";
 
     /** A declared tab: what is needed to create its link when the bar is shown. */
-    private record Tab(VaadinIcon icon, String label, Class<? extends Component> route,
+    private record Tab(LucideIcon icon, String label, Class<? extends Component> route,
             HighlightCondition<RouterLink> highlight) implements Serializable {
     }
 
@@ -70,7 +70,7 @@ public class BottomTabBar extends Nav {
      * @param route the view the tab navigates to (not null)
      * @return this
      */
-    public BottomTabBar tab(VaadinIcon icon, String label, Class<? extends Component> route) {
+    public BottomTabBar tab(LucideIcon icon, String label, Class<? extends Component> route) {
         return addTab(icon, label, route, HighlightConditions.locationPrefix());
     }
 
@@ -81,7 +81,7 @@ public class BottomTabBar extends Nav {
      * @param route the view the tab navigates to (not null)
      * @return this
      */
-    public BottomTabBar exactTab(VaadinIcon icon, String label, Class<? extends Component> route) {
+    public BottomTabBar exactTab(LucideIcon icon, String label, Class<? extends Component> route) {
         return addTab(icon, label, route, HighlightConditions.sameLocation());
     }
 
@@ -93,12 +93,12 @@ public class BottomTabBar extends Nav {
      * @param highlightPrefix the tab is highlighted while the current location starts with this prefix
      * @return this
      */
-    public BottomTabBar tab(VaadinIcon icon, String label, Class<? extends Component> route, String highlightPrefix) {
+    public BottomTabBar tab(LucideIcon icon, String label, Class<? extends Component> route, String highlightPrefix) {
         return addTab(icon, label, route,
                 HighlightConditions.locationPrefix(Objects.requireNonNull(highlightPrefix)));
     }
 
-    private BottomTabBar addTab(VaadinIcon icon, String label, Class<? extends Component> route,
+    private BottomTabBar addTab(LucideIcon icon, String label, Class<? extends Component> route,
             HighlightCondition<RouterLink> highlight) {
         Objects.requireNonNull(icon, "icon must not be null");
         Objects.requireNonNull(label, "label must not be null");
@@ -132,7 +132,7 @@ public class BottomTabBar extends Nav {
     }
 
     private static RouterLink link(Tab tab) {
-        Icon glyph = tab.icon().create();
+        SvgIcon glyph = tab.icon().create();
         glyph.addClassName("bottom-tab-bar__icon");
         Span text = new Span(tab.label());
         text.addClassName("bottom-tab-bar__label");

@@ -20,6 +20,7 @@ deliberately separate from the root Maven build.
 | [docs/reporting.md](docs/reporting.md) | Phase 8 run reports: bottleneck rules, comparison, downloads |
 | [docs/validation.md](docs/validation.md) | Phase 9 validation: tenants, profile templates, capacity report, measured local results, pending stages |
 | [docs/phase2-validation.md](docs/phase2-validation.md) | Phase 2 validation output |
+| [docs/lessons-learnt.md](docs/lessons-learnt.md) | Pitfalls found load-testing the demo (sessions, heartbeats, think time, warm-up) and the pre-run checklist |
 
 ## Modules
 

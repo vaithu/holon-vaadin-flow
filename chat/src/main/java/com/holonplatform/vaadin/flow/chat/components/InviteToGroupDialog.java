@@ -13,7 +13,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -106,7 +106,7 @@ public class InviteToGroupDialog extends Dialog {
 
         buildContent();
 
-        Button closeBtn = new Button(VaadinIcon.CLOSE.create(), e -> close());
+        Button closeBtn = new Button(LucideIcon.X.create(), e -> close());
         closeBtn.addThemeVariants(ButtonVariant.TERTIARY);
         closeBtn.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Close dialog", ChatI18N.INVITE_CLOSE_ARIA));
@@ -299,14 +299,14 @@ public class InviteToGroupDialog extends Dialog {
         field.setPlaceholder(LocalizationProvider.localize(
                 "User ID or email\u2026", ChatI18N.INVITE_FIELD_PLACEHOLDER));
         field.setWidthFull();
-        field.setPrefixComponent(VaadinIcon.USER.create());
+        field.setPrefixComponent(LucideIcon.USER.create());
         field.setClearButtonVisible(true);
         field.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("User ID or email\u2026", ChatI18N.INVITE_FIELD_PLACEHOLDER));
 
         var sendBtn = new Button(
                 LocalizationProvider.localize("Send invitation", ChatI18N.INVITE_SEND_BTN),
-                VaadinIcon.PAPERPLANE.create());
+                LucideIcon.SEND.create());
         sendBtn.addThemeVariants(ButtonVariant.PRIMARY);
         sendBtn.setWidthFull();
         sendBtn.addClickListener(e -> {

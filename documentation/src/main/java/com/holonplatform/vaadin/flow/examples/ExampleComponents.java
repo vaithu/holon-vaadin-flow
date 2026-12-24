@@ -18,6 +18,7 @@ package com.holonplatform.vaadin.flow.examples;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.components.Input;
+import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -32,10 +33,7 @@ import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.H6;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 @SuppressWarnings("unused")
@@ -64,7 +62,7 @@ public class ExampleComponents {
 				.fullWidth() // <5>
 				.styleName("my-style") // <6>
 				.withThemeVariants(ButtonVariant.PRIMARY) // <7>
-				.icon(VaadinIcon.CHECK) // <8>
+				.icon(LucideIcon.CHECK) // <8>
 				.disableOnClick() // <9>
 				.onClick(event -> { // <10>
 					// do something
@@ -102,30 +100,22 @@ public class ExampleComponents {
 
 	public void layouts() {
 		final Div myComponent1 = Components.label().build();
-		final Div myComponent2 = Components.label().build();
 		// tag::layouts[]
-		VerticalLayout verticalLayout = Components.vl() // <1>
-				.spacing() // <2>
-				.margin() // <3>
-				.alignItems(Alignment.CENTER) // <4>
-				.justifyContentMode(JustifyContentMode.END) // <5>
-				.fullSize() // <6>
-				.styleName("my-style") // <7>
-				.add(Components.button().text("Button text").build()) // <8>
-				.add(Components.label().text("Label1").build(), Components.label().text("Label2").build()) // <9>
-				.addAndAlign(myComponent1, Alignment.START) // <10>
+		Layout verticalLayout = Components.layout() // <1>
+				.vertical() // <2>
+				.spacing() // <3>
+				.add(myComponent1) // <4>
 				.build();
 
-		HorizontalLayout horizontalLayout = Components.hl() // <11>
-				.add(myComponent1) // <12>
-				.add(myComponent2) // <13>
-				.flexGrow(1, myComponent1) // <14>
+		Layout horizontalLayout = Components.layout() // <5>
+				.horizontal() // <6>
+				.add(myComponent1) // <7>
 				.build();
 
-		FormLayout formLayout = Components.formLayout() // <15>
-				.add(myComponent1) // <16>
-				.withFormItem(myComponent1, "Label 1") // <17>
-				.responsiveSteps(new ResponsiveStep("100px", 2)) // <18>
+		FormLayout formLayout = Components.formLayout() // <8>
+				.add(myComponent1) // <9>
+				.withFormItem(myComponent1, "Label 1") // <10>
+				.responsiveSteps(new ResponsiveStep("100px", 2)) // <11>
 				.build();
 		// end::layouts[]
 	}

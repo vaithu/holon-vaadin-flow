@@ -26,7 +26,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -152,7 +152,7 @@ public class InvoiceApprovalDemoView extends Div {
         amount.setValue(4_500d);
         amount.setHelperText("Over 10,000 also needs the finance director");
 
-        var submit = new Button("Submit for approval", VaadinIcon.PAPERPLANE.create(), e -> {
+        var submit = new Button("Submit for approval", LucideIcon.SEND.create(), e -> {
             DemoUser user = actingAs.getValue();
             if (customer.isEmpty() || amount.isEmpty() || amount.getValue() <= 0) {
                 error("Enter a customer and an amount above zero.");
@@ -245,9 +245,9 @@ public class InvoiceApprovalDemoView extends Div {
     }
 
     private HorizontalLayout decisionButtons(TaskInfo task) {
-        var approve = new Button("Approve", VaadinIcon.CHECK.create(), e -> decide(task, true));
+        var approve = new Button("Approve", LucideIcon.CHECK.create(), e -> decide(task, true));
         approve.addThemeVariants(ButtonVariant.SUCCESS, ButtonVariant.SMALL);
-        var reject = new Button("Reject", VaadinIcon.CLOSE_SMALL.create(), e -> decide(task, false));
+        var reject = new Button("Reject", LucideIcon.X.create(), e -> decide(task, false));
         reject.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.SMALL);
         return new HorizontalLayout(approve, reject);
     }
@@ -322,7 +322,7 @@ public class InvoiceApprovalDemoView extends Div {
         issues.setPadding(false);
         issues.setSpacing(false);
 
-        var deploy = new Button("Validate & deploy", VaadinIcon.UPLOAD.create(), e -> {
+        var deploy = new Button("Validate & deploy", LucideIcon.UPLOAD.create(), e -> {
             UI ui = UI.getCurrent();
             // The XML round-trips through the browser, so it arrives off the UI thread.
             designer.getDiagramXml().thenAccept(xml -> ui.access(() -> deployFrom(xml, issues)));

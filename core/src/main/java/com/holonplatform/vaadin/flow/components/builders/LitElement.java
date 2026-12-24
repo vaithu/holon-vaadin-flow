@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.util.LucideIcon;
+
 import java.util.function.Consumer;
 
 /**
@@ -99,10 +101,17 @@ public interface LitElement extends LitComponents<LitElement> {
         return element("vaadin-icon", i -> i.attribute("icon", iconName));
     }
 
+    default LitElement icon(LucideIcon icon) {
+        return element("vaadin-icon", i -> i.attribute("src", icon.path()));
+    }
+
     default LitElement prefixIcon(String iconName) {
         return element("vaadin-icon", i -> i.attribute("icon", iconName).slot("prefix"));
     }
 
+    default LitElement prefixIcon(LucideIcon icon) {
+        return element("vaadin-icon", i -> i.attribute("src", icon.path()).slot("prefix"));
+    }
     default LitElement span(Consumer<LitElement> c)             { return element("span", c); }
     default LitElement div(Consumer<LitElement> c)              { return element("div", c); }
     default LitElement avatar(Consumer<LitElement> c)           { return element("vaadin-avatar", c); }

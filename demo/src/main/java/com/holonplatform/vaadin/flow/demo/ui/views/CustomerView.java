@@ -5,7 +5,6 @@ import com.holonplatform.vaadin.flow.demo.data.entity.Product;
 import com.holonplatform.vaadin.flow.demo.data.service.CustomerDetailService;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.iyensoft.vaadin.flow.components.EmptyStates;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.EntityMasterDetailView;
 import com.vaadin.flow.component.Component;

@@ -12,7 +12,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -313,7 +313,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         UserInfo inviterInfo = currentUser.toUserInfo();
 
         // ── Mode A: with available users list ──
-        var openListMode = new Button("Open invite dialog (user list)", VaadinIcon.USER_CARD.create(),
+        var openListMode = new Button("Open invite dialog (user list)", LucideIcon.CONTACT.create(),
                 e -> {
                     InviteToGroupDialog dialog = new InviteToGroupDialog(
                             chatService, groupRoom, inviterInfo);
@@ -327,7 +327,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         openListMode.addThemeVariants(ButtonVariant.PRIMARY);
 
         // ── Mode B: manual ID input ──
-        var openManualMode = new Button("Open invite dialog (manual ID)", VaadinIcon.EDIT.create(),
+        var openManualMode = new Button("Open invite dialog (manual ID)", LucideIcon.EDIT.create(),
                 e -> InviteToGroupDialog.open(chatService, groupRoom, inviterInfo));
 
         // ── Pending invitations panel for the current user ──
@@ -336,7 +336,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         refreshPendingPanel(pendingSection);
 
         var refreshBtn = new Button("Refresh my pending invitations",
-                VaadinIcon.REFRESH.create(),
+                LucideIcon.REFRESH_CW.create(),
                 e -> refreshPendingPanel(pendingSection));
         refreshBtn.addThemeVariants(ButtonVariant.TERTIARY);
 

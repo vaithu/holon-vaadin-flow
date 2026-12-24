@@ -9,7 +9,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -117,7 +117,7 @@ public class ChartOfAccountsDemoView extends Div {
 
         var titleRow = new H2("All Accounts");
         titleRow.addClassName("coa-title");
-        var chevron = new Icon(VaadinIcon.CHEVRON_DOWN_SMALL);
+        var chevron = LucideIcon.CHEVRON_DOWN.create();
         chevron.addClassName("coa-title-chevron");
         titleRow.add(chevron);
 
@@ -136,7 +136,7 @@ public class ChartOfAccountsDemoView extends Div {
                     var container = new Span();
                     container.addClassName("coa-icon-col");
                     if (account.isSystemAccount()) {
-                        var lockIcon = new Icon(VaadinIcon.LOCK);
+                        var lockIcon = LucideIcon.LOCK.create();
                         lockIcon.addClassName("coa-lock-icon");
                         container.add(lockIcon);
                     } else {

@@ -25,7 +25,6 @@ import com.iyensoft.vaadin.flow.lines.LineContext;
 import com.iyensoft.vaadin.flow.lines.LineEditor;
 import com.iyensoft.vaadin.flow.timegrid.WeekGridEditor;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.RouteConfiguration;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
 

@@ -1,4 +1,64 @@
 import { expect, test, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const sheetResources = resolve('..', 'iyen-core', 'src', 'main');
+const sheetCss = readFileSync(resolve(sheetResources, 'resources', 'META-INF', 'resources', 'sheet.css'), 'utf8');
+const sheetSource = readFileSync(resolve(sheetResources, 'java', 'com', 'iyensoft', 'vaadin', 'flow',
+  'components', 'Sheet.java'), 'utf8');
+const resizeScript = sheetSource.match(/JS_ENABLE_RESIZE = """([\s\S]*?)""";/)![1];
+
+for (const side of ['left', 'right']) {
+  test(`sheet sizing: ${side} supports viewport width, dragging and resize bounds`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setContent(`<div class="sheet sheet--${side} sheet--open" style="--sheet-width:40vw">
+      <div class="sheet__panel"><div class="sheet__resize-handle" data-min-width="256" data-max-width="720"></div></div>
+    </div>`);
+    await page.addStyleTag({ content: sheetCss });
+    await page.evaluate(script => {
+      const sheet = document.querySelector('.sheet')!;
+      new Function('$0', '$1', '$2', script)(sheet, sheet.querySelector('.sheet__resize-handle'),
+        sheet.querySelector('.sheet__panel'));
+    }, resizeScript);
+    const panel = page.locator('.sheet__panel');
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(512);
+
+    const drag = async (delta: number) => {
+      const box = (await page.locator('.sheet__resize-handle').boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + (side === 'left' ? delta : -delta), y, { steps: 4 });
+      await page.mouse.up();
+    };
+    await drag(100);
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(612);
+    await drag(300);
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(720);
+    await drag(-600);
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(256);
+    await page.locator('.sheet__resize-handle').evaluate(el => {
+      (el as HTMLElement).dataset.maxWidth = '0';
+    });
+    await drag(1500);
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(1280);
+    await page.locator('.sheet').evaluate(el => el.classList.add('sheet--standard', 'sheet--docked'));
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(1280);
+    await page.locator('.sheet').evaluate(el => el.classList.remove('sheet--standard', 'sheet--docked'));
+
+    await page.evaluate(() => {
+      const sheet = document.querySelector<HTMLElement>('.sheet')!;
+      sheet.style.setProperty('--sheet-width', '40vw');
+      sheet.style.removeProperty('--sheet-resized-width');
+    });
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBe(512);
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(async () => (await panel.boundingBox())!.width).toBeCloseTo(width * 0.85, 1);
+    }
+  });
+}
 
 const openPriceSheet = async (page: Page) => {
   await page.goto('/jewellery-inventory-item?id=JW-1001');
@@ -37,7 +97,7 @@ for (const width of [320, 390]) {
       expect(actual).toBe(expected);
     });
 
-    test('swiping the handle down dismisses a bottom sheet, a short drag does not', async ({ page }) => {
+    test('a modal bottom sheet requires explicit close even after swiping', async ({ page }) => {
       const sheet = await openPriceSheet(page);
       const handle = sheet.locator('.sheet__handle');
       const box = (await handle.boundingBox())!;
@@ -53,6 +113,8 @@ for (const width of [320, 390]) {
       await page.mouse.down();
       await page.mouse.move(x, y + 300, { steps: 8 });
       await page.mouse.up();
+      await expect(sheet).toHaveCount(1);
+      await sheet.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(page.locator('.sheet--open')).toHaveCount(0);
     });
   });

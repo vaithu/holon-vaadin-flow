@@ -37,7 +37,27 @@ class TestSheetBuilder {
     @Test
     void build_default_returnsSheet() {
         Sheet sheet = SheetBuilder.create().build();
-        assertNotNull(sheet);
+        assertTrue(sheet.isModal());
+    }
+
+    @Test
+    void modal_configuresExplicitCloseRequirement() {
+        Sheet sheet = SheetBuilder.create()
+                .modal(false)
+                .build();
+        assertFalse(sheet.isModal());
+    }
+
+    @Test
+    void desktopWidthAndResizeOptOutAreIndependentOfMode() {
+        Sheet sheet = SheetBuilder.create(Sheet.Side.LEFT)
+                .desktopWidth("40vw")
+                .resizable(false)
+                .mode(Sheet.Mode.STANDARD)
+                .build();
+
+        assertEquals("40vw", sheet.getStyle().get("--sheet-width"));
+        assertFalse(sheet.isResizable());
     }
 
     // =========================================================================
@@ -194,6 +214,7 @@ class TestSheetBuilder {
                 .title("Settings")
                 .description("Configure your preferences")
                 .content(new Div("Form"))
+                .modal(false)
                 .closeOnBackdropClick(true)
                 .closeButton(true)
                 .backButton(false)

@@ -4,7 +4,6 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -17,7 +16,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -104,8 +103,8 @@ public class ViewModeContextDemoView extends Div {
         var appBar = Components.materialAppBar()
                 .variant(MaterialAppBarVariant.SMALL)
                 .headline("Inbox")
-                .leading(action(VaadinIcon.MENU, "Open navigation"))
-                .actions(action(VaadinIcon.PLUS, "Create item"))
+                .leading(action(LucideIcon.MENU, "Open navigation"))
+                .actions(action(LucideIcon.PLUS, "Create item"))
                 .responsiveAction(new Button("Filter"), "Filter", () -> { })
                 .responsiveAction(new Button("Sort"), "Sort", () -> { })
                 .build();
@@ -128,8 +127,8 @@ public class ViewModeContextDemoView extends Div {
                 MaterialAppBar appBar = Components.materialAppBar()
                         .variant(MaterialAppBar.Variant.SMALL)
                         .headline("Inbox")
-                        .leading(new Button(VaadinIcon.MENU.create()))
-                        .actions(new Button(VaadinIcon.PLUS.create()))
+                        .leading(new Button(LucideIcon.MENU.create()))
+                        .actions(new Button(LucideIcon.PLUS.create()))
                         .responsiveAction(new Button("Filter"), "Filter", () -> {})
                         .responsiveAction(new Button("Sort"), "Sort", () -> {})
                         .build();
@@ -184,7 +183,7 @@ public class ViewModeContextDemoView extends Div {
         var appBar = Components.materialAppBar()
                 .variant(MaterialAppBarVariant.SMALL)
                 .headline("Team members")
-                .leading(action(VaadinIcon.MENU, "Open navigation"))
+                .leading(action(LucideIcon.MENU, "Open navigation"))
                 .responsiveAction(new Button("Filter"), "Filter", () -> { })
                 .build();
 
@@ -205,7 +204,7 @@ public class ViewModeContextDemoView extends Div {
     // ── Helpers ──────────────────────────────────────────────────────────────
 
 
-    private static Button action(VaadinIcon icon, String label) {
+    private static Button action(LucideIcon icon, String label) {
         var button = new Button(icon.create());
         button.addThemeVariants(ButtonVariant.TERTIARY);
         button.setAriaLabel(label);

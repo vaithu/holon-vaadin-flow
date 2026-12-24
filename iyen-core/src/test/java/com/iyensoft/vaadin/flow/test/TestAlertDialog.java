@@ -24,7 +24,7 @@ import com.iyensoft.vaadin.flow.components.AlertDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -846,7 +846,7 @@ class TestAlertDialog {
     @Test
     void setHeaderIcon_component_addsHasIconClass() {
         AlertDialog dialog = new AlertDialog();
-        dialog.setHeaderIcon(new Icon(VaadinIcon.WARNING));
+        dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create());
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"),
                 "Wrapper must carry 'alert-dialog--has-icon' after setHeaderIcon");
@@ -856,7 +856,7 @@ class TestAlertDialog {
     void setHeaderIcon_withDestructiveVariant_noException() {
         AlertDialog dialog = new AlertDialog();
         assertDoesNotThrow(() ->
-                dialog.setHeaderIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE));
+                dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE));
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
     }
@@ -864,14 +864,14 @@ class TestAlertDialog {
     @Test
     void setHeaderIcon_withNullVariant_noException() {
         AlertDialog dialog = new AlertDialog();
-        assertDoesNotThrow(() -> dialog.setHeaderIcon(new Icon(VaadinIcon.WARNING), null));
+        assertDoesNotThrow(() -> dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), null));
     }
 
     @Test
     void setHeaderIcon_withAllVariants_noException() {
         for (Alert.Variant v : Alert.Variant.values()) {
             AlertDialog dialog = new AlertDialog();
-            assertDoesNotThrow(() -> dialog.setHeaderIcon(new Icon(VaadinIcon.WARNING), v),
+            assertDoesNotThrow(() -> dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), v),
                     "setHeaderIcon must not throw for variant " + v);
         }
     }
@@ -879,15 +879,15 @@ class TestAlertDialog {
     @Test
     void setHeaderIcon_replacingVariant_clearsPreviousVariantClass() {
         AlertDialog dialog = new AlertDialog();
-        dialog.setHeaderIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE);
+        dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE);
         // Replace variant — must not accumulate extra classes
-        assertDoesNotThrow(() -> dialog.setHeaderIcon(new Icon(VaadinIcon.INFO), Alert.Variant.INFO));
+        assertDoesNotThrow(() -> dialog.setHeaderIcon(LucideIcon.INFO.create(), Alert.Variant.INFO));
     }
 
     @Test
     void alertDialogBuilder_headerIcon_component_addsHasIconClass() {
         AlertDialog dialog = AlertDialogBuilder.create()
-                .headerIcon(new Icon(VaadinIcon.WARNING))
+                .headerIcon(LucideIcon.TRIANGLE_ALERT.create())
                 .build();
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
@@ -897,7 +897,7 @@ class TestAlertDialog {
     void alertDialogBuilder_headerIcon_withDestructiveVariant_noException() {
         AlertDialog dialog = AlertDialogBuilder.create()
                 .title("Delete account?")
-                .headerIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE)
+                .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE)
                 .variant(Alert.Variant.DESTRUCTIVE)
                 .onConfirm(() -> {})
                 .build();
@@ -911,7 +911,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         assertDoesNotThrow(() ->
                 AlertDialogConfigurator.configure(dialog)
-                        .headerIcon(new Icon(VaadinIcon.CHECK_CIRCLE), Alert.Variant.SUCCESS));
+                        .headerIcon(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS));
     }
 
     // =========================================================================
@@ -1030,7 +1030,7 @@ class TestAlertDialog {
     @Test
     void setCloseButtonIcon_implicitlyShowsButton() {
         AlertDialog dialog = new AlertDialog();
-        dialog.setCloseButtonIcon(new Icon(VaadinIcon.CLOSE));
+        dialog.setCloseButtonIcon(LucideIcon.X.create());
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"),
                 "setCloseButtonIcon must implicitly show the close button");
@@ -1053,7 +1053,7 @@ class TestAlertDialog {
     @Test
     void alertDialogBuilder_closeIcon_addsCloseableClass() {
         AlertDialog dialog = AlertDialogBuilder.create()
-                .closeIcon(new Icon(VaadinIcon.CLOSE))
+                .closeIcon(LucideIcon.X.create())
                 .build();
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
@@ -1070,7 +1070,7 @@ class TestAlertDialog {
     @Test
     void alertDialogConfigurator_closeIcon_addsCloseableClass() {
         AlertDialog dialog = new AlertDialog();
-        AlertDialogConfigurator.configure(dialog).closeIcon(new Icon(VaadinIcon.CLOSE));
+        AlertDialogConfigurator.configure(dialog).closeIcon(LucideIcon.X.create());
         Component wrapper = getWrapper(dialog);
         assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
     }
@@ -1084,7 +1084,7 @@ class TestAlertDialog {
         AlertDialog dialog = AlertDialogBuilder.create()
                 .title("Payment successful")
                 .description("Your subscription has been activated.")
-                .headerIcon(new Icon(VaadinIcon.CHECK_CIRCLE), Alert.Variant.SUCCESS)
+                .headerIcon(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS)
                 .centered()
                 .withCancelButton(false)
                 .confirmText("Continue")

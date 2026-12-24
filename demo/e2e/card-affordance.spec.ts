@@ -67,8 +67,7 @@ for (const platform of platforms) {
       });
     }
 
-    for (const brand of ['acme', 'agentpay', 'enterprise', 'finexy', 'gradient', 'inter',
-      'lime', 'payvora', 'premium-blue', 'tailadmin', 'velora']) {
+    for (const brand of ['acme', 'agentpay', 'finexy', 'lime', 'payvora']) {
       test(`${brand}: touch feedback and non-interactive summary`, async ({ page }) => {
         await page.addInitScript(brand => {
           localStorage.setItem('vaadin-theme', 'light');

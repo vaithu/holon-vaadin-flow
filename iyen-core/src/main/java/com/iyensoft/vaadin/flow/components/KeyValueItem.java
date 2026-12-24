@@ -372,6 +372,25 @@ public class KeyValueItem extends Div implements HasTooltip {
         return this;
     }
 
+    // ------------- Wide field -------------
+
+    /**
+     * Makes this item span the whole row of a {@link KeyValueList#asFields()} grid. Use it for values that
+     * can run long (title, notes, address, email) so they are not squeezed into one column.
+     *
+     * @param wide {@code true} to span the full row
+     * @return this item for chaining
+     */
+    public KeyValueItem setWide(boolean wide) {
+        if (wide) addClassName("kv-item--wide");
+        else removeClassName("kv-item--wide");
+        return this;
+    }
+
+    public boolean isWide() {
+        return hasClassName("kv-item--wide");
+    }
+
     // ------------- Field display mode (standalone) -------------
 
     /**

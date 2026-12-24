@@ -1,9 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -11,7 +10,6 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 
 
 @PageTitle("Vaadin Layouts – Holon Demo")
@@ -24,8 +22,7 @@ public class VaadinLayoutsDemoView extends Div {
         var title = new H1("Vaadin Layouts");
 
         var desc = new Paragraph(
-                "Holon fluent builders for Vaadin's standard layout components: "
-                + "HorizontalLayout and VerticalLayout.");
+                "The unified LayoutBuilder creates horizontal and vertical flex layouts with consistent spacing.");
 
         var examples = Responsive.flex().column().gapL().build();
 
@@ -36,26 +33,30 @@ public class VaadinLayoutsDemoView extends Div {
     }
 
     private DemoExample horizontalExample() {
-        var layout = HorizontalLayoutBuilder.create()
+        var layout = LayoutBuilder.create()
+                .horizontal()
                 .spacing()
                 .add(colorBox("Left"), colorBox("Center"), colorBox("Right"))
                 .build();
 
-        return new DemoExample("HorizontalLayoutBuilder", layout, """
-                HorizontalLayoutBuilder.create()
+        return new DemoExample("Horizontal Layout", layout, """
+                LayoutBuilder.create()
+                    .horizontal()
                     .spacing()
                     .add(left, center, right)
                     .build();""");
     }
 
     private DemoExample verticalExample() {
-        var layout = VerticalLayoutBuilder.create()
+        var layout = LayoutBuilder.create()
+                .vertical()
                 .spacing()
                 .add(colorBox("Top"), colorBox("Middle"), colorBox("Bottom"))
                 .build();
 
-        return new DemoExample("VerticalLayoutBuilder", layout, """
-                VerticalLayoutBuilder.create()
+        return new DemoExample("Vertical Layout", layout, """
+                LayoutBuilder.create()
+                    .vertical()
                     .spacing()
                     .add(top, middle, bottom)
                     .build();""");

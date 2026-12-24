@@ -5,11 +5,12 @@ import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasInputEditorConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.shared.HasTooltip;
 
@@ -34,19 +35,19 @@ public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorCo
         StyleSheetSupport.require(horizontalLayout, "utilities.css");
         saveBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("vaadin", "check", com.holonplatform.vaadin.flow.internal.utility.Text.SUCCESS.getClassName()))
+                .icon(smallIcon(LucideIcon.CHECK, com.holonplatform.vaadin.flow.internal.utility.Text.SUCCESS.getClassName()))
                 .onClick(event -> showEditButtons(true))
                 .build();
 
         editBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("vaadin", "edit", com.holonplatform.vaadin.flow.internal.utility.Text.PRIMARY.getClassName()))
+                .icon(smallIcon(LucideIcon.PENCIL, com.holonplatform.vaadin.flow.internal.utility.Text.PRIMARY.getClassName()))
                 .onClick(event -> showEditButtons(false))
                 .build();
 
         cancelBtn = ButtonBuilder.create()
                 .tertiaryInline()
-                .icon(smallIcon("vaadin", "close", com.holonplatform.vaadin.flow.internal.utility.Text.ERROR.getClassName()))
+                .icon(smallIcon(LucideIcon.X, com.holonplatform.vaadin.flow.internal.utility.Text.ERROR.getClassName()))
                 .onClick(event -> showEditButtons(true))
                 .build();
 
@@ -55,8 +56,8 @@ public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorCo
 
     }
 
-    private Icon smallIcon(String collection, String name, String color) {
-        Icon icon = new Icon(collection, name);
+    private SvgIcon smallIcon(LucideIcon name, String color) {
+        SvgIcon icon = name.create();
         icon.addClassNames("icon-size-small", color);
         return icon;
     }

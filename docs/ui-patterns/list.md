@@ -1,4 +1,4 @@
-﻿# Pattern: list
+# Pattern: list
 
 **Use when** the user wants to browse, search or filter many records. **Builder:** `EntityListBuilder`.
 **Working example:** `demo/.../ui/views/QuotationsListView.java`. **Test:** `demo/e2e/quotations-screens.spec.ts`.
@@ -198,16 +198,16 @@ the list definition owns the records, filters, search and table/phone list prese
 - **Phone row has** initials, title, one subtitle line, one value. Keep the subtitle short; it is one line with an
   ellipsis. Whole euros (`formatMoneyWhole`) keep room for the name.
 - **Status line on the phone row:** `new PhoneRow(initials, title, subtitle, value, amountTone, "Shipped", STATUS_TONES.get(status))` shows the coloured status under the value. The 5-argument form has no status line.
-- **Row actions (desktop table):** `.rowAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)` adds an entry to the
+- **Row actions (desktop table):** `.rowAction(LucideIcon.PAUSE, "Put on hold", Supplier::active, service::putOnHold)` adds an entry to the
   actions column, whose horizontal-ellipsis button (`ELLIPSIS_H`) opens a menu of the entries that apply to that row. The
   column is rendered on the client (a `LitRenderer`), so a row costs no server-side component, and the menu is a popover
   in the browser's top layer, so the grid and the card never clip it. The predicate is optional; `.destructiveRowAction(...)` shows the entry in the error colour. The table is rebuilt after an
   action, so the row, the chip counts and the summary show the effect. A phone shows no actions column; the same actions
   go in the detail with `.entityAction(EntityDetailConfigurator.ActionType.MENU, ...)`.
-- **Bulk actions (desktop table):** `.bulkAction(VaadinIcon.PAUSE, "Put on hold", rows -> rows.stream().filter(Supplier::active).forEach(service::putOnHold))`
+- **Bulk actions (desktop table):** `.bulkAction(LucideIcon.PAUSE, "Put on hold", rows -> rows.stream().filter(Supplier::active).forEach(service::putOnHold))`
   adds a checkbox column; once rows are ticked, the table's toolbar shows the count, a Clear button and the declared
   actions (`.destructiveBulkAction(...)` in the error colour). Pass a predicate to enable the button only while every ticked
-  row satisfies it: `.bulkAction(VaadinIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))`;
+  row satisfies it: `.bulkAction(LucideIcon.PAUSE, "Put on hold", Supplier::active, rows -> rows.forEach(service::putOnHold))`;
   the handler then gets rows it can act on, and a mixed selection disables the button. The predicate runs on each
   selection change over the ticked entities only, so use a plain entity method, never a query. Without a predicate the
   button is always enabled and the handler must leave out the rows that do not fit. The table is rebuilt after an action,

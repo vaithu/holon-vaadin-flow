@@ -77,8 +77,8 @@ import java.util.function.Consumer;
  * // Row action dropdown (⋮ trigger + Edit/Delete)
  * LitRenderer<Order> renderer = LitRendererBuilder.<Order>create()
  *     .actionMenu(menu -> menu
- *         .withItem("vaadin:edit", "Edit", "edit")
- *         .withItem("vaadin:trash", "Delete", "error", "remove"))
+ *         .withItem(LucideIcon.PENCIL.path(), "Edit", "edit")
+ *         .withItem(LucideIcon.TRASH.path(), "Delete", "error", "remove"))
  *     .withFunction("edit", (order, ignored) -> openEditor(order))
  *     .withFunction("remove", (order, ignored) -> deleteOrder(order))
  *     .build();
@@ -287,6 +287,7 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
      * {@code <vaadin-icon>} element configurator.
      */
     interface IconElement extends BaseElement<IconElement> {
+        /** Icon-set name or SVG source path; use {@code LucideIcon.X.path()} for Lucide icons. */
         IconElement icon(String iconName);
         IconElement src(String srcOrBinding);
     }
@@ -330,8 +331,8 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
      * <pre>{@code
      * LitRenderer<Order> renderer = LitRendererBuilder.<Order>create()
      *     .actionMenu(menu -> menu
-     *         .withItem("vaadin:edit", "Edit", "edit")
-     *         .withItem("vaadin:trash", "Delete", "error", "remove"))
+     *         .withItem(LucideIcon.PENCIL.path(), "Edit", "edit")
+     *         .withItem(LucideIcon.TRASH.path(), "Delete", "error", "remove"))
      *     .withFunction("edit", (order, ignored) -> openEditor(order))
      *     .withFunction("remove", (order, ignored) -> deleteOrder(order))
      *     .build();
@@ -353,7 +354,7 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
      */
     interface ActionMenuElement extends BaseElement<ActionMenuElement> {
 
-        /** Icon for the {@code ⋮} trigger button. Defaults to {@code "vaadin:ellipsis-dots-v"}. */
+        /** Icon-set name or SVG path for the {@code ⋮} trigger. Defaults to {@code LucideIcon.ELLIPSIS_VERTICAL.path()}. */
         ActionMenuElement triggerIcon(String iconName);
 
         /** Accessible label for the trigger button. Defaults to {@code "More actions"}. */
@@ -362,7 +363,7 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
         /** Add a text-only action item, invoking {@code functionName} when clicked. */
         ActionMenuElement withItem(String label, String functionName);
 
-        /** Add an action item with a leading icon, invoking {@code functionName} when clicked. */
+        /** Add an action item with a leading icon-set name or SVG path, invoking {@code functionName} when clicked. */
         ActionMenuElement withItem(String iconName, String label, String functionName);
 
         /**
@@ -374,7 +375,7 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
         /**
          * Add an action item that is shown only when {@code hiddenBinding} is false.
          *
-         * @param iconName icon for the action, or {@code null}
+         * @param iconName icon-set name or SVG path for the action, or {@code null}
          * @param label action label, which may be a template binding
          * @param theme button theme variant, or {@code null}
          * @param functionName registered server function
@@ -971,16 +972,16 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
                                       ValueProvider<T, String> altProvider,
                                       CellStyle.ImageStyle style);
 
-        /** Static icon as the left-side media element (default style). */
+        /** Static icon-set name or SVG path as the left-side media element (default style). */
         GridCellBuilder<T> mediaIcon(String iconName);
 
-        /** Static icon as the left-side media element with explicit style. */
+        /** Static icon-set name or SVG path as the left-side media element with explicit style. */
         GridCellBuilder<T> mediaIcon(String iconName, CellStyle.IconStyle style);
 
-        /** Dynamic icon (bound per-row) as the left-side media element (default style). */
+        /** Dynamic icon-set name or SVG path (bound per-row) as the left-side media element (default style). */
         GridCellBuilder<T> mediaIcon(ValueProvider<T, String> iconProvider);
 
-        /** Dynamic icon (bound per-row) as the left-side media element with explicit style. */
+        /** Dynamic icon-set name or SVG path (bound per-row) as the left-side media element with explicit style. */
         GridCellBuilder<T> mediaIcon(ValueProvider<T, String> iconProvider, CellStyle.IconStyle style);
 
         // ── Rows ─────────────────────────────────────────────────────────────
@@ -1120,16 +1121,16 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
 
         // ── Start slot — icon ─────────────────────────────────────────────────
 
-        /** Static icon with default style. */
+        /** Static icon-set name or SVG path with default style. */
         GridCellRowBuilder<T> startIcon(String iconName);
 
-        /** Static icon with explicit {@link CellStyle.IconStyle}. */
+        /** Static icon-set name or SVG path with explicit {@link CellStyle.IconStyle}. */
         GridCellRowBuilder<T> startIcon(String iconName, CellStyle.IconStyle style);
 
-        /** Dynamic icon with default style. */
+        /** Dynamic icon-set name or SVG path with default style. */
         GridCellRowBuilder<T> startIcon(ValueProvider<T, String> iconProvider);
 
-        /** Dynamic icon with explicit style. */
+        /** Dynamic icon-set name or SVG path with explicit style. */
         GridCellRowBuilder<T> startIcon(ValueProvider<T, String> iconProvider, CellStyle.IconStyle style);
 
         // ── Start slot — raw HTML ─────────────────────────────────────────────
@@ -1222,16 +1223,16 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
 
         // ── End slot — icon ───────────────────────────────────────────────────
 
-        /** Static icon in the end slot with default style. */
+        /** Static icon-set name or SVG path in the end slot with default style. */
         GridCellRowBuilder<T> endIcon(String iconName);
 
-        /** Static icon in the end slot with explicit style. */
+        /** Static icon-set name or SVG path in the end slot with explicit style. */
         GridCellRowBuilder<T> endIcon(String iconName, CellStyle.IconStyle style);
 
-        /** Dynamic icon in the end slot with default style. */
+        /** Dynamic icon-set name or SVG path in the end slot with default style. */
         GridCellRowBuilder<T> endIcon(ValueProvider<T, String> iconProvider);
 
-        /** Dynamic icon in the end slot with explicit style. */
+        /** Dynamic icon-set name or SVG path in the end slot with explicit style. */
         GridCellRowBuilder<T> endIcon(ValueProvider<T, String> iconProvider, CellStyle.IconStyle style);
 
         // ── End slot — raw HTML ───────────────────────────────────────────────

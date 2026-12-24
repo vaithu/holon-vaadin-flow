@@ -3,18 +3,21 @@ package com.holonplatform.vaadin.flow.demo.data.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
-import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.holonplatform.core.beans.BeanDataTarget;
 import com.holonplatform.core.datastore.Datastore;
 import com.holonplatform.core.datastore.beans.BeanDatastoreHelper;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.StringProperty;
 import com.holonplatform.core.query.QueryFilter;
+import com.holonplatform.core.query.QueryFunction;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.demo.data.entity.Invoice;
 import com.iyensoft.vaadin.flow.components.AccessPolicy;
@@ -35,12 +38,43 @@ public class InvoiceService {
     private static final PathProperty<Long> IDENTIFIER = PathProperty.create("id", Long.class);
     private static final String RESOURCE = "invoice";
 
+    private static final PathProperty<BigDecimal> TOTAL = PathProperty.create("total", BigDecimal.class);
+    private static final QueryFunction.Count ID_COUNT = IDENTIFIER.count();
+    private static final QueryFunction.Sum<BigDecimal> TOTAL_SUM = QueryFunction.sum(TOTAL);
+    private static final long SUMMARY_TTL_NANOS = 5_000_000_000L;
+
     private final BeanDatastoreHelper<Invoice> invoices;
-    private final java.util.function.Supplier<GroupedCounts> statusCounts;
+    private final Datastore datastore;
+    private Map<String, StatusTotal> summaryCache;
+    private long summaryAt;
 
     public InvoiceService(Datastore datastore) {
-        this.statusCounts = () -> GroupedCounts.load(datastore, Invoice.class, STATUS);
+        this.datastore = datastore;
         this.invoices = BeanDatastoreHelper.of(datastore, Invoice.class);
+    }
+
+    /** Count and total of one status. */
+    public record StatusTotal(long count, BigDecimal total) {
+    }
+
+    /** Count and total per status in one grouped query, cached briefly: feeds the subtitle and the KPI cards. */
+    public synchronized Map<String, StatusTotal> statusSummary() {
+        long now = System.nanoTime();
+        if (summaryCache != null && now - summaryAt < SUMMARY_TTL_NANOS) {
+            return summaryCache;
+        }
+        Map<String, StatusTotal> result = new HashMap<>();
+        datastore.query(BeanDataTarget.of(Invoice.class)).aggregate(STATUS).list(STATUS, ID_COUNT, TOTAL_SUM)
+                .forEach(row -> result.put(row.getValue(STATUS),
+                        new StatusTotal(row.getValue(ID_COUNT) == null ? 0 : row.getValue(ID_COUNT),
+                                row.getValue(TOTAL_SUM) == null ? BigDecimal.ZERO : row.getValue(TOTAL_SUM))));
+        summaryCache = result;
+        summaryAt = now;
+        return result;
+    }
+
+    private synchronized void invalidateSummary() {
+        summaryCache = null;
     }
 
     /** One chunk of rows in the order the list asks for (newest number first by default); never counts. */
@@ -71,7 +105,9 @@ public class InvoiceService {
 
     /** Count per status in one grouped query: feeds the subtitle and the KPI cards. */
     public GroupedCounts statusCounts() {
-        return statusCounts.get();
+        Map<String, Long> counts = new HashMap<>();
+        statusSummary().forEach((status, summary) -> counts.put(status, summary.count()));
+        return GroupedCounts.of(counts);
     }
 
     public Optional<Invoice> findById(Long id) {
@@ -92,13 +128,14 @@ public class InvoiceService {
                 RoundingMode.HALF_UP));
         invoice.setLastActivity(Instant.now());
         Invoice saved = invoices.save(invoice).getResult().orElse(invoice);
+        invalidateSummary();
         return saved;
     }
 
     /** Sum of the totals of the invoices in a status. */
     public BigDecimal totalOf(String status) {
-        return invoices.findAll(STATUS.eq(status)).map(Invoice::getTotal).filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        StatusTotal summary = statusSummary().get(status);
+        return summary == null ? BigDecimal.ZERO : summary.total();
     }
 
     public String nextNumber() {
@@ -129,5 +166,6 @@ public class InvoiceService {
         stored.setStatus(status);
         stored.setLastActivity(Instant.now());
         invoices.save(stored);
+        invalidateSummary();
     }
 }

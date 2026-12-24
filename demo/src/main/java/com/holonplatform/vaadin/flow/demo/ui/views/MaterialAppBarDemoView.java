@@ -5,7 +5,6 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.Responsive;
-import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
@@ -16,7 +15,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -46,8 +45,8 @@ public class MaterialAppBarDemoView extends Div {
     }
 
     private DemoExample smallExample() {
-        var menu = action(VaadinIcon.MENU, "Open navigation");
-        var settings = action(VaadinIcon.COG, "Open settings");
+        var menu = action(LucideIcon.MENU, "Open navigation");
+        var settings = action(LucideIcon.COG, "Open settings");
         var appBar = Components.materialAppBar()
                 .headline("Dashboard")
                 .leading(menu)
@@ -57,8 +56,8 @@ public class MaterialAppBarDemoView extends Div {
         return new DemoExample("Small app bar", wrap(appBar), """
                 MaterialAppBar appBar = Components.materialAppBar()
                         .headline("Dashboard")
-                        .leading(new Button(VaadinIcon.MENU.create()))
-                        .actions(new Button(VaadinIcon.COG.create()))
+                        .leading(new Button(LucideIcon.MENU.create()))
+                        .actions(new Button(LucideIcon.COG.create()))
                         .build();
                 """);
     }
@@ -66,31 +65,31 @@ public class MaterialAppBarDemoView extends Div {
     private DemoExample searchExample() {
         var search = new TextField();
         search.setPlaceholder("Search");
-        search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        search.setPrefixComponent(LucideIcon.SEARCH.create());
 
         var appBar = Components.materialAppBar()
                 .variant(MaterialAppBarVariant.SEARCH)
                 .search()
-                .leading(action(VaadinIcon.ARROW_LEFT, "Close search"))
+                .leading(action(LucideIcon.ARROW_LEFT, "Close search"))
                 .headline(search)
-                .actions(action(VaadinIcon.MICROPHONE, "Use voice search"))
-                .responsiveAction(action(VaadinIcon.FILTER, "Filter"), "Filter", () -> { })
-                .responsiveAction(action(VaadinIcon.SORT, "Sort"), "Sort", () -> { })
+                .actions(action(LucideIcon.MIC, "Use voice search"))
+                .responsiveAction(action(LucideIcon.FILTER, "Filter"), "Filter", () -> { })
+                .responsiveAction(action(LucideIcon.ARROW_UP_DOWN, "Sort"), "Sort", () -> { })
                 .build();
 
         return new DemoExample("Search app bar", wrap(appBar), """
                 TextField search = new TextField();
                 search.setPlaceholder("Search");
-                search.setPrefixComponent(VaadinIcon.SEARCH.create());
+                search.setPrefixComponent(LucideIcon.SEARCH.create());
 
                 MaterialAppBar appBar = Components.materialAppBar()
                         .variant(MaterialAppBarVariant.SEARCH)
                         .search()
-                        .leading(new Button(VaadinIcon.ARROW_LEFT.create()))
+                        .leading(new Button(LucideIcon.ARROW_LEFT.create()))
                         .headline(search)
-                        .actions(new Button(VaadinIcon.MICROPHONE.create()))
-                        .responsiveAction(new Button(VaadinIcon.FILTER.create()), "Filter", this::openFilters)
-                        .responsiveAction(new Button(VaadinIcon.SORT.create()), "Sort", this::openSort)
+                        .actions(new Button(LucideIcon.MIC.create()))
+                        .responsiveAction(new Button(LucideIcon.FILTER.create()), "Filter", this::openFilters)
+                        .responsiveAction(new Button(LucideIcon.ARROW_UP_DOWN.create()), "Sort", this::openSort)
                         .build();
                 """);
     }
@@ -100,13 +99,13 @@ public class MaterialAppBarDemoView extends Div {
                 .variant(MaterialAppBarVariant.SMALL)
                 .viewMode(ViewMode.MOBILE)
                 .headline("Inbox")
-                .leading(action(VaadinIcon.MENU, "Open navigation"))
-                .actions(action(VaadinIcon.PLUS, "Create item"))
+                .leading(action(LucideIcon.MENU, "Open navigation"))
+                .actions(action(LucideIcon.PLUS, "Create item"))
                 .responsiveAction(new Button("Filter"), "Filter", () -> { })
                 .responsiveAction(new Button("Sort"), "Sort", () -> { })
                 .build();
 
-        var toggle = new Button("Switch to desktop mode", VaadinIcon.ARROWS_LONG_RIGHT.create());
+        var toggle = new Button("Switch to desktop mode", LucideIcon.MOVE_RIGHT.create());
         toggle.addThemeVariants(ButtonVariant.TERTIARY);
         toggle.addClickListener(event -> appBar.setViewMode(
                 appBar.getViewMode() == ViewMode.MOBILE ? ViewMode.DESKTOP : ViewMode.MOBILE));
@@ -119,8 +118,8 @@ public class MaterialAppBarDemoView extends Div {
                         .variant(MaterialAppBarVariant.SMALL)
                         .viewMode(ViewMode.MOBILE)
                         .headline("Inbox")
-                        .leading(new Button(VaadinIcon.MENU.create()))
-                        .actions(new Button(VaadinIcon.PLUS.create()))
+                        .leading(new Button(LucideIcon.MENU.create()))
+                        .actions(new Button(LucideIcon.PLUS.create()))
                         .responsiveAction(new Button("Filter"), "Filter", () -> {})
                         .responsiveAction(new Button("Sort"), "Sort", () -> {})
                         .build();
@@ -136,8 +135,8 @@ public class MaterialAppBarDemoView extends Div {
                 .variant(MaterialAppBarVariant.MEDIUM_FLEXIBLE)
                 .headline("Orders")
                 .subtitle(new Span("12 open orders"))
-                .leading(action(VaadinIcon.ARROW_LEFT, "Go back"))
-                .actions(action(VaadinIcon.ELLIPSIS_H, "More actions"))
+                .leading(action(LucideIcon.ARROW_LEFT, "Go back"))
+                .actions(action(LucideIcon.ELLIPSIS, "More actions"))
                 .build();
 
         return new DemoExample("Medium flexible app bar", wrap(appBar), """
@@ -145,8 +144,8 @@ public class MaterialAppBarDemoView extends Div {
                         .variant(MaterialAppBarVariant.MEDIUM_FLEXIBLE)
                         .headline("Orders")
                         .subtitle(new Span("12 open orders"))
-                        .leading(new Button(VaadinIcon.ARROW_LEFT.create()))
-                        .actions(new Button(VaadinIcon.ELLIPSIS_H.create()))
+                        .leading(new Button(LucideIcon.ARROW_LEFT.create()))
+                        .actions(new Button(LucideIcon.ELLIPSIS.create()))
                         .build();
                 """);
     }
@@ -157,12 +156,12 @@ public class MaterialAppBarDemoView extends Div {
                 .headline("Account")
                 .subtitle(new Span("Personal preferences"))
                 .leading(new Avatar("Jane Doe"))
-                .actions(action(VaadinIcon.EDIT, "Edit account"))
+                .actions(action(LucideIcon.EDIT, "Edit account"))
                 .centered()
                 .scrolled()
                 .build();
 
-        var toggle = new Button("Toggle scroll state", VaadinIcon.ARROW_DOWN.create());
+        var toggle = new Button("Toggle scroll state", LucideIcon.ARROW_DOWN.create());
         toggle.addThemeVariants(ButtonVariant.TERTIARY);
         toggle.addClickListener(event -> {
             boolean scrolled = appBar.getClassNames().contains("material-app-bar--scrolled");
@@ -178,14 +177,14 @@ public class MaterialAppBarDemoView extends Div {
                         .headline("Account")
                         .subtitle(new Span("Personal preferences"))
                         .leading(new Avatar("Jane Doe"))
-                        .actions(new Button(VaadinIcon.EDIT.create()))
+                        .actions(new Button(LucideIcon.EDIT.create()))
                         .centered()
                         .scrolled()
                         .build();
                 """);
     }
 
-    private static Button action(VaadinIcon icon, String label) {
+    private static Button action(LucideIcon icon, String label) {
         var button = new Button(icon.create());
         button.addThemeVariants(ButtonVariant.TERTIARY);
         button.setAriaLabel(label);
@@ -196,22 +195,22 @@ public class MaterialAppBarDemoView extends Div {
         var indigo = Components.materialAppBar()
                 .headline("Projects")
                 .color(MaterialAppBarColor.INDIGO)
-                .leading(action(VaadinIcon.MENU, "Open navigation"))
-                .actions(action(VaadinIcon.SEARCH, "Search"), action(VaadinIcon.ELLIPSIS_H, "More actions"))
+                .leading(action(LucideIcon.MENU, "Open navigation"))
+                .actions(action(LucideIcon.SEARCH, "Search"), action(LucideIcon.ELLIPSIS, "More actions"))
                 .build();
 
         var teal = Components.materialAppBar()
                 .headline("Analytics")
                 .color(MaterialAppBarColor.TEAL)
-                .leading(action(VaadinIcon.ARROW_LEFT, "Go back"))
-                .actions(action(VaadinIcon.REFRESH, "Refresh"), action(VaadinIcon.ELLIPSIS_H, "More actions"))
+                .leading(action(LucideIcon.ARROW_LEFT, "Go back"))
+                .actions(action(LucideIcon.REFRESH_CW, "Refresh"), action(LucideIcon.ELLIPSIS, "More actions"))
                 .build();
 
         var gradient = Components.materialAppBar()
                 .headline("StaffOS")
                 .color(MaterialAppBarColor.GRADIENT)
-                .leading(action(VaadinIcon.MENU, "Open navigation"))
-                .actions(action(VaadinIcon.SEARCH, "Search"), action(VaadinIcon.BELL, "Notifications"))
+                .leading(action(LucideIcon.MENU, "Open navigation"))
+                .actions(action(LucideIcon.SEARCH, "Search"), action(LucideIcon.BELL, "Notifications"))
                 .build();
 
         var preview = Responsive.flex().column().gapM().build();
@@ -221,9 +220,9 @@ public class MaterialAppBarDemoView extends Div {
                 MaterialAppBar indigo = Components.materialAppBar()
                         .headline("Projects")
                         .color(MaterialAppBarColor.INDIGO)
-                        .leading(new Button(VaadinIcon.MENU.create()))
-                        .actions(new Button(VaadinIcon.SEARCH.create()),
-                                 new Button(VaadinIcon.ELLIPSIS_H.create()))
+                        .leading(new Button(LucideIcon.MENU.create()))
+                        .actions(new Button(LucideIcon.SEARCH.create()),
+                                 new Button(LucideIcon.ELLIPSIS.create()))
                         .build();
 
                 // Also available: TEAL, EMERALD, ORANGE, ROSE, PURPLE, SLATE, GRADIENT

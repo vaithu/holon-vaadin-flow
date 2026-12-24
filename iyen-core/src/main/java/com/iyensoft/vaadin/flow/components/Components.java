@@ -17,7 +17,7 @@ package com.iyensoft.vaadin.flow.components;
 
 import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Input;
-
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultFooterBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultListingBundleBuilder;
 
@@ -70,6 +70,7 @@ import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
@@ -101,6 +102,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableFunction;
@@ -549,6 +551,54 @@ public interface Components {
     }
 
     /**
+     * Gets an app-bar language button whose menu reports the selected language code to the application.
+     *
+     * @param selectionListener receives the code chosen by the user (not null)
+     * @param languages       the languages offered, in menu order
+     * @return a language action button
+     */
+    static Button languageButton(Consumer<String> selectionListener,
+                                 LanguageSelector.Language... languages) {
+        var listener = java.util.Objects.requireNonNull(selectionListener, "selectionListener must not be null");
+        var options = java.util.Objects.requireNonNull(languages, "languages must not be null").clone();
+        for (var language : options) {
+            java.util.Objects.requireNonNull(language, "language must not be null");
+        }
+        return languageButton(menu -> {
+            for (var language : options) {
+                menu.addItem(language.label(), event -> listener.accept(language.code()));
+            }
+        });
+    }
+
+    /**
+     * Gets an app-bar language button with display-only labels.
+     *
+     * @param labels the labels shown in the menu
+     * @return a language action button
+     */
+    static Button languageButton(String... labels) {
+        var options = java.util.Objects.requireNonNull(labels, "labels must not be null").clone();
+        for (var label : options) {
+            java.util.Objects.requireNonNull(label, "label must not be null");
+        }
+        return languageButton(menu -> {
+            for (var label : options) {
+                menu.addItem(label);
+            }
+        });
+    }
+
+    private static Button languageButton(SerializableConsumer<ContextMenu> menuContent) {
+        var button = new Button(LucideIcon.LANGUAGES.create());
+        button.addThemeVariants(ButtonVariant.TERTIARY);
+        button.addClassName("app-bar__action-btn");
+        button.setAriaLabel(LocalizationProvider.localize("Language", "shell.language_aria"));
+        lazyContextMenu(button, menuContent).openOnClick();
+        return button;
+    }
+
+    /**
      * Gets the application navigation drawer, rendered in the browser from a menu declared once as data. It costs
      * one server-side element per UI however large the menu, where a {@code SideNav} costs a component per item.
      *
@@ -793,7 +843,7 @@ public interface Components {
      *
      * <pre>{@code
      * IconBadge badge = Components.iconBadge()
-     *     .icon(VaadinIcon.CHECK_CIRCLE)
+     *     .icon(LucideIcon.CHECK_CIRCLE)
      *     .variant(Alert.Variant.SUCCESS)
      *     .size(IconBadge.Size.LG)
      *     .build();
@@ -808,10 +858,10 @@ public interface Components {
     /**
      * Get an {@link IconBadgeBuilder} pre-configured with the given icon.
      *
-     * @param icon the VaadinIcon to display (not null)
+     * @param icon the LucideIcon to display (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder iconBadge(Icon icon) {
+    static IconBadgeBuilder iconBadge(Component icon) {
         return IconBadgeBuilder.create(icon);
     }
 
@@ -820,27 +870,27 @@ public interface Components {
      *
      * <pre>{@code
      * // Green circle + checkmark, large
-     * Components.iconBadge(VaadinIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS)
+     * Components.iconBadge(LucideIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS)
      *     .size(IconBadge.Size.LG).build();
      * }</pre>
      *
-     * @param icon    the VaadinIcon to display (not null)
+     * @param icon    the LucideIcon to display (not null)
      * @param variant the semantic color variant (null = neutral)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder iconBadge(Icon icon, Alert.Variant variant) {
+    static IconBadgeBuilder iconBadge(Component icon, Alert.Variant variant) {
         return IconBadgeBuilder.create(icon, variant);
     }
 
     /**
      * Get a fully-specified {@link IconBadgeBuilder}.
      *
-     * @param icon    the VaadinIcon to display (not null)
+     * @param icon    the LucideIcon to display (not null)
      * @param variant the semantic color variant (null = neutral)
      * @param size    the size preset (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder iconBadge(Icon icon, Alert.Variant variant, IconBadge.Size size) {
+    static IconBadgeBuilder iconBadge(Component icon, Alert.Variant variant, IconBadge.Size size) {
         return IconBadgeBuilder.create(icon, variant, size);
     }
 
@@ -1120,7 +1170,7 @@ public interface Components {
     /**
      * Get a {@link FabBuilder} to create a {@link Fab} — the Material Design 3
      * <a href="https://m3.material.io/components/floating-action-button/overview">Floating
-     * Action Button</a> — with a {@link com.vaadin.flow.component.icon.VaadinIcon#PLUS} icon,
+     * Action Button</a> — with a {@link com.holonplatform.vaadin.flow.util.LucideIcon#PLUS} icon,
      * default size and surface color.
      *
      * @return a new {@link FabBuilder}
@@ -1135,7 +1185,7 @@ public interface Components {
      * @param icon the icon to display (not null)
      * @return a new {@link FabBuilder}
      */
-    static FabBuilder fab(com.vaadin.flow.component.icon.VaadinIcon icon) {
+    static FabBuilder fab(com.holonplatform.vaadin.flow.util.LucideIcon icon) {
         return FabBuilder.create(icon);
     }
 
@@ -1143,7 +1193,7 @@ public interface Components {
      * Get a {@link FabBuilder} to create a {@link Fab} pre-configured with icon and color.
      *
      * <pre>{@code
-     * Fab fab = Components.fab(VaadinIcon.EDIT, Fab.Color.PRIMARY)
+     * Fab fab = Components.fab(LucideIcon.EDIT, Fab.Color.PRIMARY)
      *     .size(Fab.Size.LARGE)
      *     .position(Fab.Position.BOTTOM_END)
      *     .onClick(e -> compose())
@@ -1154,7 +1204,7 @@ public interface Components {
      * @param color the color scheme ({@code null} = {@link Fab.Color#SURFACE})
      * @return a new {@link FabBuilder}
      */
-    static FabBuilder fab(com.vaadin.flow.component.icon.VaadinIcon icon, Fab.Color color) {
+    static FabBuilder fab(com.holonplatform.vaadin.flow.util.LucideIcon icon, Fab.Color color) {
         return FabBuilder.create(icon, color);
     }
 
@@ -1175,7 +1225,7 @@ public interface Components {
     /**
      * Get a {@link FabMenuBuilder} to create a {@link FabMenu} — a Material Design 3
      * <a href="https://m3.material.io/components/floating-action-button/overview">FAB Menu</a>
-     * — with a {@link com.vaadin.flow.component.icon.VaadinIcon#PLUS} trigger and primary color.
+     * — with a {@link com.holonplatform.vaadin.flow.util.LucideIcon#PLUS} trigger and primary color.
      *
      * @return a new {@link FabMenuBuilder}
      */
@@ -1190,7 +1240,7 @@ public interface Components {
      * @param icon the trigger's closed-state icon (not null)
      * @return a new {@link FabMenuBuilder}
      */
-    static FabMenuBuilder fabMenu(com.vaadin.flow.component.icon.VaadinIcon icon) {
+    static FabMenuBuilder fabMenu(com.holonplatform.vaadin.flow.util.LucideIcon icon) {
         return FabMenuBuilder.create(icon);
     }
 
@@ -1199,10 +1249,10 @@ public interface Components {
      * and color.
      *
      * <pre>{@code
-     * FabMenu menu = Components.fabMenu(VaadinIcon.PLUS, Fab.Color.PRIMARY)
+     * FabMenu menu = Components.fabMenu(LucideIcon.PLUS, Fab.Color.PRIMARY)
      *     .position(Fab.Position.BOTTOM_END)
-     *     .item(VaadinIcon.EDIT, "Compose", e -> compose())
-     *     .item(VaadinIcon.CAMERA, "Photo", e -> takePhoto())
+     *     .item(LucideIcon.EDIT, "Compose", e -> compose())
+     *     .item(LucideIcon.CAMERA, "Photo", e -> takePhoto())
      *     .build();
      * }</pre>
      *
@@ -1210,7 +1260,7 @@ public interface Components {
      * @param color the trigger (and default item) color scheme
      * @return a new {@link FabMenuBuilder}
      */
-    static FabMenuBuilder fabMenu(com.vaadin.flow.component.icon.VaadinIcon icon, Fab.Color color) {
+    static FabMenuBuilder fabMenu(com.holonplatform.vaadin.flow.util.LucideIcon icon, Fab.Color color) {
         return FabMenuBuilder.create(icon, color);
     }
 
@@ -1761,32 +1811,6 @@ public interface Components {
      */
     static NativeButtonBuilder nativeButton() {
         return NativeButtonBuilder.create();
-    }
-
-    /**
-     * Gets a builder to create {@link VerticalLayout}s.
-     *
-     * @return A new {@link VerticalLayoutBuilder}
-     */
-    static VerticalLayoutBuilder vl() {
-        return VerticalLayoutBuilder.create();
-    }
-
-    static VerticalLayoutBuilder verticalLayout() {
-        return vl();
-    }
-
-    /**
-     * Gets a builder to create {@link HorizontalLayout}s.
-     *
-     * @return A new {@link HorizontalLayoutBuilder}
-     */
-    static HorizontalLayoutBuilder hl() {
-        return HorizontalLayoutBuilder.create();
-    }
-
-    static HorizontalLayoutBuilder horizontalLayout() {
-        return hl();
     }
 
     static DefaultFormFooter formFooter() {
@@ -3999,7 +4023,7 @@ public interface Components {
      *     .accentColor(Highlight.AccentColor.PURPLE)
      *     .valueFontSize(Font.Size.XXLARGE)
      *     .details(trendSpan)
-     *     .suffix(IconBadge.of(VaadinIcon.DOLLAR, Alert.Variant.INFO))
+     *     .suffix(IconBadge.of(LucideIcon.DOLLAR_SIGN, Alert.Variant.INFO))
      *     .ariaLabel("Total Revenue KPI card")
      *     .build();
      * }</pre>
@@ -4019,7 +4043,7 @@ public interface Components {
      *
      * <pre>{@code
      * Highlight card = Components.highlight(
-     *         IconBadge.of(VaadinIcon.USER, Alert.Variant.INFO),
+     *         IconBadge.of(LucideIcon.USER, Alert.Variant.INFO),
      *         "Active Users", "4,291")
      *     .details(trendSpan)
      *     .build();
@@ -4300,7 +4324,7 @@ public interface Components {
      * <pre>{@code
      * Components.heroStrip()
      *     .variant(HeroStrip.Variant.INFO)
-     *     .header(h -> h.thumbIcon(VaadinIcon.BUILDING.create())
+     *     .header(h -> h.thumbIcon(LucideIcon.BUILDING.create())
      *         .ribbon("T1")
      *         .name("Helix Robotics SE")
      *         .starred(true)

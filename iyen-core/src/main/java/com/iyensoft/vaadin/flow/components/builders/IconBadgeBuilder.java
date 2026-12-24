@@ -5,21 +5,21 @@ import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultIconBadgeBuilder;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.IconBadge;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.Component;
 
 /**
  * Fluent builder for {@link IconBadge} components.
  *
  * <p>Usage:
  * <pre>{@code
- * // Shortest — VaadinIcon + variant + size
- * IconBadge badge = IconBadge.builder(VaadinIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS)
+ * // Shortest — LucideIcon + variant + size
+ * IconBadge badge = IconBadge.builder(LucideIcon.CHECK_CIRCLE, Alert.Variant.SUCCESS)
  *     .size(IconBadge.Size.LG)
  *     .build();
  *
  * // Full chain
  * IconBadge badge = IconBadge.builder()
- *     .icon(VaadinIcon.TRUCK)
+ *     .icon(LucideIcon.TRUCK)
  *     .variant(Alert.Variant.WARNING)
  *     .size(IconBadge.Size.SM)
  *     .build();
@@ -47,33 +47,33 @@ public interface IconBadgeBuilder
     /**
      * Create an {@link IconBadgeBuilder} pre-configured with the given icon.
      *
-     * @param icon the VaadinIcon to display (not null)
+     * @param icon the LucideIcon to display (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder create(Icon icon) {
+    static IconBadgeBuilder create(Component icon) {
         return new DefaultIconBadgeBuilder(icon, null, IconBadge.Size.DEFAULT);
     }
 
     /**
      * Create an {@link IconBadgeBuilder} pre-configured with icon and variant.
      *
-     * @param icon    the VaadinIcon to display (not null)
+     * @param icon    the LucideIcon to display (not null)
      * @param variant the semantic color variant (null = neutral)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder create(Icon icon, Alert.Variant variant) {
+    static IconBadgeBuilder create(Component icon, Alert.Variant variant) {
         return new DefaultIconBadgeBuilder(icon, variant, IconBadge.Size.DEFAULT);
     }
 
     /**
      * Create a fully-specified {@link IconBadgeBuilder}.
      *
-     * @param icon    the VaadinIcon to display (not null)
+     * @param icon    the LucideIcon to display (not null)
      * @param variant the semantic color variant (null = neutral)
      * @param size    the size preset (not null)
      * @return a new {@link IconBadgeBuilder}
      */
-    static IconBadgeBuilder create(Icon icon, Alert.Variant variant, IconBadge.Size size) {
+    static IconBadgeBuilder create(Component icon, Alert.Variant variant, IconBadge.Size size) {
         return new DefaultIconBadgeBuilder(icon, variant, size);
     }
 }

@@ -18,6 +18,7 @@ package com.iyensoft.vaadin.flow.internal.components.entity;
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.AlertDialog;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -27,11 +28,14 @@ import com.iyensoft.vaadin.flow.components.FormViewUtils;
 import com.iyensoft.vaadin.flow.components.StickyActionBar;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.breadcrumbs.BreadcrumbsItem;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.BeforeLeaveEvent;
 import com.vaadin.flow.router.BeforeLeaveObserver;
 
@@ -49,6 +53,7 @@ import com.vaadin.flow.router.BeforeLeaveObserver;
  *
  * @since 12.0.1
  */
+@StyleSheet("context://h-dialog.css")
 public abstract class EntityCreationView extends Div implements BeforeLeaveObserver {
 
     private boolean finished;
@@ -58,6 +63,20 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
 
     protected EntityCreationView() {
         super();
+    }
+
+    /** Goes to the list breadcrumb when it has a path, otherwise back in the browser history. */
+    private Component closeButton() {
+        String path = listCrumb().getPath();
+        var close = CoreUIUtils.createCloseButton();
+        close.addClickListener(event -> getUI().ifPresent(ui -> {
+            if (path != null && !path.isEmpty()) {
+                ui.navigate(path);
+            } else {
+                ui.getPage().getHistory().back();
+            }
+        }));
+        return close;
     }
 
     /**
@@ -98,6 +117,7 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
                 .subtitle(FormViewUtils.requiredFieldsHint())
                 .badge(editing() ? t("Editing", "entity_form.editing") : t("Unsaved draft", "entity_form.unsaved_draft"))
                 .headerAction((Object[]) headerActions)
+                .headerAction(phone ? new Component[0] : new Component[] { closeButton() })
                 .steps(steps().toArray(FormStepCard[]::new))
                 .status(t("Draft — not saved yet", "entity_form.draft_status"), StickyActionBar.Variant.WARNING)
                 .progress(progressLabel, 0)
@@ -267,7 +287,7 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
         AlertDialog.builder()
                 .title(t("Discard changes?", "entity_form.discard_title"))
                 .description(t("All unsaved changes will be lost. This cannot be undone.", "entity_form.discard_description"))
-                .headerIcon(VaadinIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
+                .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                 .cancelText(t("Keep editing", "entity_form.keep_editing"))
                 .confirmText(t("Discard", "entity_form.discard"))
                 .variant(Alert.Variant.DESTRUCTIVE)
@@ -286,7 +306,7 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
             AlertDialog.builder()
                     .title(t("Leave without saving?", "entity_form.leave_title"))
                     .description(t("You have unsaved changes. If you leave now, all changes will be lost.", "entity_form.leave_description"))
-                    .headerIcon(VaadinIcon.WARNING.create(), Alert.Variant.WARNING)
+                    .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.WARNING)
                     .cancelText(t("Keep editing", "entity_form.keep_editing"))
                     .confirmText(t("Leave anyway", "entity_form.leave_anyway"))
                     .variant(Alert.Variant.DESTRUCTIVE)

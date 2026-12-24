@@ -18,7 +18,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.router.BeforeLeaveEvent;
 import com.vaadin.flow.router.BeforeLeaveObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -193,7 +193,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                     discard.onClick(() -> AlertDialog.builder()
                             .title("Discard changes?")
                             .description("All unsaved changes will be lost. This cannot be undone.")
-                            .headerIcon(VaadinIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
+                            .headerIcon(LucideIcon.TRASH.create(), Alert.Variant.DESTRUCTIVE)
                             .cancelText("Keep editing")
                             .confirmText("Discard")
                             .variant(Alert.Variant.DESTRUCTIVE)
@@ -224,7 +224,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
             AlertDialog.builder()
                     .title("Leave without saving?")
                     .description("You have unsaved changes. If you leave now, all changes will be lost.")
-                    .headerIcon(VaadinIcon.WARNING.create(), Alert.Variant.WARNING)
+                    .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.WARNING)
                     .cancelText("Keep editing")
                     .confirmText("Leave anyway")
                     .variant(Alert.Variant.DESTRUCTIVE)
@@ -281,10 +281,10 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .bind("segment", Input.singleSelect(String.class).label("Segment")
                         .items("SMB", "Mid-market", "Enterprise").build())
                 .bind("website", Input.string().label("Website")
-                        .prefixComponent(VaadinIcon.GLOBE.create())
+                        .prefixComponent(LucideIcon.GLOBE.create())
                         .withValue("atelier-tremblay.de").build())
                 .bind("phone", Input.string().label("Phone")
-                        .prefixComponent(VaadinIcon.PHONE.create())
+                        .prefixComponent(LucideIcon.PHONE.create())
                         .withValue("+43 1 532 1840").build())
                 .responsiveSteps(steps -> steps.mobile(1).tablet(2).desktop(3))
                 .required("accountName", "Account name is required")
@@ -303,14 +303,14 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                 .bind("lastName",  Input.string().label("Last name").withValue("Weber").build())
                 .bind("jobTitle",  Input.string().label("Job title").withValue("Managing Director").build())
                 .bind("emailWork", Input.string().label("Email (work)")
-                        .prefixComponent(VaadinIcon.ENVELOPE.create())
+                        .prefixComponent(LucideIcon.MAIL.create())
                         .withValue("k.weber@atelier-tremblay.de")
                         .helperText("Domain verified · deliverability 98%").build())
                 .bind("emailPersonal", Input.string().label("Email (personal)")
-                        .prefixComponent(VaadinIcon.ENVELOPE.create())
+                        .prefixComponent(LucideIcon.MAIL.create())
                         .placeholder("optional").build())
                 .bind("phoneMobile", Input.string().label("Phone (mobile)")
-                        .prefixComponent(VaadinIcon.MOBILE.create())
+                        .prefixComponent(LucideIcon.SMARTPHONE.create())
                         .withValue("+43 664 123 4567").build())
                 .bind("language", Input.singleSelect(String.class).label("Language")
                         .items("German", "English", "French").build())
@@ -368,7 +368,7 @@ public class NewCustomerDemoView extends Div implements BeforeLeaveObserver {
                         .items("None", "Small business (§19 UStG)",
                                "Reverse charge (B2B EU)", "Export (outside EU)").build())
                 .bind("billingEmail", Input.string().label("Billing email")
-                        .prefixComponent(VaadinIcon.ENVELOPE.create())
+                        .prefixComponent(LucideIcon.MAIL.create())
                         .withValue("invoicing@atelier-tremblay.de")
                         .helperText("Invoices & payment reminders will be sent here").build())
                 .<FormLayout>withPostProcessor((layout, property, input) -> {

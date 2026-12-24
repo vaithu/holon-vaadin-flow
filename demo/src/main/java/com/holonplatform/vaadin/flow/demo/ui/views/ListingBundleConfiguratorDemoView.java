@@ -17,7 +17,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
@@ -134,11 +134,11 @@ public class ListingBundleConfiguratorDemoView extends Div {
     // ── Example 3 — wire selection-aware context actions + row click ────────
 
     private DemoExample example3SelectionContextActions() {
-        var deleteBtn = new Button("Delete", new Icon(VaadinIcon.TRASH));
+        var deleteBtn = new Button("Delete", LucideIcon.TRASH.create());
         deleteBtn.addThemeVariants(ButtonVariant.ERROR);
         deleteBtn.addClickListener(e -> Notification.show("Pretend-deleted selected rows"));
 
-        var exportBtn = new Button("Export CSV", new Icon(VaadinIcon.DOWNLOAD));
+        var exportBtn = new Button("Export CSV", LucideIcon.DOWNLOAD.create());
         exportBtn.addClickListener(e -> Notification.show("Pretend-exported selected rows"));
 
         // Context actions are supplied at build time — they land in the toolbar's

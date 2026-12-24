@@ -6,12 +6,11 @@ import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
-import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -80,7 +79,7 @@ class EntityDetailSelectionTest {
                         default -> Optional.empty();
                     })
                     .tab("Private", item -> "one".equals(item.getName()), item -> new Span("Private content"))
-                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation.<Item>builder().tile(VaadinIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {}).build())
+                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation.<Item>builder().tile(LucideIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {}).build())
                     ;
             var detail = builder.build();
 
@@ -102,10 +101,10 @@ class EntityDetailSelectionTest {
             var permitted = new java.util.concurrent.atomic.AtomicBoolean(true);
             var builder = definition()
                     .initialEntity(() -> Optional.of(one))
-                    .action("Edit", VaadinIcon.EDIT, item -> permitted.get(), item -> {})
-                    .action(ActionType.PRIMARY, "Publish", VaadinIcon.CHECK, item -> permitted.get(), item -> {})
-                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation.<Item>builder().iconAction(VaadinIcon.PRINT, "Print", item -> permitted.get(), item -> {}).build())
-                    .action(ActionType.DECISION, "Approve", VaadinIcon.CHECK, null,
+                    .action("Edit", LucideIcon.EDIT, item -> permitted.get(), item -> {})
+                    .action(ActionType.PRIMARY, "Publish", LucideIcon.CHECK, item -> permitted.get(), item -> {})
+                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation.<Item>builder().iconAction(LucideIcon.PRINTER, "Print", item -> permitted.get(), item -> {}).build())
+                    .action(ActionType.DECISION, "Approve", LucideIcon.CHECK, null,
                             item -> permitted.get(), item -> {})
                     ;
             var detail = builder.build();

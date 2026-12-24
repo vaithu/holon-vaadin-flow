@@ -26,7 +26,6 @@ import com.iyensoft.vaadin.flow.components.AlertAction;
 import com.iyensoft.vaadin.flow.components.AlertDescription;
 import com.iyensoft.vaadin.flow.components.AlertTitle;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.icon.Icon;
 
 /**
  * Configurator for {@link Alert} components.
@@ -61,10 +60,10 @@ public interface AlertConfigurator<C extends AlertConfigurator<C>>
      * Sets the leading icon. Switches the layout to a two-column CSS grid
      * (icon column + content column) via the {@code alert--has-icon} modifier class.
      *
-     * @param icon the Vaadin icon to display (not null)
+     * @param icon the icon component to display (not null)
      * @return this configurator (for chaining)
      */
-    C icon(Icon icon);
+    C icon(Component icon);
 
     /**
      * Removes the leading icon and reverts to the single-column layout.

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
-import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder;
@@ -53,6 +52,24 @@ class TestMasterDetailConfigurator {
     void configure_wrapsProvidedLayout_initiallyEmpty() {
         // Layout starts with only the master-detail-container class, no child components
         assertEquals(0, layout.getChildren().count());
+    }
+
+    // ── collapsible master ─────────────────────────────────────────────────────
+
+    @Test
+    void withCollapsibleMaster_setsStateAndToggles() {
+        sut.withCollapsibleMaster(true, true);
+
+        assertTrue(layout.isMasterCollapsed());
+        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-master-toggle")));
+        assertEquals("false", layout.getElement().getAttribute("aria-expanded"));
+
+        layout.toggleMaster();
+        assertFalse(layout.isMasterCollapsed());
+        assertEquals("true", layout.getElement().getAttribute("aria-expanded"));
+
+        layout.setMasterToggleVisible(false);
+        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-master-toggle")));
     }
 
     // ── mobile(Div) ────────────────────────────────────────────────────────────

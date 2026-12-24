@@ -83,8 +83,6 @@
 }
 
 .grid-toolbar vaadin-button.grid-toolbar__filter {
-  min-width: 2.75rem;   /* 44px touch target: icon-only buttons are otherwise 40px wide */
-  min-height: 2.75rem;
   margin-inline-start: 0;
 }
 

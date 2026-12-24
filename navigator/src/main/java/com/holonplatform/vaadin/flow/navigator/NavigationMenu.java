@@ -92,7 +92,7 @@ public interface NavigationMenu {
 		 * Set the function to use to create the menu item prefix component from the {@link Menu} icon value.
 		 * <p>
 		 * By default, an icon value in the <code>collection:name</code> format (for example
-		 * <code>vaadin:home</code>) is rendered using a Vaadin <code>Icon</code>, otherwise using a Vaadin
+		 * <code>custom:home</code>) is rendered using a Vaadin <code>Icon</code>, otherwise using a Vaadin
 		 * <code>SvgIcon</code> using the icon value as source.
 		 * </p>
 		 * @param iconProvider The icon provider, which may return <code>null</code> for no icon (not null)

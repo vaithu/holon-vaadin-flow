@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.iyensoft.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.internal.components.builders.AbstractLazyTabsConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
@@ -212,7 +213,7 @@ public class AbstractLazyTabsConfiguratorTest {
         testee.withEagerTab("Wrapper", new Div("X"));
         testee.selectedIndex(0);
 
-        HorizontalLayout wrapper = testee.buildHorizontal();
+        Layout wrapper = testee.buildHorizontal();
         assertNotNull(wrapper, "buildHorizontal() must not return null");
 
         List<Component> children = wrapper.getChildren().toList();

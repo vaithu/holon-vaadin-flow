@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.List;
 
 import com.holonplatform.core.beans.BeanDataTarget;
-import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.StringProperty;

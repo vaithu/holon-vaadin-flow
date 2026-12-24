@@ -13,7 +13,7 @@ import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.iyensoft.vaadin.flow.components.DynamicFilterPanel;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /** Fluent configuration for a {@link GridToolbar}. */
 public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
@@ -70,7 +70,7 @@ public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
                 .messageCode(messageCode).build(), action);
     }
 
-    C bulkAction(VaadinIcon icon, Localizable label, Runnable action);
+    C bulkAction(LucideIcon icon, Localizable label, Runnable action);
 
     /**
      * A bulk action that is enabled only while a condition on the selection holds. The toolbar asks it each time the
@@ -78,17 +78,17 @@ public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
      *
      * @param enabledWhen the condition; null means always enabled
      */
-    C bulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action);
+    C bulkAction(LucideIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen, Runnable action);
 
-    /** Like {@link #bulkAction(VaadinIcon, Localizable, java.util.function.BooleanSupplier, Runnable)}, destructive. */
-    C destructiveBulkAction(VaadinIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen,
+    /** Like {@link #bulkAction(LucideIcon, Localizable, java.util.function.BooleanSupplier, Runnable)}, destructive. */
+    C destructiveBulkAction(LucideIcon icon, Localizable label, java.util.function.BooleanSupplier enabledWhen,
             Runnable action);
 
-    default C bulkAction(VaadinIcon icon, String label, Runnable action) {
+    default C bulkAction(LucideIcon icon, String label, Runnable action) {
         return bulkAction(icon, (label == null) ? null : Localizable.builder().message(label).build(), action);
     }
 
-    default C bulkAction(VaadinIcon icon, String defaultLabel, String messageCode, Runnable action) {
+    default C bulkAction(LucideIcon icon, String defaultLabel, String messageCode, Runnable action) {
         return bulkAction(icon, Localizable.builder().message((defaultLabel == null) ? "" : defaultLabel)
                 .messageCode(messageCode).build(), action);
     }
@@ -104,13 +104,13 @@ public interface GridToolbarConfigurator<C extends GridToolbarConfigurator<C>>
                 .messageCode(messageCode).build(), action);
     }
 
-    C destructiveBulkAction(VaadinIcon icon, Localizable label, Runnable action);
+    C destructiveBulkAction(LucideIcon icon, Localizable label, Runnable action);
 
-    default C destructiveBulkAction(VaadinIcon icon, String label, Runnable action) {
+    default C destructiveBulkAction(LucideIcon icon, String label, Runnable action) {
         return destructiveBulkAction(icon, (label == null) ? null : Localizable.builder().message(label).build(), action);
     }
 
-    default C destructiveBulkAction(VaadinIcon icon, String defaultLabel, String messageCode, Runnable action) {
+    default C destructiveBulkAction(LucideIcon icon, String defaultLabel, String messageCode, Runnable action) {
         return destructiveBulkAction(icon, Localizable.builder().message((defaultLabel == null) ? "" : defaultLabel)
                 .messageCode(messageCode).build(), action);
     }

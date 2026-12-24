@@ -12,7 +12,7 @@
  *
  * ── Properties (set from Java, see AppSideNav) ──────────────────────────────────────────────────────────────
  *   model              JSON array of { label, path?, icon?, src?, children?: [...] }
- *                      icon: an icon-set name such as "vaadin:grid-v"; src: an image URL such as "icons/nav/x.svg"
+ *                      icon: a custom icon-set name; src: an SVG URL such as "assets/lucide/house.svg"
  *   brand              text shown above the menu (optional)
  *   footer             text shown below the menu (optional)
  *   searchPlaceholder  shows a filter field when set
@@ -140,7 +140,7 @@ class AppSideNav extends HTMLElement {
       search.setAttribute('clear-button-visible', '');
       const glass = document.createElement('vaadin-icon');
       glass.slot = 'prefix';
-      glass.setAttribute('icon', 'vaadin:search');
+      glass.setAttribute('src', 'assets/lucide/search.svg');
       search.append(glass);
       search.addEventListener('input', () => this._filterSoon(search.value));
       search.addEventListener('value-changed', () => this._filterSoon(search.value));
@@ -181,7 +181,7 @@ class AppSideNav extends HTMLElement {
       this._toggle = toggle;
       this._syncToggle();
       const chevron = document.createElement('vaadin-icon');
-      chevron.setAttribute('icon', 'vaadin:chevron-left');
+      chevron.setAttribute('src', 'assets/lucide/chevron-left.svg');
       toggle.append(chevron);
       toggle.addEventListener('click', () => this._toggleCollapsed());
       this.append(toggle);

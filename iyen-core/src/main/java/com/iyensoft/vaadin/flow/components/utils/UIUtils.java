@@ -8,10 +8,11 @@ import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
+import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.support.BreakPoint;
-import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -27,14 +28,12 @@ import com.vaadin.flow.component.contextmenu.HasMenuItems;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.details.Details;
-import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.dataview.GridLazyDataView;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.html.ListItem;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.notification.Notification;
@@ -71,7 +70,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.jetbrains.annotations.NotNull;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
@@ -721,7 +719,7 @@ public class UIUtils {
         }
     }
 
-    public static <T extends HasComponents> T populateLink(T a, VaadinIcon icon, String title) {
+    public static <T extends HasComponents> T populateLink(T a, LucideIcon icon, String title) {
         a.add(icon.create());
         a.add(title);
         return a;
@@ -959,10 +957,10 @@ public class UIUtils {
         Span endLabel = new Span(column2);
         endLabel.addClassName("mobile-grid-header-end");
 
-        return Components.hl()
-                .addToStart(startLabel)
+        return Components.layout().horizontal()
+                .add(startLabel)
                 .styleName("mobile-grid-header")
-                .addToEnd(endLabel)
+                .add(endLabel)
                 .build();
 
     }
@@ -1049,7 +1047,7 @@ public class UIUtils {
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
         MenuBar menuBar = com.holonplatform.vaadin.flow.components.utils.CoreUIUtils.localizeMenuBar(new MenuBar());
         menuBar.addThemeVariants(MenuBarVariant.TERTIARY);
-        MenuItem menuItem = menuBar.addItem(VaadinIcon.GRID_H.create(),
+        MenuItem menuItem = menuBar.addItem(LucideIcon.LAYOUT_GRID.create(),
                 (ComponentEventListener<ClickEvent<MenuItem>>) null);
         SubMenu subMenu = menuItem.getSubMenu();
 
@@ -1175,7 +1173,7 @@ public class UIUtils {
 
     public static Component createWidget(String title, Double accountBalance) {
         StyleSheetSupport.require("utilities.css", "layout.css");
-        VaadinIcon icon = VaadinIcon.MONEY;
+        LucideIcon icon = LucideIcon.BANKNOTE;
         String prefix = " ";
         String theme = "badge";
 
@@ -1189,7 +1187,7 @@ public class UIUtils {
             prefix = "+";
         }
 
-        com.vaadin.flow.component.icon.Icon i = icon.create();
+        com.vaadin.flow.component.icon.SvgIcon i = icon.create();
         i.addClassNames("box-border", "padding-xsmall");
 
         String balance = currencyFormat().format(accountBalance);
@@ -1333,10 +1331,13 @@ public class UIUtils {
     }
 
     public static void setTabErrorIcon(Tab tab, boolean partHasErrors) {
-        Component currentIcon = tab.getChildren().filter(child -> child instanceof com.vaadin.flow.component.icon.Icon).findAny().orElse(null);
+        Component currentIcon = tab.getChildren()
+                .filter(child -> child instanceof com.vaadin.flow.component.icon.Icon
+                        || child instanceof com.vaadin.flow.component.icon.SvgIcon)
+                .findAny().orElse(null);
 
         if (partHasErrors && currentIcon == null) {
-            tab.add(VaadinIcon.EXCLAMATION.create());
+            tab.add(LucideIcon.CIRCLE_ALERT.create());
         } else if (!partHasErrors && currentIcon != null) {
             tab.remove(currentIcon);
         }
@@ -1439,7 +1440,7 @@ public class UIUtils {
     public static void showFailureDialog(String title, String errMessage) {
         ConfirmDialog dialog = new ConfirmDialog();
 
-        com.vaadin.flow.component.icon.Icon errorIcon = new com.vaadin.flow.component.icon.Icon(VaadinIcon.EXCLAMATION_CIRCLE);
+        com.vaadin.flow.component.icon.SvgIcon errorIcon = LucideIcon.CIRCLE_ALERT.create();
         errorIcon.setSize("2.5em");
 
         H2 headerMessage = LabelBuilder.h2().text(LocalizationProvider.localize("Creation failed", "utils.creation_failed")).build();
@@ -1843,11 +1844,11 @@ public class UIUtils {
             return createButton(text, ButtonVariant.ERROR);
         }
 
-        public static Button createErrorButton(VaadinIcon icon) {
+        public static Button createErrorButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.ERROR);
         }
 
-        public static Button createErrorButton(String text, VaadinIcon icon) {
+        public static Button createErrorButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.ERROR);
         }
 
@@ -1856,13 +1857,13 @@ public class UIUtils {
                     ButtonVariant.PRIMARY);
         }
 
-        public static Button createErrorPrimaryButton(VaadinIcon icon) {
+        public static Button createErrorPrimaryButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.ERROR,
                     ButtonVariant.PRIMARY);
         }
 
         public static Button createErrorPrimaryButton(String text,
-                                                          VaadinIcon icon) {
+                                                          LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.ERROR,
                     ButtonVariant.PRIMARY);
         }
@@ -1876,11 +1877,11 @@ public class UIUtils {
             return contrast(createButton(text));
         }
 
-        public static Button createContrastButton(VaadinIcon icon) {
+        public static Button createContrastButton(LucideIcon icon) {
             return contrast(createButton(icon));
         }
 
-        public static Button createContrastButton(String text, VaadinIcon icon) {
+        public static Button createContrastButton(String text, LucideIcon icon) {
             return contrast(createButton(text, icon));
         }
 
@@ -1889,13 +1890,13 @@ public class UIUtils {
                     ButtonVariant.PRIMARY));
         }
 
-        public static Button createContrastPrimaryButton(VaadinIcon icon) {
+        public static Button createContrastPrimaryButton(LucideIcon icon) {
             return contrast(createButton(icon,
                     ButtonVariant.PRIMARY));
         }
 
         public static Button createContrastPrimaryButton(String text,
-                                                             VaadinIcon icon) {
+                                                             LucideIcon icon) {
             return contrast(createButton(text, icon,
                     ButtonVariant.PRIMARY));
         }
@@ -1904,11 +1905,11 @@ public class UIUtils {
             return createButton(text, ButtonVariant.LARGE);
         }
 
-        public static Button createLargeButton(VaadinIcon icon) {
+        public static Button createLargeButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.LARGE);
         }
 
-        public static Button createLargeButton(String text, VaadinIcon icon) {
+        public static Button createLargeButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.LARGE);
         }
 
@@ -1918,16 +1919,16 @@ public class UIUtils {
             return button;
         }
 
-        public static Button createButton(VaadinIcon icon,
+        public static Button createButton(LucideIcon icon,
                                               ButtonVariant... variants) {
             Button button = ButtonBuilder.create().icon(icon).build();
             button.addThemeVariants(variants);
             return button;
         }
 
-        public static Button createButton(String text, VaadinIcon icon,
+        public static Button createButton(String text, LucideIcon icon,
                                               ButtonVariant... variants) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassName("icon-size-small");
             Button button = ButtonBuilder.create().text(text).build();
             button.setPrefixComponent(i);
@@ -1935,7 +1936,7 @@ public class UIUtils {
             return button;
         }
 
-        public static Button createFloatingActionButton(VaadinIcon icon) {
+        public static Button createFloatingActionButton(LucideIcon icon) {
             Button button = createPrimaryButton(icon);
             button.addThemeName("fab");
             return button;
@@ -1948,25 +1949,18 @@ public class UIUtils {
         }
 
         public static Button createCloseButton() {
-            return ButtonBuilder.create()
-                    .icon(Icon.createCloseIcon())
-                    .ariaLabel("Close", "close.code")
-                    .tooltip("Close", "close.code")
-                    .tertiaryInline()
-                    .error()
-                    .small()
-                    .build();
+            return CoreUIUtils.createCloseButton();
         }
 
         public static Button createPrimaryButton(String text) {
             return createButton(text, ButtonVariant.PRIMARY);
         }
 
-        public static Button createPrimaryButton(VaadinIcon icon) {
+        public static Button createPrimaryButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.PRIMARY);
         }
 
-        public static Button createPrimaryButton(String text, VaadinIcon icon) {
+        public static Button createPrimaryButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.PRIMARY);
         }
 
@@ -1974,16 +1968,16 @@ public class UIUtils {
             return createButton(text, ButtonVariant.TERTIARY);
         }
 
-        public static Button createTertiaryButton(VaadinIcon icon) {
+        public static Button createTertiaryButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.TERTIARY);
         }
 
-        public static Button createTertiaryButton(String text, VaadinIcon icon) {
+        public static Button createTertiaryButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.TERTIARY);
         }
 
         public static Button backButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator) {
-            Button back = createTertiaryButton(VaadinIcon.ANGLE_LEFT);
+            Button back = createTertiaryButton(LucideIcon.CHEVRON_LEFT);
             back.setAriaLabel(LocalizationProvider.localize("Back", "utils.back_aria"));
             configurator.accept(ButtonConfigurator.configure(back));
             return back;
@@ -2000,12 +1994,12 @@ public class UIUtils {
             return createButton(text, TERTIARY);
         }
 
-        public static Button createTertiaryInlineButton(VaadinIcon icon) {
+        public static Button createTertiaryInlineButton(LucideIcon icon) {
             return createButton(icon, TERTIARY);
         }
 
         public static Button createTertiaryInlineButton(String text,
-                                                            VaadinIcon icon) {
+                                                            LucideIcon icon) {
             return createButton(text, icon, TERTIARY);
         }
 
@@ -2013,11 +2007,11 @@ public class UIUtils {
             return createButton(text, ButtonVariant.SUCCESS);
         }
 
-        public static Button createSuccessButton(VaadinIcon icon) {
+        public static Button createSuccessButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.SUCCESS);
         }
 
-        public static Button createSuccessButton(String text, VaadinIcon icon) {
+        public static Button createSuccessButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.SUCCESS);
         }
 
@@ -2026,13 +2020,13 @@ public class UIUtils {
                     ButtonVariant.PRIMARY);
         }
 
-        public static Button createSuccessPrimaryButton(VaadinIcon icon) {
+        public static Button createSuccessPrimaryButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.SUCCESS,
                     ButtonVariant.PRIMARY);
         }
 
         public static Button createSuccessPrimaryButton(String text,
-                                                            VaadinIcon icon) {
+                                                            LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.SUCCESS,
                     ButtonVariant.PRIMARY);
         }
@@ -2041,11 +2035,11 @@ public class UIUtils {
             return createButton(text, ButtonVariant.SMALL);
         }
 
-        public static Button createSmallButton(VaadinIcon icon) {
+        public static Button createSmallButton(LucideIcon icon) {
             return createButton(icon, ButtonVariant.SMALL);
         }
 
-        public static Button createSmallButton(String text, VaadinIcon icon) {
+        public static Button createSmallButton(String text, LucideIcon icon) {
             return createButton(text, icon, ButtonVariant.SMALL);
         }
 
@@ -2056,100 +2050,100 @@ public class UIUtils {
 
         private  Badge() {}
 
-        public static com.vaadin.flow.component.icon.Icon badgeIcon(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIcon(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconSuceess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconSuceess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimary(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimary(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimarySuccess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimarySuccess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimaryError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimaryError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimaryContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimaryContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconSmall(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge small");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconSmall(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge small");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconSmallSuccess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success small");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconSmallSuccess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success small");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconSmallError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error smalle");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconSmallError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error smalle");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconSmallContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast small");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconSmallContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast small");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimarySmall(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge small primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimarySmall(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge small primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimarySmallSuccess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success small primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimarySmallSuccess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success small primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimarySmallError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error small primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimarySmallError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error small primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPrimarySmallContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast small primary");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPrimarySmallContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast small primary");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPill(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPill(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillSuccess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillSuccess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillPrimary(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge primary pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillPrimary(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge primary pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillPrimarySuccess(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge success primary pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillPrimarySuccess(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge success primary pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillPrimaryError(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge error primary pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillPrimaryError(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge error primary pill");
         }
 
-        public static com.vaadin.flow.component.icon.Icon badgeIconPillPrimaryContrast(VaadinIcon vaadinIcon, String ariaLabel) {
-            return Icon.createIconBadge(vaadinIcon, ariaLabel, "badge contrast primary pill");
+        public static com.vaadin.flow.component.icon.SvgIcon badgeIconPillPrimaryContrast(LucideIcon lucideIcon, String ariaLabel) {
+            return Icon.createIconBadge(lucideIcon, ariaLabel, "badge contrast primary pill");
         }
 
         public static Span createBadge(int value) {
@@ -2168,17 +2162,11 @@ public class UIUtils {
 
         /****************************************/
     //    https://github.com/fredpena/vaadin-i18n/blob/main/src/main/java/dev/fredpena/app/views/MainLayout.java
-        public static MenuItemComponent createIconItem(MenuBar menu, VaadinIcon iconName, String label, String ariaLabel) {
-            return createIconItem(menu, new com.vaadin.flow.component.icon.Icon(iconName), label, ariaLabel, false);
+        public static MenuItemComponent createIconItem(MenuBar menu, LucideIcon iconName, String label, String ariaLabel) {
+            return createIconItem(menu, iconName.create(), label, ariaLabel, false);
         }
 
-        @SuppressWarnings("unused") // kept for future use
-        private static MenuItemComponent createIconItem(HasMenuItems menu, String iconName, String label) {
-            com.vaadin.flow.component.icon.Icon icon = new com.vaadin.flow.component.icon.Icon("vaadin", iconName);
-            return createIconItem(menu, icon, label, null, false);
-        }
-
-        private static MenuItemComponent createIconItem(HasMenuItems menu, com.vaadin.flow.component.icon.Icon component, String label, String ariaLabel, boolean isChild) {
+        private static MenuItemComponent createIconItem(HasMenuItems menu, Component component, String label, String ariaLabel, boolean isChild) {
             if (isChild) {
                 component.addClassName("margin-right-medium");
             }
@@ -2200,67 +2188,67 @@ public class UIUtils {
             return image;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createPrimaryIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createPrimaryIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassName("icon-size-small");
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createSecondaryIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createSecondaryIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassName("icon-size-large");
             setTextColor("color-text-secondary", i);
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createTertiaryIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createTertiaryIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             setTextColor("color-text-tertiary", i);
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createDisabledIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createDisabledIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             setTextColor("color-text-disabled", i);
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createSuccessIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createSuccessIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             setTextColor("color-text-success", i);
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createErrorIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createErrorIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             setTextColor("color-text-error", i);
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createSmallIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createSmallIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassName("icon-size-small");
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createLargeIcon(VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createLargeIcon(LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassName("icon-size-large");
             return i;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createIcon(String iconSize, String color,
-                                                                     VaadinIcon icon) {
-            com.vaadin.flow.component.icon.Icon i = new com.vaadin.flow.component.icon.Icon(icon);
+        public static com.vaadin.flow.component.icon.SvgIcon createIcon(String iconSize, String color,
+                                                                     LucideIcon icon) {
+            com.vaadin.flow.component.icon.SvgIcon i = icon.create();
             i.addClassNames(iconSize, color);
             setTextColor(color, i);
             return i;
         }
 
         @SuppressWarnings("PMD.UnnecessaryFullyQualifiedName")
-        public static MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName, String label, String ariaLabel,
+        public static MenuItem createIconItem(HasMenuItems menu, LucideIcon iconName, String label, String ariaLabel,
                                               boolean isChild) {
-            com.vaadin.flow.component.icon.Icon icon = iconName.create();
+            com.vaadin.flow.component.icon.SvgIcon icon = iconName.create();
             MenuItem item = menu.addItem(icon, (ComponentEventListener<ClickEvent<MenuItem>>) null);
             item.setAriaLabel(ariaLabel);
 
@@ -2270,9 +2258,9 @@ public class UIUtils {
             return item;
         }
 
-        public static MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName, String label, String ariaLabel,
+        public static MenuItem createIconItem(HasMenuItems menu, LucideIcon iconName, String label, String ariaLabel,
                                               ComponentEventListener<ClickEvent<MenuItem>> clickListener) {
-            com.vaadin.flow.component.icon.Icon icon = new com.vaadin.flow.component.icon.Icon(iconName);
+            com.vaadin.flow.component.icon.SvgIcon icon = iconName.create();
             icon.addClassName("icon-size-small");
             MenuItem item = menu.addItem(icon, clickListener);
             item.setAriaLabel(ariaLabel);
@@ -2284,23 +2272,23 @@ public class UIUtils {
             return item;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createTrashIcon() {
-            return createIcon("icon-size-small", "color-text-error", VaadinIcon.TRASH);
+        public static com.vaadin.flow.component.icon.SvgIcon createTrashIcon() {
+            return createIcon("icon-size-small", "color-text-error", LucideIcon.TRASH);
         }
 
-        public static com.vaadin.flow.component.icon.Icon createEditIcon() {
-            return createIcon("icon-size-small", "color-text-primary", VaadinIcon.EDIT);
+        public static com.vaadin.flow.component.icon.SvgIcon createEditIcon() {
+            return createIcon("icon-size-small", "color-text-primary", LucideIcon.EDIT);
         }
 
-        public static com.vaadin.flow.component.icon.Icon createCloseIcon() {
-            final com.vaadin.flow.component.icon.Icon closeIcon = VaadinIcon.CLOSE.create();
+        public static com.vaadin.flow.component.icon.SvgIcon createCloseIcon() {
+            final com.vaadin.flow.component.icon.SvgIcon closeIcon = LucideIcon.X.create();
             closeIcon.addClassName("icon-size-small");
             closeIcon.addClassName("color-text-primary");
             return closeIcon;
         }
 
-        private static com.vaadin.flow.component.icon.Icon createIconBadge(VaadinIcon vaadinIcon, String ariaLabel, String theme) {
-            com.vaadin.flow.component.icon.Icon icon = vaadinIcon.create();
+        private static com.vaadin.flow.component.icon.SvgIcon createIconBadge(LucideIcon lucideIcon, String ariaLabel, String theme) {
+            com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
             icon.addClassName("padding-xsmall");
             // Accessible label
             icon.getElement().setAttribute("aria-label", ariaLabel);
@@ -2310,30 +2298,30 @@ public class UIUtils {
             return icon;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createStatusIcon(String status) {
+        public static com.vaadin.flow.component.icon.SvgIcon createStatusIcon(String status) {
             boolean isAvailable = "Available".equals(status);
-            com.vaadin.flow.component.icon.Icon icon;
+            com.vaadin.flow.component.icon.SvgIcon icon;
             if (isAvailable) {
-                icon = VaadinIcon.CHECK.create();
+                icon = LucideIcon.CHECK.create();
                 icon.getElement().getThemeList().add("badge success");
             } else {
-                icon = VaadinIcon.CLOSE.create();
+                icon = LucideIcon.X.create();
                 icon.getElement().getThemeList().add("badge error");
             }
             icon.addClassName("padding-xsmall");
             return icon;
         }
 
-        public static com.vaadin.flow.component.icon.Icon createIcon(VaadinIcon vaadinIcon) {
-            com.vaadin.flow.component.icon.Icon icon = vaadinIcon.create();
+        public static com.vaadin.flow.component.icon.SvgIcon createIcon(LucideIcon lucideIcon) {
+            com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
             icon.addClassName("color-text-primary");
             icon.setSize("20px");
             return icon;
         }
 
-        public static HorizontalLayout createIconMenuItem(VaadinIcon vaadinIcon, String text) {
+        public static HorizontalLayout createIconMenuItem(LucideIcon lucideIcon, String text) {
 
-            com.vaadin.flow.component.icon.Icon icon = new com.vaadin.flow.component.icon.Icon(vaadinIcon);
+            com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
             icon.addClassName("color-text-primary");
             icon.setSize("15px");
 
@@ -2347,9 +2335,9 @@ public class UIUtils {
             return layout;
         }
 
-        public static MenuItem createIconItem(MenuBar menu, VaadinIcon iconName,
+        public static MenuItem createIconItem(MenuBar menu, LucideIcon iconName,
                                                   String ariaLabel) {
-            com.vaadin.flow.component.icon.Icon icon = new com.vaadin.flow.component.icon.Icon(iconName);
+            com.vaadin.flow.component.icon.SvgIcon icon = iconName.create();
             MenuItem item = menu.addItem(icon);
             item.setAriaLabel(ariaLabel);
 

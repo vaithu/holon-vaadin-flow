@@ -214,7 +214,7 @@ html[data-color-scheme="mixed"] .sheet {
         transform: none;
         flex: 0 0 auto;
         height: 100%;
-        width: var(--sheet-width);
+        width: var(--sheet-resized-width, var(--sheet-width));
         pointer-events: auto;
     }
 
@@ -224,7 +224,7 @@ html[data-color-scheme="mixed"] .sheet {
 }
 
 /* -----------------------------------------------------------------------
- * Resize handle (Mode.STANDARD, LEFT/RIGHT only) — draggable inner edge
+ * Resize handle (LEFT/RIGHT only) — draggable inner edge
  * ----------------------------------------------------------------------- */
 .sheet__resize-handle {
     position: absolute;
@@ -239,11 +239,11 @@ html[data-color-scheme="mixed"] .sheet {
 }
 
 .sheet--left .sheet__resize-handle {
-    right: -3px;
+    right: 0;
 }
 
 .sheet--right .sheet__resize-handle {
-    left: -3px;
+    left: 0;
 }
 
 .sheet__resize-handle:hover,
@@ -314,7 +314,7 @@ html[data-color-scheme="mixed"] .sheet {
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(85vw, 22rem);
+    width: var(--sheet-resized-width, min(85vw, 22rem));
     border-radius: 0 var(--sheet-radius-side) var(--sheet-radius-side) 0;
     transform: translateX(-100%);
     /* Left sheet occupies full height — safe area on left edge */
@@ -333,7 +333,7 @@ html[data-color-scheme="mixed"] .sheet {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(85vw, 22rem);
+    width: var(--sheet-resized-width, min(85vw, 22rem));
     border-radius: var(--sheet-radius-side) 0 0 var(--sheet-radius-side);
     transform: translateX(100%);
     /* Safe area on right edge */
@@ -572,12 +572,11 @@ html[data-color-scheme="mixed"] .sheet {
         transform: translateX(-50%) translateY(0);
     }
 
-    /* Side sheet width: ~50vw up to --sheet-width's cap (default 440px).
-       Standard (Mode.STANDARD) sheets are user-resizable between
-       setMinResizeWidth()/setMaxResizeWidth() bounds via the drag handle. */
+    /* Programmatic width is the baseline; dragging overrides it until reset. */
     .sheet--left > .sheet__panel,
     .sheet--right > .sheet__panel {
-        width: var(--sheet-width);
+        width: var(--sheet-resized-width, var(--sheet-width));
+        max-width: 100vw;
     }
 
     /* -----------------------------------------------------------------------

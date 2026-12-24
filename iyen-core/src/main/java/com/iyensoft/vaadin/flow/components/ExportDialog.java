@@ -22,8 +22,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.server.StreamResource;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 
 /**
  * Generic "export data" dialog: format cards, optional date range, a column checklist,
@@ -37,7 +36,7 @@ import com.vaadin.flow.server.StreamResource;
  * ExportDialog.builder()
  *     .title("Export transactions")
  *     .subtitle("51,712 payments")
- *     .format(ExportFormat.of("csv", "CSV", "Best for spreadsheets", VaadinIcon.TABLE, "csv", "text/csv", writer))
+ *     .format(ExportFormat.of("csv", "CSV", "Best for spreadsheets", LucideIcon.TABLE, "csv", "text/csv", writer))
  *     .columns(List.of(ExportColumn.of("customer", "Customer"), ExportColumn.of("email", "Email")))
  *     .dateRange(from, to)
  *     .applyFiltersOption(ExportOption.of("Apply current filters", "No filters active", true))
@@ -124,14 +123,14 @@ public class ExportDialog extends Dialog {
                 .withClickListener(e -> handleCancel())
                 .build();
         exportBtn = Components.button()
-                .icon(VaadinIcon.DOWNLOAD_ALT)
+                .icon(LucideIcon.DOWNLOAD)
                 .styleName("h-dialog__action-btn")
                 .primary()
                 .withClickListener(e -> handleExport())
                 .build();
         getFooter().add(sizeSpan, cancelBtn, exportBtn);
 
-        downloadAnchor.getElement().setAttribute("download", true);
+        downloadAnchor.setDownload(true);
         downloadAnchor.addClassName("exp__download");
 
         addDialogCloseActionListener(e -> handleCancel());
@@ -299,10 +298,12 @@ public class ExportDialog extends Dialog {
     // the stream before the browser has requested it.
     private void download(ExportRequest request) {
         ExportFormat format = request.format();
-        StreamResource resource = new StreamResource(fileName + "." + format.fileExtension(),
-                (stream, session) -> format.writer().write(request, stream));
-        resource.setContentType(format.mimeType());
-        downloadAnchor.setHref(resource);
+        String downloadFileName = fileName + "." + format.fileExtension();
+        downloadAnchor.setHref(event -> {
+            event.setFileName(downloadFileName);
+            event.setContentType(format.mimeType());
+            format.writer().write(request, event.getOutputStream());
+        });
         UI ui = UI.getCurrent();
         if (ui != null) {
             if (downloadAnchor.getParent().isEmpty()) {

@@ -95,13 +95,15 @@ public abstract class AbstractTabsConfigurator<C extends TabsConfigurator<C> & D
     }
 
     @Override
-    public C withTab(String label, Icon icon) {
-        getComponent().add(new Tab(icon, new com.vaadin.flow.component.html.Span(label)));
+    public C withTab(String label, Component icon) {
+        Tab tab = new Tab(new com.vaadin.flow.component.html.Span(label));
+        tab.addComponentAsFirst(icon);
+        getComponent().add(tab);
         return getConfigurator();
     }
 
     @Override
-    public C withTab(Localizable label, Icon icon) {
+    public C withTab(Localizable label, Component icon) {
         Tab tab = createTab(label);
         tab.addComponentAsFirst(icon);
         getComponent().add(tab);

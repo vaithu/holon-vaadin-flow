@@ -74,13 +74,23 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
     C mode(Sheet.Mode mode);
 
     /**
-     * Enables/disables drag-to-resize on the panel's inner edge. Automatically set by
-     * {@link #mode(Sheet.Mode)}; call after it to override.
+     * Enables/disables drag-to-resize on the panel's inner edge. Enabled by default for
+     * left/right sheets, independently of {@link #mode(Sheet.Mode)}.
      *
      * @param resizable {@code true} to allow the user to drag-resize the panel
      * @return this configurator for chaining
      */
     C resizable(boolean resizable);
+
+    /**
+     * Sets the left/right panel width on viewports at least 600 px wide.
+     * Use {@code desktopWidth("40vw")} for 40% of the viewport width.
+     *
+     * @param width a CSS width, or {@code null} to restore the default
+     * @return this configurator for chaining
+     * @see Sheet#setDesktopWidth(String)
+     */
+    C desktopWidth(String width);
 
     /**
      * Sets the minimum panel width (in pixels) allowed while drag-resizing.
@@ -93,9 +103,9 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
 
     /**
      * Sets the maximum panel width (in pixels) allowed while drag-resizing.
-     * Default: {@code 400} (M3 recommended maximum side sheet width).
+     * Default: {@code 0}, which allows resizing up to the viewport width.
      *
-     * @param maxWidthPx the maximum width in pixels
+     * @param maxWidthPx the maximum width in pixels, or {@code 0} for the viewport width
      * @return this configurator for chaining
      */
     C maxResizeWidth(int maxWidthPx);
@@ -193,6 +203,18 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
     // -----------------------------------------------------------------------
 
     /**
+     * Sets whether closing the sheet requires an explicit action. Default: {@code true}.
+     *
+     * <p>Modal sheets do not close on backdrop clicks, swipe gestures, or browser back. Set this
+     * to {@code false} to allow those dismissal mechanisms according to their respective settings.</p>
+     *
+     * @param modal {@code true} to require an explicit close action
+     * @return this configurator for chaining
+     * @see Sheet#setModal(boolean)
+     */
+    C modal(boolean modal);
+
+    /**
      * Sets whether the semi-transparent backdrop is shown behind the panel when the sheet opens.
      *
      * <ul>
@@ -207,9 +229,10 @@ public interface SheetConfigurator<C extends SheetConfigurator<C>>
     C backdropVisible(boolean backdropVisible);
 
     /**
-     * Sets whether clicking the backdrop closes the sheet. Default: {@code true}.
+     * Sets whether clicking the backdrop closes a non-modal sheet. Modal sheets always require
+     * an explicit close action.
      *
-     * @param closeOnBackdropClick {@code true} to close on backdrop click
+     * @param closeOnBackdropClick {@code true} to close on backdrop click when non-modal
      * @return this configurator for chaining
      */
     C closeOnBackdropClick(boolean closeOnBackdropClick);

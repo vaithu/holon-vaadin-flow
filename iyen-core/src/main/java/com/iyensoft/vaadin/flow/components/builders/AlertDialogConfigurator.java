@@ -72,7 +72,7 @@ public interface AlertDialogConfigurator<C extends AlertDialogConfigurator<C>>
      * <pre>{@code
      * AlertDialog.builder()
      *     .title("Delete account?")
-     *     .headerIcon(new Icon(VaadinIcon.WARNING), Alert.Variant.DESTRUCTIVE)
+     *     .headerIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE)
      *     .variant(Alert.Variant.DESTRUCTIVE)
      *     .onConfirm(() -> accountService.delete(currentUser))
      *     .open();
@@ -330,7 +330,7 @@ public interface AlertDialogConfigurator<C extends AlertDialogConfigurator<C>>
      * <pre>{@code
      * AlertDialog.builder()
      *     .title("Delete account?")
-     *     .closeIcon(new Icon(VaadinIcon.CLOSE))
+     *     .closeIcon(LucideIcon.X.create())
      *     .onConfirm(() -> accountService.delete(currentUser))
      *     .open();
      * }</pre>
