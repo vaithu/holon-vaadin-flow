@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.EmptyBuilder;
@@ -84,12 +85,12 @@ public class Empty extends Div {
      * Use the builder or setter methods to populate it.
      */
     public Empty() {
-        addClassName("empty");
+        addClassName(CssClasses.CLASS_EMPTY);
         // role="status" so screen readers politely announce when an empty state appears
         getElement().setAttribute("role", "status");
 
-        this.iconSlot = Components.div().styleName("empty__icon").visible(false).build();
-        this.contentSlot = Components.div().styleName("empty__content").build();
+        this.iconSlot = Components.div().styleName(CssClasses.CLASS_EMPTY_ICON).visible(false).build();
+        this.contentSlot = Components.div().styleName(CssClasses.CLASS_EMPTY_CONTENT).build();
 
         add(iconSlot, contentSlot);
     }
@@ -267,7 +268,7 @@ public class Empty extends Div {
             return;
         }
         currentDetail = new Span(text);
-        currentDetail.addClassName("empty__detail");
+        currentDetail.addClassName(CssClasses.CLASS_EMPTY_DETAIL);
         int index = (currentTitle != null ? 1 : 0) + (currentDescription != null ? 1 : 0);
         contentSlot.addComponentAtIndex(index, currentDetail);
     }
@@ -297,11 +298,11 @@ public class Empty extends Div {
             throw new IllegalArgumentException("An empty state takes SUCCESS, WARNING, ERROR or INFO: " + tone);
         }
         if (this.tone != null) {
-            removeClassName("empty--" + this.tone.name().toLowerCase(java.util.Locale.ROOT));
+            removeClassName(CssClasses.CLASS_EMPTY_2 + this.tone.name().toLowerCase(java.util.Locale.ROOT));
         }
         this.tone = tone;
         if (tone != null) {
-            addClassName("empty--" + tone.name().toLowerCase(java.util.Locale.ROOT));
+            addClassName(CssClasses.CLASS_EMPTY_2 + tone.name().toLowerCase(java.util.Locale.ROOT));
         }
         getElement().setAttribute("role", tone == Highlight.AccentColor.ERROR ? "alert" : "status");
     }

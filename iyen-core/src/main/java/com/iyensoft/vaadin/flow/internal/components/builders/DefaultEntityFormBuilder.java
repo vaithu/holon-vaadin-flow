@@ -15,11 +15,13 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.AvatarPicker;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
 import com.iyensoft.vaadin.flow.lines.LineContext;
 import com.iyensoft.vaadin.flow.lines.LineEditor;
@@ -122,7 +124,8 @@ public class DefaultEntityFormBuilder<T> extends AbstractEntityFormConfigurator<
                 }
                 if (s.lines != null) {
                     LineEditor lineEditor = s.lines.editor.get().context(s.lines.context.apply(draft)).build();
-                    lineEditor.setWidthFull();
+                    com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(lineEditor, "utilities.css");
+                    lineEditor.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
                     if (s.lines.from != null) {
                         s.lines.from.accept(draft, lineEditor);
                     }
@@ -131,7 +134,8 @@ public class DefaultEntityFormBuilder<T> extends AbstractEntityFormConfigurator<
                 }
                 if (s.grid != null) {
                     WeekGridEditor weekGrid = s.grid.editor.get();
-                    weekGrid.setWidthFull();
+                    com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(weekGrid, "utilities.css");
+                    weekGrid.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
                     LocalDate week = s.grid.weekOf.apply(draft);
                     if (week != null) {
                         weekGrid.weekStart(week);
@@ -168,7 +172,7 @@ public class DefaultEntityFormBuilder<T> extends AbstractEntityFormConfigurator<
 
         @SuppressWarnings("unchecked")
         private AvatarPicker avatar(Input<?> name) {
-            return Components.avatarPicker(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("New {0}", "entity_form.new", label)).bindNameSource((Input<String>) name);
+            return Components.avatarPicker(UIUtils.translate("New {0}", "entity_form.new", label)).bindNameSource((Input<String>) name);
         }
 
         @Override

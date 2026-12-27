@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
@@ -128,7 +129,7 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
     private boolean guided = true;
 
     public WorkflowDiagram() {
-        addClassName("workflow-diagram");
+        addClassName(CssClasses.CLASS_WORKFLOW_DIAGRAM);
         getElement().setAttribute("role", "region");
         setOrientation(Orientation.HORIZONTAL);
     }
@@ -200,21 +201,21 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
         if (guided) {
             renderGuidance(byId);
         }
-        var viewport = Components.div().styleName("workflow-diagram__viewport")
+        var viewport = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_VIEWPORT)
                 .elementConfiguration(element -> {
                     element.setAttribute("tabindex", "0");
                     element.setAttribute("role", "group");
                     element.setAttribute("aria-label", localize(ariaLabel));
                 }).build();
-        var canvas = Components.div().styleName("workflow-diagram__canvas")
+        var canvas = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_CANVAS)
                 .elementConfiguration(element -> element.setAttribute("role", "list")).build();
-        var connectors = Components.div().styleName("workflow-diagram__connectors")
+        var connectors = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_CONNECTORS)
                 .elementConfiguration(element -> element.setAttribute("aria-hidden", "true")).build();
         canvas.add(connectors);
         viewport.add(canvas);
         add(viewport);
 
-        var relationships = Components.div().styleName("workflow-diagram__relationships")
+        var relationships = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_RELATIONSHIPS)
                 .elementConfiguration(element -> element.setAttribute("role", "list")).build();
         for (int linkIndex = 0; linkIndex < links.size(); linkIndex++) {
             Link link = links.get(linkIndex);
@@ -223,7 +224,7 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
             String tone = link.tone() == null ? "neutral" : link.tone().name().toLowerCase(Locale.ROOT);
             if (link.label() != null) {
                 final int index = linkIndex;
-                var label = Components.span().styleName("workflow-diagram__label workflow-diagram__link--" + tone)
+                var label = Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_LABEL + " " + CssClasses.CLASS_WORKFLOW_DIAGRAM_LINK_PREFIX + tone)
                         .text(localize(link.label()))
                         .elementConfiguration(element -> element.setAttribute("data-link-index", Integer.toString(index)))
                         .build();
@@ -242,7 +243,7 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
             relationships.add(relationship);
         }
         for (Node node : nodes) {
-            var card = Components.div().styleName("workflow-diagram__node workflow-diagram__node--"
+            var card = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_NODE + " " + CssClasses.CLASS_WORKFLOW_DIAGRAM_NODE_PREFIX
                     + node.state().name().toLowerCase(Locale.ROOT))
                     .elementConfiguration(element -> {
                         element.setAttribute("data-node-id", node.id());
@@ -253,19 +254,19 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
                             element.setAttribute("aria-current", "step");
                         }
                         if (node.kind() == Kind.DECISION) {
-                            element.getClassList().add("workflow-diagram__node--decision");
+                            element.getClassList().add(CssClasses.CLASS_WORKFLOW_DIAGRAM_NODE_DECISION);
                         }
                     }).build();
-            var state = Components.span().styleName("workflow-diagram__state")
+            var state = Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_STATE)
                     .text(localize(stateLabel(node.state()))).build();
             if (node.kind() == Kind.DECISION) {
-                card.add(Components.span().styleName("workflow-diagram__decision")
+                card.add(Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_DECISION)
                         .text(localize(Localizable.of("Decision", "workflow.decision"))).build());
             }
-            var title = Components.span().styleName("workflow-diagram__title").text(localize(node.title())).build();
+            var title = Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_TITLE).text(localize(node.title())).build();
             card.add(state, title);
             if (node.detail() != null) {
-                card.add(Components.span().styleName("workflow-diagram__detail").text(localize(node.detail())).build());
+                card.add(Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_DETAIL).text(localize(node.detail())).build());
             }
             if (node.kind() == Kind.DECISION || links.stream().filter(l -> l.source().equals(node.id())).count() > 1) {
                 card.add(nextSteps(node, byId));
@@ -280,15 +281,15 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
             if (current.state() != State.CURRENT) {
                 continue;
             }
-            var guide = Components.div().styleName("workflow-diagram__guide").build();
-            guide.add(Components.span().styleName("workflow-diagram__guide-heading")
+            var guide = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_GUIDE).build();
+            guide.add(Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_GUIDE_HEADING)
                     .text(localize(Localizable.of("You are here", "workflow.youAreHere")) + ": "
                             + localize(current.title())).build());
             if (current.detail() != null) {
-                guide.add(Components.span().styleName("workflow-diagram__guide-detail")
+                guide.add(Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_GUIDE_DETAIL)
                         .text(localize(current.detail())).build());
             }
-            guide.add(Components.span().styleName("workflow-diagram__guide-heading")
+            guide.add(Components.span().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_GUIDE_HEADING)
                     .text(localize(Localizable.of("What happens next", "workflow.whatNext"))).build(),
                     nextSteps(current, byId));
             add(guide);
@@ -296,7 +297,7 @@ public class WorkflowDiagram extends Component implements HasSize, HasComponents
     }
 
     private Div nextSteps(Node node, Map<String, Node> byId) {
-        var outcomes = Components.div().styleName("workflow-diagram__outcomes")
+        var outcomes = Components.div().styleName(CssClasses.CLASS_WORKFLOW_DIAGRAM_OUTCOMES)
                 .elementConfiguration(element -> element.setAttribute("role", "list")).build();
         for (Link link : links) {
             if (!link.source().equals(node.id())) {

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.datastore.Datastore;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.property.Property;
@@ -170,11 +171,11 @@ public class TestOptionsSingleSelectInput {
 	@Test
 	public void testStyles() {
 
-		Input<String> input = Input.singleOptionSelect(String.class).styleName("test").build();
+		Input<String> input = Input.singleOptionSelect(String.class).styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.singleOptionSelect(String.class).styleNames("test1", "test2").build();
+		input = Input.singleOptionSelect(String.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

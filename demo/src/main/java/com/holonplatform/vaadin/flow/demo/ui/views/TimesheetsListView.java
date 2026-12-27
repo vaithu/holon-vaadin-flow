@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
 
@@ -120,17 +121,20 @@ public final class TimesheetsListView extends EntityListView<Timesheet> {
     }
 
     private static void styleColumns(List<? extends Grid.Column<Timesheet>> columns) {
-        columns.forEach(c -> c.setWidth("120px").setFlexGrow(1));
-        col(columns, "number").ifPresent(c -> c.setWidth("130px").setFlexGrow(0));
+        columns.forEach(c -> c.setAutoWidth(false).setWidth("140px").setFlexGrow(0));
+        col(columns, "number").ifPresent(c -> c.setWidth("170px").setFlexGrow(1));
         col(columns, "employeeName").ifPresent(c -> c.setWidth("200px").setFlexGrow(2));
-        col(columns, "weekStart").ifPresent(c -> c.setRenderer(LitRenderer.<Timesheet>of(
-                "<span class=\"crm-muted\">${item.w}</span>").withProperty("w", TimesheetsListView::week)));
+        col(columns, "approver").ifPresent(c -> c.setWidth("180px").setFlexGrow(1));
+        col(columns, "weekStart").ifPresent(c -> c.setWidth("170px").setFlexGrow(1).setRenderer(LitRenderer.<Timesheet>of(
+                "<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.w}</span>")
+                        .withProperty("w", TimesheetsListView::week)));
         col(columns, "status").ifPresent(c -> c.setWidth("120px").setFlexGrow(0).setRenderer(
-                LitRenderer.<Timesheet>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+                LitRenderer.<Timesheet>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                         .withProperty("c", t -> pillSuffix(tone(t)))
                         .withProperty("l", Timesheet::getStatus)));
         col(columns, "totalHours").ifPresent(c -> c.setWidth("100px").setTextAlign(ColumnTextAlign.END).setRenderer(
-                LitRenderer.<Timesheet>of("<span class=\"crm-num\">${item.v}</span>")
+                LitRenderer.<Timesheet>of("<span class=\"" + CssClasses.CLASS_CRM_NUM + "\">${item.v}</span>")
                         .withProperty("v", TimesheetsListView::hours)));
     }
 

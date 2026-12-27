@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.ComparisonMatrix;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.ComparisonMatrixConfigurator;
@@ -45,16 +46,16 @@ class TestComparisonMatrixBuilder {
     void acceptsCustomRowsWithCellSpecificStyling() {
         ComparisonMatrix matrix = ComparisonMatrix.builder().column("First").column("Second").build();
         TableRow highlighted = new TableRow();
-        highlighted.addRowHeaderCell("Total").addClassName("label");
-        highlighted.addDataCell("100").addClassName("best-cell");
+        highlighted.addRowHeaderCell("Total").addClassName(CssClasses.CLASS_LABEL);
+        highlighted.addDataCell("100").addClassName(CssClasses.CLASS_BEST_CELL);
         highlighted.addDataCell("120");
-        highlighted.addClassName("row-best");
+        highlighted.addClassName(CssClasses.CLASS_ROW_BEST);
         matrix.addRow(highlighted);
 
         assertSame(highlighted, matrix.getTable().getBodyRows().getFirst());
-        assertTrue(matrix.getTable().getBodyRows().getFirst().getClassNames().contains("row-best"));
+        assertTrue(matrix.getTable().getBodyRows().getFirst().getClassNames().contains(CssClasses.CLASS_ROW_BEST));
         assertTrue(matrix.getTable().getBodyRows().getFirst().getDataCells().getFirst()
-                .getClassNames().contains("best-cell"));
+                .getClassNames().contains(CssClasses.CLASS_BEST_CELL));
     }
 
     @Test
@@ -69,9 +70,9 @@ class TestComparisonMatrixBuilder {
     @Test
     void configuresExistingMatrix() {
         ComparisonMatrix matrix = new ComparisonMatrix();
-        ComparisonMatrixConfigurator.configure(matrix).styleName("custom").column("Column");
+        ComparisonMatrixConfigurator.configure(matrix).styleName(CssClasses.CLASS_CUSTOM).column("Column");
         assertSame(matrix, Components.comparisonMatrix(matrix).build());
-        assertTrue(matrix.getClassNames().contains("custom"));
+        assertTrue(matrix.getClassNames().contains(CssClasses.CLASS_CUSTOM));
     }
 
     @Test
@@ -80,7 +81,7 @@ class TestComparisonMatrixBuilder {
         TableRow group = matrix.addGroup("CRM records");
         matrix.addRow("View contacts", "Full", "Own");
         assertEquals("3", group.getHeaderCells().getFirst().getElement().getAttribute("colspan"));
-        assertTrue(group.getClassNames().contains("mx-group"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_MX_GROUP));
         assertEquals(2, matrix.getTable().getBodyRows().size());
         assertEquals(2, matrix.getTable().getBodyRows().get(1).getDataCells().size());
         assertThrows(IllegalStateException.class, () -> matrix.addColumn("Viewer"));

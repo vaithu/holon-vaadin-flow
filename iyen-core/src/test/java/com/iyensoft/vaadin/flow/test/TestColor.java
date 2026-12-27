@@ -1,6 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

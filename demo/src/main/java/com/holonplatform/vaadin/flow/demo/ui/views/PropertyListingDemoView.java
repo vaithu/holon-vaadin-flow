@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
@@ -41,7 +42,7 @@ public class PropertyListingDemoView extends Div {
             .set(ID, 4L).set(NAME, "Monitor").set(CATEGORY, "Electronics").set(PRICE, 549.00).build();
 
     public PropertyListingDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("PropertyListing");
 

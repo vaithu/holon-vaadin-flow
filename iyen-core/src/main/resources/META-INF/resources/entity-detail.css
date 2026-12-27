@@ -1,6 +1,15 @@
 /* EntityDetailBuilder: structure and value tones. The platform look on phones (iOS grouped cards, Android flat
    sections, tiles, hero) is in native-look.css, built on --native-* tokens. Colours come from the brand layer. */
 
+.entity-detail-host,
+.entity-detail-route {
+  height: var(--app-size-full, 100%);
+}
+
+.entity-detail__full-width {
+  width: var(--app-size-full, 100%);
+}
+
 /* Value tones of key/value rows */
 .entity-detail__value--danger {
   color: var(--err-text);
@@ -59,11 +68,4 @@
 
 .entity-detail__menu-holder {
   display: inline-flex;
-}
-.entity-detail__menu vaadin-menu-bar-button::part(suffix) {
-  display: none;
-}
-.entity-detail__menu vaadin-menu-bar-button vaadin-icon {
-  width: 1.125rem;
-  height: 1.125rem;
 }

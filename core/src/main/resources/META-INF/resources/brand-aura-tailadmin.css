@@ -1,0 +1,273 @@
+/*
+ * TailAdmin: cool-grey canvas, white cards framed by one hairline border and no shadow,
+ * a single blue accent, soft tinted status badges and airy hairline tables.
+ * Measured from angular-demo.tailadmin.com (card radius 16, table wrapper 12, badge 12px/500,
+ * one border colour everywhere, 150ms ease on colour changes only).
+ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('brand-aura-common.css');
+
+html {
+  /* Aura inputs */
+  --aura-accent-color-light: #465fff;
+  --aura-accent-color-dark: #7592ff;
+  --aura-background-color-light: #f9fafb;
+  --aura-background-color-dark: #101828;
+  --aura-base-font-size: 14;
+  --aura-base-radius: 8;
+  --aura-contrast-level: 0.2;
+  --aura-surface-level: 2;
+  --aura-font-family: 'Outfit', var(--aura-font-family-system);
+  --aura-font-weight-regular: 400;
+  --aura-font-weight-medium: 500;
+  --aura-font-weight-semibold: 600;
+  --vaadin-button-font-weight: 500;
+  --vaadin-input-field-value-font-weight: 400;
+  --vaadin-grid-header-font-weight: 500;
+
+  /* Typeface bridge for the Holon shell */
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-display);
+  --app-font-family-monospace: var(--font-display);
+
+  /* Neutral ramp: the only greys, used for text, borders and fills */
+  --ta-gray-50: light-dark(#f9fafb, #101828);
+  --ta-gray-100: light-dark(#f2f4f7, #1d2939);
+  --ta-gray-200: light-dark(#e4e7ec, #344054);
+  --ta-gray-300: light-dark(#d0d5dd, #475467);
+  --ta-gray-400: light-dark(#667085, #98a2b3);
+  --ta-gray-500: light-dark(#667085, #98a2b3);
+  --ta-gray-700: light-dark(#344054, #d0d5dd);
+  --ta-gray-800: light-dark(#1d2939, #f2f4f7);
+  --ta-gray-900: light-dark(#101828, #ffffff);
+
+  --text-primary: var(--ta-gray-800);
+  --text-secondary: var(--ta-gray-500);
+  --text-tertiary: var(--ta-gray-400);
+  --surface-0: light-dark(#ffffff, #1d2939);
+  --surface-1: var(--aura-background-color);
+  --surface-2: var(--ta-gray-50);
+  --comp-border-color: var(--ta-gray-200);
+  --comp-border-hover: var(--ta-gray-300);
+  --line-soft: var(--ta-gray-100);
+  --btn-primary-bg: light-dark(#465fff, #7592ff);
+  --btn-primary-bg-hover: light-dark(#3641f5, #9cb9ff);
+  --on-brand: #ffffff;
+  --brand-text: light-dark(#3641f5, #9cb9ff);
+
+  /* Card, KPI, panel and tertiary-button hairline: one step darker than table dividers so it reads on the canvas */
+  --ta-card-border: var(--ta-gray-200);
+  --ta-control-border: var(--ta-gray-300);
+
+  /* Status tints: pale fill, saturated text. One pair per AccentColor. */
+  --ta-success-bg: light-dark(#ecfdf3, color-mix(in srgb, #12b76a 18%, transparent));
+  --ta-success-fg: light-dark(#027a48, #32d583);
+  --ta-warning-bg: light-dark(#fffaeb, color-mix(in srgb, #f79009 18%, transparent));
+  --ta-warning-fg: light-dark(#b54708, #fdb022);
+  --ta-error-bg: light-dark(#fef3f2, color-mix(in srgb, #f04438 18%, transparent));
+  --ta-error-fg: light-dark(#b42318, #f97066);
+  --ta-info-bg: light-dark(#f0f9ff, color-mix(in srgb, #0ba5ec 18%, transparent));
+  --ta-info-fg: light-dark(#026aa2, #36bffa);
+  --ta-neutral-bg: var(--ta-gray-100);
+  --ta-neutral-fg: var(--ta-gray-700);
+
+  /* Shape: 16 on cards, 12 on table wrappers, 8 on controls and badges */
+  --radius: 1rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+  --comp-shadow: none;
+  --shadow-card: none;
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 5%);
+  --entity-list-card-radius: var(--radius-lg);
+  --vaadin-button-border-radius: var(--radius-sm);
+  --button-primary-shadow: none;
+  --button-outline-shadow: none;
+
+  /* Spacing on a 4px grid */
+  --ta-card-padding: 1.5rem;
+  --ta-gap: 1.5rem;
+
+  /* Motion: colour, background and border only, never size or position */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Tables: no header fill, 12px/500 secondary header, hairline rows */
+  --grid-header-background: transparent;
+  --grid-header-color: var(--ta-gray-500);
+  --grid-header-text-transform: none;
+  --grid-header-letter-spacing: 0;
+  --grid-body-font-size: 0.875rem;
+
+  /* Badges (vaadin-badge style properties) */
+  --vaadin-badge-border-radius: var(--radius-sm);
+  --vaadin-badge-font-size: 0.75rem;
+  --vaadin-badge-font-weight: 500;
+  --vaadin-badge-padding: 0.125rem 0.5rem;
+  --vaadin-badge-border-width: 0;
+  --vaadin-badge-background: var(--ta-neutral-bg);
+  --vaadin-badge-text-color: var(--ta-neutral-fg);
+
+  --ta-finish: card;
+}
+
+@container style(--ta-finish: card) {
+
+  /* Card: one hairline, no shadow, 16px radius, 24px padding */
+  .entity-list .entity-list__card,
+  .app-stat-card,
+  .highlight,
+  .iyen-panel,
+  .entity-form-panel--bordered {
+    background: var(--surface-0);
+    border: 1px solid var(--ta-card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  /* One 24px layer only, split between the panel's own header and content (no extra panel padding).
+     The header is a plain bold title on the white card, not a grey band, as in TailAdmin. */
+  .iyen-panel {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* `html` + the detail-view path outrank master-detail-v2.css, which sets a grey band and its own padding. */
+  html :is(.iyen-panel, .detail-view .entity-detail__overview .iyen-panel) {
+    border: 1px solid var(--ta-card-border);
+    box-shadow: none;
+  }
+
+  html :is(.iyen-panel, .detail-view .entity-detail__overview .iyen-panel) > .panel-header {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.5rem 1.5rem 0.5rem;
+  }
+
+  html :is(.iyen-panel, .detail-view .entity-detail__overview .iyen-panel) > .panel-header .panel-title {
+    margin: 0 auto 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ta-gray-800);
+  }
+
+  html :is(.iyen-panel, .detail-view .entity-detail__overview .iyen-panel) > .panel-content {
+    padding: 0.5rem 1.5rem 1.5rem;
+  }
+
+  /* Tertiary buttons get the same hairline as cards; the app bar, side nav, grids and phones keep them bare. */
+  @media (min-width: 768px) {
+    vaadin-button[theme~="tertiary"]:not(.material-app-bar *, .sidenav-host *, vaadin-grid *) {
+      --vaadin-button-border-width: 1px;
+      --vaadin-button-border-color: var(--ta-control-border);
+      --vaadin-button-background: var(--surface-0);
+      border: 1px solid var(--ta-control-border);
+      background: var(--surface-0);
+    }
+
+    vaadin-button[theme~="tertiary"]:not(.material-app-bar *, .sidenav-host *, vaadin-grid *):hover {
+      background: var(--ta-gray-50);
+      border-color: var(--ta-gray-300);
+    }
+  }
+
+  .material-header {
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Badges: pale tint, saturated text */
+  vaadin-badge {
+    background: var(--ta-neutral-bg);
+    color: var(--ta-neutral-fg);
+    --vaadin-badge-background: var(--ta-neutral-bg);
+    --vaadin-badge-text-color: var(--ta-neutral-fg);
+  }
+
+  vaadin-badge[theme~="success"]:not([theme~="filled"]) {
+    --vaadin-badge-background: var(--ta-success-bg);
+    --vaadin-badge-text-color: var(--ta-success-fg);
+  }
+
+  vaadin-badge[theme~="warning"]:not([theme~="filled"]) {
+    --vaadin-badge-background: var(--ta-warning-bg);
+    --vaadin-badge-text-color: var(--ta-warning-fg);
+  }
+
+  vaadin-badge[theme~="error"]:not([theme~="filled"]) {
+    --vaadin-badge-background: var(--ta-error-bg);
+    --vaadin-badge-text-color: var(--ta-error-fg);
+  }
+
+  /* Tables */
+  vaadin-grid:not([theme~="no-border"]):not(.grid--bare) {
+    --vaadin-grid-border-color: var(--comp-border-color);
+    --vaadin-grid-border-width: 1px;
+    --vaadin-grid-border-radius: var(--radius-md);
+    --vaadin-grid-background: var(--surface-0);
+    --vaadin-grid-row-hover-background-color: var(--ta-gray-50);
+    --vaadin-grid-row-selected-background-color: var(--ta-gray-50);
+    --vaadin-grid-cell-padding: 1rem 1.5rem;
+    box-shadow: none;
+  }
+
+  /* A table in a card must not acquire a second frame */
+  :is(.entity-list__card, .iyen-panel, .line-item-editor) vaadin-grid:not([theme~="no-border"]):not(.grid--bare) {
+    --vaadin-grid-border-width: 0;
+    --vaadin-grid-border-radius: 0;
+  }
+
+  vaadin-grid::part(header-cell) {
+    background: transparent;
+    color: var(--ta-gray-500);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--comp-border-color);
+  }
+
+  vaadin-grid::part(body-cell) {
+    border-bottom: 1px solid var(--line-soft);
+    min-height: 3.5rem;
+  }
+
+  vaadin-grid::part(row):last-child::part(body-cell) {
+    border-bottom: 0;
+  }
+
+  vaadin-grid::part(body-cell),
+  vaadin-grid::part(header-cell) {
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+
+  /* Inputs: 44px, 8px radius, one border that darkens then turns accent on focus */
+  vaadin-text-field,
+  vaadin-combo-box,
+  vaadin-select,
+  vaadin-date-picker,
+  vaadin-number-field,
+  vaadin-big-decimal-field,
+  vaadin-text-area {
+    --vaadin-input-field-border-radius: var(--radius-sm);
+    --vaadin-input-field-background: var(--surface-0);
+    --vaadin-input-field-border-width: 1px;
+    --vaadin-input-field-height: 2.75rem;
+    --vaadin-input-field-label-font-weight: 500;
+    --vaadin-input-field-label-color: var(--ta-gray-700);
+  }
+
+  /* Smooth colour changes on controls */
+  vaadin-button,
+  vaadin-tab,
+  vaadin-side-nav-item::part(content),
+  .chip-btn {
+    transition: color var(--transition-fast), background-color var(--transition-fast),
+                border-color var(--transition-fast);
+  }
+}

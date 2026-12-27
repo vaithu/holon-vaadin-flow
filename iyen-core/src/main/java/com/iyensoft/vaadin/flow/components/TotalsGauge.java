@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -62,13 +63,13 @@ public class TotalsGauge extends Div {
      * Creates an empty gauge (0%, no amount/label text).
      */
     public TotalsGauge() {
-        addClassName("totals-gauge");
-        ring.addClassName("totals-gauge__ring");
+        addClassName(CssClasses.CLASS_TOTALS_GAUGE);
+        ring.addClassName(CssClasses.CLASS_TOTALS_GAUGE_RING);
 
         Div center = new Div();
-        center.addClassName("totals-gauge__center");
-        amountSpan.addClassName("totals-gauge__amount");
-        labelSpan.addClassName("totals-gauge__label");
+        center.addClassName(CssClasses.CLASS_TOTALS_GAUGE_CENTER);
+        amountSpan.addClassName(CssClasses.CLASS_TOTALS_GAUGE_AMOUNT);
+        labelSpan.addClassName(CssClasses.CLASS_TOTALS_GAUGE_LABEL);
         center.add(amountSpan, labelSpan);
 
         ring.add(center);

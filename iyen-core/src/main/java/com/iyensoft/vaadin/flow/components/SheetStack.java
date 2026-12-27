@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.utils.SizedStack;
 import com.vaadin.flow.component.Component;
@@ -187,7 +188,7 @@ public class SheetStack {
                 // Child sheets close instantly: adding sheet--no-transition in the same
                 // server-response batch as the removeClassName("sheet--open") prevents
                 // the browser from starting the slide-out CSS transition.
-                sheet.addClassName("sheet--no-transition");
+                sheet.addClassName(CssClasses.CLASS_SHEET_NO_TRANSITION);
             }
 
             // Remove from DOM after the animation (or immediately for child sheets).

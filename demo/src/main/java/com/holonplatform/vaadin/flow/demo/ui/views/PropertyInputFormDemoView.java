@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
@@ -25,7 +26,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
  * <p>Covers:
  * <ol>
  *   <li>PropertyInputForm with Holon PropertySet + FormLayout</li>
- *   <li>PropertyInputForm with VerticalLayout</li>
+ *   <li>PropertyInputForm with a vertical Layout</li>
  *   <li>BeanPropertyInputForm from a bean class</li>
  *   <li>BeanPropertyInputForm with setBean / getBean round-trip</li>
  *   <li>PropertyInputForm read-only toggle</li>
@@ -77,13 +78,13 @@ public class PropertyInputFormDemoView extends Div {
 
     // ── Constructor ──────────────────────────────────────────────────────────
     public PropertyInputFormDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("PropertyInputForm");
 
         var desc = new Paragraph(
                 "PropertyInputForm renders a set of Holon Properties as editable Input fields "
-                + "inside a layout container (FormLayout, VerticalLayout, etc.). "
+                + "inside a layout container (FormLayout, Layout, etc.). "
                 + "BeanPropertyInputForm auto-introspects a Java bean class and provides "
                 + "setBean()/getBean() for direct bean binding.");
 
@@ -153,8 +154,8 @@ public class PropertyInputFormDemoView extends Div {
 
         var container = new Div(form.getComponent(), submitBtn, resultLabel);
 
-        return new DemoExample("PropertyInputForm (VerticalLayout)", container, """
-                // VerticalLayout stacks inputs top-to-bottom (no responsive columns).
+        return new DemoExample("PropertyInputForm (vertical Layout)", container, """
+                // verticalLayout() stacks inputs top-to-bottom (no responsive columns).
                 var form = PropertyInputForm.verticalLayout(FIRST_NAME, LAST_NAME, EMAIL)
                     .build();
 

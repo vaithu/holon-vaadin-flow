@@ -1,6 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -28,7 +29,7 @@ import java.util.function.Function;
  */
 public final class ResponsiveDetailHost {
 
-    private static final String CLASS_NO_SELECTION = "mdl-detail--no-selection";
+    private static final String CLASS_NO_SELECTION = CssClasses.CLASS_MDL_DETAIL_NO_SELECTION;
 
     private final Layout dynamicSlot;
     private final Sheet  mobileSheet;

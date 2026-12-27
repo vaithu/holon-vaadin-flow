@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -53,16 +54,16 @@ public class ChecklistPanel extends Div {
 
     // ── BEM class constants ───────────────────────────────────────────────
 
-    private static final String CSS_ROOT      = "clp";
-    private static final String CSS_ITEM      = "clp__item";
-    private static final String CSS_IC        = "clp__item-ic";
-    private static final String CSS_IC_DONE   = "clp__item-ic--done";
-    private static final String CSS_IC_CUR    = "clp__item-ic--current";
-    private static final String CSS_IC_PEND   = "clp__item-ic--pending";
-    private static final String CSS_BODY      = "clp__item-body";
-    private static final String CSS_LABEL     = "clp__item-label";
-    private static final String CSS_LABEL_CUR = "clp__item-label--current";
-    private static final String CSS_SUB       = "clp__item-sub";
+    private static final String CSS_ROOT      = CssClasses.CLASS_CLP;
+    private static final String CSS_ITEM      = CssClasses.CLASS_CLP_ITEM;
+    private static final String CSS_IC        = CssClasses.CLASS_CLP_ITEM_IC;
+    private static final String CSS_IC_DONE   = CssClasses.CLASS_CLP_ITEM_IC_DONE;
+    private static final String CSS_IC_CUR    = CssClasses.CLASS_CLP_ITEM_IC_CURRENT;
+    private static final String CSS_IC_PEND   = CssClasses.CLASS_CLP_ITEM_IC_PENDING;
+    private static final String CSS_BODY      = CssClasses.CLASS_CLP_ITEM_BODY;
+    private static final String CSS_LABEL     = CssClasses.CLASS_CLP_ITEM_LABEL;
+    private static final String CSS_LABEL_CUR = CssClasses.CLASS_CLP_ITEM_LABEL_CURRENT;
+    private static final String CSS_SUB       = CssClasses.CLASS_CLP_ITEM_SUB;
 
     // ── Internal state ────────────────────────────────────────────────────
 

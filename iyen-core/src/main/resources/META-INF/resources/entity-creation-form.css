@@ -28,6 +28,10 @@
   color: var(--app-secondary-text-color);
 }
 
+.ecf__draft-badge {
+  cursor: default;
+}
+
 /* ── Header actions — handled by Header component ─────── */
 
 /* ── Main column ───────────────────────────────────────────

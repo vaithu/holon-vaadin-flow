@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
@@ -28,7 +29,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class SideNavDemoView extends Div {
 
     public SideNavDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("SideNav");
 
@@ -231,7 +232,7 @@ public class SideNavDemoView extends Div {
      */
     private static Div wrap(com.vaadin.flow.component.sidenav.SideNav nav) {
         var d = new Div(nav);
-        d.addClassName("sidenav-host");
+        d.addClassName(CssClasses.CLASS_SIDENAV_HOST);
         return d;
     }
 }

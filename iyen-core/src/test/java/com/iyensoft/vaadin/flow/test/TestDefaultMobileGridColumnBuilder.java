@@ -1,7 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultMobileGridColumnBuilder;
 import com.iyensoft.vaadin.flow.internal.components.builders.MobileGridColumnBuilder;
 import com.vaadin.flow.component.Component;
@@ -11,7 +11,6 @@ import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.menubar.MenuBar;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -229,7 +228,7 @@ class TestDefaultMobileGridColumnBuilder {
      * ------------------------------------------------- */
 
     @Test
-    void withPrimaryComponents_addsComponents_andJustifiesBetween() {
+    void withPrimaryComponents_addsComponents_andUsesPrimarySectionStyles() {
         Component a = new Image();
         Component b = new Image();
 
@@ -237,8 +236,7 @@ class TestDefaultMobileGridColumnBuilder {
 
         assertThat(primary().isVisible()).isTrue();
         assertThat(primary().getComponentCount()).isEqualTo(2);
-        assertThat(primary().getJustifyContentMode())
-                .isEqualTo(FlexComponent.JustifyContentMode.BETWEEN);
+        assertThat(primary().getClassNames()).contains("mobile-grid-primary");
     }
 
     @Test

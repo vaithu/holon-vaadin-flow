@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
@@ -63,7 +64,7 @@ public final class SelectionHighlighter<T> implements java.io.Serializable {
     @java.io.Serial
     private static final long serialVersionUID = 1L;
 
-    private static final String SELECTED_PART = "mdl-selected";
+    private static final String SELECTED_PART = CssClasses.CLASS_MDL_SELECTED;
 
     private final ItemListing<T, ?> listing;
     private final SerializableFunction<T, ?> keyExtractor;

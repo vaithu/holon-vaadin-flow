@@ -4,11 +4,14 @@ import com.iyensoft.loadtest.controlplane.domain.Application;
 import com.iyensoft.loadtest.controlplane.security.Roles;
 import com.iyensoft.loadtest.controlplane.service.ApplicationInput;
 import com.iyensoft.loadtest.controlplane.service.ApplicationService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Menu;
@@ -21,12 +24,16 @@ import jakarta.annotation.security.RolesAllowed;
 @PageTitle("Applications")
 @Menu(order = 1, title = "Applications")
 @RolesAllowed(Roles.ADMIN)
-public class ApplicationsView extends VerticalLayout {
+public class ApplicationsView extends Layout {
 
 	private final ApplicationService service;
 	private final Grid<Application> grid = new Grid<>();
 
 	public ApplicationsView(ApplicationService service) {
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(com.holonplatform.vaadin.flow.components.CssClasses.CLASS_PADDING_MEDIUM);
 		this.service = service;
 		setSizeFull();
 		grid.addColumn(Application::key).setHeader("Key").setAutoWidth(true);

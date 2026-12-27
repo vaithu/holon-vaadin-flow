@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.TimelineStepperBuilder;
 import com.iyensoft.vaadin.flow.components.builders.TimelineStepperConfigurator;
@@ -345,8 +346,8 @@ class TestTimelineStepper {
 
     @Test
     void builder_styleName_addsClass() {
-        TimelineStepper t = TimelineStepper.builder().styleName("timeline--narrow").build();
-        assertTrue(t.getClassNames().contains("timeline--narrow"));
+        TimelineStepper t = TimelineStepper.builder().styleName(CssClasses.CLASS_TIMELINE_NARROW).build();
+        assertTrue(t.getClassNames().contains(CssClasses.CLASS_TIMELINE_NARROW));
     }
 
     @Test
@@ -391,7 +392,7 @@ class TestTimelineStepper {
                 .loading(true)
                 .width("600px")
                 .id("audit-timeline")
-                .styleName("timeline--narrow")
+                .styleName(CssClasses.CLASS_TIMELINE_NARROW)
                 .build();
 
         assertEquals(15,    t.getPageSize());
@@ -400,7 +401,7 @@ class TestTimelineStepper {
         assertEquals("600px", t.getWidth());
         assertTrue(t.getId().isPresent());
         assertEquals("audit-timeline", t.getId().get());
-        assertTrue(t.getClassNames().contains("timeline--narrow"));
+        assertTrue(t.getClassNames().contains(CssClasses.CLASS_TIMELINE_NARROW));
     }
 
     // =========================================================================

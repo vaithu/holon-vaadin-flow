@@ -30,11 +30,11 @@ import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.Status;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.data.ItemConverter;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.Autocapitalize;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.converter.StringToIntegerConverter;
@@ -95,7 +95,7 @@ public class ExampleInput {
 	}
 
 	public void input3() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::input3[]
 		Input<String> input = Input.string().build(); // <1>
 
@@ -517,9 +517,10 @@ public class ExampleInput {
 	}
 
 	public void input30() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::input30[]
-		PropertyInputForm form = PropertyInputForm.builder(new VerticalLayout(), SUBJECT) // <1>
+		PropertyInputForm form = PropertyInputForm.builder(
+				Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build(), SUBJECT) // <1>
 				.composer(Composable.componentContainerComposer()) // <2>
 				.build();
 

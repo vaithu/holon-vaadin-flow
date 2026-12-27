@@ -3,12 +3,15 @@ package com.iyensoft.loadtest.controlplane.ui;
 import com.iyensoft.loadtest.controlplane.domain.Worker;
 import com.iyensoft.loadtest.controlplane.security.Roles;
 import com.iyensoft.loadtest.controlplane.service.WorkerService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -21,13 +24,17 @@ import tools.jackson.databind.json.JsonMapper;
 @PageTitle("Workers")
 @Menu(order = 3, title = "Workers")
 @RolesAllowed(Roles.ADMIN)
-public class WorkersView extends VerticalLayout {
+public class WorkersView extends Layout {
 
 	private final WorkerService service;
 	private final Grid<Worker> grid = new Grid<>();
 
 	public WorkersView(WorkerService service, JsonMapper json) {
 		this.service = service;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(com.holonplatform.vaadin.flow.components.CssClasses.CLASS_PADDING_MEDIUM);
 		setSizeFull();
 		grid.addColumn(Worker::name).setHeader("Name").setAutoWidth(true);
 		grid.addColumn(w -> w.kind().value()).setHeader("Engine").setAutoWidth(true);
@@ -39,12 +46,12 @@ public class WorkersView extends VerticalLayout {
 		grid.addColumn(w -> w.lastHealth() == null ? "" : json.writeValueAsString(w.lastHealth()))
 				.setHeader("Last health").setFlexGrow(2);
 		grid.setSizeFull();
-		HorizontalLayout actions = new HorizontalLayout(new Button("Refresh", e -> refresh()),
+		Layout actions = LayoutBuilder.create(new Button("Refresh", e -> refresh()),
 				Ui.danger("Delete offline worker", () -> grid.asSingleSelect().getOptionalValue().ifPresentOrElse(w -> {
 					if (Ui.attempt(() -> service.delete(w.id()))) {
 						refresh();
 					}
-				}, () -> Ui.error("Select a worker first."))));
+				}, () -> Ui.error("Select a worker first.")))).horizontal().spacing().build();
 		add(new H2("Workers"),
 				new Span("Workers register and send heartbeats through the API with the worker account."), actions,
 				grid);

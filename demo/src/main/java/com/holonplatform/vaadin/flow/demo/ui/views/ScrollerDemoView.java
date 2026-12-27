@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ScrollerBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -8,7 +9,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.Scroller.ScrollDirection;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -19,7 +20,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class ScrollerDemoView extends Div {
 
     public ScrollerDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Scroller");
 
@@ -37,7 +38,8 @@ public class ScrollerDemoView extends Div {
     }
 
     private DemoExample verticalExample() {
-        var content = new VerticalLayout();
+        var content = LayoutBuilder.create().vertical().spacing().padding()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
         for (int i = 1; i <= 20; i++) {
             content.add(new Span("Item " + i));
         }
@@ -50,7 +52,8 @@ public class ScrollerDemoView extends Div {
                 .build();
 
         return new DemoExample("Vertical Scroll", scroller, """
-                var content = new VerticalLayout();
+                var content = LayoutBuilder.create().vertical().spacing().padding()
+                        .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
                 for (int i = 1; i <= 20; i++) {
                     content.add(new Span("Item " + i));
                 }

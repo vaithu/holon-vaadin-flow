@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
@@ -154,7 +155,7 @@ final class ResponsiveLayoutCases {
         Component side = panel("Recent activity", "Sidebar: activity feed, quick actions.", 220);
 
         Div wrapper = new Div();
-        wrapper.addClassName("rl-stack");
+        wrapper.addClassNames(CssClasses.CLASS_FLEX, CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_M);
         wrapper.add(kpis, Responsive.grid().gapM().columns(1, 1, 12)
                 .add(GridEntry.of(main).base(ColSpan.COL_FULL).desktop(ColSpan.COL_8),
                         GridEntry.of(side).base(ColSpan.COL_FULL).desktop(ColSpan.COL_4))
@@ -214,7 +215,7 @@ final class ResponsiveLayoutCases {
                         service.fetch(query.getOffset(), query.getLimit(), text, filter, sort))
                 .build();
         Div wrapper = new Div();
-        wrapper.addClassName("rl-stack");
+        wrapper.addClassNames(CssClasses.CLASS_FLEX, CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_M);
         for (Component part : new Component[] { bundle.header(), bundle.toolbar(), bundle.grid(), bundle.footer() }) {
             if (part != null) {
                 wrapper.add(part);
@@ -241,14 +242,14 @@ final class ResponsiveLayoutCases {
 
     private static Component panel(String title, String text, int minHeight) {
         Div d = new Div(new H4(title), new Paragraph(text));
-        d.addClassName("rl-panel");
+        d.addClassName(CssClasses.CLASS_RL_PANEL);
         d.getStyle().set("min-height", minHeight + "px");
         return d;
     }
 
     private static Component productCard(String name) {
         Div d = new Div(LucideIcon.IMAGE.create(), new Span(name));
-        d.addClassName("rl-product");
+        d.addClassName(CssClasses.CLASS_RL_PRODUCT);
         return d;
     }
 
@@ -266,7 +267,7 @@ final class ResponsiveLayoutCases {
 
     private static Component tile(String text) {
         Div d = new Div(new Span(text));
-        d.addClassName("rl-tile");
+        d.addClassName(CssClasses.CLASS_RL_TILE);
         return d;
     }
 }

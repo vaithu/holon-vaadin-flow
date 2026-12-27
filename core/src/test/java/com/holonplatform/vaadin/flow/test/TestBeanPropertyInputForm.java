@@ -31,7 +31,8 @@ import com.holonplatform.vaadin.flow.components.BeanPropertyInputForm;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.PropertyInputForm;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 
@@ -208,11 +209,12 @@ public class TestBeanPropertyInputForm {
     }
 
     @Test
-    public void testVerticalLayoutFactory() {
+    public void testVerticalFactoryUsesLayoutTokens() {
         BeanPropertyInputForm<CustomerBean> form =
                 BeanPropertyInputForm.verticalLayout(CustomerBean.class).build();
         assertNotNull(form);
-        assertInstanceOf(VerticalLayout.class, form.getComponent());
+        Layout layout = assertInstanceOf(Layout.class, form.getComponent());
+        assertEquals(FlexDirection.COLUMN, layout.getFlexDirection());
     }
 
     // -----------------------------------------------------------------------

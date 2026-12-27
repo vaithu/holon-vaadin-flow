@@ -19,6 +19,7 @@ import com.holonplatform.vaadin.flow.internal.components.builders.AbstractCompon
 
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.EmptyConfigurator;
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.iyensoft.vaadin.flow.components.EmptyAction;
 import com.iyensoft.vaadin.flow.components.EmptyDescription;
@@ -132,7 +133,7 @@ public abstract class AbstractEmptyConfigurator<C extends EmptyConfigurator<C>>
     }
 
     @Override
-    public C tone(com.iyensoft.vaadin.flow.components.Highlight.AccentColor tone) {
+    public C tone(AccentColor tone) {
         getComponent().setTone(tone);
         return getConfigurator();
     }

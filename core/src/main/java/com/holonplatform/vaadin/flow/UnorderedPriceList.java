@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.UnorderedList;
 
@@ -17,7 +18,7 @@ public class UnorderedPriceList extends UnorderedList {
 
     /** Creates a new empty {@link UnorderedPriceList}. */
     public UnorderedPriceList() {
-        addClassName("price-list");
+        addClassName(CssClasses.CLASS_PRICE_LIST);
     }
 
 }

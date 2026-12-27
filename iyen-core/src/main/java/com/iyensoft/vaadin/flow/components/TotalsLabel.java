@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -46,7 +47,7 @@ public class TotalsLabel extends Span {
      * @param text the label text
      */
     public TotalsLabel(String text) {
-        addClassName("totals-card__label");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_LABEL);
         setText(text);
     }
 
@@ -57,7 +58,7 @@ public class TotalsLabel extends Span {
      * @param localizable the localizable message
      */
     public TotalsLabel(Localizable localizable) {
-        addClassName("totals-card__label");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_LABEL);
         setLocalizableText(localizable);
     }
 
@@ -67,7 +68,7 @@ public class TotalsLabel extends Span {
      * @param components child components
      */
     public TotalsLabel(Component... components) {
-        addClassName("totals-card__label");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_LABEL);
         add(components);
     }
 

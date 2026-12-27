@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -111,11 +112,11 @@ public class TestNumberInput {
 	@Test
 	public void testStyles() {
 
-		Input<Integer> input = Input.number(Integer.class).styleName("test").build();
+		Input<Integer> input = Input.number(Integer.class).styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.number(Integer.class).styleNames("test1", "test2").build();
+		input = Input.number(Integer.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

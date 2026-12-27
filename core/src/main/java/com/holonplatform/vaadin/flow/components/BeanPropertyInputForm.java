@@ -19,12 +19,9 @@ import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.vaadin.flow.components.builders.BeanPropertyInputFormBuilder;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.holonplatform.vaadin.flow.internal.components.DefaultBeanPropertyInputForm;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 /**
  * A {@link PropertyInputForm} that is driven by a Java bean class.
@@ -105,28 +102,28 @@ public interface BeanPropertyInputForm<T> extends PropertyInputForm {
 
     /**
      * Create a builder that produces a {@link BeanPropertyInputForm} backed by a
-     * {@link VerticalLayout}.
+     * vertical {@link Layout}.
      *
      * @param <T>       Bean type
      * @param beanClass the bean class to introspect (not null)
      * @return a new {@link BeanPropertyInputFormBuilder}
      */
-    static <T> BeanPropertyInputFormBuilder<VerticalLayout, T> verticalLayout(Class<T> beanClass) {
+    static <T> BeanPropertyInputFormBuilder<Layout, T> verticalLayout(Class<T> beanClass) {
         return new DefaultBeanPropertyInputForm.DefaultBuilder<>(
-                VerticalLayoutBuilder.create().build(), beanClass);
+                LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build(), beanClass);
     }
 
     /**
      * Create a builder that produces a {@link BeanPropertyInputForm} backed by a
-     * {@link HorizontalLayout}.
+     * horizontal {@link Layout}.
      *
      * @param <T>       Bean type
      * @param beanClass the bean class to introspect (not null)
      * @return a new {@link BeanPropertyInputFormBuilder}
      */
-    static <T> BeanPropertyInputFormBuilder<HorizontalLayout, T> horizontalLayout(Class<T> beanClass) {
+    static <T> BeanPropertyInputFormBuilder<Layout, T> horizontalLayout(Class<T> beanClass) {
         return new DefaultBeanPropertyInputForm.DefaultBuilder<>(
-                HorizontalLayoutBuilder.create().build(), beanClass);
+                LayoutBuilder.create().horizontal().build(), beanClass);
     }
 }
 

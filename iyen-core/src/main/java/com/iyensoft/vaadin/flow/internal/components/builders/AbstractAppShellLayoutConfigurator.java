@@ -1,6 +1,9 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.LanguageSelector;
@@ -255,17 +258,17 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
             var toggle = new DrawerToggle();
             toggle.setAriaLabel(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize(
                     "Toggle navigation panel", "shell.drawer_toggle_aria"));
-            toggle.addClassName("app-bar__action-btn");
+            toggle.addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
             appBar.addToLeading(toggle);
         }
 
         // Brand (leading slot) — optional logo + name + optional version badge
         if (brandLogo != null || brandTitle != null) {
             var brandWrap = new Div();
-            brandWrap.addClassName("app-bar__brand");
+            brandWrap.addClassName(CssClasses.CLASS_APP_BAR_BRAND);
 
             if (brandLogo != null) {
-                brandLogo.addClassName("app-bar__brand-logo");
+                brandLogo.addClassName(CssClasses.CLASS_APP_BAR_BRAND_LOGO);
                 brandWrap.add(brandLogo);
             }
 
@@ -277,18 +280,18 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                     // the element holding the text — an inner Span would defeat the
                     // ellipsis as well as costing an extra element.
                     var link = new RouterLink(brandTitle, brandView);
-                    link.addClassName("app-bar__brand-name");
+                    link.addClassName(CssClasses.CLASS_APP_BAR_BRAND_NAME);
                     nameComp = link;
                 } else {
                     var nameSpan = new Span(brandTitle);
-                    nameSpan.addClassName("app-bar__brand-name");
+                    nameSpan.addClassName(CssClasses.CLASS_APP_BAR_BRAND_NAME);
                     nameComp = nameSpan;
                 }
                 brandWrap.add(nameComp);
 
                 if (brandVersion != null) {
                     var versionSpan = new Span(brandVersion);
-                    versionSpan.addClassName("app-bar__brand-version");
+                    versionSpan.addClassName(CssClasses.CLASS_APP_BAR_BRAND_VERSION);
                     brandWrap.add(versionSpan);
                 }
             }
@@ -303,8 +306,11 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         if (searchPlaceholder != null) {
             var search = new TextField();
             search.setPlaceholder(searchPlaceholder);
+            search.setAriaLabel(searchPlaceholder.isBlank()
+                    ? LocalizationProvider.localize("Search", "utils.search_aria")
+                    : searchPlaceholder);
             search.setPrefixComponent(LucideIcon.SEARCH.create());
-            search.addClassName("app-bar__search");
+            search.addClassName(CssClasses.CLASS_APP_BAR_SEARCH);
             if (searchListener != null) {
                 search.addValueChangeListener(e -> searchListener.accept(e.getValue()));
             }
@@ -316,30 +322,37 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         // 1. Desktop layout-toggle (leftmost in trailing slot)
         if (desktopMenuBarEnabled && sideNavRef != null) {
             var navMenuBar = buildNavMenuBar(sideNavRef);
-            navMenuBar.addClassName("app-bar__nav-menubar");
-            navMenuBar.addClassName("app-bar__hidden");
+            navMenuBar.addClassName(CssClasses.CLASS_APP_BAR_NAV_MENUBAR);
+            navMenuBar.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
 
             var inMenuBarMode = new boolean[]{false};
             var layoutToggleBtn = new Button(LucideIcon.GRID.create());
             layoutToggleBtn.addThemeVariants(ButtonVariant.TERTIARY);
-            layoutToggleBtn.addClassName("app-bar__action-btn");
-            layoutToggleBtn.addClassName("app-bar__layout-toggle");
-            layoutToggleBtn.getElement().setAttribute("title", "Switch to top navigation bar");
+            layoutToggleBtn.addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
+            layoutToggleBtn.addClassName(CssClasses.CLASS_APP_BAR_LAYOUT_TOGGLE);
+            String topNavigationLabel = LocalizationProvider.localize(
+                    "Switch to top navigation bar", "shell.switch_to_top_navigation_aria");
+            layoutToggleBtn.setAriaLabel(topNavigationLabel);
+            layoutToggleBtn.getElement().setAttribute("title", topNavigationLabel);
 
             layoutToggleBtn.addClickListener(e -> {
                 inMenuBarMode[0] = !inMenuBarMode[0];
                 if (inMenuBarMode[0]) {
-                    navMenuBar.removeClassName("app-bar__hidden");
-                    if (navWrapper != null) navWrapper.addClassName("app-bar__hidden");
+                    navMenuBar.removeClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
+                    if (navWrapper != null) navWrapper.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
                     layout.setDrawerOpened(false);
                     layoutToggleBtn.setIcon(LucideIcon.MENU.create());
-                    layoutToggleBtn.getElement().setAttribute("title", "Switch to sidebar navigation");
+                    String sidebarNavigationLabel = LocalizationProvider.localize(
+                            "Switch to sidebar navigation", "shell.switch_to_sidebar_navigation_aria");
+                    layoutToggleBtn.setAriaLabel(sidebarNavigationLabel);
+                    layoutToggleBtn.getElement().setAttribute("title", sidebarNavigationLabel);
                     appBar.addToBottom(navMenuBar);
                 } else {
-                    navMenuBar.addClassName("app-bar__hidden");
-                    if (navWrapper != null) navWrapper.removeClassName("app-bar__hidden");
+                    navMenuBar.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
+                    if (navWrapper != null) navWrapper.removeClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
                     layoutToggleBtn.setIcon(LucideIcon.GRID.create());
-                    layoutToggleBtn.getElement().setAttribute("title", "Switch to top navigation bar");
+                    layoutToggleBtn.setAriaLabel(topNavigationLabel);
+                    layoutToggleBtn.getElement().setAttribute("title", topNavigationLabel);
                 }
             });
 
@@ -350,10 +363,14 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         if (showNotifications) {
             var notifBtn = new Button(LucideIcon.BELL.create());
             notifBtn.addThemeVariants(ButtonVariant.TERTIARY);
-            notifBtn.addClassName("app-bar__action-btn");
+            notifBtn.addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
+            notifBtn.setAriaLabel(notificationBadge > 0
+                    ? LocalizationProvider.localize("Notifications, {0} new", "shell.notifications_count_aria",
+                            notificationBadge)
+                    : LocalizationProvider.localize("Notifications", "shell.notifications_aria"));
 
             var notifWrap = new Div(notifBtn);
-            notifWrap.addClassName("app-bar__badge-wrap");
+            notifWrap.addClassName(CssClasses.CLASS_APP_BAR_BADGE_WRAP);
             if (notificationBadge > 0) {
                 notifWrap.getElement().setAttribute("data-badge",
                         notificationBadge > 99 ? "99+" : String.valueOf(notificationBadge));
@@ -380,13 +397,18 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
         if (themeToggle) {
             var themeBtn = new Button(LucideIcon.MOON.create());
             themeBtn.addThemeVariants(ButtonVariant.TERTIARY);
-            themeBtn.addClassName("app-bar__action-btn");
+            themeBtn.addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
+            themeBtn.setAriaLabel(LocalizationProvider.localize(
+                    "Switch to dark theme", "shell.switch_to_dark_theme_aria"));
 
             themeBtn.addClickListener(e -> {
                 var ui = e.getSource().getUI().orElseThrow();
                 boolean dark = !ColorSchemeSupport.isDark(ui);
                 ColorSchemeSupport.setDark(ui, dark);
                 themeBtn.setIcon((dark ? LucideIcon.SUN : LucideIcon.MOON).create());
+                themeBtn.setAriaLabel(LocalizationProvider.localize(dark
+                        ? "Switch to light theme" : "Switch to dark theme",
+                        dark ? "shell.switch_to_light_theme_aria" : "shell.switch_to_dark_theme_aria"));
                 ui.getPage().executeJs("try{localStorage.setItem('vaadin-theme',$0)}catch(_){}",
                         dark ? "dark" : "light");
             });
@@ -404,6 +426,11 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
                 ColorSchemeSupport.setScheme(e.getUI(), scheme);
                 if (ColorSchemeSupport.DARK.equals(scheme) || "mixed".equals(scheme)) {
                     themeBtn.setIcon(LucideIcon.SUN.create());
+                    themeBtn.setAriaLabel(LocalizationProvider.localize(
+                            "Switch to light theme", "shell.switch_to_light_theme_aria"));
+                } else {
+                    themeBtn.setAriaLabel(LocalizationProvider.localize(
+                            "Switch to dark theme", "shell.switch_to_dark_theme_aria"));
                 }
             }));
 
@@ -472,14 +499,14 @@ public abstract class AbstractAppShellLayoutConfigurator<C extends AppShellLayou
 
     private static Span navItemLabel(String text, boolean hasChildren) {
         var wrap = new Span();
-        wrap.addClassName("app-bar__nav-item-label");
+        wrap.addClassName(CssClasses.CLASS_APP_BAR_NAV_ITEM_LABEL);
         // setText() before add(): it clears children. The label is an inline-flex row,
         // so the text is an anonymous flex item and still gets the gap before the
         // chevron — without paying for a class-less inner Span on every nav item.
         wrap.setText(text);
         if (hasChildren) {
             var chevron = LucideIcon.CHEVRON_DOWN.create();
-            chevron.addClassName("app-bar__nav-chevron");
+            chevron.addClassName(CssClasses.CLASS_APP_BAR_NAV_CHEVRON);
             wrap.add(chevron);
         }
         return wrap;

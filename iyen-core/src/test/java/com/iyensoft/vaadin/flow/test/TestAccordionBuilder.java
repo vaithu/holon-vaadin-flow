@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.AccordionBuilder;
 import com.holonplatform.vaadin.flow.components.builders.AccordionConfigurator;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -190,23 +191,23 @@ class TestAccordionBuilder {
     void panelBuilder_styleName_addsClassName() {
         Accordion accordion = AccordionBuilder.create()
                 .withPanel("Section")
-                    .styleName("my-class")
+                    .styleName(CssClasses.CLASS_MY_CLASS)
                     .add()
                 .build();
         AccordionPanel panel = (AccordionPanel) accordion.getChildren().findFirst().orElseThrow();
-        assertTrue(panel.getClassNames().contains("my-class"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_MY_CLASS));
     }
 
     @Test
     void panelBuilder_styleNames_addsMultipleClassNames() {
         Accordion accordion = AccordionBuilder.create()
                 .withPanel("Section")
-                    .styleNames("cls-a", "cls-b")
+                    .styleNames(CssClasses.CLASS_CLS_A, CssClasses.CLASS_CLS_B)
                     .add()
                 .build();
         AccordionPanel panel = (AccordionPanel) accordion.getChildren().findFirst().orElseThrow();
-        assertTrue(panel.getClassNames().contains("cls-a"));
-        assertTrue(panel.getClassNames().contains("cls-b"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_CLS_A));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_CLS_B));
     }
 
     // =========================================================================
@@ -341,9 +342,9 @@ class TestAccordionBuilder {
     @Test
     void styleName_addsClassNameToAccordion() {
         Accordion accordion = AccordionBuilder.create()
-                .styleName("custom")
+                .styleName(CssClasses.CLASS_CUSTOM)
                 .build();
-        assertTrue(accordion.getClassNames().contains("custom"));
+        assertTrue(accordion.getClassNames().contains(CssClasses.CLASS_CUSTOM));
     }
 
     // =========================================================================
@@ -354,7 +355,7 @@ class TestAccordionBuilder {
     void withPanel_chainedModifiers_returnCorrectBuilder() {
         Accordion accordion = AccordionBuilder.create()
                 .withPanel("Section")
-                    .styleName("cls")
+                    .styleName(CssClasses.CLASS_CLS)
                     .enabled(false)
                     .withThemeName("reverse")
                     .tooltipText("tip")
@@ -362,7 +363,7 @@ class TestAccordionBuilder {
                     .add()
                 .build();
         AccordionPanel panel = (AccordionPanel) accordion.getChildren().findFirst().orElseThrow();
-        assertTrue(panel.getClassNames().contains("cls"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_CLS));
         assertFalse(panel.isEnabled());
         assertTrue(panel.getThemeNames().contains("reverse"));
         assertEquals("tip", panel.getTooltip().getText());

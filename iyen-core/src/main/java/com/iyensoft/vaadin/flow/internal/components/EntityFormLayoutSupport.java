@@ -15,6 +15,8 @@
  */
 package com.iyensoft.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.vaadin.flow.components.PropertyInputForm;
@@ -284,8 +286,8 @@ public final class EntityFormLayoutSupport {
                                            boolean stretchLastRow,
                                            Map<Component, FieldWidthTier> tierMap) {
 
-        layout.addClassName("entity-form-panel__grid");
-        layout.addClassNames("grid", "grid-cols-12", "gap-m");
+        layout.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_GRID);
+        layout.addClassNames(CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_12, CssClasses.CLASS_GAP_M);
 
         final List<Component> children = form.getBindings()
                 .map(binding -> binding.getElement().getComponent())
@@ -364,7 +366,7 @@ public final class EntityFormLayoutSupport {
     }
 
     private static void addGridSpanClass(Component component, String prefix, int span) {
-        final String className = "col-span-" + span;
+        final String className = CssClasses.CLASS_COL_SPAN + span;
         if (prefix == null || prefix.isBlank()) {
             component.addClassName(className);
         } else {

@@ -1,14 +1,14 @@
 package com.iyensoft.loadtest.controlplane.ui;
 
 import com.iyensoft.loadtest.controlplane.security.Roles;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
@@ -29,9 +29,8 @@ public class MainLayout extends AppLayout {
 		Span user = new Span(auth.getPrincipalName().orElse(""));
 		Button logout = new Button("Sign out", e -> auth.logout());
 		logout.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-		HorizontalLayout header = new HorizontalLayout(new DrawerToggle(), title, user, logout);
-		header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-		header.expand(title);
+		var header = LayoutBuilder.create(new DrawerToggle(), title, user, logout)
+				.horizontal().spacing().alignItems(AlignItems.CENTER).flexGrow(title).build();
 		header.setWidthFull();
 		header.getStyle().set("padding-right", "var(--lumo-space-m)");
 		addToNavbar(header);

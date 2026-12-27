@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.vaadin.flow.components.FilterInput;
@@ -382,7 +383,7 @@ class TestItemListingPaginationBarLazy {
         var selector = ItemListingPageSizeSelector.of(listing).build();
         assertNotNull(selector);
         // Component exists and carries the CSS class
-        assertTrue(selector.getClassNames().contains("page-size-selector"));
+        assertTrue(selector.getClassNames().contains(CssClasses.CLASS_PAGE_SIZE_SELECTOR));
     }
 
     @Test

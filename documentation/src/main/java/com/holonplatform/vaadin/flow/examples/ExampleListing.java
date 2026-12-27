@@ -20,6 +20,7 @@ import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
 import com.holonplatform.core.property.*;
 import com.holonplatform.vaadin.flow.components.BeanListing;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.Input.InputPropertyRenderer;
@@ -32,7 +33,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.converter.StringToLongConverter;
 import com.vaadin.flow.data.provider.DataProvider;
@@ -62,7 +62,8 @@ public class ExampleListing {
 
 		listing = Components.listing.properties(ID, NAME).build(); // <2>
 
-		new VerticalLayout().add(listing.getComponent()); // <3>
+		Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(listing.getComponent()).build(); // <3>
 		// end::listing1[]
 	}
 
@@ -107,7 +108,8 @@ public class ExampleListing {
 
 		listing = Components.listing.items(MyBean.class).build(); // <2>
 
-		new VerticalLayout().add(listing.getComponent()); // <3>
+		Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(listing.getComponent()).build(); // <3>
 		// end::listing2[]
 	}
 

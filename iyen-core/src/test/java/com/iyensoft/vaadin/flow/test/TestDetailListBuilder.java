@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.DetailList;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
@@ -47,7 +48,7 @@ class TestDetailListBuilder {
         Component header = list.getChildren().findFirst().orElseThrow();
         Grid<Order> grid = list.getListing().getGrid();
 
-        assertTrue(header.getElement().getClassList().contains("panel-header"));
+        assertTrue(header.getElement().getClassList().contains(CssClasses.CLASS_PANEL_HEADER));
         assertSame(action, header.getChildren().toList().get(1));
         assertEquals(1, grid.getColumns().size());
         assertEquals("Order", grid.getColumns().get(0).getHeaderText());

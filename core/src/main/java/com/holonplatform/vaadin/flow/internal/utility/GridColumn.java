@@ -1,18 +1,20 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum GridColumn {
-    COLUMNS_1("grid-cols-1"),
-    COLUMNS_2("grid-cols-2"),
-    COLUMNS_3("grid-cols-3"),
-    COLUMNS_4("grid-cols-4"),
-    COLUMNS_5("grid-cols-5"),
-    COLUMNS_6("grid-cols-6"),
-    COLUMNS_7("grid-cols-7"),
-    COLUMNS_8("grid-cols-8"),
-    COLUMNS_9("grid-cols-9"),
-    COLUMNS_10("grid-cols-10"),
-    COLUMNS_11("grid-cols-11"),
-    COLUMNS_12("grid-cols-12");
+    COLUMNS_1(CssClasses.CLASS_GRID_COLS_1),
+    COLUMNS_2(CssClasses.CLASS_GRID_COLS_2),
+    COLUMNS_3(CssClasses.CLASS_GRID_COLS_3),
+    COLUMNS_4(CssClasses.CLASS_GRID_COLS_4),
+    COLUMNS_5(CssClasses.CLASS_GRID_COLS_5),
+    COLUMNS_6(CssClasses.CLASS_GRID_COLS_6),
+    COLUMNS_7(CssClasses.CLASS_GRID_COLS_7),
+    COLUMNS_8(CssClasses.CLASS_GRID_COLS_8),
+    COLUMNS_9(CssClasses.CLASS_GRID_COLS_9),
+    COLUMNS_10(CssClasses.CLASS_GRID_COLS_10),
+    COLUMNS_11(CssClasses.CLASS_GRID_COLS_11),
+    COLUMNS_12(CssClasses.CLASS_GRID_COLS_12);
 
     private final String value;
 

@@ -1,8 +1,9 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -28,8 +29,8 @@ public class Tag extends Span {
     private Color.Text color;
 
     public Tag(Component prefix, String text, Color.Text color) {
-        addClassName("tag");
-        this.prefix = Components.span().styleName("tag__prefix").visible(false).build();
+        addClassName(CssClasses.CLASS_TAG);
+        this.prefix = Components.span().styleName(CssClasses.CLASS_TAG_PREFIX).visible(false).build();
         // Prefix is purely decorative - hide it from assistive technology
         this.prefix.getElement().setAttribute("aria-hidden", "true");
         setPrefix(prefix);
@@ -99,9 +100,9 @@ public class Tag extends Span {
             for (Component component : components) {
                 if (component != null) {
                     if (component instanceof Icon) {
-                        component.addClassName("tag__icon");
+                        component.addClassName(CssClasses.CLASS_TAG_ICON);
                     } else if (component instanceof Avatar avatar) {
-                        avatar.addClassName("tag__avatar");
+                        avatar.addClassName(CssClasses.CLASS_TAG_AVATAR);
                     }
                     this.prefix.add(component);
                 }

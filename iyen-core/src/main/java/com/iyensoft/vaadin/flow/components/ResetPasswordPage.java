@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.ValidatableInput;
@@ -34,7 +35,7 @@ import java.util.Objects;
 @StyleSheet("context://reset-password-form.css")
 public class ResetPasswordPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-password-reset";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_PASSWORD_RESET;
 
     private static final String DEFAULT_BRAND_LOGO_SVG = """
             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
@@ -51,7 +52,7 @@ public class ResetPasswordPage extends Div implements LocaleChangeObserver {
             .label(ResetPasswordPageI18N.PASSWORD_LABEL)
             .revealButtonVisible(true)
             .fullWidth()
-            .styleName(CLASS_ROOT + "__password")
+            .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_PASSWORD)
             .validatable()
             .required(ResetPasswordPageI18N.PASSWORD_REQUIRED)
             .build();
@@ -59,14 +60,14 @@ public class ResetPasswordPage extends Div implements LocaleChangeObserver {
             .label(ResetPasswordPageI18N.CONFIRM_PASSWORD_LABEL)
             .revealButtonVisible(true)
             .fullWidth()
-            .styleName(CLASS_ROOT + "__confirm-password")
+            .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_CONFIRM_PASSWORD)
             .validatable()
             .required(ResetPasswordPageI18N.CONFIRM_PASSWORD_REQUIRED)
             .build();
     private final Button submitButton = ButtonBuilder.create()
             .text(ResetPasswordPageI18N.SUBMIT)
             .primary()
-            .styleName(CLASS_ROOT + "__submit")
+            .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_SUBMIT)
             .withClickListener(e -> firePasswordReset())
             .build();
     private final Div signInRow = new Div();
@@ -94,38 +95,38 @@ public class ResetPasswordPage extends Div implements LocaleChangeObserver {
     }
 
     private void buildFormSide() {
-        formSide.addClassName(CLASS_ROOT + "__form-side");
+        formSide.addClassName(CLASS_ROOT + CssClasses.CLASS_FORM_SIDE);
         Div card = new Div();
-        card.addClassName(CLASS_ROOT + "__card");
-        heading.addClassName(CLASS_ROOT + "__heading");
-        subtitle.addClassName(CLASS_ROOT + "__subtitle");
+        card.addClassName(CLASS_ROOT + CssClasses.CLASS_CARD);
+        heading.addClassName(CLASS_ROOT + CssClasses.CLASS_HEADING);
+        subtitle.addClassName(CLASS_ROOT + CssClasses.CLASS_SUBTITLE);
         submitButton.addClickShortcut(Key.ENTER);
 
-        errorMessage.addClassName(CLASS_ROOT + "__error");
+        errorMessage.addClassName(CLASS_ROOT + CssClasses.CLASS_ERROR);
         errorMessage.setVisible(false);
-        successMessage.addClassName(CLASS_ROOT + "__success");
+        successMessage.addClassName(CLASS_ROOT + CssClasses.CLASS_SUCCESS);
         successMessage.setVisible(false);
 
-        signInRow.addClassName(CLASS_ROOT + "__signin");
-        signInLink.addClassName(CLASS_ROOT + "__link");
+        signInRow.addClassName(CLASS_ROOT + CssClasses.CLASS_SIGNIN);
+        signInLink.addClassName(CLASS_ROOT + CssClasses.CLASS_LINK);
         signInLink.addClickListener(e -> fireEvent(new BackToSignInEvent(this, true)));
         signInRow.add(signInPrompt, signInLink);
 
         Div fields = new Div(passwordField.getComponent(), confirmPasswordField.getComponent());
-        fields.addClassName(CLASS_ROOT + "__fields");
+        fields.addClassName(CLASS_ROOT + CssClasses.CLASS_FIELDS);
         card.add(heading, subtitle, errorMessage, successMessage, fields, submitButton, signInRow);
         formSide.add(card);
     }
 
     private void buildBrandSide() {
-        brandSide.addClassName(CLASS_ROOT + "__brand-side");
-        brandLogo.addClassName(CLASS_ROOT + "__brand-logo");
+        brandSide.addClassName(CLASS_ROOT + CssClasses.CLASS_BRAND_SIDE);
+        brandLogo.addClassName(CLASS_ROOT + CssClasses.CLASS_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
-        brandTitle.addClassName(CLASS_ROOT + "__brand-title");
-        brandText.addClassName(CLASS_ROOT + "__brand-text");
+        brandTitle.addClassName(CLASS_ROOT + CssClasses.CLASS_BRAND_TITLE);
+        brandText.addClassName(CLASS_ROOT + CssClasses.CLASS_BRAND_TEXT);
 
         Div content = new Div(brandLogo, brandTitle, brandText);
-        content.addClassName(CLASS_ROOT + "__brand-content");
+        content.addClassName(CLASS_ROOT + CssClasses.CLASS_BRAND_CONTENT);
         brandSide.add(content);
     }
 

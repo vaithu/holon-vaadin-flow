@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.vaadin.flow.component.html.Span;
@@ -45,11 +46,11 @@ public class PaginationEllipsis extends Span {
      * Creates the ellipsis indicator ({@code â€¦}).
      */
     public PaginationEllipsis() {
-        addClassName("pagination__ellipsis");
+        addClassName(CssClasses.CLASS_PAGINATION_ELLIPSIS);
         // Decorative  screen readers should skip it
         getElement().setAttribute("aria-hidden", "true");
 
-        Span dots = Components.span().text("\u2026").styleName("pagination__ellipsis-icon").build();   // Unicode HORIZONTAL ELLIPSIS
+        Span dots = Components.span().text("\u2026").styleName(CssClasses.CLASS_PAGINATION_ELLIPSIS_ICON).build();   // Unicode HORIZONTAL ELLIPSIS
         add(dots);
     }
 }

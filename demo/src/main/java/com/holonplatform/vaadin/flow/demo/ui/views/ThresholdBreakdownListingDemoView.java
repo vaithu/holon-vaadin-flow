@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.data.service.StockAlertService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -39,7 +40,7 @@ public class ThresholdBreakdownListingDemoView extends Div {
                     "$108,000", "spent", "$100,000", "Over budget", AccentColor.ERROR));
 
     public ThresholdBreakdownListingDemoView(StockAlertService service) {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(new H1("Threshold breakdowns with ListingBundle"),
                 new Paragraph("One core API owns both presentations, responsive Lit templates and lazy listings. "
                         + "Applications supply data, business labels, report-wide summaries and action behavior."));

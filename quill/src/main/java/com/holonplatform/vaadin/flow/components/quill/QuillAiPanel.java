@@ -5,12 +5,17 @@ import java.util.concurrent.CompletableFuture;
 
 import org.jsoup.Jsoup;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 
@@ -19,7 +24,7 @@ import com.vaadin.flow.component.textfield.TextArea;
  * produces polished text, shown as a preview that can be inserted into the editor or discarded. The model output
  * is never put in the editor without the user's confirmation, and it is sanitised before it is displayed.
  */
-public class QuillAiPanel extends VerticalLayout {
+public class QuillAiPanel extends Layout {
 
 	private final QuillEditor target;
 	private final AiWriter writer;
@@ -30,14 +35,16 @@ public class QuillAiPanel extends VerticalLayout {
 	private final Div preview = new Div();
 	private final Button insert = new Button("Insert");
 	private final Button discard = new Button("Discard");
-	private final HorizontalLayout resultActions = new HorizontalLayout(insert, discard);
+	private final Layout resultActions = LayoutBuilder.create(insert, discard).horizontal().spacing().build();
 	private String generated = "";
 
 	public QuillAiPanel(QuillEditor target, AiWriter writer) {
 		this.target = Objects.requireNonNull(target);
 		this.writer = Objects.requireNonNull(writer);
-		setPadding(false);
-		setSpacing(true);
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
 
 		instruction.setWidthFull();
 		instruction.setMinHeight("90px");
@@ -50,8 +57,7 @@ public class QuillAiPanel extends VerticalLayout {
 
 		generate.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 		generate.addClickListener(e -> generate());
-		var actions = new HorizontalLayout(mode, generate);
-		actions.setDefaultVerticalComponentAlignment(Alignment.END);
+		var actions = LayoutBuilder.create(mode, generate).horizontal().spacing().alignItems(AlignItems.END).build();
 
 		preview.addClassName("ql-editor");
 		preview.setWidthFull();

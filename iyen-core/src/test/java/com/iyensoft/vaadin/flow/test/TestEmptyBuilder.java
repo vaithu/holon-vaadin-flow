@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.EmptyBuilder;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.vaadin.flow.component.html.Div;
@@ -38,7 +39,7 @@ class TestEmptyBuilder {
     void build_empty_returnsEmpty() {
         Empty empty = EmptyBuilder.create().build();
         assertNotNull(empty);
-        assertTrue(empty.getClassNames().contains("empty"));
+        assertTrue(empty.getClassNames().contains(CssClasses.CLASS_EMPTY));
     }
 
     // =========================================================================

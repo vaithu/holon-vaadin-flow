@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
@@ -241,13 +242,13 @@ public class Sheet extends Div {
     /** The edge from which the Sheet panel slides in. */
     public enum Side {
         /** Slides up from the bottom  primary mobile pattern (action sheet / bottom drawer). */
-        BOTTOM("sheet--bottom"),
+        BOTTOM(CssClasses.CLASS_SHEET_BOTTOM),
         /** Slides down from the top edge (shadcn {@code side="top"}); always modal. */
-        TOP("sheet--top"),
+        TOP(CssClasses.CLASS_SHEET_TOP),
         /** Slides in from the left  navigation drawer. */
-        LEFT("sheet--left"),
+        LEFT(CssClasses.CLASS_SHEET_LEFT),
         /** Slides in from the right  detail panel / filter panel. */
-        RIGHT("sheet--right");
+        RIGHT(CssClasses.CLASS_SHEET_RIGHT);
 
         private final String cssClass;
 
@@ -314,14 +315,14 @@ public class Sheet extends Div {
      * @param side the slide direction (not null)
      */
     public Sheet(Side side) {
-        addClassName("sheet");
+        addClassName(CssClasses.CLASS_SHEET);
 
         // Backdrop  full-screen dimmed overlay
-        Div backdrop = Components.div().styleName("sheet__backdrop").build();
+        Div backdrop = Components.div().styleName(CssClasses.CLASS_SHEET_BACKDROP).build();
         backdrop.addClickListener(e -> { if (!modal && closeOnBackdropClick) close(); });
 
         // Panel  the visible sliding surface
-        this.panel = Components.div().styleName("sheet__panel").build();
+        this.panel = Components.div().styleName(CssClasses.CLASS_SHEET_PANEL).build();
 
         // Handle  drag indicator (visual only, BOTTOM sheets on mobile)
         // Header (leading = back, content = title+description, trailing = close) is created
@@ -330,7 +331,7 @@ public class Sheet extends Div {
         // sheets that use setHeader(MaterialHeader) to supply a fully custom header instead.
 
         // Content slot  holds arbitrary user components
-        this.contentSlot = Components.div().styleName("sheet__content").build();
+        this.contentSlot = Components.div().styleName(CssClasses.CLASS_SHEET_CONTENT).build();
 
         // ARIA: panel is the modal dialog surface
         this.panel.getElement().setAttribute("role", "dialog");
@@ -383,7 +384,7 @@ public class Sheet extends Div {
         UI ui = UI.getCurrent();
         if (ui != null && !isAttached()) ui.add(this);
 
-        addClassName("sheet--open");
+        addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         if (historyEnabled && ui != null && isAttached()) {
             getElement().executeJs(JS_PUSH_HISTORY, ensureId());
@@ -408,7 +409,7 @@ public class Sheet extends Div {
 
     /** @return {@code true} if the sheet is currently open */
     public boolean isOpen() {
-        return getClassNames().contains("sheet--open");
+        return getClassNames().contains(CssClasses.CLASS_SHEET_OPEN);
     }
 
     /**
@@ -500,15 +501,15 @@ public class Sheet extends Div {
     public void setMode(Mode mode) {
         this.mode = mode;
         boolean standard = mode == Mode.STANDARD && isSideEdge();
-        setClassName("sheet--standard", standard);
+        setClassName(CssClasses.CLASS_SHEET_STANDARD, standard);
         this.historyEnabled = !standard;
         updateResizeHandleVisibility();
         if (standard) {
-            addClassName("sheet--no-backdrop");
+            addClassName(CssClasses.CLASS_SHEET_NO_BACKDROP);
             panel.getElement().setAttribute("role", "complementary");
             panel.getElement().removeAttribute("aria-modal");
         } else {
-            if (backdropVisible) removeClassName("sheet--no-backdrop");
+            if (backdropVisible) removeClassName(CssClasses.CLASS_SHEET_NO_BACKDROP);
             panel.getElement().setAttribute("role", "dialog");
             panel.getElement().setAttribute("aria-modal", "true");
         }
@@ -595,7 +596,7 @@ public class Sheet extends Div {
     private void updateResizeHandleVisibility() {
         boolean needed = resizable && isSideEdge();
         if (needed && resizeHandle == null) {
-            resizeHandle = Components.div().styleName("sheet__resize-handle").build();
+            resizeHandle = Components.div().styleName(CssClasses.CLASS_SHEET_RESIZE_HANDLE).build();
             resizeHandle.getElement().setAttribute("data-min-width", String.valueOf(minWidthPx));
             resizeHandle.getElement().setAttribute("data-max-width", String.valueOf(maxWidthPx));
             panel.add(resizeHandle);
@@ -777,9 +778,9 @@ public class Sheet extends Div {
     public void setBackdropVisible(boolean backdropVisible) {
         this.backdropVisible = backdropVisible;
         if (backdropVisible) {
-            removeClassName("sheet--no-backdrop");
+            removeClassName(CssClasses.CLASS_SHEET_NO_BACKDROP);
         } else {
-            addClassName("sheet--no-backdrop");
+            addClassName(CssClasses.CLASS_SHEET_NO_BACKDROP);
         }
     }
 
@@ -806,9 +807,9 @@ public class Sheet extends Div {
     public void setBelowHeader(boolean belowHeader) {
         this.belowHeader = belowHeader;
         if (belowHeader) {
-            addClassName("sheet--below-header");
+            addClassName(CssClasses.CLASS_SHEET_BELOW_HEADER);
         } else {
-            removeClassName("sheet--below-header");
+            removeClassName(CssClasses.CLASS_SHEET_BELOW_HEADER);
         }
     }
 
@@ -830,12 +831,12 @@ public class Sheet extends Div {
      * @param fullscreen {@code true} to enable full-viewport mode on compact screens
      */
     public void setFullscreenOnMobile(boolean fullscreen) {
-        if (fullscreen) addClassName("sheet--fullscreen-mobile");
-        else removeClassName("sheet--fullscreen-mobile");
+        if (fullscreen) addClassName(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE);
+        else removeClassName(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE);
     }
 
     public boolean isFullscreenOnMobile() {
-        return getClassNames().contains("sheet--fullscreen-mobile");
+        return getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE);
     }
 
     /**
@@ -847,7 +848,7 @@ public class Sheet extends Div {
      * <p>Requirements and behaviour:</p>
      * <ul>
      *   <li>The sheet must be a child of the layout that also holds the main content — add it
-     *       there yourself, e.g. {@code new HorizontalLayout(mainContent, sheet)} with a definite
+     *       there yourself, e.g. {@code a horizontal {@code Layout} of mainContent and sheet} with a definite
      *       height. If the sheet is not attached when {@link #open()} is called it falls back to
      *       the UI root, where docking has no visible effect.</li>
      *   <li>Only applies to {@link Mode#STANDARD} sheets on LEFT/RIGHT sides, and only on screens
@@ -860,12 +861,12 @@ public class Sheet extends Div {
      * @param docked {@code true} to dock the sheet into the layout
      */
     public void setDocked(boolean docked) {
-        setClassName("sheet--docked", docked);
+        setClassName(CssClasses.CLASS_SHEET_DOCKED, docked);
     }
 
     /** @return {@code true} if the sheet is configured to dock into the layout (see {@link #setDocked(boolean)}) */
     public boolean isDocked() {
-        return getClassNames().contains("sheet--docked");
+        return getClassNames().contains(CssClasses.CLASS_SHEET_DOCKED);
     }
 
     /**
@@ -875,12 +876,12 @@ public class Sheet extends Div {
      * @param divided {@code true} to draw the dividers
      */
     public void setDivided(boolean divided) {
-        setClassName("sheet--divided", divided);
+        setClassName(CssClasses.CLASS_SHEET_DIVIDED, divided);
     }
 
     /** @return {@code true} if header/footer dividers are shown */
     public boolean isDivided() {
-        return getClassNames().contains("sheet--divided");
+        return getClassNames().contains(CssClasses.CLASS_SHEET_DIVIDED);
     }
 
     /**
@@ -929,7 +930,7 @@ public class Sheet extends Div {
     public Button getCloseButton() {
         if (closeButton == null) {
             closeButton = Components.button().icon(LineAwesomeIcon.TIMES_SOLID.create())
-                    .styleName("sheet__btn-close")
+                    .styleName(CssClasses.CLASS_SHEET_BTN_CLOSE)
                     .ariaLabel(LocalizationProvider.localize("Close", "sheet.close_aria"))
                     .withClickListener(e -> close()).build();
             closeButton.addThemeVariants(ButtonVariant.TERTIARY);
@@ -944,7 +945,7 @@ public class Sheet extends Div {
     public Button getBackButton() {
         if (backButton == null) {
             backButton = Components.button().icon(LineAwesomeIcon.ARROW_LEFT_SOLID.create())
-                    .styleName("sheet__btn-back")
+                    .styleName(CssClasses.CLASS_SHEET_BTN_BACK)
                     .ariaLabel(LocalizationProvider.localize("Back", "sheet.back_aria"))
                     .withClickListener(e -> close()).build();
             backButton.addThemeVariants(ButtonVariant.TERTIARY);
@@ -984,7 +985,7 @@ public class Sheet extends Div {
     }
 
     private void doInternalClose() {
-        removeClassName("sheet--open");
+        removeClassName(CssClasses.CLASS_SHEET_OPEN);
         this.historyEntryPushed = false;
         if (onCloseCallback != null) onCloseCallback.run();
     }
@@ -999,7 +1000,7 @@ public class Sheet extends Div {
 
     private MaterialHeader createDefaultHeader() {
         MaterialHeader defaultHeader = new MaterialHeader();
-        defaultHeader.addClassName("sheet__header");
+        defaultHeader.addClassName(CssClasses.CLASS_SHEET_HEADER);
         if (showBackButton) {
             defaultHeader.addToLeading(getBackButton());
         }
@@ -1021,7 +1022,7 @@ public class Sheet extends Div {
         panel.removeAll();
         if (currentSide == Side.BOTTOM) {
             if (handle == null) {
-                handle = Components.div().styleName("sheet__handle").build();
+                handle = Components.div().styleName(CssClasses.CLASS_SHEET_HANDLE).build();
                 getElement().executeJs(JS_ENABLE_SWIPE_DISMISS, getElement(), handle.getElement(),
                         panel.getElement());
             }
@@ -1035,7 +1036,7 @@ public class Sheet extends Div {
         }
         panel.add(contentSlot);
         if (footer != null) {
-            footer.addClassName("sheet__footer");
+            footer.addClassName(CssClasses.CLASS_SHEET_FOOTER);
             panel.add(footer);
         }
         if (resizeHandle != null) {

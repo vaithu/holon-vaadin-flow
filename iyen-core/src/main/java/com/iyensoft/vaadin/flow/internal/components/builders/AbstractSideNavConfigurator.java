@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.core.i18n.Localizable;
@@ -34,7 +36,7 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
         implements SideNavConfigurator<C> {
     protected final SideNav sideNav;
     protected boolean searchEnabled     = false;
-    protected String  searchPlaceholder = "Search...";
+    protected String  searchPlaceholder = LocalizationProvider.localize("Search...", "app_side_nav.search_placeholder");
     protected boolean collapseEnabled   = false;
     protected Component footerComponent;
     private SerializableRunnable populator;
@@ -124,7 +126,8 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     @Override
     public C withSearch(String placeholder) {
         this.searchEnabled = true;
-        this.searchPlaceholder = (placeholder != null && !placeholder.isBlank()) ? placeholder : "Search...";
+        this.searchPlaceholder = (placeholder != null && !placeholder.isBlank())
+                ? placeholder : LocalizationProvider.localize("Search...", "app_side_nav.search_placeholder");
         return getConfigurator();
     }
 
@@ -225,17 +228,18 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
     }
 
     public Div buildWrapper() {
-        var host = Components.div().styleName("sidenav-host").build();
+        var host = Components.div().styleName(CssClasses.CLASS_SIDENAV_HOST).build();
         host.addAttachListener(e -> e.getUI().getPage().addStyleSheet("context://menu.css"));
         if (searchEnabled) {
             Input<String> searchField = Components.input.string()
                     .placeholder(searchPlaceholder)
-                    .styleName("sidenav-search")
+                    .styleName(CssClasses.CLASS_SIDENAV_SEARCH)
                     .clearButtonVisible(true)
                     .prefixComponent(LucideIcon.SEARCH.create())
                     .valueChangeMode(ValueChangeMode.LAZY)
                     .withValueChangeListener(e -> filterRecursive(e.getValue()))
                     .build();
+            searchField.getComponent().getElement().setAttribute("aria-label", searchPlaceholder);
             host.add(searchField.getComponent());
         }
         host.add(sideNav);
@@ -243,7 +247,7 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
             host.addAttachListener(e -> populateWhenDrawerOpens(host));
         }
         if (footerComponent != null) {
-            var footer = Components.div().styleName("sidenav-footer").build();
+            var footer = Components.div().styleName(CssClasses.CLASS_SIDENAV_FOOTER).build();
             footer.add(footerComponent);
             host.add(footer);
         }
@@ -254,19 +258,25 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
             // vaadin-app-layout host so its --shell-nav-width token is overridden,
             // shrinking the actual drawer and letting the main content fill the space.
             Button toggle = Components.button()
-                    .styleName("sidenav-collapse-toggle")
+                    .styleName(CssClasses.CLASS_SIDENAV_COLLAPSE_TOGGLE)
                     .icon(LucideIcon.CHEVRON_LEFT)
                     .withClickListener(e -> {
-                        if (host.hasClassName("sidenav-host--collapsed")) {
+                        if (host.hasClassName(CssClasses.CLASS_SIDENAV_HOST_COLLAPSED)) {
                             // Expand
-                            host.removeClassName("sidenav-host--collapsed");
+                            host.removeClassName(CssClasses.CLASS_SIDENAV_HOST_COLLAPSED);
+                            e.getSource().setAriaLabel(LocalizationProvider.localize(
+                                    "Collapse navigation", "app_side_nav.collapse_aria"));
+                            e.getSource().getElement().setAttribute("aria-expanded", "true");
                             e.getSource().getUI().ifPresent(ui -> ui.getPage().executeJs(
                                     "var al=$0.closest('vaadin-app-layout');" +
                                     "if(al)al.classList.remove('sidenav-collapsed');",
                                     e.getSource().getElement()));
                         } else {
                             // Collapse
-                            host.addClassName("sidenav-host--collapsed");
+                            host.addClassName(CssClasses.CLASS_SIDENAV_HOST_COLLAPSED);
+                            e.getSource().setAriaLabel(LocalizationProvider.localize(
+                                    "Expand navigation", "app_side_nav.expand_aria"));
+                            e.getSource().getElement().setAttribute("aria-expanded", "false");
                             e.getSource().getUI().ifPresent(ui -> ui.getPage().executeJs(
                                     "var al=$0.closest('vaadin-app-layout');" +
                                     "if(al)al.classList.add('sidenav-collapsed');",
@@ -274,6 +284,9 @@ public abstract class AbstractSideNavConfigurator<C extends SideNavConfigurator<
                         }
                     })
                     .build();
+            toggle.setAriaLabel(LocalizationProvider.localize(
+                    "Collapse navigation", "app_side_nav.collapse_aria"));
+            toggle.getElement().setAttribute("aria-expanded", "true");
             host.add(toggle);
         }
         return host;

@@ -15,9 +15,11 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator.IconConfigurator;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.vaadin.flow.component.Component;
 
 /**
@@ -56,8 +58,9 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> size(String size) {
-		icon.getElement().getStyle().set("width", size);
-		icon.getElement().getStyle().set("height", size);
+		StyleSheetSupport.require(icon, "icon-configurator.css");
+		icon.addClassName(CssClasses.CLASS_CONFIGURED_ICON);
+		icon.getElement().getStyle().set("--configured-icon-size", size);
 		return this;
 	}
 
@@ -68,7 +71,9 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> color(String color) {
-		icon.getElement().getStyle().set("color", color);
+		StyleSheetSupport.require(icon, "icon-configurator.css");
+		icon.addClassName(CssClasses.CLASS_CONFIGURED_ICON);
+		icon.getElement().getStyle().set("--configured-icon-color", color);
 		return this;
 	}
 

@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.CellStyle;
 import com.holonplatform.vaadin.flow.components.builders.LitElement;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
@@ -186,9 +187,9 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         var sb = new StringBuilder();
         boolean hasMedia = mediaHtml != null;
 
-        sb.append("<div class=\"gcb");
-        if (hasMedia)            sb.append(" gcb-has-media");
-        if (itemClickFn != null) sb.append(" gcb-clickable");
+        sb.append("<div class=\"").append(CssClasses.CLASS_GCB_ROOT);
+        if (hasMedia)            sb.append(' ').append(CssClasses.CLASS_GCB_HAS_MEDIA);
+        if (itemClickFn != null) sb.append(' ').append(CssClasses.CLASS_GCB_CLICKABLE);
         sb.append("\"");
         if (itemClickFn != null) {
             sb.append(" @click=\"${").append(itemClickFn).append("}\"");
@@ -196,23 +197,24 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
         sb.append(">");
 
         if (hasMedia) {
-            sb.append("<div class=\"gcb-media\">").append(mediaHtml).append("</div>");
-            sb.append("<div class=\"gcb-body\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_GCB_MEDIA).append("\">")
+                    .append(mediaHtml).append("</div>");
+            sb.append("<div class=\"").append(CssClasses.CLASS_GCB_BODY).append("\">");
         }
 
         for (RowDef row : rows) {
-            sb.append("<div class=\"gcb-row");
+            sb.append("<div class=\"").append(CssClasses.CLASS_GCB_ROW);
             if (row.alignClass != null) sb.append(' ').append(row.alignClass);
             sb.append("\">");
 
             if (!row.startFragments.isEmpty()) {
-                sb.append("<div class=\"gcb-start\">");
+                sb.append("<div class=\"").append(CssClasses.CLASS_GCB_START).append("\">");
                 row.startFragments.forEach(sb::append);
                 sb.append("</div>");
             }
 
             if (!row.endFragments.isEmpty()) {
-                sb.append("<div class=\"gcb-end\">");
+                sb.append("<div class=\"").append(CssClasses.CLASS_GCB_END).append("\">");
                 row.endFragments.forEach(sb::append);
                 sb.append("</div>");
             }
@@ -262,9 +264,9 @@ public class GenericGridCellLitRenderer<T> implements LitRendererBuilder.GridCel
 
         // ── Row alignment ────────────────────────────────────────────────────
 
-        @Override public RowBuilderImpl alignStart()  { rowDef.alignClass = "gcb-align-start";  return this; }
-        @Override public RowBuilderImpl alignEnd()    { rowDef.alignClass = "gcb-align-end";    return this; }
-        @Override public RowBuilderImpl alignCenter() { rowDef.alignClass = "gcb-align-center"; return this; }
+        @Override public RowBuilderImpl alignStart()  { rowDef.alignClass = CssClasses.CLASS_GCB_ALIGN_START;  return this; }
+        @Override public RowBuilderImpl alignEnd()    { rowDef.alignClass = CssClasses.CLASS_GCB_ALIGN_END;    return this; }
+        @Override public RowBuilderImpl alignCenter() { rowDef.alignClass = CssClasses.CLASS_GCB_ALIGN_CENTER; return this; }
 
         // ── Fragment generators ──────────────────────────────────────────────
 

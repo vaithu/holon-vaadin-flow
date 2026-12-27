@@ -47,7 +47,7 @@ saveButton.addClickListener(e -> designer.getDiagramXml()
         })));
 
 layout.add(designer);
-layout.expand(designer);   // the canvas needs a resolved height
+layout.setFlexGrow(designer);   // the canvas needs a resolved height
 ```
 
 `new BpmnDesigner()` with no argument starts a new, empty executable process.
@@ -169,9 +169,8 @@ fires `DiagramChangedEvent` like any other edit.
 **Lay the panel out as a flex row**, so the canvas *shrinks* beside it:
 
 ```java
-var row = new HorizontalLayout(designer, panel);
-row.setFlexGrow(1, designer);
-row.setFlexShrink(0, panel);
+var row = Components.layout(designer, panel).horizontal().flexGrow(designer).build();
+panel.addClassName(CssClasses.CLASS_FLEX_SHRINK_0);
 ```
 
 Do not absolutely position a panel *over* the canvas — see the attribution rules below.
@@ -217,8 +216,8 @@ These futures complete on a **non-UI thread**. To touch components from the resu
 bpmn-js measures its container, so the component needs a resolved, non-zero height:
 
 - call `setSizeFull()` (the constructor already does) or set an explicit height;
-- make sure **every ancestor** has a definite height — in a `VerticalLayout` that usually means
-  `expand(designer)`;
+- make sure **every ancestor** has a definite height — in a vertical `Layout` that usually means
+  growing the diagram with `layout.setFlexGrow(designer)`;
 - a zero-height container renders a blank canvas with no error.
 
 ---

@@ -308,7 +308,7 @@ Track when views are loaded and rendered.
 
 ```java
 @View("products")
-public class ProductListView extends Composite<VerticalLayout> {
+public class ProductListView extends Composite<Layout> {
     
     private final MeterRegistry meterRegistry;
     private final ProductService productService;
@@ -319,8 +319,9 @@ public class ProductListView extends Composite<VerticalLayout> {
     }
     
     @Override
-    protected VerticalLayout initContent() {
-        var layout = new VerticalLayout();
+    protected Layout initContent() {
+        var layout = LayoutBuilder.create().vertical().spacing().padding()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
         layout.add(createGrid());
         return layout;
     }

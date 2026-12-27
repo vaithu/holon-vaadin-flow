@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Carousel;
@@ -31,7 +32,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class CarouselDemoView extends Div {
 
     public CarouselDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Carousel");
 
@@ -169,7 +170,7 @@ public class CarouselDemoView extends Div {
      */
     private static Div slide(String label, int index) {
         Div card = new Div(new Span(label));
-        card.addClassName("demo-carousel-slide--" + ((index % 5) + 1));
+        card.addClassName(CssClasses.CLASS_DEMO_CAROUSEL_SLIDE + ((index % 5) + 1));
         return card;
     }
 }

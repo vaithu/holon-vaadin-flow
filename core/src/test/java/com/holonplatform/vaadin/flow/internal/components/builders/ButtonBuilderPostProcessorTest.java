@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.vaadin.flow.component.button.Button;
 import org.junit.jupiter.api.Test;
@@ -37,11 +38,11 @@ class ButtonBuilderPostProcessorTest {
                 .text("Test")
                 .withBuildPostProcessor(b -> {
                     callOrder.add("first");
-                    b.addClassName("class-a");
+                    b.addClassName(CssClasses.CLASS_CLASS_A);
                 })
                 .withBuildPostProcessor(b -> {
                     callOrder.add("second");
-                    b.addClassName("class-b");
+                    b.addClassName(CssClasses.CLASS_CLASS_B);
                 })
                 .withBuildPostProcessor(b -> callOrder.add("third"))
                 .build();
@@ -50,8 +51,8 @@ class ButtonBuilderPostProcessorTest {
         assertThat(callOrder).containsExactly("first", "second", "third");
 
         // All side-effects applied
-        assertThat(btn.hasClassName("class-a")).isTrue();
-        assertThat(btn.hasClassName("class-b")).isTrue();
+        assertThat(btn.hasClassName(CssClasses.CLASS_CLASS_A)).isTrue();
+        assertThat(btn.hasClassName(CssClasses.CLASS_CLASS_B)).isTrue();
     }
 
     @Test
@@ -70,13 +71,13 @@ class ButtonBuilderPostProcessorTest {
         Button btn = ButtonBuilder.create()
                 .text("Save")
                 .primary()
-                .withBuildPostProcessor(b -> b.addClassName("audit-tracked"))
+                .withBuildPostProcessor(b -> b.addClassName(CssClasses.CLASS_AUDIT_TRACKED))
                 .build();
 
         // Builder-set text still intact
         assertThat(btn.getText()).isEqualTo("Save");
         // Post-processor class applied
-        assertThat(btn.hasClassName("audit-tracked")).isTrue();
+        assertThat(btn.hasClassName(CssClasses.CLASS_AUDIT_TRACKED)).isTrue();
         // Primary variant added by builder is present (theme attribute contains 'primary')
         assertThat(btn.getElement().getAttribute("theme")).contains("primary");
     }

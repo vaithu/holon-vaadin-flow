@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -125,11 +126,11 @@ public class TestLocalTimeInput {
 	@Test
 	public void testStyles() {
 
-		Input<LocalTime> input = Input.localTime().styleName("test").build();
+		Input<LocalTime> input = Input.localTime().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.localTime().styleNames("test1", "test2").build();
+		input = Input.localTime().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

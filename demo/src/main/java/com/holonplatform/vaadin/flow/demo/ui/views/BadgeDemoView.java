@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.badge.Badge;
@@ -7,7 +8,8 @@ import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -18,7 +20,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class BadgeDemoView extends Div {
 
     public BadgeDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Badge");
 
@@ -44,8 +46,7 @@ public class BadgeDemoView extends Div {
     }
 
     private DemoExample colorsExample() {
-        var layout = new HorizontalLayout();
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create().horizontal().gap(Gap.MEDIUM).build();
         var normal = new Badge("Normal");
         var success = new Badge("Success");
         success.addThemeVariants(BadgeVariant.SUCCESS);
@@ -74,8 +75,7 @@ public class BadgeDemoView extends Div {
     }
 
     private DemoExample statusExample() {
-        var layout = new HorizontalLayout();
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create().horizontal().gap(Gap.MEDIUM).build();
         var success = new Badge("Success");
         success.addThemeVariants(BadgeVariant.SUCCESS, BadgeVariant.FILLED);
         var error = new Badge("Error");
@@ -90,8 +90,7 @@ public class BadgeDemoView extends Div {
     }
 
     private DemoExample smallExample() {
-        var layout = new HorizontalLayout();
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create().horizontal().gap(Gap.MEDIUM).build();
         var smallFilled = new Badge("Small Filled");
         smallFilled.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
         var smallContrast = new Badge("Small Contrast");

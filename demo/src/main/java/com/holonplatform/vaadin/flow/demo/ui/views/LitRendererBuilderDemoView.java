@@ -15,8 +15,10 @@
  */
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.CellStyle;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.DocumentRowBuilder.StatusType;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.ChipVariant;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.RowVariant;
@@ -185,7 +187,7 @@ public class LitRendererBuilderDemoView extends Div {
     // ── Constructor ──────────────────────────────────────────────────────────
 
     public LitRendererBuilderDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("LitRendererBuilder"));
         add(new Paragraph(
@@ -324,12 +326,12 @@ public class LitRendererBuilderDemoView extends Div {
                 .withProperty("company", Order::company)
                 .withProperty("po",      Order::poNumber)
                 .horizontalLayout(h -> h
-                        .theme("spacing")
-                        .style("align-items: center")
+                        .gap(Gap.MEDIUM)
+                        .className(CssClasses.CLASS_UI_CUSTOMER_NAME_RENDERER)
                         .avatar(a -> a.name("${item.company}"))
                         .div(d -> d
-                                .span(s -> s.className("li-po").text("${item.company}"))
-                                .span(s -> s.className("li-meta").text("${item.po}"))))
+                                .span(s -> s.className(CssClasses.CLASS_LI_PO).text("${item.company}"))
+                                .span(s -> s.className(CssClasses.CLASS_LI_META).text("${item.po}"))))
                 .build();
 
         var grid = new Grid<>(Order.class, false);
@@ -342,12 +344,12 @@ public class LitRendererBuilderDemoView extends Div {
                     .withProperty("company", Order::company)
                     .withProperty("po",      Order::poNumber)
                     .horizontalLayout(h -> h
-                        .theme("spacing")
-                        .style("align-items: center")
+                        .gap(Gap.MEDIUM)
+                        .className(CssClasses.CLASS_UI_CUSTOMER_NAME_RENDERER)
                         .avatar(a -> a.name("${item.company}"))
                         .div(d -> d
-                            .span(s -> s.className("li-po").text("${item.company}"))
-                            .span(s -> s.className("li-meta").text("${item.po}"))))
+                            .span(s -> s.className(CssClasses.CLASS_LI_PO).text("${item.company}"))
+                            .span(s -> s.className(CssClasses.CLASS_LI_META).text("${item.po}"))))
                     .build();
                 """);
     }
@@ -362,9 +364,10 @@ public class LitRendererBuilderDemoView extends Div {
                         com.vaadin.flow.component.notification.Notification.show(
                                 "Opening: " + order.poNumber()))
                 .horizontalLayout(h -> h
-                        .theme("spacing")
-                        .style("align-items: center; width: 100%; justify-content: space-between")
-                        .span(s -> s.className("li-po").text("${item.po}"))
+                        .gap(Gap.MEDIUM)
+                        .className(CssClasses.CLASS_UI_CUSTOMER_NAME_RENDERER + " "
+                                + CssClasses.CLASS_HOLON_TITLE_LAYOUT + " " + CssClasses.CLASS_UI_WIDTH_FULL)
+                        .span(s -> s.className(CssClasses.CLASS_LI_PO).text("${item.po}"))
                         .vaadinButton(b -> b
                                 .theme("small tertiary")
                                 .text("Open")
@@ -381,9 +384,10 @@ public class LitRendererBuilderDemoView extends Div {
                     .withProperty("po", Order::poNumber)
                     .withFunction("openOrder", (order, ignored) -> service.open(order))
                     .horizontalLayout(h -> h
-                        .theme("spacing")
-                        .style("align-items: center; width: 100%; justify-content: space-between")
-                        .span(s -> s.className("li-po").text("${item.po}"))
+                        .gap(Gap.MEDIUM)
+                        .className(CssClasses.CLASS_UI_CUSTOMER_NAME_RENDERER + " "
+                            + CssClasses.CLASS_HOLON_TITLE_LAYOUT + " " + CssClasses.CLASS_UI_WIDTH_FULL)
+                        .span(s -> s.className(CssClasses.CLASS_LI_PO).text("${item.po}"))
                         .vaadinButton(b -> b
                             .theme("small tertiary")
                             .text("Open")

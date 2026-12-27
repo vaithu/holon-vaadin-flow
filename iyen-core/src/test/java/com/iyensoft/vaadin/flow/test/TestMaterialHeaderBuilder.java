@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
@@ -55,13 +56,13 @@ class TestMaterialHeaderBuilder {
                 .build();
 
         assertTrue(export.getParent().isEmpty());
-        assertEquals(2, header.getOverflowMenu().getItems().size());
+        assertEquals(2, header.getOverflowEntries().size());
         assertEquals(1, header.getTrailingSlot().getComponentCount());
 
         header.setViewMode(ViewMode.DESKTOP);
         assertSame(header.getTrailingSlot(), export.getParent().orElseThrow());
         assertSame(header.getTrailingSlot(), review.getParent().orElseThrow());
-        assertTrue(header.getOverflowMenu().getItems().isEmpty());
+        assertTrue(header.getOverflowEntries().isEmpty());
         assertFalse(header.getOverflowButton().isVisible());
     }
 
@@ -75,7 +76,7 @@ class TestMaterialHeaderBuilder {
                 .build();
 
         assertTrue(only.getParent().isEmpty());
-        assertEquals(1, header.getOverflowMenu().getItems().size());
+        assertEquals(1, header.getOverflowEntries().size());
         assertSame(header.getTrailingSlot(), badge.getParent().orElseThrow());
     }
 
@@ -89,8 +90,7 @@ class TestMaterialHeaderBuilder {
                 .trailing(export)
                 .build();
 
-        SvgIcon copy = (SvgIcon) header.getOverflowMenu().getItems().get(0)
-                .getChildren().filter(SvgIcon.class::isInstance).findFirst().orElseThrow();
+        SvgIcon copy = (SvgIcon) header.getOverflowEntries().get(0).icon().get();
         assertNotSame(source, copy);
         assertEquals(source.getSrc(), copy.getSrc());
         assertEquals(source.getSymbol(), copy.getSymbol());
@@ -110,8 +110,7 @@ class TestMaterialHeaderBuilder {
                 .trailing(export, new Button("Review"))
                 .build();
 
-        MenuItem item = header.getOverflowMenu().getItems().get(0);
-        ComponentUtil.fireEvent(item, new ClickEvent<>(item, true, 0, 0, 0, 0, 1, 0, false, false, false, false));
+        header.getOverflowEntries().get(0).action().run();
         assertEquals(1, clicks.get());
     }
 
@@ -133,7 +132,7 @@ class TestMaterialHeaderBuilder {
                 .build();
 
         Component overflowButton = header.getTrailingSlot().getChildren().findFirst().orElseThrow();
-        assertTrue(overflowButton.getClassNames().contains("material-header__overflow"));
+        assertTrue(overflowButton.getClassNames().contains(CssClasses.CLASS_MATERIAL_HEADER_OVERFLOW));
         assertEquals(LocalizationProvider.localize("More actions", "material_header.more_actions_aria"),
                 overflowButton.getElement().getAttribute("aria-label"));
     }

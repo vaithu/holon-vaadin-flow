@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorBuilder;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorConfigurator;
@@ -38,13 +39,13 @@ class TestSeparator {
     @Test
     void separator_default_hasBaseClass() {
         Separator sep = new Separator();
-        assertTrue(sep.getClassNames().contains("separator"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR));
     }
 
     @Test
     void separator_default_hasHorizontalClass() {
         Separator sep = new Separator();
-        assertTrue(sep.getClassNames().contains("separator--horizontal"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_HORIZONTAL));
     }
 
     @Test
@@ -90,8 +91,8 @@ class TestSeparator {
         Separator sep = new Separator();
         sep.setOrientation(Separator.Orientation.VERTICAL);
 
-        assertTrue(sep.getClassNames().contains("separator--vertical"));
-        assertFalse(sep.getClassNames().contains("separator--horizontal"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
+        assertFalse(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_HORIZONTAL));
         assertEquals(Separator.Orientation.VERTICAL, sep.getOrientation());
     }
 
@@ -108,8 +109,8 @@ class TestSeparator {
         sep.setOrientation(Separator.Orientation.VERTICAL);
         sep.setOrientation(Separator.Orientation.HORIZONTAL);
 
-        assertTrue(sep.getClassNames().contains("separator--horizontal"));
-        assertFalse(sep.getClassNames().contains("separator--vertical"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_HORIZONTAL));
+        assertFalse(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
     }
 
     @Test
@@ -141,7 +142,7 @@ class TestSeparator {
     void separator_setDecorative_true_hasDecorativeClass() {
         Separator sep = new Separator();
         sep.setDecorative(true);
-        assertTrue(sep.getClassNames().contains("separator--decorative"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_DECORATIVE));
     }
 
     @Test
@@ -172,7 +173,7 @@ class TestSeparator {
         Separator sep = new Separator();
         sep.setDecorative(true);
         sep.setDecorative(false);
-        assertFalse(sep.getClassNames().contains("separator--decorative"));
+        assertFalse(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_DECORATIVE));
     }
 
     @Test
@@ -203,8 +204,8 @@ class TestSeparator {
         sep.setOrientation(Separator.Orientation.VERTICAL);
         sep.setDecorative(true);
 
-        assertTrue(sep.getClassNames().contains("separator--vertical"));
-        assertTrue(sep.getClassNames().contains("separator--decorative"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_DECORATIVE));
         assertEquals("none", sep.getElement().getAttribute("role"));
         assertNull(sep.getElement().getAttribute("aria-orientation"));
     }
@@ -243,8 +244,8 @@ class TestSeparator {
 
         assertEquals(Separator.Orientation.HORIZONTAL, sep.getOrientation());
         assertFalse(sep.isDecorative());
-        assertTrue(sep.getClassNames().contains("separator"));
-        assertTrue(sep.getClassNames().contains("separator--horizontal"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_HORIZONTAL));
         assertEquals("separator", sep.getElement().getAttribute("role"));
         assertEquals("horizontal", sep.getElement().getAttribute("aria-orientation"));
     }
@@ -256,7 +257,7 @@ class TestSeparator {
                 .build();
 
         assertEquals(Separator.Orientation.VERTICAL, sep.getOrientation());
-        assertTrue(sep.getClassNames().contains("separator--vertical"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
         assertEquals("vertical", sep.getElement().getAttribute("aria-orientation"));
     }
 
@@ -269,7 +270,7 @@ class TestSeparator {
         assertTrue(sep.isDecorative());
         assertEquals("none", sep.getElement().getAttribute("role"));
         assertEquals("true", sep.getElement().getAttribute("aria-hidden"));
-        assertTrue(sep.getClassNames().contains("separator--decorative"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_DECORATIVE));
     }
 
     @Test
@@ -300,9 +301,9 @@ class TestSeparator {
 
     @Test
     void builder_styleName_addsClass() {
-        Separator sep = Separator.builder().styleName("section-rule").build();
-        assertTrue(sep.getClassNames().contains("section-rule"));
-        assertTrue(sep.getClassNames().contains("separator"), "base class must remain");
+        Separator sep = Separator.builder().styleName(CssClasses.CLASS_SECTION_RULE).build();
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SECTION_RULE));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR), "base class must remain");
     }
 
     @Test

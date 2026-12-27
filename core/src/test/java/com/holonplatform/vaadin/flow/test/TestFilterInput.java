@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.StringProperty;
 import com.holonplatform.core.query.QueryFilter;
@@ -22,8 +23,9 @@ import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.internal.components.RangeInputField;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -222,9 +224,9 @@ public class TestFilterInput {
                 Input.number(Integer.class).build(),
                 Input.number(Integer.class).build());
 
-        assertTrue(field.getClassNames().contains("range-input-field"));
-        assertTrue(field.getFromInput().getComponent().getClassNames().contains("range-input-field-from"));
-        assertTrue(field.getToInput().getComponent().getClassNames().contains("range-input-field-to"));
+        assertTrue(field.getClassNames().contains(CssClasses.CLASS_RANGE_INPUT_FIELD));
+        assertTrue(field.getFromInput().getComponent().getClassNames().contains(CssClasses.CLASS_RANGE_INPUT_FIELD_FROM));
+        assertTrue(field.getToInput().getComponent().getClassNames().contains(CssClasses.CLASS_RANGE_INPUT_FIELD_TO));
 
         assertEquals("From", field.getFromInput().hasPlaceholder().map(p -> p.getPlaceholder()).orElse(null));
         assertEquals("To", field.getToInput().hasPlaceholder().map(p -> p.getPlaceholder()).orElse(null));
@@ -602,28 +604,31 @@ public class TestFilterInput {
 
     @Test
     public void testFilterInputForm_verticalLayout() {
-        FilterInputForm<VerticalLayout> form = FilterInputForm.verticalLayout()
+        FilterInputForm<Layout> form = FilterInputForm.verticalLayout()
                 .withFilter(NAME, FilterInput.string(NAME))
                 .build();
 
         assertNotNull(form);
-        assertInstanceOf(VerticalLayout.class, form.getComponent());
+        assertEquals(FlexDirection.COLUMN, form.getContent().getFlexDirection());
+        assertTrue(form.getContent().hasClassName(CssClasses.CLASS_PADDING_MEDIUM));
+        assertTrue(form.getContent().hasClassName(CssClasses.CLASS_UI_WIDTH_FULL));
+        assertFalse(form.getContent().hasClassName(Gap.MEDIUM.getRowGap().getClassName()));
     }
 
     @Test
     public void testFilterInputForm_horizontalLayout() {
-        FilterInputForm<HorizontalLayout> form = FilterInputForm.horizontalLayout()
+        FilterInputForm<Layout> form = FilterInputForm.horizontalLayout()
                 .withFilter(NAME, FilterInput.string(NAME))
                 .build();
 
         assertNotNull(form);
-        assertInstanceOf(HorizontalLayout.class, form.getComponent());
+        assertEquals(FlexDirection.ROW, form.getContent().getFlexDirection());
     }
 
     @Test
     public void testFilterInputForm_customBuilder() {
-        VerticalLayout customLayout = new VerticalLayout();
-        FilterInputForm<VerticalLayout> form = FilterInputForm.builder(customLayout)
+        Layout customLayout = LayoutBuilder.create().vertical().build();
+        FilterInputForm<Layout> form = FilterInputForm.builder(customLayout)
                 .withFilter(NAME, FilterInput.string(NAME))
                 .build();
 
@@ -666,20 +671,20 @@ public class TestFilterInput {
         FilterInput<String> nameFilter = FilterInput.string(NAME);
         FilterInput<Integer> ageFilter = FilterInput.number(AGE, Integer.class);
 
-        FilterInputForm<VerticalLayout> form = FilterInputForm.verticalLayout()
+        FilterInputForm<Layout> form = FilterInputForm.verticalLayout()
                 .withFilter(NAME, nameFilter)
                 .withFilter(AGE, ageFilter)
                 .build();
 
-        VerticalLayout layout = form.getContent();
+        Layout layout = form.getContent();
         // Both filter components should have been added to the layout
         assertEquals(2, layout.getComponentCount(),
-                "Both filter inputs should be composed onto the VerticalLayout");
+                "Both filter inputs should be composed onto the Layout");
     }
 
     @Test
     public void testFilterInputForm_withFilterPropertyOnly() {
-        FilterInputForm<VerticalLayout> form = FilterInputForm.verticalLayout()
+        FilterInputForm<Layout> form = FilterInputForm.verticalLayout()
                 .withFilter(NAME)
                 .withFilter(AGE)
                 .build();
@@ -823,7 +828,7 @@ public class TestFilterInput {
 
     @Test
     public void testComponentsInput_formBuilderWithCustomContent() {
-        VerticalLayout layout = new VerticalLayout();
+        Layout layout = LayoutBuilder.create().vertical().build();
         var form = PropertyViewForm.builder(layout, NAME).build();
         assertNotNull(form);
         assertSame(layout, form.getComponent());
@@ -833,14 +838,14 @@ public class TestFilterInput {
     public void testComponentsInput_formVerticalBuilder() {
         var form = PropertyViewForm.verticalLayout(NAME).build();
         assertNotNull(form);
-        assertInstanceOf(VerticalLayout.class, form.getComponent());
+        assertEquals(FlexDirection.COLUMN, ((Layout) form.getComponent()).getFlexDirection());
     }
 
     @Test
     public void testComponentsInput_formHorizontalBuilder() {
         var form = PropertyViewForm.horizontalLayout(NAME).build();
         assertNotNull(form);
-        assertInstanceOf(HorizontalLayout.class, form.getComponent());
+        assertEquals(FlexDirection.ROW, ((Layout) form.getComponent()).getFlexDirection());
     }
 }
 

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -43,7 +44,7 @@ public class EmptyDescription extends Div  {
      * @param text the description text
      */
     public EmptyDescription(String text) {
-        addClassName("empty__description");
+        addClassName(CssClasses.CLASS_EMPTY_DESCRIPTION);
         setText(text);
     }
 
@@ -54,7 +55,7 @@ public class EmptyDescription extends Div  {
      * @param localizable the localizable message
      */
     public EmptyDescription(Localizable localizable) {
-        addClassName("empty__description");
+        addClassName(CssClasses.CLASS_EMPTY_DESCRIPTION);
         setLocalizableText(localizable);
     }
 
@@ -64,7 +65,7 @@ public class EmptyDescription extends Div  {
      * @param components child components
      */
     public EmptyDescription(Component... components) {
-        addClassName("empty__description");
+        addClassName(CssClasses.CLASS_EMPTY_DESCRIPTION);
         add(components);
     }
 

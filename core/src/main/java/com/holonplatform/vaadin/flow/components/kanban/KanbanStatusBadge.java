@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.components.kanban;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.html.Span;
 
 import java.io.Serial;
@@ -45,11 +46,11 @@ public final class KanbanStatusBadge extends Span {
 
     // ── Variant constants (CSS modifier suffixes) ────────────────────────
 
-    public static final String COL_DEFAULT = "kanban-col-default";
-    public static final String COL_INFO    = "kanban-col-info";
-    public static final String COL_WARNING = "kanban-col-warning";
-    public static final String COL_SUCCESS = "kanban-col-success";
-    public static final String COL_ERROR   = "kanban-col-error";
+    public static final String COL_DEFAULT = CssClasses.CLASS_KANBAN_COL_DEFAULT;
+    public static final String COL_INFO    = CssClasses.CLASS_KANBAN_COL_INFO;
+    public static final String COL_WARNING = CssClasses.CLASS_KANBAN_COL_WARNING;
+    public static final String COL_SUCCESS = CssClasses.CLASS_KANBAN_COL_SUCCESS;
+    public static final String COL_ERROR   = CssClasses.CLASS_KANBAN_COL_ERROR;
 
     /**
      * Semantic variant — determines the tinted colour palette of the badge.
@@ -71,8 +72,8 @@ public final class KanbanStatusBadge extends Span {
 
     private KanbanStatusBadge(String text, Variant variant) {
         super(text);
-        addClassName("kanban-status-badge");
-        addClassName("kanban-status-badge--" + variant.name().toLowerCase());
+        addClassName(CssClasses.CLASS_KANBAN_STATUS_BADGE);
+        addClassName(CssClasses.CLASS_KANBAN_STATUS_BADGE_2 + variant.name().toLowerCase());
     }
 
     // ── Static factories ─────────────────────────────────────────────────

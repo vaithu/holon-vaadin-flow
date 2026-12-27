@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -64,19 +65,19 @@ public class StatusBadge extends Span {
         DEFAULT(null),
 
         /** Green — posted, reconciled, completed, active. */
-        SUCCESS("st-badge--success"),
+        SUCCESS(CssClasses.CLASS_ST_BADGE_SUCCESS),
 
         /** Amber — partial, pending, on hold, caution. */
-        WARNING("st-badge--warning"),
+        WARNING(CssClasses.CLASS_ST_BADGE_WARNING),
 
         /** Red — error, rejected, failed, cancelled. */
-        DANGER("st-badge--danger"),
+        DANGER(CssClasses.CLASS_ST_BADGE_DANGER),
 
         /** Blue — in progress, processing, draft, scheduled. */
-        INFO("st-badge--info"),
+        INFO(CssClasses.CLASS_ST_BADGE_INFO),
 
         /** Violet — quality check, under review, flagged. */
-        VIOLET("st-badge--violet");
+        VIOLET(CssClasses.CLASS_ST_BADGE_VIOLET);
 
         private final String cssClass;
 
@@ -117,7 +118,7 @@ public class StatusBadge extends Span {
         /** Default — 12 px font, 3 px vertical padding (compact). */
         SM(null),
         /** Medium — 13 px font, 4 px vertical padding (matches form row height). */
-        MD("st-badge--md");
+        MD(CssClasses.CLASS_ST_BADGE_MD);
 
         private final String cssClass;
 
@@ -158,7 +159,7 @@ public class StatusBadge extends Span {
      */
     public StatusBadge(String label, Variant variant, Size size) {
         super(label);
-        getClassNames().add("st-badge");
+        getClassNames().add(CssClasses.CLASS_ST_BADGE);
         applyVariant(variant);
         applySize(size);
     }

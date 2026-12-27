@@ -1,22 +1,23 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.TitleConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.html.H4;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
 
 public abstract class AbstractTitleConfigurator<C extends TitleConfigurator<C>>
-        extends AbstractComponentConfigurator<HorizontalLayout, C>
+        extends AbstractComponentConfigurator<Layout, C>
         implements TitleConfigurator<C> {
 
     private final H4 h4;
@@ -30,13 +31,13 @@ public abstract class AbstractTitleConfigurator<C extends TitleConfigurator<C>>
      *
      * @param component The component instance (not null)
      */
-    public AbstractTitleConfigurator(HorizontalLayout component) {
+    public AbstractTitleConfigurator(Layout component) {
         super(component);
         h4 = new H4();
         textConfigurator = new DefaultHasTextConfigurator(h4);
 
-        getComponent().setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-
+        getComponent().addClassName(CssClasses.CLASS_HOLON_TITLE_LAYOUT);
+        StyleSheetSupport.require(getComponent(), "utilities.css");
 
         getComponent().add(
                 h4

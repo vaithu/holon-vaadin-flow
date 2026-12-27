@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
@@ -137,7 +139,7 @@ public class MasterDetailLayoutDemo extends Div {
         private Div createContentArea() {
 
             if (contentArea == null) {
-                contentArea = Components.div().styleName("tab-container").build();
+                contentArea = Components.div().styleName(CssClasses.CLASS_TAB_CONTAINER).build();
             }
 
             return contentArea;

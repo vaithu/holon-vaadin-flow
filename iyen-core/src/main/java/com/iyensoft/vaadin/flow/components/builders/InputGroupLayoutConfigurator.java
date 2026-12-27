@@ -35,7 +35,8 @@ import com.vaadin.flow.component.Component;
  * {@link HasSizeConfigurator}, {@link HasStyleConfigurator} and {@link HasEnabledConfigurator}.</p>
  *
  * <p>Named <em>InputGroupLayout</em> to avoid collision with the existing
- * {@link InputGroupConfigurator}, which configures property-bound form input groups.</p>
+ * {@link com.holonplatform.vaadin.flow.components.builders.InputGroupConfigurator}, which configures
+ * property-bound form input groups.</p>
  *
  * @param <C> Concrete configurator type (for fluent chaining)
  *

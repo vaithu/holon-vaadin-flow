@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import org.junit.jupiter.api.Test;
 
@@ -16,11 +17,11 @@ class HeroStripTest {
                 .cell(cell -> cell.header("Reserved").content("1"))
                 .cell(cell -> cell.header("Inspection").content("1")).build();
         var metrics = findNestedChildren(strip, com.vaadin.flow.component.html.Div.class).stream()
-                .filter(component -> component.hasClassName("hstrip__metrics")).findFirst().orElseThrow();
-        assertThat(strip.hasClassName("hstrip--summary")).isTrue();
+                .filter(component -> component.hasClassName(CssClasses.CLASS_HSTRIP_METRICS)).findFirst().orElseThrow();
+        assertThat(strip.hasClassName(CssClasses.CLASS_HSTRIP_SUMMARY)).isTrue();
         assertThat(metrics.getStyle().get("--hstrip-metric-columns")).isEqualTo("3");
         strip.setSummary(false);
-        assertThat(strip.hasClassName("hstrip--summary")).isFalse();
+        assertThat(strip.hasClassName(CssClasses.CLASS_HSTRIP_SUMMARY)).isFalse();
     }
 
     @Test
@@ -31,9 +32,9 @@ class HeroStripTest {
                 .cell(cell -> cell.header("Purity").content("18"))
                 .cell(cell -> cell.header("Stock").content("5")).build();
         var metrics = findNestedChildren(strip, com.vaadin.flow.component.html.Div.class).stream()
-                .filter(component -> component.hasClassName("hstrip__metrics")).findFirst().orElseThrow();
+                .filter(component -> component.hasClassName(CssClasses.CLASS_HSTRIP_METRICS)).findFirst().orElseThrow();
         assertThat(metrics.getStyle().get("--hstrip-metric-columns")).isEqualTo("3");
-        assertThat(metrics.getStyle().get("grid-template-columns")).isEqualTo("repeat(4, 1fr)");
+        assertThat(metrics.getStyle().get("--hstrip-grid-template-columns")).isEqualTo("repeat(4, 1fr)");
     }
 
 

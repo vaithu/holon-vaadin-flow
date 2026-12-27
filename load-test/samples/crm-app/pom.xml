@@ -16,6 +16,12 @@
 
 	<dependencies>
 		<dependency>
+			<!-- Provides the token-based Layout and LayoutBuilder used by the views. -->
+			<groupId>com.holon-platform.vaadin</groupId>
+			<artifactId>holon-vaadin-flow</artifactId>
+			<version>12.0.1-SNAPSHOT</version>
+		</dependency>
+		<dependency>
 			<groupId>com.vaadin</groupId>
 			<artifactId>vaadin-spring-boot-starter</artifactId>
 		</dependency>
@@ -107,6 +113,7 @@
 					<systemPropertyVariables>
 						<loadtest.harDir>${loadtest.harDir}</loadtest.harDir>
 						<loadtest.baseUrl>${loadtest.baseUrl}</loadtest.baseUrl>
+						<loadtest.managementUrl>${loadtest.managementUrl}</loadtest.managementUrl>
 						<loadtest.browserChannel>${loadtest.browserChannel}</loadtest.browserChannel>
 					</systemPropertyVariables>
 				</configuration>
@@ -126,6 +133,7 @@
 		<skipScenarios>true</skipScenarios>
 		<loadtest.harDir></loadtest.harDir>
 		<loadtest.baseUrl>http://localhost:8080</loadtest.baseUrl>
+		<loadtest.managementUrl>http://localhost:8082</loadtest.managementUrl>
 		<loadtest.browserChannel>msedge</loadtest.browserChannel>
 	</properties>
 </project>

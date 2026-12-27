@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
@@ -56,15 +57,15 @@ public class LivePreviewCard extends Div {
 
     // ── BEM class constants ───────────────────────────────────────────────
 
-    private static final String CSS_ROOT     = "lpc";
-    private static final String CSS_EYEBROW  = "lpc__eyebrow";
-    private static final String CSS_TITLE    = "lpc__title";
-    private static final String CSS_ACCENT   = "lpc__title-accent";
-    private static final String CSS_SUBTITLE = "lpc__subtitle";
-    private static final String CSS_STATS    = "lpc__stats";
-    static final String CSS_STAT             = "lpc__stat";
-    static final String CSS_STAT_LBL         = "lpc__stat-label";
-    static final String CSS_STAT_VAL         = "lpc__stat-value";
+    private static final String CSS_ROOT     = CssClasses.CLASS_LPC;
+    private static final String CSS_EYEBROW  = CssClasses.CLASS_LPC_EYEBROW;
+    private static final String CSS_TITLE    = CssClasses.CLASS_LPC_TITLE;
+    private static final String CSS_ACCENT   = CssClasses.CLASS_LPC_TITLE_ACCENT;
+    private static final String CSS_SUBTITLE = CssClasses.CLASS_LPC_SUBTITLE;
+    private static final String CSS_STATS    = CssClasses.CLASS_LPC_STATS;
+    static final String CSS_STAT             = CssClasses.CLASS_LPC_STAT;
+    static final String CSS_STAT_LBL         = CssClasses.CLASS_LPC_STAT_LABEL;
+    static final String CSS_STAT_VAL         = CssClasses.CLASS_LPC_STAT_VALUE;
 
     // ── DOM structure ─────────────────────────────────────────────────────
 
@@ -229,13 +230,13 @@ public class LivePreviewCard extends Div {
         NORMAL(null),
 
         /** Amber/yellow value text — draft, pending, on hold. */
-        WARNING("lpc__stat--warn"),
+        WARNING(CssClasses.CLASS_LPC_STAT_WARN),
 
         /** Green value text — active, confirmed, completed. */
-        SUCCESS("lpc__stat--ok"),
+        SUCCESS(CssClasses.CLASS_LPC_STAT_OK),
 
         /** Red value text — error, rejected, failed. */
-        DANGER("lpc__stat--err");
+        DANGER(CssClasses.CLASS_LPC_STAT_ERR);
 
         private final String cssClass;
 

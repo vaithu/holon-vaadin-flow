@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components.utils;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.holonplatform.vaadin.flow.components.*;
@@ -7,6 +8,7 @@ import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
@@ -40,8 +42,10 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -96,7 +100,7 @@ public class UIUtils {
      * @return the created {@link Div}
      */
     public static Div div(String className, com.vaadin.flow.component.Component... children) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         final Div div = new Div(children);
         if (className != null && !className.isEmpty()) {
             div.addClassName(className);
@@ -106,29 +110,30 @@ public class UIUtils {
 
     public static final String IMG_PATH = "images/";
     public static final String MIN_DESKTOP_WIDTH = "700px";
-    public static final String MARGIN_RIGHT = "margin-right";
+    public static final String MARGIN_RIGHT = CssClasses.CLASS_MARGIN_RIGHT;
     public static final String AUTO = "auto";
     public static final int MIN_DESKTOP_COLUMNS = 4;
-    public static final String LEFT_SMALL_PADDING = "padding-h-small";
-    public static final String RIGHT_SMALL_PADDING = "padding-end-small";
-    public static final String CARD = "card";
-    public static final String CONTAINER = "container";
+    public static final String LEFT_SMALL_PADDING = CssClasses.CLASS_PADDING_H_SMALL;
+    public static final String RIGHT_SMALL_PADDING = CssClasses.CLASS_PADDING_END_SMALL;
+    public static final String CARD = CssClasses.CLASS_CARD_2;
+    public static final String CONTAINER = CssClasses.CLASS_CONTAINER;
 
     public static final String DISCARD_MESSAGE = "There are unsaved modifications to the %s. Discard changes?";
     public static final String DELETE_MESSAGE = "Are you sure you want to delete the selected %s? This action cannot be undone.";
 
     public static final String CUSTOM_COMBOBOX_ITEMS = """
-            <div style="display: flex;">
-            <vaadin-avatar style="height: var(--app-size-m); margin-right: var(--app-space-s);"
+            <div class="%s">
+            <vaadin-avatar class="%s"
             name= ${item.primaryName}>
             </vaadin-avatar>
             <div>
             ${item.primaryName}
-            <div style="font-size: var(--app-font-size-s); color: var(--app-secondary-text-color);">
+            <div class="%s">
             ${item.secondaryName}
             </div>
             </div>
-            """;
+            """.formatted(CssClasses.CLASS_UI_COMBOBOX_ITEM, CssClasses.CLASS_UI_COMBOBOX_ITEM_AVATAR,
+            CssClasses.CLASS_UI_COMBOBOX_ITEM_SECONDARY);
 
     /**
      * Returns a {@link NumberFormat} for currency in the current UI locale.
@@ -174,9 +179,8 @@ public class UIUtils {
     }
 
     public static String[] getTitleStyles() {
-        return new String[]{"color-text-primary", "padding-small",
-                "border-bottom",
-                "border-color-contrast-10"};
+        return new String[]{CssClasses.CLASS_COLOR_TEXT_PRIMARY, CssClasses.CLASS_PADDING_SMALL,
+                CssClasses.CLASS_BORDER_BOTTOM, CssClasses.CLASS_BORDER_COLOR_CONTRAST_10};
     }
 
     public static Component[] toComponents(HasComponent[] components) {
@@ -226,12 +230,12 @@ public class UIUtils {
                                                         Consumer<String> filterChangeConsumer,
                                                         int valueChangeTimeout) {
         NativeLabel label = new NativeLabel(labelText);
-        label.addClassNames("filter-header__label");
+        label.addClassNames(CssClasses.CLASS_FILTER_HEADER_LABEL);
 
         TextField textField = textFieldFilter(filterChangeConsumer, valueChangeTimeout);
-        VerticalLayout layout = new VerticalLayout(label, textField);
+        textField.setAriaLabel(labelText);
+        Layout layout = LayoutBuilder.create(label, textField).vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(Gap.XSMALL).padding().build();
         textField.addThemeVariants(TextFieldVariant.SMALL);
-        layout.getThemeList().add("spacing-xs");
 
         return layout;
     }
@@ -248,8 +252,8 @@ public class UIUtils {
             textField.setValueChangeMode(ValueChangeMode.EAGER);
         }
         textField.setClearButtonVisible(true);
-        textField.addClassName("filter-header__field");
-        textField.setWidthFull();
+        textField.addClassName(CssClasses.CLASS_FILTER_HEADER_FIELD);
+        textField.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
         textField.addValueChangeListener(e -> filterChangeConsumer.accept(e.getValue()));
         return textField;
     }
@@ -263,17 +267,17 @@ public class UIUtils {
     }
 
     public static String[] titleStyles() {
-        return new String[]{"color-text-primary", "padding-small"};
+        return new String[]{CssClasses.CLASS_COLOR_TEXT_PRIMARY, CssClasses.CLASS_PADDING_SMALL};
     }
 
     public static String[] borderStyles() {
-        return new String[]{"border-bottom", "border-color-contrast-10"};
+        return new String[]{CssClasses.CLASS_BORDER_BOTTOM, CssClasses.CLASS_BORDER_COLOR_CONTRAST_10};
     }
 
     public static Span createDaySpan() {
         StyleSheetSupport.require("utilities.css");
         Span daySpan = new Span();
-        daySpan.addClassName("day-span");
+        daySpan.addClassName(CssClasses.CLASS_DAY_SPAN);
         return daySpan;
     }
 
@@ -281,7 +285,7 @@ public class UIUtils {
         StyleSheetSupport.require("utilities.css");
         final Locale locale = attachEvent.getUI().getLocale();
         Button changeLanguage = ButtonBuilder.create()
-                .styleName("btn-change-language")
+                .styleName(CssClasses.CLASS_BTN_CHANGE_LANGUAGE)
                 .withClickListener(e ->
                         VaadinService.getCurrentResponse().addCookie(new Cookie("locale", locale.toLanguageTag())))
                 .build();
@@ -293,36 +297,24 @@ public class UIUtils {
         StyleSheetSupport.require("utilities.css");
         Image image;
         if (ui.getLocale() != null) {
-            image = new Image("icons/finnish.png", "Finnish");
-            changeLanguage.setAriaLabel("Switch to English");
+            image = new Image("icons/finnish.png", LocalizationProvider.localize("Finnish", "utils.finnish_language"));
+            changeLanguage.setAriaLabel(LocalizationProvider.localize("Switch to English", "utils.switch_to_english"));
         } else {
-            image = new Image("icons/english.png", "English");
-            changeLanguage.setAriaLabel("Switch to Finnish");
+            image = new Image("icons/english.png", LocalizationProvider.localize("English", "utils.english_language"));
+            changeLanguage.setAriaLabel(LocalizationProvider.localize("Switch to Finnish", "utils.switch_to_finnish"));
         }
-        image.setHeightFull();
+        image.addClassName(CssClasses.CLASS_UI_HEIGHT_FULL);
         final Span icon = new Span();
         icon.add(image);
         icon.addClassNames(
-                "align-items-center",
-                "border-radius-large",
-                "display-flex",
-                "icon-size-medium",
-                "justify-content-center",
-                "overflow-hidden"
+                CssClasses.CLASS_ALIGN_ITEMS_CENTER,
+                CssClasses.CLASS_BORDER_RADIUS_LARGE,
+                CssClasses.CLASS_DISPLAY_FLEX,
+                CssClasses.CLASS_ICON_SIZE_MEDIUM,
+                CssClasses.CLASS_JUSTIFY_CONTENT_CENTER,
+                CssClasses.CLASS_OVERFLOW_HIDDEN
         );
         changeLanguage.setIcon(icon);
-    }
-
-    public static void addChildIfNotExists(VerticalLayout parent, Component child) {
-        if (parent.getChildren().noneMatch(Predicate.isEqual(child))) {
-            parent.add(child);
-        }
-    }
-
-    public static void addChildIfNotExists(HorizontalLayout parent, Component child) {
-        if (parent.getChildren().noneMatch(Predicate.isEqual(child))) {
-            parent.add(child);
-        }
     }
 
     public static void addChildIfNotExists(Div parent, Component child) {
@@ -351,21 +343,19 @@ public class UIUtils {
                 .propertyValues().noneMatch(PropertyBox.PropertyValue::hasValue);
     }
 
-    public static void clearContainer(VerticalLayout container) {
-        container.removeAll();
-    }
-
     public static void clearContainer(Div container) {
         container.removeAll();
     }
 
-    public static void handleNoValuesFound(VerticalLayout container) {
-        container.setSizeFull();
+    public static void handleNoValuesFound(Div container) {
+        StyleSheetSupport.require(container, "utilities.css");
+        container.addClassName(CssClasses.CLASS_UI_SIZE_FULL);
         container.add(createImage("no-values-found.png", "No values found"));
     }
 
-    public static void handleNoRecordsFound(VerticalLayout container) {
-        container.setSizeFull();
+    public static void handleNoRecordsFound(Div container) {
+        StyleSheetSupport.require(container, "utilities.css");
+        container.addClassName(CssClasses.CLASS_UI_SIZE_FULL);
         container.add(createNoRecordsFoundImage());
     }
 
@@ -418,16 +408,10 @@ public class UIUtils {
     );
 
     public static Anchor createAnchor(String href, String text) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         Anchor anchor = new Anchor(href, text);
-
-        anchor.getStyle()
-                .setTextDecoration("underline")
-                .set("margin-block-start", "1em")
-                .set("margin-block-end", "1em");
-
-        anchor.addClassNames("line-height-small", "margin-bottom-none", "display-block");
-        anchor.addClassNames("font-weight-semibold");
+        anchor.addClassNames(CssClasses.CLASS_UI_DEFAULT_ANCHOR, CssClasses.CLASS_LINE_HEIGHT_SMALL, CssClasses.CLASS_DISPLAY_BLOCK);
+        anchor.addClassNames(CssClasses.CLASS_FONT_WEIGHT_SEMIBOLD);
 
         return anchor;
     }
@@ -543,7 +527,7 @@ public class UIUtils {
     public static H3 createUnitsLabel(int units) {
         StyleSheetSupport.require("utilities.css");
         H3 label = new H3(formatUnits(units));
-        label.addClassName("font-weight-thin");
+        label.addClassName(CssClasses.CLASS_FONT_WEIGHT_THIN);
 //        CSSUtils.FontFamily.MONOSPACE
         return label;
     }
@@ -702,14 +686,17 @@ public class UIUtils {
     public static void setLineHeight(String value,
                                      Component... components) {
         for (Component component : components) {
-            component.getElement().getStyle().set("line-height",
-                    value);
+            StyleSheetSupport.require(component, "utilities.css");
+            component.addClassName(CssClasses.CLASS_UI_DYNAMIC_LINE_HEIGHT);
+            component.getElement().getStyle().set("--ui-line-height", value);
         }
     }
 
     public static void setMaxWidth(String value, Component... components) {
         for (Component component : components) {
-            component.getElement().getStyle().set("max-width", value);
+            StyleSheetSupport.require(component, "utilities.css");
+            component.addClassName(CssClasses.CLASS_UI_DYNAMIC_MAX_WIDTH);
+            component.getElement().getStyle().set("--ui-max-width", value);
         }
     }
 
@@ -726,32 +713,32 @@ public class UIUtils {
     }
 
     public static Div createWrapper() {
-        final var wrapper = UIUtils.div("margin-h-auto");
-        wrapper.setWidthFull();
-        wrapper.setMaxWidth("1024px");
+        final var wrapper = UIUtils.div(CssClasses.CLASS_MARGIN_H_AUTO);
+        StyleSheetSupport.require(wrapper, "utilities.css");
+        wrapper.addClassName(CssClasses.CLASS_UI_WRAPPER);
         return wrapper;
     }
 
     public static Div createCard(Component... components) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
-        final var div = UIUtils.div("card", components);
+        StyleSheetSupport.require("layout.css", "utilities.css");
+        final var div = UIUtils.div(CssClasses.CLASS_CARD_2, components);
         return div;
     }
 
     /*private static FlexLayout createCard(Component... components) {
         FlexLayout layout = new FlexLayout();
         layout.setFlexDirection(FlexLayout.FlexDirection.COLUMN);
-        layout.addClassName("card");
-        layout.addClassName("gap-m");
+        layout.addClassName(CssClasses.CLASS_CARD_2);
+        layout.addClassName(CssClasses.CLASS_GAP_M);
         layout.content(components);
         return layout;
     }*/
     public static FlexLayout createCard(String heading, Component... components) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         FlexLayout layout = new FlexLayout();
         layout.setFlexDirection(FlexLayout.FlexDirection.COLUMN);
-        layout.addClassName("card");
-        layout.addClassName("gap-m");
+        layout.addClassName(CssClasses.CLASS_CARD_2);
+        layout.addClassName(CssClasses.CLASS_GAP_M);
         if (!heading.isEmpty()) {
             layout.add(new H3(heading));
         }
@@ -760,10 +747,10 @@ public class UIUtils {
     }
 
     public static FlexLayout createCard(String heading, String classnames, Component... components) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         FlexLayout layout = new FlexLayout();
         layout.setFlexDirection(FlexLayout.FlexDirection.COLUMN);
-        layout.addClassName("card");
+        layout.addClassName(CssClasses.CLASS_CARD_2);
         layout.addClassName(classnames);
         if (!heading.isEmpty()) {
             layout.add(new H3(heading));
@@ -797,9 +784,9 @@ public class UIUtils {
     }
 
     public static Div createWrapDiv(Component... components) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         Div wrapDiv = new Div(components);
-        wrapDiv.addClassNames("flex", "flex-wrap", "margin-top-medium", "padding-start-small");
+        wrapDiv.addClassNames(CssClasses.CLASS_FLEX, CssClasses.CLASS_FLEX_WRAP, CssClasses.CLASS_MARGIN_TOP_MEDIUM, CssClasses.CLASS_PADDING_START_SMALL);
         return wrapDiv;
     }
 
@@ -817,8 +804,7 @@ public class UIUtils {
 
     public static Component createSectionHeader(String title) {
         StyleSheetSupport.require("utilities.css");
-        H2 header = LabelBuilder.h2().text(title).build();
-        header.addClassNames("font-size-medium", "margin-none");
+        H2 header = LabelBuilder.h2().text(title).styleNames(CssClasses.CLASS_FONT_SIZE_MEDIUM, CssClasses.CLASS_MARGIN_NONE).build();
         return header;
     }
 
@@ -872,7 +858,9 @@ public class UIUtils {
 
     public static void setWidth(String value, Component... components) {
         for (Component component : components) {
-            component.getElement().getStyle().set("width", value);
+            StyleSheetSupport.require(component, "utilities.css");
+            component.addClassName(CssClasses.CLASS_UI_DYNAMIC_WIDTH);
+            component.getElement().getStyle().set("--ui-width", value);
         }
     }
 
@@ -888,7 +876,9 @@ public class UIUtils {
 
     public static Div addDummyDiv(String size) {
         Div dummyDiv = new Div();
-        dummyDiv.setHeight(size);
+        StyleSheetSupport.require(dummyDiv, "utilities.css");
+        dummyDiv.addClassName(CssClasses.CLASS_UI_DYNAMIC_HEIGHT);
+        dummyDiv.getStyle().set("--ui-height", size);
         return dummyDiv;
     }
 
@@ -931,17 +921,17 @@ public class UIUtils {
 
     public static void createReadOnlyTextArea(TextArea textArea) {
         StyleSheetSupport.require("utilities.css");
-        textArea.addClassNames("color-text-disabled", "border-color-contrast-10",
-                "color-bg-contrast-5");
-        textArea.setSizeFull();
+        textArea.addClassNames(CssClasses.CLASS_COLOR_TEXT_DISABLED, CssClasses.CLASS_BORDER_COLOR_CONTRAST,
+                CssClasses.CLASS_COLOR_BG_CONTRAST);
+        textArea.addClassName(CssClasses.CLASS_UI_SIZE_FULL);
     }
 
     public static TextArea createReadOnlyTextArea() {
         StyleSheetSupport.require("utilities.css");
         TextArea textArea = new TextArea();
-        textArea.setWidthFull();
-        textArea.addClassNames("color-text-disabled", "border-color-contrast-10",
-                "color-bg-contrast-5");
+        textArea.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
+        textArea.addClassNames(CssClasses.CLASS_COLOR_TEXT_DISABLED, CssClasses.CLASS_BORDER_COLOR_CONTRAST,
+                CssClasses.CLASS_COLOR_BG_CONTRAST);
         return textArea;
     }
 
@@ -953,13 +943,13 @@ public class UIUtils {
 
     public static Component mobileViewHeader(String column1, String column2) {
         Span startLabel = new Span(column1);
-        startLabel.addClassName("mobile-grid-header-start");
+        startLabel.addClassName(CssClasses.CLASS_MOBILE_GRID_HEADER_START);
         Span endLabel = new Span(column2);
-        endLabel.addClassName("mobile-grid-header-end");
+        endLabel.addClassName(CssClasses.CLASS_MOBILE_GRID_HEADER_END);
 
         return Components.layout().horizontal()
                 .add(startLabel)
-                .styleName("mobile-grid-header")
+                .styleName(CssClasses.CLASS_MOBILE_GRID_HEADER)
                 .add(endLabel)
                 .build();
 
@@ -1038,10 +1028,8 @@ public class UIUtils {
     }
 
     public static void trimPadding(Grid<?> grid) {
-        // Tip: Grid uses these values for padding, lets set them smaller value
-        // so that editor will look nicer.
-        grid.getStyle().set("--app-space-xs", "1px");
-        grid.getStyle().set("--app-space-m", "1px");
+        StyleSheetSupport.require(grid, "utilities.css");
+        grid.addClassName(CssClasses.CLASS_UI_GRID_COMPACT_SPACING);
     }
 
     public static MenuBar createMenuToggle(Map<Grid.Column<?>, String> toggleableColumns) {
@@ -1083,9 +1071,9 @@ public class UIUtils {
         DataProvider<?, ?> dataProvider = grid.getDataProvider();
         DataProviderListener<?> listener = dataChangeEvent -> {
             if (dataProvider.size(new Query<>()) == 0) {
-                noDataWarningMsg.addClassName("hidden");
+                noDataWarningMsg.addClassName(CssClasses.CLASS_HIDDEN);
             } else {
-                noDataWarningMsg.removeClassName("hidden");
+                noDataWarningMsg.removeClassName(CssClasses.CLASS_HIDDEN);
             }
         };
 
@@ -1166,20 +1154,20 @@ public class UIUtils {
 
     public static void useLocale(Grid<?> grid, Locale locale) {
         grid.removeAllColumns();
-        grid.addColumn(value -> value).setHeader("Unformatted number");
+        grid.addColumn(value -> value)
+                .setHeader(LocalizationProvider.localize("Unformatted number", "utils.unformatted_number"));
         grid.addColumn(new NumberRenderer<>(item -> (Number) item, NumberFormat.getNumberInstance(locale)))
-                .setHeader("Formatted number");
+                .setHeader(LocalizationProvider.localize("Formatted number", "utils.formatted_number"));
     }
 
     public static Component createWidget(String title, Double accountBalance) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         LucideIcon icon = LucideIcon.BANKNOTE;
         String prefix = " ";
         String theme = "badge";
 
-        H2 welcomeText = LabelBuilder.h2().text(title).build();
-        welcomeText.addClassNames("font-weight-normal", "margin-none",
-                "color-text-secondary", "font-size-medium");
+        H2 welcomeText = LabelBuilder.h2().text(title).styleNames(CssClasses.CLASS_FONT_WEIGHT_NORMAL, CssClasses.CLASS_MARGIN_NONE,
+                CssClasses.CLASS_COLOR_TEXT_SECONDARY, CssClasses.CLASS_FONT_SIZE_MEDIUM).build();
 
         Span accountBalanceSpan = new Span(LocalizationProvider.localize("Account Balance", "utils.account_balance"));
 
@@ -1188,58 +1176,49 @@ public class UIUtils {
         }
 
         com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-        i.addClassNames("box-border", "padding-xsmall");
+        i.addClassNames(CssClasses.CLASS_BOX_BORDER, CssClasses.CLASS_PADDING_XSMALL);
 
         String balance = currencyFormat().format(accountBalance);
         Span badge = new Span();
         badge.add(i, new Span(prefix + balance));
         badge.getElement().getThemeList().add(theme);
 
-        VerticalLayout layout = new VerticalLayout(welcomeText, accountBalanceSpan, badge);
-        layout.addClassName("padding-large");
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        Layout layout = LayoutBuilder.create(welcomeText, accountBalanceSpan, badge).vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
+        layout.addClassName(CssClasses.CLASS_UI_WIDGET_LAYOUT);
         return layout;
     }
 
     public static Component createWidget(String title, String value, Integer year) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
 
-        H2 titleText = LabelBuilder.h2().text(title).build();
-        titleText.addClassNames("font-weight-normal", "margin-none",
-                "color-text-secondary", "font-size-medium");
+        H2 titleText = LabelBuilder.h2().text(title).styleNames(CssClasses.CLASS_FONT_WEIGHT_NORMAL, CssClasses.CLASS_MARGIN_NONE,
+                CssClasses.CLASS_COLOR_TEXT_SECONDARY, CssClasses.CLASS_FONT_SIZE_MEDIUM).build();
 
         Span valueSpan = new Span(value);
-        valueSpan.addClassNames("font-weight-semibold", "font-size-xxxlarge");
+        valueSpan.addClassNames(CssClasses.CLASS_FONT_WEIGHT_SEMIBOLD, CssClasses.CLASS_FONT_SIZE_XXXLARGE);
 
         String theme = "badge";
         Span badge = new Span(year.toString());
         badge.getElement().getThemeList().add(theme);
 
-        VerticalLayout layout = new VerticalLayout(titleText, valueSpan, badge);
-        layout.addClassName("padding-large");
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        Layout layout = LayoutBuilder.create(titleText, valueSpan, badge).vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
+        layout.addClassName(CssClasses.CLASS_UI_WIDGET_LAYOUT);
         return layout;
     }
 
-    public static HorizontalLayout createHeader(String title, String subtitle) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
-        H2 h2 = LabelBuilder.h2().text(title).build();
-        h2.addClassNames("font-size-xlarge", "margin-none");
+    public static Layout createHeader(String title, String subtitle) {
+        StyleSheetSupport.require("layout.css", "utilities.css");
+        H2 h2 = LabelBuilder.h2().text(title).styleNames(CssClasses.CLASS_FONT_SIZE_XLARGE, CssClasses.CLASS_MARGIN_NONE).build();
 
         Span span = new Span(subtitle);
-        span.addClassNames("color-text-secondary", "font-size-xsmall");
+        span.addClassNames(CssClasses.CLASS_COLOR_TEXT_SECONDARY, CssClasses.CLASS_FONT_SIZE_XSMALL);
         span.getElement().getThemeList().add("badge");
 
-        VerticalLayout column = new VerticalLayout(h2, span);
-        column.setPadding(false);
-        column.setSpacing(false);
+        Layout column = LayoutBuilder.create(h2, span).vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
+        column.addClassName(CssClasses.CLASS_UI_HEADER_COLUMN);
 
-        HorizontalLayout header = new HorizontalLayout(column);
-        header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        header.setSpacing(false);
-        header.setWidthFull();
+        Layout header = LayoutBuilder.create(column).horizontal().build();
+        header.addClassNames(CssClasses.CLASS_UI_HEADER_LAYOUT, CssClasses.CLASS_UI_WIDTH_FULL);
         return header;
     }
 
@@ -1307,27 +1286,27 @@ public class UIUtils {
      * @return The filter text field
      */
     public static Component createTextFieldFilterHeader(Consumer<String> filterChangeConsumer) {
-        return textFieldFilter(filterChangeConsumer, DEFAULT_FILTER_VALUE_CHANGE_TIMEOUT);
+        TextField textField = textFieldFilter(filterChangeConsumer, DEFAULT_FILTER_VALUE_CHANGE_TIMEOUT);
+        textField.setAriaLabel(LocalizationProvider.localize("Search", "utils.search_aria"));
+        return textField;
     }
 
     public static LitRenderer<String> customerNameRenederer(Supplier<String> name) {
-        return LitRenderer.<String>of("""
-                <vaadin-horizontal-layout style="align-items: center;" theme="spacing">
+        return LitRendererBuilder.<String>create()
+                .html("""
+                <vaadin-horizontal-layout class="%s" theme="spacing">
                   <vaadin-avatar name="${item.fullName}"></vaadin-avatar>
                   <span> ${item.fullName} </span>
                 </vaadin-horizontal-layout>
-                """)
-                .withProperty("fullName", s -> name.get());
+                """.formatted(CssClasses.CLASS_UI_CUSTOMER_NAME_RENDERER))
+                .withProperty("fullName", s -> name.get())
+                .build();
     }
 
-    public static void addComponentAsLastAndAlignToRight(VerticalLayout layout, Component component) {
+    public static void addComponentAsLastAndAlignToRight(Layout layout, Component component) {
         layout.addComponentAtIndex(layout.getComponentCount(), component);
-        component.getElement().getStyle().set("margin-left", "auto");
-    }
-
-    public static void addComponentAsLastAndAlignToRight(HorizontalLayout layout, Component component) {
-        layout.addComponentAtIndex(layout.getComponentCount(), component);
-        component.getElement().getStyle().set("margin-left", "auto");
+        StyleSheetSupport.require(component, "utilities.css");
+        component.addClassName(CssClasses.CLASS_UI_ALIGN_RIGHT);
     }
 
     public static void setTabErrorIcon(Tab tab, boolean partHasErrors) {
@@ -1441,30 +1420,31 @@ public class UIUtils {
         ConfirmDialog dialog = new ConfirmDialog();
 
         com.vaadin.flow.component.icon.SvgIcon errorIcon = LucideIcon.CIRCLE_ALERT.create();
-        errorIcon.setSize("2.5em");
+        errorIcon.addClassName(CssClasses.CLASS_UI_ICON_SIZE_XL);
 
         H2 headerMessage = LabelBuilder.h2().text(LocalizationProvider.localize("Creation failed", "utils.creation_failed")).build();
-        headerMessage.getStyle().set("font-family", "system-ui").set("font-weight", "900");
+        StyleSheetSupport.require(headerMessage, "utilities.css");
+        headerMessage.addClassName(CssClasses.CLASS_UI_CREATION_FAILURE_TITLE);
 
-        HorizontalLayout headerLayout = new HorizontalLayout(errorIcon, headerMessage);
-        headerLayout.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        Layout headerLayout = LayoutBuilder.create(errorIcon, headerMessage).horizontal().gap(Gap.MEDIUM)
+                .alignItems(AlignItems.CENTER).build();
 
         dialog.setHeader(headerLayout);
-        dialog.setText(new Html(
-                String.format(
+        String contactPrompt = LocalizationProvider.localize(
+                "If the problem persists, please contact:", "utils.failure_contact");
+        dialog.setText(new Html(String.format(
+                "<h5>%s. <br/><br/>%s <b><a href=\"mailto:prospero.support@pm.me\">prospero.support@pm.me</a></b></h5>",
+                errMessage, contactPrompt)));
 
-                        "<h5>%s. <br/><br/>" +
-                                "If the problem persists, please contact: " +
-                                "<b><a href=\"mailto:prospero.support@pm.me\">prospero.support@pm.me</a></b></h5>", errMessage)));
-
-        dialog.setConfirmText("OK");
+        dialog.setConfirmText(LocalizationProvider.localize("OK", "utils.ok"));
         dialog.open();
     }
 
     public static Component mapToTextArea(final String value) {
         final var resultTextArea = new TextArea();
         resultTextArea.setReadOnly(true);
-        resultTextArea.setWidth("100%");
+        StyleSheetSupport.require(resultTextArea, "utilities.css");
+        resultTextArea.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
         resultTextArea.setValue(value != null ? value : "");
         return resultTextArea;
     }
@@ -1497,11 +1477,11 @@ public class UIUtils {
         UnorderedList unorderedList = new UnorderedList();
         unorderedList.addClassNames(
 //                FontFamily.MONO,
-                "list-style-none",
-                "margin-h-auto",
-                "margin-y-none",
-                "max-width-screen-sm",
-                "padding-none"
+                CssClasses.CLASS_LIST_STYLE_NONE,
+                CssClasses.CLASS_MARGIN_H_AUTO,
+                CssClasses.CLASS_MARGIN_Y_NONE,
+                CssClasses.CLASS_MAX_WIDTH_SCREEN_SM,
+                CssClasses.CLASS_PADDING_NONE
         );
 
         return unorderedList;
@@ -1512,10 +1492,10 @@ public class UIUtils {
         StyleSheetSupport.require("utilities.css");
         ListItem listItem = new ListItem(timeSpan, priceSpan);
         listItem.addClassNames(
-                "border-bottom",
-                "flex",
-                "justify-between",
-                "padding-small"
+                CssClasses.CLASS_BORDER_BOTTOM,
+                CssClasses.CLASS_FLEX,
+                CssClasses.CLASS_JUSTIFY_BETWEEN,
+                CssClasses.CLASS_PADDING_SMALL
         );
 
         return listItem;
@@ -1814,7 +1794,7 @@ public class UIUtils {
     }
 
     public static Optional<ViewMode> findScreenSize(UI ui, int width) {
-        StyleSheetSupport.require("utilities.css", "layout.css");
+        StyleSheetSupport.require("layout.css", "utilities.css");
         final ViewMode[] viewMode = new ViewMode[1];
         ui.getPage().addBrowserWindowResizeListener(browserWindowResizeEvent -> {
 
@@ -1929,7 +1909,7 @@ public class UIUtils {
         public static Button createButton(String text, LucideIcon icon,
                                               ButtonVariant... variants) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            i.addClassName("icon-size-small");
+            i.addClassName(CssClasses.CLASS_ICON_SIZE_SMALL);
             Button button = ButtonBuilder.create().text(text).build();
             button.setPrefixComponent(i);
             button.addThemeVariants(variants);
@@ -2149,7 +2129,8 @@ public class UIUtils {
         public static Span createBadge(int value) {
             Span badge = new Span(String.valueOf(value));
             badge.getElement().getThemeList().add("badge small contrast");
-            badge.getStyle().set("margin-inline-start", "var(--app-space-xs)");
+            StyleSheetSupport.require(badge, "utilities.css");
+            badge.addClassName(CssClasses.CLASS_UI_BADGE_OFFSET);
             return badge;
         }
     }
@@ -2168,7 +2149,7 @@ public class UIUtils {
 
         private static MenuItemComponent createIconItem(HasMenuItems menu, Component component, String label, String ariaLabel, boolean isChild) {
             if (isChild) {
-                component.addClassName("margin-right-medium");
+                component.addClassName(CssClasses.CLASS_MARGIN_RIGHT_MEDIUM);
             }
             MenuItem item = menu.addItem(component, e -> {});
             if (ariaLabel != null) {
@@ -2184,56 +2165,57 @@ public class UIUtils {
         @SuppressWarnings("unused") // kept for future use
         private static Component createIcon(String name) {
             Image image = new Image("icons/" + name + ".png", name);
-            image.setMaxWidth("25px");
+            StyleSheetSupport.require(image, "utilities.css");
+            image.addClassName(CssClasses.CLASS_UI_ICON_MAX_WIDTH);
             return image;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createPrimaryIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            i.addClassName("icon-size-small");
+            i.addClassName(CssClasses.CLASS_ICON_SIZE_SMALL);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createSecondaryIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            i.addClassName("icon-size-large");
-            setTextColor("color-text-secondary", i);
+            i.addClassName(CssClasses.CLASS_ICON_SIZE_LARGE);
+            setTextColor(CssClasses.CLASS_COLOR_TEXT_SECONDARY, i);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createTertiaryIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            setTextColor("color-text-tertiary", i);
+            setTextColor(CssClasses.CLASS_COLOR_TEXT_TERTIARY, i);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createDisabledIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            setTextColor("color-text-disabled", i);
+            setTextColor(CssClasses.CLASS_COLOR_TEXT_DISABLED, i);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createSuccessIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            setTextColor("color-text-success", i);
+            setTextColor(CssClasses.CLASS_COLOR_TEXT_SUCCESS, i);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createErrorIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            setTextColor("color-text-error", i);
+            setTextColor(CssClasses.CLASS_COLOR_TEXT_ERROR, i);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createSmallIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            i.addClassName("icon-size-small");
+            i.addClassName(CssClasses.CLASS_ICON_SIZE_SMALL);
             return i;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createLargeIcon(LucideIcon icon) {
             com.vaadin.flow.component.icon.SvgIcon i = icon.create();
-            i.addClassName("icon-size-large");
+            i.addClassName(CssClasses.CLASS_ICON_SIZE_LARGE);
             return i;
         }
 
@@ -2261,7 +2243,7 @@ public class UIUtils {
         public static MenuItem createIconItem(HasMenuItems menu, LucideIcon iconName, String label, String ariaLabel,
                                               ComponentEventListener<ClickEvent<MenuItem>> clickListener) {
             com.vaadin.flow.component.icon.SvgIcon icon = iconName.create();
-            icon.addClassName("icon-size-small");
+            icon.addClassName(CssClasses.CLASS_ICON_SIZE_SMALL);
             MenuItem item = menu.addItem(icon, clickListener);
             item.setAriaLabel(ariaLabel);
 
@@ -2273,23 +2255,23 @@ public class UIUtils {
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createTrashIcon() {
-            return createIcon("icon-size-small", "color-text-error", LucideIcon.TRASH);
+            return createIcon(CssClasses.CLASS_ICON_SIZE_SMALL, CssClasses.CLASS_COLOR_TEXT_ERROR, LucideIcon.TRASH);
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createEditIcon() {
-            return createIcon("icon-size-small", "color-text-primary", LucideIcon.EDIT);
+            return createIcon(CssClasses.CLASS_ICON_SIZE_SMALL, CssClasses.CLASS_COLOR_TEXT_PRIMARY, LucideIcon.EDIT);
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createCloseIcon() {
             final com.vaadin.flow.component.icon.SvgIcon closeIcon = LucideIcon.X.create();
-            closeIcon.addClassName("icon-size-small");
-            closeIcon.addClassName("color-text-primary");
+            closeIcon.addClassName(CssClasses.CLASS_ICON_SIZE_SMALL);
+            closeIcon.addClassName(CssClasses.CLASS_COLOR_TEXT_PRIMARY);
             return closeIcon;
         }
 
         private static com.vaadin.flow.component.icon.SvgIcon createIconBadge(LucideIcon lucideIcon, String ariaLabel, String theme) {
             com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
-            icon.addClassName("padding-xsmall");
+            icon.addClassName(CssClasses.CLASS_PADDING_XSMALL);
             // Accessible label
             icon.getElement().setAttribute("aria-label", ariaLabel);
             // Tooltip
@@ -2308,28 +2290,26 @@ public class UIUtils {
                 icon = LucideIcon.X.create();
                 icon.getElement().getThemeList().add("badge error");
             }
-            icon.addClassName("padding-xsmall");
+            icon.addClassName(CssClasses.CLASS_PADDING_XSMALL);
             return icon;
         }
 
         public static com.vaadin.flow.component.icon.SvgIcon createIcon(LucideIcon lucideIcon) {
             com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
-            icon.addClassName("color-text-primary");
-            icon.setSize("20px");
+            icon.addClassName(CssClasses.CLASS_COLOR_TEXT_PRIMARY);
+            icon.addClassName(CssClasses.CLASS_UI_ICON_SIZE_MEDIUM);
             return icon;
         }
 
-        public static HorizontalLayout createIconMenuItem(LucideIcon lucideIcon, String text) {
+        public static Layout createIconMenuItem(LucideIcon lucideIcon, String text) {
 
             com.vaadin.flow.component.icon.SvgIcon icon = lucideIcon.create();
-            icon.addClassName("color-text-primary");
-            icon.setSize("15px");
+            icon.addClassName(CssClasses.CLASS_COLOR_TEXT_PRIMARY);
+            icon.addClassName(CssClasses.CLASS_UI_ICON_SIZE_SMALL);
 
-            HorizontalLayout layout = new HorizontalLayout();
-            layout.setWidthFull();
-            layout.setSpacing(true);
-            layout.setPadding(false);
-            layout.setAlignItems(FlexComponent.Alignment.CENTER);
+            Layout layout = LayoutBuilder.create().horizontal().build();
+            StyleSheetSupport.require(layout, "utilities.css");
+            layout.addClassNames(CssClasses.CLASS_UI_ICON_MENU_ITEM, CssClasses.CLASS_UI_WIDTH_FULL);
             layout.add(icon);
             layout.add(new Text(text));
             return layout;

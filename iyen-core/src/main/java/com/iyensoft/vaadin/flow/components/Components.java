@@ -15,6 +15,9 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.builders.LayoutConfigurator;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
@@ -49,8 +52,6 @@ import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConf
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.PropertyOptionsSingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.SingleSelectConfigurator.PropertySingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.SingleSelectConfigurator.SingleSelectInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.ThemableFlexComponentConfigurator.HorizontalLayoutConfigurator;
-import com.holonplatform.vaadin.flow.components.builders.ThemableFlexComponentConfigurator.VerticalLayoutConfigurator;
 import com.holonplatform.vaadin.flow.components.events.ClickEvent;
 import com.holonplatform.vaadin.flow.components.events.ClickEventListener;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
@@ -80,10 +81,9 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.listbox.MultiSelectListBox;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.Scroller.ScrollDirection;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.sidenav.SideNav;
@@ -167,27 +167,6 @@ public interface Components {
         return ButtonConfigurator.configure(button);
     }
 
-    /**
-     * Get a {@link VerticalLayoutConfigurator} to create given
-     * {@link VerticalLayout}.
-     *
-     * @param layout Layout to create
-     * @return A new {@link VerticalLayoutConfigurator}
-     */
-    static VerticalLayoutConfigurator configure(VerticalLayout layout) {
-        return ThemableFlexComponentConfigurator.configure(layout);
-    }
-
-    /**
-     * Get a {@link HorizontalLayoutConfigurator} to create given
-     * {@link HorizontalLayout}.
-     *
-     * @param layout Layout to create
-     * @return A new {@link HorizontalLayoutConfigurator}
-     */
-    static HorizontalLayoutConfigurator configure(HorizontalLayout layout) {
-        return ThemableFlexComponentConfigurator.configure(layout);
-    }
 
     /**
      * Get a {@link BaseFormLayoutConfigurator} to create given
@@ -281,7 +260,7 @@ public interface Components {
         return TabSheetBuilder.create();
     }
 
-    static TitleConfigurator.BaseTitleConfigurator titlePanel(HorizontalLayout layout) {
+    static TitleConfigurator.BaseTitleConfigurator titlePanel(Layout layout) {
         return TitleConfigurator.configure(layout);
     }
 
@@ -592,7 +571,7 @@ public interface Components {
     private static Button languageButton(SerializableConsumer<ContextMenu> menuContent) {
         var button = new Button(LucideIcon.LANGUAGES.create());
         button.addThemeVariants(ButtonVariant.TERTIARY);
-        button.addClassName("app-bar__action-btn");
+        button.addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
         button.setAriaLabel(LocalizationProvider.localize("Language", "shell.language_aria"));
         lazyContextMenu(button, menuContent).openOnClick();
         return button;
@@ -2629,7 +2608,7 @@ public interface Components {
 
         /**
          * Get a builder to create a {@link PropertyViewForm} using given property set
-         * and a {@link VerticalLayout} as content layout.
+         * and a {@link Layout} (vertical) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -2642,13 +2621,13 @@ public interface Components {
          * @return A {@link PropertyViewForm} builder
          */
         @SuppressWarnings("rawtypes")
-        static <P extends Property> PropertyViewFormBuilder<VerticalLayout> formVertical(Iterable<P> properties) {
+        static <P extends Property> PropertyViewFormBuilder<Layout> formVertical(Iterable<P> properties) {
             return PropertyViewForm.verticalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyViewForm} using given property set
-         * and a {@link VerticalLayout} as content layout.
+         * and a {@link Layout} (vertical) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -2659,13 +2638,13 @@ public interface Components {
          * @param properties The property set (not null)
          * @return A {@link PropertyViewForm} builder
          */
-        static PropertyViewFormBuilder<VerticalLayout> formVertical(Property<?>... properties) {
+        static PropertyViewFormBuilder<Layout> formVertical(Property<?>... properties) {
             return PropertyViewForm.verticalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyViewForm} using given property set
-         * and a {@link HorizontalLayout} as content layout.
+         * and a {@link Layout} (horizontal) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -2678,13 +2657,13 @@ public interface Components {
          * @return A {@link PropertyViewForm} builder
          */
         @SuppressWarnings("rawtypes")
-        static <P extends Property> PropertyViewFormBuilder<HorizontalLayout> formHorizontal(Iterable<P> properties) {
+        static <P extends Property> PropertyViewFormBuilder<Layout> formHorizontal(Iterable<P> properties) {
             return PropertyViewForm.horizontalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyViewForm} using given property set
-         * and a {@link HorizontalLayout} as content layout.
+         * and a {@link Layout} (horizontal) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -2695,7 +2674,7 @@ public interface Components {
          * @param properties The property set (not null)
          * @return A {@link PropertyViewForm} builder
          */
-        static PropertyViewFormBuilder<HorizontalLayout> formHorizontal(Property<?>... properties) {
+        static PropertyViewFormBuilder<Layout> formHorizontal(Property<?>... properties) {
             return PropertyViewForm.horizontalLayout(properties);
         }
 
@@ -3405,7 +3384,7 @@ public interface Components {
 
         /**
          * Get a builder to create a {@link PropertyInputForm} using given property set
-         * and a {@link VerticalLayout} as content layout.
+         * and a {@link Layout} (vertical) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -3418,13 +3397,13 @@ public interface Components {
          * @return A {@link PropertyInputForm} builder
          */
         @SuppressWarnings("rawtypes")
-        static <P extends Property> PropertyInputFormBuilder<VerticalLayout> formVertical(Iterable<P> properties) {
+        static <P extends Property> PropertyInputFormBuilder<Layout> formVertical(Iterable<P> properties) {
             return PropertyInputForm.verticalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyInputForm} using given property set
-         * and a {@link VerticalLayout} as content layout.
+         * and a {@link Layout} (vertical) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -3435,13 +3414,13 @@ public interface Components {
          * @param properties The property set (not null)
          * @return A {@link PropertyInputForm} builder
          */
-        static PropertyInputFormBuilder<VerticalLayout> formVertical(Property<?>... properties) {
+        static PropertyInputFormBuilder<Layout> formVertical(Property<?>... properties) {
             return PropertyInputForm.verticalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyInputForm} using given property set
-         * and a {@link HorizontalLayout} as content layout.
+         * and a {@link Layout} (horizontal) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -3454,13 +3433,13 @@ public interface Components {
          * @return A {@link PropertyInputForm} builder
          */
         @SuppressWarnings("rawtypes")
-        static <P extends Property> PropertyInputFormBuilder<HorizontalLayout> formHorizontal(Iterable<P> properties) {
+        static <P extends Property> PropertyInputFormBuilder<Layout> formHorizontal(Iterable<P> properties) {
             return PropertyInputForm.horizontalLayout(properties);
         }
 
         /**
          * Get a builder to create a {@link PropertyInputForm} using given property set
-         * and a {@link HorizontalLayout} as content layout.
+         * and a {@link Layout} (horizontal) as content layout.
          * <p>
          * A default composer is configured using
          * {@link Composable#componentContainerComposer()}. Use
@@ -3471,7 +3450,7 @@ public interface Components {
          * @param properties The property set (not null)
          * @return A {@link PropertyInputForm} builder
          */
-        static PropertyInputFormBuilder<HorizontalLayout> formHorizontal(Property<?>... properties) {
+        static PropertyInputFormBuilder<Layout> formHorizontal(Property<?>... properties) {
             return PropertyInputForm.horizontalLayout(properties);
         }
 

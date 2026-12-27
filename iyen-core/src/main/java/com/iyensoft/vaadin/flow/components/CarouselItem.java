@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -90,7 +91,7 @@ public class CarouselItem extends Div {
     // -----------------------------------------------------------------------
 
     private void init() {
-        addClassName("carousel__item");
+        addClassName(CssClasses.CLASS_CAROUSEL_ITEM);
         getElement().setAttribute("role", "group");
         getElement().setAttribute("aria-roledescription", "slide");
     }

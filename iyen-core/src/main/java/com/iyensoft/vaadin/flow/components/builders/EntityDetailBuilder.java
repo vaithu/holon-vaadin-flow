@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.function.Function;
 
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
@@ -123,20 +124,8 @@ public interface EntityDetailBuilder<T>
          */
         Layout<T> panel(String title);
 
-        /** @deprecated use {@link #panel(String)} */
-        @Deprecated(forRemoval = true)
-        default Layout<T> section(String title) {
-            return panel(title);
-        }
-
         /** Every declared panel not placed yet, in the order declared. */
         Layout<T> panels();
-
-        /** @deprecated use {@link #panels()} */
-        @Deprecated(forRemoval = true)
-        default Layout<T> sections() {
-            return panels();
-        }
 
         /** The component declared with {@link EntityDetailConfigurator#detailBody(Function)}. */
         Layout<T> content();

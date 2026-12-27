@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -141,19 +142,19 @@ public class TestViewComponent {
 	@Test
 	public void testStyles() {
 
-		ViewComponent<String> vc = ViewComponent.builder(String.class).styleName("test").build();
+		ViewComponent<String> vc = ViewComponent.builder(String.class).styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(vc);
 
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test"));
 
-		vc = ViewComponent.builder(String.class).styleName("test1").styleName("test2").build();
+		vc = ViewComponent.builder(String.class).styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test2"));
 
-		vc = ViewComponent.builder(String.class).styleNames("test").build();
+		vc = ViewComponent.builder(String.class).styleNames(CssClasses.CLASS_TEST).build();
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test"));
 
-		vc = ViewComponent.builder(String.class).styleNames("test1", "test2").build();
+		vc = ViewComponent.builder(String.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(vc).contains("test2"));
 

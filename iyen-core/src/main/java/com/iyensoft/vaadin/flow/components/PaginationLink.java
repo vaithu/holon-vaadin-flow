@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -62,20 +63,28 @@ public class PaginationLink extends Div {
         this.page = page;
         this.active = active;
 
-        addClassName("pagination__link");
+        addClassName(CssClasses.CLASS_PAGINATION_LINK);
+        getElement().setAttribute("role", "button");
         // Use MessageFormat.format() so the page number is substituted even when no
         // LocalizationContext is configured (LocalizationProvider returns the default
         // message template as-is; MessageFormat substitutes {0} with the actual number).
         String ariaTemplate = LocalizationProvider.localize("Go to page {0}", "pagination.page_aria");
         getElement().setAttribute("aria-label", MessageFormat.format(ariaTemplate, page));
         getElement().setAttribute("tabindex", "0");
+        getElement().addEventListener("keydown", event ->
+                com.vaadin.flow.component.ComponentUtil.fireEvent(this,
+                        new com.vaadin.flow.component.ClickEvent<>(this, true,
+                                0, 0, 0, 0, 1, 0, false, false, false, false)))
+                .setFilter("event.target === element && !element.hasAttribute('aria-disabled') "
+                        + "&& (event.key === 'Enter' || event.key === ' ')")
+                .addEventData("event.preventDefault()");
 
         if (active) {
-            addClassName("pagination__link--active");
+            addClassName(CssClasses.CLASS_PAGINATION_LINK_ACTIVE);
             getElement().setAttribute("aria-current", "page");
         }
 
-        Span label = Components.span().text(String.valueOf(page)).styleName("pagination__link-label").build();
+        Span label = Components.span().text(String.valueOf(page)).styleName(CssClasses.CLASS_PAGINATION_LINK_LABEL).build();
         add(label);
     }
 
@@ -101,11 +110,11 @@ public class PaginationLink extends Div {
      */
     public void setDisabled(boolean disabled) {
         if (disabled) {
-            addClassName("pagination__link--disabled");
+            addClassName(CssClasses.CLASS_PAGINATION_LINK_DISABLED);
             getElement().setAttribute("aria-disabled", "true");
             getElement().setAttribute("tabindex", "-1");
         } else {
-            removeClassName("pagination__link--disabled");
+            removeClassName(CssClasses.CLASS_PAGINATION_LINK_DISABLED);
             getElement().removeAttribute("aria-disabled");
             getElement().setAttribute("tabindex", "0");
         }

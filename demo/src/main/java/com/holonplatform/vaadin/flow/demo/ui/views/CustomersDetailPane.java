@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 
 import java.util.List;
 
@@ -56,7 +58,7 @@ final class CustomersDetailPane extends Div implements DetailSyncAware<Customer>
         financials.clearItems();
         Span outstanding = new Span(UIUtils.formatMoney(c.getOpenAr(), "EUR"));
         if (c.getOverdueDays() > 0) {
-            outstanding.addClassName("crm-num--warn");
+            outstanding.addClassName(CssClasses.CLASS_CRM_NUM_WARN);
         }
         financials.addItem("Outstanding", outstanding);
         financials.addItem("ARR", UIUtils.formatMoney(c.getArr(), "EUR"));

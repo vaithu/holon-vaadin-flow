@@ -563,7 +563,7 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
     .detail-view .entity-detail__tabs {
         margin: 0;
         border-radius: 0;
-        /*padding-inline: var(--sp-6);*/
+        padding-inline: var(--sp-6);
         width: auto !important; /* the lazy tabs set 100% inline, which overflows its side margins */
     }
     .detail-view .entity-detail__overview,
@@ -660,4 +660,7 @@ vaadin-grid.mdl-master-grid::part(first-column-cell mdl-selected) {
 .detail-view .entity-detail__decision--warning {
     --vaadin-button-background: var(--warn);
     background-color: var(--warn) !important;
+}
+.entity-master-detail-view {
+    height: var(--app-size-full, 100%);
 }

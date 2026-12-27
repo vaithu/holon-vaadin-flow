@@ -1,7 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 
 public interface MobileGridColumnBuilder extends MobileGridColumnConfigurator<MobileGridColumnBuilder>, ComponentBuilder<Layout, MobileGridColumnBuilder> {
 

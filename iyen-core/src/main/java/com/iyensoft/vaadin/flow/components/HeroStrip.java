@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -78,7 +79,7 @@ public class HeroStrip extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    static final String CSS_ROOT = "hstrip";
+    static final String CSS_ROOT = CssClasses.CLASS_HSTRIP;
 
     // ── Variant (strip gradient background) ────────────────────────────────
 
@@ -88,19 +89,19 @@ public class HeroStrip extends Div {
     public enum Variant implements Serializable {
 
         /** Neutral dark gradient. */
-        DEFAULT("default"),
+        DEFAULT(CssClasses.CLASS_DEFAULT),
         /** Blue gradient — default for customer strips. */
-        INFO("info"),
+        INFO(CssClasses.CLASS_INFO),
         /** Green gradient. */
-        SUCCESS("success"),
+        SUCCESS(CssClasses.CLASS_SUCCESS_2),
         /** Amber gradient. */
-        WARNING("warning"),
+        WARNING(CssClasses.CLASS_WARNING),
         /** Red gradient. */
-        DANGER("danger"),
+        DANGER(CssClasses.CLASS_DANGER),
         /** Violet gradient — default for contact strips. */
-        VIOLET("violet"),
+        VIOLET(CssClasses.CLASS_VIOLET),
         /** Dark navy gradient — matches the CRM Customer 360 account-health strip. */
-        DARK("dark");
+        DARK(CssClasses.CLASS_DARK);
 
         @Serial
         private static final long serialVersionUID = 1L;
@@ -151,17 +152,17 @@ public class HeroStrip extends Div {
         /** White — default value colour. */
         DEFAULT(""),
         /** Mint green — positive metric. */
-        OK("ok"),
+        OK(CssClasses.CLASS_OK),
         /** Amber — attention needed. */
-        ALERT("alert"),
+        ALERT(CssClasses.CLASS_ALERT),
         /** Mint green — same as {@link Alert.Variant#SUCCESS}. */
-        SUCCESS("success"),
+        SUCCESS(CssClasses.CLASS_SUCCESS_2),
         /** Amber — same as {@link Alert.Variant#WARNING}. */
-        WARNING("warning"),
+        WARNING(CssClasses.CLASS_WARNING),
         /** Soft red — same as {@link Alert.Variant#DESTRUCTIVE}. */
-        DESTRUCTIVE("destructive"),
+        DESTRUCTIVE(CssClasses.CLASS_DESTRUCTIVE),
         /** Sky blue — same as {@link Alert.Variant#INFO}. */
-        INFO("info");
+        INFO(CssClasses.CLASS_INFO);
 
         @Serial
         private static final long serialVersionUID = 1L;
@@ -229,17 +230,17 @@ public class HeroStrip extends Div {
     public enum TagVariant  {
 
         /** Green — active / positive status (e.g. {@code "● Active"}). */
-        OK("ok"),
+        OK(CssClasses.CLASS_OK),
         /** Amber/gold — priority / tier marker (e.g. {@code "★ T1"}). */
-        PRI("pri"),
+        PRI(CssClasses.CLASS_PRI),
         /** Blue — primary informational (e.g. region). */
-        PRIM("prim"),
+        PRIM(CssClasses.CLASS_PRIM),
         /** Violet — special marker (e.g. {@code "VIP"}). */
-        VIOLET("violet"),
+        VIOLET(CssClasses.CLASS_VIOLET),
         /** Amber — warning / attention needed (e.g. overdue AR, draft state). */
-        WARN("warn"),
+        WARN(CssClasses.CLASS_WARN),
         /** Warm gold gradient with dark text — eye-catching highlight (e.g. {@code "🔥 Hot"}). */
-        HOT("hot");
+        HOT(CssClasses.CLASS_HOT);
 
         @Serial
         private static final long serialVersionUID = 1L;
@@ -345,7 +346,7 @@ public class HeroStrip extends Div {
         this.currentVariant = variant != null ? variant : Variant.DEFAULT;
         addClassName(this.currentVariant.getCssClass());
         this.responsive = responsive;
-        if (responsive) addClassName("hstrip--responsive");
+        if (responsive) addClassName(CssClasses.CLASS_HSTRIP_RESPONSIVE);
         this.header = header;
         if (tags != null) this.tags.addAll(tags);
         if (cells != null) this.cellList.addAll(cells);
@@ -376,9 +377,9 @@ public class HeroStrip extends Div {
     public HeroStrip setResponsive(boolean responsive) {
         this.responsive = responsive;
         if (responsive) {
-            addClassName("hstrip--responsive");
+            addClassName(CssClasses.CLASS_HSTRIP_RESPONSIVE);
         } else {
-            removeClassName("hstrip--responsive");
+            removeClassName(CssClasses.CLASS_HSTRIP_RESPONSIVE);
         }
         applyMetricsColumns();
         return this;
@@ -416,7 +417,7 @@ public class HeroStrip extends Div {
      * @return this
      */
     public HeroStrip setSummary(boolean summary) {
-        setClassName("hstrip--summary", summary);
+        setClassName(CssClasses.CLASS_HSTRIP_SUMMARY, summary);
         applyMetricsColumns();
         return this;
     }
@@ -582,23 +583,23 @@ public class HeroStrip extends Div {
     }
 
     /**
-     * Recomputes the inline {@code grid-template-columns} style on the metrics container, based on
-     * the current cell count (and the {@link #isWideFirstCell()} flag). No-op in responsive mode
-     * (CSS auto-fit takes over) or when no metrics are rendered.
+     * Updates the metrics-grid template token based on the current cell count and
+     * {@link #isWideFirstCell()}. Responsive mode is governed by the stylesheet.
      */
     private void applyMetricsColumns() {
         if (metricsDiv == null) return;
-        int supporting = hasClassName("hstrip--summary") ? cellList.size() - 1 : cellList.size();
+        int supporting = hasClassName(CssClasses.CLASS_HSTRIP_SUMMARY) ? cellList.size() - 1 : cellList.size();
         metricsDiv.getStyle().set("--hstrip-metric-columns", String.valueOf(Math.max(1, Math.min(3, supporting))));
         if (!responsive) {
             if (wideFirstCell && cellList.size() > 1) {
-                metricsDiv.getStyle().set("grid-template-columns",
+                metricsDiv.getStyle().set("--hstrip-grid-template-columns",
                         "1.4fr repeat(" + (cellList.size() - 1) + ", 1fr)");
             } else {
-                metricsDiv.getStyle().set("grid-template-columns", "repeat(" + cellList.size() + ", 1fr)");
+                metricsDiv.getStyle().set("--hstrip-grid-template-columns",
+                        "repeat(" + cellList.size() + ", 1fr)");
             }
         } else {
-            metricsDiv.getStyle().remove("grid-template-columns");
+            metricsDiv.getStyle().remove("--hstrip-grid-template-columns");
         }
     }
 
@@ -609,7 +610,7 @@ public class HeroStrip extends Div {
      */
     private static Div buildMetricsDiv() {
         Div div = new Div();
-        div.addClassName("hstrip__metrics");
+        div.addClassName(CssClasses.CLASS_HSTRIP_METRICS);
         return div;
     }
 
@@ -621,33 +622,33 @@ public class HeroStrip extends Div {
      */
     private static Div buildHeaderRowDiv(Header header) {
         Div row = new Div();
-        row.addClassName("hstrip__row");
+        row.addClassName(CssClasses.CLASS_HSTRIP_ROW);
 
         Div thumb = new Div();
-        thumb.addClassName("hstrip__thumb");
+        thumb.addClassName(CssClasses.CLASS_HSTRIP_THUMB);
         if (header.thumbIcon() != null) {
             thumb.add(header.thumbIcon());
         }
         if (header.ribbon() != null && !header.ribbon().isBlank()) {
             Div ribbon = new Div();
-            ribbon.addClassName("hstrip__thumb-ribbon");
+            ribbon.addClassName(CssClasses.CLASS_HSTRIP_THUMB_RIBBON);
             ribbon.setText(header.ribbon());
             thumb.add(ribbon);
         }
         row.add(thumb);
 
         Div body = new Div();
-        body.addClassName("hstrip__body");
+        body.addClassName(CssClasses.CLASS_HSTRIP_BODY);
 
         Div nameDiv = new Div();
-        nameDiv.addClassName("hstrip__name");
+        nameDiv.addClassName(CssClasses.CLASS_HSTRIP_NAME);
         // setText() first, then add(): it replaces all children, so the decorative star
         // must be appended afterwards. Holding the name as text rather than in a
         // class-less Span matches metaDiv/ribbon below and saves an element per strip.
         nameDiv.setText(header.name() != null ? header.name() : "");
         if (header.starred()) {
             Span star = new Span("★");
-            star.addClassName("hstrip__name-star");
+            star.addClassName(CssClasses.CLASS_HSTRIP_NAME_STAR);
             // A11Y: the star is decorative, the "starred" semantics belong to the name text/aria-label
             star.getElement().setAttribute("aria-hidden", "true");
             nameDiv.add(star);
@@ -656,7 +657,7 @@ public class HeroStrip extends Div {
 
         if (header.meta() != null && !header.meta().isBlank()) {
             Div metaDiv = new Div();
-            metaDiv.addClassName("hstrip__meta");
+            metaDiv.addClassName(CssClasses.CLASS_HSTRIP_META);
             metaDiv.setText(header.meta());
             body.add(metaDiv);
         }
@@ -673,12 +674,12 @@ public class HeroStrip extends Div {
      */
     private static Div buildTagsRowDiv(List<Tag> tags) {
         Div tagsRow = new Div();
-        tagsRow.addClassName("hstrip__tags");
+        tagsRow.addClassName(CssClasses.CLASS_HSTRIP_TAGS);
         for (Tag tag : tags) {
             if (tag == null) continue;
             Span pill = new Span(tag.text() != null ? tag.text() : "");
-            pill.addClassName("hstrip__tag");
-            pill.addClassName("hstrip__tag--" + tag.variant().getCssModifier());
+            pill.addClassName(CssClasses.CLASS_HSTRIP_TAG);
+            pill.addClassName(CssClasses.CLASS_HSTRIP_TAG_2 + tag.variant().getCssModifier());
             tagsRow.add(pill);
         }
         return tagsRow;
@@ -692,11 +693,11 @@ public class HeroStrip extends Div {
      */
     static Div buildCellDiv(Cell cell) {
         Div div = new Div();
-        div.addClassName("hstrip__cell");
+        div.addClassName(CssClasses.CLASS_HSTRIP_CELL);
 
         // Apply horizontal layout if icon is present
         if (cell.icon() != null) {
-            div.addClassName("hstrip__cell--horizontal");
+            div.addClassName(CssClasses.CLASS_HSTRIP_CELL_HORIZONTAL);
         }
 
         // A11Y: each cell is a labelled group so screen readers announce
@@ -709,24 +710,24 @@ public class HeroStrip extends Div {
         // Icon (if present, rendered on the left)
         if (cell.icon() != null) {
             Div iconDiv = new Div();
-            iconDiv.addClassName("hstrip__icon");
+            iconDiv.addClassName(CssClasses.CLASS_HSTRIP_ICON);
             iconDiv.add(cell.icon());
             div.add(iconDiv);
         }
 
         // Content wrapper (label, value, footer)
         Div contentDiv = new Div();
-        contentDiv.addClassName("hstrip__cell-content");
+        contentDiv.addClassName(CssClasses.CLASS_HSTRIP_CELL_CONTENT);
 
         // Label row (optionally with pulse dot)
         Div labelDiv = new Div();
-        labelDiv.addClassName("hstrip__label");
+        labelDiv.addClassName(CssClasses.CLASS_HSTRIP_LABEL);
         // setText() first (it clears children), then prepend the dot. .hstrip__label is a
         // flex row, so the text is an anonymous flex item and still gets the 6px gap.
         labelDiv.setText(cell.header() != null ? cell.header() : "");
         if (cell.pulse()) {
             Span dot = new Span();
-            dot.addClassName("hstrip__pulse");
+            dot.addClassName(CssClasses.CLASS_HSTRIP_PULSE);
             // A11Y: the pulsing dot is a decorative animation; hide from AT
             dot.getElement().setAttribute("aria-hidden", "true");
             labelDiv.addComponentAsFirst(dot);
@@ -737,9 +738,9 @@ public class HeroStrip extends Div {
         // When icon is present: footer is inline as <small>
         // When no icon: footer is a separate line below
         Div valueDiv = new Div();
-        valueDiv.addClassName("hstrip__value");
+        valueDiv.addClassName(CssClasses.CLASS_HSTRIP_VALUE);
         if (cell.valueVariant() != null && !cell.valueVariant().isDefault()) {
-            valueDiv.addClassName("hstrip__value--" + cell.valueVariant().getCssModifier());
+            valueDiv.addClassName(CssClasses.CLASS_HSTRIP_VALUE_2 + cell.valueVariant().getCssModifier());
         }
 
         // Render value + optional inline footer
@@ -748,7 +749,7 @@ public class HeroStrip extends Div {
             // setText() before add(), matching the no-icon branch below.
             valueDiv.setText(cell.content() != null ? cell.content() : "");
             Span smallFooter = new Span(" " + cell.footer());
-            smallFooter.addClassName("hstrip__value-small");
+            smallFooter.addClassName(CssClasses.CLASS_HSTRIP_VALUE_SMALL);
             valueDiv.add(smallFooter);
         } else {
             // No icon: render value only (footer will be separate)
@@ -761,7 +762,7 @@ public class HeroStrip extends Div {
         // When icon is present, footer is already inline in the value
         if (cell.icon() == null && cell.footer() != null && !cell.footer().isBlank()) {
             Div subDiv = new Div();
-            subDiv.addClassName("hstrip__sub");
+            subDiv.addClassName(CssClasses.CLASS_HSTRIP_SUB);
             subDiv.setText(cell.footer());
             contentDiv.add(subDiv);
         }

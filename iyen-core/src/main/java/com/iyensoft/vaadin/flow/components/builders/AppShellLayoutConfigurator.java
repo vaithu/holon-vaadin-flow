@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.AppShellLayout;
 import com.iyensoft.vaadin.flow.components.LanguageSelector;

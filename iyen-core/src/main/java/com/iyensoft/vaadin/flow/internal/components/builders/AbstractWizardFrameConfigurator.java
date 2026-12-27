@@ -1,9 +1,11 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.iyensoft.vaadin.flow.components.builders.WizardFrameConfigurator;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.WizardFrame;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.breadcrumbs.Breadcrumbs;
 import com.vaadin.flow.component.html.ListItem;
@@ -30,7 +32,7 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
 
     // ── Builder state ─────────────────────────────────────────────────────────
 
-    protected String title = "Wizard";
+    protected String title = LocalizationProvider.localize("Wizard", "wizard.title");
     protected final List<WizardFrame.WizardStep> steps = new ArrayList<>();
 
     protected Component breadcrumb;
@@ -60,7 +62,7 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
 
     @Override
     public C title(String title) {
-        this.title = title != null ? title : "Wizard";
+        this.title = title != null ? title : LocalizationProvider.localize("Wizard", "wizard.title");
         return getConfigurator();
     }
 
@@ -68,9 +70,10 @@ public abstract class AbstractWizardFrameConfigurator<C extends WizardFrameConfi
     public C breadcrumb(ListItem... items) {
         if (items != null && items.length > 0) {
             Nav nav = new Nav();
-            nav.getElement().setAttribute("aria-label", "Breadcrumb");
+            nav.getElement().setAttribute("aria-label",
+                    LocalizationProvider.localize("Breadcrumb", "breadcrumb.aria_label"));
             OrderedList list = new OrderedList();
-            list.addClassName("wizard-frame__breadcrumb-list");
+            list.addClassName(CssClasses.CLASS_WIZARD_FRAME_BREADCRUMB_LIST);
             for (ListItem item : items) {
                 if (item != null) {
                     list.add(item);

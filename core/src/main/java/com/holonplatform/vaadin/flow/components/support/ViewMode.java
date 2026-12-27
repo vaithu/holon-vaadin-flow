@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.components.support;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.vaadin.flow.component.Component;
@@ -57,7 +58,7 @@ public enum ViewMode {
     ViewMode(String prefix) {
         this.prefix = prefix;
         this.breakpoint = Breakpoint.fromPrefixOrNull(prefix);
-        this.semanticClass = "vm-" + name().toLowerCase().replace('_', '-');
+        this.semanticClass = CssClasses.CLASS_VM_PREFIX + name().toLowerCase().replace('_', '-');
         this.prefixColon = prefix + ":";
     }
 
@@ -65,7 +66,7 @@ public enum ViewMode {
     ViewMode(String prefix, Breakpoint breakpoint) {
         this.prefix = prefix;
         this.breakpoint = breakpoint;
-        this.semanticClass = "vm-" + name().toLowerCase().replace('_', '-');
+        this.semanticClass = CssClasses.CLASS_VM_PREFIX + name().toLowerCase().replace('_', '-');
         this.prefixColon = prefix + ":";
     }
 

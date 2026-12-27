@@ -1,9 +1,9 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -14,17 +14,17 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 /**
  * Unit tests for the {@code withPostProcessor} support on
- * {@link HorizontalLayoutBuilder} and {@link VerticalLayoutBuilder}.
+ * {@link LayoutBuilder}.
  */
 class LayoutBuilderPostProcessorTest {
 
     // -----------------------------------------------------------------------
-    // HorizontalLayoutBuilder — positive tests
+    // Horizontal layouts
     // -----------------------------------------------------------------------
 
     @Test
     void horizontalLayout_singlePostProcessor_isApplied() {
-        HorizontalLayout layout = HorizontalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().horizontal()
                 .withBuildPostProcessor(l -> l.getElement().setAttribute("data-testid", "h-toolbar"))
                 .build();
 
@@ -35,48 +35,48 @@ class LayoutBuilderPostProcessorTest {
     void horizontalLayout_multiplePostProcessors_appliedInOrder() {
         List<String> order = new ArrayList<>();
 
-        HorizontalLayout layout = HorizontalLayoutBuilder.create()
-                .withBuildPostProcessor(l -> { order.add("first");  l.addClassName("class-a"); })
-                .withBuildPostProcessor(l -> { order.add("second"); l.addClassName("class-b"); })
+        Layout layout = LayoutBuilder.create().horizontal()
+                .withBuildPostProcessor(l -> { order.add("first");  l.addClassName(CssClasses.CLASS_CLASS_A); })
+                .withBuildPostProcessor(l -> { order.add("second"); l.addClassName(CssClasses.CLASS_CLASS_B); })
                 .build();
 
         assertThat(order).containsExactly("first", "second");
-        assertThat(layout.hasClassName("class-a")).isTrue();
-        assertThat(layout.hasClassName("class-b")).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_CLASS_A)).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_CLASS_B)).isTrue();
     }
 
     @Test
     void horizontalLayout_postProcessor_stacksWithBuilderConfig() {
-        HorizontalLayout layout = HorizontalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().horizontal()
                 .spacing()
                 .padding()
-                .withBuildPostProcessor(l -> l.addClassName("audit-tracked"))
+                .withBuildPostProcessor(l -> l.addClassName(CssClasses.CLASS_AUDIT_TRACKED))
                 .build();
 
         // Builder-configured properties intact
-        assertThat(layout.isSpacing()).isTrue();
-        assertThat(layout.isPadding()).isTrue();
+        assertThat(layout.hasClassName(Gap.MEDIUM.getColumnGap().getClassName())).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_PADDING_MEDIUM)).isTrue();
         // Post-processor applied
-        assertThat(layout.hasClassName("audit-tracked")).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_AUDIT_TRACKED)).isTrue();
     }
 
     @Test
     void horizontalLayout_buildWithoutPostProcessors_worksUnchanged() {
-        HorizontalLayout layout = HorizontalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().horizontal()
                 .spacing()
                 .build();
 
-        assertThat(layout.isSpacing()).isTrue();
-        assertThat(layout.isPadding()).isFalse();
+        assertThat(layout.hasClassName(Gap.MEDIUM.getColumnGap().getClassName())).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_PADDING_MEDIUM)).isFalse();
     }
 
     // -----------------------------------------------------------------------
-    // VerticalLayoutBuilder — positive tests
+    // Vertical layouts
     // -----------------------------------------------------------------------
 
     @Test
     void verticalLayout_singlePostProcessor_isApplied() {
-        VerticalLayout layout = VerticalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().vertical()
                 .withBuildPostProcessor(l -> l.getElement().setAttribute("data-testid", "v-panel"))
                 .build();
 
@@ -87,35 +87,35 @@ class LayoutBuilderPostProcessorTest {
     void verticalLayout_multiplePostProcessors_appliedInOrder() {
         List<String> order = new ArrayList<>();
 
-        VerticalLayout layout = VerticalLayoutBuilder.create()
-                .withBuildPostProcessor(l -> { order.add("first");  l.addClassName("class-x"); })
-                .withBuildPostProcessor(l -> { order.add("second"); l.addClassName("class-y"); })
+        Layout layout = LayoutBuilder.create().vertical()
+                .withBuildPostProcessor(l -> { order.add("first");  l.addClassName(CssClasses.CLASS_CLASS_X); })
+                .withBuildPostProcessor(l -> { order.add("second"); l.addClassName(CssClasses.CLASS_CLASS_Y); })
                 .build();
 
         assertThat(order).containsExactly("first", "second");
-        assertThat(layout.hasClassName("class-x")).isTrue();
-        assertThat(layout.hasClassName("class-y")).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_CLASS_X)).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_CLASS_Y)).isTrue();
     }
 
     @Test
     void verticalLayout_postProcessor_stacksWithBuilderConfig() {
-        VerticalLayout layout = VerticalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().vertical()
                 .padding()
                 .withBuildPostProcessor(l -> l.setId("main-panel"))
                 .build();
 
-        assertThat(layout.isPadding()).isTrue();
+        assertThat(layout.hasClassName(CssClasses.CLASS_PADDING_MEDIUM)).isTrue();
         assertThat(layout.getId()).isPresent().hasValue("main-panel");
     }
 
     @Test
     void verticalLayout_buildWithoutPostProcessors_worksUnchanged() {
-        VerticalLayout layout = VerticalLayoutBuilder.create()
+        Layout layout = LayoutBuilder.create().vertical()
                 .padding()
                 .build();
 
-        assertThat(layout.isPadding()).isTrue();
-        assertThat(layout.isSpacing()).isFalse();
+        assertThat(layout.hasClassName(CssClasses.CLASS_PADDING_MEDIUM)).isTrue();
+        assertThat(layout.hasClassName(Gap.MEDIUM.getRowGap().getClassName())).isFalse();
     }
 
     // -----------------------------------------------------------------------
@@ -125,13 +125,13 @@ class LayoutBuilderPostProcessorTest {
     @Test
     void horizontalLayout_withPostProcessor_null_throwsNPE() {
         assertThatNullPointerException()
-                .isThrownBy(() -> HorizontalLayoutBuilder.create().withBuildPostProcessor(null));
+                .isThrownBy(() -> LayoutBuilder.create().horizontal().withBuildPostProcessor(null));
     }
 
     @Test
     void verticalLayout_withPostProcessor_null_throwsNPE() {
         assertThatNullPointerException()
-                .isThrownBy(() -> VerticalLayoutBuilder.create().withBuildPostProcessor(null));
+                .isThrownBy(() -> LayoutBuilder.create().vertical().withBuildPostProcessor(null));
     }
 }
 

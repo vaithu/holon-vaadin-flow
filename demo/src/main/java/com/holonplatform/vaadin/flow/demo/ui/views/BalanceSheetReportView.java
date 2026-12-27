@@ -8,6 +8,8 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ComponentView;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.iyensoft.vaadin.flow.components.Highlight;
+import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
@@ -60,7 +62,7 @@ public final class BalanceSheetReportView extends ComponentView {
         add(panel("Key ratios", ratioListing(service)));
     }
 
-    private static com.iyensoft.vaadin.flow.components.Highlight metric(BalanceSheetService service, String group,
+    private static Highlight metric(BalanceSheetService service, String group,
             String account, String label, AccentColor accent) {
         BalanceSheetLine line = service.findLine(group, account).orElse(null);
         if (line == null) {
@@ -75,7 +77,7 @@ public final class BalanceSheetReportView extends ComponentView {
                 .build();
     }
 
-    private static com.iyensoft.vaadin.flow.components.Panel panel(String title, ListingBundle<BalanceSheetLine> listing) {
+    private static Panel panel(String title, ListingBundle<BalanceSheetLine> listing) {
         return Components.panel().header(title).content(listing).build();
     }
 

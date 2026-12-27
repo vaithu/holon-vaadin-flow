@@ -218,11 +218,13 @@ class ReportEngineTest {
 	@Test
 	void serverTimingAndServiceErrorsAreReported() {
 		String before = """
-				{"vaadin":{"requests":{"uidl":0},"requestMillis":{"uidl":0}},
+				{"vaadin":{"requests":{"uidl":0,"heartbeat":4},"requestMillis":{"uidl":0}},
+				 "sessionMemory":{"componentCountSamples":0,"componentCountMean":0,"componentCountMax":0},
 				 "services":{"operations":[{"operation":"InvoiceService.save","calls":0,"errors":0,"totalMillis":0}]}}
 				""";
 		String after = """
-				{"vaadin":{"requests":{"uidl":100},"requestMillis":{"uidl":2000}},
+				{"vaadin":{"requests":{"uidl":100,"heartbeat":19},"requestMillis":{"uidl":2000}},
+				 "sessionMemory":{"componentCountSamples":4,"componentCountMean":12.5,"componentCountMax":20},
 				 "services":{"calls":50,"errors":2,
 				   "operations":[{"operation":"InvoiceService.save","calls":50,"errors":2,"totalMillis":500}]}}
 				""";
@@ -231,6 +233,8 @@ class ReportEngineTest {
 		assertThat(ids(findings)).contains("client-server-gap", "service-errors");
 		ObjectNode report = new ReportBuilder(JSON).build(d, null, ReportOptions.DEFAULTS, END);
 		assertThat(report.at("/server/vaadin/serverUidlMeanMillis").asDouble()).isEqualTo(20);
+		assertThat(report.at("/server/vaadin/requestsHeartbeat").asLong()).isEqualTo(15);
+		assertThat(report.at("/server/sessionMemory/componentCountMean").asDouble()).isEqualTo(12.5);
 		assertThat(report.at("/server/services/errors").asLong()).isEqualTo(2);
 		assertThat(HtmlReportRenderer.render(report)).contains("InvoiceService.save");
 

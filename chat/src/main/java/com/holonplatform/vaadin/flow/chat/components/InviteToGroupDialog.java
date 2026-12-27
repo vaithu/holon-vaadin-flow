@@ -5,6 +5,11 @@ import com.holonplatform.vaadin.flow.chat.ChatRoom;
 import com.holonplatform.vaadin.flow.chat.api.ChatService;
 import com.holonplatform.vaadin.flow.chat.i18n.ChatI18N;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.collaborationengine.UserInfo;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -16,9 +21,6 @@ import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 
 import java.util.List;
@@ -77,7 +79,8 @@ public class InviteToGroupDialog extends Dialog {
     private Function<String, String> userIdToNameResolver = id -> id;
 
     /** Row container — rebuilt when the dialog opens or the list is refreshed. */
-    private final VerticalLayout rows = new VerticalLayout();
+    private final Layout rows = LayoutBuilder.create().vertical()
+            .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
     // ------------------------------------------------------------------ //
     // Constructor
@@ -170,8 +173,6 @@ public class InviteToGroupDialog extends Dialog {
     // ------------------------------------------------------------------ //
 
     private void buildContent() {
-        rows.setPadding(false);
-        rows.setSpacing(false);
         rows.getElement().setAttribute("role", "list");
 
         // Rebuilt on open so membership state is fresh
@@ -232,8 +233,7 @@ public class InviteToGroupDialog extends Dialog {
     }
 
     private Div buildUserRow(UserRef user, boolean isMember, boolean isInvited) {
-        var row = new HorizontalLayout();
-        row.setAlignItems(FlexComponent.Alignment.CENTER);
+        var row = LayoutBuilder.create().horizontal().spacing().alignItems(AlignItems.CENTER).build();
         row.setWidthFull();
         row.addClassName("invite-dialog__row");
         row.getElement().setAttribute("role", "listitem");
@@ -242,7 +242,7 @@ public class InviteToGroupDialog extends Dialog {
         var nameSpan = new Span(user.name());
         nameSpan.addClassName("invite-dialog__name");
         row.add(nameSpan);
-        row.setFlexGrow(1, nameSpan);
+        row.setFlexGrow(nameSpan);
 
         // Right: state badge or invite button
         if (isMember) {
@@ -352,10 +352,9 @@ public class InviteToGroupDialog extends Dialog {
                 inv.getInviteeId() + ": " + LocalizationProvider.localize(
                         "Pending \u23f3", ChatI18N.INVITE_PENDING_BADGE));
 
-        var row = new HorizontalLayout(name, badge);
-        row.setAlignItems(FlexComponent.Alignment.CENTER);
+        var row = LayoutBuilder.create(name, badge).horizontal().spacing().alignItems(AlignItems.CENTER).build();
         row.setWidthFull();
-        row.setFlexGrow(1, name);
+        row.setFlexGrow(name);
         row.getElement().setAttribute("role", "listitem");
 
         var wrapper = new Div(row);

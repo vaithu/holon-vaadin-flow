@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.InputOTPBuilder;
 import com.iyensoft.vaadin.flow.components.InputOTP;
 import com.vaadin.flow.component.html.Span;
@@ -32,7 +33,7 @@ class TestInputOTPBuilder {
     void build_empty_returnsInputOTP() {
         InputOTP otp = InputOTPBuilder.create().build();
         assertNotNull(otp);
-        assertTrue(otp.getClassNames().contains("input-otp"));
+        assertTrue(otp.getClassNames().contains(CssClasses.CLASS_INPUT_OTP));
     }
 
     // =========================================================================

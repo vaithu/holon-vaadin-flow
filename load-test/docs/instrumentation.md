@@ -26,6 +26,7 @@ Requirements: Spring Boot 4.1 with `spring-boot-starter-actuator` and a `MeterRe
 | Services | `service.method` timer (`service_method_seconds`) | `class`, `method`, `error` | Opt-in by package (see below). Runs outside `@Transactional`, so it includes commit time. |
 | Database server | `db.server.connections{state}`, `db.server.connections.max`, `db.server.lock.waits`, `db.server.cache.hit.ratio`, `db.server.transactions{outcome}`, `db.server.deadlocks`, `db.server.rows{operation}`, `db.server.temp` | `db.system` | Polled from the database's own statistics views. |
 | Session memory | `vaadin.session.memory.serialized` summary (bytes), `vaadin.session.memory.heap.estimate` gauge (bytes), `vaadin.session.memory.samples{result}` | `result` = measured, busy, too_large, failed, closed | Opt-in **estimates**, see below. |
+| UI component state | `loadtest.vaadin.ui.component.count` summary and `loadtest.vaadin.ui.component.count.max` gauge | None | Optional sampled count of server-side components below each UI root; not a byte or state-tree-node measurement. |
 
 All timers are Micrometer `Observation`s, so with a tracing bridge on the classpath (e.g.
 `spring-boot-starter-opentelemetry`) they also become spans: one trace shows the Vaadin request, the
@@ -49,9 +50,9 @@ control plane captures it before and after every run (see [k6-worker.md](k6-work
 
 | Section | Content |
 |---|---|
-| `vaadin` | sessionsCreated/Destroyed/Active, uisCreated/Active, sessionLifetimeMeanSeconds, request counts by type |
+| `vaadin` | sessionsCreated/Destroyed/Active, uisCreated/Active, sessionLifetimeMeanSeconds, request counts by type (including heartbeats) |
 | `database` | system, connections by state and max, lock waits, deadlocks, commits/rollbacks, row counts, cache hit ratio, temp bytes and the **top statements** by total time (with `statementsAvailable` / `statementsUnavailableReason`) |
-| `sessionMemory` | sampled serialized sizes, idle and last post-GC heap, heap-per-session estimate and a `method` note |
+| `sessionMemory` | sampled serialized sizes, optional component-count samples, idle and last post-GC heap, heap-per-session estimate and a `method` note |
 | `jvm` | heap, threads, GC count/time, CPUs, uptime |
 
 A failing contributor yields `{"error": "..."}` for its own section only. Applications add business
@@ -98,6 +99,7 @@ Keep the queries cheap: they run twice per run, not continuously.
 | `session-memory.interval` / `sample-size` | `60s` / `5` | Sessions measured per interval. |
 | `session-memory.lock-timeout` | `50ms` | A session busy for longer is skipped (`result=busy`), never blocked. |
 | `session-memory.max-session-size` | `64MB` | Measurement stops above this (`result=too_large`). |
+| `session-memory.component-counts-enabled` | `false` | Also count server-side component instances in the sampled UIs. Requires session-memory sampling. |
 | `session-memory.excluded-class-prefixes` | Spring context/bean factory/AOP, `Thread`, `ClassLoader`, Hikari | Objects not counted as session state. |
 | `evidence.enabled` | `true` | The `loadtestevidence` endpoint. |
 
@@ -119,8 +121,47 @@ Both values are **estimates**, labelled as such in the evidence:
 
 Use them together: the true per-session cost is usually between the two. Sampling costs one
 serialization per sampled session per interval and takes the session lock briefly; keep it off for
-pure throughput benchmarks if that matters. A push-connected-UIs gauge was considered and dropped:
+pure throughput benchmarks if that matters. A push-connected-UI gauge was considered and dropped:
 reading push state requires the session lock from a non-request thread.
+
+When `session-memory.component-counts-enabled=true`, the same locked sample walks each sampled UI's component
+children and records the count and largest count seen since startup. This adds a second tree walk and is disabled by
+default. It is a component-instance proxy, not Flow's internal state-tree node count, a heap size, or a stale-view
+leak detector; use it to compare the size of representative server-side views, not to infer exact retained bytes.
+
+## UI and HTTP session expiration
+
+The sample app exposes Vaadin's standard settings without changing their defaults:
+
+```properties
+vaadin.heartbeat-interval=${CRM_VAADIN_HEARTBEAT_INTERVAL:300}
+vaadin.close-idle-sessions=${CRM_VAADIN_CLOSE_IDLE_SESSIONS:false}
+```
+
+An open UI sends heartbeats; three missed consecutive heartbeats expire that UI. An HTTP session with an open,
+heartbeating UI can remain alive indefinitely unless `vaadin.close-idle-sessions=true`. With that setting enabled,
+the servlet session timeout is measured from the last non-heartbeat request and can log out a user who returns to an
+idle tab. Closing the last browser tab is not itself proof that server state was immediately collected: cleanup of
+closed UIs is checked on later requests to the same session, and the HTTP session timeout remains the fallback.
+
+`VaadinUiExpirationIT` verifies both sides against the sample's `expiration-test` profile (2-second heartbeat,
+20-second servlet timeout, close-idle-sessions enabled): heartbeats keep an idle page usable beyond three intervals,
+then server-side evidence confirms that the idle session is destroyed. The test is opt-in because it requires a
+running sample app and can take up to about 70 seconds, including the servlet container's asynchronous expiration sweep.
+
+Run it on Windows from `load-test` after packaging the sample app. In one PowerShell window:
+
+```powershell
+$env:CRM_TEST_PASSWORD = '<same test password used by the test runner>'
+java -jar samples/crm-app/target/sample-crm-app-0.1.0-SNAPSHOT.jar --spring.profiles.active=embedded-pg,expiration-test --crm.embedded-pg.port=0 --crm.embedded-pg.data-dir=target\pgdata-expiration-test
+```
+
+In another PowerShell window:
+
+```powershell
+$env:CRM_TEST_PASSWORD = '<same test password used by the app>'
+mvn -pl samples/crm-app -Dit.test=VaadinUiExpirationIT -DskipScenarios=false -Dloadtest.baseUrl=http://localhost:18080 -Dloadtest.managementUrl=http://localhost:18082 verify
+```
 
 ## Database monitoring
 
@@ -160,6 +201,11 @@ tracing samples it). The JDBC wrapper adds JDK dynamic proxies on `Connection` a
 database poller runs one query every `poll-interval` on a pooled connection (the top-statements query
 runs only for evidence). These overheads have not been benchmarked separately; compare a run with
 `loadtest.instrumentation.enabled=false` if exact numbers matter.
+
+This starter remains independent of Vaadin's commercial Observability Kit and does not upgrade the platform's
+Vaadin version. It supplies open-stack equivalents for the load-test signals it needs (Micrometer timers, session/UI
+lifecycle, browser-side metrics from the existing workers, and sampled session/component state). Applications can
+still use the Kit separately if they have a license, but should avoid enabling two owners for the same meters.
 
 ## Verified (local e2e, embedded PostgreSQL)
 

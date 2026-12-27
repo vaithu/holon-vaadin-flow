@@ -4,7 +4,7 @@ package com.iyensoft.vaadin.flow.enums;
      * Predefined branded color variants, matching a set of common Material-3
      * "colored app bar" palettes. Each recolors the bar's background, on-color
      * text/icon tokens, and (except {@link #GRADIENT}) is safe to combine with
-     * any {@link Variant}. Backed by {@code material-app-bar.css}.
+     * any {@link MaterialAppBarVariant}. Backed by {@code material-app-bar.css}.
      */
     public enum MaterialAppBarColor {
         /** Default neutral surface (no override). */

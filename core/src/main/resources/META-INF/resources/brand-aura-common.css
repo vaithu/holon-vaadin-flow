@@ -74,7 +74,7 @@ html {
 
   --text-primary: light-dark(var(--aura-neutral-light), var(--aura-neutral-dark));
   --text-secondary: var(--vaadin-text-color-secondary);
-  --text-tertiary: color-mix(in oklch, var(--vaadin-text-color) 66%, var(--aura-background-color));
+  --text-tertiary: color-mix(in oklch, var(--vaadin-text-color) 80%, var(--aura-background-color));
   --text-disabled: var(--vaadin-text-color-disabled);
   /* Read by app-shell.css and vaadin-shell-theme.css; no theme but agentpay defined them. */
   --text-mute: var(--text-tertiary);
@@ -270,7 +270,7 @@ vaadin-dashboard-widget {
 }
 
 /* Shared soft-finish rules; presets retain their palettes and control shapes. */
-@container style(--payvora-finish: soft) or style(--finexy-finish: soft) {
+@container style(--finexy-finish: soft) {
   /* One typeface, as in the reference: no monospace for numbers or references. */
   .type-mono,
   .li-po,
@@ -339,4 +339,34 @@ vaadin-dashboard-widget {
   vaadin-button {
     --vaadin-button-border-radius: var(--radius-full);
   }
+}
+
+/*
+ * Form controls stay visible on every brand: an unchecked box or radio gets a neutral outline of at least 3:1 against
+ * its surface (WCAG 1.4.11); a checked control is filled with the brand action colour and a tick that contrasts with it.
+ * A brand whose action colour is too light for its surface adds an ink outline (see lime).
+ */
+html {
+  --control-border: color-mix(in srgb, var(--text-primary) 55%, var(--surface-0));
+  --vaadin-checkbox-marker-color: var(--on-brand);
+  --vaadin-radio-button-marker-color: var(--on-brand);
+}
+
+vaadin-checkbox:not([checked]):not([indeterminate])::part(checkbox),
+vaadin-radio-button:not([checked])::part(radio) {
+  background: var(--surface-0);
+  border: 1.5px solid var(--control-border);
+}
+
+vaadin-checkbox[checked]::part(checkbox),
+vaadin-checkbox[indeterminate]::part(checkbox),
+vaadin-radio-button[checked]::part(radio) {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+}
+
+vaadin-switch[checked] {
+  --vaadin-switch-background: var(--btn-primary-bg);
+  --vaadin-switch-marker-color: var(--on-brand);
+  --vaadin-switch-icon-color: var(--btn-primary-bg);
 }

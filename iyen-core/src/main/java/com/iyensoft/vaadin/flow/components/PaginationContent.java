@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -38,7 +39,7 @@ public class PaginationContent extends UnorderedList {
      * Creates an empty content list.
      */
     public PaginationContent() {
-        addClassName("pagination__content");
+        addClassName(CssClasses.CLASS_PAGINATION_CONTENT);
     }
 
     /**

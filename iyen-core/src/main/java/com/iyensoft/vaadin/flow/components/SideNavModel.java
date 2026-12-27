@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -125,7 +126,7 @@ public final class SideNavModel implements Serializable {
 
     private static Span menuItemLabel(String label, boolean hasChildren) {
         Span wrap = new Span();
-        wrap.addClassName("app-bar__nav-item-label");
+        wrap.addClassName(CssClasses.CLASS_APP_BAR_NAV_ITEM_LABEL);
         wrap.setText(label);
         // MenuBar already draws its own submenu indicator
         return wrap;

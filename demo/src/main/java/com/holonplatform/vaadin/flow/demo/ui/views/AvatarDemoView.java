@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AvatarBuilder;
 import com.holonplatform.vaadin.flow.components.builders.AvatarColor;
@@ -45,7 +46,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class AvatarDemoView extends Div {
 
     public AvatarDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Avatar");
 
@@ -91,7 +92,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample namedExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
         row.add(AvatarBuilder.create("Jane Smith").build());
         row.add(AvatarBuilder.create("John Doe").build());
         row.add(AvatarBuilder.create("Alice Wonderland").build());
@@ -108,7 +109,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample abbreviationExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
         row.add(AvatarBuilder.create("Augusta Ada King").abbreviation("AK").build());
         row.add(AvatarBuilder.create("William Shakespeare").abbreviation("WS").build());
         row.add(AvatarBuilder.create("Leonardo da Vinci").abbreviation("LV").build());
@@ -124,7 +125,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample imageExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
         row.add(AvatarBuilder.create("Allison Torres")
                 .image("https://randomuser.me/api/portraits/women/44.jpg").build());
         row.add(AvatarBuilder.create("Michael Jordan")
@@ -150,7 +151,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample avatarColorEnumExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
 
         for (AvatarColor color : AvatarColor.values()) {
             row.add(AvatarBuilder.create(color.name()).colorIndex(color).build());
@@ -172,7 +173,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample avatarColorForIdExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
 
         String[] names = {"Alice", "Bob", "Carol", "Dave", "Eve",
                           "Frank", "Grace", "Hank", "Iris", "Jack"};
@@ -196,7 +197,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample variantBackgroundExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(AvatarBuilder.create("Def") .variant(Alert.Variant.DEFAULT)     .build());
         row.add(AvatarBuilder.create("OK")  .variant(Alert.Variant.SUCCESS)     .build());
@@ -243,7 +244,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample i18nExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
 
         Avatar direct = AvatarBuilder.create()
                 .name(Localizable.builder()
@@ -296,7 +297,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample accessibilityExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
 
         Avatar withLabel = AvatarBuilder.create("Dave")
                 .colorIndex(AvatarColor.ORANGE)
@@ -335,7 +336,7 @@ public class AvatarDemoView extends Div {
 
     private DemoExample sizeVariantsExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(AvatarBuilder.create("XS").withThemeVariants(AvatarVariant.XSMALL).build());
         row.add(AvatarBuilder.create("SM").withThemeVariants(AvatarVariant.SMALL).build());

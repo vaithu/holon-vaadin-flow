@@ -176,7 +176,8 @@
 /* Metrics grid */
 .hstrip__metrics {
     display:      grid;
-    /* grid-template-columns is set inline to repeat(N, 1fr) */
+    grid-template-columns: var(--hstrip-grid-template-columns,
+        repeat(var(--hstrip-metric-columns, 1), minmax(0, 1fr)));
     gap:          14px;
     align-items:  center;
     position:     relative;
@@ -259,12 +260,28 @@
     background:    var(--hstrip-warn);
     display:       inline-block;
     flex-shrink:   0;
-    animation:     hstrip-pulse 1.4s ease-in-out infinite;
+    position:      relative;
 }
 
-@keyframes hstrip-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: .4; }
+/* Ping ring: a double-size circle in the dot colour that scales out and fades */
+.hstrip__pulse::after {
+    content:        "";
+    position:       absolute;
+    inset:          -50%;
+    border-radius:  inherit;
+    background:     inherit;
+    opacity:        .75;
+    pointer-events: none;
+    animation:      hstrip-ping 1s cubic-bezier(0, 0, .2, 1) infinite;
+}
+
+@keyframes hstrip-ping {
+    0%        { transform: scale(1); opacity: .75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hstrip__pulse::after { animation: none; opacity: 0; }
 }
 
 /* Value */

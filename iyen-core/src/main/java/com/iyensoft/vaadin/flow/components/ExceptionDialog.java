@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import java.util.IdentityHashMap;
 import java.util.Objects;
@@ -57,7 +58,7 @@ public class ExceptionDialog extends Dialog {
      */
     public ExceptionDialog(Throwable throwable) {
         this.throwable = Objects.requireNonNull(throwable, "throwable must not be null");
-        getElement().getThemeList().add("h-dialog");
+        getElement().getThemeList().add(CssClasses.CLASS_H_DIALOG);
         getElement().getThemeList().add("exception-dialog");
         setDraggable(false);
         setResizable(false);
@@ -66,17 +67,17 @@ public class ExceptionDialog extends Dialog {
 
         titleHeading = Components.h3()
                 .text(LocalizationProvider.localize("An error occurred", "exception_dialog.title"))
-                .styleName("h-dialog__title").build();
-        Div headerText = Components.div().add(titleHeading).styleName("h-dialog__header-text").build();
+                .styleName(CssClasses.CLASS_H_DIALOG_TITLE).build();
+        Div headerText = Components.div().add(titleHeading).styleName(CssClasses.CLASS_H_DIALOG_HEADER_TEXT).build();
         Button headerClose = UIUtils.Buttons.createCloseButton();
         headerClose.addClickListener(event -> close());
         getHeader().add(headerText, headerClose);
 
-        body.addClassName("exception-dialog");
+        body.addClassName(CssClasses.CLASS_EXCEPTION_DIALOG);
         add(body);
         closeButton = Components.button()
                 .text(LocalizationProvider.localize("Close", "exception_dialog.close_btn"))
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .primary()
                 .withClickListener(event -> close())
                 .build();
@@ -127,13 +128,14 @@ public class ExceptionDialog extends Dialog {
         TextArea message = new TextArea(LocalizationProvider.localize("Message", "exception_dialog.message"));
         message.setValue(exceptionMessage(throwable));
         message.setReadOnly(true);
-        message.setWidthFull();
-        message.addClassName("exception-dialog__message");
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(message, "utilities.css");
+        message.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
+        message.addClassName(CssClasses.CLASS_EXCEPTION_DIALOG_MESSAGE);
         body.add(message);
 
         if (detailsPermitted && detailsVisible) {
             Pre stackTrace = new Pre(new Code(stackTrace(throwable)));
-            stackTrace.addClassName("exception-dialog__stacktrace");
+            stackTrace.addClassName(CssClasses.CLASS_EXCEPTION_DIALOG_STACKTRACE);
             body.add(stackTrace);
         }
 
@@ -142,7 +144,7 @@ public class ExceptionDialog extends Dialog {
             Button detailsButton = Components.button()
                     .text(LocalizationProvider.localize(detailsVisible ? "Hide details" : "Show details",
                             detailsVisible ? "exception_dialog.hide_details" : "exception_dialog.show_details"))
-                    .styleName("exception-dialog__details-btn")
+                    .styleName(CssClasses.CLASS_EXCEPTION_DIALOG_DETAILS_BTN)
                     .link()
                     .withClickListener(event -> {
                         detailsVisible = !detailsVisible;
@@ -154,7 +156,7 @@ public class ExceptionDialog extends Dialog {
                 Button copyButton = Components.button()
                         .icon(LucideIcon.COPY)
                         .text(LocalizationProvider.localize("Copy stack trace", "exception_dialog.copy_btn"))
-                        .styleName("exception-dialog__copy-btn")
+                        .styleName(CssClasses.CLASS_EXCEPTION_DIALOG_COPY_BTN)
                         .build();
                 Clipboard.onClick(copyButton).writeText(stackTrace(throwable),
                         copied -> UIUtils.showNotification(LocalizationProvider.localize(

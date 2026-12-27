@@ -79,6 +79,11 @@ vaadin-dialog[theme~="h-dialog"]::part(overlay) {
      * Entrance/exit animations are now gated on [opening] / [closing] below. */
 }
 
+vaadin-dialog[theme~="h-dialog"].h-dialog--responsive::part(overlay) {
+    width: var(--app-dialog-responsive-width, min(95vw, 900px));
+    max-height: var(--app-dialog-responsive-max-height, min(90dvh, 600px));
+}
+
 /* ── Mobile enter ── */
 vaadin-dialog-overlay[theme~="h-dialog"][opening]::part(overlay) {
     animation: h-dialog-slide-up 280ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -102,9 +107,7 @@ vaadin-dialog-overlay[theme~="h-dialog"][closing]::part(overlay) {
 /* --------------------------------------------------------------------------
  * Header slot
  *
- * Flex row: [optional icon] [.h-dialog__header-text]
- * The close button is NO LONGER in the header — it is positioned absolute
- * at the overlay root. Header padding-inline-end leaves space for it.
+ * Flex row: [optional icon] [.h-dialog__header-text] [close button]
  * -------------------------------------------------------------------------- */
 
 /* Header slot content lives in ::part(header-content); that is the real flex row */
@@ -249,14 +252,8 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
 /* --------------------------------------------------------------------------
  * Close button
  *
- * Lives in the dialog CONTENT slot (not the header slot) so it does not
- * affect the header's flex layout. Absolutely positioned relative to
- * ::part(overlay) — which is the dialog box root — mirroring the
- * shadcn/ui DialogClose pattern.
- *
- * ::part(overlay) is always a positioned element (position: absolute on
- * mobile, position: relative on desktop), so it is the containing block
- * for the button's absolute positioning.
+ * The base styling is shared with close buttons outside dialogs. Only the
+ * align-end modifier pushes a button to the end of its flex row.
  * -------------------------------------------------------------------------- */
 
 .h-dialog__close-btn {
@@ -267,11 +264,14 @@ vaadin-dialog[theme~="h-dialog"]::part(footer) {
     --vaadin-button-margin:        0;
 
     flex-shrink: 0;
-    margin-inline-start: auto;
 
     min-width:  2rem;
     min-height: 2rem;
     box-sizing: border-box;
+}
+
+.h-dialog__close-btn--align-end {
+    margin-inline-start: auto;
 }
 
 /* Size the Vaadin icon inside the close button */

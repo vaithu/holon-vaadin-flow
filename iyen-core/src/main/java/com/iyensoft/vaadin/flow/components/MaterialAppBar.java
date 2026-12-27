@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarColor;
 import com.iyensoft.vaadin.flow.enums.MaterialAppBarVariant;
@@ -39,12 +40,12 @@ public class MaterialAppBar extends Div implements HasTheme {
     private ViewMode viewMode = ViewMode.DESKTOP;
 
     public MaterialAppBar() {
-        leadingSlot.addClassName("material-app-bar__leading");
-        contentSlot.addClassName("material-app-bar__content");
-        trailingSlot.addClassName("material-app-bar__trailing");
+        leadingSlot.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_LEADING);
+        contentSlot.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_CONTENT);
+        trailingSlot.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_TRAILING);
 
-        addClassName("material-app-bar");
-        addClassName("material-app-bar--small");
+        addClassName(CssClasses.CLASS_MATERIAL_APP_BAR);
+        addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_SMALL);
         getElement().setAttribute("role", "banner");
         add(leadingSlot, contentSlot, trailingSlot);
     }
@@ -53,9 +54,9 @@ public class MaterialAppBar extends Div implements HasTheme {
         if (variant == null) {
             throw new IllegalArgumentException("variant must not be null");
         }
-        removeClassName("material-app-bar--" + this.variant.getClassName());
+        removeClassName(CssClasses.CLASS_MATERIAL_APP_BAR_2 + this.variant.getClassName());
         this.variant = variant;
-        addClassName("material-app-bar--" + variant.getClassName());
+        addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_2 + variant.getClassName());
     }
 
     public MaterialAppBarVariant getVariant() {
@@ -72,10 +73,10 @@ public class MaterialAppBar extends Div implements HasTheme {
         if (color == null) {
             throw new IllegalArgumentException("color must not be null");
         }
-        removeClassName("material-app-bar--color-" + this.color.getClassName());
+        removeClassName(CssClasses.CLASS_MATERIAL_APP_BAR_COLOR + this.color.getClassName());
         this.color = color;
         if (color != MaterialAppBarColor.NEUTRAL) {
-            addClassName("material-app-bar--color-" + color.getClassName());
+            addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_COLOR + color.getClassName());
         }
     }
 
@@ -96,7 +97,7 @@ public class MaterialAppBar extends Div implements HasTheme {
     public void setHeadline(Component headline) {
         contentSlot.removeAll();
         if (headline != null) {
-            headline.addClassName("material-app-bar__headline");
+            headline.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_HEADLINE);
             contentSlot.add(headline);
         }
     }
@@ -107,11 +108,11 @@ public class MaterialAppBar extends Div implements HasTheme {
 
     public void setSubtitle(Component subtitle) {
         contentSlot.getChildren()
-                .filter(component -> component.getClassNames().contains("material-app-bar__subtitle"))
+                .filter(component -> component.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_SUBTITLE))
                 .findFirst()
                 .ifPresent(contentSlot::remove);
         if (subtitle != null) {
-            subtitle.addClassName("material-app-bar__subtitle");
+            subtitle.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_SUBTITLE);
             contentSlot.add(subtitle);
         }
     }
@@ -132,7 +133,7 @@ public class MaterialAppBar extends Div implements HasTheme {
     public void addToBottom(Component... components) {
         if (bottomSlot == null) {
             bottomSlot = new Div();
-            bottomSlot.addClassName("material-app-bar__bottom");
+            bottomSlot.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_BOTTOM);
             add(bottomSlot);
         }
         if (components != null) {
@@ -214,7 +215,7 @@ public class MaterialAppBar extends Div implements HasTheme {
 
         overflowButton = new Button(LucideIcon.ELLIPSIS_VERTICAL.create());
         overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
-        overflowButton.addClassName("material-app-bar__overflow");
+        overflowButton.addClassName(CssClasses.CLASS_MATERIAL_APP_BAR_OVERFLOW);
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_app_bar.more_actions_aria"));
         trailingSlot.add(overflowButton);
 
@@ -227,15 +228,15 @@ public class MaterialAppBar extends Div implements HasTheme {
     }
 
     public void setCentered(boolean centered) {
-        getElement().getClassList().set("material-app-bar--centered", centered);
+        getElement().getClassList().set(CssClasses.CLASS_MATERIAL_APP_BAR_CENTERED, centered);
     }
 
     public void setSearch(boolean search) {
-        getElement().getClassList().set("material-app-bar--search-active", search);
+        getElement().getClassList().set(CssClasses.CLASS_MATERIAL_APP_BAR_SEARCH_ACTIVE, search);
     }
 
     public void setScrolled(boolean scrolled) {
-        getElement().getClassList().set("material-app-bar--scrolled", scrolled);
+        getElement().getClassList().set(CssClasses.CLASS_MATERIAL_APP_BAR_SCROLLED, scrolled);
     }
 
     /**
@@ -244,7 +245,7 @@ public class MaterialAppBar extends Div implements HasTheme {
      * @param sticky {@code true} to make the app bar sticky, {@code false} to use normal flow
      */
     public void setSticky(boolean sticky) {
-        getElement().getClassList().set("material-app-bar--sticky", sticky);
+        getElement().getClassList().set(CssClasses.CLASS_MATERIAL_APP_BAR_STICKY, sticky);
     }
 
     public Div getLeadingSlot() {

@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder;
@@ -38,7 +40,7 @@ public abstract class EntityMasterDetailView<T> extends Div implements BeforeEnt
     protected EntityMasterDetailView(Class<T> entityType, String itemName) {
         this.entityType = Objects.requireNonNull(entityType, "Entity type must not be null");
         this.itemName = Objects.requireNonNull(itemName, "Item name must not be null");
-        setSizeFull();
+        addClassName(CssClasses.CLASS_ENTITY_MASTER_DETAIL_VIEW);
     }
 
     /**

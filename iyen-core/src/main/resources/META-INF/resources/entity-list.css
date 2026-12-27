@@ -6,6 +6,23 @@
   margin: 0 auto;
 }
 
+.entity-list-route {
+  height: var(--app-size-full, 100%);
+}
+
+.entity-list__trailing {
+  display: flex;
+  align-items: center;
+}
+
+.entity-media-card {
+  width: var(--app-size-full, 100%);
+}
+
+.entity-list__block {
+  order: var(--entity-list-block-order, 0);
+}
+
 .entity-list__card {
   background: var(--entity-list-card-background, transparent);
   border: 1px solid var(--app-contrast-10pct);

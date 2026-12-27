@@ -1,8 +1,12 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
@@ -74,7 +78,7 @@ public class AccessControlEditor extends Div {
     private Function<SaveRequest, SaveResult> saveHandler;
 
     public AccessControlEditor() {
-        addClassName("access-control-editor");
+        addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR);
         getElement().setAttribute("role", "region");
     }
 
@@ -182,8 +186,9 @@ public class AccessControlEditor extends Div {
         add(policyHeader);
         int number = 1;
         if (roleHierarchyVisible) {
-            add(specSection(number++, "Role hierarchy",
-                    "Independent role groups. A role in one trust boundary never implies a role in another.",
+            add(specSection(number++, localize("Role hierarchy", "access_control.role_hierarchy_title"),
+                    localize("Independent role groups. A role in one trust boundary never implies a role in another.",
+                            "access_control.role_hierarchy_description"),
                     renderRoleHierarchy()));
         }
         for (MutablePermissionMatrix matrix : matrices) {
@@ -193,14 +198,16 @@ public class AccessControlEditor extends Div {
         }
         if (editingPolicy.scopesEditable() || !vocabulary.isEmpty() || !roleScopes.isEmpty()
                 || !scopeNote.isBlank()) {
-            add(specSection(number++, "Scope vocabulary",
-                    "Shared scope labels and their meaning, with the scopes associated with each role.",
+            add(specSection(number++, localize("Scope vocabulary", "access_control.scope_vocabulary_title"),
+                    localize("Shared scope labels and their meaning, with the scopes associated with each role.",
+                            "access_control.scope_vocabulary_description"),
                     renderVocabulary()));
         }
         if (editingPolicy.plansEditable() || editingPolicy.seatRulesEditable() || !plans.isEmpty()
                 || !seatRules.isEmpty() || !billingNote.isBlank() || !planNotice.isBlank()) {
-            add(specSection(number, "Seats & plan rules",
-                    "Plan pricing, included seats, seat caps and the rules governing the seat lifecycle.",
+            add(specSection(number, localize("Seats & plan rules", "access_control.seats_rules_title"),
+                    localize("Plan pricing, included seats, seat caps and the rules governing the seat lifecycle.",
+                            "access_control.seats_rules_description"),
                     renderPlans()));
         }
         renderActions();
@@ -208,17 +215,18 @@ public class AccessControlEditor extends Div {
     }
 
     private Component renderRoleHierarchy() {
-        Div ladders = block("columns");
+        Div ladders = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_COLUMNS);
         for (MutableRoleGroup group : roleGroups) {
-            Div ladder = block("ladder");
-            Div editor = block("group-editor");
+            Div ladder = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_LADDER);
+            Div editor = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GROUP_EDITOR);
             editor.add(renderRoleGroup(group));
             for (MutableRole role : group.roles) {
-                Div rung = block("rung");
+                Div rung = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RUNG);
                 if (role.rank != null) {
-                    rung.add(text("rank", Integer.toString(role.rank)));
+                    rung.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RANK, Integer.toString(role.rank)));
                 }
-                rung.add(text("role-name", role.name), text("muted", role.description));
+                rung.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ROLE_NAME, role.name),
+                        text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MUTED, role.description));
                 ladder.add(rung);
                 editor.add(Components.panel().header(role.name).content(renderRole(group, role)).build());
             }
@@ -226,45 +234,80 @@ public class AccessControlEditor extends Div {
                     editingPolicy.roleGroupsEditable() || editingPolicy.rolesEditable()
                             || editingPolicy.matricesEditable()));
         }
-        Button addGroup = Components.button("Add role group", event -> {
+        Button addGroup = Components.button(LocalizationProvider.localize(
+                "Add role group", "access_control.add_role_group"), event -> {
             MutableRoleGroup group = new MutableRoleGroup(UUID.randomUUID().toString(),
-                    "New role group", "", new ArrayList<>());
+                    localize("New role group", "access_control.default_role_group"), "", new ArrayList<>());
             roleGroups.add(group);
             markChanged();
             render();
         });
-        addGroup.addClassName("access-control-editor__add");
+        addGroup.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ADD);
         addGroup.setEnabled(editingPolicy.roleGroupsEditable());
-        Div hierarchy = block("hierarchy");
+        Div hierarchy = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_HIERARCHY);
         hierarchy.add(ladders, addGroup);
         return hierarchy;
     }
 
-    private static Div block(String suffix) {
-        return Components.div().styleName("access-control-editor__" + suffix).build();
+    private static Div block(String className) {
+        return Components.div().styleName(className).build();
     }
 
-    private static Span text(String style, String value) {
-        return Components.span().text(value).styleName("access-control-editor__" + style).build();
+    private static String localize(String defaultText, String key, Object... arguments) {
+        return LocalizationProvider.localize(defaultText, key, arguments);
+    }
+
+    private static String recordFieldLabel(String field) {
+        return switch (field) {
+            case "Scope name" -> localize("Scope name", "access_control.field_scope_name");
+            case "Scope type" -> localize("Scope type", "access_control.field_scope_type");
+            case "Assignment target" -> localize("Assignment target", "access_control.field_assignment_target");
+            case "Grants" -> localize("Grants", "access_control.grants");
+            case "Scope note" -> localize("Scope note", "access_control.field_scope_note");
+            case "Plan name" -> localize("Plan name", "access_control.field_plan_name");
+            case "Currency" -> localize("Currency", "access_control.field_currency");
+            case "Monthly base" -> localize("Monthly base", "access_control.field_monthly_base");
+            case "Included seats" -> localize("Included seats", "access_control.field_included_seats");
+            case "Extra seat price" -> localize("Extra seat price", "access_control.field_extra_seat_price");
+            case "Seat cap" -> localize("Seat cap", "access_control.field_seat_cap");
+            case "Billing note" -> localize("Billing note", "access_control.field_billing_note");
+            case "Rule title" -> localize("Rule title", "access_control.field_rule_title");
+            case "Rule description" -> localize("Rule description", "access_control.field_rule_description");
+            case "Plan notice" -> localize("Plan notice", "access_control.plan_notice");
+            default -> field;
+        };
+    }
+
+    private static Span text(String className, String value) {
+        return Components.span().text(value).styleName(className).build();
     }
 
     private static Panel specSection(int number, String title, String description, Component content) {
         Panel section;
         if (content instanceof Panel panel) {
             section = panel;
+            section.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SECTION);
             section.getChildren().filter(MaterialHeader.class::isInstance).map(MaterialHeader.class::cast)
-                    .forEach(header -> header.addToLeading(text("section-number", String.format("%02d", number))));
+                    .forEach(header -> header.addToLeading(
+                            text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SECTION_NUMBER, String.format("%02d", number))));
         } else {
-            section = Components.panel().withoutPadding()
+            section = Components.panel().withoutPadding().styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SECTION)
+                    .elementConfiguration(element -> {
+                        element.setAttribute("role", "region");
+                        element.setAttribute("aria-label", title);
+                        element.setAttribute("data-section", String.format("%02d", number));
+                    })
                     .header(Components.materialHeader().headline(title)
                             .subtitle(Components.span().text(description).build())
-                            .leading(text("section-number", String.format("%02d", number))).build())
+                            .leading(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SECTION_NUMBER, String.format("%02d", number)))
+                            .build())
                     .content(content).build();
         }
-        section.addClassName("access-control-editor__section");
-        section.getElement().setAttribute("role", "region");
-        section.getElement().setAttribute("aria-label", title);
-        section.getElement().setAttribute("data-section", String.format("%02d", number));
+        if (content instanceof Panel) {
+            section.getElement().setAttribute("role", "region");
+            section.getElement().setAttribute("aria-label", title);
+            section.getElement().setAttribute("data-section", String.format("%02d", number));
+        }
         return section;
     }
 
@@ -279,52 +322,56 @@ public class AccessControlEditor extends Div {
 
     private Panel editPanel(String title, String note, Component summary,
                             SerializableSupplier<Component> fields, boolean editable, boolean lazy) {
-        Div body = block("edit-body");
+        Div body = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_EDIT_BODY);
         body.setVisible(false);
         SerializableRunnable initialize = () -> {
             if (body.getComponentCount() == 0) {
-                body.add(fields.get(), Components.button("Done", done -> render()));
+                body.add(fields.get(), Components.button(
+                        LocalizationProvider.localize("Done", "access_control.done"), done -> render()));
             }
         };
         if (!lazy) {
             initialize.run();
         }
-        Button toggle = Components.button("Edit", event -> {
-            initialize.run();
-            body.setVisible(!body.isVisible());
-        });
-        toggle.getElement().setAttribute("aria-label", "Edit " + title);
-        toggle.setEnabled(editable);
-        toggle.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
-        toggle.getElement().setAttribute("aria-expanded", "false");
-        toggle.addClickListener(event -> toggle.getElement()
-                .setAttribute("aria-expanded", Boolean.toString(body.isVisible())));
-        Panel panel = Components.panel().withoutPadding()
+        Button toggle = Components.button().text(LocalizationProvider.localize("Edit", "access_control.edit"))
+                .ariaLabel(localize("Edit " + title, "access_control.edit_aria", title))
+                .enabled(editable)
+                .tertiary().small()
+                .elementConfiguration(element -> element.setAttribute("aria-expanded", "false"))
+                .onClick(event -> {
+                    initialize.run();
+                    body.setVisible(!body.isVisible());
+                    event.getSource().getElement()
+                            .setAttribute("aria-expanded", Boolean.toString(body.isVisible()));
+                }).build();
+        Panel panel = Components.panel().withoutPadding().styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CARD)
                 .header(Components.materialHeader().headline(title)
                         .subtitle(Components.span().text(note).build()).trailing(toggle).build())
                 .content(summary, body).build();
-        panel.addClassName("access-control-editor__card");
         return panel;
     }
 
     private Component renderRoleGroup(MutableRoleGroup group) {
-        Div card = block("group");
+        Div card = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GROUP);
 
-        Div heading = block("group-heading");
-        Button remove = Components.button("Remove group", event -> {
+        Div heading = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GROUP_HEADING);
+        Button remove = Components.button(LocalizationProvider.localize(
+                "Remove group", "access_control.remove_group"), event -> {
             roleGroups.remove(group);
             matrices.removeIf(matrix -> matrix.roleGroupId.equals(group.id));
             roleScopes.removeIf(assignment -> assignment.roleGroupId().equals(group.id));
             markChanged();
             render();
         });
-        remove.addClassName("access-control-editor__remove");
+        remove.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_REMOVE);
         remove.setEnabled(editingPolicy.roleGroupsEditable() && canRemoveGroup(group));
         heading.add(remove);
         card.add(heading);
 
-        TextField name = requiredTextField("Group name", group.name, value -> group.name = value);
-        TextArea description = textArea("Description", group.description, value -> group.description = value);
+        TextField name = requiredTextField(localize("Group name", "access_control.group_name"),
+                group.name, value -> group.name = value);
+        TextArea description = textArea(localize("Description", "access_control.description"),
+                group.description, value -> group.description = value);
         name.setReadOnly(!editingPolicy.roleGroupsEditable());
         description.setReadOnly(!editingPolicy.roleGroupsEditable());
         EntityFormPanel<?> fields = formPanel(NAME, DESCRIPTION)
@@ -332,9 +379,11 @@ public class AccessControlEditor extends Div {
                 .build();
         card.add(fields);
 
-        Div roles = block("roles");
-        Button addRole = Components.button("Add role", event -> {
-            MutableRole role = new MutableRole(UUID.randomUUID().toString(), "New role", "", null);
+        Div roles = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ROLES);
+        Button addRole = Components.button(LocalizationProvider.localize(
+                "Add role", "access_control.add_role"), event -> {
+            MutableRole role = new MutableRole(UUID.randomUUID().toString(),
+                    localize("New role", "access_control.default_role"), "", null);
             group.roles.add(role);
             roleScopes.add(new RoleScopes(group.id, role.id, List.of()));
             matricesFor(group.id).forEach(matrix -> matrix.capabilities.forEach(capability ->
@@ -342,31 +391,34 @@ public class AccessControlEditor extends Div {
             markChanged();
             render();
         });
-        addRole.addClassName("access-control-editor__add");
+        addRole.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ADD);
         addRole.setEnabled(editingPolicy.rolesEditable());
         roles.add(addRole);
         card.add(roles);
 
-        Button addMatrix = Components.button("Add capability matrix", event -> {
+        Button addMatrix = Components.button(LocalizationProvider.localize(
+                "Add capability matrix", "access_control.add_matrix"), event -> {
             matrices.add(new MutablePermissionMatrix(UUID.randomUUID().toString(), group.id,
-                    "New capability matrix", "", new ArrayList<>()));
+                    localize("New capability matrix", "access_control.default_matrix"), "", new ArrayList<>()));
             markChanged();
             render();
         });
-        addMatrix.addClassName("access-control-editor__add");
+        addMatrix.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ADD);
         addMatrix.setEnabled(editingPolicy.matricesEditable());
         card.add(addMatrix);
         return card;
     }
 
     private Component renderRole(MutableRoleGroup group, MutableRole role) {
-        Div row = block("role");
-        TextField name = requiredTextField("Role name", role.name, value -> role.name = value);
-        TextArea description = textArea("Role description", role.description, value -> role.description = value);
+        Div row = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ROLE);
+        TextField name = requiredTextField(localize("Role name", "access_control.role_name"),
+                role.name, value -> role.name = value);
+        TextArea description = textArea(localize("Role description", "access_control.role_description"),
+                role.description, value -> role.description = value);
         boolean editable = editingPolicy.rolesEditable() && !editingPolicy.protectedRoleIds().contains(role.id);
         name.setReadOnly(!editable);
         description.setReadOnly(!editable);
-        IntegerField rank = new IntegerField("Rank");
+        IntegerField rank = new IntegerField(LocalizationProvider.localize("Rank", "access_control.rank_label"));
         rank.setMin(1);
         rank.setStepButtonsVisible(true);
         rank.setReadOnly(!editable);
@@ -377,7 +429,8 @@ public class AccessControlEditor extends Div {
             role.rank = event.getValue();
             markChanged();
         });
-        Button remove = Components.button("Remove role", event -> {
+        Button remove = Components.button(LocalizationProvider.localize(
+                "Remove role", "access_control.remove_role"), event -> {
             group.roles.remove(role);
             roleScopes.removeIf(assignment -> assignment.roleGroupId().equals(group.id)
                     && assignment.roleId().equals(role.id));
@@ -386,7 +439,7 @@ public class AccessControlEditor extends Div {
             markChanged();
             render();
         });
-        remove.addClassName("access-control-editor__remove");
+        remove.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_REMOVE);
         remove.setEnabled(editable);
         EntityFormPanel<?> fields = formPanel(NAME, RANK, DESCRIPTION)
                 .configure(form -> form.bind(NAME, Input.from(name))
@@ -402,21 +455,23 @@ public class AccessControlEditor extends Div {
     }
 
     private Component renderMatrix(MutableRoleGroup group, MutablePermissionMatrix matrix) {
-        Div card = block("matrix");
+        Div card = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MATRIX);
 
-        Div metadata = block("matrix-metadata");
-        Button removeMatrix = Components.button("Remove matrix", event -> {
+        Div metadata = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MATRIX_METADATA);
+        Button removeMatrix = Components.button(LocalizationProvider.localize(
+                "Remove matrix", "access_control.remove_matrix"), event -> {
             matrices.remove(matrix);
             markChanged();
             render();
         });
-        removeMatrix.addClassName("access-control-editor__remove");
+        removeMatrix.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_REMOVE);
         removeMatrix.setEnabled(editingPolicy.matricesEditable() && canRemoveMatrix(matrix));
         metadata.add(removeMatrix);
 
-        TextField matrixName = requiredTextField("Matrix name", matrix.title, value -> matrix.title = value);
-        TextArea matrixDescription = textArea("Matrix description", matrix.description,
-                value -> matrix.description = value);
+        TextField matrixName = requiredTextField(localize("Matrix name", "access_control.matrix_name"),
+                matrix.title, value -> matrix.title = value);
+        TextArea matrixDescription = textArea(localize("Matrix description", "access_control.matrix_description"),
+                matrix.description, value -> matrix.description = value);
         matrixName.setReadOnly(!editingPolicy.matricesEditable());
         matrixDescription.setReadOnly(!editingPolicy.matricesEditable());
         EntityFormPanel<?> matrixFields = formPanel(NAME, DESCRIPTION)
@@ -424,26 +479,37 @@ public class AccessControlEditor extends Div {
                         .bind(DESCRIPTION, Input.from(matrixDescription)))
                 .build();
         metadata.add(matrixFields);
-        Div legend = block("legend");
-        legend.add(text("full", "Full"), text("muted", "Everything in scope"));
+        Div legend = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_LEGEND);
+        legend.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_FULL, localize("Full", "access_control.grant_full")),
+                text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MUTED,
+                        localize("Everything in scope", "access_control.grant_full_description")));
         if (actions == null || actions.stream().anyMatch(action -> !action.scopes().isEmpty())) {
-            legend.add(text("scoped", "Scoped"), text("muted", "Limited to a subset"));
+            legend.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SCOPED, localize("Scoped", "access_control.grant_scoped")),
+                    text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MUTED,
+                            localize("Limited to a subset", "access_control.grant_scoped_description")));
         }
-        legend.add(text("none", "No access"));
+        legend.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NONE, localize("No access", "access_control.grant_none")));
         card.add(legend);
-        ComparisonMatrix comparison = Components.comparisonMatrix().heading("Capability").build();
-        comparison.addClassName("access-control-editor__comparison");
-        comparison.getElement().setAttribute("role", "region");
-        comparison.getElement().setAttribute("aria-label", matrix.title + " comparison");
-        comparison.getElement().setAttribute("tabindex", "0");
+        ComparisonMatrix comparison = Components.comparisonMatrix()
+                .heading(localize("Capability", "access_control.capability"))
+                .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_COMPARISON)
+                .elementConfiguration(element -> {
+                    element.setAttribute("role", "region");
+                    element.setAttribute("aria-label",
+                            localize("{0} comparison", "access_control.comparison_aria", matrix.title));
+                    element.setAttribute("tabindex", "0");
+                }).build();
         group.roles.forEach(role -> comparison.addColumn(role.name));
-        comparison.addColumn("Notes");
+        comparison.addColumn(localize("Notes", "access_control.notes"));
         Map<MutableCapability, Component> capabilityCards = new LinkedHashMap<>();
-        TextField search = new TextField("Search capabilities");
-        search.setPlaceholder("Name, category or action key");
+        TextField search = new TextField(LocalizationProvider.localize(
+                "Search capabilities", "access_control.search_label"));
+        search.setPlaceholder(LocalizationProvider.localize("Name, category or action key",
+                "access_control.search_placeholder"));
         search.setValue(matrix.search);
         search.setValueChangeMode(ValueChangeMode.EAGER);
-        TextField categoryFilter = new TextField("Filter category");
+        TextField categoryFilter = new TextField(LocalizationProvider.localize(
+                "Filter category", "access_control.category_filter_label"));
         categoryFilter.setValue(matrix.categoryFilter);
         categoryFilter.setValueChangeMode(ValueChangeMode.EAGER);
         Runnable filter = () -> capabilityCards.forEach((capability, component) -> {
@@ -466,8 +532,9 @@ public class AccessControlEditor extends Div {
                 .build();
         card.add(filters);
         if (matrix.capabilities.isEmpty()) {
-            Span empty = Components.span().text("No capabilities defined yet.")
-                    .styleName("access-control-editor__empty").build();
+            Span empty = Components.span().text(LocalizationProvider.localize(
+                    "No capabilities defined yet.", "access_control.capabilities_empty"))
+                    .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_EMPTY).build();
             card.add(empty);
         }
         String category = null;
@@ -482,7 +549,7 @@ public class AccessControlEditor extends Div {
             for (MutableRole role : group.roles) {
                 cells.add(renderGrantCell(role, capability, capability.grants.get(role.id)));
             }
-            cells.add(text("notes", capability.description));
+            cells.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NOTES, capability.description));
             var row = comparison.addRow(capability.name, cells.toArray(Component[]::new));
             metadata.add(Components.panel().header(capability.name)
                     .content(renderCapability(group, matrix, capability)).build());
@@ -491,9 +558,10 @@ public class AccessControlEditor extends Div {
         }
         card.add(comparison);
         filter.run();
-        Button addCapability = Components.button("Add capability", event -> {
+        Button addCapability = Components.button(LocalizationProvider.localize(
+                "Add capability", "access_control.add_capability"), event -> {
             MutableCapability capability = new MutableCapability(UUID.randomUUID().toString(), "",
-                    "New capability", "", new LinkedHashMap<>());
+                    localize("New capability", "access_control.default_capability"), "", new LinkedHashMap<>());
             group.roles.forEach(role -> capability.grants.put(role.id, new MutableGrant(Grant.none())));
             matrix.capabilities.add(capability);
             matrix.search = "";
@@ -501,7 +569,7 @@ public class AccessControlEditor extends Div {
             markChanged();
             render();
         });
-        addCapability.addClassName("access-control-editor__add");
+        addCapability.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ADD);
         addCapability.setEnabled(editingPolicy.capabilitiesEditable());
         metadata.add(addCapability);
         return editPanel(matrix.title, matrix.description, card, metadata,
@@ -510,35 +578,39 @@ public class AccessControlEditor extends Div {
 
     private Component renderCapability(MutableRoleGroup group, MutablePermissionMatrix matrix,
                                       MutableCapability capability) {
-        Div card = block("capability");
+        Div card = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CAPABILITY);
         card.getElement().setAttribute("role", "group");
         card.getElement().setAttribute("aria-label", capability.name);
 
-        Div heading = block("capability-heading");
+        Div heading = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CAPABILITY_HEADING);
         boolean editable = editingPolicy.capabilitiesEditable()
                 && !editingPolicy.protectedCapabilityIds().contains(capability.id);
-        TextField name = requiredTextField("Capability name", capability.name, value -> {
+        TextField name = requiredTextField(localize("Capability name", "access_control.capability_name"),
+                capability.name, value -> {
             capability.name = value;
             card.getElement().setAttribute("aria-label", value);
         });
         name.setReadOnly(!editable);
-        Button remove = Components.button("Remove capability", event -> {
+        Button remove = Components.button(LocalizationProvider.localize(
+                "Remove capability", "access_control.remove_capability"), event -> {
             matrix.capabilities.remove(capability);
             markChanged();
             render();
         });
-        remove.addClassName("access-control-editor__remove");
+        remove.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_REMOVE);
         remove.setEnabled(editable);
         heading.add(remove);
         card.add(heading);
 
-        TextField category = textField("Category", capability.category, value -> capability.category = value);
-        TextArea notes = textArea("Notes", capability.description, value -> capability.description = value);
+        TextField category = textField(localize("Category", "access_control.category"),
+                capability.category, value -> capability.category = value);
+        TextArea notes = textArea(localize("Notes", "access_control.notes"),
+                capability.description, value -> capability.description = value);
         category.setReadOnly(!editable);
         notes.setReadOnly(!editable);
         Select<String> action = new Select<>();
         if (actions != null) {
-            action.setLabel("Application action");
+            action.setLabel(LocalizationProvider.localize("Application action", "access_control.action_label"));
             action.setItems(actions.stream().map(Action::key).toList());
             action.setItemLabelGenerator(key -> findAction(key).name() + " (" + key + ")");
             if (!capability.actionKey.isBlank() && findAction(capability.actionKey) != null) {
@@ -570,7 +642,7 @@ public class AccessControlEditor extends Div {
                     }
                 })
                 .build();
-        details.addClassName("access-control-editor__capability-details");
+        details.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CAPABILITY_DETAILS);
         card.add(details);
 
         return card;
@@ -579,14 +651,15 @@ public class AccessControlEditor extends Div {
     private Component renderGrantCell(MutableRole role, MutableCapability capability, MutableGrant grant) {
         Select<String> select = new Select<>();
         select.setLabel(capability.name + " - " + role.name);
-        select.addClassName("access-control-editor__grant-select");
+        select.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GRANT_SELECT);
         Map<String, Grant> options = new LinkedHashMap<>();
         options.put("none", Grant.none());
         options.put("full", Grant.full());
         Action action = findAction(capability.actionKey);
         if (actions == null) {
             options.put("scoped", Grant.scoped(
-                    grant.kind == GrantKind.SCOPED ? grant.label : GrantKind.SCOPED.label()));
+                    grant.kind == GrantKind.SCOPED ? grant.label
+                            : localize("Scoped", "access_control.grant_scoped")));
         } else if (action != null) {
             action.scopes().forEach(scope -> options.put("scope:" + scope.id(),
                     Grant.scoped(scope.id(), scope.name())));
@@ -596,8 +669,11 @@ public class AccessControlEditor extends Div {
         // Keep invalid loaded bindings visible; validation rejects them rather than silently granting something else.
         options.putIfAbsent(selected, grant.toRecord());
         select.setItems(options.keySet());
-        select.setItemLabelGenerator(key -> options.get(key).kind() == GrantKind.NONE
-                ? "No access" : options.get(key).label());
+        select.setItemLabelGenerator(key -> switch (options.get(key).kind()) {
+            case NONE -> localize("No access", "access_control.grant_none");
+            case FULL -> localize("Full", "access_control.grant_full");
+            case SCOPED -> options.get(key).label();
+        });
         select.setValue(selected);
         select.getElement().setAttribute("data-grant", grant.kind.name().toLowerCase(java.util.Locale.ROOT));
         select.setReadOnly(!editingPolicy.grantsEditable() || (actions != null && action == null));
@@ -613,7 +689,8 @@ public class AccessControlEditor extends Div {
             }
         });
         if (actions == null) {
-            TextField label = requiredTextField("Scope label for " + capability.name + " - " + role.name,
+            TextField label = requiredTextField(localize("Scope label for {0} - {1}",
+                    "access_control.scope_label", capability.name, role.name),
                     grant.label, value -> {
                         grant.label = value;
                         if (grant.kind == GrantKind.SCOPED) {
@@ -623,7 +700,7 @@ public class AccessControlEditor extends Div {
             label.setReadOnly(!editingPolicy.grantsEditable());
             label.setVisible(grant.kind == GrantKind.SCOPED);
             select.addValueChangeListener(event -> label.setVisible("scoped".equals(event.getValue())));
-            Div cell = block("grant-cell");
+            Div cell = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GRANT_CELL);
             cell.add(select, label);
             return cell;
         }
@@ -631,8 +708,8 @@ public class AccessControlEditor extends Div {
     }
 
     private Component renderVocabulary() {
-        Div content = block("vocabulary");
-        Div cards = block("columns");
+        Div content = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VOCABULARY);
+        Div cards = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_COLUMNS);
         for (MutableRoleGroup group : roleGroups) {
             for (MutableRole role : group.roles) {
                 if (!roleScopes.isEmpty() && roleScopes.stream().noneMatch(item ->
@@ -642,11 +719,12 @@ public class AccessControlEditor extends Div {
                 List<String> assigned = roleScopes.stream()
                         .filter(item -> item.roleGroupId().equals(group.id) && item.roleId().equals(role.id))
                         .map(RoleScopes::scopeIds).findFirst().orElse(List.of());
-                Div chips = block("chips");
+                Div chips = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CHIPS);
                 vocabulary.stream().filter(scope -> assigned.contains(scope.id()))
-                        .forEach(scope -> chips.add(text("scoped", scope.name())));
+                        .forEach(scope -> chips.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SCOPED, scope.name())));
                 if (assigned.isEmpty()) {
-                    chips.add(text("muted", "No role scopes assigned."));
+                    chips.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MUTED, localize("No role scopes assigned.",
+                            "access_control.no_role_scopes")));
                 }
                 cards.add(editPanel(role.name + " scopes",
                         group.name + (role.rank == null ? "" : " - rank " + role.rank), chips,
@@ -654,12 +732,15 @@ public class AccessControlEditor extends Div {
             }
         }
         content.add(cards);
-        ComparisonMatrix table = Components.comparisonMatrix().heading("Scope string")
-                .column("Type").column("Grants").build();
-        table.addClassName("access-control-editor__vocabulary-table");
-        Div vocabularyEditor = block("vocabulary-editor");
+        ComparisonMatrix table = Components.comparisonMatrix()
+                .heading(localize("Scope string", "access_control.scope_string"))
+                .column(localize("Type", "access_control.type"))
+                .column(localize("Grants", "access_control.grants"))
+                .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VOCABULARY_TABLE).build();
+        Div vocabularyEditor = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VOCABULARY_EDITOR);
         for (ScopeDefinition scope : vocabulary) {
-            table.addRow(scope.name(), text("muted", scope.type()), text("notes", scope.description()));
+            table.addRow(scope.name(), text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_MUTED, scope.type()),
+                    text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NOTES, scope.description()));
             Map<String, String> values = new LinkedHashMap<>();
             values.put("Scope name", scope.name());
             values.put("Scope type", scope.type());
@@ -667,19 +748,22 @@ public class AccessControlEditor extends Div {
             values.put("Grants", scope.description());
             Div editor = recordEditor(values, editingPolicy.scopesEditable(), updated -> {
                 if (!Set.of("ROLE", "USER").contains(updated.get("Assignment target"))) {
-                    return "Assignment target must be ROLE or USER.";
+                    return localize("Assignment target must be ROLE or USER.",
+                            "access_control.validation_assignment_target");
                 }
                 ScopeTarget target = ScopeTarget.valueOf(updated.get("Assignment target"));
                 if (target == ScopeTarget.USER && roleScopes.stream()
                         .anyMatch(item -> item.scopeIds().contains(scope.id()))) {
-                    return "Remove this scope from roles before making it user-assigned.";
+                    return localize("Remove this scope from roles before making it user-assigned.",
+                            "access_control.validation_scope_assigned");
                 }
                 vocabulary.replaceAll(item -> item.id().equals(scope.id())
                         ? new ScopeDefinition(scope.id(), updated.get("Scope name"),
                                 updated.get("Scope type"), updated.get("Grants"), target) : item);
                 return "";
             });
-            Button remove = Components.button("Remove scope", event -> {
+            Button remove = Components.button(LocalizationProvider.localize(
+                    "Remove scope", "access_control.remove_scope"), event -> {
                 vocabulary.removeIf(item -> item.id().equals(scope.id()));
                 recordErrors.remove(editor);
                 markChanged();
@@ -690,8 +774,11 @@ public class AccessControlEditor extends Div {
             editor.add(remove);
             vocabularyEditor.add(Components.panel().header(scope.name()).content(editor).build());
         }
-        Button add = Components.button("Add scope", event -> {
-            vocabulary.add(new ScopeDefinition(UUID.randomUUID().toString(), "New scope", "Record set", ""));
+        Button add = Components.button(LocalizationProvider.localize(
+                "Add scope", "access_control.add_scope"), event -> {
+            vocabulary.add(new ScopeDefinition(UUID.randomUUID().toString(),
+                    localize("New scope", "access_control.default_scope"),
+                    localize("Record set", "access_control.default_scope_type"), ""));
             markChanged();
             render();
         });
@@ -701,32 +788,37 @@ public class AccessControlEditor extends Div {
                     scopeNote = updated.get("Scope note");
                     return "";
                 }));
-        Div vocabularySummary = block("vocabulary-summary");
-        vocabularySummary.add(table, text("notes", scopeNote));
-        content.add(editPanel("Scope definitions", "One vocabulary, reusable across roles and user modules.",
+        Div vocabularySummary = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VOCABULARY_SUMMARY);
+        vocabularySummary.add(table, text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NOTES, scopeNote));
+        content.add(editPanel(localize("Scope definitions", "access_control.scope_definitions"),
+                localize("One vocabulary, reusable across roles and user modules.",
+                        "access_control.scope_definitions_description"),
                 vocabularySummary, vocabularyEditor, editingPolicy.scopesEditable()));
         return content;
     }
 
     private Component renderScopeAssignments(MutableRoleGroup group, MutableRole role) {
-        Div fields = block("scope-assignments");
+        Div fields = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SCOPE_ASSIGNMENTS);
         for (ScopeDefinition scope : vocabulary) {
             if (scope.target() == ScopeTarget.USER) {
                 continue;
             }
             Select<String> assignment = new Select<>();
             assignment.setLabel(scope.name());
-            assignment.setItems("Assigned", "Not assigned");
+            assignment.setItems("assigned", "not-assigned");
+            assignment.setItemLabelGenerator(value -> "assigned".equals(value)
+                    ? localize("Assigned", "access_control.assigned")
+                    : localize("Not assigned", "access_control.not_assigned"));
             assignment.setValue(roleScopes.stream()
                     .filter(item -> item.roleGroupId().equals(group.id) && item.roleId().equals(role.id))
-                    .anyMatch(item -> item.scopeIds().contains(scope.id())) ? "Assigned" : "Not assigned");
+                    .anyMatch(item -> item.scopeIds().contains(scope.id())) ? "assigned" : "not-assigned");
             assignment.setReadOnly(!editingPolicy.scopesEditable());
             assignment.addValueChangeListener(event -> {
                 List<String> ids = new ArrayList<>(roleScopes.stream()
                         .filter(item -> item.roleGroupId().equals(group.id) && item.roleId().equals(role.id))
                         .map(RoleScopes::scopeIds).findFirst().orElse(List.of()));
                 ids.remove(scope.id());
-                if ("Assigned".equals(event.getValue())) {
+                if ("assigned".equals(event.getValue())) {
                     ids.add(scope.id());
                 }
                 roleScopes.removeIf(item -> item.roleGroupId().equals(group.id) && item.roleId().equals(role.id));
@@ -734,19 +826,24 @@ public class AccessControlEditor extends Div {
                 markChanged();
             });
             PathProperty<String> property = PathProperty.create("scope-" + scope.id(), String.class);
-            fields.add(formPanel(property).configure(form -> form.bind(property, Input.from(assignment))).build());
+            fields.add(formPanel(property).autoLabels(false)
+                    .configure(form -> form.bind(property, Input.from(assignment))).build());
         }
         return fields;
     }
 
     private Component renderPlans() {
-        Div content = block("plans");
-        Div columns = block("columns");
-        Div planSummary = block("plan-summary");
-        Div planEditor = block("plan-editor");
-        ComparisonMatrix table = Components.comparisonMatrix().heading("Plan").column("Base / mo")
-                .column("Included").column("Per extra seat").column("Cap").build();
-        table.addClassName("access-control-editor__plans-table");
+        Div content = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_PLANS);
+        Div columns = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_COLUMNS);
+        Div planSummary = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_PLAN_SUMMARY);
+        Div planEditor = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_PLAN_EDITOR);
+        ComparisonMatrix table = Components.comparisonMatrix()
+                .heading(localize("Plan", "access_control.plan"))
+                .column(localize("Base / mo", "access_control.base_per_month"))
+                .column(localize("Included", "access_control.included"))
+                .column(localize("Per extra seat", "access_control.per_extra_seat"))
+                .column(localize("Cap", "access_control.cap"))
+                .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_PLANS_TABLE).build();
         for (Plan plan : plans) {
             table.addRow(plan.name(), money(plan.monthlyBase(), plan.currency()),
                     Integer.toString(plan.includedSeats()), money(plan.extraSeatPrice(), plan.currency()),
@@ -761,17 +858,20 @@ public class AccessControlEditor extends Div {
             Div editor = recordEditor(values, editingPolicy.plansEditable(), updated -> {
                 if (Currency.getAvailableCurrencies().stream()
                         .noneMatch(currency -> currency.getCurrencyCode().equals(updated.get("Currency")))) {
-                    return "Enter a recognized ISO currency code.";
+                    return localize("Enter a recognized ISO currency code.",
+                            "access_control.validation_currency");
                 }
                 if (!decimal(updated.get("Monthly base"))
                         || (!updated.get("Extra seat price").isBlank() && !decimal(updated.get("Extra seat price")))) {
-                    return "Plan prices must be nonnegative decimal amounts.";
+                    return localize("Plan prices must be nonnegative decimal amounts.",
+                            "access_control.validation_plan_price");
                 }
                 String included = updated.get("Included seats");
                 String cap = updated.get("Seat cap");
                 if (!included.matches("[0-9]{1,9}") || !cap.matches("[0-9]{1,9}")
                         || Integer.parseInt(cap) < 1 || Integer.parseInt(included) > Integer.parseInt(cap)) {
-                    return "Included seats must be between zero and the positive seat cap.";
+                    return localize("Included seats must be between zero and the positive seat cap.",
+                            "access_control.validation_seats");
                 }
                 plans.replaceAll(item -> item.id().equals(plan.id()) ? new Plan(plan.id(), updated.get("Plan name"),
                         updated.get("Currency"), new BigDecimal(updated.get("Monthly base")),
@@ -779,7 +879,8 @@ public class AccessControlEditor extends Div {
                         : new BigDecimal(updated.get("Extra seat price")), Integer.parseInt(cap)) : item);
                 return "";
             });
-            Button remove = Components.button("Remove plan", event -> {
+            Button remove = Components.button(LocalizationProvider.localize(
+                    "Remove plan", "access_control.remove_plan"), event -> {
                 plans.removeIf(item -> item.id().equals(plan.id()));
                 recordErrors.remove(editor);
                 markChanged();
@@ -789,9 +890,11 @@ public class AccessControlEditor extends Div {
             editor.add(remove);
             planEditor.add(Components.panel().header(plan.name()).content(editor).build());
         }
-        planSummary.add(table, text("notes", billingNote));
-        Button addPlan = Components.button("Add plan", event -> {
-            plans.add(new Plan(UUID.randomUUID().toString(), "New plan", "USD", BigDecimal.ZERO, 0, null, 1));
+        planSummary.add(table, text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NOTES, billingNote));
+        Button addPlan = Components.button(LocalizationProvider.localize(
+                "Add plan", "access_control.add_plan"), event -> {
+            plans.add(new Plan(UUID.randomUUID().toString(),
+                    localize("New plan", "access_control.default_plan"), "USD", BigDecimal.ZERO, 0, null, 1));
             markChanged();
             render();
         });
@@ -801,13 +904,15 @@ public class AccessControlEditor extends Div {
                     billingNote = updated.get("Billing note");
                     return "";
                 }));
-        Panel planCard = editPanel("Plans", "Base fee includes a number of seats",
+        Panel planCard = editPanel(localize("Plans", "access_control.plans"),
+                localize("Base fee includes a number of seats", "access_control.plans_description"),
                 planSummary, planEditor, editingPolicy.plansEditable());
-        Div rulesSummary = block("rules-summary");
-        Div rulesEditor = block("rules-editor");
+        Div rulesSummary = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RULES_SUMMARY);
+        Div rulesEditor = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RULES_EDITOR);
         for (SeatRule rule : seatRules) {
-            Div item = block("rule");
-            item.add(text("role-name", rule.title()), text("notes", rule.description()));
+            Div item = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RULE);
+            item.add(text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ROLE_NAME, rule.title()),
+                    text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_NOTES, rule.description()));
             Map<String, String> values = new LinkedHashMap<>();
             values.put("Rule title", rule.title());
             values.put("Rule description", rule.description());
@@ -816,7 +921,8 @@ public class AccessControlEditor extends Div {
                         ? new SeatRule(rule.id(), updated.get("Rule title"), updated.get("Rule description")) : candidate);
                 return "";
             });
-            Button remove = Components.button("Remove rule", event -> {
+            Button remove = Components.button(LocalizationProvider.localize(
+                    "Remove rule", "access_control.remove_rule"), event -> {
                 seatRules.removeIf(candidate -> candidate.id().equals(rule.id()));
                 recordErrors.remove(editor);
                 markChanged();
@@ -827,8 +933,10 @@ public class AccessControlEditor extends Div {
             rulesEditor.add(Components.panel().header(rule.title()).content(editor).build());
             rulesSummary.add(item);
         }
-        Button addRule = Components.button("Add seat rule", event -> {
-            seatRules.add(new SeatRule(UUID.randomUUID().toString(), "New rule", ""));
+        Button addRule = Components.button(LocalizationProvider.localize(
+                "Add seat rule", "access_control.add_seat_rule"), event -> {
+            seatRules.add(new SeatRule(UUID.randomUUID().toString(),
+                    localize("New rule", "access_control.default_rule"), ""));
             markChanged();
             render();
         });
@@ -838,11 +946,14 @@ public class AccessControlEditor extends Div {
                     planNotice = updated.get("Plan notice");
                     return "";
                 }));
-        columns.add(planCard, editPanel("Seat lifecycle", "When a seat is held and released",
+        columns.add(planCard, editPanel(localize("Seat lifecycle", "access_control.seat_lifecycle"),
+                localize("When a seat is held and released", "access_control.seat_lifecycle_description"),
                 rulesSummary, rulesEditor, editingPolicy.seatRulesEditable()));
         content.add(columns);
         if (!planNotice.isBlank()) {
-            content.add(Components.alert(Alert.Variant.INFO).title("Plan notice").description(planNotice).build());
+            content.add(Components.alert(Alert.Variant.INFO)
+                    .title(localize("Plan notice", "access_control.plan_notice"))
+                    .description(planNotice).build());
         }
         return content;
     }
@@ -853,19 +964,19 @@ public class AccessControlEditor extends Div {
 
     private static String money(BigDecimal amount, String currency) {
         return amount == null ? "\u2014"
-                : com.iyensoft.vaadin.flow.components.utils.UIUtils.formatMoney(amount, currency);
+                : UIUtils.formatMoney(amount, currency);
     }
 
     /** Valid edits stage immediately; invalid text remains visible and blocks Save without corrupting the model. */
     private Div recordEditor(Map<String, String> values, boolean editable,
                              Function<Map<String, String>, String> apply) {
-        Div editor = block("record-editor");
+        Div editor = block(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_RECORD_EDITOR);
         Map<String, TextField> fields = new LinkedHashMap<>();
         List<PathProperty<String>> properties = new ArrayList<>();
         values.forEach((label, value) -> {
             PathProperty<String> property = PathProperty.create("field-" + properties.size(), String.class);
             properties.add(property);
-            TextField field = new TextField(label);
+            TextField field = new TextField(recordFieldLabel(label));
             field.setValue(value);
             field.setReadOnly(!editable);
             field.setValueChangeMode(ValueChangeMode.EAGER);
@@ -877,7 +988,7 @@ public class AccessControlEditor extends Div {
                 form.bind(properties.get(index++), Input.from(field));
             }
         }).build();
-        Span error = text("validation", "");
+        Span error = text(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VALIDATION, "");
         error.getElement().setAttribute("role", "alert");
         error.setVisible(false);
         Runnable stage = () -> {
@@ -886,7 +997,9 @@ public class AccessControlEditor extends Div {
             String problem = updated.entrySet().stream()
                     .filter(entry -> (entry.getKey().endsWith("name") || entry.getKey().endsWith("title")
                             || entry.getKey().equals("Scope type")) && entry.getValue().isBlank())
-                    .map(entry -> entry.getKey() + " is required.").findFirst().orElse("");
+                    .map(entry -> localize("{0} is required.", "access_control.validation_field_required",
+                            recordFieldLabel(entry.getKey())))
+                    .findFirst().orElse("");
             if (problem.isEmpty()) {
                 problem = apply.apply(updated);
             }
@@ -916,16 +1029,18 @@ public class AccessControlEditor extends Div {
     }
 
     private void renderActions() {
-        validationMessage = Components.span().build();
+        validationMessage = Components.span().styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_VALIDATION).hidden().build();
         validationMessage.getElement().setAttribute("role", "alert");
-        validationMessage.addClassName("access-control-editor__validation");
-        validationMessage.setVisible(false);
-        cancelButton = Components.button("Cancel", event -> cancel());
-        cancelButton.addClassName("access-control-editor__cancel");
-        saveButton = Components.button().text("Save changes").primary().onClick(event -> save()).build();
-        saveButton.addClassName("access-control-editor__save");
+        cancelButton = Components.button()
+                .text(LocalizationProvider.localize("Cancel", "access_control.cancel"))
+                .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_CANCEL)
+                .onClick(event -> cancel()).build();
+        saveButton = Components.button()
+                .text(LocalizationProvider.localize("Save changes", "access_control.save"))
+                .primary()
+                .styleName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_SAVE).onClick(event -> save()).build();
         StickyActionBar bar = new StickyActionBar();
-        bar.addClassName("access-control-editor__actions");
+        bar.addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_ACTIONS);
         bar.add(validationMessage);
         bar.addAction(cancelButton, saveButton);
         add(bar);
@@ -934,7 +1049,7 @@ public class AccessControlEditor extends Div {
     private TextField requiredTextField(String label, String value, ValueUpdater updater) {
         TextField field = textField(label, value, updater);
         field.setRequired(true);
-        field.setErrorMessage(label + " is required.");
+        field.setErrorMessage(localize("{0} is required.", "access_control.validation_field_required", label));
         requiredFields.add(field);
         return field;
     }
@@ -995,7 +1110,9 @@ public class AccessControlEditor extends Div {
             cancelButton.setEnabled(dirty);
         }
         if (policyHeader != null) {
-            policyHeader.setTags(text(dirty ? "scoped" : "full", dirty ? "Unsaved changes" : "Saved policy"));
+            policyHeader.setTags(text(dirty ? "scoped" : "full", dirty
+                    ? localize("Unsaved changes", "access_control.unsaved_changes")
+                    : localize("Saved policy", "access_control.saved_policy")));
         }
     }
 
@@ -1033,12 +1150,13 @@ public class AccessControlEditor extends Div {
                 save();
                 return;
             }
-            validationMessage.setText("Complete the required fields before saving.");
+            validationMessage.setText(LocalizationProvider.localize(
+                    "Complete the required fields before saving.", "access_control.validation_required"));
             validationMessage.setVisible(true);
             Component ancestor = firstInvalid;
             while (ancestor.getParent().isPresent()) {
                 ancestor = ancestor.getParent().orElseThrow();
-                if (ancestor.getClassNames().contains("access-control-editor__edit-body")) {
+                if (ancestor.getClassNames().contains(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_EDIT_BODY)) {
                     ancestor.setVisible(true);
                 }
             }
@@ -1055,7 +1173,8 @@ public class AccessControlEditor extends Div {
         }
         Definition updated = toDefinition();
         if (saveHandler == null) {
-            showError("No save handler is configured. Changes have not been saved.");
+            showError(localize("No save handler is configured. Changes have not been saved.",
+                    "access_control.validation_no_save_handler"));
             return;
         }
         SaveResult result = Objects.requireNonNull(
@@ -1081,7 +1200,8 @@ public class AccessControlEditor extends Div {
         for (MutableRoleGroup group : roleGroups) {
             for (MutableRole role : group.roles) {
                 if (role.rank != null && role.rank < 1) {
-                    problems.add("Rank must be positive for " + role.name + ".");
+                    problems.add(localize("Rank must be positive for {0}.",
+                            "access_control.validation_rank", role.name));
                 }
             }
         }
@@ -1109,16 +1229,19 @@ public class AccessControlEditor extends Div {
             for (Capability capability : matrix.capabilities()) {
                 Action action = catalog.get(capability.actionKey());
                 if (action == null) {
-                    problems.add("Select a recognized application action for " + capability.name() + ".");
+                    problems.add(localize("Select a recognized application action for {0}.",
+                            "access_control.validation_action", capability.name()));
                     continue;
                 }
                 if (!bindings.add(action.key())) {
-                    problems.add("An action can be bound only once in a matrix: " + action.key() + ".");
+                    problems.add(localize("An action can be bound only once in a matrix: {0}.",
+                            "access_control.validation_action_unique", action.key()));
                 }
                 for (Grant grant : capability.grants().values()) {
                     if (grant.kind() == GrantKind.SCOPED && action.scopes().stream()
                             .noneMatch(scope -> scope.id().equals(grant.scopeId()))) {
-                        problems.add("Select a supported scope for " + capability.name() + ".");
+                        problems.add(localize("Select a supported scope for {0}.",
+                                "access_control.validation_supported_scope", capability.name()));
                     }
                 }
             }
@@ -1133,22 +1256,23 @@ public class AccessControlEditor extends Div {
         if (!editingPolicy.scopesEditable() && (!previous.vocabulary().equals(foundation.vocabulary())
                 || !previous.roleScopes().equals(foundation.roleScopes())
                 || !previous.scopeNote().equals(foundation.scopeNote()))) {
-            problems.add("Scope vocabulary and role scopes are not editable.");
+            problems.add(localize("Scope vocabulary and role scopes are not editable.",
+                    "access_control.validation_scopes_locked"));
         }
         if (!editingPolicy.plansEditable() && (!previous.plans().equals(foundation.plans())
                 || !previous.billingNote().equals(foundation.billingNote()))) {
-            problems.add("Plans are not editable.");
+            problems.add(localize("Plans are not editable.", "access_control.validation_plans_locked"));
         }
         if (!editingPolicy.seatRulesEditable() && (!previous.seatRules().equals(foundation.seatRules())
                 || !previous.planNotice().equals(foundation.planNotice()))) {
-            problems.add("Seat rules are not editable.");
+            problems.add(localize("Seat rules are not editable.", "access_control.validation_seat_rules_locked"));
         }
         if (!editingPolicy.roleGroupsEditable() && !savedDefinition.roleGroups().stream()
                 .map(group -> new RoleGroup(group.id(), group.name(), group.description(), List.of())).toList()
                 .equals(updated.roleGroups().stream()
                         .map(group -> new RoleGroup(group.id(), group.name(), group.description(), List.of()))
                         .toList())) {
-            problems.add("Role groups are not editable.");
+            problems.add(localize("Role groups are not editable.", "access_control.validation_role_groups_locked"));
         }
         if (!editingPolicy.matricesEditable() && !savedDefinition.permissionMatrices().stream()
                 .map(matrix -> new PermissionMatrix(matrix.id(), matrix.roleGroupId(),
@@ -1156,7 +1280,8 @@ public class AccessControlEditor extends Div {
                 .equals(updated.permissionMatrices().stream()
                         .map(matrix -> new PermissionMatrix(matrix.id(), matrix.roleGroupId(),
                                 matrix.title(), matrix.description(), List.of())).toList())) {
-            problems.add("Capability matrices are not editable.");
+            problems.add(localize("Capability matrices are not editable.",
+                    "access_control.validation_matrices_locked"));
         }
         Set<String> groupIds = new LinkedHashSet<>();
         savedDefinition.roleGroups().forEach(group -> groupIds.add(group.id()));
@@ -1167,11 +1292,12 @@ public class AccessControlEditor extends Div {
             List<Role> updatedRoles = updated.roleGroups().stream().filter(group -> group.id().equals(id))
                     .flatMap(group -> group.roles().stream()).toList();
             if (!editingPolicy.rolesEditable() && !previousRoles.equals(updatedRoles)) {
-                problems.add("Roles are not editable.");
+                problems.add(localize("Roles are not editable.", "access_control.validation_roles_locked"));
             }
             for (Role role : previousRoles) {
                 if (editingPolicy.protectedRoleIds().contains(role.id()) && !updatedRoles.contains(role)) {
-                    problems.add("Protected role cannot be changed or deleted: " + role.name() + ".");
+                    problems.add(localize("Protected role cannot be changed or deleted: {0}.",
+                            "access_control.validation_protected_role", role.name()));
                 }
             }
         }
@@ -1186,20 +1312,23 @@ public class AccessControlEditor extends Div {
             if (!editingPolicy.capabilitiesEditable() && !previousCapabilities.stream()
                     .map(AccessControlEditor::metadata).toList().equals(updatedCapabilities.stream()
                             .map(AccessControlEditor::metadata).toList())) {
-                problems.add("Capabilities are not editable.");
+                problems.add(localize("Capabilities are not editable.",
+                        "access_control.validation_capabilities_locked"));
             }
             for (Capability capability : previousCapabilities) {
                 Capability replacement = updatedCapabilities.stream()
                         .filter(item -> item.id().equals(capability.id())).findFirst().orElse(null);
                 if (editingPolicy.protectedCapabilityIds().contains(capability.id())
                         && (replacement == null || !metadata(capability).equals(metadata(replacement)))) {
-                    problems.add("Protected capability cannot be changed or deleted: " + capability.name() + ".");
+                    problems.add(localize("Protected capability cannot be changed or deleted: {0}.",
+                            "access_control.validation_protected_capability", capability.name()));
                 }
                 if (!editingPolicy.grantsEditable() && replacement != null) {
                     capability.grants().forEach((roleId, grant) -> {
                         if (replacement.grants().containsKey(roleId)
                                 && !grant.equals(replacement.grants().get(roleId))) {
-                            problems.add("Grants are not editable.");
+                            problems.add(localize("Grants are not editable.",
+                                    "access_control.validation_grants_locked"));
                         }
                     });
                 }

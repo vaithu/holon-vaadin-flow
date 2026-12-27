@@ -1,12 +1,12 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.TitleConfigurator;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 
 public class DefaultBaseTitleConfigurator
         extends AbstractTitleConfigurator<TitleConfigurator.BaseTitleConfigurator>
         implements TitleConfigurator.BaseTitleConfigurator {
-    public DefaultBaseTitleConfigurator(HorizontalLayout layout) {
+    public DefaultBaseTitleConfigurator(Layout layout) {
         super(layout);
     }
 

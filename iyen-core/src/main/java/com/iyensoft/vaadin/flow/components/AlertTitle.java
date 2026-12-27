@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -26,7 +27,7 @@ public class AlertTitle extends Div {
      * @param text the title text
      */
     public AlertTitle(String text) {
-        addClassName("alert__title");
+        addClassName(CssClasses.CLASS_ALERT_TITLE);
         setText(text);
     }
 
@@ -37,7 +38,7 @@ public class AlertTitle extends Div {
      * @param localizable the localizable message
      */
     public AlertTitle(Localizable localizable) {
-        addClassName("alert__title");
+        addClassName(CssClasses.CLASS_ALERT_TITLE);
         setLocalizableText(localizable);
     }
 
@@ -47,7 +48,7 @@ public class AlertTitle extends Div {
      * @param components child components
      */
     public AlertTitle(Component... components) {
-        addClassName("alert__title");
+        addClassName(CssClasses.CLASS_ALERT_TITLE);
         add(components);
     }
 

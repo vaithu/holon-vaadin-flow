@@ -90,7 +90,7 @@ public interface TabsConfigurator<C extends TabsConfigurator<C>>
      */
     C withTab(Localizable label);
 
-    /** Adds an i18n-labeled tab with a leading {@link Icon}. */
+    /** Adds an i18n-labeled tab with a leading {@link com.vaadin.flow.component.icon.Icon}. */
     C withTab(Localizable label, Component icon);
 
     /** Adds an i18n-labeled tab with a numeric counter badge. */

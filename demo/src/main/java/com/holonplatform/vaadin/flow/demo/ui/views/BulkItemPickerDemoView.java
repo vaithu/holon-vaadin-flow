@@ -35,16 +35,16 @@ public class BulkItemPickerDemoView extends Div {
     // ── Sample catalogue ──────────────────────────────────────────────────────
 
     private static final List<BulkPickerItem> CATALOGUE = List.of(
-            BulkPickerItem.of("1",  "Storage Cabinet",          "Item 3 sku", 345.00),
-            BulkPickerItem.of("2",  "Dining Table and Chairs Set", "Item 4 sku", 126.00),
-            BulkPickerItem.of("3",  "Coffee Table",             "Item 5 sku", 331.00),
-            BulkPickerItem.of("4",  "Area Rug",                 "Item 6 sku", 579.00),
-            BulkPickerItem.of("5",  "Sofa",                     "Item 7 sku", 307.00),
-            BulkPickerItem.of("6",  "Dining Table and Chairs Set", "Item 8 sku", 499.00),
-            BulkPickerItem.of("7",  "Queen Size Bed",           "Item 9 sku", 489.00),
-            BulkPickerItem.of("8",  "Bookshelf",                "Item 10 sku", 219.00),
-            BulkPickerItem.of("9",  "Office Chair",             "Item 11 sku", 189.00),
-            BulkPickerItem.of("10", "Floor Lamp",               "Item 12 sku", 79.00)
+            BulkPickerItem.of("1",  "Storage Cabinet",          "FUR-1003", 345.00),
+            BulkPickerItem.of("2",  "Dining Table and Chairs Set", "FUR-1004", 126.00),
+            BulkPickerItem.of("3",  "Coffee Table",             "FUR-1005", 331.00),
+            BulkPickerItem.of("4",  "Area Rug",                 "FUR-1006", 579.00),
+            BulkPickerItem.of("5",  "Sofa",                     "FUR-1007", 307.00),
+            BulkPickerItem.of("6",  "Dining Table and Chairs Set", "FUR-1008", 499.00),
+            BulkPickerItem.of("7",  "Queen Size Bed",           "FUR-1009", 489.00),
+            BulkPickerItem.of("8",  "Bookshelf",                "FUR-1010", 219.00),
+            BulkPickerItem.of("9",  "Office Chair",             "FUR-1011", 189.00),
+            BulkPickerItem.of("10", "Floor Lamp",               "FUR-1012", 79.00)
     );
 
     // ── View ──────────────────────────────────────────────────────────────────

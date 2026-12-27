@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.utility.Background;
 import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
@@ -22,7 +23,7 @@ public class KeyValuePairs extends DescriptionList implements HasTheme {
     private Background background;
 
     public KeyValuePairs(KeyValuePair... pairs) {
-        addClassName("key-value-pairs");
+        addClassName(CssClasses.CLASS_KEY_VALUE_PAIRS);
         setBackground(Background.BASE);
 
         this.columnSpans = new HashMap<>();

@@ -5,6 +5,9 @@ import com.holonplatform.vaadin.flow.chat.ChatRoomMember;
 import com.holonplatform.vaadin.flow.chat.api.ChatService;
 import com.holonplatform.vaadin.flow.chat.i18n.ChatI18N;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -16,8 +19,6 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -149,7 +150,7 @@ public class CreateRoomDialog extends Dialog {
         return form;
     }
 
-    private HorizontalLayout buildFooter() {
+    private Layout buildFooter() {
         Button cancel = new Button(LocalizationProvider.localize("Cancel", ChatI18N.CREATE_ROOM_CANCEL_BTN),
                 e -> close());
         cancel.addClassName("create-room-dialog__cancel");
@@ -159,10 +160,9 @@ public class CreateRoomDialog extends Dialog {
         create.addThemeVariants(ButtonVariant.PRIMARY);
         create.addClassName("create-room-dialog__submit");
 
-        HorizontalLayout footer = new HorizontalLayout(cancel, create);
+        Layout footer = LayoutBuilder.create(cancel, create).horizontal().spacing().build();
         footer.addClassName("create-room-dialog__footer");
-        footer.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
-        footer.setSpacing(true);
+        footer.setJustifyContent(JustifyContent.END);
         return footer;
     }
 

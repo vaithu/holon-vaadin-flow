@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -30,7 +31,7 @@ import com.vaadin.flow.router.Route;
 public class AccordionDemoView extends Div {
 
     public AccordionDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         // ── Page header ───────────────────────────────────────────────────────
         var header = Responsive.flex()
@@ -126,7 +127,7 @@ public class AccordionDemoView extends Div {
                     .add(new Paragraph("This panel uses the FILLED theme variant."))
                     .add()
                 .withPanel("Custom Class")
-                    .styleName("demo-highlight-panel")
+                    .styleName(CssClasses.CLASS_DEMO_HIGHLIGHT_PANEL)
                     .tooltipText("This panel has a tooltip")
                     .add(new Paragraph("This panel has a custom CSS class and tooltip."))
                     .add()
@@ -145,7 +146,7 @@ public class AccordionDemoView extends Div {
                         .add(new Paragraph("Uses the FILLED theme variant."))
                         .add()
                     .withPanel("Custom Class")
-                        .styleName("my-panel")
+                        .styleName(CssClasses.CLASS_MY_PANEL)
                         .tooltipText("This panel has a tooltip")
                         .add(new Paragraph("Custom CSS class and tooltip."))
                         .add()

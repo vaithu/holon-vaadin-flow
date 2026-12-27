@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.RibbonBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -32,16 +33,16 @@ import com.vaadin.flow.component.html.Span;
 @StyleSheet("context://ribbon.css")
 public class Ribbon extends Div {
 
-    private static final String CLASS_ROOT = "ribbon-card";
+    private static final String CLASS_ROOT = CssClasses.CLASS_RIBBON_CARD;
 
     /** Ribbon shape. */
     public enum Variant {
         /** Rounded pill anchored to the top-left edge. */
-        ROUNDED("ribbon--rounded"),
+        ROUNDED(CssClasses.CLASS_RIBBON_ROUNDED),
         /** Flag-shaped ribbon with a notched tail and a folded corner. */
-        SHAPE("ribbon--shape"),
+        SHAPE(CssClasses.CLASS_RIBBON_SHAPE),
         /** Diagonal banner across the top-right corner. */
-        FILED("ribbon--filed");
+        FILED(CssClasses.CLASS_RIBBON_FILED);
 
         private final String className;
 
@@ -56,12 +57,12 @@ public class Ribbon extends Div {
 
     /** Ribbon colour. */
     public enum Color {
-        PRIMARY("ribbon--primary"),
-        SUCCESS("ribbon--success"),
-        WARNING("ribbon--warning"),
-        ERROR("ribbon--error"),
-        INFO("ribbon--info"),
-        DARK("ribbon--dark");
+        PRIMARY(CssClasses.CLASS_RIBBON_PRIMARY),
+        SUCCESS(CssClasses.CLASS_RIBBON_SUCCESS),
+        WARNING(CssClasses.CLASS_RIBBON_WARNING),
+        ERROR(CssClasses.CLASS_RIBBON_ERROR),
+        INFO(CssClasses.CLASS_RIBBON_INFO),
+        DARK(CssClasses.CLASS_RIBBON_DARK);
 
         private final String className;
 
@@ -92,12 +93,12 @@ public class Ribbon extends Div {
     public Ribbon(Variant variant, String label, Color color) {
         addClassName(CLASS_ROOT);
 
-        ribbon.addClassName("ribbon");
+        ribbon.addClassName(CssClasses.CLASS_RIBBON);
         // The ribbon is purely decorative - hide it from assistive technology.
         ribbon.getElement().setAttribute("aria-hidden", "true");
         ribbon.setText(label != null ? label : "");
 
-        content.addClassName("ribbon-card__content");
+        content.addClassName(CssClasses.CLASS_RIBBON_CARD_CONTENT);
 
         super.add(ribbon, content);
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const brand of ['lime', 'agentpay', 'payvora', 'acme']) {
+for (const brand of ['lime', 'agentpay', 'acme']) {
   test(`${brand} gives the Print header action a themed outline`, async ({ page }) => {
     await page.addInitScript(brand => {
       localStorage.setItem('vaadin-theme', 'light');
@@ -16,7 +16,7 @@ for (const brand of ['lime', 'agentpay', 'payvora', 'acme']) {
     await expect(print).toHaveCSS('border-top-style', 'solid');
     await expect(print).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
     const shadow = await print.evaluate(element => getComputedStyle(element).boxShadow);
-    if (['lime', 'agentpay', 'payvora'].includes(brand)) {
+    if (['lime', 'agentpay'].includes(brand)) {
       expect(shadow).toBe('none');
     } else {
       expect(shadow).not.toBe('none');

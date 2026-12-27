@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -201,10 +202,10 @@ public class AlertDialog extends Dialog {
         this.descId = instanceId + "-desc";
 
         // ---- structure ----
-        this.wrapper = Components.div().styleName("alert-dialog").build();
+        this.wrapper = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG).build();
 
         // Footer
-        this.footer = Components.div().styleName("alert-dialog__footer").build();
+        this.footer = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG_FOOTER).build();
 
         this.cancelButton = Components.button()
                 .preset(ButtonPreset.CANCEL)
@@ -220,7 +221,7 @@ public class AlertDialog extends Dialog {
 
         this.actionButton = Components.button()
                 .text(LocalizationProvider.localize("Continue", "alert_dialog.confirm_btn"))
-                .styleName("alert-dialog__action")
+                .styleName(CssClasses.CLASS_ALERT_DIALOG_ACTION)
                 .primary()
                 .withClickListener(e -> {
                     if (this.onConfirmCondition != null) {
@@ -253,7 +254,7 @@ public class AlertDialog extends Dialog {
         // Mirror theme attribute to vaadin-dialog-overlay so that
         // vaadin-dialog-overlay[theme~="alert-dialog"]::part(*) selectors in
         // alert-dialog.css are applied to this dialog's overlay.
-        getElement().getThemeList().add("alert-dialog");
+        getElement().getThemeList().add(CssClasses.CLASS_ALERT_DIALOG);
     }
 
     /**
@@ -282,19 +283,19 @@ public class AlertDialog extends Dialog {
     }
 
     private Div header() {
-        if (header == null) header = Components.div().styleName("alert-dialog__header").build();
+        if (header == null) header = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG_HEADER).build();
         return header;
     }
 
     private Div headerText() {
-        if (headerText == null) headerText = Components.div().styleName("alert-dialog__header-text").build();
+        if (headerText == null) headerText = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG_HEADER_TEXT).build();
         return headerText;
     }
 
     private Button secondaryActionButton() {
         if (secondaryActionButton == null) {
             secondaryActionButton = Components.button()
-                    .styleName("alert-dialog__secondary-action")
+                    .styleName(CssClasses.CLASS_ALERT_DIALOG_SECONDARY_ACTION)
                     .withClickListener(e -> {
                         try {
                             if (onSecondaryActionCallback != null) onSecondaryActionCallback.run();
@@ -315,7 +316,7 @@ public class AlertDialog extends Dialog {
     private Button closeButton() {
         if (closeButton == null) {
             closeButton = Components.button().icon(LucideIcon.X)
-                    .styleName("alert-dialog__close-btn")
+                    .styleName(CssClasses.CLASS_ALERT_DIALOG_CLOSE_BTN)
                     .ariaLabel(LocalizationProvider.localize("Close", "alert_dialog.close_aria"))
                     .withClickListener(e -> close()).build();
         }
@@ -338,13 +339,13 @@ public class AlertDialog extends Dialog {
     public void setHeaderIcon(Component icon) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         if (this.iconWrapper == null) {
-            this.iconWrapper = Components.div().styleName("alert-dialog__icon-wrapper").build();
+            this.iconWrapper = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG_ICON_WRAPPER).build();
             header().addComponentAsFirst(this.iconWrapper);
         }
         this.iconWrapper.removeAll();
         this.iconWrapper.add(icon);
         updateHeader();
-        this.wrapper.addClassName("alert-dialog--has-icon");
+        this.wrapper.addClassName(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON);
     }
 
     /**
@@ -429,9 +430,9 @@ public class AlertDialog extends Dialog {
      */
     public void setAlignment(Alignment alignment) {
         if (alignment == Alignment.CENTER) {
-            this.wrapper.addClassName("alert-dialog--centered");
+            this.wrapper.addClassName(CssClasses.CLASS_ALERT_DIALOG_CENTERED);
         } else {
-            this.wrapper.removeClassName("alert-dialog--centered");
+            this.wrapper.removeClassName(CssClasses.CLASS_ALERT_DIALOG_CENTERED);
         }
     }
 
@@ -452,7 +453,7 @@ public class AlertDialog extends Dialog {
         ObjectUtils.argumentNotNull(components, "Body content must be not null");
         if (components.length == 0) return;
         if (this.bodyEl == null) {
-            this.bodyEl = Components.div().styleName("alert-dialog__body").build();
+            this.bodyEl = Components.div().styleName(CssClasses.CLASS_ALERT_DIALOG_BODY).build();
             this.wrapper.addComponentAtIndex(this.wrapper.indexOf(this.footer), this.bodyEl);
         }
         this.bodyEl.add(components);
@@ -484,13 +485,13 @@ public class AlertDialog extends Dialog {
     public void setLoading(boolean loading) {
         if (loading) {
             SvgIcon spinner = LucideIcon.REFRESH_CW.create();
-            spinner.addClassName("alert-dialog__spinner");
+            spinner.addClassName(CssClasses.CLASS_ALERT_DIALOG_SPINNER);
             this.actionButton.setIcon(spinner);
-            this.actionButton.addClassName("alert-dialog__action--loading");
+            this.actionButton.addClassName(CssClasses.CLASS_ALERT_DIALOG_ACTION_LOADING);
             this.actionButton.setEnabled(false);
         } else {
             this.actionButton.setIcon(null);
-            this.actionButton.removeClassName("alert-dialog__action--loading");
+            this.actionButton.removeClassName(CssClasses.CLASS_ALERT_DIALOG_ACTION_LOADING);
             this.actionButton.setEnabled(true);
         }
     }
@@ -532,9 +533,9 @@ public class AlertDialog extends Dialog {
      */
     public void setFooterBackground(boolean enabled) {
         if (enabled) {
-            this.wrapper.addClassName("alert-dialog--footer-bg");
+            this.wrapper.addClassName(CssClasses.CLASS_ALERT_DIALOG_FOOTER_BG);
         } else {
-            this.wrapper.removeClassName("alert-dialog--footer-bg");
+            this.wrapper.removeClassName(CssClasses.CLASS_ALERT_DIALOG_FOOTER_BG);
         }
     }
 
@@ -552,9 +553,9 @@ public class AlertDialog extends Dialog {
      */
     public void setStackedButtons(boolean stacked) {
         if (stacked) {
-            this.wrapper.addClassName("alert-dialog--stacked");
+            this.wrapper.addClassName(CssClasses.CLASS_ALERT_DIALOG_STACKED);
         } else {
-            this.wrapper.removeClassName("alert-dialog--stacked");
+            this.wrapper.removeClassName(CssClasses.CLASS_ALERT_DIALOG_STACKED);
         }
     }
 
@@ -668,13 +669,13 @@ public class AlertDialog extends Dialog {
         if (visible) {
             if (closeButton().getParent().isEmpty()) this.wrapper.add(this.closeButton);
             this.closeButton.setVisible(true);
-            this.wrapper.addClassName("alert-dialog--closeable");
+            this.wrapper.addClassName(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE);
         } else {
             if (this.closeButton != null) {
                 this.wrapper.remove(this.closeButton);
                 if (!retainCloseButton) this.closeButton = null;
             }
-            this.wrapper.removeClassName("alert-dialog--closeable");
+            this.wrapper.removeClassName(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE);
         }
     }
 
@@ -734,7 +735,7 @@ public class AlertDialog extends Dialog {
             getElement().removeAttribute("aria-labelledby");
         } else {
             if (titleEl == null) {
-                titleEl = Components.h4().id(titleId).styleName("alert-dialog__title").build();
+                titleEl = Components.h4().id(titleId).styleName(CssClasses.CLASS_ALERT_DIALOG_TITLE).build();
                 headerText().addComponentAsFirst(titleEl);
             }
             titleEl.setText(text);
@@ -827,7 +828,7 @@ public class AlertDialog extends Dialog {
             getElement().removeAttribute("aria-describedby");
         } else {
             if (descriptionEl == null) {
-                descriptionEl = Components.div().id(descId).styleName("alert-dialog__description").build();
+                descriptionEl = Components.div().id(descId).styleName(CssClasses.CLASS_ALERT_DIALOG_DESCRIPTION).build();
                 headerText().add(descriptionEl);
             }
             descriptionEl.setText(text);
@@ -996,17 +997,6 @@ public class AlertDialog extends Dialog {
                 this.currentActionVariantClass = cls;
             }
         }
-    }
-
-    /**
-     * Applies the destructive style to the action button.
-     * Shortcut for {@code setVariant(Alert.Variant.DESTRUCTIVE)}.
-     *
-     * @deprecated Use {@link #setVariant(Alert.Variant)} with {@link Alert.Variant#DESTRUCTIVE} instead.
-     */
-    @Deprecated(since = "10.0.0", forRemoval = true)
-    public void setActionDestructive() {
-        setVariant(Alert.Variant.DESTRUCTIVE);
     }
 
     // -----------------------------------------------------------------------

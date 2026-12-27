@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -9,7 +10,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -20,7 +21,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class ButtonDemoView extends Div {
 
     public ButtonDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Button");
 
@@ -50,7 +51,8 @@ public class ButtonDemoView extends Div {
         var success = ButtonBuilder.create().text("Success").success().build();
         var contrast = ButtonBuilder.create().text("Contrast").contrast().build();
 
-        var layout = new HorizontalLayout(primary, secondary, tertiary, error, success, contrast);
+        var layout = LayoutBuilder.create(primary, secondary, tertiary, error, success, contrast)
+                .horizontal().spacing().build();
         return new DemoExample("Variants", layout, """
                 ButtonBuilder.create().text("Primary").primary()
                     .onClick(e -> Notification.show("Clicked")).build();
@@ -66,7 +68,7 @@ public class ButtonDemoView extends Div {
         var normal = ButtonBuilder.create().text("Normal").normal().build();
         var large = ButtonBuilder.create().text("Large").large().build();
 
-        var layout = new HorizontalLayout(small, normal, large);
+        var layout = LayoutBuilder.create(small, normal, large).horizontal().spacing().build();
         return new DemoExample("Sizes", layout, """
                 ButtonBuilder.create().text("Small").small().build();
                 ButtonBuilder.create().text("Normal").normal().build();
@@ -79,7 +81,7 @@ public class ButtonDemoView extends Div {
         var iconOnly = ButtonBuilder.create()
                 .icon(LucideIcon.SEARCH).icon().build();
 
-        var layout = new HorizontalLayout(iconBtn, iconOnly);
+        var layout = LayoutBuilder.create(iconBtn, iconOnly).horizontal().spacing().build();
         return new DemoExample("With Icons", layout, """
                 ButtonBuilder.create().text("Add")
                     .icon(LucideIcon.PLUS).primary().build();

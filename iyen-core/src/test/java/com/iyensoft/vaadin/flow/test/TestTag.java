@@ -1,7 +1,8 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Tag;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import com.vaadin.flow.component.html.Span;
 import org.junit.jupiter.api.Test;
 
@@ -12,14 +13,14 @@ class TestTag {
     @Test
     void testTextOnly() {
         var tag = new Tag("Label");
-        assertTrue(tag.getClassNames().contains("tag"));
+        assertTrue(tag.getClassNames().contains(CssClasses.CLASS_TAG));
     }
 
     @Test
     void testWithPrefixAndColor() {
         var prefix = new Span("•");
         var tag = new Tag(prefix, "Active", Color.Text.SUCCESS);
-        assertTrue(tag.getClassNames().contains("tag"));
+        assertTrue(tag.getClassNames().contains(CssClasses.CLASS_TAG));
         assertTrue(tag.getClassNames().contains(Color.Text.SUCCESS.getClassName()));
     }
 
@@ -27,7 +28,7 @@ class TestTag {
     void testWithPrefixDefaultColor() {
         var prefix = new Span("•");
         var tag = new Tag(prefix, "Status");
-        assertTrue(tag.getClassNames().contains("tag"));
+        assertTrue(tag.getClassNames().contains(CssClasses.CLASS_TAG));
         assertTrue(tag.getClassNames().contains(Color.Text.SECONDARY.getClassName()));
     }
 

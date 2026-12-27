@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -82,9 +84,10 @@ public final class HierarchicalMaster<T> implements TreeOptions<T> {
 
     public TreeGrid<T> build() {
         Objects.requireNonNull(label, "A hierarchical master requires a label");
-        tree.addClassName("mdl-master-tree");
-        tree.setWidthFull();
-        tree.addHierarchyColumn(label::apply).setFlexGrow(1).setWidth("210px");
+        tree.addClassName(CssClasses.CLASS_MDL_MASTER_TREE);
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(tree, "utilities.css");
+        tree.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
+        tree.addHierarchyColumn(label::apply).setFlexGrow(1).setWidth("var(--app-master-tree-column-width)");
         if (trailing != null) {
             tree.addComponentColumn(trailing::apply).setWidth(trailingWidth).setFlexGrow(0)
                     .setTextAlign(ColumnTextAlign.END);

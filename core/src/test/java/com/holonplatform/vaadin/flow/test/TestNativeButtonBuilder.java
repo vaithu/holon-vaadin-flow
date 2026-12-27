@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.NativeButtonBuilder;
 import com.vaadin.flow.component.html.NativeButton;
 import org.junit.jupiter.api.Test;
@@ -41,9 +42,9 @@ class TestNativeButtonBuilder {
     @Test
     void styleName_addsClass() {
         NativeButton btn = NativeButtonBuilder.create()
-                .styleName("custom")
+                .styleName(CssClasses.CLASS_CUSTOM)
                 .build();
-        assertTrue(btn.getClassNames().contains("custom"));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_CUSTOM));
     }
 
     @Test
@@ -77,12 +78,12 @@ class TestNativeButtonBuilder {
                 .id("nb-submit")
                 .enabled(true)
                 .tabIndex(1)
-                .styleName("action")
+                .styleName(CssClasses.CLASS_ACTION)
                 .withClickListener(e -> {})
                 .build();
         assertNotNull(btn);
         assertEquals("Submit", btn.getText());
         assertEquals("nb-submit", btn.getId().orElse(null));
-        assertTrue(btn.getClassNames().contains("action"));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_ACTION));
     }
 }

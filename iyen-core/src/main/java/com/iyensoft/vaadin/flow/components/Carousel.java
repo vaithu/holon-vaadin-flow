@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.iyensoft.vaadin.flow.components.builders.CarouselBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -81,9 +82,9 @@ public class Carousel extends Div {
     public enum Orientation {
 
         /** Left-to-right sliding (default). */
-        HORIZONTAL("carousel--horizontal"),
+        HORIZONTAL(CssClasses.CLASS_CAROUSEL_HORIZONTAL),
         /** Top-to-bottom sliding. */
-        VERTICAL("carousel--vertical");
+        VERTICAL(CssClasses.CLASS_CAROUSEL_VERTICAL);
 
         private final String cssClass;
 
@@ -163,7 +164,7 @@ public class Carousel extends Div {
      * @param orientation the scroll axis (not null)
      */
     public Carousel(Orientation orientation) {
-        addClassName("carousel");
+        addClassName(CssClasses.CLASS_CAROUSEL);
         getElement().setAttribute("role", "region");
         getElement().setAttribute("aria-roledescription", "carousel");
 

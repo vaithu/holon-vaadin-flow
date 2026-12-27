@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.InputGroup;
@@ -46,7 +47,7 @@ class TestInputGroup {
     @Test
     void inputGroup_default_hasBaseClass() {
         InputGroup group = new InputGroup();
-        assertTrue(group.getClassNames().contains("input-group"),
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "base 'input-group' class must be present");
     }
 
@@ -256,16 +257,16 @@ class TestInputGroup {
     @Test
     void inputGroup_responsiveModifier_canBeAdded() {
         InputGroup group = new InputGroup();
-        group.addClassName("input-group--responsive");
-        assertTrue(group.getClassNames().contains("input-group--responsive"),
+        group.addClassName(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE);
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE),
                 "responsive modifier class must be present after addClassName");
     }
 
     @Test
     void inputGroup_responsiveModifier_doesNotReplaceBaseClass() {
         InputGroup group = new InputGroup();
-        group.addClassName("input-group--responsive");
-        assertTrue(group.getClassNames().contains("input-group"),
+        group.addClassName(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE);
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "base 'input-group' class must still be present alongside modifier");
     }
 
@@ -276,7 +277,7 @@ class TestInputGroup {
     @Test
     void inputGroupText_default_hasBaseClass() {
         InputGroupText text = new InputGroupText();
-        assertTrue(text.getClassNames().contains("input-group__text"),
+        assertTrue(text.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_TEXT),
                 "base 'input-group__text' class must be present");
     }
 
@@ -299,7 +300,7 @@ class TestInputGroup {
     @Test
     void inputGroupText_stringConstructor_hasClass() {
         InputGroupText text = new InputGroupText("$");
-        assertTrue(text.getClassNames().contains("input-group__text"));
+        assertTrue(text.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_TEXT));
     }
 
     @Test
@@ -310,7 +311,7 @@ class TestInputGroup {
     @Test
     void inputGroupText_componentConstructor_hasClass() {
         InputGroupText text = new InputGroupText(new Span("icon"));
-        assertTrue(text.getClassNames().contains("input-group__text"));
+        assertTrue(text.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_TEXT));
     }
 
     @Test

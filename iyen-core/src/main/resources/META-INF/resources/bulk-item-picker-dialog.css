@@ -90,6 +90,11 @@
   background-color: var(--surface-1, #f8fafc);
 }
 
+.bip__item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .bip__item--selected {
   background-color: var(--surface-1, #f8fafc);
 }

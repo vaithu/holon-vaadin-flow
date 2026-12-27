@@ -1,7 +1,9 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.SelectionHighlighter;
 import com.iyensoft.vaadin.flow.internal.components.masterdetail.UrlSelectionSync;
 import com.vaadin.flow.component.UI;
@@ -32,15 +34,15 @@ import com.vaadin.flow.function.SerializableSupplier;
 /**
  * A master-detail layout component that owns all selection and sync state.
  *
- * <p>Build via {@link com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder#create()}.
+ * <p>Build via {@link com.iyensoft.vaadin.flow.components.builders.MasterDetailBuilder#create(Class)}.
  * Configure an existing instance via
- * {@link com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator#configure(MasterDetailLayout)}.</p>
+ * {@link com.iyensoft.vaadin.flow.components.builders.MasterDetailConfigurator#configure(MasterDetailLayout, Class)}.</p>
  *
  * <p>Post-build runtime operations:</p>
  * <ul>
  *   <li>{@link #selectFirst(ViewMode)} — auto-open first row on desktop</li>
  *   <li>{@link #restoreFromUrl(String)} — restore deep-link selection</li>
- *   <li>{@link #pushUrlState(Element, Object, ViewMode)} / {@link #clearUrlState(Element, ViewMode)} — URL sync</li>
+ *   <li>{@link #pushUrlState(Object)} / {@link #clearUrlState(Element, ViewMode)} — URL sync</li>
  *   <li>{@link #notifyDataChanged()} — re-fire sync after a save</li>
  *   <li>{@link #clearSelection()} — reset highlight and signal</li>
  *   <li>{@link #selectionSignal()} — reactive {@link Signal} for the selected item</li>
@@ -53,7 +55,7 @@ import com.vaadin.flow.function.SerializableSupplier;
 @StyleSheet("context://master-detail-v2.css")
 public class MasterDetailLayout<T> extends Div {
 
-    private static final String CLASS_NAME = "master-detail-container";
+    private static final String CLASS_NAME = CssClasses.CLASS_MASTER_DETAIL_CONTAINER;
 
     private static final Logger LOGGER = Logger.getLogger(MasterDetailLayout.class.getName());
 
@@ -91,7 +93,7 @@ public class MasterDetailLayout<T> extends Div {
     /** CSS width used for the master panel when the desktop media query applies. */
     private String desktopMasterWidth;
 
-    private static final String COLLAPSED_CLASS = "mdl-master-collapsed";
+    private static final String COLLAPSED_CLASS = CssClasses.CLASS_MDL_MASTER_COLLAPSED;
     private Button masterToggle;
 
     // ── Constructor ─────────────────────────────────────────────────────────────
@@ -465,7 +467,12 @@ public class MasterDetailLayout<T> extends Div {
         getElement().setAttribute("aria-expanded", Boolean.toString(!collapsed));
         if (masterToggle != null) {
             masterToggle.setIcon((collapsed ? LucideIcon.CHEVRONS_RIGHT : LucideIcon.CHEVRONS_LEFT).create());
-            masterToggle.setTooltipText(collapsed ? "Expand list" : "Collapse list");
+            String label = collapsed
+                    ? UIUtils.translate("Expand list", "entity_detail.expand_list_aria")
+                    : UIUtils.translate("Collapse list", "entity_detail.collapse_list_aria");
+            masterToggle.setAriaLabel(label);
+            masterToggle.setTooltipText(label);
+            masterToggle.getElement().setAttribute("aria-expanded", Boolean.toString(!collapsed));
         }
         return this;
     }
@@ -490,10 +497,9 @@ public class MasterDetailLayout<T> extends Div {
     public MasterDetailLayout<T> setMasterToggleVisible(boolean visible) {
         if (visible && masterToggle == null) {
             masterToggle = new Button();
-            masterToggle.addClassName("mdl-master-toggle");
+            masterToggle.addClassName(CssClasses.CLASS_MDL_MASTER_TOGGLE);
             masterToggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
             masterToggle.addClickListener(e -> toggleMaster());
-            masterToggle.getElement().setAttribute("aria-label", "Toggle list");
             add(masterToggle);
             setMasterCollapsed(isMasterCollapsed());
         } else if (!visible && masterToggle != null) {
@@ -566,18 +572,6 @@ public class MasterDetailLayout<T> extends Div {
      */
     public void pushUrlState(T item) {
         if (urlSync != null) urlSync.pushId(getElement(), item, viewMode);
-    }
-
-    /**
-     * Writes {@code ?id=<id>} to the browser URL via {@code history.replaceState}.
-     * Desktop only — no-op when {@code mode} is mobile.
-     *
-     * @deprecated selection now pushes the URL itself; use {@link #selectItem(Object)}, or
-     *             {@link #pushUrlState(Object)} when pushing without selecting.
-     */
-    @Deprecated
-    public void pushUrlState(Element host, T item, ViewMode mode) {
-        if (urlSync != null) urlSync.pushId(host, item, mode);
     }
 
     /**

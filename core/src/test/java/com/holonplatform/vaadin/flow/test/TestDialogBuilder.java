@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.DialogBuilder;
 import com.holonplatform.vaadin.flow.components.builders.DialogBuilder.*;
 import com.holonplatform.vaadin.flow.components.builders.DialogConfigurator.ActionVariant;
@@ -272,11 +273,12 @@ class TestDialogBuilder {
         }
 
         @Test
-        void makeDialogResponsive_setsViewportWidth() {
+        void makeDialogResponsive_appliesCssSizingWithoutInlineWidth() {
             Dialog dialog = DialogBuilder.message()
                     .makeDialogResponsive()
                     .build();
-            assertEquals("min(95vw, 900px)", dialog.getWidth());
+            assertTrue(dialog.hasClassName(CssClasses.CLASS_H_DIALOG_RESPONSIVE));
+            assertNull(dialog.getWidth());
         }
 
         @Test

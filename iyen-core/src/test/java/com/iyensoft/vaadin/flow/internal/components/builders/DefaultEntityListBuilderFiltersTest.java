@@ -1,9 +1,16 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.query.QuerySort;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.iyensoft.vaadin.flow.components.Highlight;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
+import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
@@ -36,7 +43,7 @@ class DefaultEntityListBuilderFiltersTest {
                     .rows((from, max, term, criteria, order) -> Stream.of(first, second).skip(from).limit(max))
                     .count(criteria -> 2)
                     .positionOf((it, term, criteria, order) -> it == first ? 0 : it == second ? 1 : null)
-                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).layout(layout -> layout.title().rows().add(() -> new Span("After rows"))).build();
+                    .on(DesktopListPresentation.<Member>builder().columns("name").build()).layout(layout -> layout.title().rows().add(() -> new Span("After rows"))).build();
             var feed = tree(list).filter(com.vaadin.flow.component.virtuallist.VirtualList.class::isInstance)
                     .map(component -> (com.vaadin.flow.component.virtuallist.VirtualList<?>) component).findFirst().orElseThrow();
             try (var entries = feed.getDataProvider().fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -70,7 +77,7 @@ class DefaultEntityListBuilderFiltersTest {
                     })
                     .count(criteria -> 100_000)
                     .positionOf((it, term, criteria, order) -> null)
-                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).build();
+                    .on(DesktopListPresentation.<Member>builder().columns("name").build()).build();
             var feed = tree(list).filter(com.vaadin.flow.component.virtuallist.VirtualList.class::isInstance)
                     .map(component -> (com.vaadin.flow.component.virtuallist.VirtualList<?>) component).findFirst().orElseThrow();
             try (var entries = feed.getDataProvider().fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -101,9 +108,9 @@ class DefaultEntityListBuilderFiltersTest {
         org.junit.jupiter.api.Assertions.assertThrows(NullPointerException.class,
                 () -> new EntityListBuilder.MediaRow(null, "Item", null, null, null, java.util.List.of()));
         var avatar = EntityListBuilder.MediaRow.avatar("AC", "Acme", "Lisbon", "Overdue",
-                com.iyensoft.vaadin.flow.components.Highlight.AccentColor.ERROR,
+                Highlight.AccentColor.ERROR,
                 java.util.List.of(new EntityListBuilder.MediaMetric("Outstanding", "100",
-                        com.iyensoft.vaadin.flow.components.Highlight.AccentColor.ERROR)));
+                        Highlight.AccentColor.ERROR)));
         assertEquals("AC", avatar.initials());
         assertEquals(null, avatar.image());
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
@@ -116,12 +123,12 @@ class DefaultEntityListBuilderFiltersTest {
         try (var modes = mockStatic(ViewModeContext.class)) {
             modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.MOBILE);
             Component list = definition()
-                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation.<Member>builder()
+                    .on(PhoneListPresentation.<Member>builder()
                             .mediaRows(item -> new EntityListBuilder.MediaRow("image.svg", item.getName(),
                                     null, null, null, java.util.List.of()), EntityListBuilder.MediaPresentation.COVER)
                             .component(item -> new Span(item.getName())).build())
                     .build();
-            assertFalse(tree(list).anyMatch(component -> component.getElement().getClassList().contains("entity-list--media")));
+            assertFalse(tree(list).anyMatch(component -> component.getElement().getClassList().contains(CssClasses.CLASS_ENTITY_LIST_MEDIA)));
         }
     }
 
@@ -142,9 +149,9 @@ class DefaultEntityListBuilderFiltersTest {
                         })
                         .count(criteria -> 100_000)
                         .positionOf((it, term, criteria, order) -> null)
-                        .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build())
+                        .on(DesktopListPresentation.<Member>builder().columns("name").build())
                 .resultLabel("members")
-                .on(com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation.<Member>builder().sortOption("Name descending", nameOrder).build())
+                .on(PhoneListPresentation.<Member>builder().sortOption("Name descending", nameOrder).build())
                         .listing(table -> table.withBuildPostProcessor(bundle::set)).build();
                 try (var rows = bundle.get().grid().getDataProvider()
                         .fetch(new Query<>(0, 20, java.util.List.of(), null, null))) {
@@ -171,6 +178,27 @@ class DefaultEntityListBuilderFiltersTest {
                 })
                 .build();
         assertEquals(0, total.get());
+    }
+
+    @Test
+    void refreshActionNotifiesAfterRenderingTheList() {
+        try (var modes = mockStatic(ViewModeContext.class);
+             var uiUtils = mockStatic(UIUtils.class, CALLS_REAL_METHODS)) {
+            modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.DESKTOP);
+            uiUtils.when(() -> UIUtils.successNotification("List refreshed")).thenAnswer(invocation -> null);
+            var renders = new AtomicLong();
+            Component list = definition().header(count -> {
+                renders.incrementAndGet();
+                return Components.materialHeader().headline("Members").build();
+            }).build();
+
+            MaterialHeader header = tree(list).filter(MaterialHeader.class::isInstance)
+                    .map(MaterialHeader.class::cast).findFirst().orElseThrow();
+            header.getOverflowEntries().get(0).action().run();
+
+            assertEquals(2, renders.get());
+            uiUtils.verify(() -> UIUtils.successNotification("List refreshed"));
+        }
     }
 
     @Test
@@ -219,7 +247,7 @@ class DefaultEntityListBuilderFiltersTest {
                 .rows((from, max, term, criteria, order) -> Stream.<Member>empty())
                 .count(criteria -> 0)
                 .positionOf((it, term, criteria, order) -> null)
-                .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Member>builder().columns("name").build()).searchPrompt("Search members");
+                .on(DesktopListPresentation.<Member>builder().columns("name").build()).searchPrompt("Search members");
     }
 
     public static class Member {

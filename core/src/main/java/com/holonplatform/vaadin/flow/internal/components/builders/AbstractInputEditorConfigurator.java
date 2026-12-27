@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
@@ -11,14 +12,14 @@ import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.icon.SvgIcon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.shared.HasTooltip;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 
 public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorConfigurator <C>>
-        extends AbstractComponentConfigurator<HorizontalLayout,C>
+        extends AbstractComponentConfigurator<Layout,C>
         implements HasInputEditorConfigurator<C> {
 
     private final Button saveBtn ;
@@ -30,7 +31,7 @@ public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorCo
      *
      * @param horizontalLayout The component instance (not getConfigurator())
      */
-    public AbstractInputEditorConfigurator(HorizontalLayout horizontalLayout) {
+    public AbstractInputEditorConfigurator(Layout horizontalLayout) {
         super(horizontalLayout);
         StyleSheetSupport.require(horizontalLayout, "utilities.css");
         saveBtn = ButtonBuilder.create()
@@ -58,7 +59,7 @@ public abstract class AbstractInputEditorConfigurator<C extends HasInputEditorCo
 
     private SvgIcon smallIcon(LucideIcon name, String color) {
         SvgIcon icon = name.create();
-        icon.addClassNames("icon-size-small", color);
+        icon.addClassNames(CssClasses.CLASS_ICON_SIZE_SMALL, color);
         return icon;
     }
 

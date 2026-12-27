@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.utils.responsive;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Objects;
 
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
@@ -70,7 +72,7 @@ public final class MobileNative {
      * Class added to an {@code AppLayout} whose touch-optimised navbar moves to the bottom of the screen
      * on phones, so safe-area insets are applied to the bar that actually touches the screen edge.
      */
-    public static final String BOTTOM_NAV_CLASS = "nav-bottom";
+    public static final String BOTTOM_NAV_CLASS = CssClasses.CLASS_NAV_BOTTOM;
 
     private static final String INSTALLED_KEY = MobileNative.class.getName() + ".installed";
 

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.holonplatform.vaadin.flow.components.Selectable;
@@ -42,7 +43,7 @@ public class ListingBundleConfiguratorDemoView extends Div {
     public ListingBundleConfiguratorDemoView(ProductService productService) {
         this.productService = productService;
 
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("ListingBundleConfigurator"),
                 new Paragraph(

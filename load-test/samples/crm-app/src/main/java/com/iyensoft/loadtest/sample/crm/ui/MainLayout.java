@@ -1,13 +1,13 @@
 package com.iyensoft.loadtest.sample.crm.ui;
 
 import com.iyensoft.loadtest.sample.crm.security.Tenants;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -36,12 +36,10 @@ public class MainLayout extends AppLayout {
 		Button logout = new Button("Log out", e -> this.auth.logout());
 		logout.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
-		HorizontalLayout end = new HorizontalLayout(who, logout);
-		end.setAlignItems(FlexComponent.Alignment.CENTER);
-		HorizontalLayout bar = new HorizontalLayout(title, nav, end);
+		var end = LayoutBuilder.create(who, logout).horizontal().spacing().alignItems(AlignItems.CENTER).build();
+		var bar = LayoutBuilder.create(title, nav, end).horizontal().spacing().alignItems(AlignItems.CENTER)
+				.flexGrow(nav).build();
 		bar.setWidthFull();
-		bar.setAlignItems(FlexComponent.Alignment.CENTER);
-		bar.expand(nav);
 		bar.getStyle().set("padding", "0 var(--lumo-space-m)");
 		addToNavbar(bar);
 	}

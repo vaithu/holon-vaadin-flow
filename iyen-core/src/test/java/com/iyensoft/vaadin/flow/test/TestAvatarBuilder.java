@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AvatarBuilder;
 import com.holonplatform.vaadin.flow.components.builders.AvatarColor;
@@ -161,27 +162,27 @@ class TestAvatarBuilder {
     @Test
     void builder_variant_success_addsBadgeClassNames() {
         Avatar avatar = AvatarBuilder.create("OK").variant(Alert.Variant.SUCCESS).build();
-        assertTrue(avatar.getClassNames().contains("avatar--badge"));
-        assertTrue(avatar.getClassNames().contains("avatar--badge-success"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_SUCCESS));
     }
 
     @Test
     void builder_variant_destructive_addsBadgeDestructiveClass() {
         Avatar avatar = AvatarBuilder.create("Err").variant(Alert.Variant.DESTRUCTIVE).build();
-        assertTrue(avatar.getClassNames().contains("avatar--badge"));
-        assertTrue(avatar.getClassNames().contains("avatar--badge-destructive"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_DESTRUCTIVE));
     }
 
     @Test
     void builder_variant_warning_addsBadgeWarningClass() {
         Avatar avatar = AvatarBuilder.create("Warn").variant(Alert.Variant.WARNING).build();
-        assertTrue(avatar.getClassNames().contains("avatar--badge-warning"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_WARNING));
     }
 
     @Test
     void builder_variant_info_addsBadgeInfoClass() {
         Avatar avatar = AvatarBuilder.create("Info").variant(Alert.Variant.INFO).build();
-        assertTrue(avatar.getClassNames().contains("avatar--badge-info"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_INFO));
     }
 
     @Test
@@ -191,15 +192,15 @@ class TestAvatarBuilder {
                 .variant(Alert.Variant.SUCCESS)
                 .build();
 
-        assertTrue(avatar.getClassNames().contains("avatar--badge"));
-        assertTrue(avatar.getClassNames().contains("avatar--badge-success"));
-        assertFalse(avatar.getClassNames().contains("avatar--badge-warning"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_SUCCESS));
+        assertFalse(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_WARNING));
     }
 
     @Test
     void builder_variant_default_addsBadgeDefaultClass() {
         Avatar avatar = AvatarBuilder.create("Def").variant(Alert.Variant.DEFAULT).build();
-        assertTrue(avatar.getClassNames().contains("avatar--badge-default"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_BADGE_DEFAULT));
     }
 
     // =========================================================================
@@ -209,7 +210,7 @@ class TestAvatarBuilder {
     @Test
     void builder_profile_addsProfileClass() {
         Avatar avatar = AvatarBuilder.create("Jane Doe").profile().build();
-        assertTrue(avatar.getClassNames().contains("avatar--profile-xl"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_AVATAR_PROFILE_XL));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.Footer;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -357,28 +359,28 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
 
     private DynamicFilterPanel(List<PropInfo> props) {
         this.availableProps = props;
-        addClassName("filter-panel");
+        addClassName(CssClasses.CLASS_FILTER_PANEL);
 
-        rowsContainer = Components.div().styleName("filter-panel__rows").build();
+        rowsContainer = Components.div().styleName(CssClasses.CLASS_FILTER_PANEL_ROWS).build();
 
-        addBtn = Components.button().text(LocalizationProvider.localize("+ Add filter", "filter.add_filter")).styleName("filter-panel__add")
+        addBtn = Components.button().text(LocalizationProvider.localize("+ Add filter", "filter.add_filter")).styleName(CssClasses.CLASS_FILTER_PANEL_ADD)
                 .withClickListener(e -> addRow()).build();
 
-        clearBtn = Components.button().text(LocalizationProvider.localize("Clear all", "filter.clear_all")).styleName("filter-panel__clear")
+        clearBtn = Components.button().text(LocalizationProvider.localize("Clear all", "filter.clear_all")).styleName(CssClasses.CLASS_FILTER_PANEL_CLEAR)
                 .withClickListener(e -> resetAll()).build();
 
-        applyBtn = Components.button().text(LocalizationProvider.localize("Apply filter", "filter.apply_filter")).styleName("filter-panel__apply").primary()
+        applyBtn = Components.button().text(LocalizationProvider.localize("Apply filter", "filter.apply_filter")).styleName(CssClasses.CLASS_FILTER_PANEL_APPLY).primary()
                 .withClickListener(e -> applyFilterFromButton()).build();
 
-        Div actions = Components.div().add(addBtn, clearBtn, applyBtn).styleName("filter-panel__actions").build();
+        Div actions = Components.div().add(addBtn, clearBtn, applyBtn).styleName(CssClasses.CLASS_FILTER_PANEL_ACTIONS).build();
 
         // Validation error bar — hidden until Apply is clicked with no complete
         // criteria.
         var errIcon = LucideIcon.CIRCLE_ALERT.create();
-        errIcon.addClassName("filter-panel__validation-error-icon");
+        errIcon.addClassName(CssClasses.CLASS_FILTER_PANEL_VALIDATION_ERROR_ICON);
         validationErrorText = Components.span().text(LocalizationProvider.localize(
                 "Please fill in at least one filter condition before applying.", "filter.validation_error")).build();
-        validationError = Components.div().add(errIcon, validationErrorText).styleName("filter-panel__validation-error").build();
+        validationError = Components.div().add(errIcon, validationErrorText).styleName(CssClasses.CLASS_FILTER_PANEL_VALIDATION_ERROR).build();
 
         add(rowsContainer, validationError, actions);
 
@@ -913,10 +915,10 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
         // Auto-dismiss row errors once the user has filled in a value.
         rows.stream()
                 .filter(FilterRow::isComplete)
-                .forEach(r -> r.removeClassName("filter-panel__row--error"));
+                .forEach(r -> r.removeClassName(CssClasses.CLASS_FILTER_PANEL_ROW_ERROR));
         // Hide the panel error if at least one row is now complete.
         if (rows.stream().anyMatch(FilterRow::isComplete)) {
-            validationError.removeClassName("filter-panel__validation-error--visible");
+            validationError.removeClassName(CssClasses.CLASS_FILTER_PANEL_VALIDATION_ERROR_VISIBLE);
         }
     }
 
@@ -955,16 +957,16 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
      * error message visible.
      */
     private void showValidationErrors(List<FilterRow> incompleteRows) {
-        incompleteRows.forEach(r -> r.addClassName("filter-panel__row--error"));
-        validationError.addClassName("filter-panel__validation-error--visible");
+        incompleteRows.forEach(r -> r.addClassName(CssClasses.CLASS_FILTER_PANEL_ROW_ERROR));
+        validationError.addClassName(CssClasses.CLASS_FILTER_PANEL_VALIDATION_ERROR_VISIBLE);
     }
 
     /**
      * Removes error styling from all rows and hides the panel-level error message.
      */
     private void clearValidationErrors() {
-        rows.forEach(r -> r.removeClassName("filter-panel__row--error"));
-        validationError.removeClassName("filter-panel__validation-error--visible");
+        rows.forEach(r -> r.removeClassName(CssClasses.CLASS_FILTER_PANEL_ROW_ERROR));
+        validationError.removeClassName(CssClasses.CLASS_FILTER_PANEL_VALIDATION_ERROR_VISIBLE);
     }
 
     private void applyFilter() {
@@ -1449,7 +1451,9 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
         if (Boolean.class.equals(type)) {
             var cb = new ComboBox<Boolean>();
             cb.setItems(Boolean.TRUE, Boolean.FALSE);
-            cb.setItemLabelGenerator(b -> Boolean.TRUE.equals(b) ? "True" : "False");
+            cb.setItemLabelGenerator(b -> Boolean.TRUE.equals(b)
+                    ? LocalizationProvider.localize("True", "filter.boolean.true")
+                    : LocalizationProvider.localize("False", "filter.boolean.false"));
             return Input.builder(cb).build();
         }
 
@@ -1472,7 +1476,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
     private static Input<LocalTime> createLocalTimeInput() {
         TimePicker timePicker = new TimePicker();
         timePicker.setPlaceholder(LocalizationProvider.localize("Time", "filter.time_placeholder"));
-        timePicker.addClassName("filter-panel__time-input");
+        timePicker.addClassName(CssClasses.CLASS_FILTER_PANEL_TIME_INPUT);
         return Input.builder(timePicker).build();
     }
 
@@ -1621,30 +1625,34 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             this.onStateChange = onStateChange;
             this.multiSelectDataProviders = multiSelectDataProviders;
             this.columnLengthAwareWidth = columnLengthAwareWidth;
-            addClassName("filter-panel__row");
+            addClassName(CssClasses.CLASS_FILTER_PANEL_ROW);
 
             // ── Advanced-mode controls (hidden by default) ─────────────────
             connectorSel = new ComboBox<>();
             connectorSel.setItems(RowConnector.values());
-            connectorSel.setItemLabelGenerator(RowConnector::getLabel);
+            connectorSel.setItemLabelGenerator(connector -> LocalizationProvider.localize(
+                    connector.getLabel(), "filter.connector."
+                            + connector.name().toLowerCase(Locale.ROOT)));
+            connectorSel.setAriaLabel(LocalizationProvider.localize(
+                    "Logical connector", "filter.connector_aria"));
             connectorSel.setValue(RowConnector.AND);
-            connectorSel.addClassName("filter-panel__connector");
+            connectorSel.addClassName(CssClasses.CLASS_FILTER_PANEL_CONNECTOR);
             // Start hidden; shown by applyAdvancedMode() when advanced mode is active.
-            connectorSel.addClassName("filter-panel__connector--hidden");
+            connectorSel.addClassName(CssClasses.CLASS_FILTER_PANEL_CONNECTOR_HIDDEN);
 
             // NOT toggle, first control of the row; hidden until advanced mode is active
             notBtn = Components.button()
-                    .text("NOT")
-                    .tooltip("Negate this condition")
-                    .ariaLabel("Negate this condition")
-                    .styleName("filter-panel__not")
-                    .styleName("filter-panel__not--hidden")
+                    .text("NOT", "filter.negate_short")
+                    .tooltip("Negate this condition", "filter.negate_condition")
+                    .ariaLabel("Negate this condition", "filter.negate_condition")
+                    .styleName(CssClasses.CLASS_FILTER_PANEL_NOT)
+                    .styleName(CssClasses.CLASS_FILTER_PANEL_NOT_HIDDEN)
                     .build();
             notBtn.getElement().setAttribute("aria-pressed", "false");
             notBtn.addClickListener(e -> {
                 negated = !negated;
                 notBtn.getElement().setAttribute("aria-pressed", String.valueOf(negated));
-                notBtn.getElement().getClassList().set("filter-panel__not--on", negated);
+                notBtn.getElement().getClassList().set(CssClasses.CLASS_FILTER_PANEL_NOT_ON, negated);
             });
 
             // ── Property selector ──────────────────────────────────────────
@@ -1652,20 +1660,25 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             propSel.setItems(props);
             propSel.setItemLabelGenerator(PropInfo::label);
             propSel.setPlaceholder(LocalizationProvider.localize("Select filter", "filter.select_filter"));
-            propSel.addClassName("filter-panel__prop-sel");
+            propSel.setAriaLabel(LocalizationProvider.localize("Filter field", "filter.property_aria"));
+            propSel.addClassName(CssClasses.CLASS_FILTER_PANEL_PROP_SEL);
 
             opSel = new ComboBox<>();
-            opSel.setItemLabelGenerator(FilterOperator::getLabel);
-            opSel.addClassName("filter-panel__op-sel");
+            opSel.setItemLabelGenerator(operator -> LocalizationProvider.localize(
+                    operator.getLabel(), "filter.operator."
+                            + operator.name().toLowerCase(Locale.ROOT)));
+            opSel.setAriaLabel(LocalizationProvider.localize("Filter operator", "filter.operator_aria"));
+            opSel.addClassName(CssClasses.CLASS_FILTER_PANEL_OP_SEL);
             opSel.setEnabled(false);
 
-            valueContainer = Components.div().styleName("filter-panel__value-container").build();
+            valueContainer = Components.div().styleName(CssClasses.CLASS_FILTER_PANEL_VALUE_CONTAINER).build();
 
             Button removeBtn = Components.button()
                     .icon(LucideIcon.TRASH)
                     .tertiary()
-                    .tooltip("Remove selected filter")
-                    .styleName("filter-panel__remove")
+                    .tooltip("Remove selected filter", "filter.remove_selected_filter")
+                    .ariaLabel("Remove selected filter", "filter.remove_selected_filter")
+                    .styleName(CssClasses.CLASS_FILTER_PANEL_REMOVE)
                     .withClickListener(e -> onRemove.accept(this))
                     .build();
 
@@ -1762,11 +1775,11 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
          * @param showConnector {@code false} for the last row, which has no next row to be joined to
          */
         void applyAdvancedMode(boolean advanced, boolean showConnector) {
-            notBtn.getElement().getClassList().set("filter-panel__not--hidden", !advanced);
+            notBtn.getElement().getClassList().set(CssClasses.CLASS_FILTER_PANEL_NOT_HIDDEN, !advanced);
             if (advanced && showConnector) {
-                connectorSel.removeClassName("filter-panel__connector--hidden");
+                connectorSel.removeClassName(CssClasses.CLASS_FILTER_PANEL_CONNECTOR_HIDDEN);
             } else {
-                connectorSel.addClassName("filter-panel__connector--hidden");
+                connectorSel.addClassName(CssClasses.CLASS_FILTER_PANEL_CONNECTOR_HIDDEN);
             }
         }
 
@@ -1820,7 +1833,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             valueContainer.add(Components.input.string()
                     .placeholder(enterValue)
                     .ariaLabel(enterValue)
-                    .styleNames("filter-panel__value-input", "filter-panel__value-placeholder")
+                    .styleNames(CssClasses.CLASS_FILTER_PANEL_VALUE_INPUT, CssClasses.CLASS_FILTER_PANEL_VALUE_PLACEHOLDER)
                     .build().getComponent());
 
         }
@@ -1828,9 +1841,10 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
         private void showNullaryPlaceholder() {
             valueContainer.add(
                     Components.input.string()
-                            .placeholder("No value needed")
+                            .placeholder("No value needed", "filter.no_value_needed")
+                            .ariaLabel("No value needed", "filter.no_value_needed")
                             .disabled()
-                            .styleNames("filter-panel__value-input", "filter-panel__value-placeholder")
+                            .styleNames(CssClasses.CLASS_FILTER_PANEL_VALUE_INPUT, CssClasses.CLASS_FILTER_PANEL_VALUE_PLACEHOLDER)
                             .build().getComponent());
         }
 
@@ -1851,7 +1865,8 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             if (selectedOp.isMultiValue()) {
                 // ── IN / NOT_IN: MultiSelectComboBox ─────────────────────────
                 MultiSelectComboBox<Object> msb = createMultiSelectInput(selectedProp, multiSelectDataProviders);
-                msb.addClassName("filter-panel__value-multi-select");
+                msb.addClassName(CssClasses.CLASS_FILTER_PANEL_VALUE_MULTI_SELECT);
+                setValueAriaLabel(msb, "{0} filter values", "filter.values_aria", selectedProp.label());
                 valueContainer.add(msb);
                 val1Supplier = () -> msb.getValue().isEmpty() ? null : msb.getValue();
                 filterSupplier = () -> buildFilter(selectedProp, selectedOp,
@@ -1882,16 +1897,20 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
                 Input<?> to = createInput(type);
                 applyInputPlaceholder(from);
                 applyInputPlaceholder(to);
+                setValueAriaLabel(from.getComponent(), "{0} from", "filter.value_from_aria",
+                        selectedProp.label());
+                setValueAriaLabel(to.getComponent(), "{0} to", "filter.value_to_aria",
+                        selectedProp.label());
                 applyValueInputClasses(from.getComponent(), selectedProp);
                 applyValueInputClasses(to.getComponent(), selectedProp);
 
                 // Create a grouped container for BETWEEN inputs
                 var betweenContainer = Components.div()
-                        .styleName("filter-panel__between-container")
+                        .styleName(CssClasses.CLASS_FILTER_PANEL_BETWEEN_CONTAINER)
                         .build();
                 betweenContainer.add(from.getComponent());
 
-                var sep = Components.span().text("–").styleName("filter-panel__between-sep").build();
+                var sep = Components.span().text("–").styleName(CssClasses.CLASS_FILTER_PANEL_BETWEEN_SEP).build();
                 betweenContainer.add(sep);
 
                 betweenContainer.add(to.getComponent());
@@ -1906,6 +1925,8 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             } else {
                 Input<?> input = createInput(type);
                 applyInputPlaceholder(input);
+                setValueAriaLabel(input.getComponent(), "{0} filter value", "filter.value_aria",
+                        selectedProp.label());
                 applyValueInputClasses(input.getComponent(), selectedProp);
                 valueContainer.add(input.getComponent());
                 val1Supplier = input::getValue;
@@ -1925,6 +1946,10 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
             }
         }
 
+        private static void setValueAriaLabel(Component component, String defaultText, String key, Object... args) {
+            component.getElement().setAttribute("aria-label", LocalizationProvider.localize(defaultText, key, args));
+        }
+
         /**
          * Applies the base {@code filter-panel__value-input} class plus an optional
          * width-tier modifier derived from the property's resolved
@@ -1938,7 +1963,7 @@ public class DynamicFilterPanel<T> extends Div implements FilterInputGroup {
          * </p>
          */
         private void applyValueInputClasses(Component comp, PropInfo prop) {
-            comp.addClassName("filter-panel__value-input");
+            comp.addClassName(CssClasses.CLASS_FILTER_PANEL_VALUE_INPUT);
             if (columnLengthAwareWidth) {
                 String modifier = FieldWidthTier.of(prop.columnLength()).getModifierClass();
                 if (modifier != null) {

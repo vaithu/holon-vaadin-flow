@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.FabMenuBuilder;
 import com.iyensoft.vaadin.flow.components.builders.FabMenuConfigurator;
 import com.holonplatform.vaadin.flow.internal.components.support.ComponentClickListenerAdapter;
@@ -89,7 +90,7 @@ public class FabMenu extends Div {
         /** Items stack vertically above/below the trigger (the M3 default). */
         VERTICAL(null),
         /** Items are laid out horizontally, extending to the side of the trigger. */
-        HORIZONTAL("fab-menu--horizontal");
+        HORIZONTAL(CssClasses.CLASS_FAB_MENU_HORIZONTAL);
 
         private final String cssClass;
 
@@ -176,11 +177,11 @@ public class FabMenu extends Div {
      * @param color the trigger (and default item) color scheme
      */
     public FabMenu(LucideIcon icon, Fab.Color color) {
-        addClassName("fab-menu");
+        addClassName(CssClasses.CLASS_FAB_MENU);
         this.closedIcon = icon;
 
         this.trigger = new Fab(icon, color);
-        trigger.addClassName("fab-menu__trigger");
+        trigger.addClassName(CssClasses.CLASS_FAB_MENU_TRIGGER);
         trigger.addClickListener(e -> toggle());
         trigger.getElement().setAttribute("aria-label", UIUtils.translate("Actions", "fab_menu.actions"));
         trigger.getElement().setAttribute("aria-expanded", "false");
@@ -369,7 +370,7 @@ public class FabMenu extends Div {
         FabMenuItem item = entry.item;
         final Fab button = new Fab(item.getIcon(), item.getColor() != null ? item.getColor() : Fab.Color.SURFACE);
         button.setFabSize(Fab.Size.SMALL);
-        button.addClassName("fab-menu__item");
+        button.addClassName(CssClasses.CLASS_FAB_MENU_ITEM);
         button.setEnabled(item.isEnabled());
         if (item.getClickListener() != null) {
             button.addClickListener(new ComponentClickListenerAdapter<>(item.getClickListener()));
@@ -387,9 +388,9 @@ public class FabMenu extends Div {
             itemComponent = button;
         } else if (hasLabel && entry.placement == LabelPlacement.SIDE) {
             final Span label = new Span(item.getLabel());
-            label.addClassName("fab-menu__item-label");
+            label.addClassName(CssClasses.CLASS_FAB_MENU_ITEM_LABEL);
             final Div row = new Div();
-            row.addClassName("fab-menu__item-row");
+            row.addClassName(CssClasses.CLASS_FAB_MENU_ITEM_ROW);
             row.add(label, button);
             itemComponent = row;
         } else {
@@ -455,7 +456,7 @@ public class FabMenu extends Div {
         }
         this.open = true;
         itemsContainer = new Div();
-        itemsContainer.addClassName("fab-menu__items");
+        itemsContainer.addClassName(CssClasses.CLASS_FAB_MENU_ITEMS);
         itemsContainer.getElement().setAttribute("role", "group");
         itemsContainer.getElement().setAttribute("aria-label", UIUtils.translate("Actions", "fab_menu.actions"));
         entries.forEach(entry -> {
@@ -467,7 +468,7 @@ public class FabMenu extends Div {
         escapeRegistration = getElement().addEventListener("keydown", event -> close())
                 .setFilter("event.key === 'Escape'")
                 .preventDefault();
-        addClassName("fab-menu--open");
+        addClassName(CssClasses.CLASS_FAB_MENU_OPEN);
         trigger.setIcon(openIcon.create());
         trigger.getElement().setAttribute("aria-expanded", "true");
         itemsContainer.getElement().executeJs("""
@@ -513,7 +514,7 @@ public class FabMenu extends Div {
             entry.component = null;
         });
         syncItemButtons();
-        removeClassName("fab-menu--open");
+        removeClassName(CssClasses.CLASS_FAB_MENU_OPEN);
         trigger.setIcon(closedIcon.create());
         trigger.getElement().setAttribute("aria-expanded", "false");
         trigger.focus();
@@ -557,7 +558,7 @@ public class FabMenu extends Div {
     private void updateScrim() {
         if (open && backdrop && scrim == null) {
             scrim = new Div();
-            scrim.addClassName("fab-menu__scrim");
+            scrim.addClassName(CssClasses.CLASS_FAB_MENU_SCRIM);
             scrim.getElement().setAttribute("aria-hidden", "true");
             scrim.addClickListener(e -> close());
             add(scrim);

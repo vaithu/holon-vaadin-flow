@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.vaadin.flow.components.Input;
@@ -61,9 +62,9 @@ public final class FormViewUtils {
      */
     public static Div labeledField(String labelText, Component content) {
         Span label = new Span(labelText);
-        label.addClassName("futil__field-label");
+        label.addClassName(CssClasses.CLASS_FUTIL_FIELD_LABEL);
         Div wrapper = new Div(label, content);
-        wrapper.addClassName("futil__field");
+        wrapper.addClassName(CssClasses.CLASS_FUTIL_FIELD);
         StyleSheetSupport.require(wrapper, "form-utils.css");
         return wrapper;
     }
@@ -81,12 +82,12 @@ public final class FormViewUtils {
      */
     public static Div toggleRow(String label, String description, boolean checked) {
         Span labelSpan = new Span(label);
-        labelSpan.addClassName("futil__toggle-label");
+        labelSpan.addClassName(CssClasses.CLASS_FUTIL_TOGGLE_LABEL);
         Span subSpan = new Span(description);
-        subSpan.addClassName("futil__toggle-sub");
+        subSpan.addClassName(CssClasses.CLASS_FUTIL_TOGGLE_SUB);
         Div left = new Div(labelSpan, subSpan);
         Div row = new Div(left, Input.switch_().withValue(checked).build().getComponent());
-        row.addClassName("futil__toggle-row");
+        row.addClassName(CssClasses.CLASS_FUTIL_TOGGLE_ROW);
         StyleSheetSupport.require(row, "form-utils.css");
         return row;
     }
@@ -95,7 +96,7 @@ public final class FormViewUtils {
 
     /**
      * Returns a composite inline component that renders:
-     * <pre>All required fields are marked with <span style="color:red">*</span></pre>
+     * <pre>All required fields are marked with <span class="required-marker">*</span></pre>
      *
      * <p>Intended for use as a page subtitle via
      * {@link EntityCreationFormBuilder#subtitle(Component)}.</p>
@@ -116,7 +117,7 @@ public final class FormViewUtils {
     public static Component requiredFieldsHint(String prefixText) {
         Span text = new Span((prefixText != null ? prefixText : "") + " ");
         Span star = new Span("*");
-        star.addClassName("futil__required-star");
+        star.addClassName(CssClasses.CLASS_FUTIL_REQUIRED_STAR);
         Span hint = new Span(text, star);
         StyleSheetSupport.require(hint, "form-utils.css");
         return hint;

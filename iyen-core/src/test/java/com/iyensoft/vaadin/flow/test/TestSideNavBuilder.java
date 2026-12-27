@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.sidenav.SideNav;
@@ -103,7 +104,7 @@ class TestSideNavBuilder {
                 .withCollapse()
                 .buildWrapper();
         assertNotNull(wrapper);
-        assertTrue(wrapper.getClassNames().contains("sidenav-host"));
+        assertTrue(wrapper.getClassNames().contains(CssClasses.CLASS_SIDENAV_HOST));
     }
 
     @Test

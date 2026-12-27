@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -23,7 +24,7 @@ class TestRowBuilder {
     void build_default_hasDivWithRowClass() {
         Div div = RowBuilder.create().build();
         assertNotNull(div);
-        assertTrue(div.getClassNames().contains("row"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_ROW));
     }
 
     @Test
@@ -39,8 +40,8 @@ class TestRowBuilder {
         ColumnBuilder col2 = ColumnBuilder.create().span(6);   // col-span-6
         Div div = RowBuilder.create().add(col1, col2).build();
         assertEquals(2, div.getComponentCount());
-        assertTrue(div.getComponentAt(0).getElement().getClassList().contains("col-span-6"));
-        assertTrue(div.getComponentAt(1).getElement().getClassList().contains("col-span-6"));
+        assertTrue(div.getComponentAt(0).getElement().getClassList().contains(CssClasses.CLASS_COL_SPAN_6));
+        assertTrue(div.getComponentAt(1).getElement().getClassList().contains(CssClasses.CLASS_COL_SPAN_6));
     }
 
     @Test
@@ -54,14 +55,14 @@ class TestRowBuilder {
 
     @Test
     void styleName_addsClassName() {
-        assertTrue(RowBuilder.create().styleName("my-row").build().getClassNames().contains("my-row"));
+        assertTrue(RowBuilder.create().styleName(CssClasses.CLASS_MY_ROW).build().getClassNames().contains(CssClasses.CLASS_MY_ROW));
     }
 
     @Test
     void styleNames_addsMultipleClassNames() {
-        Div div = RowBuilder.create().styleNames("row-a", "row-b").build();
-        assertTrue(div.getClassNames().contains("row-a"));
-        assertTrue(div.getClassNames().contains("row-b"));
+        Div div = RowBuilder.create().styleNames(CssClasses.CLASS_ROW_A, CssClasses.CLASS_ROW_B).build();
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_ROW_A));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_ROW_B));
     }
 
     @Test
@@ -79,14 +80,14 @@ class TestRowBuilder {
     @Test
     void gridColumns_base_addsGridColsClass() {
         Div div = RowBuilder.create().gridColumns(3).build();
-        assertTrue(div.getClassNames().contains("row"));
-        assertTrue(div.getClassNames().contains("grid-cols-3"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_ROW));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_GRID_COLS_3));
     }
 
     @Test
     void gridColumns_viewMode_addsResponsiveClass() {
         Div div = RowBuilder.create().gridColumns(ViewMode.DESKTOP, 3).build();
-        assertTrue(div.getClassNames().contains("lg:grid-cols-3"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_LG_GRID_COLS_3));
     }
 
     @Test
@@ -96,21 +97,21 @@ class TestRowBuilder {
                 .gridColumns(ViewMode.TABLET, 2)
                 .gridColumns(ViewMode.DESKTOP, 3)
                 .build();
-        assertTrue(div.getClassNames().contains("grid-cols-1"));
-        assertTrue(div.getClassNames().contains("md:grid-cols-2"));
-        assertTrue(div.getClassNames().contains("lg:grid-cols-3"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_GRID_COLS_1));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_MD_GRID_COLS_2));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_LG_GRID_COLS_3));
     }
 
     @Test
     void fluent_chain_fullExample() {
         Div div = RowBuilder.create()
-                .styleName("my-row")
+                .styleName(CssClasses.CLASS_MY_ROW)
                 .add(new Span("cell1"))
                 .add(ColumnBuilder.create().at(ViewMode.TABLET, 6))
                 .build();
         assertNotNull(div);
-        assertTrue(div.getClassNames().contains("row"));
-        assertTrue(div.getClassNames().contains("my-row"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_ROW));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_MY_ROW));
         assertEquals(2, div.getComponentCount());
     }
 }

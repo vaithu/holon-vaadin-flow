@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.NotificationConfigurator;
@@ -178,8 +180,8 @@ public abstract class AbstractNotificationConfigurator<C extends NotificationCon
     private Button createCloseBtn() {
         final Button closeButton = ButtonBuilder.create()
                 .icon(LucideIcon.X)
-                .styleName("btn--tertiary-inline")
-                .styleName("notification__close-btn")
+                .styleName(CssClasses.CLASS_BTN_TERTIARY_INLINE)
+                .styleName(CssClasses.CLASS_NOTIFICATION_CLOSE_BTN)
                 .ariaLabel(LocalizationProvider.localize("Close", "notification.close_aria"))
                 .withClickListener(event -> close())
                 .build();

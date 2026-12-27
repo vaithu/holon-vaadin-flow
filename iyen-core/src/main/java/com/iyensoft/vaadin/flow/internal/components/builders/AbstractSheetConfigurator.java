@@ -22,6 +22,8 @@ import com.iyensoft.vaadin.flow.components.builders.SheetConfigurator;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.SheetDescription;
 import com.iyensoft.vaadin.flow.components.SheetTitle;
+import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.iyensoft.vaadin.flow.components.Footer;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
@@ -114,7 +116,7 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     }
 
     @Override
-    public C header(com.iyensoft.vaadin.flow.components.MaterialHeader header) {
+    public C header(MaterialHeader header) {
         getComponent().setHeader(header);
         return getConfigurator();
     }
@@ -222,7 +224,7 @@ public abstract class AbstractSheetConfigurator<C extends SheetConfigurator<C>>
     }
 
     @Override
-    public C footer(com.iyensoft.vaadin.flow.components.Footer footer) {
+    public C footer(Footer footer) {
         getComponent().setFooter(footer);
         return getConfigurator();
     }

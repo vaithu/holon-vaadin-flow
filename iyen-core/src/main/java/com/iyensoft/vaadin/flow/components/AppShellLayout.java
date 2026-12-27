@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.AppShellLayoutBuilder;
 import com.vaadin.flow.component.applayout.AppLayout;
 
@@ -8,7 +9,7 @@ import com.vaadin.flow.component.applayout.AppLayout;
  *
  * <p>Encapsulates the standard SaaS / enterprise shell pattern:
  * <ul>
- *   <li><b>Navbar</b> — {@link AppBar} with optional
+ *   <li><b>Navbar</b> — {@code AppBar} with optional
  *       {@link com.vaadin.flow.component.applayout.DrawerToggle}, brand, search,
  *       notification bell, language selector, dark/light toggle, and user-avatar menu</li>
  *   <li><b>Drawer</b> — optional drawer header + navigation wrapper
@@ -55,7 +56,7 @@ import com.vaadin.flow.component.applayout.AppLayout;
  * }</pre>
  *
  * @see AppShellLayoutBuilder
- * @see com.holonplatform.vaadin.flow.components.Components#appShell()
+ * @see Components#appShell()
  */
 public final class AppShellLayout extends AppLayout {
 
@@ -73,7 +74,7 @@ public final class AppShellLayout extends AppLayout {
     public void showRouterLayoutContent(com.vaadin.flow.component.HasElement content) {
         super.showRouterLayoutContent(content);
         if (content != null) {
-            content.getElement().getClassList().add("aura-surface");
+            content.getElement().getClassList().add(CssClasses.CLASS_AURA_SURFACE);
         }
     }
 

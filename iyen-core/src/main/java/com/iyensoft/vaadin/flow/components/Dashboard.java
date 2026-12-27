@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -21,6 +23,7 @@ import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.builders.DashboardBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEvent;
@@ -91,13 +94,13 @@ public class Dashboard extends Div {
     /** Number of CSS grid tracks of the underlying {@link RowBuilder} row. */
     public static final int GRID_TRACKS = 12;
 
-    static final String CLASS_ROOT = "dashboard";
-    static final String CLASS_GRID = "dashboard__grid";
-    static final String CLASS_CELL = "dashboard__cell";
-    static final String CLASS_SECTION_CELL = "dashboard__cell--section";
-    static final String CLASS_TOOLBAR = "dashboard__toolbar";
-    static final String CLASS_EDITABLE = "dashboard--editable";
-    static final String CLASS_DENSE = "grid-flow-dense";
+    static final String CLASS_ROOT = CssClasses.CLASS_DASHBOARD;
+    static final String CLASS_GRID = CssClasses.CLASS_DASHBOARD_GRID;
+    static final String CLASS_CELL = CssClasses.CLASS_DASHBOARD_CELL;
+    static final String CLASS_SECTION_CELL = CssClasses.CLASS_DASHBOARD_CELL_SECTION;
+    static final String CLASS_TOOLBAR = CssClasses.CLASS_DASHBOARD_TOOLBAR;
+    static final String CLASS_EDITABLE = CssClasses.CLASS_DASHBOARD_EDITABLE;
+    static final String CLASS_DENSE = CssClasses.CLASS_GRID_FLOW_DENSE;
 
     private static final Set<Integer> SUPPORTED_COLUMNS = Set.of(1, 2, 3, 4, 6, 12);
     private static final Set<ViewMode> SUPPORTED_MODES = EnumSet.of(ViewMode.MOBILE, ViewMode.TABLET,
@@ -629,7 +632,7 @@ public class Dashboard extends Div {
 
         Div cell = column.build();
         if (item instanceof DashboardWidget widget && widget.getRowspan() > 1) {
-            cell.getStyle().set("grid-row", "span " + widget.getRowspan() + " / span " + widget.getRowspan());
+            cell.getStyle().set("--dashboard-cell-row-span", Integer.toString(widget.getRowspan()));
         }
         if (editable && item instanceof DashboardWidget) {
             DragSource.configure(cell, true);
@@ -988,8 +991,7 @@ public class Dashboard extends Div {
                 decreaseHeight = null;
                 increaseHeight = null;
             }
-            root = bar.add(remove).build();
-            root.addClassName(CLASS_TOOLBAR);
+            root = bar.add(remove).styleName(CLASS_TOOLBAR).build();
             root.getElement().setAttribute("role", "toolbar");
         }
 
@@ -1024,13 +1026,13 @@ public class Dashboard extends Div {
     /** Labels used by the edit toolbar (tooltips and ARIA labels). */
     public static class I18n implements Serializable {
 
-        private String moveBackward = "Move backward";
-        private String moveForward = "Move forward";
-        private String decreaseWidth = "Decrease width";
-        private String increaseWidth = "Increase width";
-        private String decreaseHeight = "Decrease height";
-        private String increaseHeight = "Increase height";
-        private String remove = "Remove";
+        private String moveBackward = LocalizationProvider.localize("Move backward", "dashboard.move_backward");
+        private String moveForward = LocalizationProvider.localize("Move forward", "dashboard.move_forward");
+        private String decreaseWidth = LocalizationProvider.localize("Decrease width", "dashboard.decrease_width");
+        private String increaseWidth = LocalizationProvider.localize("Increase width", "dashboard.increase_width");
+        private String decreaseHeight = LocalizationProvider.localize("Decrease height", "dashboard.decrease_height");
+        private String increaseHeight = LocalizationProvider.localize("Increase height", "dashboard.increase_height");
+        private String remove = LocalizationProvider.localize("Remove", "dashboard.remove");
 
         public String getMoveBackward() { return moveBackward; }
         public I18n setMoveBackward(String moveBackward) { this.moveBackward = moveBackward; return this; }

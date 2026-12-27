@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AlertModalBuilder;
 import com.iyensoft.vaadin.flow.components.builders.AlertModalConfigurator;
@@ -32,7 +33,7 @@ class TestAlertModal {
     void constructor_withVariant_appliesVariantToInnerAlert() {
         AlertModal modal = new AlertModal(Alert.Variant.DESTRUCTIVE);
         assertEquals(Alert.Variant.DESTRUCTIVE, modal.getVariant());
-        assertTrue(modal.getAlert().getClassNames().contains("alert--destructive"));
+        assertTrue(modal.getAlert().getClassNames().contains(CssClasses.CLASS_ALERT_DESTRUCTIVE));
     }
 
     @Test
@@ -40,14 +41,14 @@ class TestAlertModal {
         AlertModal modal = new AlertModal();
         modal.setVariant(Alert.Variant.SUCCESS);
         assertEquals(Alert.Variant.SUCCESS, modal.getVariant());
-        assertTrue(modal.getAlert().getClassNames().contains("alert--success"));
+        assertTrue(modal.getAlert().getClassNames().contains(CssClasses.CLASS_ALERT_SUCCESS));
     }
 
     @Test
     void setIcon_delegatesToInnerAlert() {
         AlertModal modal = new AlertModal();
         modal.setIcon(LucideIcon.CIRCLE_HELP.create());
-        assertTrue(modal.getAlert().getClassNames().contains("alert--has-icon"));
+        assertTrue(modal.getAlert().getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON));
     }
 
     @Test
@@ -55,7 +56,7 @@ class TestAlertModal {
         AlertModal modal = new AlertModal();
         modal.setIcon(LucideIcon.TRIANGLE_ALERT.create());
         modal.clearIcon();
-        assertFalse(modal.getAlert().getClassNames().contains("alert--has-icon"));
+        assertFalse(modal.getAlert().getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON));
     }
 
     @Test
@@ -147,7 +148,7 @@ class TestAlertModal {
                 .build();
 
         assertEquals(Alert.Variant.DESTRUCTIVE, modal.getVariant());
-        assertTrue(modal.getAlert().getClassNames().contains("alert--has-icon"));
+        assertTrue(modal.getAlert().getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON));
         assertEquals("Session expired", modal.getAlertTitle().getText());
         assertEquals("Please sign in again.", modal.getAlertDescription().getText());
         assertNotNull(modal.getAlertAction());
@@ -168,9 +169,9 @@ class TestAlertModal {
     @Test
     void alertModalBuilder_idAndStyleName() {
         AlertModal modal = AlertModalBuilder.create()
-                .id("my-modal").styleName("custom-class").build();
+                .id("my-modal").styleName(CssClasses.CLASS_CUSTOM_CLASS).build();
         assertEquals("my-modal", modal.getId().orElse(null));
-        assertTrue(modal.getClassNames().contains("custom-class"));
+        assertTrue(modal.getClassNames().contains(CssClasses.CLASS_CUSTOM_CLASS));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
 
 import com.holonplatform.vaadin.flow.demo.data.entity.Supplier;
@@ -72,7 +73,7 @@ public final class SupplierDetailView extends EntityDetailView<Supplier> {
                     KeyValueItem status = new KeyValueItem("Status", display(s.getStatus()));
                     AccentColor statusTone = SuppliersListView.STATUS_TONES.get(s.getStatus());
                     if (statusTone != null) {
-                        status.getValueContainer().addClassName("entity-detail__value--"
+                        status.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE
                                 + MobileDetail.toneOf(statusTone).name().toLowerCase(java.util.Locale.ROOT));
                     }
                     return company.addItem(status);
@@ -86,7 +87,7 @@ public final class SupplierDetailView extends EntityDetailView<Supplier> {
                             .addItem("Payment terms", display(s.getPaymentTerms()));
                     KeyValueItem orders = new KeyValueItem("Orders", s.blocked() ? "Not allowed" : "Allowed");
                     if (s.blocked()) {
-                        orders.getValueContainer().addClassName("entity-detail__value--danger");
+                        orders.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_DANGER);
                     }
                     return terms.addItem(orders);
                 })

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.LanguageSelector;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -15,7 +16,9 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -39,7 +42,7 @@ import java.util.Locale;
 public class AppShellLayoutDemoView extends Div {
 
     public AppShellLayoutDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("AppShellLayout");
 
@@ -288,7 +291,7 @@ public class AppShellLayoutDemoView extends Div {
         return wrapper;
     }
 
-    private static VerticalLayout buildDrawerHeader(String appName) {
+    private static Layout buildDrawerHeader(String appName) {
         var appLogo = LucideIcon.BOXES.create();
         appLogo.setSize("48px");
         appLogo.setColor("green");
@@ -296,8 +299,9 @@ public class AppShellLayoutDemoView extends Div {
         var nameSpan = new Span(appName);
         nameSpan.getStyle().setFontWeight(Style.FontWeight.BOLD);
 
-        var header = new VerticalLayout(appLogo, nameSpan);
-        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        var header = LayoutBuilder.create(appLogo, nameSpan).vertical().spacing().padding()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+                .alignItems(AlignItems.CENTER).build();
         return header;
     }
 

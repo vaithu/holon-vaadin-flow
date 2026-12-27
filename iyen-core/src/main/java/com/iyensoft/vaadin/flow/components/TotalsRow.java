@@ -15,7 +15,9 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
@@ -68,48 +70,48 @@ public class TotalsRow extends Div {
         /**
          * Neutral row, no particular emphasis.
          */
-        DEFAULT("default", null),
+        DEFAULT(CssClasses.CLASS_DEFAULT, null),
         /**
          * A row representing a discount / deduction; the value is rendered in the success colour.
          */
-        DISCOUNT("discount", Highlight.AccentColor.SUCCESS),
+        DISCOUNT(CssClasses.CLASS_DISCOUNT, Highlight.AccentColor.SUCCESS),
         /**
          * A row that requires attention (e.g. an open balance); the value is rendered in the warning colour.
          */
-        WARNING("warning", Highlight.AccentColor.WARNING),
+        WARNING(CssClasses.CLASS_WARNING, Highlight.AccentColor.WARNING),
         /**
          * A row representing an explicit gain, credit or otherwise favourable amount; the value is
          * rendered in the success colour. Also applied automatically (see {@link Variant}) when a
          * plain-string value starts with {@code +}.
          */
-        POSITIVE("positive", Highlight.AccentColor.SUCCESS),
+        POSITIVE(CssClasses.CLASS_POSITIVE, Highlight.AccentColor.SUCCESS),
         /**
          * A row representing a loss, overage or otherwise unfavourable amount; the value is rendered
          * in the danger/red colour. Also applied automatically (see {@link Variant}) when a
          * plain-string value is negative (leading {@code -} / {@code −}, or wrapped in parentheses).
          */
-        NEGATIVE("negative", Highlight.AccentColor.ERROR),
+        NEGATIVE(CssClasses.CLASS_NEGATIVE, Highlight.AccentColor.ERROR),
         /**
          * A secondary, informational / de-emphasised row (e.g. a recurring fee annotation); both the
          * label and the value are rendered in the muted colour.
          */
-        MUTED("muted", null),
+        MUTED(CssClasses.CLASS_MUTED, null),
         /**
          * The final, emphasised grand-total row: bold, larger font, top border and accent value colour.
          */
-        GRAND_TOTAL("grand", Highlight.AccentColor.INFO),
+        GRAND_TOTAL(CssClasses.CLASS_GRAND, Highlight.AccentColor.INFO),
         /**
          * A tax row (e.g. VAT); only the value is rendered in the muted colour, the label is unchanged.
          */
-        TAX("tax", null),
+        TAX(CssClasses.CLASS_TAX, null),
         /**
          * An amount already received / paid; the whole row is rendered in the success colour.
          */
-        PAID("paid", Highlight.AccentColor.SUCCESS),
+        PAID(CssClasses.CLASS_PAID, Highlight.AccentColor.SUCCESS),
         /**
          * The outstanding balance due; rendered in the danger colour with a dashed top separator.
          */
-        DUE("due", Highlight.AccentColor.ERROR);
+        DUE(CssClasses.CLASS_DUE, Highlight.AccentColor.ERROR);
 
         private final String cssModifier;
         private final Highlight.AccentColor accent;
@@ -134,7 +136,7 @@ public class TotalsRow extends Div {
          * @return the modifier class name (never null)
          */
         public String getCssClass() {
-            return "totals-card__row--" + cssModifier;
+            return CssClasses.CLASS_TOTALS_CARD_ROW_PREFIX + cssModifier;
         }
     }
 
@@ -154,8 +156,8 @@ public class TotalsRow extends Div {
     private Span hideSpan;
     private boolean expanded;
     private boolean serverSync;
-    private String showText = "Details";
-    private String hideText = "Hide";
+    private String showText = LocalizationProvider.localize("Details", "totals_row.show_details");
+    private String hideText = LocalizationProvider.localize("Hide", "totals_row.hide_details");
     private final List<Consumer<Boolean>> expandListeners = new ArrayList<>();
     private static int breakdownSequence;
 
@@ -208,7 +210,7 @@ public class TotalsRow extends Div {
      * @param variant the visual variant (not null)
      */
     public TotalsRow(TotalsLabel label, TotalsValue value, Variant variant) {
-        addClassName("totals-card__row");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_ROW);
         add(label, value);
         this.currentLabel = label;
         this.currentValue = value;
@@ -316,7 +318,7 @@ public class TotalsRow extends Div {
 
     private String accentClass() {
         if (!accentSet) {
-            return "totals-card__row--accent-unset";
+            return CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_UNSET;
         }
         String name = accent == null ? "neutral" : switch (accent) {
             case SUCCESS -> "success";
@@ -324,7 +326,7 @@ public class TotalsRow extends Div {
             case ERROR -> "error";
             default -> "info";
         };
-        return "totals-card__row--accent-" + name;
+        return CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_PREFIX + name;
     }
 
     // -----------------------------------------------------------------------
@@ -454,33 +456,33 @@ public class TotalsRow extends Div {
                 toggle = null;
                 showSpan = null;
                 hideSpan = null;
-                removeClassName("totals-card__row--expandable");
+                removeClassName(CssClasses.CLASS_TOTALS_CARD_ROW_EXPANDABLE);
             }
             return;
         }
         if (breakdown == null) {
             breakdown = new Div();
-            breakdown.addClassName("totals-card__breakdown");
+            breakdown.addClassName(CssClasses.CLASS_TOTALS_CARD_BREAKDOWN);
             breakdown.setId("totals-breakdown-" + nextBreakdownId());
             // Both labels are in the DOM and CSS shows one by aria-expanded, so the browser can toggle without
             // rewriting text Flow owns.
             showSpan = new Span(showText);
-            showSpan.addClassName("totals-card__toggle-show");
+            showSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_TOGGLE_SHOW);
             hideSpan = new Span(hideText);
-            hideSpan.addClassName("totals-card__toggle-hide");
+            hideSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_TOGGLE_HIDE);
             toggle = new ClientButton(showSpan, hideSpan);
             toggle.getThemeNames().addAll(List.of("tertiary-inline", "small"));
-            toggle.addClassName("totals-card__toggle");
+            toggle.addClassName(CssClasses.CLASS_TOTALS_CARD_TOGGLE);
             toggle.getElement().setAttribute("aria-controls", breakdown.getId().orElseThrow());
             addComponentAtIndex(getElement().indexOfChild(currentLabel.getElement()) + 1, toggle);
             add(breakdown);
-            addClassName("totals-card__row--expandable");
+            addClassName(CssClasses.CLASS_TOTALS_CARD_ROW_EXPANDABLE);
             applyExpanded();
             getUI().ifPresent(ui -> installClientToggle());
         }
         breakdown.removeAll();
         rows.forEach(row -> {
-            row.addClassName("totals-card__row--detail");
+            row.addClassName(CssClasses.CLASS_TOTALS_CARD_ROW_DETAIL);
             breakdown.add(row);
         });
     }

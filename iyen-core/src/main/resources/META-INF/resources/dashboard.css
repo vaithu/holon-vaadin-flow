@@ -26,6 +26,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  grid-row: span var(--dashboard-cell-row-span, 1);
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;

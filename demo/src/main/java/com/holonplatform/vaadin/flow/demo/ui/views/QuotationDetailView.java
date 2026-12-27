@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
 
@@ -114,7 +115,7 @@ public final class QuotationDetailView extends EntityDetailView<Quotation> {
                                     .addItem("Issued", UIUtils.formatDate(q.getIssueDate()));
                             KeyValueItem validUntil = new KeyValueItem("Valid until", UIUtils.formatDate(q.getValidUntil()));
                             if (q.daysLeft() < 0 || q.expiresSoon()) {
-                                validUntil.getValueContainer().addClassName("entity-detail__value--warning");
+                                validUntil.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_WARNING);
                             }
                             return terms.addItem(validUntil)
                                     .addItem("Payment terms", display(q.getPaymentTerms()))
@@ -128,7 +129,7 @@ public final class QuotationDetailView extends EntityDetailView<Quotation> {
                             KeyValueItem total = new KeyValueItem("Total", UIUtils.formatMoney(q.getTotal(), q.getCurrency()));
                             AccentColor tone = QuotationsListView.STATUS_TONES.get(q.getStatus());
                             if (tone != null) {
-                                total.getValueContainer().addClassName("entity-detail__value--"
+                                total.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE
                                         + MobileDetail.toneOf(tone).name().toLowerCase(java.util.Locale.ROOT));
                             }
                             return totals.addItem(total);

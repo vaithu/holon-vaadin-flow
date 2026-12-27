@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -24,14 +25,14 @@ import com.vaadin.flow.router.Route;
 public class PanelDemoView extends Div {
 
     public PanelDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Panel / Widget");
         Paragraph description = new Paragraph(
                 "Panel is a lightweight shell for grouping a header, content, and footer.");
 
         Div examples = new Div();
-        examples.addClassName("demo-examples");
+        examples.addClassName(CssClasses.CLASS_DEMO_EXAMPLES);
         examples.add(
                 builderWidgetExample(),
                 configuredWidgetExample(),
@@ -72,7 +73,7 @@ public class PanelDemoView extends Div {
                 footer.setActions(new Button("Footer Action"));
 
                 Panel panel = PanelBuilder.create()
-                        .styleName("panel-demo")
+                        .styleName(CssClasses.CLASS_PANEL_DEMO)
                         .header()
                             .headline("Deployment status")
                             .details(new Span("Last updated just now"))
@@ -91,7 +92,7 @@ public class PanelDemoView extends Div {
 
         Panel panel = new Panel();
         Components.panel(panel)
-                .styleName("panel-demo--accent")
+                .styleName(CssClasses.CLASS_PANEL_DEMO_ACCENT)
                 .header()
                     .headline("Incident summary")
                     .details(new Span("Live update"))
@@ -105,7 +106,7 @@ public class PanelDemoView extends Div {
         return new DemoExample("Widget panel — configurator", panel, """
                 Panel panel = new Panel();
                 Components.panel(panel)
-                        .styleName("panel-demo--accent")
+                        .styleName(CssClasses.CLASS_PANEL_DEMO_ACCENT)
                         .header()
                             .headline("Incident summary")
                             .details(new Span("Live update"))
@@ -128,7 +129,7 @@ public class PanelDemoView extends Div {
         footer.setLegal(new Span("All rights reserved"));
 
         Panel panel = PanelBuilder.create()
-                .styleName("panel-demo--footer")
+                .styleName(CssClasses.CLASS_PANEL_DEMO_FOOTER)
                 .header(header)
                 .content(cell("The footer slot is useful for summary metadata or supporting legal text."))
                 .footer(footer)
@@ -144,7 +145,7 @@ public class PanelDemoView extends Div {
                 header.setDetails(new Span("v10.0.2-SNAPSHOT"));
 
                 Panel panel = PanelBuilder.create()
-                        .styleName("panel-demo--footer")
+                        .styleName(CssClasses.CLASS_PANEL_DEMO_FOOTER)
                         .header(header)
                         .content(bodyContent)
                         .footer(footer)

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.builders.BeanListingBuilder;
 import com.iyensoft.vaadin.flow.components.DetailList;
@@ -38,7 +39,8 @@ public class DefaultDetailListBuilder<I, R>
                         GridVariant.ROW_STRIPES)
                 .allRowsVisible(true)
                 .fullWidth();
-        detailList.setWidthFull();
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(detailList, "utilities.css");
+        detailList.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
     }
 
     @Override

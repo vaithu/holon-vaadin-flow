@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -43,7 +44,7 @@ import com.vaadin.flow.shared.Registration;
 @StyleSheet("context://notfound-page.css")
 public class NotFoundPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-notfound";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_NOTFOUND;
 
     private static final String DEFAULT_BRAND_LOGO_SVG = """
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
@@ -60,7 +61,7 @@ public class NotFoundPage extends Div implements LocaleChangeObserver {
     private final H1 message = new H1();
     private final Button homeButton = ButtonBuilder.create()
             .primary()
-            .styleName("iyen-notfound__button")
+            .styleName(CssClasses.CLASS_IYEN_NOTFOUND_BUTTON)
             .withClickListener(e -> fireBack())
             .build();
     private final Paragraph footer = new Paragraph();
@@ -76,19 +77,19 @@ public class NotFoundPage extends Div implements LocaleChangeObserver {
     public NotFoundPage() {
         addClassName(CLASS_ROOT);
 
-        brandLogo.addClassName("iyen-notfound__brand-logo");
+        brandLogo.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
 
-        eyebrow.addClassName("iyen-notfound__eyebrow");
+        eyebrow.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_EYEBROW);
 
-        illustration.addClassName("iyen-notfound__illustration");
-        code.addClassName("iyen-notfound__code");
+        illustration.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_ILLUSTRATION);
+        code.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_CODE);
         illustration.add(code);
 
-        message.addClassName("iyen-notfound__message");
-        footer.addClassName("iyen-notfound__footer");
+        message.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_MESSAGE);
+        footer.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_FOOTER);
 
-        content.addClassName("iyen-notfound__content");
+        content.addClassName(CssClasses.CLASS_IYEN_NOTFOUND_CONTENT);
         content.add(eyebrow, illustration, message, homeButton);
 
         add(brandLogo, content, footer);

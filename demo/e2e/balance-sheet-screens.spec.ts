@@ -129,7 +129,7 @@ test.describe('balance sheet desktop', () => {
 test.describe('report accent readability', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IOS_UA });
 
-  for (const brand of ['acme', 'agentpay', 'finexy', 'lime', 'payvora']) {
+  for (const brand of ['acme', 'agentpay', 'finexy', 'lime']) {
     test(`${brand} uses readable semantic text`, async ({ page }) => {
       await page.addInitScript(brand => {
         localStorage.setItem('vaadin-theme', 'light');

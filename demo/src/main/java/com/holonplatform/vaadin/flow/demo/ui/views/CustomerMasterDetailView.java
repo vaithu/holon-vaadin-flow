@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.ChipVariant;
@@ -35,7 +36,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.PageTitle;
@@ -61,7 +63,7 @@ public class CustomerMasterDetailView extends Div {
 
     public CustomerMasterDetailView(ProductService productService) {
         this.productService = productService;
-        addClassName("customer-master-detail");
+        addClassName(CssClasses.CLASS_CUSTOMER_MASTER_DETAIL);
         Responsive.configure(this)
                 .slotOnce(ViewMode.MOBILE, () -> buildLayout(ViewMode.MOBILE))
                 .slotOnce(ViewMode.DESKTOP, () -> buildLayout(ViewMode.DESKTOP))
@@ -122,7 +124,7 @@ public class CustomerMasterDetailView extends Div {
 
     private Component detailTags() {
         tags = new Div();
-        tags.addClassName("customer-detail-tags");
+        tags.addClassName(CssClasses.CLASS_CUSTOMER_DETAIL_TAGS);
         return tags;
     }
 
@@ -132,10 +134,9 @@ public class CustomerMasterDetailView extends Div {
         LazyTabsBuilder builder = LazyTabsBuilder.create().withEagerTab("Overview", new OverviewTab())
                 .withLazyTab("Orders", OrdersTab::new).withLazyTab("Invoices", InvoicesTab::new).withLazyTab("Files", FilesTab::new);
         Tabs tabs = builder.selectedIndex(0).build();
-        VerticalLayout result = new VerticalLayout(tabs, builder.getContentContainer());
-        result.addClassName("customer-detail-tabs");
-        result.setPadding(false);
-        result.setSpacing(false);
+        Layout result = LayoutBuilder.create(tabs, builder.getContentContainer()).vertical()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
+        result.addClassName(CssClasses.CLASS_CUSTOMER_DETAIL_TABS);
         return result;
     }
 
@@ -193,9 +194,9 @@ public class CustomerMasterDetailView extends Div {
 
     private static Div section(String title, Component... content) {
         Div section = new Div();
-        section.addClassName("customer-section");
+        section.addClassName(CssClasses.CLASS_CUSTOMER_SECTION);
         Span heading = new Span(title);
-        heading.addClassName("customer-section__heading");
+        heading.addClassName(CssClasses.CLASS_CUSTOMER_SECTION_HEADING);
         section.add(heading);
         section.add(content);
         return section;
@@ -212,8 +213,8 @@ public class CustomerMasterDetailView extends Div {
         private final Div contacts = new Div();
 
         OverviewTab() {
-            addClassName("customer-overview");
-            contacts.addClassName("customer-contacts");
+            addClassName(CssClasses.CLASS_CUSTOMER_OVERVIEW);
+            contacts.addClassName(CssClasses.CLASS_CUSTOMER_CONTACTS);
             add(hero, section("Account & terms", accountForm), section("Addresses", addresses()), section("AR aging", aging), section("Contacts", contacts), section("YTD totals", totals), section("Activity", activity));
         }
 
@@ -237,17 +238,17 @@ public class CustomerMasterDetailView extends Div {
 
         private Component addresses() {
             Div result = new Div();
-            result.addClassName("customer-addresses");
+            result.addClassName(CssClasses.CLASS_CUSTOMER_ADDRESSES);
             result.add(address("Billing", billing), address("Delivery", delivery));
             return result;
         }
 
         private static Component address(String label, Span value) {
             Div result = new Div();
-            result.addClassName("customer-address");
+            result.addClassName(CssClasses.CLASS_CUSTOMER_ADDRESS);
             Span caption = new Span(label);
-            caption.addClassName("customer-address__caption");
-            value.addClassName("customer-address__value");
+            caption.addClassName(CssClasses.CLASS_CUSTOMER_ADDRESS_CAPTION);
+            value.addClassName(CssClasses.CLASS_CUSTOMER_ADDRESS_VALUE);
             result.add(caption, value);
             return result;
         }
@@ -258,7 +259,7 @@ public class CustomerMasterDetailView extends Div {
                 Avatar avatar = new Avatar("C" + index);
                 avatar.setAbbreviation("C" + index);
                 Div contact = new Div(avatar, new Span(index == 1 ? "Elena Lindqvist" : "Contact " + index), new Span(index == 1 ? "Finance director · VIP" : "Operations contact"));
-                contact.addClassName("customer-contact");
+                contact.addClassName(CssClasses.CLASS_CUSTOMER_CONTACT);
                 contacts.add(contact);
             }
         }
@@ -305,7 +306,7 @@ public class CustomerMasterDetailView extends Div {
         for (String property : properties) grid.addColumn(item -> value(item, property)).setHeader(title(property)).setAutoWidth(true).setFlexGrow(1);
         grid.addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
         grid.setAllRowsVisible(true);
-        grid.addClassName("customer-data-grid");
+        grid.addClassName(CssClasses.CLASS_CUSTOMER_DATA_GRID);
         return grid;
     }
 

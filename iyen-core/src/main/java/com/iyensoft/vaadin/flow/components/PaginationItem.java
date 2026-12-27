@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.ListItem;
@@ -39,7 +40,7 @@ public class PaginationItem extends ListItem {
      * Creates an empty pagination item.
      */
     public PaginationItem() {
-        addClassName("pagination__item");
+        addClassName(CssClasses.CLASS_PAGINATION_ITEM);
     }
 
     /**

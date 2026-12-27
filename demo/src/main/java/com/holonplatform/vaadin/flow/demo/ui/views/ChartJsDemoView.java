@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJs;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsData;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsDataset;
@@ -57,7 +58,7 @@ public class ChartJsDemoView extends Div {
     // ── Constructor ─────────────────────────────────────────────���────────────
 
     public ChartJsDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ChartJs");
 

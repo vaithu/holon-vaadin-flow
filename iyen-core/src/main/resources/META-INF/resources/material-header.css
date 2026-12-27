@@ -304,6 +304,12 @@ vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
     height: 1.5rem;
 }
 
+.material-header__overflow-icon {
+    width: var(--app-icon-size-header, 1.125rem);
+    height: var(--app-icon-size-header, 1.125rem);
+    margin-inline-end: var(--app-space-s, 0.5rem);
+}
+
 .material-header__overflow:hover {
     background: color-mix(in srgb, var(--material-header-on-container-variant) 8%, transparent);
 }

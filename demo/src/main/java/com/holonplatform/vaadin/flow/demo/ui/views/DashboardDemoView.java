@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -8,6 +9,7 @@ import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Dashboard;
 import com.iyensoft.vaadin.flow.components.DashboardLayout;
 import com.iyensoft.vaadin.flow.components.DashboardWidget;
+import com.iyensoft.vaadin.flow.components.DashboardSection;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.WidgetSize;
 import com.vaadin.flow.component.Component;
@@ -37,7 +39,7 @@ import com.vaadin.flow.router.Route;
 public class DashboardDemoView extends Div {
 
     public DashboardDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Dashboard");
         var desc = new Paragraph(
@@ -111,7 +113,7 @@ public class DashboardDemoView extends Div {
         var dashboard = Dashboard.builder()
                 .columns(2).columns(ViewMode.DESKTOP, 4)
                 .minimumRowHeight("5rem")
-                .addSection(com.iyensoft.vaadin.flow.components.DashboardSection.builder()
+                .addSection(DashboardSection.builder()
                         .title("Sales")
                         .itemKey("sales")
                         .headerContent(badge)

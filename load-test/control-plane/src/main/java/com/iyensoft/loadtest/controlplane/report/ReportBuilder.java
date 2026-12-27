@@ -267,6 +267,7 @@ public final class ReportBuilder {
 			put(vaadin, "requests" + Character.toUpperCase(r.charAt(0)) + r.substring(1),
 					e.delta("vaadin.requests." + r));
 		}
+		put(vaadin, "requestsHeartbeat", e.delta("vaadin.requests.heartbeat"));
 		// Server-side processing time per request (interceptor start to end), to cross-check client-side timings.
 		for (String r : List.of("init", "uidl")) {
 			Double millis = e.delta("vaadin.requestMillis." + r);
@@ -279,7 +280,8 @@ public final class ReportBuilder {
 
 		ObjectNode memory = n.putObject("sessionMemory");
 		for (String f : List.of("heapPerSessionEstimateBytes", "serializedMeanBytes", "serializedMaxBytes",
-				"idlePostGcHeapBytes", "lastPostGcHeapBytes", "serializedSamples")) {
+				"idlePostGcHeapBytes", "lastPostGcHeapBytes", "serializedSamples", "componentCountSamples",
+				"componentCountMean", "componentCountMax")) {
 			put(memory, f, e.after("sessionMemory." + f));
 		}
 		copy(memory, "method", e.afterNode("sessionMemory.method"));

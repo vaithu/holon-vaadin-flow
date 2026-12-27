@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AlertDialogBuilder;
 import com.iyensoft.vaadin.flow.components.builders.AlertDialogConfigurator;
@@ -242,18 +243,6 @@ class TestAlertDialog {
     }
 
     // =========================================================================
-    // Destructive marker
-    // =========================================================================
-
-    @Test
-    @SuppressWarnings("removal")
-    void setActionDestructive_addsDestructiveClass() {
-        AlertDialog dialog = new AlertDialog();
-        dialog.setActionDestructive(); // must not throw
-        assertNotNull(dialog);
-    }
-
-    // =========================================================================
     // AlertDialogBuilder — factories
     // =========================================================================
 
@@ -343,10 +332,10 @@ class TestAlertDialog {
     void alertDialogBuilder_idAndStyleName() {
         AlertDialog dialog = AlertDialogBuilder.create()
                 .id("confirm-dialog")
-                .styleName("my-confirm")
+                .styleName(CssClasses.CLASS_MY_CONFIRM)
                 .build();
         assertEquals("confirm-dialog", dialog.getId().orElse(null));
-        assertTrue(dialog.getClassNames().contains("my-confirm"));
+        assertTrue(dialog.getClassNames().contains(CssClasses.CLASS_MY_CONFIRM));
     }
 
     @Test
@@ -589,7 +578,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         dialog.setAlignment(AlertDialog.Alignment.CENTER);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--centered"),
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED),
                 "Wrapper must carry 'alert-dialog--centered' when alignment is CENTER");
     }
 
@@ -599,7 +588,7 @@ class TestAlertDialog {
         dialog.setAlignment(AlertDialog.Alignment.CENTER);
         dialog.setAlignment(AlertDialog.Alignment.LEFT);
         Component wrapper = getWrapper(dialog);
-        assertFalse(wrapper.getElement().getClassList().contains("alert-dialog--centered"),
+        assertFalse(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED),
                 "'alert-dialog--centered' must be removed when alignment is reset to LEFT");
     }
 
@@ -607,7 +596,7 @@ class TestAlertDialog {
     void alertDialogBuilder_centered_shorthand_addsCenteredClass() {
         AlertDialog dialog = AlertDialogBuilder.create().centered().build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--centered"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED));
     }
 
     @Test
@@ -616,7 +605,7 @@ class TestAlertDialog {
                 .alignment(AlertDialog.Alignment.CENTER)
                 .build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--centered"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED));
     }
 
     @Test
@@ -624,7 +613,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         AlertDialogConfigurator.configure(dialog).centered();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--centered"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED));
     }
 
     // =========================================================================
@@ -716,7 +705,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         dialog.setStackedButtons(true);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--stacked"),
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_STACKED),
                 "Wrapper must carry 'alert-dialog--stacked' when stackedButtons=true");
     }
 
@@ -726,7 +715,7 @@ class TestAlertDialog {
         dialog.setStackedButtons(true);
         dialog.setStackedButtons(false);
         Component wrapper = getWrapper(dialog);
-        assertFalse(wrapper.getElement().getClassList().contains("alert-dialog--stacked"),
+        assertFalse(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_STACKED),
                 "'alert-dialog--stacked' must be removed when stackedButtons=false");
     }
 
@@ -734,7 +723,7 @@ class TestAlertDialog {
     void alertDialogBuilder_stackedButtons_true_addsClass() {
         AlertDialog dialog = AlertDialogBuilder.create().stackedButtons(true).build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--stacked"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_STACKED));
     }
 
     @Test
@@ -742,7 +731,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         AlertDialogConfigurator.configure(dialog).stackedButtons(true);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--stacked"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_STACKED));
     }
 
     // =========================================================================
@@ -848,7 +837,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create());
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"),
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON),
                 "Wrapper must carry 'alert-dialog--has-icon' after setHeaderIcon");
     }
 
@@ -858,7 +847,7 @@ class TestAlertDialog {
         assertDoesNotThrow(() ->
                 dialog.setHeaderIcon(LucideIcon.TRIANGLE_ALERT.create(), Alert.Variant.DESTRUCTIVE));
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON));
     }
 
     @Test
@@ -890,7 +879,7 @@ class TestAlertDialog {
                 .headerIcon(LucideIcon.TRIANGLE_ALERT.create())
                 .build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON));
     }
 
     @Test
@@ -903,7 +892,7 @@ class TestAlertDialog {
                 .build();
         assertNotNull(dialog);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON));
     }
 
     @Test
@@ -1013,7 +1002,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         dialog.setCloseButtonVisible(true);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"),
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE),
                 "Wrapper must carry 'alert-dialog--closeable' when close button is shown");
     }
 
@@ -1023,7 +1012,7 @@ class TestAlertDialog {
         dialog.setCloseButtonVisible(true);
         dialog.setCloseButtonVisible(false);
         Component wrapper = getWrapper(dialog);
-        assertFalse(wrapper.getElement().getClassList().contains("alert-dialog--closeable"),
+        assertFalse(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE),
                 "'alert-dialog--closeable' must be removed when close button is hidden");
     }
 
@@ -1032,7 +1021,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         dialog.setCloseButtonIcon(LucideIcon.X.create());
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"),
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE),
                 "setCloseButtonIcon must implicitly show the close button");
     }
 
@@ -1040,14 +1029,14 @@ class TestAlertDialog {
     void alertDialogBuilder_withCloseButton_true_addsCloseableClass() {
         AlertDialog dialog = AlertDialogBuilder.create().withCloseButton(true).build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE));
     }
 
     @Test
     void alertDialogBuilder_withCloseButton_false_noCloseableClass() {
         AlertDialog dialog = AlertDialogBuilder.create().withCloseButton(false).build();
         Component wrapper = getWrapper(dialog);
-        assertFalse(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
+        assertFalse(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE));
     }
 
     @Test
@@ -1056,7 +1045,7 @@ class TestAlertDialog {
                 .closeIcon(LucideIcon.X.create())
                 .build();
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE));
     }
 
     @Test
@@ -1064,7 +1053,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         AlertDialogConfigurator.configure(dialog).withCloseButton(true);
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE));
     }
 
     @Test
@@ -1072,7 +1061,7 @@ class TestAlertDialog {
         AlertDialog dialog = new AlertDialog();
         AlertDialogConfigurator.configure(dialog).closeIcon(LucideIcon.X.create());
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--closeable"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CLOSEABLE));
     }
 
     // =========================================================================
@@ -1094,8 +1083,8 @@ class TestAlertDialog {
         assertEquals("Payment successful", dialog.getDialogTitle());
         assertEquals("dialog", dialog.getElement().getAttribute("role"));
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--centered"));
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--has-icon"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_CENTERED));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_HAS_ICON));
     }
 
     @Test
@@ -1129,7 +1118,7 @@ class TestAlertDialog {
         assertNotNull(dialog);
         assertTrue(dialog.getElement().getThemeList().contains("alert-dialog-fullscreen-mobile"));
         Component wrapper = getWrapper(dialog);
-        assertTrue(wrapper.getElement().getClassList().contains("alert-dialog--stacked"));
+        assertTrue(wrapper.getElement().getClassList().contains(CssClasses.CLASS_ALERT_DIALOG_STACKED));
     }
 
     @Test

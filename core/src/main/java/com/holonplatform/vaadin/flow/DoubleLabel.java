@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -27,12 +28,12 @@ public class DoubleLabel extends Div {
      * @param titleBottom secondary (bottom) label text
      */
     public DoubleLabel(String titleTop, String titleBottom) {
-        addClassName("double-label");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL);
 
         spanTop = new Span(titleTop);
-        spanTop.addClassName("double-label__top");
+        spanTop.addClassName(CssClasses.CLASS_DOUBLE_LABEL_TOP);
         spanBottom = new Span(titleBottom);
-        spanBottom.addClassName("double-label__bottom");
+        spanBottom.addClassName(CssClasses.CLASS_DOUBLE_LABEL_BOTTOM);
 
         add(spanTop, spanBottom);
     }
@@ -45,12 +46,12 @@ public class DoubleLabel extends Div {
      * @param titleBottom secondary (bottom) localizable label
      */
     public DoubleLabel(Localizable titleTop, Localizable titleBottom) {
-        addClassName("double-label");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL);
 
         spanTop = new Span(resolve(titleTop));
-        spanTop.addClassName("double-label__top");
+        spanTop.addClassName(CssClasses.CLASS_DOUBLE_LABEL_TOP);
         spanBottom = new Span(resolve(titleBottom));
-        spanBottom.addClassName("double-label__bottom");
+        spanBottom.addClassName(CssClasses.CLASS_DOUBLE_LABEL_BOTTOM);
 
         add(spanTop, spanBottom);
     }
@@ -61,12 +62,12 @@ public class DoubleLabel extends Div {
 
     /** Aligns both spans to the left (flex-start). */
     public void setAlignLeft() {
-        addClassName("double-label--align-left");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL_ALIGN_LEFT);
     }
 
     /** Aligns both spans to the centre (default). */
     public void setAlignCenter() {
-        removeClassName("double-label--align-left");
+        removeClassName(CssClasses.CLASS_DOUBLE_LABEL_ALIGN_LEFT);
     }
 
     // -----------------------------------------------------------------------
@@ -75,14 +76,14 @@ public class DoubleLabel extends Div {
 
     /** Sets a fixed 300 px flex-basis (no grow). */
     public void setFixedWidth() {
-        addClassName("double-label--fixed-width");
-        removeClassName("double-label--grow");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL_FIXED_WIDTH);
+        removeClassName(CssClasses.CLASS_DOUBLE_LABEL_GROW);
     }
 
     /** Allows the component to grow to fill its flex container. */
     public void setGrow() {
-        addClassName("double-label--grow");
-        removeClassName("double-label--fixed-width");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL_GROW);
+        removeClassName(CssClasses.CLASS_DOUBLE_LABEL_FIXED_WIDTH);
     }
 
     // -----------------------------------------------------------------------
@@ -91,7 +92,7 @@ public class DoubleLabel extends Div {
 
     /** Removes the bottom border separator. */
     public void setNoBorder() {
-        addClassName("double-label--no-border");
+        addClassName(CssClasses.CLASS_DOUBLE_LABEL_NO_BORDER);
     }
 
     // -----------------------------------------------------------------------

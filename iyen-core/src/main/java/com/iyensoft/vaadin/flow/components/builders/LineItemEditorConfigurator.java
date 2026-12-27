@@ -76,7 +76,7 @@ public interface LineItemEditorConfigurator<T, C extends LineItemEditorConfigura
     /**
      * Adds a pre-configured {@link Column}. Build it via
      * {@link Column#of(String, String, java.util.function.Function)} and chain
-     * {@link Column#width(String)} / {@link Column#flexGrow(double)} / {@link Column#detail()}
+     * {@link Column#width(String)} / {@link Column#flexGrow(int)} / {@link Column#detail()}
      * on it before passing it here.
      *
      * <pre>{@code
@@ -137,7 +137,7 @@ public interface LineItemEditorConfigurator<T, C extends LineItemEditorConfigura
     C emptyState(String title, String description);
 
     /**
-     * Sets the empty-state icon. Default {@link LucideIcon#STOCK}.
+     * Sets the empty-state icon. Default {@code LucideIcon.STOCK}.
      *
      * @param icon the empty-state icon
      * @return this configurator for chaining

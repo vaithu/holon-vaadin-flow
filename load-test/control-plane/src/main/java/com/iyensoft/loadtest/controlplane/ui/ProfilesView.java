@@ -8,13 +8,17 @@ import com.iyensoft.loadtest.controlplane.domain.WorkloadProfile;
 import com.iyensoft.loadtest.controlplane.security.Roles;
 import com.iyensoft.loadtest.controlplane.service.ProfileInput;
 import com.iyensoft.loadtest.controlplane.service.ProfileService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Menu;
@@ -28,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 @PageTitle("Test profiles")
 @Menu(order = 2, title = "Test profiles")
 @RolesAllowed(Roles.ADMIN)
-public class ProfilesView extends VerticalLayout {
+public class ProfilesView extends Layout {
 
 	private final ProfileService service;
 	private final JsonMapper json;
@@ -37,6 +41,10 @@ public class ProfilesView extends VerticalLayout {
 	public ProfilesView(ProfileService service, JsonMapper json) {
 		this.service = service;
 		this.json = json;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(CssClasses.CLASS_PADDING_MEDIUM);
 		setSizeFull();
 		grid.addColumn(WorkloadProfile::key).setHeader("Key").setAutoWidth(true);
 		grid.addColumn(WorkloadProfile::name).setHeader("Name");
@@ -47,14 +55,14 @@ public class ProfilesView extends VerticalLayout {
 		grid.addColumn(p -> p.builtin() ? "built-in" : "").setHeader("").setAutoWidth(true);
 		grid.setSizeFull();
 
-		HorizontalLayout actions = new HorizontalLayout(Ui.primary("New profile", () -> dialog(null, false)),
+		Layout actions = LayoutBuilder.create(Ui.primary("New profile", () -> dialog(null, false)),
 				new Button("Copy", e -> selected(p -> dialog(p, true))),
 				new Button("Edit", e -> selected(p -> dialog(p, false))),
 				Ui.danger("Delete", () -> selected(p -> {
 					if (Ui.attempt(() -> service.delete(p.key()))) {
 						refresh();
 					}
-				})));
+				}))).horizontal().spacing().build();
 		add(new H2("Test profiles"), actions, grid);
 		refresh();
 	}

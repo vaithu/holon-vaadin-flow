@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.FabBuilder;
 import com.iyensoft.vaadin.flow.components.builders.FabConfigurator;
 import com.vaadin.flow.component.Component;
@@ -52,7 +53,7 @@ import java.io.Serial;
  *
  * <p>All visual styling lives in {@code fab.css}. No inline styles are used.</p>
  *
- * <p>Preferred usage — via the {@link com.holonplatform.vaadin.flow.components.Components}
+ * <p>Preferred usage — via the {@link Components}
  * factory or the builder:</p>
  * <pre>{@code
  * // Simplest — surface FAB, default size, docked bottom-end
@@ -92,9 +93,9 @@ public class Fab extends Button {
      * </ul>
      */
     public enum Size {
-        SMALL("fab--small"),
+        SMALL(CssClasses.CLASS_FAB_SMALL),
         DEFAULT(null),
-        LARGE("fab--large");
+        LARGE(CssClasses.CLASS_FAB_LARGE);
 
         private final String cssClass;
 
@@ -124,9 +125,9 @@ public class Fab extends Button {
      */
     public enum Color {
         SURFACE(null),
-        PRIMARY("fab--primary"),
-        SECONDARY("fab--secondary"),
-        TERTIARY("fab--tertiary");
+        PRIMARY(CssClasses.CLASS_FAB_PRIMARY),
+        SECONDARY(CssClasses.CLASS_FAB_SECONDARY),
+        TERTIARY(CssClasses.CLASS_FAB_TERTIARY);
 
         private final String cssClass;
 
@@ -151,11 +152,11 @@ public class Fab extends Button {
     public enum Position {
         /** No fixed positioning — the FAB flows normally in its container. */
         NONE(null),
-        BOTTOM_END("fab--pos-bottom-end"),
-        BOTTOM_START("fab--pos-bottom-start"),
-        BOTTOM_CENTER("fab--pos-bottom-center"),
-        TOP_END("fab--pos-top-end"),
-        TOP_START("fab--pos-top-start");
+        BOTTOM_END(CssClasses.CLASS_FAB_POS_BOTTOM_END),
+        BOTTOM_START(CssClasses.CLASS_FAB_POS_BOTTOM_START),
+        BOTTOM_CENTER(CssClasses.CLASS_FAB_POS_BOTTOM_CENTER),
+        TOP_END(CssClasses.CLASS_FAB_POS_TOP_END),
+        TOP_START(CssClasses.CLASS_FAB_POS_TOP_START);
 
         private final String cssClass;
 
@@ -217,7 +218,7 @@ public class Fab extends Button {
      */
     public Fab(Component icon, Color color) {
         super();
-        addClassName("fab");
+        addClassName(CssClasses.CLASS_FAB);
         setIcon(icon);
         getElement().setAttribute("aria-hidden", "false");
         setFabSize(Size.DEFAULT);
@@ -388,9 +389,9 @@ public class Fab extends Button {
     public void setExtended(boolean extended) {
         this.extended = extended;
         if (extended) {
-            addClassName("fab--extended");
+            addClassName(CssClasses.CLASS_FAB_EXTENDED);
         } else {
-            removeClassName("fab--extended");
+            removeClassName(CssClasses.CLASS_FAB_EXTENDED);
         }
     }
 
@@ -440,9 +441,9 @@ public class Fab extends Button {
     public void setLowered(boolean lowered) {
         this.lowered = lowered;
         if (lowered) {
-            addClassName("fab--lowered");
+            addClassName(CssClasses.CLASS_FAB_LOWERED);
         } else {
-            removeClassName("fab--lowered");
+            removeClassName(CssClasses.CLASS_FAB_LOWERED);
         }
     }
 }

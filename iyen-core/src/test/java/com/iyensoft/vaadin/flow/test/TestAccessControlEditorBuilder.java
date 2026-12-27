@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.Capability;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.Definition;
@@ -58,7 +59,7 @@ class TestAccessControlEditorBuilder {
         }
         for (Select<?> field : find(editor, Select.class)) {
             assertTrue(hasFormPanelAncestor(field)
-                    || field.getClassNames().contains("access-control-editor__grant-select"), field.getLabel());
+                    || field.getClassNames().contains(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_GRANT_SELECT), field.getLabel());
         }
         assertEquals(1, find(editor, Button.class).stream()
                 .filter(button -> button.getText().startsWith("Save")).count());
@@ -87,7 +88,7 @@ class TestAccessControlEditorBuilder {
         AccessControlEditor editor = Components.accessControlEditor().definition(definition).build();
 
         assertSame(definition, editor.getDefinition());
-        assertTrue(editor.getClassNames().contains("access-control-editor"));
+        assertTrue(editor.getClassNames().contains(CssClasses.CLASS_ACCESS_CONTROL_EDITOR));
         assertTrue(find(editor, TextField.class).stream()
                 .anyMatch(field -> field.getLabel().equals("Role name") && field.getValue().equals("Owner")));
         assertTrue(find(editor, TextField.class).stream()
@@ -542,11 +543,11 @@ class TestAccessControlEditorBuilder {
                 .findFirst().orElseThrow();
         edit.click();
         Select<?> assignment = selection(editor, "Own records");
-        choose(assignment, "Not assigned");
+        choose(assignment, "not-assigned");
         edit.click();
         edit.click();
         assertSame(assignment, selection(editor, "Own records"));
-        assertEquals("Not assigned", assignment.getValue());
+        assertEquals("not-assigned", assignment.getValue());
         findButton(editor, "Save changes").click();
         assertTrue(editor.getDefinition().foundation().roleScopes().get(0).scopeIds().isEmpty());
     }
@@ -593,7 +594,8 @@ class TestAccessControlEditorBuilder {
 
     private static Select<?> selection(Component root, String label) {
         return find(root, Select.class).stream().filter(select -> select.getLabel().equals(label))
-                .findFirst().orElseThrow();
+                .findFirst().orElseThrow(() -> new AssertionError("Select not found: " + label + "; found labels: "
+                        + find(root, Select.class).stream().map(Select::getLabel).toList()));
     }
 
     private static <T> void choose(Select<T> select, Object value) {

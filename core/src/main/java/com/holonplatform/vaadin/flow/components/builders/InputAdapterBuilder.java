@@ -137,7 +137,7 @@ public interface InputAdapterBuilder<T, V, H extends HasValue<?, V>, C extends C
 	 * This handler will be used for the {@link Input#isRequired()} and {@link Input#setRequired(boolean)} methods
 	 * implementation.
 	 * </p>
-	 * @param getter The {@link Supplier} to use to get the <code>required</code> property value (not null)
+	 * @param getter The {@link java.util.function.Supplier} to use to get the <code>required</code> property value (not null)
 	 * @param setter The {@link PropertySetter} to use to set the <code>required</code> property value (not null)
 	 * @return this
 	 */
@@ -162,7 +162,7 @@ public interface InputAdapterBuilder<T, V, H extends HasValue<?, V>, C extends C
 	 * This handler will be used to provide the {@link HasLabel} implementation returned by the {@link Input#hasLabel()}
 	 * method.
 	 * </p>
-	 * @param getter The {@link Supplier} to use to get the <code>label</code> property value (not null)
+	 * @param getter The {@link java.util.function.Supplier} to use to get the <code>label</code> property value (not null)
 	 * @param setter The {@link PropertySetter} to use to set the <code>label</code> property value (not null)
 	 * @return this
 	 */
@@ -187,7 +187,7 @@ public interface InputAdapterBuilder<T, V, H extends HasValue<?, V>, C extends C
 	 * This handler will be used to provide the {@link HasTitle} implementation returned by the {@link Input#hasTitle()}
 	 * method.
 	 * </p>
-	 * @param getter The {@link Supplier} to use to get the <code>title</code> property value (not null)
+	 * @param getter The {@link java.util.function.Supplier} to use to get the <code>title</code> property value (not null)
 	 * @param setter The {@link PropertySetter} to use to set the <code>title</code> property value (not null)
 	 * @return this
 	 */
@@ -213,7 +213,7 @@ public interface InputAdapterBuilder<T, V, H extends HasValue<?, V>, C extends C
 	 * This handler will be used to provide the {@link HasPlaceholder} implementation returned by the
 	 * {@link Input#hasPlaceholder()} method.
 	 * </p>
-	 * @param getter The {@link Supplier} to use to get the <code>placeholder</code> property value (not null)
+	 * @param getter The {@link java.util.function.Supplier} to use to get the <code>placeholder</code> property value (not null)
 	 * @param setter The {@link PropertySetter} to use to set the <code>placeholder</code> property value (not null)
 	 * @return this
 	 */

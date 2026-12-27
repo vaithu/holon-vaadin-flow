@@ -1,7 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.holonplatform.vaadin.flow.demo.workflow.DemoUser;
 import com.holonplatform.vaadin.flow.demo.workflow.Invoice;
 import com.holonplatform.vaadin.flow.demo.workflow.InvoiceStore;
@@ -29,9 +33,6 @@ import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
@@ -90,7 +91,7 @@ public class InvoiceApprovalDemoView extends Div {
         this.workflow = workflow;
         this.deployer = deployer;
         this.store = store;
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("Invoice approval workflow"),
             new Paragraph("A BPMN diagram drives this process on an embedded Flowable engine. The diagram "
@@ -111,12 +112,10 @@ public class InvoiceApprovalDemoView extends Div {
         actingAs.setAllowCustomValue(false);
         actingAs.addValueChangeListener(e -> refresh());
 
-        var userRow = new HorizontalLayout(actingAs);
-        userRow.setAlignItems(FlexComponent.Alignment.END);
+        var userRow = LayoutBuilder.create(actingAs).horizontal().alignItems(AlignItems.END).build();
 
-        var layout = new VerticalLayout(userRow, newInvoicePanel(), inboxPanel(), invoicePanel(),
-                                        diagramPanel(), outboxPanel());
-        layout.setPadding(false);
+        var layout = LayoutBuilder.create(userRow, newInvoicePanel(), inboxPanel(), invoicePanel(),
+                                        diagramPanel(), outboxPanel()).vertical().spacing().build();
         layout.setWidthFull();
 
         configureGrids();
@@ -145,7 +144,7 @@ public class InvoiceApprovalDemoView extends Div {
                 """);
     }
 
-    private VerticalLayout newInvoicePanel() {
+    private Layout newInvoicePanel() {
         var customer = new TextField("Customer");
         customer.setValue("Acme Corp");
         var amount = new NumberField("Amount");
@@ -169,23 +168,22 @@ public class InvoiceApprovalDemoView extends Div {
         });
         submit.addThemeVariants(ButtonVariant.PRIMARY);
 
-        var row = new HorizontalLayout(customer, amount, submit);
-        row.setAlignItems(FlexComponent.Alignment.START);
-        row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.START);
+        var row = LayoutBuilder.create(customer, amount, submit).horizontal().spacing()
+                .alignItems(AlignItems.START).build();
         submit.getStyle().set("margin-top", "var(--app-space-l)");
         return section("New invoice", row);
     }
 
-    private VerticalLayout inboxPanel() {
+    private Layout inboxPanel() {
         comment.setWidth("320px");
         return section("My tasks", comment, taskGrid);
     }
 
-    private VerticalLayout invoicePanel() {
+    private Layout invoicePanel() {
         return section("Invoices", invoiceGrid);
     }
 
-    private VerticalLayout diagramPanel() {
+    private Layout diagramPanel() {
         viewer.setHeight(CANVAS_HEIGHT);
         viewerCaption.getStyle().set("color", "var(--app-secondary-text-color)");
         viewerCaption.setText("Select an invoice to see where it is in the process.");
@@ -202,7 +200,7 @@ public class InvoiceApprovalDemoView extends Div {
         return section("Where is it?", viewerCaption, viewer);
     }
 
-    private VerticalLayout outboxPanel() {
+    private Layout outboxPanel() {
         return section("Notifications sent by the workflow", outboxGrid);
     }
 
@@ -244,12 +242,12 @@ public class InvoiceApprovalDemoView extends Div {
         outboxGrid.setEmptyStateText("No notifications yet.");
     }
 
-    private HorizontalLayout decisionButtons(TaskInfo task) {
+    private Layout decisionButtons(TaskInfo task) {
         var approve = new Button("Approve", LucideIcon.CHECK.create(), e -> decide(task, true));
         approve.addThemeVariants(ButtonVariant.SUCCESS, ButtonVariant.SMALL);
         var reject = new Button("Reject", LucideIcon.X.create(), e -> decide(task, false));
         reject.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.SMALL);
-        return new HorizontalLayout(approve, reject);
+        return LayoutBuilder.create(approve, reject).horizontal().spacing().build();
     }
 
     private void decide(TaskInfo task, boolean approved) {
@@ -318,9 +316,7 @@ public class InvoiceApprovalDemoView extends Div {
         var designer = new BpmnDesigner(deployer.latestXml(PROCESS_KEY).orElse(null));
         designer.setHeight(CANVAS_HEIGHT);
 
-        var issues = new VerticalLayout();
-        issues.setPadding(false);
-        issues.setSpacing(false);
+        var issues = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         var deploy = new Button("Validate & deploy", LucideIcon.UPLOAD.create(), e -> {
             UI ui = UI.getCurrent();
@@ -334,13 +330,11 @@ public class InvoiceApprovalDemoView extends Div {
                      + "Running invoices finish on the version they started with.");
         hint.getStyle().set("color", "var(--app-secondary-text-color)");
 
-        var toolbar = new HorizontalLayout(deploy, hint);
-        toolbar.setAlignItems(FlexComponent.Alignment.CENTER);
+        var toolbar = LayoutBuilder.create(deploy, hint).horizontal().spacing()
+                .alignItems(AlignItems.CENTER).build();
         toolbar.setWidthFull();
 
-        var layout = new VerticalLayout(toolbar, designer, issues);
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        var layout = LayoutBuilder.create(toolbar, designer, issues).vertical().build();
         layout.setWidthFull();
 
         return new DemoExample("2 – Edit the process and redeploy it", layout, """
@@ -362,7 +356,7 @@ public class InvoiceApprovalDemoView extends Div {
                 """);
     }
 
-    private void deployFrom(String xml, VerticalLayout issuesPanel) {
+    private void deployFrom(String xml, Layout issuesPanel) {
         issuesPanel.removeAll();
         try {
             DeployedProcess deployed = deployer.deploy(xml, "Invoice approval");
@@ -388,11 +382,9 @@ public class InvoiceApprovalDemoView extends Div {
 
     // ── Helpers ─────────────────────────────────────────────────��────────────
 
-    private static VerticalLayout section(String title, com.vaadin.flow.component.Component... content) {
-        var section = new VerticalLayout(new H4(title));
+    private static Layout section(String title, com.vaadin.flow.component.Component... content) {
+        var section = LayoutBuilder.create(new H4(title)).vertical().build();
         section.add(content);
-        section.setPadding(false);
-        section.setSpacing(false);
         section.setWidthFull();
         return section;
     }

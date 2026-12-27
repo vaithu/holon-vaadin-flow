@@ -1,10 +1,11 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.Highlight;
@@ -12,7 +13,7 @@ import com.iyensoft.vaadin.flow.utils.Font;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.*;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -42,7 +43,7 @@ import java.util.List;
 public class ViewModeDemoView extends Div {
 
     public ViewModeDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ViewMode");
 
@@ -87,7 +88,7 @@ public class ViewModeDemoView extends Div {
                 new Row(ViewMode.MOBILE_LANDSCAPE,  -1,  "vm-mobile-landscape","Breakpoint.SMALL")
         );
 
-        var layout = RowBuilder.create().styleName("gap-m")
+        var layout = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)
                 .gridColumns(ViewMode.TABLET,        2)
                 .gridColumns(ViewMode.DESKTOP,       3)
@@ -134,12 +135,13 @@ public class ViewModeDemoView extends Div {
      * toCssClass(String) — generates a single prefixed class name without touching any component.
      */
     private DemoExample toCssClassExample() {
-        var grid = RowBuilder.create().styleName("gap-m")
+        var grid = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)
                 .gridColumns(ViewMode.TABLET, 2)
                 .gridColumns(ViewMode.DESKTOP, 3);
 
-        var inputs = new String[]{"flex-row", "hidden", "grid-cols-3", "gap-x-m", "w-full", "items-center"};
+        var inputs = new String[]{CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_HIDDEN, CssClasses.CLASS_GRID_COLS_3,
+                CssClasses.CLASS_GAP_X_M, CssClasses.CLASS_W_FULL, CssClasses.CLASS_ITEMS_CENTER};
 
         for (String base : inputs) {
             var col = ColumnBuilder.create().add(
@@ -194,7 +196,7 @@ public class ViewModeDemoView extends Div {
             vm.applyTo(card);
 
             var name = new H3(vm.name());
-            var semanticCls = new Span("." + "vm-" + vm.name().toLowerCase().replace('_', '-'));
+            var semanticCls = new Span("." + CssClasses.CLASS_VM_PREFIX + vm.name().toLowerCase().replace('_', '-'));
             var attr = new Span("[data-view-prefix=\"" + vm.getPrefix() + "\"]");
 
             card.add(name, semanticCls, attr);
@@ -235,31 +237,31 @@ public class ViewModeDemoView extends Div {
         // MOBILE: stacked column
         var mobileCard = makeTaggedCard(
                 ViewMode.MOBILE,
-                new String[]{"flex-col", "gap-y-s"},
+                new String[]{CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_Y_S},
                 "sm:flex-col  sm:gap-y-s");
 
         // TABLET: row with medium gap
         var tabletCard = makeTaggedCard(
                 ViewMode.TABLET,
-                new String[]{"flex-row", "gap-x-m"},
+                new String[]{CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_GAP_X_M},
                 "md:flex-row  md:gap-x-m");
 
         // DESKTOP: row + align-center + large gap
         var desktopCard = makeTaggedCard(
                 ViewMode.DESKTOP,
-                new String[]{"flex-row", "items-center", "gap-x-m"},
+                new String[]{CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_ITEMS_CENTER, CssClasses.CLASS_GAP_X_M},
                 "lg:flex-row  lg:items-center  lg:gap-x-m");
 
         // LARGE_DESKTOP: grid 4 cols
         var ldCard = makeTaggedCard(
                 ViewMode.LARGE_DESKTOP,
-                new String[]{"grid", "grid-cols-4", "gap-l"},
+                new String[]{CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_4, CssClasses.CLASS_GAP_L},
                 "xl:grid  xl:grid-cols-4  xl:gap-l");
 
         // ULTRA_WIDE: grid 6 cols
         var uwCard = makeTaggedCard(
                 ViewMode.ULTRA_WIDE,
-                new String[]{"grid", "grid-cols-6", "gap-xl"},
+                new String[]{CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_6, CssClasses.CLASS_GAP_XL},
                 "2xl:grid  2xl:grid-cols-6  2xl:gap-xl");
 
         wrapper.add(mobileCard, tabletCard, desktopCard, ldCard, uwCard);
@@ -304,7 +306,7 @@ public class ViewModeDemoView extends Div {
         // Show all 5 main ViewModes receiving "flex-row" simultaneously
         var container5 = new Layout();
 
-        ViewMode.applyAll(container5, "flex-row",
+        ViewMode.applyAll(container5, CssClasses.CLASS_FLEX_ROW,
                 ViewMode.MOBILE, ViewMode.TABLET, ViewMode.DESKTOP,
                 ViewMode.LARGE_DESKTOP, ViewMode.ULTRA_WIDE);
 
@@ -360,7 +362,7 @@ public class ViewModeDemoView extends Div {
         removeBtn.setEnabled(false);
 
         applyBtn.addClickListener(e -> {
-            ViewMode.DESKTOP.applyTo(target, "flex-row", "gap-x-m");
+            ViewMode.DESKTOP.applyTo(target, CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_GAP_X_M);
             statusLabel.setText("Applied ViewMode.DESKTOP");
             attrLabel.setText("lg:flex-row  lg:gap-x-m  vm-desktop  [data-view-prefix=lg]");
             applyBtn.setEnabled(false);
@@ -375,7 +377,7 @@ public class ViewModeDemoView extends Div {
             removeBtn.setEnabled(false);
         });
 
-        var controls = new HorizontalLayout(applyBtn, removeBtn);
+        var controls = LayoutBuilder.create(applyBtn, removeBtn).horizontal().spacing().build();
 
         var wrapper = new Div(target, controls);
 
@@ -404,7 +406,7 @@ public class ViewModeDemoView extends Div {
      * Reverse lookups: fromPrefix() and fromBreakpoint().
      */
     private DemoExample reverseLookupExample() {
-        var layout = RowBuilder.create().styleName("gap-m")
+        var layout = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)
                 .gridColumns(ViewMode.TABLET, 2)
                 .gridColumns(ViewMode.DESKTOP, 3);
@@ -461,13 +463,13 @@ public class ViewModeDemoView extends Div {
      */
     private DemoExample postureVariantsExample() {
         var portraitCard = new Layout();
-        ViewMode.MOBILE_PORTRAIT.applyTo(portraitCard, "flex-col", "gap-y-s");
+        ViewMode.MOBILE_PORTRAIT.applyTo(portraitCard, CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_Y_S);
         var pLabel = new Span("vm-mobile-portrait  data-view-prefix=\"sm\"  sm:flex-col  sm:gap-y-s");
         portraitCard.add(new H3("MOBILE_PORTRAIT"), pLabel,
                 new Paragraph("Best for single-column stacked layouts (phone held upright)."));
 
         var landscapeCard = new Layout();
-        ViewMode.MOBILE_LANDSCAPE.applyTo(landscapeCard, "flex-row", "gap-x-s");
+        ViewMode.MOBILE_LANDSCAPE.applyTo(landscapeCard, CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_GAP_X_S);
         var lLabel = new Span("vm-mobile-landscape  data-view-prefix=\"sm\"  sm:flex-row  sm:gap-x-s");
         landscapeCard.add(new H3("MOBILE_LANDSCAPE"), lLabel,
                 new Paragraph("Best for two-column side-by-side layouts (phone held sideways)."));
@@ -520,26 +522,28 @@ public class ViewModeDemoView extends Div {
     private DemoExample stackRowPatternExample() {
         // ① applyTo per breakpoint — explicit
         var container1 = new Layout();
+        container1.addClassName(CssClasses.CLASS_FLEX);
         container1.add(card("Panel A"), card("Panel B"), card("Panel C"));
-        ViewMode.MOBILE.applyTo(container1, "flex-col", "gap-y-s");
-        ViewMode.TABLET.applyTo(container1, "flex-row", "gap-x-m");
-        ViewMode.DESKTOP.applyTo(container1, "flex-row", "gap-x-m");
+        ViewMode.MOBILE.applyTo(container1, CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_Y_S);
+        ViewMode.TABLET.applyTo(container1, CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_GAP_X_M);
+        ViewMode.DESKTOP.applyTo(container1, CssClasses.CLASS_FLEX_ROW, CssClasses.CLASS_GAP_X_M);
         var label1 = new Span("① applyTo() per breakpoint — explicit");
 
         // ② applyAll() for shared class — compact
         var container2 = new Layout();
+        container2.addClassName(CssClasses.CLASS_FLEX);
         container2.add(card("Alpha"), card("Beta"), card("Gamma"));
-        ViewMode.applyAll(container2, "flex-col", ViewMode.MOBILE);
-        ViewMode.applyAll(container2, "flex-row",
+        ViewMode.applyAll(container2, CssClasses.CLASS_FLEX_COL, ViewMode.MOBILE);
+        ViewMode.applyAll(container2, CssClasses.CLASS_FLEX_ROW,
                 ViewMode.TABLET, ViewMode.DESKTOP, ViewMode.LARGE_DESKTOP, ViewMode.ULTRA_WIDE);
         var label2 = new Span("② applyAll() — stack mobile, row tablet+");
 
         // ③ Column-count grid variant
         var container3 = new Layout();
         container3.add(card("X"), card("Y"), card("Z"), card("W"));
-        ViewMode.MOBILE.applyTo(container3, "grid", "grid-cols-1");
-        ViewMode.TABLET.applyTo(container3, "grid", "grid-cols-2");
-        ViewMode.DESKTOP.applyTo(container3, "grid", "grid-cols-4");
+        ViewMode.MOBILE.applyTo(container3, CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_1);
+        ViewMode.TABLET.applyTo(container3, CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_2);
+        ViewMode.DESKTOP.applyTo(container3, CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_4);
         var label3 = new Span("③ applyTo() for grid columns — 1→2→4 per breakpoint");
 
         var wrapper = new Layout();
@@ -586,7 +590,7 @@ public class ViewModeDemoView extends Div {
                 {"CAC",      "$32",  "↓ 5%"},
         };
 
-        var row = RowBuilder.create().styleName("gap-m")
+        var row = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)                           // base: 1 column
                 .gridColumns(ViewMode.MOBILE,       2)   // sm: 2 columns
                 .gridColumns(ViewMode.TABLET,       3)   // md: 3 columns
@@ -642,14 +646,15 @@ public class ViewModeDemoView extends Div {
 
     private Span card(String text) {
         var s = new Span(text);
+        s.addClassName(CssClasses.CLASS_DEMO_BOX);
         return s;
     }
 
     private Span trend(String text) {
         var s = new Span(text);
-        if (text.startsWith("↑"))      s.addClassName("demo-highlight-detail--positive");
-        else if (text.startsWith("↓")) s.addClassName("demo-highlight-detail--negative");
-        else                           s.addClassName("demo-highlight-detail");
+        if (text.startsWith("↑"))      s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE);
+        else if (text.startsWith("↓")) s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
+        else                           s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL);
         return s;
     }
 }

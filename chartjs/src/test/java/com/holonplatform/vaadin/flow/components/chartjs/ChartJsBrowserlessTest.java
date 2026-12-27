@@ -319,7 +319,7 @@ class ChartJsBrowserlessTest {
 
 	@Test
 	void charts_can_be_composed_inside_a_layout() {
-		// Constructing ChartJsTestView adds three charts to a VerticalLayout.
+		// Constructing ChartJsTestView adds three charts to a vertical Layout.
 		// This verifies no exception is thrown and the component fields are populated.
 		ChartJsTestView view = new ChartJsTestView();
 
@@ -333,7 +333,7 @@ class ChartJsBrowserlessTest {
 
 		// All three must be children of the layout
 		assertEquals(3, view.getComponentCount(),
-			"VerticalLayout must contain exactly 3 chart children");
+			"Layout must contain exactly 3 chart children");
 	}
 }
 

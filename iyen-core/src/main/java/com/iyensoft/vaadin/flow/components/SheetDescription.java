@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -41,7 +42,7 @@ public class SheetDescription extends Div {
      * @param text the description text
      */
     public SheetDescription(String text) {
-        addClassName("sheet__description");
+        addClassName(CssClasses.CLASS_SHEET_DESCRIPTION);
         setText(text);
     }
 
@@ -52,7 +53,7 @@ public class SheetDescription extends Div {
      * @param localizable the localizable message
      */
     public SheetDescription(Localizable localizable) {
-        addClassName("sheet__description");
+        addClassName(CssClasses.CLASS_SHEET_DESCRIPTION);
         setLocalizableText(localizable);
     }
 
@@ -62,7 +63,7 @@ public class SheetDescription extends Div {
      * @param components child components
      */
     public SheetDescription(Component... components) {
-        addClassName("sheet__description");
+        addClassName(CssClasses.CLASS_SHEET_DESCRIPTION);
         add(components);
     }
 

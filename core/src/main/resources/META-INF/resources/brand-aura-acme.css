@@ -42,7 +42,7 @@ html {
   --surface-2: light-dark(#f8fafc, #1b2c45);
   --text-primary: light-dark(#0f1b2d, #e8eef6);
   --text-secondary: light-dark(#5b6878, #a8b4c4);
-  --text-tertiary: light-dark(#8a96a6, #8593a6);
+  --text-tertiary: light-dark(#5b6878, #8593a6);
   --comp-border-color: light-dark(#e4e9f0, #2a3b55);
   --comp-border-hover: var(--aura-accent-color);
   --comp-shadow: 0 1px 2px rgb(15 27 45 / 4%), 0 1px 1px rgb(15 27 45 / 3%);
@@ -242,7 +242,7 @@ html .highlight {
 }
 
 html .highlight__heading {
-  color: var(--text-dim, #8a96a6);
+  color: var(--text-secondary, var(--text-dim, #5b6878));
   font-weight: 600;
 }
 

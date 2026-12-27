@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
 
@@ -143,17 +144,18 @@ public final class QuotationsListView extends EntityListView<Quotation> {
         col(columns, "number").ifPresent(c -> c.setWidth("120px").setFlexGrow(0));
         col(columns, "customerName").ifPresent(c -> c.setWidth("240px").setFlexGrow(2));
         col(columns, "status").ifPresent(c -> c.setWidth("120px").setFlexGrow(0).setRenderer(
-                LitRenderer.<Quotation>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+                LitRenderer.<Quotation>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                         .withProperty("c", q -> pillSuffix(STATUS_TONES.get(q.getStatus())))
                         .withProperty("l", Quotation::getStatus)));
         col(columns, "issueDate").ifPresent(c -> c.setRenderer(
-                LitRenderer.<Quotation>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<Quotation>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", q -> UIUtils.formatDate(q.getIssueDate()))));
         col(columns, "validUntil").ifPresent(c -> c.setRenderer(
-                LitRenderer.<Quotation>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<Quotation>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", q -> UIUtils.formatDate(q.getValidUntil()))));
         col(columns, "total").ifPresent(c -> c.setWidth("130px").setTextAlign(ColumnTextAlign.END).setRenderer(
-                LitRenderer.<Quotation>of("<span class=\"crm-num\">${item.v}</span>")
+                LitRenderer.<Quotation>of("<span class=\"" + CssClasses.CLASS_CRM_NUM + "\">${item.v}</span>")
                         .withProperty("v", q -> UIUtils.formatMoney(q.getTotal(), q.getCurrency()))));
     }
 

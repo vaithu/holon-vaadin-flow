@@ -3,6 +3,7 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.StringProperty;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.data.provider.Query;
@@ -22,10 +23,25 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DefaultListingBundleBuilderTest {
 
 	@Test
-	void listingBundle_fillsAvailableHeight() {
+	void listingBundle_fillsAvailableHeightThroughItsStylesheet() {
 		ListingBundle<Person> bundle = Components.listing(Person.class).build();
 
-		assertThat(bundle.getStyle().get("height")).isEqualTo("100%");
+		assertThat(bundle.hasClassName(CssClasses.CLASS_LISTING_BUNDLE)).isTrue();
+	}
+
+	@Test
+	void styleNamesAreAppliedToTheListingBundle() {
+		var bundle = Components.listing(Person.class)
+				.styleName("listing-bundle--dense")
+				.styleNames("listing-custom-a", "listing-custom-b")
+				.styleName("listing-custom-c listing-custom-d")
+				.build();
+
+		assertThat(bundle.hasClassName("listing-bundle--dense")).isTrue();
+		assertThat(bundle.hasClassName("listing-custom-a")).isTrue();
+		assertThat(bundle.hasClassName("listing-custom-b")).isTrue();
+		assertThat(bundle.hasClassName("listing-custom-c")).isTrue();
+		assertThat(bundle.hasClassName("listing-custom-d")).isTrue();
 	}
 
 	@Test
@@ -44,6 +60,30 @@ class DefaultListingBundleBuilderTest {
 		assertThatThrownBy(() -> bundle.autoWidth("unknown"))
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessage("Unknown listing column: unknown");
+	}
+
+	@Test
+	void propertyDefinitionsDriveDefaultColumnWidths() {
+		var bundle = Components.listing(SizedPerson.class)
+				.columns("code", "name", "notes", "unbounded")
+				.build();
+
+		assertThat(bundle.grid().getColumnByKey("code").getWidth())
+				.isEqualTo("clamp(6rem, calc(8ch + 2rem), 30rem)");
+		assertThat(bundle.grid().getColumnByKey("name").getWidth())
+				.isEqualTo("clamp(6rem, calc(40ch + 2rem), 30rem)");
+		assertThat(bundle.grid().getColumnByKey("notes").getWidth())
+				.isEqualTo("clamp(6rem, calc(500ch + 2rem), 30rem)");
+		assertThat(bundle.grid().getColumnByKey("code").isAutoWidth()).isFalse();
+		assertThat(bundle.grid().getColumnByKey("unbounded").isAutoWidth()).isTrue();
+		assertThat(bundle.grid().getColumnByKey("code").getFlexGrow()).isZero();
+
+		var overridden = Components.listing(SizedPerson.class)
+				.columns("code")
+				.withListingPostProcessor(listing ->
+						listing.getGrid().getColumnByKey("code").setWidth("123px"))
+				.build();
+		assertThat(overridden.grid().getColumnByKey("code").getWidth()).isEqualTo("123px");
 	}
 
 	/**
@@ -306,6 +346,32 @@ class DefaultListingBundleBuilderTest {
 
 		public void setLastName(String lastName) {
 			this.lastName = lastName;
+		}
+	}
+
+	static class SizedPerson {
+		@Column(length = 8)
+		private String code;
+		@Column(length = 40)
+		private String name;
+		@Column(length = 500)
+		private String notes;
+		private String unbounded;
+
+		public String getCode() {
+			return code;
+		}
+
+		public String getName() {
+			return name;
+		}
+
+		public String getNotes() {
+			return notes;
+		}
+
+		public String getUnbounded() {
+			return unbounded;
 		}
 	}
 }

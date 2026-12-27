@@ -1,22 +1,25 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasAccordionHeaderConfigurator;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 
 import java.util.function.Consumer;
 
 public class DefaultAccordionHeaderBuilder
-        extends DefaultHorizontalLayoutBuilder
+        extends AbstractLayoutConfigurator<Layout, DefaultAccordionHeaderBuilder>
         implements HasAccordionHeaderConfigurator<DefaultAccordionHeaderBuilder> {
 
 
@@ -25,10 +28,11 @@ public class DefaultAccordionHeaderBuilder
     private final FlexLayout rightSide;
 
     public DefaultAccordionHeaderBuilder() {
+        super(LayoutBuilder.create().horizontal().build());
 
         addNewButton = ButtonBuilder.create()
                 .iconConfigurator(LucideIcon.PLUS)
-                .styleNames("icon-size-small")
+                .styleNames(CssClasses.CLASS_ICON_SIZE_SMALL)
                 .add()
                 .text(LocalizationProvider.localize("Add New ", "accordion.add_new"))
                 .iconAfterText(false)
@@ -40,18 +44,28 @@ public class DefaultAccordionHeaderBuilder
                 .text(LocalizationProvider.localize("Status: All", "accordion.status_all"))
                 .build();
 
-        getComponent().setWidthFull();
         StyleSheetSupport.require(getComponent(), "utilities.css", "layout.css");
-        getComponent().addClassName("color-bg-contrast-5");
+        getComponent().addClassNames(CssClasses.CLASS_COLOR_BG_CONTRAST, CssClasses.CLASS_UI_WIDTH_FULL);
 
         rightSide = new FlexLayout(statusButton, addNewButton);
-        rightSide.addClassNames("justify-end", "flex-grow-1", "gap-m");
+        rightSide.addClassNames(CssClasses.CLASS_JUSTIFY_END, CssClasses.CLASS_FLEX_GROW_1, CssClasses.CLASS_GAP_M);
         rightSide.setFlexDirection(FlexLayout.FlexDirection.ROW);
-        rightSide.setWidthFull();
+        rightSide.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
 
         getComponent().add(rightSide);
-        alignItems(FlexComponent.Alignment.CENTER);
+        alignItems(AlignItems.CENTER);
 
+    }
+
+    @Override
+    protected DefaultAccordionHeaderBuilder getConfigurator() {
+        return this;
+    }
+
+    @Override
+    public Layout build() {
+        applyPostProcessors();
+        return getComponent();
     }
 
     @Override

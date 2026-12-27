@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.PanelVariant;
@@ -36,10 +37,10 @@ class TestDetailPanelBuilder {
         List<Component> headerChildren = header.getChildren().toList();
         Component title = headerChildren.get(0);
 
-        assertTrue(header.getElement().getClassList().contains("panel-header"));
+        assertTrue(header.getElement().getClassList().contains(CssClasses.CLASS_PANEL_HEADER));
         assertEquals(List.of(title, action), headerChildren);
         assertEquals("h4", title.getElement().getTag());
-        assertTrue(title.getElement().getClassList().contains("panel-title"));
+        assertTrue(title.getElement().getClassList().contains(CssClasses.CLASS_PANEL_TITLE));
         assertEquals("Account", title.getElement().getChild(0).getTextRecursively());
         assertSame(details, title.getChildren().filter(Span.class::isInstance).findFirst().orElseThrow());
         assertEquals(PanelVariant.Background.SURFACE_2, panel.getBackground());

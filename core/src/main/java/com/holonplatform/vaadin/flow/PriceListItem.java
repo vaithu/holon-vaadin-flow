@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Span;
@@ -22,7 +23,7 @@ public class PriceListItem extends ListItem {
      * @param priceSpan right span (price)
      */
     public PriceListItem(Span timeSpan, Span priceSpan) {
-        addClassName("price-list__item");
+        addClassName(CssClasses.CLASS_PRICE_LIST_ITEM);
         add(timeSpan, priceSpan);
     }
 

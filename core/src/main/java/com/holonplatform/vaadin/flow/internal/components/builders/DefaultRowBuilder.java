@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.components.LayoutDiv;
 
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
@@ -49,7 +50,7 @@ public class DefaultRowBuilder implements RowBuilder {
      */
     @Override
     public RowBuilder gridColumns(int cols) {
-        divRow.addClassName("grid-cols-" + cols);
+        divRow.addClassName(CssClasses.CLASS_GRID_COLS + cols);
         return this;
     }
 
@@ -59,7 +60,7 @@ public class DefaultRowBuilder implements RowBuilder {
      */
     @Override
     public RowBuilder gridColumns(ViewMode mode, int cols) {
-        divRow.addClassName(mode.toCssClass("grid-cols-" + cols));
+        divRow.addClassName(mode.toCssClass(CssClasses.CLASS_GRID_COLS + cols));
         return this;
     }
 

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.PageTitle;
@@ -10,7 +11,7 @@ import com.vaadin.flow.router.Route;
 public class WizardMobileDemoView extends Div {
 
     public WizardMobileDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(WizardMockupFactory.create());
     }
 }

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.builders.TotalsCardBuilder;
@@ -101,18 +102,18 @@ public class TotalsCard extends Div {
         /**
          * The original light "account summary" surface (rows only).
          */
-        DEFAULT("default"),
+        DEFAULT(CssClasses.CLASS_DEFAULT),
         /**
          * A compact invoice summary surface with invoice-specific total, payment and balance
          * styling.
          */
-        INVOICE("invoice"),
+        INVOICE(CssClasses.CLASS_INVOICE),
         /**
          * A dark, self-contained "live appraisal" surface: eyebrow + editable highlight field,
          * optional {@link TotalsGauge} ring, rows, an LTV-style slider, a term toggle and action
          * buttons.
          */
-        APPRAISAL("appraisal");
+        APPRAISAL(CssClasses.CLASS_APPRAISAL);
 
         private final String cssModifier;
 
@@ -126,7 +127,7 @@ public class TotalsCard extends Div {
          * @return the modifier class name (never null)
          */
         public String getCssClass() {
-            return "totals-card--" + cssModifier;
+            return CssClasses.CLASS_TOTALS_CARD_PREFIX + cssModifier;
         }
     }
 
@@ -168,7 +169,7 @@ public class TotalsCard extends Div {
      * Creates an empty totals card.
      */
     public TotalsCard() {
-        addClassName("totals-card");
+        addClassName(CssClasses.CLASS_TOTALS_CARD);
     }
 
     // -----------------------------------------------------------------------
@@ -284,7 +285,7 @@ public class TotalsCard extends Div {
     private Div rowsContainer() {
         if (rowsContainer == null) {
             rowsContainer = new Div();
-            rowsContainer.addClassName("totals-card__rows");
+            rowsContainer.addClassName(CssClasses.CLASS_TOTALS_CARD_ROWS);
             add(rowsContainer);
         }
         return rowsContainer;
@@ -340,7 +341,7 @@ public class TotalsCard extends Div {
     private Div header() {
         if (headerDiv == null) {
             headerDiv = new Div();
-            headerDiv.addClassName("totals-card__header");
+            headerDiv.addClassName(CssClasses.CLASS_TOTALS_CARD_HEADER);
             add(headerDiv);
         }
         return headerDiv;
@@ -356,7 +357,7 @@ public class TotalsCard extends Div {
     public TotalsCard setEyebrow(String text) {
         if (eyebrowSpan == null) {
             eyebrowSpan = new Span();
-            eyebrowSpan.addClassName("totals-card__eyebrow");
+            eyebrowSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_EYEBROW);
             header().addComponentAsFirst(eyebrowSpan);
         }
         eyebrowSpan.setText(text != null ? text : "");
@@ -388,22 +389,22 @@ public class TotalsCard extends Div {
             Consumer<String> onValueChange) {
         if (highlightDiv == null) {
             highlightDiv = new Div();
-            highlightDiv.addClassName("totals-card__highlight");
+            highlightDiv.addClassName(CssClasses.CLASS_TOTALS_CARD_HIGHLIGHT);
             header().add(highlightDiv);
             highlightInput = Components.input.string().build();
-            highlightInput.getComponent().addClassName("totals-card__highlight-input");
+            highlightInput.getComponent().addClassName(CssClasses.CLASS_TOTALS_CARD_HIGHLIGHT_INPUT);
         }
         highlightDiv.removeAll();
         if (caption != null && !caption.isEmpty()) {
             Span captionSpan = new Span(caption);
-            captionSpan.addClassName("totals-card__highlight-caption");
+            captionSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_HIGHLIGHT_CAPTION);
             highlightDiv.add(captionSpan);
         }
         highlightInput.setValue(initialValue);
         highlightDiv.add(highlightInput.getComponent());
         if (suffix != null && !suffix.isEmpty()) {
             Span suffixSpan = new Span(suffix);
-            suffixSpan.addClassName("totals-card__highlight-suffix");
+            suffixSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_HIGHLIGHT_SUFFIX);
             highlightDiv.add(suffixSpan);
         }
         if (onValueChange != null) {
@@ -425,7 +426,7 @@ public class TotalsCard extends Div {
     public TotalsCard setGauge(TotalsGauge gauge) {
         if (gaugeWrap == null) {
             gaugeWrap = new Div();
-            gaugeWrap.addClassName("totals-card__gauge-wrap");
+            gaugeWrap.addClassName(CssClasses.CLASS_TOTALS_CARD_GAUGE_WRAP);
             add(gaugeWrap);
         } else {
             gaugeWrap.removeAll();
@@ -485,7 +486,7 @@ public class TotalsCard extends Div {
     private Div terms() {
         if (termsDiv == null) {
             termsDiv = new Div();
-            termsDiv.addClassName("totals-card__terms");
+            termsDiv.addClassName(CssClasses.CLASS_TOTALS_CARD_TERMS);
             add(termsDiv);
         }
         return termsDiv;
@@ -505,18 +506,18 @@ public class TotalsCard extends Div {
     public TotalsCard setSlider(String label, int min, int max, int value, IntConsumer onChange) {
         if (sliderRow == null) {
             sliderRow = new Div();
-            sliderRow.addClassName("totals-card__slider-row");
+            sliderRow.addClassName(CssClasses.CLASS_TOTALS_CARD_SLIDER_ROW);
             terms().addComponentAsFirst(sliderRow);
 
             Span labelSpan = new Span();
-            labelSpan.addClassName("totals-card__slider-label");
+            labelSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_SLIDER_LABEL);
 
             sliderRange = new com.vaadin.flow.component.html.Input();
             sliderRange.getElement().setAttribute("type", "range");
-            sliderRange.addClassName("totals-card__slider-input");
+            sliderRange.addClassName(CssClasses.CLASS_TOTALS_CARD_SLIDER_INPUT);
 
             sliderValueSpan = new Span();
-            sliderValueSpan.addClassName("totals-card__slider-value");
+            sliderValueSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_SLIDER_VALUE);
 
             sliderRow.add(labelSpan, sliderRange, sliderValueSpan);
 
@@ -549,7 +550,7 @@ public class TotalsCard extends Div {
     public TotalsCard setToggleGroup(List<String> options, int selectedIndex, IntConsumer onSelectionChange) {
         if (toggleGroup == null) {
             toggleGroup = ChipGroup.create();
-            toggleGroup.addClassName("totals-card__toggle");
+            toggleGroup.addClassName(CssClasses.CLASS_TOTALS_CARD_TOGGLE);
             terms().add(toggleGroup);
         } else {
             toggleGroup.removeAll();
@@ -575,7 +576,7 @@ public class TotalsCard extends Div {
     public TotalsCard setTermsNote(String text) {
         if (termsNoteSpan == null) {
             termsNoteSpan = new Span();
-            termsNoteSpan.addClassName("totals-card__terms-note");
+            termsNoteSpan.addClassName(CssClasses.CLASS_TOTALS_CARD_TERMS_NOTE);
             terms().add(termsNoteSpan);
         }
         termsNoteSpan.setText(text != null ? text : "");
@@ -599,7 +600,7 @@ public class TotalsCard extends Div {
     private Div actions() {
         if (actionsDiv == null) {
             actionsDiv = new Div();
-            actionsDiv.addClassName("totals-card__actions");
+            actionsDiv.addClassName(CssClasses.CLASS_TOTALS_CARD_ACTIONS);
             add(actionsDiv);
         }
         return actionsDiv;
@@ -615,7 +616,7 @@ public class TotalsCard extends Div {
     public TotalsCard setPrimaryAction(String label, Runnable onClick) {
         if (primaryActionButton == null) {
             primaryActionButton = Components.button()
-                    .styleNames("totals-card__action-btn", "totals-card__action-btn--primary").build();
+                    .styleNames(CssClasses.CLASS_TOTALS_CARD_ACTION_BTN, CssClasses.CLASS_TOTALS_CARD_ACTION_BTN_PRIMARY).build();
             actions().addComponentAsFirst(primaryActionButton);
         }
         primaryActionButton.setText(label != null ? label : "");
@@ -635,7 +636,7 @@ public class TotalsCard extends Div {
     public TotalsCard setSecondaryAction(String label, Runnable onClick) {
         if (secondaryActionButton == null) {
             secondaryActionButton = Components.button()
-                    .styleNames("totals-card__action-btn", "totals-card__action-btn--secondary").build();
+                    .styleNames(CssClasses.CLASS_TOTALS_CARD_ACTION_BTN, CssClasses.CLASS_TOTALS_CARD_ACTION_BTN_SECONDARY).build();
             actions().add(secondaryActionButton);
         }
         secondaryActionButton.setText(label != null ? label : "");

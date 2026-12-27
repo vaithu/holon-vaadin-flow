@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
@@ -43,8 +44,8 @@ public class FormSection extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final String CSS_SECTION = "form-section";
-    private static final String CSS_LABEL   = "form-section__label";
+    private static final String CSS_SECTION = CssClasses.CLASS_FORM_SECTION;
+    private static final String CSS_LABEL   = CssClasses.CLASS_FORM_SECTION_LABEL;
 
     /**
      * Sequence backing the generated {@code id} of each section title.

@@ -4,6 +4,7 @@ import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ContextMenuBuilder;
 import com.holonplatform.vaadin.flow.components.utils.ColorSchemeSupport;
 import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.JarURLConnection;
@@ -171,15 +172,17 @@ public final class AppearanceMenu {
 	}
 
 	public static Button create() {
-		var button = ButtonBuilder.create().icon(LucideIcon.PALETTE).tertiary().tooltipText("Appearance").build();
+		String appearance = LocalizationProvider.localize("Appearance", "appearance.title");
+		var button = ButtonBuilder.create().icon(LucideIcon.PALETTE).tertiary().tooltipText(appearance)
+				.ariaLabel(appearance).build();
 
 		var menu = ContextMenuBuilder.create().openOnClick(true)
-				.withItem("Light").checkable().add()
-				.withItem("Dark").checkable().add()
-				.withItem("Auto").checkable().add()
-				.withItem("Mixed").checkable().add()
-				.withItem("Appearance").add()
-				.withItem("Reset to default").add()
+				.withItem(LocalizationProvider.localize("Light", "appearance.light")).checkable().add()
+				.withItem(LocalizationProvider.localize("Dark", "appearance.dark")).checkable().add()
+				.withItem(LocalizationProvider.localize("Auto", "appearance.auto")).checkable().add()
+				.withItem(LocalizationProvider.localize("Mixed", "appearance.mixed")).checkable().add()
+				.withItem(appearance).add()
+				.withItem(LocalizationProvider.localize("Reset to default", "appearance.reset_default")).add()
 				.build(button);
 
 		var items = menu.getItems();
@@ -258,16 +261,19 @@ public final class AppearanceMenu {
 		var selected = new Theme[1];
 		var cards = new LinkedHashMap<Theme, Div>();
 		var randomCards = new ArrayList<Theme>();
-		var summary = span("Changes take effect when you click Apply.", "apr__summary");
+		var summary = span(LocalizationProvider.localize(
+				"Changes take effect when you click Apply.", "appearance.changes_summary"), "apr__summary");
 
 		var dialog = new AppearanceDialog();
-		var title = new H3("Appearance");
-		title.addClassName("h-dialog__title");
-		var subtitle = span("Theme, colour scheme and text size", "h-dialog__description");
+		var title = new H3(LocalizationProvider.localize("Appearance", "appearance.title"));
+		title.addClassName(CssClasses.CLASS_H_DIALOG_TITLE);
+		var subtitle = span(LocalizationProvider.localize(
+				"Theme, colour scheme and text size", "appearance.subtitle"), CssClasses.CLASS_H_DIALOG_DESCRIPTION);
 		var close = CoreUIUtils.createCloseButton();
+		close.addClassName(CssClasses.CLASS_H_DIALOG_CLOSE_BTN_ALIGN_END);
 		close.addClickListener(e -> dialog.close());
 
-		dialog.getHeader().add(div("h-dialog__header-text", title, subtitle), close);
+		dialog.getHeader().add(div(CssClasses.CLASS_H_DIALOG_HEADER_TEXT, title, subtitle), close);
 
 		Runnable refresh = () -> cards.forEach((t, c) -> {
 			boolean on = t == selected[0];
@@ -276,19 +282,22 @@ public final class AppearanceMenu {
 		});
 		java.util.function.Function<Theme, Div> themeCard = theme -> {
 			var swatch = div("apr__swatch");
-			swatch.getStyle().set("background", "linear-gradient(135deg, " + theme.accent() + " 50%, "
+			swatch.getStyle().set("--apr-swatch-background", "linear-gradient(135deg, " + theme.accent() + " 50%, "
 					+ theme.background() + " 50%)");
-			var card = card(swatch, theme.label(), theme.stylesheet().isEmpty() ? theme.summary() : "Brand file");
-			card.addClickListener(e -> {
+			var card = card(swatch, theme.label(), theme.stylesheet().isEmpty() ? theme.summary()
+					: LocalizationProvider.localize("Brand file", "appearance.brand_file"));
+			Runnable selectTheme = () -> {
 				selected[0] = theme;
 				summary.setText(theme.summary());
 				refresh.run();
-			});
+			};
+			card.addClickListener(e -> selectTheme.run());
+			activateByKeyboard(card, selectTheme);
 			cards.put(theme, card);
 			return card;
 		};
 
-		var presetRow = cardGrid();
+		var presetRow = cardGrid(LocalizationProvider.localize("Themes", "appearance.themes_aria"));
 		presets().forEach(t -> presetRow.add(themeCard.apply(t)));
 		ui.getPage().executeJs("""
 				const stored = localStorage.getItem($0);
@@ -302,7 +311,7 @@ public final class AppearanceMenu {
 						refresh.run();
 					}
 				});
-		var randomRow = cardGrid();
+		var randomRow = cardGrid(LocalizationProvider.localize("Random themes", "appearance.random_themes_aria"));
 		Runnable shuffle = () -> {
 			randomCards.forEach(cards::remove);
 			randomCards.clear();
@@ -315,44 +324,59 @@ public final class AppearanceMenu {
 			refresh.run();
 		};
 		shuffle.run();
-		var shuffleButton = ButtonBuilder.create().text("Shuffle").icon(LucideIcon.SHUFFLE).link()
-				.styleName("appearance-picker__action").onClick(e -> shuffle.run()).build();
+		var shuffleButton = ButtonBuilder.create()
+				.text(LocalizationProvider.localize("Shuffle", "appearance.shuffle")).icon(LucideIcon.SHUFFLE).link()
+				.styleName(CssClasses.CLASS_APPEARANCE_PICKER_ACTION).onClick(e -> shuffle.run()).build();
 
 		var pendingScheme = new String[1];
 		var pendingSize = new int[] { 100 };
 		var schemeCards = new LinkedHashMap<String, Div>();
-		var schemeRow = cardGrid();
-		schemeRow.addClassName("apr__cards--schemes");
+		var schemeRow = cardGrid(LocalizationProvider.localize("Color scheme", "appearance.color_scheme"));
+		schemeRow.addClassName(CssClasses.CLASS_APR_CARDS_SCHEMES);
+		Runnable refreshSchemes = () -> schemeCards.forEach((s, c) -> {
+			boolean on = s.equals(pendingScheme[0]);
+			c.getClassNames().set("apr__card--selected", on);
+			c.getElement().setAttribute("aria-checked", String.valueOf(on));
+		});
 		var schemeIcons = Map.of("light", LucideIcon.SUN, "dark", LucideIcon.MOON, "auto", LucideIcon.SLIDERS,
 				"mixed", LucideIcon.SPLIT);
 		for (String scheme : List.of("light", "dark", "auto", "mixed")) {
-			var label = Character.toUpperCase(scheme.charAt(0)) + scheme.substring(1);
+			var label = LocalizationProvider.localize(Character.toUpperCase(scheme.charAt(0)) + scheme.substring(1),
+					"appearance.scheme." + scheme);
 			var icon = div("apr__icon");
 			icon.add(schemeIcons.get(scheme).create());
 			var card = card(icon, label, null);
-			card.addClickListener(e -> {
+			Runnable selectScheme = () -> {
 				pendingScheme[0] = scheme;
-				schemeCards.forEach((s, c) -> c.getClassNames().set("apr__card--selected", s.equals(scheme)));
-			});
+				refreshSchemes.run();
+			};
+			card.addClickListener(e -> selectScheme.run());
+			activateByKeyboard(card, selectScheme);
 			schemeCards.put(scheme, card);
 			schemeRow.add(card);
 		}
 		ui.getPage().executeJs("return localStorage.getItem($0) || 'mixed'", SCHEME_KEY)
 				.then(String.class, scheme -> {
-					schemeCards.forEach((s, c) -> c.getClassNames().set("apr__card--selected", s.equals(scheme)));
+					pendingScheme[0] = scheme;
+					refreshSchemes.run();
 				});
 
 		var sizeValue = span("100%", "apr__size-value");
 		Runnable showSize = () -> sizeValue.setText(pendingSize[0] + "%");
-		var smaller = ButtonBuilder.create().icon(LucideIcon.MINUS).tooltipText("Smaller text").onClick(e -> {
+		String smallerText = LocalizationProvider.localize("Smaller text", "appearance.smaller_text");
+		var smaller = ButtonBuilder.create().icon(LucideIcon.MINUS).tooltipText(smallerText).ariaLabel(smallerText)
+				.onClick(e -> {
 			pendingSize[0] = Math.max(70, pendingSize[0] - 10);
 			showSize.run();
 		}).build();
-		var larger = ButtonBuilder.create().icon(LucideIcon.PLUS).tooltipText("Larger text").onClick(e -> {
+		String largerText = LocalizationProvider.localize("Larger text", "appearance.larger_text");
+		var larger = ButtonBuilder.create().icon(LucideIcon.PLUS).tooltipText(largerText).ariaLabel(largerText)
+				.onClick(e -> {
 			pendingSize[0] = Math.min(150, pendingSize[0] + 10);
 			showSize.run();
 		}).build();
-		var reset = ButtonBuilder.create().text("Reset").link().styleName("appearance-picker__action").onClick(e -> {
+		var reset = ButtonBuilder.create().text(LocalizationProvider.localize("Reset", "appearance.reset"))
+				.link().styleName(CssClasses.CLASS_APPEARANCE_PICKER_ACTION).onClick(e -> {
 			pendingSize[0] = 100;
 			showSize.run();
 		}).build();
@@ -363,15 +387,17 @@ public final class AppearanceMenu {
 		});
 
 		var body = div("appearance-picker",
-				section("Theme", null, presetRow),
-				section("Random", shuffleButton, randomRow),
-				section("Color scheme", null, schemeRow),
-				section("Text size", null, sizeRow));
+				section(LocalizationProvider.localize("Theme", "appearance.theme"), null, presetRow),
+				section(LocalizationProvider.localize("Random", "appearance.random"), shuffleButton, randomRow),
+				section(LocalizationProvider.localize("Color scheme", "appearance.color_scheme"), null, schemeRow),
+				section(LocalizationProvider.localize("Text size", "appearance.text_size"), null, sizeRow));
 		dialog.add(body);
 
-		var revert = ButtonBuilder.create().text("Revert").link().styleName("h-dialog__cancel-btn")
+		var revert = ButtonBuilder.create().text(LocalizationProvider.localize("Revert", "appearance.revert"))
+				.link().styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
 				.onClick(e -> dialog.close()).build();
-		var apply = ButtonBuilder.create().text("Apply").primary().styleName("h-dialog__action-btn").onClick(e -> {
+		var apply = ButtonBuilder.create().text(LocalizationProvider.localize("Apply", "appearance.apply"))
+				.primary().styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN).onClick(e -> {
 			if (selected[0] != null) {
 				run(ui, "commit", selected[0]);
 			}
@@ -395,14 +421,23 @@ public final class AppearanceMenu {
 		return div("apr__section", head, content);
 	}
 
-	private static Div cardGrid() {
-		return div("apr__cards");
+	private static Div cardGrid(String ariaLabel) {
+		var grid = div("apr__cards");
+		grid.getElement().setAttribute("role", "radiogroup");
+		grid.getElement().setAttribute("aria-label", ariaLabel);
+		return grid;
+	}
+
+	private static void activateByKeyboard(Div card, Runnable action) {
+		card.getElement().addEventListener("keydown", event -> action.run())
+				.setFilter("event.key === 'Enter' || event.key === ' '");
 	}
 
 	private static Div card(Component visual, String name, String description) {
 		var card = div("apr__card");
 		card.getElement().setAttribute("role", "radio");
 		card.getElement().setAttribute("tabindex", "0");
+		card.getElement().setAttribute("aria-checked", "false");
 		var top = div("apr__card-top", visual, div("apr__radio"));
 		card.add(top, span(name, "apr__card-name"));
 		if (description != null) {

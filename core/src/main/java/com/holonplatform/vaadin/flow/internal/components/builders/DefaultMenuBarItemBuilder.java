@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.MenuBarConfigurator.MenuItemBuilder;
@@ -99,7 +100,7 @@ public class DefaultMenuBarItemBuilder<P> implements MenuItemBuilder<P> {
 
     @Override
     public MenuItemBuilder<P> highlight() {
-        return styleNames("color-bg-primary", "color-text-primary-contrast");
+        return styleNames(CssClasses.CLASS_COLOR_BG_PRIMARY, CssClasses.CLASS_COLOR_TEXT_PRIMARY_CONTRAST);
     }
 
     @Override

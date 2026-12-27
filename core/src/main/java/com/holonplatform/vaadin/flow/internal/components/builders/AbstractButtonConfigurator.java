@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
@@ -91,7 +92,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	public C iconRounded() {
 		icon();
-		getComponent().addClassNames("btn--icon", "btn--icon-rounded");
+		getComponent().addClassNames(CssClasses.CLASS_BTN_ICON, CssClasses.CLASS_BTN_ICON_ROUNDED);
 		return getConfigurator();
 	}
 
@@ -103,13 +104,13 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 
 	@Override
 	public C marginInlineEndAuto() {
-		getComponent().addClassName("btn--push-end");
+		getComponent().addClassName(CssClasses.CLASS_BTN_PUSH_END);
 		return getConfigurator();
 	}
 
 	@Override
 	public C marginInlineStartAuto() {
-		getComponent().addClassName("btn--push-start");
+		getComponent().addClassName(CssClasses.CLASS_BTN_PUSH_START);
 		return getConfigurator();
 	}
 
@@ -117,38 +118,38 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 		// btn--outlined-border  → buttons.css: vaadin-button::part(base) { border: 1px solid; }
 		// btn--tertiary         → buttons.css: background: transparent; box-shadow: none
 		// <border>              → utilities.css: the specific border-color class
-		getComponent().addClassNames("btn--outlined-border", "btn--tertiary", border);
+		getComponent().addClassNames(CssClasses.CLASS_BTN_OUTLINED_BORDER, CssClasses.CLASS_BTN_TERTIARY, border);
 		return getConfigurator();
 	}
 
 	@Override
 	public C borderContrast() {
-		return border("border-color-contrast");
+		return border(CssClasses.CLASS_BORDER_COLOR_CONTRAST);
 	}
 
 	@Override
 	public C borderPrimary() {
-		return border("border-color-primary-50");
+		return border(CssClasses.CLASS_BORDER_COLOR_PRIMARY_50);
 	}
 
 	@Override
 	public C borderError() {
-		return border("border-color-error-50");
+		return border(CssClasses.CLASS_BORDER_COLOR_ERROR_50);
 	}
 
 	@Override
 	public C borderWarning() {
-		return border("border-color-warning");
+		return border(CssClasses.CLASS_BORDER_COLOR_WARNING);
 	}
 
 	@Override
 	public C borderSuccess() {
-		return border("border-color-success-50");
+		return border(CssClasses.CLASS_BORDER_COLOR_SUCCESS_50);
 	}
 
 	@Override
 	public C borderRadius() {
-		getComponent().addClassName("btn--rounded");
+		getComponent().addClassName(CssClasses.CLASS_BTN_ROUNDED);
 		return getConfigurator();
 	}
 
@@ -377,7 +378,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	public C large() {
 		// btn--large in buttons.css: sets font-size, padding AND min-height on the whole button
-		getComponent().addClassName("btn--large");
+		getComponent().addClassName(CssClasses.CLASS_BTN_LARGE);
 		return getConfigurator();
 	}
 
@@ -385,21 +386,21 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	public C small() {
 		// btn--small in buttons.css: sets font-size, padding AND min-height on the whole button
 		// NOTE: ButtonVariant.SMALL only shrinks text — do NOT use it here
-		getComponent().addClassName("btn--small");
+		getComponent().addClassName(CssClasses.CLASS_BTN_SMALL);
 		return getConfigurator();
 	}
 
 	@Override
 	public C normal() {
 		// default size — remove size modifier classes if previously applied
-		getComponent().removeClassNames("btn--small", "btn--large");
+		getComponent().removeClassNames(CssClasses.CLASS_BTN_SMALL, CssClasses.CLASS_BTN_LARGE);
 		return getConfigurator();
 	}
 
 	@Override
 	public C size(ButtonSize size) {
 		// clear any existing size modifier first, then apply the requested one
-		getComponent().removeClassNames("btn--small", "btn--large");
+		getComponent().removeClassNames(CssClasses.CLASS_BTN_SMALL, CssClasses.CLASS_BTN_LARGE);
 		if (size.getCssClass() != null) {
 			getComponent().addClassName(size.getCssClass());
 		}
@@ -415,7 +416,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	public C link() {
 		// btn--link in buttons.css: text-only, primary colour, no border or background
-		getComponent().addClassName("btn--link");
+		getComponent().addClassName(CssClasses.CLASS_BTN_LINK);
 		return getConfigurator();
 	}
 
@@ -482,16 +483,16 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 	@Override
 	public C chip() {
 		getComponent().addThemeVariants(ButtonVariant.TERTIARY);
-		getComponent().addClassName("btn--chip");
+		getComponent().addClassName(CssClasses.CLASS_BTN_CHIP);
 		return getConfigurator();
 	}
 
 	@Override
 	public C chipActive(boolean active) {
 		if (active) {
-			getComponent().addClassName("btn--chip-active");
+			getComponent().addClassName(CssClasses.CLASS_BTN_CHIP_ACTIVE);
 		} else {
-			getComponent().removeClassName("btn--chip-active");
+			getComponent().removeClassName(CssClasses.CLASS_BTN_CHIP_ACTIVE);
 		}
 		return getConfigurator();
 	}
@@ -501,7 +502,7 @@ public abstract class AbstractButtonConfigurator<C extends ButtonConfigurator<C>
 				.text("Close", "close.code")
 				.iconAfterText(false)
 				.tooltip("Close", "tooltip.close.code")
-				.styleName("btn--close h-dialog__close-btn")
+				.styleName(CssClasses.CLASS_BTN_CLOSE + " " + CssClasses.CLASS_H_DIALOG_CLOSE_BTN)
                 .withFocusShortcutKey(Key.KEY_W, KeyModifier.CONTROL)
 				;
     }

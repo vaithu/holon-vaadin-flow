@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionMode;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -105,7 +106,7 @@ public class PawnItemGridDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public PawnItemGridDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("PawnItemGrid (via BeanListing)");
 
@@ -343,7 +344,7 @@ public class PawnItemGridDemoView extends Div {
         listing.setItems(q -> ITEMS.stream().skip(q.getOffset()).limit(q.getLimit()));
 
         var detail = new Div();
-        detail.addClassName("app-view-detail");
+        detail.addClassName(CssClasses.CLASS_APP_VIEW_DETAIL);
 
         ((com.holonplatform.vaadin.flow.components.Selectable<PawnItemRow>) listing)
                 .addSelectionListener(e ->

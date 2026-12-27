@@ -1,7 +1,7 @@
 package com.holonplatform.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultBaseTitleConfigurator;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 
 public interface TitleConfigurator<C extends TitleConfigurator<C>> extends
         ComponentConfigurator<C>,
@@ -14,7 +14,7 @@ public interface TitleConfigurator<C extends TitleConfigurator<C>> extends
     }
 
 
-    static BaseTitleConfigurator configure(HorizontalLayout layout) {
+    static BaseTitleConfigurator configure(Layout layout) {
         return new DefaultBaseTitleConfigurator(layout);
     }
 

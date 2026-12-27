@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.entity;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Objects;
 
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
@@ -48,7 +49,7 @@ public abstract class EntityListView<T> extends Div {
      */
     protected EntityListView() {
         super();
-        setHeightFull();
+        addClassName(CssClasses.CLASS_ENTITY_LIST_ROUTE);
     }
 
     /**

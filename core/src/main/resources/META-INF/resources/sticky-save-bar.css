@@ -103,24 +103,38 @@ vaadin-app-layout.nav-bottom .ssb {
     width:         7px;
     height:        7px;
     border-radius: var(--radius-full, 9999px);
-    background:    var(--text-tertiary, #8a96a6); /* default — no variant set yet */
+    background:     var(--text-secondary, #5b6878); /* default — no variant set yet */
+    position:      relative;
 }
 
-/* SAVED — green, pulsing */
+/* Ping ring: a double-size circle in the accent colour that scales out and fades */
+.ssb__dot--saved::after,
+.ssb__dot--saving::after {
+    content:        "";
+    position:       absolute;
+    inset:          -50%;
+    border-radius:  inherit;
+    background:     var(--ssb-ping, currentColor);
+    opacity:        0.75;
+    pointer-events: none;
+    animation:      ssb-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* SAVED — green, pinging */
 .ssb__dot--saved {
+    --ssb-ping: var(--ok, #2e9a6a);
     background: var(--ok, #2e9a6a);
-    animation:  ssb-pulse 1.6s ease-in-out infinite;
 }
 
-/* SAVING — amber, pulsing */
+/* SAVING — amber, pinging */
 .ssb__dot--saving {
+    --ssb-ping: var(--warn, #b8860b);
     background: var(--warn, #b8860b);
-    animation:  ssb-pulse 1.0s ease-in-out infinite;
 }
 
 /* UNSAVED — orange, static */
 .ssb__dot--unsaved {
-    background: #ea580c;
+    background: var(--warn, #b8860b);
 }
 
 /* ERROR — red, static */
@@ -128,9 +142,14 @@ vaadin-app-layout.nav-bottom .ssb {
     background: var(--err, #c0392b);
 }
 
-@keyframes ssb-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.35; }
+@keyframes ssb-ping {
+    0%        { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ssb__dot--saved::after,
+    .ssb__dot--saving::after { animation: none; opacity: 0; }
 }
 
 /* ── Status text ────────────────────────────────────────────────────────── */
@@ -146,7 +165,7 @@ vaadin-app-layout.nav-bottom .ssb {
     align-items: center;
     gap:         var(--sp-2, 8px);
     font-size:   var(--font-size-sm, 0.75rem);
-    color:       var(--text-tertiary, #8a96a6);
+    color:       var(--text-secondary, #5b6878);
     white-space: nowrap;
 }
 

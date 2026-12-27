@@ -42,22 +42,6 @@ class DefaultChatServiceTest {
     class RoomTests {
 
         @Test
-        @DisplayName("findAllChannels returns only CHANNEL type rooms sorted by name")
-        @SuppressWarnings("deprecation")
-        void findAllChannels_returnsChannelsSortedByName() {
-            service.saveRoom(ChatRoom.channel("b", "beta", null));
-            service.saveRoom(ChatRoom.channel("a", "alpha", null));
-            service.saveRoom(ChatRoom.direct("u1", "u2"));   // DM – must be excluded
-
-            List<ChatRoom> channels = service.findAllChannels();
-
-            assertThat(channels)
-                    .hasSize(2)
-                    .extracting(ChatRoom::getName)
-                    .containsExactly("alpha", "beta");
-        }
-
-        @Test
         @DisplayName("findRoom returns the room when it exists")
         void findRoom_existingRoom_returnsIt() {
             service.saveRoom(ChatRoom.channel("gen", "general", "desc"));
@@ -531,13 +515,6 @@ class DefaultChatServiceTest {
         private final java.util.Map<String, ChatReadReceipt> receipts    = new java.util.LinkedHashMap<>();
         private final java.util.Map<String, ChatRoomMember>  members     = new java.util.LinkedHashMap<>();
         private final java.util.Map<String, ChatInvitation>  invitations = new java.util.LinkedHashMap<>();
-
-        @Override public List<ChatRoom> findAllChannels() {
-            return rooms.values().stream()
-                    .filter(r -> r.getType() == ChatRoom.Type.CHANNEL)
-                    .sorted(java.util.Comparator.comparing(ChatRoom::getName))
-                    .toList();
-        }
 
         @Override public Optional<ChatRoom> findRoom(String roomId) {
             return Optional.ofNullable(rooms.get(roomId));

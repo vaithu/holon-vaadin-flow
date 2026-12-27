@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -194,9 +196,9 @@ public final class EntityFormSheet<T> implements HasUnsavedChanges {
         Footer footer = Components.footer().actions(cancel, save).bordered(true).build();
 
         // Same classes as the entity creation page, so the sheet inherits its sectioned look unchanged.
-        Div steps = Components.div().styleName("d-body").build();
+        Div steps = Components.div().styleName(CssClasses.CLASS_D_BODY).build();
         form.steps().forEach(steps::add);
-        Div body = Components.div().styleName("ecf").styleName("ecf--sectioned").build();
+        Div body = Components.div().styleName(CssClasses.CLASS_ECF).styleName(CssClasses.CLASS_ECF_SECTIONED).build();
         body.add(steps);
 
         Sheet built = Sheet.builder(Sheet.Side.RIGHT)

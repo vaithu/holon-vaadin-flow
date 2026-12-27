@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
 import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
@@ -95,7 +96,7 @@ class TestDivBuilder {
         Div div = DivBuilder.create()
                 .card()
                 .build();
-        assertTrue(div.getClassNames().contains("card"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_CARD_2));
     }
 
     // =========================================================================
@@ -107,7 +108,7 @@ class TestDivBuilder {
         Div div = DivBuilder.create()
                 .responsive()
                 .build();
-        assertTrue(div.getClassNames().contains("div--responsive"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_DIV_RESPONSIVE));
     }
 
     // =========================================================================
@@ -119,8 +120,8 @@ class TestDivBuilder {
         Div div = DivBuilder.create()
                 .gridLayout(3)
                 .build();
-        assertTrue(div.getClassNames().contains("div--grid"));
-        assertTrue(div.getClassNames().contains("grid-cols-3"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_DIV_GRID));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_GRID_COLS_3));
     }
 
     // =========================================================================
@@ -132,9 +133,9 @@ class TestDivBuilder {
         Div div = DivBuilder.create()
                 .gridLayout("custom-grid", "gap-m")
                 .build();
-        assertTrue(div.getClassNames().contains("div--grid"));
-        assertTrue(div.getClassNames().contains("custom-grid"));
-        assertTrue(div.getClassNames().contains("gap-m"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_DIV_GRID));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_CUSTOM_GRID));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_GAP_M));
     }
 
     // =========================================================================
@@ -148,7 +149,7 @@ class TestDivBuilder {
                 .gridLayout(4)
                 .add(2, child)
                 .build();
-        assertTrue(child.getClassNames().contains("col-span-2"));
+        assertTrue(child.getClassNames().contains(CssClasses.CLASS_COL_SPAN_2));
     }
 
     @Test
@@ -158,7 +159,7 @@ class TestDivBuilder {
                 .gridLayout(6)
                 .add(ColumnSpan.COLUMN_SPAN_3, child)
                 .build();
-        assertTrue(child.getClassNames().contains("col-span-3"));
+        assertTrue(child.getClassNames().contains(CssClasses.CLASS_COL_SPAN_3));
     }
 
     // =========================================================================
@@ -227,9 +228,9 @@ class TestDivBuilder {
     @Test
     void styleName_addsClassName() {
         Div div = DivBuilder.create()
-                .styleName("custom-div")
+                .styleName(CssClasses.CLASS_CUSTOM_DIV)
                 .build();
-        assertTrue(div.getClassNames().contains("custom-div"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_CUSTOM_DIV));
     }
 
     @Test
@@ -268,7 +269,7 @@ class TestDivBuilder {
         DivConfigurator.configure(div)
                 .card()
                 .add(new Span("Content"));
-        assertTrue(div.getClassNames().contains("card"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_CARD_2));
         assertTrue(div.getChildren().count() >= 1);
     }
 
@@ -283,12 +284,12 @@ class TestDivBuilder {
                 .card()
                 .responsive()
                 .add(new Span("Content"))
-                .styleName("extra")
+                .styleName(CssClasses.CLASS_EXTRA)
                 .build();
 
         assertEquals("panel", div.getId().orElse(""));
-        assertTrue(div.getClassNames().contains("card"));
-        assertTrue(div.getClassNames().contains("div--responsive"));
-        assertTrue(div.getClassNames().contains("extra"));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_CARD_2));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_DIV_RESPONSIVE));
+        assertTrue(div.getClassNames().contains(CssClasses.CLASS_EXTRA));
     }
 }

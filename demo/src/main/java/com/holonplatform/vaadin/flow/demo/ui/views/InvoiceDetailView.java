@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.data.entity.Invoice;
 import com.holonplatform.vaadin.flow.demo.data.service.InvoiceService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -72,9 +73,9 @@ public final class InvoiceDetailView extends EntityDetailView<Invoice> {
                             .addItem("Issued", UIUtils.formatDate(i.getIssueDate()));
                     KeyValueItem due = new KeyValueItem("Due", UIUtils.formatDate(i.getDueDate()));
                     if (i.late()) {
-                        due.getValueContainer().addClassName("entity-detail__value--danger");
+                        due.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_DANGER);
                     } else if (i.dueSoon()) {
-                        due.getValueContainer().addClassName("entity-detail__value--warning");
+                        due.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_WARNING);
                     }
                     return dates.addItem(due).addItem("Currency", display(i.getCurrency()));
                 })
@@ -86,7 +87,7 @@ public final class InvoiceDetailView extends EntityDetailView<Invoice> {
                     KeyValueItem total = new KeyValueItem("Total", UIUtils.formatMoney(i.getTotal(), i.getCurrency()));
                     AccentColor tone = InvoicesListView.STATUS_TONES.get(i.getStatus());
                     if (tone != null) {
-                        total.getValueContainer().addClassName("entity-detail__value--"
+                        total.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE
                                 + MobileDetail.toneOf(tone).name().toLowerCase(java.util.Locale.ROOT));
                     }
                     return amounts.addItem(total);

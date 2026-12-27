@@ -4,14 +4,18 @@ import com.iyensoft.loadtest.sample.crm.data.CustomerService;
 import com.iyensoft.loadtest.sample.crm.data.InventoryService;
 import com.iyensoft.loadtest.sample.crm.data.Invoice;
 import com.iyensoft.loadtest.sample.crm.data.InvoiceService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -22,10 +26,13 @@ import jakarta.annotation.security.PermitAll;
 @Route("invoices")
 @PageTitle("Invoices | Sample CRM")
 @PermitAll
-public class InvoicesView extends VerticalLayout {
+public class InvoicesView extends Layout {
 
 	public InvoicesView(InvoiceService invoices, CustomerService customers, InventoryService inventory,
 			AuthenticationContext auth) {
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
 		setSizeFull();
 		Grid<Invoice> grid = new Grid<>();
 		grid.addColumn(Invoice::number).setHeader("Number").setAutoWidth(true);
@@ -40,12 +47,11 @@ public class InvoicesView extends VerticalLayout {
 		Button create = new Button("New invoice", e -> new InvoiceEditor(invoices, customers, inventory, auth,
 				() -> grid.getDataProvider().refreshAll()).open());
 		create.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-		HorizontalLayout header = new HorizontalLayout(new H2("Invoices"), create);
+		Layout header = LayoutBuilder.create(new H2("Invoices"), create).horizontal().spacing()
+				.alignItems(AlignItems.CENTER).justifyContent(JustifyContent.BETWEEN).build();
 		header.setWidthFull();
-		header.setAlignItems(FlexComponent.Alignment.CENTER);
-		header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
 		add(header, grid);
-		expand(grid);
+		setFlexGrow(grid);
 	}
 }

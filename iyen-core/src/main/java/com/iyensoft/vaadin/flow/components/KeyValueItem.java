@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
@@ -90,18 +91,18 @@ public class KeyValueItem extends Div implements HasTooltip {
     // ------------- Initialization -------------
 
     private void initLayout() {
-        addClassName("kv-item"); // display:contents — this IS the grid child
+        addClassName(CssClasses.CLASS_KV_ITEM); // display:contents — this IS the grid child
 
         // ── Key column ─────────────────────────────────────────────────────
-        key.addClassName("kv-key");
+        key.addClassName(CssClasses.CLASS_KV_KEY);
 
-        keyCol.addClassName("kv-key-col");
+        keyCol.addClassName(CssClasses.CLASS_KV_KEY_COL);
         keyCol.add(key);
 
         // ── Value column ───────────────────────────────────────────────────
-        valueContainer.addClassName("kv-value");
+        valueContainer.addClassName(CssClasses.CLASS_KV_VALUE);
 
-        valueCol.addClassName("kv-value-col");
+        valueCol.addClassName(CssClasses.CLASS_KV_VALUE_COL);
         valueCol.add(valueContainer);
 
         add(keyCol, valueCol);
@@ -148,8 +149,7 @@ public class KeyValueItem extends Div implements HasTooltip {
             if (!visible) {
                 return this;
             }
-            superText = Components.span().build();
-            superText.addClassName("kv-super");
+            superText = Components.span().styleName(CssClasses.CLASS_KV_SUPER).build();
             keyCol.addComponentAsFirst(superText);
         }
         superText.setText(Objects.requireNonNullElse(text, ""));
@@ -221,8 +221,7 @@ public class KeyValueItem extends Div implements HasTooltip {
             if (!visible) {
                 return this;
             }
-            subText = Components.span().build();
-            subText.addClassName("kv-sub");
+            subText = Components.span().styleName(CssClasses.CLASS_KV_SUB).build();
             valueCol.add(subText);
         }
         subText.setText(Objects.requireNonNullElse(text, ""));
@@ -253,18 +252,17 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public KeyValueItem setShowSeparator(boolean show) {
         if (show && separator == null) {
-            separator = Components.span().text(":").build();
-            separator.addClassName("kv-sep");
-            separator.getElement().setAttribute("aria-hidden", "true");
+            separator = Components.span().text(":").styleName(CssClasses.CLASS_KV_SEP)
+                    .elementConfiguration(element -> element.setAttribute("aria-hidden", "true")).build();
             addComponentAtIndex(1, separator);
         }
-        if (show) addClassName("kv-show-sep");
-        else removeClassName("kv-show-sep");
+        if (show) addClassName(CssClasses.CLASS_KV_SHOW_SEP);
+        else removeClassName(CssClasses.CLASS_KV_SHOW_SEP);
         return this;
     }
 
     public boolean isShowSeparator() {
-        return hasClassName("kv-show-sep");
+        return hasClassName(CssClasses.CLASS_KV_SHOW_SEP);
     }
 
     // ------------- Dense -------------
@@ -274,13 +272,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * To make every row compact, use {@link KeyValueList#asDense()} on the parent list.
      */
     public KeyValueItem setDense(boolean dense) {
-        if (dense) addClassName("kv-dense");
-        else removeClassName("kv-dense");
+        if (dense) addClassName(CssClasses.CLASS_KV_DENSE);
+        else removeClassName(CssClasses.CLASS_KV_DENSE);
         return this;
     }
 
     public boolean isDense() {
-        return hasClassName("kv-dense");
+        return hasClassName(CssClasses.CLASS_KV_DENSE);
     }
 
     // ------------- UX helpers -------------
@@ -299,13 +297,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Implemented via {@code ::after} spanning {@code grid-column: 1 / -1} — no extra DOM node.
      */
     public KeyValueItem setDividerVisible(boolean visible) {
-        if (visible) addClassName("kv-divider");
-        else removeClassName("kv-divider");
+        if (visible) addClassName(CssClasses.CLASS_KV_DIVIDER);
+        else removeClassName(CssClasses.CLASS_KV_DIVIDER);
         return this;
     }
 
     public boolean isDividerVisible() {
-        return hasClassName("kv-divider");
+        return hasClassName(CssClasses.CLASS_KV_DIVIDER);
     }
 
     /**
@@ -313,8 +311,8 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Applies the {@code kv-wrap} modifier class.
      */
     public KeyValueItem setValueWrap(boolean wrap) {
-        if (wrap) addClassName("kv-wrap");
-        else removeClassName("kv-wrap");
+        if (wrap) addClassName(CssClasses.CLASS_KV_WRAP);
+        else removeClassName(CssClasses.CLASS_KV_WRAP);
         return this;
     }
 
@@ -322,8 +320,8 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Adds {@code kv-copyable} on the value container: monospace font + user-select:text.
      */
     public KeyValueItem setValueCopyable(boolean copyable) {
-        if (copyable) valueContainer.addClassName("kv-copyable");
-        else valueContainer.removeClassName("kv-copyable");
+        if (copyable) valueContainer.addClassName(CssClasses.CLASS_KV_COPYABLE);
+        else valueContainer.removeClassName(CssClasses.CLASS_KV_COPYABLE);
         return this;
     }
 
@@ -351,7 +349,7 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public KeyValueItem setClickable(boolean clickable) {
         if (clickable) {
-            addClassName("kv-clickable");
+            addClassName(CssClasses.CLASS_KV_CLICKABLE);
             getElement().setAttribute("role", "button").setAttribute("tabindex", "0");
             if (keyboardActivation == null) {
                 keyboardActivation = getElement().addEventListener("keydown", event ->
@@ -362,7 +360,7 @@ public class KeyValueItem extends Div implements HasTooltip {
                         .addEventData("event.preventDefault()");
             }
         } else {
-            removeClassName("kv-clickable");
+            removeClassName(CssClasses.CLASS_KV_CLICKABLE);
             getElement().setAttribute("role", "listitem").removeAttribute("tabindex");
             if (keyboardActivation != null) {
                 keyboardActivation.remove();
@@ -382,13 +380,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * @return this item for chaining
      */
     public KeyValueItem setWide(boolean wide) {
-        if (wide) addClassName("kv-item--wide");
-        else removeClassName("kv-item--wide");
+        if (wide) addClassName(CssClasses.CLASS_KV_ITEM_WIDE);
+        else removeClassName(CssClasses.CLASS_KV_ITEM_WIDE);
         return this;
     }
 
     public boolean isWide() {
-        return hasClassName("kv-item--wide");
+        return hasClassName(CssClasses.CLASS_KV_ITEM_WIDE);
     }
 
     // ------------- Field display mode (standalone) -------------
@@ -406,8 +404,8 @@ public class KeyValueItem extends Div implements HasTooltip {
      * @return this item for chaining
      */
     public KeyValueItem setFieldDisplay(boolean field) {
-        if (field) addClassName("kv-item--field");
-        else removeClassName("kv-item--field");
+        if (field) addClassName(CssClasses.CLASS_KV_ITEM_FIELD);
+        else removeClassName(CssClasses.CLASS_KV_ITEM_FIELD);
         return this;
     }
 
@@ -415,7 +413,7 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Returns {@code true} if the standalone field-display modifier is active.
      */
     public boolean isFieldDisplay() {
-        return hasClassName("kv-item--field");
+        return hasClassName(CssClasses.CLASS_KV_ITEM_FIELD);
     }
 
     // ------------- Category / accent color -------------
@@ -468,13 +466,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Adds {@code kv-mono} to the value container.
      */
     public KeyValueItem setValueMono(boolean mono) {
-        if (mono) valueContainer.addClassName("kv-mono");
-        else valueContainer.removeClassName("kv-mono");
+        if (mono) valueContainer.addClassName(CssClasses.CLASS_KV_MONO);
+        else valueContainer.removeClassName(CssClasses.CLASS_KV_MONO);
         return this;
     }
 
     public boolean isValueMono() {
-        return valueContainer.hasClassName("kv-mono");
+        return valueContainer.hasClassName(CssClasses.CLASS_KV_MONO);
     }
 
     /**
@@ -482,13 +480,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Adds {@code kv-numeric} to the value container.
      */
     public KeyValueItem setValueNumeric(boolean numeric) {
-        if (numeric) valueContainer.addClassName("kv-numeric");
-        else valueContainer.removeClassName("kv-numeric");
+        if (numeric) valueContainer.addClassName(CssClasses.CLASS_KV_NUMERIC);
+        else valueContainer.removeClassName(CssClasses.CLASS_KV_NUMERIC);
         return this;
     }
 
     public boolean isValueNumeric() {
-        return valueContainer.hasClassName("kv-numeric");
+        return valueContainer.hasClassName(CssClasses.CLASS_KV_NUMERIC);
     }
 
     /**
@@ -496,13 +494,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Adds {@code kv-muted} to the value container.
      */
     public KeyValueItem setValueMuted(boolean muted) {
-        if (muted) valueContainer.addClassName("kv-muted");
-        else valueContainer.removeClassName("kv-muted");
+        if (muted) valueContainer.addClassName(CssClasses.CLASS_KV_MUTED);
+        else valueContainer.removeClassName(CssClasses.CLASS_KV_MUTED);
         return this;
     }
 
     public boolean isValueMuted() {
-        return valueContainer.hasClassName("kv-muted");
+        return valueContainer.hasClassName(CssClasses.CLASS_KV_MUTED);
     }
 
     /**
@@ -510,13 +508,13 @@ public class KeyValueItem extends Div implements HasTooltip {
      * addresses. Adds {@code kv-text-wrap} to the value container.
      */
     public KeyValueItem setValueTextWrap(boolean wrap) {
-        if (wrap) valueContainer.addClassName("kv-text-wrap");
-        else valueContainer.removeClassName("kv-text-wrap");
+        if (wrap) valueContainer.addClassName(CssClasses.CLASS_KV_TEXT_WRAP);
+        else valueContainer.removeClassName(CssClasses.CLASS_KV_TEXT_WRAP);
         return this;
     }
 
     public boolean isValueTextWrap() {
-        return valueContainer.hasClassName("kv-text-wrap");
+        return valueContainer.hasClassName(CssClasses.CLASS_KV_TEXT_WRAP);
     }
 
     // ------------- Copy affordance -------------
@@ -529,10 +527,10 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public KeyValueItem setShowCopyButton(boolean show) {
         if (show) {
-            addClassName("kv-copyable");
+            addClassName(CssClasses.CLASS_KV_COPYABLE);
             if (copyButton == null) {
                 copyButton = new NativeButton();
-                copyButton.addClassName("kv-copy-btn");
+                copyButton.addClassName(CssClasses.CLASS_KV_COPY_BTN);
                 copyButton.getElement().setAttribute("aria-label",
                         LocalizationProvider.localize("Copy", "key_value.copy_aria"));
                 copyButton.getElement().setProperty("innerHTML",
@@ -544,7 +542,7 @@ public class KeyValueItem extends Div implements HasTooltip {
             }
             copyButton.setVisible(true);
         } else {
-            removeClassName("kv-copyable");
+            removeClassName(CssClasses.CLASS_KV_COPYABLE);
             if (copyButton != null) copyButton.setVisible(false);
         }
         return this;
@@ -567,10 +565,10 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public KeyValueItem setEditable(boolean editable) {
         if (editable) {
-            addClassName("kv-editable");
+            addClassName(CssClasses.CLASS_KV_EDITABLE);
             if (editButton == null) {
                 editButton = new NativeButton();
-                editButton.addClassName("kv-edit-btn");
+                editButton.addClassName(CssClasses.CLASS_KV_EDIT_BTN);
                 editButton.getElement().setAttribute("aria-label",
                         LocalizationProvider.localize("Edit", "key_value.edit_aria"));
                 editButton.getElement().setProperty("innerHTML",
@@ -581,7 +579,7 @@ public class KeyValueItem extends Div implements HasTooltip {
             }
             editButton.setVisible(true);
         } else {
-            removeClassName("kv-editable");
+            removeClassName(CssClasses.CLASS_KV_EDITABLE);
             if (editButton != null) editButton.setVisible(false);
         }
         return this;
@@ -601,10 +599,10 @@ public class KeyValueItem extends Div implements HasTooltip {
      * Maps to the {@code .kv-pill.success/warning/danger/neutral} CSS classes.
      */
     public enum PillVariant {
-        SUCCESS("success"),
-        WARNING("warning"),
-        DANGER("danger"),
-        NEUTRAL("neutral");
+        SUCCESS(CssClasses.CLASS_SUCCESS_2),
+        WARNING(CssClasses.CLASS_WARNING),
+        DANGER(CssClasses.CLASS_DANGER),
+        NEUTRAL(CssClasses.CLASS_NEUTRAL);
 
         private final String cssClass;
         PillVariant(String cssClass) { this.cssClass = cssClass; }
@@ -632,7 +630,7 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public static KeyValueItem pill(String key, String label, PillVariant variant) {
         Span pill = new Span(label);
-        pill.addClassNames("kv-pill", variant.getCssClass());
+        pill.addClassNames(CssClasses.CLASS_KV_PILL, variant.getCssClass());
         return new KeyValueItem(key, pill);
     }
 
@@ -648,12 +646,12 @@ public class KeyValueItem extends Div implements HasTooltip {
      */
     public static KeyValueItem identity(String key, String initials, String name) {
         Span avatar = new Span(initials);
-        avatar.addClassName("kv-avatar");
+        avatar.addClassName(CssClasses.CLASS_KV_AVATAR);
 
         Span nameSpan = new Span(name);
 
         Div wrapper = new Div();
-        wrapper.addClassName("kv-identity");
+        wrapper.addClassName(CssClasses.CLASS_KV_IDENTITY);
         wrapper.add(avatar, nameSpan);
 
         return new KeyValueItem(key, wrapper);
@@ -674,8 +672,8 @@ public class KeyValueItem extends Div implements HasTooltip {
         Span valueSpan = new Span(value);
 
         Span deltaSpan = new Span(delta);
-        deltaSpan.addClassName("kv-delta");
-        deltaSpan.addClassName(direction == DeltaDirection.UP ? "up" : "down");
+        deltaSpan.addClassName(CssClasses.CLASS_KV_DELTA);
+        deltaSpan.addClassName(direction == DeltaDirection.UP ? CssClasses.CLASS_UP : CssClasses.CLASS_DOWN);
 
         Div wrapper = new Div();
         wrapper.add(valueSpan, deltaSpan);

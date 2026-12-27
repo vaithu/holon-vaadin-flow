@@ -1,8 +1,10 @@
 package com.holonplatform.vaadin.flow.components.utils;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.ComponentEventListener;
@@ -53,20 +55,20 @@ public final class CoreUIUtils {
     public static Button createCloseButton() {
         Button close = ButtonBuilder.create()
                 .icon(LucideIcon.X)
-                .styleName("btn--close h-dialog__close-btn")
-                .tooltipText("Close")
-                .ariaLabel("Close")
+                .styleName(CssClasses.CLASS_BTN_CLOSE + " " + CssClasses.CLASS_H_DIALOG_CLOSE_BTN)
+                .tooltipText(LocalizationProvider.localize("Close", "dialog.close_aria"))
+                .ariaLabel("Close", "dialog.close_aria")
                 .build();
         close.getElement().getThemeList().remove("error");
         return close;
     }
 
     public static String[] titleStyles() {
-        return new String[]{"color-text-primary", "padding-small"};
+        return new String[]{CssClasses.CLASS_COLOR_TEXT_PRIMARY, CssClasses.CLASS_PADDING_SMALL};
     }
 
     public static String[] borderStyles() {
-        return new String[]{"border-bottom", "border-color-contrast-10"};
+        return new String[]{CssClasses.CLASS_BORDER_BOTTOM, CssClasses.CLASS_BORDER_COLOR_CONTRAST_10};
     }
 
     /**
@@ -165,7 +167,7 @@ public final class CoreUIUtils {
                     ? LucideIcon.CHECK.create()
                     : LucideIcon.X.create();
             icon.getElement().getThemeList().add(isAvailable ? "badge success" : "badge error");
-            icon.addClassName("padding-xsmall");
+            icon.addClassName(CssClasses.CLASS_PADDING_XSMALL);
             return icon;
         }
     }

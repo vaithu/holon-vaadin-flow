@@ -70,7 +70,7 @@ vaadin-dialog[theme~="appearance-dialog"] {
   padding: var(--vaadin-padding-m);
   cursor: var(--vaadin-clickable-cursor);
   background: var(--vaadin-background-color);
-  border: 1px solid var(--vaadin-border-color-secondary);
+  border: 1px solid var(--control-border-color, var(--vaadin-border-color-secondary));
   border-radius: var(--vaadin-radius-l);
 }
 
@@ -80,7 +80,7 @@ vaadin-dialog[theme~="appearance-dialog"] {
 }
 
 .apr__card--selected {
-  border-color: var(--aura-accent-border-color);
+  border-color: var(--focus-color, var(--aura-accent-border-color));
 }
 
 .apr__card-top {
@@ -93,6 +93,7 @@ vaadin-dialog[theme~="appearance-dialog"] {
 .apr__swatch {
   width: 2rem;
   height: 2rem;
+  background: var(--apr-swatch-background);
   border: 1px solid var(--vaadin-border-color-secondary);
   border-radius: var(--vaadin-radius-m);
 }
@@ -119,12 +120,12 @@ vaadin-dialog[theme~="appearance-dialog"] {
 .apr__radio {
   width: 1.125rem;
   height: 1.125rem;
-  border: 1px solid var(--vaadin-border-color);
+  border: 1px solid var(--control-border-color, var(--vaadin-border-color));
   border-radius: 50%;
 }
 
 .apr__card--selected .apr__radio {
-  border: 5px solid var(--aura-accent-color);
+  border: 5px solid var(--focus-color, var(--aura-accent-color));
 }
 
 .apr__card-name {

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.builders.MobileTabBarBuilder;
@@ -37,17 +38,17 @@ public class DefaultMobileTabBarBuilder implements MobileTabBarBuilder {
      */
     public DefaultMobileTabBarBuilder() {
         super();
-        bar.addClassName("md-tabbar");
+        bar.addClassName(CssClasses.CLASS_MD_TABBAR);
     }
 
     @Override
     public MobileTabBarBuilder tab(LucideIcon icon, String label, boolean active, Runnable onClick) {
         Span pill = new Span(icon.create());
-        pill.addClassName("md-tabbar__icon");
+        pill.addClassName(CssClasses.CLASS_MD_TABBAR_ICON);
         Div tab = new Div(pill, new Span(label));
-        tab.addClassName("md-tabbar__tab");
+        tab.addClassName(CssClasses.CLASS_MD_TABBAR_TAB);
         if (active) {
-            tab.addClassName("md-tabbar__tab--on");
+            tab.addClassName(CssClasses.CLASS_MD_TABBAR_TAB_ON);
         }
         if (onClick != null) {
             tab.addClickListener(e -> onClick.run());

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.builders.DateTimeInputBuilder;
@@ -124,11 +125,11 @@ public class TestDateTimeInput {
 	@Test
 	public void testStyles() {
 
-		Input<Date> input = Input.dateTime().styleName("test").build();
+		Input<Date> input = Input.dateTime().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.dateTime().styleNames("test1", "test2").build();
+		input = Input.dateTime().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

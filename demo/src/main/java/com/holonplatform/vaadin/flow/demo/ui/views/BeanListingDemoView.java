@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
@@ -165,7 +166,7 @@ public class BeanListingDemoView extends Div {
 
     // ── Constructor ──────────────────────────────────────────────────────────
     public BeanListingDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("BeanListing");
 
@@ -520,8 +521,8 @@ public class BeanListingDemoView extends Div {
         FilterInput<Status>  statusInput = FilterInput.enumeration(STATUS_PROP, Status.class);
         FilterInput<Boolean> activeInput = FilterInput.bool(ACTIVE_PROP);
 
-        // ── FilterInputForm: wraps inputs in a HorizontalLayout toolbar ────────
-        // form.getComponent() is the HorizontalLayout — content it directly to the view.
+        // ── FilterInputForm: wraps inputs in a horizontal Layout toolbar ───────
+        // form.getComponent() is the Layout — content it directly to the view.
         var form = FilterInputForm.horizontalLayout()
                 .withFilter(NAME_PROP,   nameInput)
                 .withFilter(STATUS_PROP, statusInput)
@@ -568,13 +569,13 @@ public class BeanListingDemoView extends Div {
                 FilterInput<Boolean> activeInput = FilterInput.bool(ACTIVE_PROP);
 
                 // ── Horizontal toolbar (no per-field labels) ──────────────────────────
-                FilterInputForm<HorizontalLayout> form = FilterInputForm.horizontalLayout()
+                FilterInputForm<com.holonplatform.vaadin.flow.components.Layout> form = FilterInputForm.horizontalLayout()
                     .withFilter(NAME_PROP,   nameInput)
                     .withFilter(STATUS_PROP, statusInput)
                     .withFilter(ACTIVE_PROP, activeInput)
                     .build();
 
-                // The form component is already a HorizontalLayout — add it directly:
+                // The form component is already a Layout — add it directly:
                 add(form.getComponent());
 
                 // ── FormLayout with labeled inputs ────────────────────────────────────

@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -286,7 +288,7 @@ class TestMasterDetailConfiguratorPropertySet {
 
         // only the master div is present; the raw detail Div must NOT be added
         assertEquals(1, layout.getChildren().count());
-        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen")));
+        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName(CssClasses.CLASS_MDL_PUSH_SCREEN)));
     }
 
     @Test
@@ -299,7 +301,7 @@ class TestMasterDetailConfiguratorPropertySet {
                 .build();
 
         layout.dispatchSync(item(1, "Alpha", 1.0));
-        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen")),
+        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName(CssClasses.CLASS_MDL_PUSH_SCREEN)),
                 "Detail screen should be shown after dispatchSync");
     }
 

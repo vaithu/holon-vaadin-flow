@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasComponent;
@@ -22,6 +23,7 @@ import com.holonplatform.vaadin.flow.components.builders.MenuBarConfigurator.Men
 import com.holonplatform.vaadin.flow.components.builders.MenuBarConfigurator.MenuItemClickListener;
 import com.holonplatform.vaadin.flow.components.builders.MenuBarConfigurator.SubMenuBuilder;
 import com.holonplatform.vaadin.flow.components.events.ClickEvent;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
@@ -98,9 +100,8 @@ public class DefaultSubMenuBuilder<P> implements SubMenuBuilder<P> {
     public SubMenuBuilder<P> withMenuItem(SvgIcon icon, String text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
-        icon.getStyle().setWidth("1.25rem");
-        icon.getStyle().setHeight("1.25rem");
-        icon.getStyle().setMarginRight("var(--vaadin-gap-s)");
+        StyleSheetSupport.require(icon, "menu.css");
+        icon.addClassName(CssClasses.CLASS_SUBMENU_ICON);
         MenuItem item = subMenu.addItem(icon);
         if (text != null && !text.isEmpty()) {
             item.add(new Text(text));
@@ -113,9 +114,8 @@ public class DefaultSubMenuBuilder<P> implements SubMenuBuilder<P> {
     public SubMenuBuilder<P> withMenuItem(SvgIcon icon, Localizable text, MenuItemClickListener clickEventListener) {
         ObjectUtils.argumentNotNull(icon, "Icon must be not null");
         ObjectUtils.argumentNotNull(clickEventListener, "Click listener must be not null");
-        icon.getStyle().setWidth("1.25rem");
-        icon.getStyle().setHeight("1.25rem");
-        icon.getStyle().setMarginRight("var(--vaadin-gap-s)");
+        StyleSheetSupport.require(icon, "menu.css");
+        icon.addClassName(CssClasses.CLASS_SUBMENU_ICON);
         MenuItem item = subMenu.addItem(icon);
         String resolved = (text != null) ? LocalizationProvider.localize(text).orElse(text.getMessage()) : null;
         if (resolved != null && !resolved.isEmpty()) {

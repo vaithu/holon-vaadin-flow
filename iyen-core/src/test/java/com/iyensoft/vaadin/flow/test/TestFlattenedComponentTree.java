@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.AssignmentPickerRow;
 import com.iyensoft.vaadin.flow.components.EntityCreationForm;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
@@ -59,13 +60,13 @@ class TestFlattenedComponentTree {
         AssignmentPickerRow row = new AssignmentPickerRow("Ada Lovelace", null);
         Div avatar = avatarOf(row);
 
-        assertTrue(avatar.getClassNames().contains("apr__avatar--color-0"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_0));
 
         row.setColorIndex(3);
 
-        assertFalse(avatar.getClassNames().contains("apr__avatar--color-0"),
+        assertFalse(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_0),
                 "the previous colour modifier must be removed");
-        assertTrue(avatar.getClassNames().contains("apr__avatar--color-3"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_3));
     }
 
     @Test
@@ -74,11 +75,11 @@ class TestFlattenedComponentTree {
         Div avatar = avatarOf(row);
 
         row.setColorIndex(9); // 9 % 8 == 1
-        assertTrue(avatar.getClassNames().contains("apr__avatar--color-1"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_1));
 
         row.setColorIndex(-3); // abs(-3) % 8 == 3
-        assertTrue(avatar.getClassNames().contains("apr__avatar--color-3"));
-        assertFalse(avatar.getClassNames().contains("apr__avatar--color-1"));
+        assertTrue(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_3));
+        assertFalse(avatar.getClassNames().contains(CssClasses.CLASS_APR_AVATAR_COLOR_1));
     }
 
     // ── EntityCreationForm: main column sits directly on the root ──────────
@@ -88,11 +89,11 @@ class TestFlattenedComponentTree {
         EntityCreationForm form = new EntityCreationForm();
 
         assertTrue(childrenOf(form).stream()
-                        .anyMatch(c -> c.getElement().getClassList().contains("d-body")),
+                        .anyMatch(c -> c.getElement().getClassList().contains(CssClasses.CLASS_D_BODY)),
                 ".d-body must be a direct child of the form root");
 
         assertFalse(descendantsOf(form).stream()
-                        .anyMatch(c -> c.getElement().getClassList().contains("ecf__body")),
+                        .anyMatch(c -> c.getElement().getClassList().contains(CssClasses.CLASS_ECF_BODY)),
                 "the .ecf__body wrapper existed only to add padding and must stay removed");
     }
 
@@ -101,7 +102,7 @@ class TestFlattenedComponentTree {
         EntityCreationForm form = new EntityCreationForm();
 
         Component mainCol = childrenOf(form).stream()
-                .filter(c -> c.getElement().getClassList().contains("d-body"))
+                .filter(c -> c.getElement().getClassList().contains(CssClasses.CLASS_D_BODY))
                 .findFirst()
                 .orElseThrow();
 
@@ -146,7 +147,7 @@ class TestFlattenedComponentTree {
         assertEquals("Open AR", label.getElement().getText());
         assertEquals(1, label.getChildren().count(), "only the decorative pulse dot may be a child");
         assertTrue(label.getChildren().findFirst().orElseThrow()
-                        .getElement().getClassList().contains("hstrip__pulse"),
+                        .getElement().getClassList().contains(CssClasses.CLASS_HSTRIP_PULSE),
                 "the pulse dot must be prepended, so it still renders before the label text");
     }
 
@@ -212,7 +213,7 @@ class TestFlattenedComponentTree {
 
     private static Div avatarOf(AssignmentPickerRow row) {
         return (Div) childrenOf(row).stream()
-                .filter(c -> c.getElement().getClassList().contains("apr__avatar"))
+                .filter(c -> c.getElement().getClassList().contains(CssClasses.CLASS_APR_AVATAR))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("no .apr__avatar child found"));
     }

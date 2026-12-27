@@ -16,6 +16,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
@@ -115,7 +116,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
     public MobileGridColumnLitRenderer<T> withPrimaryText(ValueProvider<T, String> textProvider) {
         var prop = bind(textProvider);
         primaryFragments.add(new Fragment(
-                "<span class=\"mobile-grid-primary-text\" title=\"${item." + prop.key + "}\">${item." + prop.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_MOBILE_GRID_PRIMARY_TEXT + "\" title=\"${item." + prop.key
+                        + "}\">${item." + prop.key + "}</span>"));
         return this;
     }
 
@@ -128,7 +130,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
     public MobileGridColumnLitRenderer<T> withBadgeAsPrimary(ValueProvider<T, String> textProvider) {
         var prop = bind(textProvider);
         primaryFragments.add(new Fragment(
-                "<span class=\"badge\" theme=\"badge small pill\" title=\"${item." + prop.key + "}\">${item." + prop.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_BADGE + "\" theme=\"badge small pill\" title=\"${item." + prop.key
+                        + "}\">${item." + prop.key + "}</span>"));
         return this;
     }
 
@@ -144,7 +147,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
         var textProp = bind(textProvider);
         var classProp = bind(classProvider);
         primaryFragments.add(new Fragment(
-                "<span class=\"badge ${item." + classProp.key + "}\" theme=\"badge small pill\">${item." + textProp.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_BADGE + " ${item." + classProp.key
+                        + "}\" theme=\"badge small pill\">${item." + textProp.key + "}</span>"));
         return this;
     }
 
@@ -178,7 +182,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
     public MobileGridColumnLitRenderer<T> withSecondaryText(ValueProvider<T, String> textProvider) {
         var prop = bind(textProvider);
         secondaryFragments.add(new Fragment(
-                "<span class=\"mobile-grid-secondary-text\" title=\"${item." + prop.key + "}\">${item." + prop.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_MOBILE_GRID_SECONDARY_TEXT + "\" title=\"${item." + prop.key
+                        + "}\">${item." + prop.key + "}</span>"));
         return this;
     }
 
@@ -219,10 +224,11 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
             String val = textProvider.apply(item) != null ? textProvider.apply(item).toString() : "";
             if (NumberUtils.isCreatable(val)) {
                 double d = NumberUtils.createNumber(val).doubleValue();
-                return "mobile-grid-tertiary-value mobile-grid-currency " +
-                        (d > 0 ? "mobile-grid-positive" : "mobile-grid-negative");
+                return CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE + " " + CssClasses.CLASS_MOBILE_GRID_CURRENCY
+                        + " " + (d > 0 ? CssClasses.CLASS_MOBILE_GRID_POSITIVE
+                                : CssClasses.CLASS_MOBILE_GRID_NEGATIVE);
             }
-            return "mobile-grid-tertiary-value";
+            return CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE;
         });
         var displayProp = bind(item -> {
             String val = textProvider.apply(item) != null ? textProvider.apply(item).toString() : "";
@@ -232,7 +238,7 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
             return val;
         });
         tertiaryFragments.add(new Fragment(
-                "<span class=\"${item." + classProp.key + "}\" title=\"${item." + valueProp.key + "}\" style=\"flex-grow: 1;\">${item." + displayProp.key + "}</span>"));
+                "<span class=\"${item." + classProp.key + "}\" title=\"${item." + valueProp.key + "}\">${item." + displayProp.key + "}</span>"));
         return this;
     }
 
@@ -246,14 +252,15 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
         var valueProp = bind(textProvider);
         var classProp = bind(item -> {
             String val = textProvider.apply(item) != null ? textProvider.apply(item).toString() : "";
-            String classes = "mobile-grid-tertiary-value";
+            String classes = CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE;
             if (NumberUtils.isCreatable(val)) {
                 double d = NumberUtils.createNumber(val).doubleValue();
-                classes += " mobile-grid-currency";
+                classes += " " + CssClasses.CLASS_MOBILE_GRID_CURRENCY;
                 if (textClassName != null && !textClassName.isBlank()) {
                     classes += " " + textClassName;
                 } else {
-                    classes += d > 0 ? " mobile-grid-positive" : " mobile-grid-negative";
+                    classes += d > 0 ? " " + CssClasses.CLASS_MOBILE_GRID_POSITIVE
+                            : " " + CssClasses.CLASS_MOBILE_GRID_NEGATIVE;
                 }
             } else if (textClassName != null && !textClassName.isBlank()) {
                 classes += " " + textClassName;
@@ -268,7 +275,7 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
             return val;
         });
         tertiaryFragments.add(new Fragment(
-                "<span class=\"${item." + classProp.key + "}\" title=\"${item." + valueProp.key + "}\" style=\"flex-grow: 1;\">${item." + displayProp.key + "}</span>"));
+                "<span class=\"${item." + classProp.key + "}\" title=\"${item." + valueProp.key + "}\">${item." + displayProp.key + "}</span>"));
         return this;
     }
 
@@ -281,7 +288,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
     public MobileGridColumnLitRenderer<T> withTertiaryPlainText(ValueProvider<T, String> textProvider) {
         var prop = bind(textProvider);
         tertiaryFragments.add(new Fragment(
-                "<span class=\"mobile-grid-tertiary-value\" title=\"${item." + prop.key + "}\" style=\"flex-grow: 1;\">${item." + prop.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE + "\" title=\"${item." + prop.key + "}\">${item."
+                        + prop.key + "}</span>"));
         return this;
     }
 
@@ -295,7 +303,8 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
             return d != null ? d.format(DateTimeFormatter.ISO_LOCAL_DATE) : "";
         });
         tertiaryFragments.add(new Fragment(
-                "<span class=\"mobile-grid-tertiary-date\" title=\"${item." + dateProp.key + "}\">${item." + dateProp.key + "}</span>"));
+                "<span class=\"" + CssClasses.CLASS_MOBILE_GRID_TERTIARY_DATE + "\" title=\"${item." + dateProp.key
+                        + "}\">${item." + dateProp.key + "}</span>"));
         return this;
     }
 
@@ -342,45 +351,46 @@ public class MobileGridColumnLitRenderer<T> implements LitRendererBuilder.Mobile
         boolean isRow = direction == FlexDirection.ROW;
 
         // Root div — optionally clickable
-        sb.append("<div class=\"mobile-grid-column");
-        if (isRow) sb.append(" flex-row");
+        sb.append("<div class=\"").append(CssClasses.CLASS_MOBILE_GRID_COLUMN);
+        if (isRow) sb.append(' ').append(CssClasses.CLASS_FLEX_ROW);
+        if (itemClickFn != null) sb.append(' ').append(CssClasses.CLASS_MOBILE_GRID_COLUMN_CLICKABLE);
         sb.append("\"");
         if (itemClickFn != null) {
             sb.append(" @click=\"${").append(itemClickFn).append("}\"");
-            sb.append(" style=\"cursor: pointer;\"");
         }
         sb.append(">");
 
         // Image (root level)
         if (imagePath != null) {
-            sb.append("<img class=\"mobile-grid-image\" src=\"${item.")
+            sb.append("<img class=\"").append(CssClasses.CLASS_MOBILE_GRID_IMAGE).append("\" src=\"${item.")
                     .append(imagePath.key).append("}\" alt=\"${item.")
                     .append(imageAlt.key).append("}\" />");
         }
 
         // Primary section
         if (!primaryFragments.isEmpty()) {
-            sb.append("<div class=\"mobile-grid-primary");
-            if (isRow) sb.append(" mobile-grid-column-layout");
-            sb.append("\" style=\"display: flex; justify-content: space-between;\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MOBILE_GRID_PRIMARY);
+            if (isRow) sb.append(' ').append(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT);
+            sb.append("\">");
             primaryFragments.forEach(f -> sb.append(f.html));
             sb.append("</div>");
         }
 
         // Secondary section
         if (!secondaryFragments.isEmpty()) {
-            sb.append("<div class=\"mobile-grid-secondary");
-            if (isRow) sb.append(" mobile-grid-column-layout mobile-grid-grow");
-            sb.append("\" style=\"display: flex;\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MOBILE_GRID_SECONDARY);
+            if (isRow) sb.append(' ').append(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT).append(' ')
+                    .append(CssClasses.CLASS_MOBILE_GRID_GROW);
+            sb.append("\">");
             secondaryFragments.forEach(f -> sb.append(f.html));
             sb.append("</div>");
         }
 
         // Tertiary section
         if (!tertiaryFragments.isEmpty()) {
-            sb.append("<div class=\"mobile-grid-tertiary");
-            if (isRow) sb.append(" mobile-grid-column-layout");
-            sb.append("\" style=\"display: flex;\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MOBILE_GRID_TERTIARY);
+            if (isRow) sb.append(' ').append(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT);
+            sb.append("\">");
             tertiaryFragments.forEach(f -> sb.append(f.html));
             sb.append("</div>");
         }

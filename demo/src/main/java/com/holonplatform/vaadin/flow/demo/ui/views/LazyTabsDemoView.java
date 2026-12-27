@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -39,7 +40,7 @@ public class LazyTabsDemoView extends Div {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
     public LazyTabsDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("LazyTabsBuilder");
 
@@ -314,7 +315,7 @@ public class LazyTabsDemoView extends Div {
     /**
      * Example 7 – vertical orientation via configure().
      * buildHorizontal() assembles the Tabs bar on the left and the content on the right
-     * inside a single HorizontalLayout — no manual wiring needed.
+     * inside a single horizontal Layout — no manual wiring needed.
      */
     private DemoExample verticalOrientationExample() {
         var container = createContainerDiv();
@@ -343,7 +344,7 @@ public class LazyTabsDemoView extends Div {
                     .withLazyTab("Preferences", () -> prefsPanel())
                     .withLazyTab("Billing",     () -> billingPanel())
                     .selectedIndex(0)
-                    .buildHorizontal();   // returns HorizontalLayout(tabs, container)
+                    .buildHorizontal();   // returns a horizontal Layout with tabs + content
                 add(layout);
 
                 // Horizontal orientation (default) — tabs on top:

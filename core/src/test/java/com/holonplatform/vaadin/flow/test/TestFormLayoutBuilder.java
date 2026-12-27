@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutBuilder;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutConfigurator;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -182,9 +183,9 @@ class TestFormLayoutBuilder {
     @Test
     void styleName_addsClass() {
         FormLayout form = FormLayoutBuilder.create()
-                .styleName("registration")
+                .styleName(CssClasses.CLASS_REGISTRATION)
                 .build();
-        assertTrue(form.getClassNames().contains("registration"));
+        assertTrue(form.getClassNames().contains(CssClasses.CLASS_REGISTRATION));
     }
 
     @Test
@@ -221,12 +222,12 @@ class TestFormLayoutBuilder {
                 .withFormItem(new TextField(), "First Name")
                 .withFormItem(new TextField(), "Last Name")
                 .id("user-form")
-                .styleName("compact-form")
+                .styleName(CssClasses.CLASS_COMPACT_FORM)
                 .width("100%")
                 .build();
         assertNotNull(form);
         assertEquals("user-form", form.getId().orElse(null));
-        assertTrue(form.getClassNames().contains("compact-form"));
+        assertTrue(form.getClassNames().contains(CssClasses.CLASS_COMPACT_FORM));
         assertEquals(2, form.getResponsiveSteps().size());
     }
 }

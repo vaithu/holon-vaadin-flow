@@ -9,13 +9,17 @@ import java.util.function.Supplier;
 
 import com.iyensoft.loadtest.controlplane.report.HtmlReportRenderer;
 import com.iyensoft.loadtest.controlplane.service.ReportService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 
@@ -26,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Report tab of a run: findings, baseline comparison and downloads. Downloads are served through session-bound
  * Vaadin handlers because the REST API uses a separate stateless authentication chain.
  */
-class RunReportPanel extends VerticalLayout {
+class RunReportPanel extends Layout {
 
 	private final transient ReportService reports;
 	private final transient JsonMapper json;
@@ -40,7 +44,11 @@ class RunReportPanel extends VerticalLayout {
 		this.runId = runId;
 		this.runNumber = runNumber;
 		this.terminal = terminal;
-		setPadding(false);
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(com.holonplatform.vaadin.flow.components.CssClasses.CLASS_PADDING_NONE);
+		addClassName(com.holonplatform.vaadin.flow.components.CssClasses.CLASS_UI_WIDTH_FULL);
 		render();
 	}
 
@@ -52,7 +60,7 @@ class RunReportPanel extends VerticalLayout {
 			return;
 		}
 
-		HorizontalLayout downloads = new HorizontalLayout(
+		Layout downloads = LayoutBuilder.create(
 				download("Open HTML report", "run-" + runNumber + "-report.html", "text/html; charset=utf-8", true,
 						() -> reports.render(runId, ReportService.Request.DEFAULT, ReportService.HTML).content()),
 				download("Report JSON", "run-" + runNumber + "-report.json", "application/json", false,
@@ -60,8 +68,7 @@ class RunReportPanel extends VerticalLayout {
 				download("Raw export", "run-" + runNumber + "-export.json", "application/json", false,
 						() -> json.writeValueAsString(reports.export(runId))),
 				download("Metrics CSV", "run-" + runNumber + "-metrics.csv", "text/csv; charset=utf-8", false,
-						() -> reports.metricsCsv(runId)));
-		downloads.setAlignItems(Alignment.CENTER);
+						() -> reports.metricsCsv(runId))).horizontal().spacing().alignItems(AlignItems.CENTER).build();
 		if (terminal) {
 			downloads.add(new Button("Regenerate", e -> {
 				if (Ui.attempt(() -> reports.regenerate(runId)) != null) {

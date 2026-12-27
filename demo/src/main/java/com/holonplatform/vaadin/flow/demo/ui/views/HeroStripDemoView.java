@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -37,7 +38,7 @@ import java.util.List;
 public class HeroStripDemoView extends Div {
 
     public HeroStripDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("HeroStrip"));
         add(new Paragraph(
@@ -60,7 +61,7 @@ public class HeroStripDemoView extends Div {
                 wideFirstColumnExample(),
                 responsiveExample(),
                 themeAwarenessExample(),  //  NEW EXAMPLE
-                iconHorizontalLayoutExample(),  // NEW: Icon-based horizontal layout
+                iconHorizontalExample(),  // NEW: Icon-based horizontal layout
                 runtimeMutationExample()
         );
         add(examples);
@@ -596,7 +597,7 @@ public class HeroStripDemoView extends Div {
 
     // ── 10. Icon-based horizontal layout (Composite Items detail mockup) ───────────
 
-    private DemoExample iconHorizontalLayoutExample() {
+    private DemoExample iconHorizontalExample() {
         var preview = new Div();
         preview.getStyle().set("display", "flex").set("flex-direction", "column").set("gap", "16px");
 

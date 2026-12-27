@@ -131,23 +131,10 @@ Form inputs share readable 1px boundaries in `brand-aura-common.css`: neutral at
 stronger on hover, scheme-adjusted brand colour on focus, and error colour when invalid.
 These rules exclude app-bar and sidebar searches and preserve readonly/disabled behaviour.
 Surface aliases must not reference a Vaadin background token that refers back to them.
-`demo/e2e/brand-input-readability.spec.ts` checks five presets in light and dark modes,
+`demo/e2e/brand-input-readability.spec.ts` checks four presets in light and dark modes,
 including a minimum 3:1 boundary-to-field contrast in each interactive state.
 
-`brand-aura-payvora.css` is the grey-canvas, lime-green, black-control preset (Inter, pill buttons). Popups
-take their round look from the optional `--dialog-*` tokens read by `h-dialog.css`.
-Shape follows the component's role: 24px outer cards, smaller input and header-band corners,
-and pill buttons, badges and switches. Tables inside panels, list cards and line-item editors
-have no second border or rounded frame; standalone grids retain their outer frame. Table
-body rows stay flat with hairline separators. These rules are scoped to Payvora.
-Form step headers are unframed inside their outer cards; outline buttons use a border
-without a duplicate shadow ring. Inputs retain visible borders and pending steps stay fully opaque.
-Every theme uses the shared edge-to-edge shell with square page headers (scrolling on phones);
-brand-specific rounded corners belong to cards and popups, not the outer content scroller.
-Selected inputs use a single inset accent border; invalid inputs retain their
-error border without an additional focus halo.
-Form header actions are passed directly to `MaterialHeader`, which provides one
-mobile ellipsis menu. Do not wrap them in another overflow menu.
+Popups can take their round look from the optional `--dialog-*` tokens read by `h-dialog.css`.
 
 ## Not yet available (do not fake these)
 

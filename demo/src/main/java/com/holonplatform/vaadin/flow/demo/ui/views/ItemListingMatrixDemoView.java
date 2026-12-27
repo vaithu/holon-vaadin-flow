@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.GridToolbar;
@@ -20,7 +21,7 @@ import java.util.stream.IntStream;
 public class ItemListingMatrixDemoView extends Div {
 
     public ItemListingMatrixDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(new H1("ItemListing matrix view"));
         add(new Paragraph("On desktop, use the toolbar's record-view button to transpose the current page: fields "
                 + "become rows and records become columns. The Pagination control fetches only five records "

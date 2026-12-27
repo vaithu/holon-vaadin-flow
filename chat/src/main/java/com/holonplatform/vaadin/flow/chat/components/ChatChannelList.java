@@ -152,7 +152,6 @@ public class ChatChannelList extends Composite<Div> {
     // Internal
     // ------------------------------------------------------------------ //
 
-    @SuppressWarnings("deprecation") // findAllChannels fallback for backwards-compatibility
     private void loadRooms() {
         closeActiveManager();
         roomRows.clear();
@@ -161,16 +160,7 @@ public class ChatChannelList extends Composite<Div> {
         // ---- header row with optional management buttons ----
         getContent().add(buildListHeader());
 
-        // Use findJoinedRooms when room-management is enabled (membership model);
-        // fall back to findAllChannels for backwards-compatibility with implementations
-        // that haven't added membership support yet.
-        List<ChatRoom> channels;
-        try {
-            channels = chatService.findJoinedRooms(localUser.getId());
-        } catch (UnsupportedOperationException ignored) {
-            //noinspection deprecation
-            channels = chatService.findAllChannels();
-        }
+        List<ChatRoom> channels = chatService.findJoinedRooms(localUser.getId());
 
         for (ChatRoom room : channels) {
             int unread = computeSnapshotUnread(room.getId());

@@ -45,6 +45,9 @@ import tools.jackson.databind.ObjectMapper;
  * Needs the jar first and is opt-in: {@code mvn -pl demo package -DskipTests}, then
  * {@code mvn -pl demo test-compile surefire:test -Dtest=DemoLoadTest -Dloadtest=true}. Keep {@code test-compile}: it
  * copies the k6 script and recorded RPCs from {@code src/test/resources} to the classpath the test mounts.
+ * For component counts and session-memory estimates, first run
+ * {@code mvn -f load-test/pom.xml -pl loadtest-spring-boot-starter -am install -DskipTests -DskipScenarios=true},
+ * then build the demo with {@code -Ploadtest-observability}; normal demo builds do not include the starter.
  * <p>
  * Each virtual user holds <b>one session and one UI</b> for the whole run (see {@code k6/vaadin.js}). A load generator
  * that opens a new session or UI per iteration leaves them in server memory until the session timeout, which inflates
@@ -113,6 +116,11 @@ class DemoLoadTest {
 				.withEnv("DEMO_SEED_CUSTOMERS", "0").withEnv("DECORATOR_DATASOURCE_P6SPY_ENABLE_LOGGING", "false")
 				.withEnv("VAADIN_HEARTBEATINTERVAL", "120").withEnv("SERVER_SERVLET_SESSION_TIMEOUT", "30m")
 				.withEnv("VAADIN_CLOSEIDLESESSIONS", "true").withEnv("SERVER_TOMCAT_MBEANREGISTRY_ENABLED", "true")
+				.withEnv("MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE", "health,prometheus,loadtestevidence")
+				.withEnv("LOADTEST_INSTRUMENTATION_SESSION_MEMORY_ENABLED", "true")
+				.withEnv("LOADTEST_INSTRUMENTATION_SESSION_MEMORY_COMPONENT_COUNTS_ENABLED", "true")
+				.withEnv("LOADTEST_INSTRUMENTATION_SESSION_MEMORY_INTERVAL", "5s")
+				.withEnv("LOADTEST_INSTRUMENTATION_SESSION_MEMORY_SAMPLE_SIZE", "10")
 				.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(memory)
 						.withNanoCPUs(cpus * 1_000_000_000L))
 				.waitingFor(Wait.forHttp("/actuator/health").forPort(8080).withStartupTimeout(Duration.ofMinutes(5)));
@@ -213,6 +221,7 @@ class DemoLoadTest {
 		if (!Files.exists(summary)) {
 			throw new IllegalStateException("k6 produced no summary (exit " + exit + "); see " + dir.resolve("k6.log"));
 		}
+		JsonNode sessionMemory = sessionMemoryEvidence();
 		JsonNode m = JSON.readTree(summary.toFile()).get("metrics");
 		Map<String, Object> row = new LinkedHashMap<>();
 		row.put("scenario", scenario);
@@ -226,11 +235,20 @@ class DemoLoadTest {
 		row.put("page load p95 ms", trend(m, "page_load"));
 		row.put("search p95 ms", trend(m, "search"));
 		row.put("peak heap MB", round(peaks.heapBytes / 1048576.0));
+		row.put("peak process CPU %", optionalRound(peaks.processCpuUsage * 100));
+		row.put("peak system CPU %", optionalRound(peaks.systemCpuUsage * 100));
 		row.put("live heap MB", histogram == null ? Double.NaN : round(histogram[0] / 1048576.0));
 		row.put("live UIs", histogram == null ? Double.NaN : histogram[1]);
 		row.put("live sessions", histogram == null ? Double.NaN : histogram[2]);
 		row.put("live KB/session", histogram == null || histogram[2] == 0 ? Double.NaN
 				: round(histogram[0] / 1024.0 / histogram[2]));
+		row.put("component samples", sessionMemory.path("componentCountSamples").asLong());
+		row.put("components mean/UI", optionalRound(metric(sessionMemory, "componentCountMean")));
+		row.put("components max/UI", sessionMemory.path("componentCountMax").asLong());
+		row.put("serialized mean KB/session",
+				optionalRound(metric(sessionMemory, "serializedMeanBytes") / 1024.0));
+		row.put("heap estimate KB/session",
+				optionalRound(metric(sessionMemory, "heapPerSessionEstimateBytes") / 1024.0));
 		row.put("early UIs", earlyHistogram == null ? Double.NaN : earlyHistogram[1]);
 		row.put("ramp s", (double) ramp);
 		row.put("hold s", (double) hold);
@@ -253,6 +271,27 @@ class DemoLoadTest {
 			throw new IllegalStateException(scenario + " with " + users + " users left " + (long) histogram[2]
 					+ " live sessions: the load generator is not reusing sessions, so the results are invalid");
 		}
+	}
+
+	private JsonNode sessionMemoryEvidence() throws Exception {
+		var response = app.execInContainer("curl", "-fsS", "http://localhost:8080/actuator/loadtestevidence");
+		if (response.getExitCode() != 0) {
+			throw new IllegalStateException("Could not read load-test evidence: " + response.getStderr());
+		}
+		JsonNode sessionMemory = JSON.readTree(response.getStdout()).path("sessionMemory");
+		if (sessionMemory.path("componentCountSamples").asLong() == 0) {
+			throw new IllegalStateException("The load-test starter produced no component-count samples");
+		}
+		return sessionMemory;
+	}
+
+	private static double metric(JsonNode node, String name) {
+		JsonNode value = node.path(name);
+		return value.isNumber() ? value.asDouble() : Double.NaN;
+	}
+
+	private static double optionalRound(double value) {
+		return Double.isNaN(value) ? Double.NaN : round(value);
 	}
 
 	/**
@@ -313,7 +352,8 @@ class DemoLoadTest {
 						.append(System.getProperty("loadtest.think", "5")).append(" s; ")
 						.append(Math.max(1, Integer.getInteger("loadtest.repeats", 1)))
 						.append(" run(s) per row (median shown, min-max for the latencies); ").append(WARMUP_PASSES)
-						.append(" warm-up passes. Ramp and hold seconds are in each row. k6 exit 99 = threshold crossed.\n")
+						.append(" warm-up passes. Ramp and hold seconds are in each row. CPU peaks are sampled from Prometheus; ")
+						.append("component counts and session sizes sample 10 sessions every 5 s. k6 exit 99 = threshold crossed.\n")
 						.append("Other containers running on the Docker host at start: ").append(otherContainers)
 						.append(otherContainers > 0 ? " (they share CPU and memory; compare with care)" : "")
 						.append("\n\n");
@@ -369,7 +409,8 @@ class DemoLoadTest {
 			double value = key.equals("k6 exit") ? v[v.length - 1]
 					: key.equals("users") ? v[0] : (v[(v.length - 1) / 2] + v[v.length / 2]) / 2;
 			boolean whole = key.equals("users") || key.equals("k6 exit") || key.equals("live UIs")
-					|| key.equals("live sessions") || key.equals("early UIs") || key.equals("peak db conns");
+					|| key.equals("live sessions") || key.equals("early UIs") || key.equals("peak db conns")
+					|| key.equals("component samples") || key.equals("components max/UI");
 			Object shown = Double.isNaN(value) ? "n/a" : whole ? (Object) (long) value : (Object) round(value);
 			if (runs.size() > 1 && (key.equals("page load p95 ms") || key.equals("search p95 ms"))) {
 				shown = shown + " (" + round(v[0]) + "-" + round(v[v.length - 1]) + ")";
@@ -397,8 +438,12 @@ class DemoLoadTest {
 				Pattern.MULTILINE);
 		private static final Pattern HIKARI = Pattern.compile("^hikaricp_connections_active\\{[^}]*\\} (\\S+)",
 				Pattern.MULTILINE);
+		private static final Pattern PROCESS_CPU = Pattern.compile("^process_cpu_usage\\s+(\\S+)", Pattern.MULTILINE);
+		private static final Pattern SYSTEM_CPU = Pattern.compile("^system_cpu_usage\\s+(\\S+)", Pattern.MULTILINE);
 		volatile double heapBytes;
 		volatile double hikariActive;
+		volatile double processCpuUsage = Double.NaN;
+		volatile double systemCpuUsage = Double.NaN;
 
 		void sample(GenericContainer<?> app) {
 			try {
@@ -407,6 +452,8 @@ class DemoLoadTest {
 						"http://localhost:8080/actuator/prometheus").getStdout();
 				heapBytes = Math.max(heapBytes, sum(HEAP, body));
 				hikariActive = Math.max(hikariActive, sum(HIKARI, body));
+				processCpuUsage = maxAvailable(processCpuUsage, value(PROCESS_CPU, body));
+				systemCpuUsage = maxAvailable(systemCpuUsage, value(SYSTEM_CPU, body));
 			} catch (Exception e) {
 				// the app may be too busy to answer; the next sample tries again
 			}
@@ -419,6 +466,18 @@ class DemoLoadTest {
 				total += Double.parseDouble(m.group(1));
 			}
 			return total;
+		}
+
+		private static double value(Pattern p, String body) {
+			Matcher m = p.matcher(body);
+			return m.find() ? Double.parseDouble(m.group(1)) : Double.NaN;
+		}
+
+		private static double maxAvailable(double current, double sample) {
+			if (Double.isNaN(sample)) {
+				return current;
+			}
+			return Double.isNaN(current) ? sample : Math.max(current, sample);
 		}
 	}
 }

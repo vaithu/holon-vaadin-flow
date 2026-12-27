@@ -1,8 +1,10 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum Overflow {
-    AUTO("overflow-auto"),
-    HIDDEN("overflow-hidden");
+    AUTO(CssClasses.CLASS_OVERFLOW_AUTO),
+    HIDDEN(CssClasses.CLASS_OVERFLOW_HIDDEN);
 
     private final String className;
 

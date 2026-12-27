@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
@@ -71,7 +72,7 @@ public class InputGroupText extends Span {
      * <p>Use {@link #setText(String)} or {@link #add(Component...)} to populate it.
      */
     public InputGroupText() {
-        addClassName("input-group__text");
+        addClassName(CssClasses.CLASS_INPUT_GROUP_TEXT);
     }
 
     /**

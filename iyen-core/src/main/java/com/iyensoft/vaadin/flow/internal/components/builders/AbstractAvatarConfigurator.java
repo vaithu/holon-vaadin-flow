@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractLocalizableComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
@@ -138,19 +139,19 @@ public abstract class AbstractAvatarConfigurator<C extends AvatarConfigurator<C>
     @Override
     public C variant(Alert.Variant variant) {
         var avatar = getComponent();
-        avatar.addClassName("avatar--badge");
+        avatar.addClassName(CssClasses.CLASS_AVATAR_BADGE);
         for (Alert.Variant value : Alert.Variant.values()) {
-            avatar.removeClassName(value.getCssClass("avatar--badge", "-"));
+            avatar.removeClassName(value.getCssClass(CssClasses.CLASS_AVATAR_BADGE, CssClasses.CLASS_));
         }
         if (variant != null) {
-            avatar.addClassName(variant.getCssClass("avatar--badge", "-"));
+            avatar.addClassName(variant.getCssClass(CssClasses.CLASS_AVATAR_BADGE, CssClasses.CLASS_));
         }
         return getConfigurator();
     }
 
     @Override
     public C profile() {
-        getComponent().addClassName("avatar--profile-xl");
+        getComponent().addClassName(CssClasses.CLASS_AVATAR_PROFILE_XL);
         return getConfigurator();
     }
 

@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 /**
  * Type-safe styling API for {@link LitRendererBuilder.GridCellBuilder} components.
  *
@@ -92,68 +94,68 @@ public final class CellStyle {
      */
     public static final class TextStyle {
 
-        private final StringBuilder css = new StringBuilder("gcb-text");
+        private final StringBuilder css = new StringBuilder(CssClasses.CLASS_GCB_TEXT);
 
         private TextStyle() {}
 
         // ── Size ─────────────────────────────────────────────────────────────
 
         /** Extra-small font size. */
-        public TextStyle xs()   { css.append(" gcb-text-xs"); return this; }
+        public TextStyle xs()   { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_XS); return this; }
 
         /** Small font size. */
-        public TextStyle sm()   { css.append(" gcb-text-s");  return this; }
+        public TextStyle sm()   { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_S);  return this; }
 
         /** Medium (default) font size. */
-        public TextStyle md()   { css.append(" gcb-text-m");  return this; }
+        public TextStyle md()   { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_M);  return this; }
 
         /** Large font size. */
-        public TextStyle lg()   { css.append(" gcb-text-l");  return this; }
+        public TextStyle lg()   { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_L);  return this; }
 
         /** Extra-large font size. */
-        public TextStyle xl()   { css.append(" gcb-text-xl"); return this; }
+        public TextStyle xl()   { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_XL); return this; }
 
         // ── Weight ─────────────────────────────────────────────────────��─────
 
         /** Font weight 700. */
-        public TextStyle bold()     { css.append(" gcb-bold");     return this; }
+        public TextStyle bold()     { css.append(' ').append(CssClasses.CLASS_GCB_BOLD);     return this; }
 
         /** Font weight 600. */
-        public TextStyle semibold() { css.append(" gcb-semibold"); return this; }
+        public TextStyle semibold() { css.append(' ').append(CssClasses.CLASS_GCB_SEMIBOLD); return this; }
 
         /** Font weight 500. */
-        public TextStyle medium()   { css.append(" gcb-medium");   return this; }
+        public TextStyle medium()   { css.append(' ').append(CssClasses.CLASS_GCB_MEDIUM);   return this; }
 
         /** Font weight 400 (default). */
-        public TextStyle normal()   { css.append(" gcb-normal");   return this; }
+        public TextStyle normal()   { css.append(' ').append(CssClasses.CLASS_GCB_NORMAL);   return this; }
 
         // ── Color ─────────────────────────────────────────────────────────────
 
         /** Primary brand color. */
-        public TextStyle primary()   { css.append(" gcb-primary");   return this; }
+        public TextStyle primary()   { css.append(' ').append(CssClasses.CLASS_GCB_PRIMARY);   return this; }
 
         /** Secondary / supporting text color. */
-        public TextStyle secondary() { css.append(" gcb-secondary"); return this; }
+        public TextStyle secondary() { css.append(' ').append(CssClasses.CLASS_GCB_SECONDARY); return this; }
 
         /** Muted / tertiary text color — for metadata, hints. */
-        public TextStyle muted()     { css.append(" gcb-tertiary");  return this; }
+        public TextStyle muted()     { css.append(' ').append(CssClasses.CLASS_GCB_TERTIARY);  return this; }
 
         /** Header text color — highest contrast. */
-        public TextStyle header()    { css.append(" gcb-header");    return this; }
+        public TextStyle header()    { css.append(' ').append(CssClasses.CLASS_GCB_HEADER);    return this; }
 
         /** Success / positive color (green). */
-        public TextStyle success()   { css.append(" gcb-success");   return this; }
+        public TextStyle success()   { css.append(' ').append(CssClasses.CLASS_GCB_SUCCESS);   return this; }
 
         /** Danger / error color (red). */
-        public TextStyle error()     { css.append(" gcb-error");     return this; }
+        public TextStyle error()     { css.append(' ').append(CssClasses.CLASS_GCB_ERROR);     return this; }
 
         /** Warning / caution color (amber). */
-        public TextStyle warning()   { css.append(" gcb-warning");   return this; }
+        public TextStyle warning()   { css.append(' ').append(CssClasses.CLASS_GCB_WARNING);   return this; }
 
         // ── Monospace ────────────────────────────────────────────────────────
 
         /** Monospace font — for amounts, codes, IDs, file paths. */
-        public TextStyle mono() { css.append(" gcb-mono"); return this; }
+        public TextStyle mono() { css.append(' ').append(CssClasses.CLASS_GCB_MONO); return this; }
 
         // ── Named presets ─────────────────────────────────────────────────────
 
@@ -202,32 +204,32 @@ public final class CellStyle {
      */
     public static final class SpanStyle {
 
-        private final StringBuilder css = new StringBuilder("gcb-span");
+        private final StringBuilder css = new StringBuilder(CssClasses.CLASS_GCB_SPAN);
 
         private SpanStyle() {}
 
         // ── Size ─────────────────────────────────────────────────────────────
 
-        public SpanStyle xs() { css.append(" gcb-text-xs"); return this; }
-        public SpanStyle sm() { css.append(" gcb-text-s");  return this; }
-        public SpanStyle md() { css.append(" gcb-text-m");  return this; }
-        public SpanStyle lg() { css.append(" gcb-text-l");  return this; }
+        public SpanStyle xs() { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_XS); return this; }
+        public SpanStyle sm() { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_S);  return this; }
+        public SpanStyle md() { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_M);  return this; }
+        public SpanStyle lg() { css.append(' ').append(CssClasses.CLASS_GCB_TEXT_L);  return this; }
 
         // ── Weight ───────────────────────────────────────────────────────────
 
-        public SpanStyle bold()     { css.append(" gcb-bold");     return this; }
-        public SpanStyle semibold() { css.append(" gcb-semibold"); return this; }
-        public SpanStyle medium()   { css.append(" gcb-medium");   return this; }
+        public SpanStyle bold()     { css.append(' ').append(CssClasses.CLASS_GCB_BOLD);     return this; }
+        public SpanStyle semibold() { css.append(' ').append(CssClasses.CLASS_GCB_SEMIBOLD); return this; }
+        public SpanStyle medium()   { css.append(' ').append(CssClasses.CLASS_GCB_MEDIUM);   return this; }
 
         // ── Color ─────────────────────────────────────────────────────────────
 
-        public SpanStyle primary()   { css.append(" gcb-primary");   return this; }
-        public SpanStyle secondary() { css.append(" gcb-secondary"); return this; }
-        public SpanStyle muted()     { css.append(" gcb-tertiary");  return this; }
-        public SpanStyle header()    { css.append(" gcb-header");    return this; }
-        public SpanStyle success()   { css.append(" gcb-success");   return this; }
-        public SpanStyle error()     { css.append(" gcb-error");     return this; }
-        public SpanStyle warning()   { css.append(" gcb-warning");   return this; }
+        public SpanStyle primary()   { css.append(' ').append(CssClasses.CLASS_GCB_PRIMARY);   return this; }
+        public SpanStyle secondary() { css.append(' ').append(CssClasses.CLASS_GCB_SECONDARY); return this; }
+        public SpanStyle muted()     { css.append(' ').append(CssClasses.CLASS_GCB_TERTIARY);  return this; }
+        public SpanStyle header()    { css.append(' ').append(CssClasses.CLASS_GCB_HEADER);    return this; }
+        public SpanStyle success()   { css.append(' ').append(CssClasses.CLASS_GCB_SUCCESS);   return this; }
+        public SpanStyle error()     { css.append(' ').append(CssClasses.CLASS_GCB_ERROR);     return this; }
+        public SpanStyle warning()   { css.append(' ').append(CssClasses.CLASS_GCB_WARNING);   return this; }
 
         // ── Named presets ─────────────────────────────────────────────────────
 
@@ -261,7 +263,7 @@ public final class CellStyle {
      */
     public static final class PillStyle {
 
-        private final StringBuilder cssCls = new StringBuilder("gcb-pill");
+        private final StringBuilder cssCls = new StringBuilder(CssClasses.CLASS_GCB_PILL);
         private String theme = "badge small pill";
 
         private PillStyle() {}
@@ -304,7 +306,7 @@ public final class CellStyle {
         /** Amber / warning — pending, expiring, needs attention. */
         public PillStyle warning() {
             theme = "badge small pill";
-            cssCls.append(" gcb-pill-warning");
+            cssCls.append(' ').append(CssClasses.CLASS_GCB_PILL_WARNING);
             return this;
         }
 
@@ -326,27 +328,27 @@ public final class CellStyle {
      */
     public static final class IconStyle {
 
-        private final StringBuilder css = new StringBuilder("gcb-icon");
+        private final StringBuilder css = new StringBuilder(CssClasses.CLASS_GCB_ICON);
 
         private IconStyle() {}
 
         // ── Color ─────────────────────────────────────────────────────────────
 
-        public IconStyle primary()   { css.append(" gcb-primary");   return this; }
-        public IconStyle secondary() { css.append(" gcb-secondary"); return this; }
-        public IconStyle muted()     { css.append(" gcb-tertiary");  return this; }
-        public IconStyle header()    { css.append(" gcb-header");    return this; }
-        public IconStyle success()   { css.append(" gcb-success");   return this; }
-        public IconStyle error()     { css.append(" gcb-error");     return this; }
-        public IconStyle warning()   { css.append(" gcb-warning");   return this; }
+        public IconStyle primary()   { css.append(' ').append(CssClasses.CLASS_GCB_PRIMARY);   return this; }
+        public IconStyle secondary() { css.append(' ').append(CssClasses.CLASS_GCB_SECONDARY); return this; }
+        public IconStyle muted()     { css.append(' ').append(CssClasses.CLASS_GCB_TERTIARY);  return this; }
+        public IconStyle header()    { css.append(' ').append(CssClasses.CLASS_GCB_HEADER);    return this; }
+        public IconStyle success()   { css.append(' ').append(CssClasses.CLASS_GCB_SUCCESS);   return this; }
+        public IconStyle error()     { css.append(' ').append(CssClasses.CLASS_GCB_ERROR);     return this; }
+        public IconStyle warning()   { css.append(' ').append(CssClasses.CLASS_GCB_WARNING);   return this; }
 
         // ── Size ─────────────────────────────────────────────────────────────
 
         /** Small icon (--app-icon-size-s). */
-        public IconStyle sm() { css.append(" gcb-icon-sm"); return this; }
+        public IconStyle sm() { css.append(' ').append(CssClasses.CLASS_GCB_ICON_SM); return this; }
 
         /** Large icon (--app-icon-size-l). */
-        public IconStyle lg() { css.append(" gcb-icon-lg"); return this; }
+        public IconStyle lg() { css.append(' ').append(CssClasses.CLASS_GCB_ICON_LG); return this; }
 
         // ── Internal API ─────────────────────────────────────────────────────
 
@@ -363,15 +365,15 @@ public final class CellStyle {
      */
     public static final class AvatarStyle {
 
-        private final StringBuilder css = new StringBuilder("gcb-avatar");
+        private final StringBuilder css = new StringBuilder(CssClasses.CLASS_GCB_AVATAR);
 
         private AvatarStyle() {}
 
         /** Small avatar. */
-        public AvatarStyle sm() { css.append(" gcb-avatar-sm"); return this; }
+        public AvatarStyle sm() { css.append(' ').append(CssClasses.CLASS_GCB_AVATAR_SM); return this; }
 
         /** Large avatar. */
-        public AvatarStyle lg() { css.append(" gcb-avatar-lg"); return this; }
+        public AvatarStyle lg() { css.append(' ').append(CssClasses.CLASS_GCB_AVATAR_LG); return this; }
 
         // ── Internal API ─────────────────────────────────────────────────────
 
@@ -388,27 +390,27 @@ public final class CellStyle {
      */
     public static final class ImageStyle {
 
-        private final StringBuilder css = new StringBuilder("gcb-img");
+        private final StringBuilder css = new StringBuilder(CssClasses.CLASS_GCB_IMG);
 
         private ImageStyle() {}
 
         /** Circular border radius (100%). */
-        public ImageStyle circle()  { css.append(" gcb-img-circle");  return this; }
+        public ImageStyle circle()  { css.append(' ').append(CssClasses.CLASS_GCB_IMG_CIRCLE);  return this; }
 
         /** Rounded corners (medium border radius). */
-        public ImageStyle rounded() { css.append(" gcb-img-rounded"); return this; }
+        public ImageStyle rounded() { css.append(' ').append(CssClasses.CLASS_GCB_IMG_ROUNDED); return this; }
 
         /** Small image size. */
-        public ImageStyle sm()      { css.append(" gcb-img-sm");      return this; }
+        public ImageStyle sm()      { css.append(' ').append(CssClasses.CLASS_GCB_IMG_SM);      return this; }
 
         /** Large image size. */
-        public ImageStyle lg()      { css.append(" gcb-img-lg");      return this; }
+        public ImageStyle lg()      { css.append(' ').append(CssClasses.CLASS_GCB_IMG_LG);      return this; }
 
         /** Object-fit: cover (fills the box, crops if needed). Default. */
-        public ImageStyle cover()   { css.append(" gcb-img-cover");   return this; }
+        public ImageStyle cover()   { css.append(' ').append(CssClasses.CLASS_GCB_IMG_COVER);   return this; }
 
         /** Object-fit: contain (fits inside the box, may letterbox). */
-        public ImageStyle contain() { css.append(" gcb-img-contain"); return this; }
+        public ImageStyle contain() { css.append(' ').append(CssClasses.CLASS_GCB_IMG_CONTAIN); return this; }
 
         // ── Internal API ─────────────────────────────────────────────────────
 

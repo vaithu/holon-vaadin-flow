@@ -28,14 +28,15 @@ import com.holonplatform.core.property.PropertyValuePresenterRegistry;
 import com.holonplatform.core.property.StringProperty;
 
 import com.holonplatform.vaadin.flow.components.Composable;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.PropertyViewForm;
 import com.holonplatform.vaadin.flow.components.PropertyViewGroup;
 import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.RouterLink;
@@ -71,7 +72,8 @@ public class ExampleViewComponent {
 		// tag::vc2[]
 		ViewComponent<String> viewComponent = ViewComponent.create(String.class); // <1>
 
-		new VerticalLayout().add(viewComponent.getComponent()); // <2>
+		Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(viewComponent.getComponent()).build(); // <2>
 
 		viewComponent.setValue("My value"); // <3>
 		String value = viewComponent.getValue(); // <4>
@@ -176,9 +178,10 @@ public class ExampleViewComponent {
 	}
 
 	public void vc10() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::vc10[]
-		PropertyViewForm form = PropertyViewForm.builder(new VerticalLayout(), SUBJECT) // <1>
+		PropertyViewForm form = PropertyViewForm.builder(
+				Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build(), SUBJECT) // <1>
 				.composer(Composable.componentContainerComposer()) // <2>
 				.build();
 

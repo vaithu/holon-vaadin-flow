@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.html.Div;
@@ -58,11 +59,11 @@ public class InputOTPSlot extends Div {
      * Creates a new, empty OTP slot.
      */
     public InputOTPSlot() {
-        addClassName("input-otp__slot");
+        addClassName(CssClasses.CLASS_INPUT_OTP_SLOT);
 
         this.input = new TextField();
         this.input.setMaxLength(1);
-        this.input.addClassName("input-otp__slot-input");
+        this.input.addClassName(CssClasses.CLASS_INPUT_OTP_SLOT_INPUT);
         this.input.setValueChangeMode(ValueChangeMode.EAGER);
         // Aura built-in variant  centres text AND caret via the theme's own <input> styling.
         // In Vaadin 25 the native <input> is a light-DOM child, so ::part(value) is a no-op;

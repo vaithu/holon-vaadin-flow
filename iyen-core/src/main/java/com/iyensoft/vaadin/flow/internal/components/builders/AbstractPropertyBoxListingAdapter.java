@@ -12,6 +12,7 @@ import com.iyensoft.vaadin.flow.components.ListingBundleConfigurer;
 import com.iyensoft.vaadin.flow.components.PropertyListingBundleBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.Empty;
+import com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
@@ -221,7 +222,7 @@ abstract class AbstractPropertyBoxListingAdapter<SELF> {
     // ── Post-processor ────────────────────────────────────────────────────────
 
     public SELF withListingPostProcessor(Consumer<ItemListing<PropertyBox, ?>> postProcessor)  { delegate.withListingPostProcessor(postProcessor);  return self(); }
-    public SELF withToolbarCustomizer(Consumer<com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder> customizer) { delegate.withToolbarCustomizer(customizer); return self(); }
+    public SELF withToolbarCustomizer(Consumer<GridToolbarBuilder> customizer) { delegate.withToolbarCustomizer(customizer); return self(); }
 
     // ── Size no-ops ───────────────────────────────────────────────────────────
 

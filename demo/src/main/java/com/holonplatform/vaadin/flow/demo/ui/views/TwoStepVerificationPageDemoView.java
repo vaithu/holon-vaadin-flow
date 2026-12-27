@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -20,7 +21,7 @@ import com.vaadin.flow.router.Route;
 public class TwoStepVerificationPageDemoView extends Div {
 
     public TwoStepVerificationPageDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Two Step Verification");
         Paragraph description = new Paragraph(
@@ -28,7 +29,7 @@ public class TwoStepVerificationPageDemoView extends Div {
                         + "one-time code. It verifies nothing itself — wire its events to your own security layer.");
 
         Div examples = new Div();
-        examples.addClassName("demo-examples");
+        examples.addClassName(CssClasses.CLASS_DEMO_EXAMPLES);
         examples.add(fullExample(), minimalExample());
 
         add(title, description, examples);
@@ -36,7 +37,7 @@ public class TwoStepVerificationPageDemoView extends Div {
 
     private DemoExample fullExample() {
         TwoStepVerificationPage verify = Components.twoStepVerificationPage()
-                .styleName("iyen-verify--boxed")
+                .styleName(CssClasses.CLASS_IYEN_VERIFY_BOXED)
                 .withVerifyCodeListener(e -> notify("Verifying code: " + e.getCode()))
                 .withResendCodeListener(e -> notify("Resend code clicked"))
                 .build();
@@ -54,7 +55,7 @@ public class TwoStepVerificationPageDemoView extends Div {
 
     private DemoExample minimalExample() {
         TwoStepVerificationPage verify = Components.twoStepVerificationPage()
-                .styleName("iyen-verify--boxed")
+                .styleName(CssClasses.CLASS_IYEN_VERIFY_BOXED)
                 .branding(false)
                 .heading("Enter your code")
                 .subtitle("We texted you a 6-digit code.")

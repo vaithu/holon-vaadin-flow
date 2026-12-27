@@ -1,24 +1,25 @@
 package com.iyensoft.vaadin.flow.components;
 
-import com.iyensoft.vaadin.flow.utils.Color;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.utils.Color;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 
 @StyleSheet("context://footer.css")
 public class Footer extends Layout {
 
-    private static final String CLASS_FOOTER = "iyen-footer";
-    private static final String CLASS_FOOTER_BORDERED = "iyen-footer--bordered";
-    private static final String CLASS_FOOTER_NO_BORDER = "footer--no-border";
-    private static final String CLASS_MAIN = "iyen-footer__main";
-    private static final String CLASS_BOTTOM = "iyen-footer__bottom";
-    private static final String CLASS_BRAND = "iyen-footer__brand";
-    private static final String CLASS_NAVIGATION = "iyen-footer__navigation";
-    private static final String CLASS_ACTIONS = "iyen-footer__actions";
-    private static final String CLASS_ACTIONS_COMPACT = "iyen-footer__actions--compact";
-    private static final String CLASS_META = "iyen-footer__meta";
-    private static final String CLASS_LEGAL = "iyen-footer__legal";
+    private static final String CLASS_FOOTER = CssClasses.CLASS_IYEN_FOOTER;
+    private static final String CLASS_FOOTER_BORDERED = CssClasses.CLASS_IYEN_FOOTER_BORDERED;
+    private static final String CLASS_FOOTER_NO_BORDER = CssClasses.CLASS_FOOTER_NO_BORDER;
+    private static final String CLASS_MAIN = CssClasses.CLASS_IYEN_FOOTER_MAIN;
+    private static final String CLASS_BOTTOM = CssClasses.CLASS_IYEN_FOOTER_BOTTOM;
+    private static final String CLASS_BRAND = CssClasses.CLASS_IYEN_FOOTER_BRAND;
+    private static final String CLASS_NAVIGATION = CssClasses.CLASS_IYEN_FOOTER_NAVIGATION;
+    private static final String CLASS_ACTIONS = CssClasses.CLASS_IYEN_FOOTER_ACTIONS;
+    private static final String CLASS_ACTIONS_COMPACT = CssClasses.CLASS_IYEN_FOOTER_ACTIONS_COMPACT;
+    private static final String CLASS_META = CssClasses.CLASS_IYEN_FOOTER_META;
+    private static final String CLASS_LEGAL = CssClasses.CLASS_IYEN_FOOTER_LEGAL;
 
     private final Layout mainRow = new Layout();
     private final Layout bottomRow = new Layout();

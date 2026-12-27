@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.core.i18n.Localizable;
@@ -244,7 +245,7 @@ abstract class AbstractSideNavItemConfigurator<B extends SideNavItemConfigurator
             return getConfigurator();
         }
         com.vaadin.flow.component.html.Span badge = new com.vaadin.flow.component.html.Span(text);
-        badge.addClassName("sidenav-item__badge");
+        badge.addClassName(CssClasses.CLASS_SIDENAV_ITEM_BADGE);
         rootItem.setSuffixComponent(badge);
         return getConfigurator();
     }

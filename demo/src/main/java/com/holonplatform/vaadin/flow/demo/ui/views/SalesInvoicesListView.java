@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
 
@@ -123,17 +124,18 @@ public final class SalesInvoicesListView extends EntityListView<SalesInvoice> {
         col(columns, "customerName").ifPresent(c -> c.setWidth("240px").setFlexGrow(2));
         col(columns, "country").ifPresent(c -> c.setWidth("90px").setFlexGrow(0));
         col(columns, "status").ifPresent(c -> c.setWidth("120px").setFlexGrow(0).setRenderer(
-                LitRenderer.<SalesInvoice>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+                LitRenderer.<SalesInvoice>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                         .withProperty("c", i -> pillSuffix(STATUS_TONES.get(i.getStatus())))
                         .withProperty("l", SalesInvoice::getStatus)));
         col(columns, "issueDate").ifPresent(c -> c.setRenderer(
-                LitRenderer.<SalesInvoice>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<SalesInvoice>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", i -> UIUtils.formatDate(i.getIssueDate()))));
         col(columns, "dueDate").ifPresent(c -> c.setRenderer(
-                LitRenderer.<SalesInvoice>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<SalesInvoice>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", i -> UIUtils.formatDate(i.getDueDate()))));
         col(columns, "total").ifPresent(c -> c.setWidth("140px").setTextAlign(ColumnTextAlign.END).setRenderer(
-                LitRenderer.<SalesInvoice>of("<span class=\"crm-num\">${item.v}</span>")
+                LitRenderer.<SalesInvoice>of("<span class=\"" + CssClasses.CLASS_CRM_NUM + "\">${item.v}</span>")
                         .withProperty("v", i -> UIUtils.formatMoney(i.getTotal(), i.getCurrency()))));
     }
 

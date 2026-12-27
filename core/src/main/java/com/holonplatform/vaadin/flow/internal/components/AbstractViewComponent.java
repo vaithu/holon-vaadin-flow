@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -60,9 +61,9 @@ public abstract class AbstractViewComponent<C extends Component, T> extends Comp
 		super();
 		this.content = content;
 		this.label = new NativeLabel();
-		this.label.addClassName("caption");
+		this.label.addClassName(CssClasses.CLASS_CAPTION);
 
-		getContent().addClassName("h-viewcomponent");
+		getContent().addClassName(CssClasses.CLASS_H_VIEWCOMPONENT);
 		getContent().add(label);
 
 		if (content != null) {

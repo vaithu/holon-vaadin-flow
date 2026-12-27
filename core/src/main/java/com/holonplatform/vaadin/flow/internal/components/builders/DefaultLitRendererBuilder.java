@@ -15,10 +15,15 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LitElement;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableConsumer;
@@ -34,6 +39,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -114,7 +120,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
     @Override
     public LitRendererBuilder<T> horizontalLayout(Consumer<LayoutElement> configurator) {
-        var el = new LayoutElementImpl("vaadin-horizontal-layout");
+        var el = new LayoutElementImpl(FlexDirection.ROW);
         configurator.accept(el);
         fragments.add(el.render());
         return this;
@@ -122,7 +128,7 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
     @Override
     public LitRendererBuilder<T> verticalLayout(Consumer<LayoutElement> configurator) {
-        var el = new LayoutElementImpl("vaadin-vertical-layout");
+        var el = new LayoutElementImpl(FlexDirection.COLUMN);
         configurator.accept(el);
         fragments.add(el.render());
         return this;
@@ -275,19 +281,42 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
     private static abstract class AbstractElementImpl<E extends AbstractElementImpl<E>> {
         protected final Map<String, String> attrs = new LinkedHashMap<>();
         protected String cssClass;
-        protected String inlineStyle;
+        protected String customProperties;
 
         @SuppressWarnings("unchecked")
         protected E self() { return (E) this; }
 
         public E className(String className)            { this.cssClass     = className;   return self(); }
-        public E style(String inlineStyle)              { this.inlineStyle  = inlineStyle; return self(); }
+        public E style(String customProperties) {
+            this.customProperties = requireCustomProperties(customProperties);
+            return self();
+        }
         public E attribute(String name, String value)   { attrs.put(name, value);          return self(); }
 
+        protected String classes() {
+            return cssClass;
+        }
+
         protected void appendCommonAttrs(StringBuilder sb) {
-            if (cssClass    != null) sb.append(" class=\"").append(cssClass).append("\"");
-            if (inlineStyle != null) sb.append(" style=\"").append(inlineStyle).append("\"");
+            if (classes() != null) sb.append(" class=\"").append(classes()).append("\"");
+            if (customProperties != null) sb.append(" style=\"").append(customProperties).append("\"");
             attrs.forEach((k, v) -> sb.append(' ').append(k).append("=\"").append(v).append("\""));
+        }
+
+        private static String requireCustomProperties(String declarations) {
+            Objects.requireNonNull(declarations, "CSS custom properties must not be null");
+            for (String declaration : declarations.split(";")) {
+                String trimmed = declaration.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                int separator = trimmed.indexOf(':');
+                if (separator < 3 || !trimmed.substring(0, separator).trim().startsWith("--")) {
+                    throw new IllegalArgumentException(
+                            "Lit renderer styles must contain CSS custom properties only");
+                }
+            }
+            return declarations;
         }
     }
 
@@ -338,12 +367,12 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
         @Override
         public DivElement horizontalLayout(Consumer<LayoutElement> c) {
-            var el = new LayoutElementImpl("vaadin-horizontal-layout"); c.accept(el); children.add(el.render()); return this;
+            var el = new LayoutElementImpl(FlexDirection.ROW); c.accept(el); children.add(el.render()); return this;
         }
 
         @Override
         public DivElement verticalLayout(Consumer<LayoutElement> c) {
-            var el = new LayoutElementImpl("vaadin-vertical-layout"); c.accept(el); children.add(el.render()); return this;
+            var el = new LayoutElementImpl(FlexDirection.COLUMN); c.accept(el); children.add(el.render()); return this;
         }
 
         @Override
@@ -411,13 +440,20 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
             extends AbstractElementImpl<LayoutElementImpl>
             implements LayoutElement {
 
-        private final String       tagName;
-        private       String       theme;
+        private final FlexDirection direction;
+        private Gap gap;
         private final List<String> children = new ArrayList<>();
 
-        LayoutElementImpl(String tagName) { this.tagName = tagName; }
+        LayoutElementImpl(FlexDirection direction) { this.direction = direction; }
 
-        @Override public LayoutElement theme(String theme) { this.theme = theme; return this; }
+        @Override public LayoutElement gap(Gap gap) { this.gap = Objects.requireNonNull(gap); return this; }
+
+        @Override
+        protected String classes() {
+            return Display.FLEX.getClassName() + " " + direction.getClassName()
+                    + (gap == null ? "" : " " + gap.getColumnGap().getClassName() + " " + gap.getRowGap().getClassName())
+                    + (cssClass == null ? "" : " " + cssClass);
+        }
 
         @Override
         public LayoutElement element(String tag, Consumer<LitElement> c) {
@@ -436,12 +472,12 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
 
         @Override
         public LayoutElement horizontalLayout(Consumer<LayoutElement> c) {
-            var el = new LayoutElementImpl("vaadin-horizontal-layout"); c.accept(el); children.add(el.render()); return this;
+            var el = new LayoutElementImpl(FlexDirection.ROW); c.accept(el); children.add(el.render()); return this;
         }
 
         @Override
         public LayoutElement verticalLayout(Consumer<LayoutElement> c) {
-            var el = new LayoutElementImpl("vaadin-vertical-layout"); c.accept(el); children.add(el.render()); return this;
+            var el = new LayoutElementImpl(FlexDirection.COLUMN); c.accept(el); children.add(el.render()); return this;
         }
 
 
@@ -494,12 +530,11 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         public LayoutElement html(String rawHtml) { children.add(rawHtml); return this; }
 
         String render() {
-            var sb = new StringBuilder("<").append(tagName);
-            if (theme != null) sb.append(" theme=\"").append(theme).append('"');
+            var sb = new StringBuilder("<div");
             appendCommonAttrs(sb);
             sb.append('>');
             children.forEach(sb::append);
-            return sb.append("</").append(tagName).append('>').toString();
+            return sb.append("</div>").toString();
         }
     }
 
@@ -666,7 +701,8 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
                 new java.util.concurrent.atomic.AtomicInteger();
 
         private String triggerIcon = LucideIcon.ELLIPSIS_VERTICAL.path();
-        private String triggerAriaLabel = "More actions";
+        private String triggerAriaLabel = LocalizationProvider.localize(
+                "More actions", "renderer.action_menu.more_aria");
         private final List<Item> items = new ArrayList<>();
 
         private record Item(String iconName, String label, String theme, String functionName, String hiddenBinding) {}
@@ -702,19 +738,24 @@ public class DefaultLitRendererBuilder<T> implements LitRendererBuilder<T> {
         String render() {
             String id = "holon-am-" + MENU_SEQUENCE.incrementAndGet() + "-${index}";
             String anchor = "--" + id;
-            var sb = new StringBuilder("<div class=\"holon-action-menu\"");
-            appendCommonAttrs(sb);
+            var sb = new StringBuilder("<div class=\"").append(CssClasses.CLASS_HOLON_ACTION_MENU);
+            if (classes() != null) sb.append(' ').append(classes());
+            sb.append('"');
+            if (customProperties != null) sb.append(" style=\"").append(customProperties).append("\"");
+            attrs.forEach((k, v) -> sb.append(' ').append(k).append("=\"").append(v).append("\""));
             sb.append('>');
 
-            sb.append("<button type=\"button\" class=\"holon-action-menu__trigger\" aria-haspopup=\"menu\" aria-label=\"")
+            sb.append("<button type=\"button\" class=\"").append(CssClasses.CLASS_HOLON_ACTION_MENU_TRIGGER)
+                    .append("\" aria-haspopup=\"menu\" aria-label=\"")
                     .append(triggerAriaLabel).append('"')
                     .append(" popovertarget=\"").append(id).append('"')
-                    .append(" style=\"anchor-name: ").append(anchor).append("\">")
+                    .append(" style=\"--holon-action-menu-anchor: ").append(anchor).append("\">")
                     .append("<vaadin-icon").append(iconAttributes(triggerIcon)).append("></vaadin-icon>")
                     .append("</button>");
 
-            sb.append("<div class=\"holon-action-menu__panel\" role=\"menu\" popover id=\"").append(id).append('"')
-                    .append(" style=\"position-anchor: ").append(anchor).append("\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_HOLON_ACTION_MENU_PANEL)
+                    .append("\" role=\"menu\" popover id=\"").append(id).append('"')
+                    .append(" style=\"--holon-action-menu-anchor: ").append(anchor).append("\">");
             for (Item item : items) {
                 sb.append("<vaadin-button theme=\"tertiary");
                 if (item.theme() != null) sb.append(' ').append(item.theme());

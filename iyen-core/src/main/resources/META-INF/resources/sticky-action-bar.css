@@ -15,7 +15,7 @@
  *   .sab__progress        — progress label + track (hidden until setProgress called)
  *   .sab__progress-label  — "Profile 62%" label
  *   .sab__progress-track  — grey progress bar background
- *   .sab__progress-fill   — coloured fill (width set via inline style %)
+ *   .sab__progress-fill   — coloured fill (width uses the --sab-progress-width runtime token)
  *   .sab__actions         — right-aligned button row
  *
  * Dot variant modifiers:
@@ -177,18 +177,32 @@ vaadin-app-layout.nav-bottom .sab {
     height:        7px;
     border-radius: var(--radius-full, 9999px);
     background:    var(--text-tertiary, #8a96a6); /* default — no variant set yet */
+    position:      relative;
 }
 
-/* SUCCESS — green, pulsing */
+/* Ping ring: a double-size circle in the accent colour that scales out and fades */
+.sab__dot--success::after,
+.sab__dot--pending::after {
+    content:        "";
+    position:       absolute;
+    inset:          -50%;
+    border-radius:  inherit;
+    background:     var(--sab-ping, currentColor);
+    opacity:        0.75;
+    pointer-events: none;
+    animation:      sab-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* SUCCESS — green, pinging */
 .sab__dot--success {
+    --sab-ping: var(--ok, #2e9a6a);
     background: var(--ok, #2e9a6a);
-    animation:  sab-pulse 1.6s ease-in-out infinite;
 }
 
-/* PENDING — amber, pulsing */
+/* PENDING — amber, pinging */
 .sab__dot--pending {
+    --sab-ping: var(--warn, #b8860b);
     background: var(--warn, #b8860b);
-    animation:  sab-pulse 1.0s ease-in-out infinite;
 }
 
 /* WARNING — orange, static */
@@ -201,9 +215,14 @@ vaadin-app-layout.nav-bottom .sab {
     background: var(--err, #c0392b);
 }
 
-@keyframes sab-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.35; }
+@keyframes sab-ping {
+    0%        { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sab__dot--success::after,
+    .sab__dot--pending::after { animation: none; opacity: 0; }
 }
 
 /* ── Status text ────────────────────────────────────────────────────────── */
@@ -243,6 +262,7 @@ vaadin-app-layout.nav-bottom .sab {
 }
 
 .sab__progress-fill {
+    width: var(--sab-progress-width, 0%);
     height:        100%;
     background:    linear-gradient(90deg, var(--brand-500, #1576d3), var(--brand-400, #4a9be5));
     border-radius: var(--radius-full, 9999px);

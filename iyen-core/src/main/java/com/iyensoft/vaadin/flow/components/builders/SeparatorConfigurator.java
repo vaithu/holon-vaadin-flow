@@ -22,7 +22,7 @@ import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
 
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultSeparatorConfigurator;
 import com.iyensoft.vaadin.flow.components.Separator;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 
 /**
  * Fluent configurator for {@link Separator} components.

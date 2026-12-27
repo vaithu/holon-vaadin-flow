@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.DocumentRowBuilder.StatusType;
@@ -205,7 +206,7 @@ public class OrdersMasterDetailView extends Div {
     private Component detailStatus() {
         statusBadge = new Span("—");
         // Use .status as base class (from document-row-lit-renderer.css) + variant modifier
-        statusBadge.addClassName("status");
+        statusBadge.addClassName(CssClasses.CLASS_STATUS);
         return statusBadge;
     }
 

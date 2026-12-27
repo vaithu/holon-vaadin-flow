@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 
@@ -44,7 +45,7 @@ interface ListRenderer {
         @Override
         public Component render(ListScreen screen) {
             Div page = new Div();
-            page.addClassName("entity-list");
+            page.addClassName(CssClasses.CLASS_ENTITY_LIST);
             if (!DefaultEntityListBuilder.skip("header")) {
                 add(page, screen.header());
             }
@@ -68,9 +69,9 @@ interface ListRenderer {
         public Component render(ListScreen screen) {
             Div page = new Div();
             screen.markPhonePage(page);
-            page.addClassName("entity-list");
+            page.addClassName(CssClasses.CLASS_ENTITY_LIST);
             if (screen.media()) {
-                page.addClassName("entity-list--media");
+                page.addClassName(CssClasses.CLASS_ENTITY_LIST_MEDIA);
             }
             if (!DefaultEntityListBuilder.skip("header")) {
                 add(page, screen.header());

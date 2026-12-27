@@ -36,8 +36,8 @@ public class ItemListingMatrix<T, P> extends Div {
     private final Switch modeSwitch = new Switch();
     private final Div matrix = new Div();
     private final PaginationBase pagination = new PaginationBase();
-    private final Button previous = new Button("Previous");
-    private final Button next = new Button("Next");
+    private final Button previous = new Button(LocalizationProvider.localize("Previous", "listing.matrix.previous"));
+    private final Button next = new Button(LocalizationProvider.localize("Next", "listing.matrix.next"));
     private final Span pageLabel = new Span();
     private Registration dataRegistration;
     private Registration sortRegistration;
@@ -53,8 +53,8 @@ public class ItemListingMatrix<T, P> extends Div {
         this.pageSize = pageSize;
         this.heading = heading;
         this.value = Objects.requireNonNull(value, "value");
-        addClassName("item-listing-matrix");
-        matrix.addClassName("item-listing-matrix__scroll");
+        addClassName(CssClasses.CLASS_ITEM_LISTING_MATRIX);
+        matrix.addClassName(CssClasses.CLASS_ITEM_LISTING_MATRIX_SCROLL);
         modeSwitch.setLabel(LocalizationProvider.localize("Matrix view", "listing.matrix.toggle"));
         modeSwitch.addValueChangeListener(event -> {
             boolean active = event.getValue();
@@ -76,6 +76,9 @@ public class ItemListingMatrix<T, P> extends Div {
         ListItem previousItem = new ListItem();
         previousItem.add(previous);
         ListItem pageItem = new ListItem();
+        pageLabel.getElement().setAttribute("aria-current", "page");
+        pageLabel.getElement().setAttribute("aria-live", "polite");
+        pageLabel.getElement().setAttribute("aria-atomic", "true");
         pageItem.add(pageLabel);
         ListItem nextItem = new ListItem();
         nextItem.add(next);
@@ -179,12 +182,13 @@ public class ItemListingMatrix<T, P> extends Div {
             matrix.add(new Span(LocalizationProvider.localize("No records", "listing.matrix.empty")));
         } else {
             Table table = new Table();
-            table.addClassName("item-listing-matrix__table");
+            table.addClassName(CssClasses.CLASS_ITEM_LISTING_MATRIX_TABLE);
             TableRow header = table.addHeaderRow();
             header.addColumnHeaderCell(LocalizationProvider.localize("Field", "listing.matrix.field"));
             for (int i = 0; i < shown.size(); i++) {
                 header.addColumnHeaderCell(heading == null
-                        ? "Record " + ((page - 1) * pageSize + i + 1)
+                        ? LocalizationProvider.localize("Record {0}", "listing.matrix.record",
+                                (page - 1) * pageSize + i + 1)
                         : Objects.requireNonNull(heading.apply(shown.get(i)), "matrix heading"));
             }
             for (P property : listing.getVisibleColumns()) {
@@ -199,7 +203,7 @@ public class ItemListingMatrix<T, P> extends Div {
         }
         previous.setEnabled(page > 1);
         next.setEnabled(hasNext);
-        pageLabel.setText("Page " + page);
+        pageLabel.setText(LocalizationProvider.localize("Page {0}", "listing.matrix.page", page));
     }
 
     private static final ThreadLocal<Boolean> MATRIX_FETCH = ThreadLocal.withInitial(() -> false);

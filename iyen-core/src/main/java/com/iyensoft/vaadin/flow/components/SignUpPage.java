@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -57,7 +58,7 @@ import java.util.Map;
 @StyleSheet("context://signup-page.css")
 public class SignUpPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-signup";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_SIGNUP;
 
     private static final String DEFAULT_BRAND_LOGO_SVG = """
             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
@@ -83,7 +84,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
             .placeholder(SignUpI18N.FIRST_NAME_PLACEHOLDER)
             .clearButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signup__firstname")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_FIRSTNAME)
             .validatable()
             .required(SignUpI18N.FIRST_NAME_REQUIRED)
             .build();
@@ -92,7 +93,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
             .placeholder(SignUpI18N.LAST_NAME_PLACEHOLDER)
             .clearButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signup__lastname")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_LASTNAME)
             .validatable()
             .required(SignUpI18N.LAST_NAME_REQUIRED)
             .build();
@@ -101,7 +102,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
             .placeholder(SignUpI18N.EMAIL_PLACEHOLDER)
             .clearButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signup__email")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_EMAIL)
             .validatable()
             .required(SignUpI18N.EMAIL_REQUIRED)
             .withValidator(Validator.email(SignUpI18N.EMAIL_INVALID))
@@ -111,18 +112,18 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
             .placeholder(SignUpI18N.PASSWORD_PLACEHOLDER)
             .revealButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signup__password")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_PASSWORD)
             .validatable()
             .required(SignUpI18N.PASSWORD_REQUIRED)
             .build();
     private final Input<Boolean> agreeTerms = Input.boolean_()
             .label(SignUpI18N.TERMS)
-            .styleName("iyen-signup__terms")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_TERMS)
             .build();
     private final Button signUpButton = ButtonBuilder.create()
             .text(SignUpI18N.SIGN_UP_BUTTON)
             .primary()
-            .styleName("iyen-signup__submit")
+            .styleName(CssClasses.CLASS_IYEN_SIGNUP_SUBMIT)
             .withClickListener(e -> fireSignUp())
             .build();
 
@@ -181,23 +182,23 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     // ---------------------------------------------------------------------
 
     private void buildFormSide() {
-        formSide.addClassName("iyen-signup__form-side");
+        formSide.addClassName(CssClasses.CLASS_IYEN_SIGNUP_FORM_SIDE);
 
         Div card = new Div();
-        card.addClassName("iyen-signup__card");
+        card.addClassName(CssClasses.CLASS_IYEN_SIGNUP_CARD);
 
-        heading.addClassName("iyen-signup__heading");
-        subtitle.addClassName("iyen-signup__subtitle");
+        heading.addClassName(CssClasses.CLASS_IYEN_SIGNUP_HEADING);
+        subtitle.addClassName(CssClasses.CLASS_IYEN_SIGNUP_SUBTITLE);
 
         buildSocialButtons();
         buildDivider();
         buildForm();
 
-        errorMessage.addClassName("iyen-signup__error");
+        errorMessage.addClassName(CssClasses.CLASS_IYEN_SIGNUP_ERROR);
         errorMessage.setVisible(false);
 
-        signInRow.addClassName("iyen-signup__signin");
-        signInLink.addClassName("iyen-signup__link");
+        signInRow.addClassName(CssClasses.CLASS_IYEN_SIGNUP_SIGNIN);
+        signInLink.addClassName(CssClasses.CLASS_IYEN_SIGNUP_LINK);
         signInLink.addClickListener(e -> fireEvent(new SignInEvent(this, true)));
         signInRow.add(signInPrompt, signInLink);
 
@@ -208,19 +209,19 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     }
 
     private void buildSocialButtons() {
-        socialRow.addClassName("iyen-signup__social");
+        socialRow.addClassName(CssClasses.CLASS_IYEN_SIGNUP_SOCIAL);
 
         Button google = ButtonBuilder.create()
                 .text(SignUpI18N.SOCIAL_GOOGLE)
                 .icon(googleIcon())
-                .styleName("iyen-signup__social-button")
+                .styleName(CssClasses.CLASS_IYEN_SIGNUP_SOCIAL_BUTTON)
                 .withClickListener(e -> fireEvent(new SocialSignUpEvent(this, true, "google")))
                 .build();
 
         Button x = ButtonBuilder.create()
                 .text(SignUpI18N.SOCIAL_X)
                 .icon(xIcon())
-                .styleName("iyen-signup__social-button")
+                .styleName(CssClasses.CLASS_IYEN_SIGNUP_SOCIAL_BUTTON)
                 .withClickListener(e -> fireEvent(new SocialSignUpEvent(this, true, "x")))
                 .build();
 
@@ -228,7 +229,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
     }
 
     private void buildDivider() {
-        divider.addClassName("iyen-signup__divider");
+        divider.addClassName(CssClasses.CLASS_IYEN_SIGNUP_DIVIDER);
         divider.add(dividerLabel);
     }
 
@@ -238,33 +239,33 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
 
     private Component buildFields() {
         Div nameRow = new Div(firstNameField.getComponent(), lastNameField.getComponent());
-        nameRow.addClassName("iyen-signup__name-row");
+        nameRow.addClassName(CssClasses.CLASS_IYEN_SIGNUP_NAME_ROW);
 
         fieldsContainer.add(nameRow, emailField.getComponent(), passwordField.getComponent());
-        fieldsContainer.addClassName("iyen-signup__fields");
+        fieldsContainer.addClassName(CssClasses.CLASS_IYEN_SIGNUP_FIELDS);
         return fieldsContainer;
     }
 
     private Component buildOptions() {
         Div options = new Div();
-        options.addClassName("iyen-signup__options");
-        termsSlot.addClassName("iyen-signup__terms-text");
+        options.addClassName(CssClasses.CLASS_IYEN_SIGNUP_OPTIONS);
+        termsSlot.addClassName(CssClasses.CLASS_IYEN_SIGNUP_TERMS_TEXT);
         termsSlot.setVisible(false);
         options.add(agreeTerms.getComponent(), termsSlot);
         return options;
     }
 
     private void buildBrandSide() {
-        brandSide.addClassName("iyen-signup__brand-side");
+        brandSide.addClassName(CssClasses.CLASS_IYEN_SIGNUP_BRAND_SIDE);
 
-        brandLogo.addClassName("iyen-signup__brand-logo");
+        brandLogo.addClassName(CssClasses.CLASS_IYEN_SIGNUP_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
 
-        brandTitle.addClassName("iyen-signup__brand-title");
-        brandText.addClassName("iyen-signup__brand-text");
+        brandTitle.addClassName(CssClasses.CLASS_IYEN_SIGNUP_BRAND_TITLE);
+        brandText.addClassName(CssClasses.CLASS_IYEN_SIGNUP_BRAND_TEXT);
 
         brandContent.add(brandLogo, brandTitle, brandText);
-        brandContent.addClassName("iyen-signup__brand-content");
+        brandContent.addClassName(CssClasses.CLASS_IYEN_SIGNUP_BRAND_CONTENT);
         brandSide.add(brandContent);
     }
 
@@ -384,7 +385,7 @@ public class SignUpPage extends Div implements LocaleChangeObserver {
         if (url == null || url.isBlank()) {
             return text;
         }
-        return "<a class=\"iyen-signup__link\" href=\"" + escapeHtml(url)
+        return "<a class=\"" + CssClasses.CLASS_IYEN_SIGNUP_LINK + "\" href=\"" + escapeHtml(url)
                 + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + text + "</a>";
     }
 

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +29,7 @@ import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.iyensoft.vaadin.flow.components.EntityFormMode;
+import com.iyensoft.vaadin.flow.components.EntityFormDefinition;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.ListingBundleBuilder;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
@@ -217,6 +219,25 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
     C onCreate(String label, Runnable onCreate);
 
     /**
+     * Takes over the Refresh action of the table's menu. The starter does the work (typically off the screen) and
+     * runs the callback it is given when it ends, from any thread; the callback renders the list again, header and
+     * figures included.
+     * @param starter the starter
+     * @return this
+     */
+    C onRefresh(Consumer<Runnable> starter);
+
+    /**
+     * Adds an entry, with an icon, to the header's vertical-ellipsis menu on desktop and phone. Refresh is always
+     * the first entry; the entries declared here follow in declaration order.
+     * @param icon    the icon of the entry
+     * @param label   the label, e.g. "Export"
+     * @param handler runs when the entry is chosen
+     * @return this
+     */
+    C menuAction(LucideIcon icon, String label, Runnable handler);
+
+    /**
      * The route of this list screen. The detail and the create screens use it to return here, with this list's
      * {@linkplain #title(String) title} as the label, so they need not repeat either.
      * @param listView the route class of the list view
@@ -251,7 +272,7 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param definition the form body
      * @return this
      */
-    C create(String label, com.iyensoft.vaadin.flow.components.EntityFormDefinition<?> definition);
+    C create(String label, EntityFormDefinition<?> definition);
 
     /**
      * Like {@link #create(String, com.iyensoft.vaadin.flow.components.EntityFormDefinition)} with the mode forced
@@ -261,18 +282,17 @@ public interface EntityListConfigurator<T, C extends EntityListConfigurator<T, C
      * @param mode       {@code AUTO}, {@code SHEET} or {@code PAGE}
      * @return this
      */
-    C create(String label, com.iyensoft.vaadin.flow.components.EntityFormDefinition<?> definition,
-            com.iyensoft.vaadin.flow.components.EntityFormMode mode);
+    C create(String label, EntityFormDefinition<?> definition, EntityFormMode mode);
 
     /**
      * Adds an entry to the actions column of the table: a trailing column with a horizontal-ellipsis
-     * ({@link LucideIcon#ELLIPSIS_H}) button that opens the menu of the declared actions for that row. The column is
+     * ({@code LucideIcon.ELLIPSIS_H}) button that opens the menu of the declared actions for that row. The column is
      * added when at least one action is declared. The list is refreshed after an action has run, so the row, the chip
      * counts and the summary show its effect.
      * <p>
      * The column is part of the table, which is the desktop layout. A phone shows rows without it: the same actions are
      * reached from the detail screen, see
-     * {@link EntityDetailConfigurator#entityAction(EntityDetailConfigurator.ActionType, String, LucideIcon, Consumer)}.
+     * {@link EntityDetailConfigurator#action(EntityDetailConfigurator.ActionType, String, LucideIcon, Consumer)}.
      * </p>
      * <pre>{@code .rowAction(LucideIcon.EDIT, "Edit", s -> UI.getCurrent().navigate(...))}</pre>
      * @param icon    the icon of the entry

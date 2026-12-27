@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +21,9 @@ import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -51,7 +53,7 @@ public class QuillDemoView extends Div {
 			+ "<li>Server-side value binding</li></ul><p style=\"text-align: center\">Thank you!</p>";
 
 	public QuillDemoView() {
-		addClassName("app-view");
+		addClassName(CssClasses.CLASS_APP_VIEW);
 
 		var desc = new Paragraph("QuillEditor is a regular Vaadin field: its value is an HTML string, so it works "
 				+ "with value change listeners and Binder. Type below and watch the server react in real time. "
@@ -67,7 +69,7 @@ public class QuillDemoView extends Div {
 
 	private DemoExample aiExample() {
 		var original = new Div();
-		original.addClassName("rdiv-card");
+		original.addClassName(CssClasses.CLASS_RDIV_CARD);
 		original.getElement().setProperty("innerHTML",
 				"<strong>From:</strong> Bob Smith<br><strong>Subject:</strong> Order #4821<br><br>"
 						+ "Hi, when will my order arrive? We need it for the launch on Monday. Thanks, Bob");
@@ -173,9 +175,8 @@ public class QuillDemoView extends Div {
 		var readOnly = new Checkbox("Read-only");
 		readOnly.addValueChangeListener(e -> editor.setReadOnly(e.getValue()));
 
-		var options = new HorizontalLayout(mode, noBorder, compact, colors, german, readOnly);
-		options.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.END);
-		options.setWrap(true);
+		var options = LayoutBuilder.create(mode, noBorder, compact, colors, german, readOnly)
+                .wrap().alignItems(AlignItems.END).gap(Gap.MEDIUM).build();
 
 		var grid = Responsive.grid().columns(1, 1, 2).gapM().build();
 		var left = Responsive.flex().column().gapS().build();
@@ -209,7 +210,7 @@ public class QuillDemoView extends Div {
 		editor.setHeight("320px");
 
 		var preview = new Div();
-		preview.addClassName("ql-editor");
+		preview.addClassName(CssClasses.CLASS_QL_EDITOR);
 		var stats = new Span();
 		var updates = new int[1];
 
@@ -233,8 +234,8 @@ public class QuillDemoView extends Div {
 		var release = new Button("Release announcement", e -> editor.setValue(RELEASE));
 		var clear = new Button("Clear", e -> editor.clear());
 		clear.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-		var actions = new HorizontalLayout(meeting, release, clear);
-		actions.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+		var actions = LayoutBuilder.create(meeting, release, clear)
+                .horizontal().alignItems(AlignItems.CENTER).gap(Gap.MEDIUM).build();
 
 		var grid = Responsive.grid().columns(1, 1, 2).gapM().build();
 		var left = Responsive.flex().column().gapS().build();
@@ -350,9 +351,9 @@ public class QuillDemoView extends Div {
 		}
 		for (Note note : notes) {
 			var card = new Div();
-			card.addClassName("rdiv-card");
+			card.addClassName(CssClasses.CLASS_RDIV_CARD);
 			var content = new Div();
-			content.addClassName("ql-editor");
+			content.addClassName(CssClasses.CLASS_QL_EDITOR);
 			content.getElement().setProperty("innerHTML", QuillHtml.sanitize(note.getBody()));
 			card.add(new H4(note.getTitle()), content);
 			container.add(card);

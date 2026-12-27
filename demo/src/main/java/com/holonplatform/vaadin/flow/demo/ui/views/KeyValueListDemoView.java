@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
@@ -38,7 +39,7 @@ import com.vaadin.flow.router.Route;
 public class KeyValueListDemoView extends Div {
 
     public KeyValueListDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         getStyle()
             .set("background", "#f8fafc")
             .set("min-height", "100vh")

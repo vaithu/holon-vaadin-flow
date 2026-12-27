@@ -481,3 +481,6 @@
     font-size: var(--app-font-size-s, 0.875rem);
     font-variant-numeric: tabular-nums;
 }
+.line-item-editor__dialog {
+    --vaadin-dialog-overlay-width: var(--app-line-item-editor-dialog-width, 56.25rem);
+}

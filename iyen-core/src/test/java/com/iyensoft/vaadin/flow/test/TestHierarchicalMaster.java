@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;

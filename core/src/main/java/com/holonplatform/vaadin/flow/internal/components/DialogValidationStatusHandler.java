@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -56,7 +57,7 @@ public class DialogValidationStatusHandler<S> implements ValidationStatusHandler
 					for (int i = 1; i < messages.size(); i++) {
 						final String text = messages.get(i);
                         final Div message = new Div();
-                        message.addClassName("message");
+                        message.addClassName(CssClasses.CLASS_MESSAGE);
                         message.setText((text != null) ? text : "");
 						dialog.add(message);
 					}

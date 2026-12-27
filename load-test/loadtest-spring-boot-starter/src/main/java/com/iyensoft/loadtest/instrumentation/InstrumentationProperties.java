@@ -192,6 +192,9 @@ public class InstrumentationProperties {
 		/** Measurement of a single session stops once it exceeds this size. */
 		private DataSize maxSessionSize = DataSize.ofMegabytes(64);
 
+		/** Record sampled Vaadin component counts alongside serialized session sizes. */
+		private boolean componentCountsEnabled = false;
+
 		/**
 		 * Class-name prefixes never counted as session state (shared infrastructure reachable from
 		 * the session). Spring singleton beans are always excluded.
@@ -238,6 +241,14 @@ public class InstrumentationProperties {
 
 		public void setMaxSessionSize(DataSize maxSessionSize) {
 			this.maxSessionSize = maxSessionSize;
+		}
+
+		public boolean isComponentCountsEnabled() {
+			return componentCountsEnabled;
+		}
+
+		public void setComponentCountsEnabled(boolean componentCountsEnabled) {
+			this.componentCountsEnabled = componentCountsEnabled;
 		}
 
 		public List<String> getExcludedClassPrefixes() {

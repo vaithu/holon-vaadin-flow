@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.EmptyBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EmptyConfigurator;
@@ -47,7 +48,7 @@ class TestEmpty {
     @Test
     void constructor_hasEmptyClass() {
         Empty empty = new Empty();
-        assertTrue(empty.getClassNames().contains("empty"), "root element must have 'empty' class");
+        assertTrue(empty.getClassNames().contains(CssClasses.CLASS_EMPTY), "root element must have 'empty' class");
     }
 
     @Test
@@ -66,7 +67,7 @@ class TestEmpty {
     void emptyTitle_string_setsText() {
         EmptyTitle title = new EmptyTitle("No results found");
         assertEquals("No results found", title.getText());
-        assertTrue(title.getClassNames().contains("empty__title"));
+        assertTrue(title.getClassNames().contains(CssClasses.CLASS_EMPTY_TITLE));
     }
 
     @Test
@@ -92,7 +93,7 @@ class TestEmpty {
     void emptyDescription_string_setsText() {
         EmptyDescription desc = new EmptyDescription("Try clearing your filters.");
         assertEquals("Try clearing your filters.", desc.getText());
-        assertTrue(desc.getClassNames().contains("empty__description"));
+        assertTrue(desc.getClassNames().contains(CssClasses.CLASS_EMPTY_DESCRIPTION));
     }
 
     @Test
@@ -118,7 +119,7 @@ class TestEmpty {
     @Test
     void emptyAction_hasCorrectClass() {
         EmptyAction action = new EmptyAction(new Button("Go"));
-        assertTrue(action.getClassNames().contains("empty__action"));
+        assertTrue(action.getClassNames().contains(CssClasses.CLASS_EMPTY_ACTION));
     }
 
     @Test
@@ -192,7 +193,7 @@ class TestEmpty {
         Empty empty = new Empty();
         empty.setAction(new Button("Create new"));
         assertNotNull(empty.getAction());
-        assertTrue(empty.getAction().getClassNames().contains("empty__action"));
+        assertTrue(empty.getAction().getClassNames().contains(CssClasses.CLASS_EMPTY_ACTION));
     }
 
     @Test
@@ -248,14 +249,14 @@ class TestEmpty {
         assertNotNull(builder);
         Empty empty = builder.build();
         assertNotNull(empty);
-        assertTrue(empty.getClassNames().contains("empty"));
+        assertTrue(empty.getClassNames().contains(CssClasses.CLASS_EMPTY));
     }
 
     @Test
     void empty_staticBuilderFactory() {
         Empty empty = Empty.builder().build();
         assertNotNull(empty);
-        assertTrue(empty.getClassNames().contains("empty"));
+        assertTrue(empty.getClassNames().contains(CssClasses.CLASS_EMPTY));
     }
 
     // =========================================================================
@@ -319,10 +320,10 @@ class TestEmpty {
     void emptyBuilder_idAndStyleName() {
         Empty empty = EmptyBuilder.create()
                 .id("empty-inbox")
-                .styleName("my-empty")
+                .styleName(CssClasses.CLASS_MY_EMPTY)
                 .build();
         assertEquals("empty-inbox", empty.getId().orElse(null));
-        assertTrue(empty.getClassNames().contains("my-empty"));
+        assertTrue(empty.getClassNames().contains(CssClasses.CLASS_MY_EMPTY));
     }
 
     @Test

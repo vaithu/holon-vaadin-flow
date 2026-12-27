@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
@@ -79,9 +80,9 @@ import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 
 @StyleSheet("context://layout.css")
 @StyleSheet("context://utilities.css")
-public class ResponsiveDiv extends Div {
+public final class ResponsiveDiv extends Div {
 
-    protected ResponsiveDiv() {
+    private ResponsiveDiv() {
         // constructed via builders or subclass
     }
 
@@ -558,7 +559,7 @@ public class ResponsiveDiv extends Div {
          * @return this builder
          */
         public B hide(ViewMode mode) {
-            div.addClassName(mode.toCssClass("hidden"));
+            div.addClassName(mode.toCssClass(CssClasses.CLASS_HIDDEN));
             return self();
         }
 
@@ -568,7 +569,7 @@ public class ResponsiveDiv extends Div {
          * @return this builder
          */
         public B show(ViewMode mode) {
-            div.addClassName(mode.toCssClass("block"));
+            div.addClassName(mode.toCssClass(CssClasses.CLASS_BLOCK));
             return self();
         }
 
@@ -579,7 +580,7 @@ public class ResponsiveDiv extends Div {
          * @return this builder
          */
         public B hidden() {
-            div.addClassName("hidden");
+            div.addClassName(CssClasses.CLASS_HIDDEN);
             return self();
         }
 
@@ -594,7 +595,7 @@ public class ResponsiveDiv extends Div {
          * @see #elevated()
          */
         public B card() {
-            div.addClassName("rdiv-card");
+            div.addClassName(CssClasses.CLASS_RDIV_CARD);
             return self();
         }
 
@@ -608,31 +609,31 @@ public class ResponsiveDiv extends Div {
          * @return this builder
          */
         public B elevated() {
-            div.addClassName("rdiv-card--elevated");
+            div.addClassName(CssClasses.CLASS_RDIV_CARD_ELEVATED);
             return self();
         }
 
         // --- Sizing ---
 
         /** Sets {@code width: 100%} → {@code .w-full}. */
-        public B fullWidth()  { div.addClassName("w-full");     return self(); }
+        public B fullWidth()  { div.addClassName(CssClasses.CLASS_W_FULL);     return self(); }
 
         /** Sets {@code height: 100%} → {@code .h-full}. */
-        public B fullHeight() { div.addClassName("h-full");     return self(); }
+        public B fullHeight() { div.addClassName(CssClasses.CLASS_H_FULL);     return self(); }
 
         /** Sets {@code min-height: 100%} → {@code .min-h-full}. */
-        public B minHFull()   { div.addClassName("min-h-full"); return self(); }
+        public B minHFull()   { div.addClassName(CssClasses.CLASS_MIN_H_FULL); return self(); }
 
         // --- Position shortcuts ---
 
         /** {@code position: relative} → {@code .relative}. */
-        public B relative() { div.addClassName("relative"); return self(); }
+        public B relative() { div.addClassName(CssClasses.CLASS_RELATIVE); return self(); }
 
         /** {@code position: absolute} → {@code .absolute}. */
-        public B absolute() { div.addClassName("absolute"); return self(); }
+        public B absolute() { div.addClassName(CssClasses.CLASS_ABSOLUTE); return self(); }
 
         /** {@code position: sticky} → {@code .sticky}. */
-        public B sticky()   { div.addClassName("sticky");   return self(); }
+        public B sticky()   { div.addClassName(CssClasses.CLASS_STICKY);   return self(); }
 
         // --- Overflow ---
 
@@ -647,16 +648,16 @@ public class ResponsiveDiv extends Div {
         // --- Align self (when this div is a flex/grid child) ---
 
         /** {@code align-self: center} → {@code .self-center}. */
-        public B selfCenter()  { div.addClassName("self-center");  return self(); }
+        public B selfCenter()  { div.addClassName(CssClasses.CLASS_SELF_CENTER);  return self(); }
 
         /** {@code align-self: flex-start} → {@code .self-start}. */
-        public B selfStart()   { div.addClassName("self-start");   return self(); }
+        public B selfStart()   { div.addClassName(CssClasses.CLASS_SELF_START);   return self(); }
 
         /** {@code align-self: flex-end} → {@code .self-end}. */
-        public B selfEnd()     { div.addClassName("self-end");     return self(); }
+        public B selfEnd()     { div.addClassName(CssClasses.CLASS_SELF_END);     return self(); }
 
         /** {@code align-self: stretch} → {@code .self-stretch}. */
-        public B selfStretch() { div.addClassName("self-stretch"); return self(); }
+        public B selfStretch() { div.addClassName(CssClasses.CLASS_SELF_STRETCH); return self(); }
 
         // --- Flex child: grow / shrink ---
 
@@ -664,24 +665,24 @@ public class ResponsiveDiv extends Div {
          * Allows this div to grow and fill remaining space → {@code .flex-1}
          * ({@code flex: 1 1 0%}).
          */
-        public B grow()     { div.addClassName("flex-1");   return self(); }
+        public B grow()     { div.addClassName(CssClasses.CLASS_FLEX);   return self(); }
 
         /**
          * Prevents this div from shrinking below its natural size → {@code .shrink-0}
          * ({@code flex-shrink: 0}).
          */
-        public B noShrink() { div.addClassName("shrink-0"); return self(); }
+        public B noShrink() { div.addClassName(CssClasses.CLASS_SHRINK_0); return self(); }
 
         // --- Text alignment ---
 
         /** {@code text-align: left} → {@code .text-left}. */
-        public B textLeft()   { div.addClassName("text-left");   return self(); }
+        public B textLeft()   { div.addClassName(CssClasses.CLASS_TEXT_LEFT);   return self(); }
 
         /** {@code text-align: center} → {@code .text-center}. */
-        public B textCenter() { div.addClassName("text-center"); return self(); }
+        public B textCenter() { div.addClassName(CssClasses.CLASS_TEXT_CENTER); return self(); }
 
         /** {@code text-align: right} → {@code .text-right}. */
-        public B textRight()  { div.addClassName("text-right");  return self(); }
+        public B textRight()  { div.addClassName(CssClasses.CLASS_TEXT_RIGHT);  return self(); }
 
         // --- Truncate ---
 
@@ -689,7 +690,7 @@ public class ResponsiveDiv extends Div {
          * Clips overflowing text with an ellipsis → {@code .truncate}
          * ({@code white-space: nowrap; overflow: hidden; text-overflow: ellipsis}).
          */
-        public B truncate() { div.addClassName("truncate"); return self(); }
+        public B truncate() { div.addClassName(CssClasses.CLASS_TRUNCATE); return self(); }
 
         // --- Padding ---
 
@@ -699,7 +700,7 @@ public class ResponsiveDiv extends Div {
          * @param s padding size token
          * @return this builder
          */
-        public B pad(PadSize s)  { div.addClassName("p-"  + s.token()); return self(); }
+        public B pad(PadSize s)  { div.addClassName(CssClasses.CLASS_P  + s.token()); return self(); }
 
         /**
          * Sets inline (horizontal) padding using the shared spacing scale.
@@ -707,7 +708,7 @@ public class ResponsiveDiv extends Div {
          * @param s padding size token
          * @return this builder
          */
-        public B padX(PadSize s) { div.addClassName("px-" + s.token()); return self(); }
+        public B padX(PadSize s) { div.addClassName(CssClasses.CLASS_PX + s.token()); return self(); }
 
         /**
          * Sets block (vertical) padding using the shared spacing scale.
@@ -715,10 +716,10 @@ public class ResponsiveDiv extends Div {
          * @param s padding size token
          * @return this builder
          */
-        public B padY(PadSize s) { div.addClassName("py-" + s.token()); return self(); }
+        public B padY(PadSize s) { div.addClassName(CssClasses.CLASS_PY + s.token()); return self(); }
 
         /** Removes all padding → {@code .p-0}. */
-        public B padNone() { div.addClassName("p-0");              return self(); }
+        public B padNone() { div.addClassName(CssClasses.CLASS_P_0);              return self(); }
         /** Uniform small padding (0.5 rem). */
         public B padS()    { return pad(PadSize.S); }
         /** Uniform medium padding (1 rem). */
@@ -729,10 +730,10 @@ public class ResponsiveDiv extends Div {
         // --- Border ---
 
         /** Thin border on all sides → {@code .border-all}. */
-        public B border()       { div.addClassName("border-all");    return self(); }
+        public B border()       { div.addClassName(CssClasses.CLASS_BORDER_ALL);    return self(); }
 
         /** Thin border on the bottom edge only → {@code .border-bottom}. */
-        public B borderBottom() { div.addClassName("border-bottom"); return self(); }
+        public B borderBottom() { div.addClassName(CssClasses.CLASS_BORDER_BOTTOM); return self(); }
 
         // --- Margin ---
 
@@ -742,7 +743,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B margin(MarginSize s)  { div.addClassName("m-"  + s.token()); return self(); }
+        public B margin(MarginSize s)  { div.addClassName(CssClasses.CLASS_M  + s.token()); return self(); }
 
         /**
          * Sets inline (horizontal) margin.
@@ -750,7 +751,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginX(MarginSize s) { div.addClassName("mx-" + s.token()); return self(); }
+        public B marginX(MarginSize s) { div.addClassName(CssClasses.CLASS_MX + s.token()); return self(); }
 
         /**
          * Sets block (vertical) margin.
@@ -758,7 +759,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginY(MarginSize s) { div.addClassName("my-" + s.token()); return self(); }
+        public B marginY(MarginSize s) { div.addClassName(CssClasses.CLASS_MY + s.token()); return self(); }
 
         /**
          * Sets top margin.
@@ -766,7 +767,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginTop(MarginSize s)    { div.addClassName("mt-" + s.token()); return self(); }
+        public B marginTop(MarginSize s)    { div.addClassName(CssClasses.CLASS_MT + s.token()); return self(); }
 
         /**
          * Sets bottom margin.
@@ -774,7 +775,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginBottom(MarginSize s) { div.addClassName("mb-" + s.token()); return self(); }
+        public B marginBottom(MarginSize s) { div.addClassName(CssClasses.CLASS_MB_2 + s.token()); return self(); }
 
         /**
          * Sets inline-start (LTR: left) margin.
@@ -782,7 +783,7 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginStart(MarginSize s) { div.addClassName("ms-" + s.token()); return self(); }
+        public B marginStart(MarginSize s) { div.addClassName(CssClasses.CLASS_MS + s.token()); return self(); }
 
         /**
          * Sets inline-end (LTR: right) margin.
@@ -790,16 +791,16 @@ public class ResponsiveDiv extends Div {
          * @param s margin size token
          * @return this builder
          */
-        public B marginEnd(MarginSize s) { div.addClassName("me-" + s.token()); return self(); }
+        public B marginEnd(MarginSize s) { div.addClassName(CssClasses.CLASS_ME + s.token()); return self(); }
 
         /** Removes all margin → {@code .m-0}. */
-        public B marginNone()  { div.addClassName("m-0");      return self(); }
+        public B marginNone()  { div.addClassName(CssClasses.CLASS_M_0);      return self(); }
 
         /**
          * Centres this div horizontally inside its block container → {@code .mx-auto}
          * ({@code margin-inline: auto}). The div must have an explicit or max-width set.
          */
-        public B marginXAuto() { div.addClassName("mx-auto");  return self(); }
+        public B marginXAuto() { div.addClassName(CssClasses.CLASS_MX_AUTO);  return self(); }
 
         /** Uniform small margin (0.5 rem). */
         public B marginS()     { return margin(MarginSize.S); }
@@ -917,17 +918,17 @@ public class ResponsiveDiv extends Div {
     public enum Overflow {
 
         /** {@code overflow-auto} — scrollbars when needed */
-        AUTO("overflow-auto"),
+        AUTO(CssClasses.CLASS_OVERFLOW_AUTO),
         /** {@code overflow-hidden} — clip content */
-        HIDDEN("overflow-hidden"),
+        HIDDEN(CssClasses.CLASS_OVERFLOW_HIDDEN),
         /** {@code overflow-scroll} — always show scrollbars */
-        SCROLL("overflow-scroll"),
+        SCROLL(CssClasses.CLASS_OVERFLOW_SCROLL),
         /** {@code overflow-visible} — allow content to bleed out */
-        VISIBLE("overflow-visible"),
+        VISIBLE(CssClasses.CLASS_OVERFLOW_VISIBLE),
         /** {@code overflow-x-auto} — horizontal scroll only */
-        X_AUTO("overflow-x-auto"),
+        X_AUTO(CssClasses.CLASS_OVERFLOW_X_AUTO),
         /** {@code overflow-y-auto} — vertical scroll only */
-        Y_AUTO("overflow-y-auto");
+        Y_AUTO(CssClasses.CLASS_OVERFLOW_Y_AUTO);
 
         private final String cls;
 
@@ -964,27 +965,27 @@ public class ResponsiveDiv extends Div {
         // --- Column count per breakpoint ---
 
         public B mobile(int cols) {
-            div.addClassName("grid-cols-" + cols);
+            div.addClassName(CssClasses.CLASS_GRID_COLS + cols);
             return self();
         }
 
         public B tablet(int cols) {
-            div.addClassName(ViewMode.TABLET.toCssClass("grid-cols-" + cols));
+            div.addClassName(ViewMode.TABLET.toCssClass(CssClasses.CLASS_GRID_COLS + cols));
             return self();
         }
 
         public B desktop(int cols) {
-            div.addClassName(ViewMode.DESKTOP.toCssClass("grid-cols-" + cols));
+            div.addClassName(ViewMode.DESKTOP.toCssClass(CssClasses.CLASS_GRID_COLS + cols));
             return self();
         }
 
         public B largeDesktop(int cols) {
-            div.addClassName(ViewMode.LARGE_DESKTOP.toCssClass("grid-cols-" + cols));
+            div.addClassName(ViewMode.LARGE_DESKTOP.toCssClass(CssClasses.CLASS_GRID_COLS + cols));
             return self();
         }
 
         public B columns(ViewMode mode, int cols) {
-            div.addClassName(mode.toCssClass("grid-cols-" + cols));
+            div.addClassName(mode.toCssClass(CssClasses.CLASS_GRID_COLS + cols));
             return self();
         }
 
@@ -1013,41 +1014,41 @@ public class ResponsiveDiv extends Div {
         // --- Gap ---
 
         /** Uniform gap: {@code gap-xs} (0.25 rem). */
-        public B gapXS() { applyGap("gap-xs"); return self(); }
+        public B gapXS() { applyGap(CssClasses.CLASS_GAP_XS); return self(); }
         /** Uniform gap: {@code gap-s} (0.5 rem). */
-        public B gapS()  { applyGap("gap-s");  return self(); }
+        public B gapS()  { applyGap(CssClasses.CLASS_GAP_S);  return self(); }
         /** Uniform gap: {@code gap-m} (1 rem). Default. */
-        public B gapM()  { applyGap("gap-m");  return self(); }
+        public B gapM()  { applyGap(CssClasses.CLASS_GAP_M);  return self(); }
         /** Uniform gap: {@code gap-l} (1.5 rem). */
-        public B gapL()  { applyGap("gap-l");  return self(); }
+        public B gapL()  { applyGap(CssClasses.CLASS_GAP_L);  return self(); }
         /** Uniform gap: {@code gap-xl} (2.5 rem). */
-        public B gapXL() { applyGap("gap-xl"); return self(); }
+        public B gapXL() { applyGap(CssClasses.CLASS_GAP_XL); return self(); }
 
         /** Responsive gap override for a specific breakpoint → {@code {prefix}:gap-{token}}. */
         public B gap(ViewMode mode, GapSize size) {
-            div.addClassName(mode.toCssClass("gap-" + size.token()));
+            div.addClassName(mode.toCssClass(CssClasses.CLASS_GAP + size.token()));
             return self();
         }
 
         // --- Independent column / row gaps ---
 
         /** Column gap (x-axis): xs (0.25 rem). */
-        public B columnGapXS() { div.addClassName("gap-x-xs"); return self(); }
+        public B columnGapXS() { div.addClassName(CssClasses.CLASS_GAP_X_XS); return self(); }
         /** Column gap (x-axis): s (0.5 rem). */
-        public B columnGapS()  { div.addClassName("gap-x-s");  return self(); }
+        public B columnGapS()  { div.addClassName(CssClasses.CLASS_GAP_X_S);  return self(); }
         /** Column gap (x-axis): m (1 rem). */
-        public B columnGapM()  { div.addClassName("gap-x-m");  return self(); }
+        public B columnGapM()  { div.addClassName(CssClasses.CLASS_GAP_X_M);  return self(); }
         /** Column gap (x-axis): l (1.5 rem). */
-        public B columnGapL()  { div.addClassName("gap-x-l");  return self(); }
+        public B columnGapL()  { div.addClassName(CssClasses.CLASS_GAP_X_L);  return self(); }
 
         /** Row gap (y-axis): xs (0.25 rem). */
-        public B rowGapXS() { div.addClassName("gap-y-xs"); return self(); }
+        public B rowGapXS() { div.addClassName(CssClasses.CLASS_GAP_Y_XS); return self(); }
         /** Row gap (y-axis): s (0.5 rem). */
-        public B rowGapS()  { div.addClassName("gap-y-s");  return self(); }
+        public B rowGapS()  { div.addClassName(CssClasses.CLASS_GAP_Y_S);  return self(); }
         /** Row gap (y-axis): m (1 rem). */
-        public B rowGapM()  { div.addClassName("gap-y-m");  return self(); }
+        public B rowGapM()  { div.addClassName(CssClasses.CLASS_GAP_Y_M);  return self(); }
         /** Row gap (y-axis): l (1.5 rem). */
-        public B rowGapL()  { div.addClassName("gap-y-l");  return self(); }
+        public B rowGapL()  { div.addClassName(CssClasses.CLASS_GAP_Y_L);  return self(); }
 
         // --- Grid extras ---
 
@@ -1055,13 +1056,13 @@ public class ResponsiveDiv extends Div {
          * Centers all grid children both axes → {@code .place-center}
          * ({@code place-items: center}).
          */
-        public B placeCenter() { div.addClassName("place-center");     return self(); }
+        public B placeCenter() { div.addClassName(CssClasses.CLASS_PLACE_CENTER);     return self(); }
 
         /**
          * Enables dense auto-placement so grid fills blank cells → {@code .grid-flow-dense}.
          * Useful for masonry-style card grids.
          */
-        public B dense()       { div.addClassName("grid-flow-dense");  return self(); }
+        public B dense()       { div.addClassName(CssClasses.CLASS_GRID_FLOW_DENSE);  return self(); }
 
         // --- Scoped breakpoint blocks ---
 
@@ -1102,8 +1103,8 @@ public class ResponsiveDiv extends Div {
     public static final class FluidBuilder extends BaseBuilder<FluidBuilder, ResponsiveDiv> {
 
         private FluidBuilder() {
-            div.addClassName("fluid");
-            applyGap("gap-m");
+            div.addClassName(CssClasses.CLASS_FLUID);
+            applyGap(CssClasses.CLASS_GAP_M);
         }
 
         /** Minimum child width in pixels before wrapping (default 180). */
@@ -1112,16 +1113,16 @@ public class ResponsiveDiv extends Div {
             return this;
         }
 
-        public FluidBuilder gapXS() { applyGap("gap-xs"); return this; }
-        public FluidBuilder gapS()  { applyGap("gap-s");  return this; }
-        public FluidBuilder gapM()  { applyGap("gap-m");  return this; }
-        public FluidBuilder gapL()  { applyGap("gap-l");  return this; }
-        public FluidBuilder gapXL() { applyGap("gap-xl"); return this; }
+        public FluidBuilder gapXS() { applyGap(CssClasses.CLASS_GAP_XS); return this; }
+        public FluidBuilder gapS()  { applyGap(CssClasses.CLASS_GAP_S);  return this; }
+        public FluidBuilder gapM()  { applyGap(CssClasses.CLASS_GAP_M);  return this; }
+        public FluidBuilder gapL()  { applyGap(CssClasses.CLASS_GAP_L);  return this; }
+        public FluidBuilder gapXL() { applyGap(CssClasses.CLASS_GAP_XL); return this; }
 
         /** Adds children that always take a full row. */
         public FluidBuilder wide(Component... components) {
             for (Component c : components) {
-                c.addClassName("fluid-wide");
+                c.addClassName(CssClasses.CLASS_FLUID_WIDE);
                 div.add(c);
             }
             return this;
@@ -1130,7 +1131,7 @@ public class ResponsiveDiv extends Div {
         /** Adds children that take a full row below {@code mode} and flow as normal items from it upwards. */
         public FluidBuilder wideBelow(ViewMode mode, Component... components) {
             for (Component c : components) {
-                c.addClassNames("fluid-wide", mode.toCssClass("fluid-auto"));
+                c.addClassNames(CssClasses.CLASS_FLUID_WIDE, mode.toCssClass(CssClasses.CLASS_FLUID_AUTO));
                 div.add(c);
             }
             return this;
@@ -1144,8 +1145,8 @@ public class ResponsiveDiv extends Div {
     public static final class GridBuilder extends AbstractGridBuilder<GridBuilder, ResponsiveDiv> {
 
         private GridBuilder() {
-            div.addClassName("grid");
-            applyGap("gap-m");
+            div.addClassName(CssClasses.CLASS_GRID);
+            applyGap(CssClasses.CLASS_GAP_M);
         }
     }
 
@@ -1168,8 +1169,8 @@ public class ResponsiveDiv extends Div {
 
         private GridConfigurator(Div existing) {
             super(existing);
-            div.addClassName("grid");
-            applyGap("gap-m");
+            div.addClassName(CssClasses.CLASS_GRID);
+            applyGap(CssClasses.CLASS_GAP_M);
         }
     }
 
@@ -1272,30 +1273,30 @@ public class ResponsiveDiv extends Div {
         // --- Columns ---
 
         /** Sets the number of grid columns at this breakpoint. */
-        public GridScopeBuilder<P> gridCols(int n) { css("grid-cols-" + n);  return this; }
+        public GridScopeBuilder<P> gridCols(int n) { css(CssClasses.CLASS_GRID_COLS + n);  return this; }
 
         // --- Gap ---
 
-        public GridScopeBuilder<P> gapXS() { css("gap-xs"); return this; }
-        public GridScopeBuilder<P> gapS()  { css("gap-s");  return this; }
-        public GridScopeBuilder<P> gapM()  { css("gap-m");  return this; }
-        public GridScopeBuilder<P> gapL()  { css("gap-l");  return this; }
-        public GridScopeBuilder<P> gapXL() { css("gap-xl"); return this; }
+        public GridScopeBuilder<P> gapXS() { css(CssClasses.CLASS_GAP_XS); return this; }
+        public GridScopeBuilder<P> gapS()  { css(CssClasses.CLASS_GAP_S);  return this; }
+        public GridScopeBuilder<P> gapM()  { css(CssClasses.CLASS_GAP_M);  return this; }
+        public GridScopeBuilder<P> gapL()  { css(CssClasses.CLASS_GAP_L);  return this; }
+        public GridScopeBuilder<P> gapXL() { css(CssClasses.CLASS_GAP_XL); return this; }
 
         // --- Visibility ---
 
-        public GridScopeBuilder<P> hide() { css("hidden"); return this; }
-        public GridScopeBuilder<P> show() { css("block");  return this; }
+        public GridScopeBuilder<P> hide() { css(CssClasses.CLASS_HIDDEN); return this; }
+        public GridScopeBuilder<P> show() { css(CssClasses.CLASS_BLOCK);  return this; }
 
         // --- Margin ---
 
-        public GridScopeBuilder<P> marginNone()  { css("m-0");     return this; }
-        public GridScopeBuilder<P> marginXAuto() { css("mx-auto"); return this; }
-        public GridScopeBuilder<P> marginM()     { css("m-m");     return this; }
-        public GridScopeBuilder<P> marginL()     { css("m-l");     return this; }
-        public GridScopeBuilder<P> marginYM()    { css("my-m");    return this; }
-        public GridScopeBuilder<P> marginTopM()  { css("mt-m");    return this; }
-        public GridScopeBuilder<P> marginBotM()  { css("mb-m");    return this; }
+        public GridScopeBuilder<P> marginNone()  { css(CssClasses.CLASS_M_0);     return this; }
+        public GridScopeBuilder<P> marginXAuto() { css(CssClasses.CLASS_MX_AUTO); return this; }
+        public GridScopeBuilder<P> marginM()     { css(CssClasses.CLASS_M_M);     return this; }
+        public GridScopeBuilder<P> marginL()     { css(CssClasses.CLASS_M_L);     return this; }
+        public GridScopeBuilder<P> marginYM()    { css(CssClasses.CLASS_MY_M);    return this; }
+        public GridScopeBuilder<P> marginTopM()  { css(CssClasses.CLASS_MT_M);    return this; }
+        public GridScopeBuilder<P> marginBotM()  { css(CssClasses.CLASS_MB_M);    return this; }
 
         /** Returns to the parent grid builder / configurator. */
         public P end() { return parent; }
@@ -1328,70 +1329,70 @@ public class ResponsiveDiv extends Div {
 
         // --- Base (no-prefix) flex direction ---
 
-        public B column()  { div.addClassName("flex-col");    return self(); }
-        public B row()     { div.addClassName("flex-row");    return self(); }
-        public B wrap()    { div.addClassName("flex-wrap");   return self(); }
-        public B noWrap()  { div.addClassName("flex-nowrap"); return self(); }
+        public B column()  { div.addClassName(CssClasses.CLASS_FLEX_COL);    return self(); }
+        public B row()     { div.addClassName(CssClasses.CLASS_FLEX_ROW);    return self(); }
+        public B wrap()    { div.addClassName(CssClasses.CLASS_FLEX_WRAP);   return self(); }
+        public B noWrap()  { div.addClassName(CssClasses.CLASS_FLEX_NOWRAP); return self(); }
 
         /**
          * Switches the container to {@code inline-flex} instead of {@code flex}.
          * Useful for inline widgets (tag groups, badge rows).
          */
         public B inlineFlex() {
-            div.removeClassName("flex");
-            div.addClassName("inline-flex");
+            div.removeClassName(CssClasses.CLASS_FLEX);
+            div.addClassName(CssClasses.CLASS_INLINE_FLEX);
             return self();
         }
 
         // --- Base gap ---
 
-        public B gapXS()  { applyGap("gap-xs"); return self(); }
-        public B gapS()   { applyGap("gap-s");  return self(); }
-        public B gapM()   { applyGap("gap-m");  return self(); }
-        public B gapL()   { applyGap("gap-l");  return self(); }
-        public B gapXL()  { applyGap("gap-xl"); return self(); }
+        public B gapXS()  { applyGap(CssClasses.CLASS_GAP_XS); return self(); }
+        public B gapS()   { applyGap(CssClasses.CLASS_GAP_S);  return self(); }
+        public B gapM()   { applyGap(CssClasses.CLASS_GAP_M);  return self(); }
+        public B gapL()   { applyGap(CssClasses.CLASS_GAP_L);  return self(); }
+        public B gapXL()  { applyGap(CssClasses.CLASS_GAP_XL); return self(); }
 
         public B gap(ViewMode mode, GapSize size) {
-            div.addClassName(mode.toCssClass("gap-" + size.token()));
+            div.addClassName(mode.toCssClass(CssClasses.CLASS_GAP + size.token()));
             return self();
         }
 
         // --- Independent column / row gaps ---
 
         /** Column gap (x-axis): xs (0.25 rem). */
-        public B columnGapXS() { div.addClassName("gap-x-xs"); return self(); }
+        public B columnGapXS() { div.addClassName(CssClasses.CLASS_GAP_X_XS); return self(); }
         /** Column gap (x-axis): s (0.5 rem). */
-        public B columnGapS()  { div.addClassName("gap-x-s");  return self(); }
+        public B columnGapS()  { div.addClassName(CssClasses.CLASS_GAP_X_S);  return self(); }
         /** Column gap (x-axis): m (1 rem). */
-        public B columnGapM()  { div.addClassName("gap-x-m");  return self(); }
+        public B columnGapM()  { div.addClassName(CssClasses.CLASS_GAP_X_M);  return self(); }
         /** Column gap (x-axis): l (1.5 rem). */
-        public B columnGapL()  { div.addClassName("gap-x-l");  return self(); }
+        public B columnGapL()  { div.addClassName(CssClasses.CLASS_GAP_X_L);  return self(); }
 
         /** Row gap (y-axis): xs (0.25 rem). */
-        public B rowGapXS() { div.addClassName("gap-y-xs"); return self(); }
+        public B rowGapXS() { div.addClassName(CssClasses.CLASS_GAP_Y_XS); return self(); }
         /** Row gap (y-axis): s (0.5 rem). */
-        public B rowGapS()  { div.addClassName("gap-y-s");  return self(); }
+        public B rowGapS()  { div.addClassName(CssClasses.CLASS_GAP_Y_S);  return self(); }
         /** Row gap (y-axis): m (1 rem). */
-        public B rowGapM()  { div.addClassName("gap-y-m");  return self(); }
+        public B rowGapM()  { div.addClassName(CssClasses.CLASS_GAP_Y_M);  return self(); }
         /** Row gap (y-axis): l (1.5 rem). */
-        public B rowGapL()  { div.addClassName("gap-y-l");  return self(); }
+        public B rowGapL()  { div.addClassName(CssClasses.CLASS_GAP_Y_L);  return self(); }
 
         // --- Base align ---
 
-        public B alignCenter()   { div.addClassName("items-center");   return self(); }
-        public B alignStart()    { div.addClassName("items-start");    return self(); }
-        public B alignEnd()      { div.addClassName("items-end");      return self(); }
-        public B alignStretch()  { div.addClassName("items-stretch");  return self(); }
-        public B alignBaseline() { div.addClassName("items-baseline"); return self(); }
+        public B alignCenter()   { div.addClassName(CssClasses.CLASS_ITEMS_CENTER);   return self(); }
+        public B alignStart()    { div.addClassName(CssClasses.CLASS_ITEMS_START);    return self(); }
+        public B alignEnd()      { div.addClassName(CssClasses.CLASS_ITEMS_END);      return self(); }
+        public B alignStretch()  { div.addClassName(CssClasses.CLASS_ITEMS_STRETCH);  return self(); }
+        public B alignBaseline() { div.addClassName(CssClasses.CLASS_ITEMS_BASELINE); return self(); }
 
         // --- Base justify ---
 
-        public B justifyBetween() { div.addClassName("justify-between"); return self(); }
-        public B justifyCenter()  { div.addClassName("justify-center");  return self(); }
-        public B justifyEnd()     { div.addClassName("justify-end");     return self(); }
-        public B justifyStart()   { div.addClassName("justify-start");   return self(); }
-        public B justifyAround()  { div.addClassName("justify-around");  return self(); }
-        public B justifyEvenly()  { div.addClassName("justify-evenly");  return self(); }
+        public B justifyBetween() { div.addClassName(CssClasses.CLASS_JUSTIFY_BETWEEN); return self(); }
+        public B justifyCenter()  { div.addClassName(CssClasses.CLASS_JUSTIFY_CENTER);  return self(); }
+        public B justifyEnd()     { div.addClassName(CssClasses.CLASS_JUSTIFY_END);     return self(); }
+        public B justifyStart()   { div.addClassName(CssClasses.CLASS_JUSTIFY_START);   return self(); }
+        public B justifyAround()  { div.addClassName(CssClasses.CLASS_JUSTIFY_AROUND);  return self(); }
+        public B justifyEvenly()  { div.addClassName(CssClasses.CLASS_JUSTIFY_EVENLY);  return self(); }
 
         // --- Scoped breakpoint blocks ---
 
@@ -1409,8 +1410,8 @@ public class ResponsiveDiv extends Div {
     public static final class FlexBuilder extends AbstractFlexBuilder<FlexBuilder, ResponsiveDiv> {
 
         private FlexBuilder() {
-            div.addClassName("flex");
-            applyGap("gap-m");
+            div.addClassName(CssClasses.CLASS_FLEX);
+            applyGap(CssClasses.CLASS_GAP_M);
         }
     }
 
@@ -1434,8 +1435,8 @@ public class ResponsiveDiv extends Div {
 
         private FlexConfigurator(Div existing) {
             super(existing);
-            div.addClassName("flex");
-            applyGap("gap-m");
+            div.addClassName(CssClasses.CLASS_FLEX);
+            applyGap(CssClasses.CLASS_GAP_M);
         }
     }
 
@@ -1467,87 +1468,87 @@ public class ResponsiveDiv extends Div {
 
         // --- Direction ---
 
-        public FlexScopeBuilder<P> column()  { css("flex-col");    return this; }
-        public FlexScopeBuilder<P> row()     { css("flex-row");    return this; }
-        public FlexScopeBuilder<P> wrap()    { css("flex-wrap");   return this; }
-        public FlexScopeBuilder<P> noWrap()  { css("flex-nowrap"); return this; }
+        public FlexScopeBuilder<P> column()  { css(CssClasses.CLASS_FLEX_COL);    return this; }
+        public FlexScopeBuilder<P> row()     { css(CssClasses.CLASS_FLEX_ROW);    return this; }
+        public FlexScopeBuilder<P> wrap()    { css(CssClasses.CLASS_FLEX_WRAP);   return this; }
+        public FlexScopeBuilder<P> noWrap()  { css(CssClasses.CLASS_FLEX_NOWRAP); return this; }
 
         // --- Gap ---
 
-        public FlexScopeBuilder<P> gapXS()  { css("gap-xs"); return this; }
-        public FlexScopeBuilder<P> gapS()   { css("gap-s");  return this; }
-        public FlexScopeBuilder<P> gapM()   { css("gap-m");  return this; }
-        public FlexScopeBuilder<P> gapL()   { css("gap-l");  return this; }
-        public FlexScopeBuilder<P> gapXL()  { css("gap-xl"); return this; }
+        public FlexScopeBuilder<P> gapXS()  { css(CssClasses.CLASS_GAP_XS); return this; }
+        public FlexScopeBuilder<P> gapS()   { css(CssClasses.CLASS_GAP_S);  return this; }
+        public FlexScopeBuilder<P> gapM()   { css(CssClasses.CLASS_GAP_M);  return this; }
+        public FlexScopeBuilder<P> gapL()   { css(CssClasses.CLASS_GAP_L);  return this; }
+        public FlexScopeBuilder<P> gapXL()  { css(CssClasses.CLASS_GAP_XL); return this; }
 
         // --- Align items ---
 
-        public FlexScopeBuilder<P> alignCenter()   { css("items-center");   return this; }
-        public FlexScopeBuilder<P> alignStart()    { css("items-start");    return this; }
-        public FlexScopeBuilder<P> alignEnd()      { css("items-end");      return this; }
-        public FlexScopeBuilder<P> alignStretch()  { css("items-stretch");  return this; }
-        public FlexScopeBuilder<P> alignBaseline() { css("items-baseline"); return this; }
+        public FlexScopeBuilder<P> alignCenter()   { css(CssClasses.CLASS_ITEMS_CENTER);   return this; }
+        public FlexScopeBuilder<P> alignStart()    { css(CssClasses.CLASS_ITEMS_START);    return this; }
+        public FlexScopeBuilder<P> alignEnd()      { css(CssClasses.CLASS_ITEMS_END);      return this; }
+        public FlexScopeBuilder<P> alignStretch()  { css(CssClasses.CLASS_ITEMS_STRETCH);  return this; }
+        public FlexScopeBuilder<P> alignBaseline() { css(CssClasses.CLASS_ITEMS_BASELINE); return this; }
 
         // --- Justify content ---
 
-        public FlexScopeBuilder<P> justifyBetween() { css("justify-between"); return this; }
-        public FlexScopeBuilder<P> justifyCenter()  { css("justify-center");  return this; }
-        public FlexScopeBuilder<P> justifyEnd()     { css("justify-end");     return this; }
-        public FlexScopeBuilder<P> justifyStart()   { css("justify-start");   return this; }
-        public FlexScopeBuilder<P> justifyAround()  { css("justify-around");  return this; }
-        public FlexScopeBuilder<P> justifyEvenly()  { css("justify-evenly");  return this; }
+        public FlexScopeBuilder<P> justifyBetween() { css(CssClasses.CLASS_JUSTIFY_BETWEEN); return this; }
+        public FlexScopeBuilder<P> justifyCenter()  { css(CssClasses.CLASS_JUSTIFY_CENTER);  return this; }
+        public FlexScopeBuilder<P> justifyEnd()     { css(CssClasses.CLASS_JUSTIFY_END);     return this; }
+        public FlexScopeBuilder<P> justifyStart()   { css(CssClasses.CLASS_JUSTIFY_START);   return this; }
+        public FlexScopeBuilder<P> justifyAround()  { css(CssClasses.CLASS_JUSTIFY_AROUND);  return this; }
+        public FlexScopeBuilder<P> justifyEvenly()  { css(CssClasses.CLASS_JUSTIFY_EVENLY);  return this; }
 
         // --- Align self (this div is a flex/grid child) ---
 
-        public FlexScopeBuilder<P> selfCenter()  { css("self-center");  return this; }
-        public FlexScopeBuilder<P> selfStart()   { css("self-start");   return this; }
-        public FlexScopeBuilder<P> selfEnd()     { css("self-end");     return this; }
-        public FlexScopeBuilder<P> selfStretch() { css("self-stretch"); return this; }
+        public FlexScopeBuilder<P> selfCenter()  { css(CssClasses.CLASS_SELF_CENTER);  return this; }
+        public FlexScopeBuilder<P> selfStart()   { css(CssClasses.CLASS_SELF_START);   return this; }
+        public FlexScopeBuilder<P> selfEnd()     { css(CssClasses.CLASS_SELF_END);     return this; }
+        public FlexScopeBuilder<P> selfStretch() { css(CssClasses.CLASS_SELF_STRETCH); return this; }
 
         // --- Sizing ---
 
         /** Forces {@code width: 100%} at this breakpoint → {@code {prefix}:w-full}. */
-        public FlexScopeBuilder<P> fullWidth() { css("w-full"); return this; }
+        public FlexScopeBuilder<P> fullWidth() { css(CssClasses.CLASS_W_FULL); return this; }
 
         /** Forces {@code height: 100%} at this breakpoint → {@code {prefix}:h-full}. */
-        public FlexScopeBuilder<P> fullHeight() { css("h-full"); return this; }
+        public FlexScopeBuilder<P> fullHeight() { css(CssClasses.CLASS_H_FULL); return this; }
 
         // --- Padding ---
 
-        public FlexScopeBuilder<P> padS() { css("p-s"); return this; }
-        public FlexScopeBuilder<P> padM() { css("p-m"); return this; }
-        public FlexScopeBuilder<P> padL() { css("p-l"); return this; }
+        public FlexScopeBuilder<P> padS() { css(CssClasses.CLASS_P_S); return this; }
+        public FlexScopeBuilder<P> padM() { css(CssClasses.CLASS_P_M); return this; }
+        public FlexScopeBuilder<P> padL() { css(CssClasses.CLASS_P_L); return this; }
 
         // --- Text alignment ---
 
-        public FlexScopeBuilder<P> textLeft()   { css("text-left");   return this; }
-        public FlexScopeBuilder<P> textCenter() { css("text-center"); return this; }
-        public FlexScopeBuilder<P> textRight()  { css("text-right");  return this; }
+        public FlexScopeBuilder<P> textLeft()   { css(CssClasses.CLASS_TEXT_LEFT);   return this; }
+        public FlexScopeBuilder<P> textCenter() { css(CssClasses.CLASS_TEXT_CENTER); return this; }
+        public FlexScopeBuilder<P> textRight()  { css(CssClasses.CLASS_TEXT_RIGHT);  return this; }
 
         // --- Overflow ---
 
-        public FlexScopeBuilder<P> overflowHidden() { css("overflow-hidden"); return this; }
+        public FlexScopeBuilder<P> overflowHidden() { css(CssClasses.CLASS_OVERFLOW_HIDDEN); return this; }
 
         // --- Margin ---
 
-        public FlexScopeBuilder<P> marginNone()   { css("m-0");      return this; }
-        public FlexScopeBuilder<P> marginXAuto()  { css("mx-auto");  return this; }
-        public FlexScopeBuilder<P> marginS()      { css("m-s");      return this; }
-        public FlexScopeBuilder<P> marginM()      { css("m-m");      return this; }
-        public FlexScopeBuilder<P> marginL()      { css("m-l");      return this; }
-        public FlexScopeBuilder<P> marginXS()     { css("mx-s");     return this; }
-        public FlexScopeBuilder<P> marginXM()     { css("mx-m");     return this; }
-        public FlexScopeBuilder<P> marginYS()     { css("my-s");     return this; }
-        public FlexScopeBuilder<P> marginYM()     { css("my-m");     return this; }
-        public FlexScopeBuilder<P> marginTopS()   { css("mt-s");     return this; }
-        public FlexScopeBuilder<P> marginTopM()   { css("mt-m");     return this; }
-        public FlexScopeBuilder<P> marginBotS()   { css("mb-s");     return this; }
-        public FlexScopeBuilder<P> marginBotM()   { css("mb-m");     return this; }
+        public FlexScopeBuilder<P> marginNone()   { css(CssClasses.CLASS_M_0);      return this; }
+        public FlexScopeBuilder<P> marginXAuto()  { css(CssClasses.CLASS_MX_AUTO);  return this; }
+        public FlexScopeBuilder<P> marginS()      { css(CssClasses.CLASS_M_S);      return this; }
+        public FlexScopeBuilder<P> marginM()      { css(CssClasses.CLASS_M_M);      return this; }
+        public FlexScopeBuilder<P> marginL()      { css(CssClasses.CLASS_M_L);      return this; }
+        public FlexScopeBuilder<P> marginXS()     { css(CssClasses.CLASS_MX_S);     return this; }
+        public FlexScopeBuilder<P> marginXM()     { css(CssClasses.CLASS_MX_M);     return this; }
+        public FlexScopeBuilder<P> marginYS()     { css(CssClasses.CLASS_MY_S);     return this; }
+        public FlexScopeBuilder<P> marginYM()     { css(CssClasses.CLASS_MY_M);     return this; }
+        public FlexScopeBuilder<P> marginTopS()   { css(CssClasses.CLASS_MT_S);     return this; }
+        public FlexScopeBuilder<P> marginTopM()   { css(CssClasses.CLASS_MT_M);     return this; }
+        public FlexScopeBuilder<P> marginBotS()   { css(CssClasses.CLASS_MB_S);     return this; }
+        public FlexScopeBuilder<P> marginBotM()   { css(CssClasses.CLASS_MB_M);     return this; }
 
         // --- Visibility ---
 
-        public FlexScopeBuilder<P> hide() { css("hidden"); return this; }
-        public FlexScopeBuilder<P> show() { css("block");  return this; }
+        public FlexScopeBuilder<P> hide() { css(CssClasses.CLASS_HIDDEN); return this; }
+        public FlexScopeBuilder<P> show() { css(CssClasses.CLASS_BLOCK);  return this; }
 
         /** Returns to the parent flex builder / configurator. */
         public P end() { return parent; }

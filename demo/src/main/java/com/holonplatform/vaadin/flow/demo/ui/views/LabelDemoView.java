@@ -1,12 +1,14 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -17,7 +19,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class LabelDemoView extends Div {
 
     public LabelDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Label");
 
@@ -53,9 +55,8 @@ public class LabelDemoView extends Div {
         var h5 = LabelBuilder.h5().text("Heading 5").build();
         var h6 = LabelBuilder.h6().text("Heading 6").build();
 
-        var layout = new VerticalLayout(h1, h2, h3, h4, h5, h6);
-        layout.setSpacing(false);
-        layout.setPadding(false);
+        var layout = LayoutBuilder.create(h1, h2, h3, h4, h5, h6).vertical()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         return new DemoExample("Heading Labels (H1–H6)", layout, """
                 LabelBuilder.h1().text("Heading 1").build();
@@ -75,9 +76,8 @@ public class LabelDemoView extends Div {
                 .text("This is a Div label, a generic block-level text element.")
                 .build();
 
-        var layout = new VerticalLayout(p, div);
-        layout.setSpacing(true);
-        layout.setPadding(false);
+        var layout = LayoutBuilder.create(p, div).vertical().gap(Gap.MEDIUM)
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         return new DemoExample("Paragraph & Div Labels", layout, """
                 LabelBuilder.paragraph()

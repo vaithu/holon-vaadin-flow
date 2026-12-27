@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.Layout;
+
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
@@ -73,7 +76,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
         layout = buildLayout(viewMode);
 
         Components.configure(this)
-                .styleName("customer-master-detail-material")
+                .styleName(CssClasses.CLASS_CUSTOMER_MASTER_DETAIL_MATERIAL)
                 .fullHeight()
                 .add(layout);
     }
@@ -411,7 +414,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
     }
 
     private static Div blockRow(Component... blocks) {
-        RowBuilder row = RowBuilder.create().styleName("gap-m");
+        RowBuilder row = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M);
         for (Component block : blocks) {
             row.add(ColumnBuilder.create()
                     .span(ColSpan.COL_12)
@@ -550,7 +553,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
 
     static DetailList<Product, OrderRow> ordersList(CustomerDetailService service) {
         return Components.<Product, OrderRow>detailList("Open orders", OrderRow.class,
-                        product -> service.findOpenOrders(product).stream()
+                        product -> service.fetchOrders(product.getId(), 0, Integer.MAX_VALUE)
                                 .map(row -> new OrderRow(row.order(), row.date(), row.status(), row.amount()))
                                 .toList())
                 .emptyState("No open orders.", "This customer has no open orders.")
@@ -563,7 +566,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
 
     static DetailList<Product, InvoiceRow> invoicesList(CustomerDetailService service) {
         return Components.<Product, InvoiceRow>detailList("Invoices", InvoiceRow.class,
-                        product -> service.findInvoices(product).stream()
+                        product -> service.fetchInvoices(product.getId(), 0, Integer.MAX_VALUE)
                                 .map(row -> new InvoiceRow(row.invoice(), row.dueDate(), row.status(), row.balance()))
                                 .toList())
                 .emptyState("No invoices.", "This customer has no invoices.")
@@ -576,7 +579,7 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
 
     static DetailList<Product, FileRow> filesList(CustomerDetailService service) {
         return Components.<Product, FileRow>detailList("Files", FileRow.class,
-                        product -> service.findFiles(product).stream()
+                        product -> service.fetchFiles(product.getId(), 0, Integer.MAX_VALUE)
                                 .map(row -> new FileRow(row.file(), row.type(), row.uploaded(), row.size()))
                                 .toList())
                 .emptyState("No files uploaded.", "Upload a file to keep customer documents together.")
@@ -604,7 +607,8 @@ public class CustomerMasterDetailMaterialView extends Div implements BeforeEnter
 
         @Override
         public void onItemSelected(Product product) {
-            List<CustomerDetailService.Activity> entries = service.findActivity(product);
+            List<CustomerDetailService.Activity> entries =
+                    service.fetchActivity(product.getId(), 0, Integer.MAX_VALUE).toList();
             timeline.setItems(entries.stream()
                     .map(entry -> {
                         AuditEntry audit = new AuditEntry(entry.id(), entry.time(),

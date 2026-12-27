@@ -48,18 +48,24 @@ class SessionMemoryEstimatorTest {
 	@Test
 	void measuresSampledSessionsUnderTheirLock() throws Exception {
 		settings.setSampleSize(10);
+		settings.setComponentCountsEnabled(true);
+		SessionMemoryEstimator componentEstimator = new SessionMemoryEstimator(tracker, settings, Set::of, meters);
 		vaadin.open(session(new ReentrantLock(), 10));
 		vaadin.open(session(new ReentrantLock(), 500));
 
-		estimator.sampleOnce();
+		componentEstimator.sampleOnce();
 
 		assertThat(meters.get("vaadin.session.memory.serialized").summary().count()).isEqualTo(2);
 		assertThat(meters.get("vaadin.session.memory.serialized").summary().max()).isGreaterThan(10_000);
 		assertThat(meters.get("vaadin.session.memory.samples").tag("result", "measured").counter().count())
 				.isEqualTo(2);
+		assertThat(meters.get("loadtest.vaadin.ui.component.count").summary().count()).isEqualTo(2);
+		assertThat(meters.get("loadtest.vaadin.ui.component.count").summary().max()).isEqualTo(501);
+		assertThat(meters.get("loadtest.vaadin.ui.component.count.max").gauge().value()).isEqualTo(501);
 		@SuppressWarnings("unchecked")
-		Map<String, Object> evidence = (Map<String, Object>) estimator.evidence();
+		Map<String, Object> evidence = (Map<String, Object>) componentEstimator.evidence();
 		assertThat(evidence.get("serializedMeanBytes")).isNotNull();
+		assertThat(evidence).containsEntry("componentCountSamples", 2L).containsEntry("componentCountMax", 501L);
 		assertThat((String) evidence.get("method")).startsWith("estimate");
 	}
 

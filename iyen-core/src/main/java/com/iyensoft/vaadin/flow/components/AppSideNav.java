@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Objects;
 
 import com.holonplatform.core.i18n.Localizable;
@@ -44,7 +45,7 @@ public class AppSideNav extends Component implements HasStyle {
      */
     public AppSideNav(SideNavModel model) {
         StyleSheetSupport.require(this, "menu.css");
-        addClassName("sidenav-host");
+        addClassName(CssClasses.CLASS_SIDENAV_HOST);
         getElement().setProperty("model", Objects.requireNonNull(model, "model must not be null").json());
         getElement().setProperty("navLabel", LocalizationProvider.localize("Main navigation", "app_side_nav.aria_label"));
         getElement().setProperty("collapseLabel",

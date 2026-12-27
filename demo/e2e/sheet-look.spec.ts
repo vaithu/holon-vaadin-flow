@@ -7,6 +7,16 @@ const sheetCss = readFileSync(resolve(sheetResources, 'resources', 'META-INF', '
 const sheetSource = readFileSync(resolve(sheetResources, 'java', 'com', 'iyensoft', 'vaadin', 'flow',
   'components', 'Sheet.java'), 'utf8');
 const resizeScript = sheetSource.match(/JS_ENABLE_RESIZE = """([\s\S]*?)""";/)![1];
+const sheetPlatforms = [
+  {
+    name: 'ios',
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+  },
+  {
+    name: 'android',
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+  },
+] as const;
 
 for (const side of ['left', 'right']) {
   test(`sheet sizing: ${side} supports viewport width, dragging and resize bounds`, async ({ page }) => {
@@ -67,6 +77,41 @@ const openPriceSheet = async (page: Page) => {
   await expect(sheet).toHaveCount(1);
   return sheet;
 };
+
+for (const platform of sheetPlatforms) {
+  test.describe(`RFQ edit sheet scrolls as one panel, ${platform.name}`, () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent: platform.userAgent,
+    });
+
+    for (const [width, height] of [[390, 844], [320, 640]] as const) {
+      test(`${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/rfq-detail?id=1');
+        await page.getByRole('button', { name: 'Edit', exact: true }).click();
+
+        const sheet = page.locator('.sheet--open');
+        const panel = sheet.locator('.sheet__panel');
+        const header = sheet.locator('.sheet__header');
+        const content = sheet.locator('.sheet__content');
+        const footer = sheet.locator('.sheet__footer');
+        await expect(sheet).toHaveCount(1);
+        await expect.poll(() => panel.evaluate(element =>
+          element.scrollHeight > element.clientHeight)).toBe(true);
+        await expect(panel).toHaveCSS('overflow-y', 'auto');
+        await expect(content).toHaveCSS('overflow-y', 'visible');
+        await expect(header).toHaveCSS('position', 'static');
+        await expect(footer).toHaveCSS('position', 'static');
+
+        await panel.evaluate(element => element.scrollTo(0, element.scrollHeight));
+        await expect.poll(() => panel.evaluate(element => element.scrollTop > 0)).toBe(true);
+      });
+    }
+  });
+}
 
 const panelColors = (sheet: ReturnType<Page['locator']>) => sheet.evaluate(el => {
   const probe = document.createElement('div');

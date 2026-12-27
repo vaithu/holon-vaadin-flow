@@ -1,12 +1,14 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum AlignSelf {
-    AUTO("self-auto"),
-    BASELINE("self-baseline"),
-    CENTER("self-center"),
-    END("self-end"),
-    START("self-start"),
-    STRETCH("self-stretch");
+    AUTO(CssClasses.CLASS_SELF_AUTO),
+    BASELINE(CssClasses.CLASS_SELF_BASELINE),
+    CENTER(CssClasses.CLASS_SELF_CENTER),
+    END(CssClasses.CLASS_SELF_END),
+    START(CssClasses.CLASS_SELF_START),
+    STRETCH(CssClasses.CLASS_SELF_STRETCH);
 
     private final String className;
 

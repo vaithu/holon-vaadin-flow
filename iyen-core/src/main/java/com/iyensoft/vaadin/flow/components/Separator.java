@@ -15,10 +15,11 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorBuilder;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorConfigurator;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 
@@ -92,11 +93,11 @@ public class Separator extends Div {
      */
     public enum Thickness {
         /** 1 px  the default. */
-        THIN("separator--thickness-thin"),
+        THIN(CssClasses.CLASS_SEPARATOR_THICKNESS_THIN),
         /** 2 px. */
-        MEDIUM("separator--thickness-medium"),
+        MEDIUM(CssClasses.CLASS_SEPARATOR_THICKNESS_MEDIUM),
         /** 4 px. */
-        THICK("separator--thickness-thick");
+        THICK(CssClasses.CLASS_SEPARATOR_THICKNESS_THICK);
 
         private final String cssClass;
 
@@ -115,9 +116,9 @@ public class Separator extends Div {
      */
     public enum Orientation {
         /** A horizontal rule spanning the full width of its container. */
-        HORIZONTAL("horizontal", "separator--horizontal"),
+        HORIZONTAL("horizontal", CssClasses.CLASS_SEPARATOR_HORIZONTAL),
         /** A vertical rule spanning the full height of its container. */
-        VERTICAL("vertical", "separator--vertical");
+        VERTICAL("vertical", CssClasses.CLASS_SEPARATOR_VERTICAL);
 
         private final String ariaValue;
         private final String cssClass;
@@ -155,7 +156,7 @@ public class Separator extends Div {
      * Creates a meaningful horizontal separator with default settings.
      */
     public Separator() {
-        addClassName("separator");
+        addClassName(CssClasses.CLASS_SEPARATOR);
         applyOrientation(Orientation.HORIZONTAL);
         applyDecorativeFlag(false);
     }
@@ -305,11 +306,11 @@ public class Separator extends Div {
         if (decorative) {
             getElement().setAttribute("role", "none");
             getElement().setAttribute("aria-hidden", "true");
-            addClassName("separator--decorative");
+            addClassName(CssClasses.CLASS_SEPARATOR_DECORATIVE);
         } else {
             getElement().setAttribute("role", "separator");
             getElement().removeAttribute("aria-hidden");
-            removeClassName("separator--decorative");
+            removeClassName(CssClasses.CLASS_SEPARATOR_DECORATIVE);
         }
     }
 

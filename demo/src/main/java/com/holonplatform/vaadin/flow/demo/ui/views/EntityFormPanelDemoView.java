@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.beans.Identifier;
 import com.holonplatform.core.beans.Sequence;
@@ -304,7 +305,7 @@ public class EntityFormPanelDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public EntityFormPanelDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         Responsive.configure(this)
                 .margin(ResponsiveDiv.MarginSize.M)
@@ -1171,7 +1172,7 @@ public class EntityFormPanelDemoView extends Div {
 
     private static Span resultSpan() {
         var s = new Span("(result will appear here)");
-        s.addClassName("demo-result-span");
+        s.addClassName(CssClasses.CLASS_DEMO_RESULT_SPAN);
         return s;
     }
 

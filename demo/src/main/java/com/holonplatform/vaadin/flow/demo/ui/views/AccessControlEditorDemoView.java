@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor;
 import com.iyensoft.vaadin.flow.components.AccessControlEditor.Action;
@@ -44,7 +45,7 @@ public class AccessControlEditorDemoView extends Div {
     private final AtomicReference<Snapshot> stored = new AtomicReference<>(new Snapshot(initialDefinition(), 1));
 
     public AccessControlEditorDemoView() {
-        addClassName("access-control-editor-demo");
+        addClassName(CssClasses.CLASS_ACCESS_CONTROL_EDITOR_DEMO);
         Snapshot snapshot = stored.get();
         AccessControlEditor editor = Components.accessControlEditor()
                 .actions(actionCatalog())

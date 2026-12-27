@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.iyensoft.vaadin.flow.components.builders.WizardFrameBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -89,7 +91,7 @@ public class WizardFrame extends Panel {
         this.onFinish = onFinish;
         this.beforeNext = beforeNext;
         this.onStepChanged = onStepChanged;
-        addClassName("wizard-frame");
+        addClassName(CssClasses.CLASS_WIZARD_FRAME);
 
         // ── FlowStepper ────────────────────────────────────────────────────
         String[] stepLabels = steps.stream().map(WizardStep::label).toArray(String[]::new);
@@ -111,11 +113,11 @@ public class WizardFrame extends Panel {
         // Stepper sits at the top of the content zone — sticky within the
         // scroll container on desktop, scrolls with the page on mobile.
         Layout stepperSection = new Layout();
-        stepperSection.addClassName("wizard-frame__stepper");
+        stepperSection.addClassName(CssClasses.CLASS_WIZARD_FRAME_STEPPER);
         stepperSection.add(stepper);
 
         Layout content = new Layout();
-        content.addClassName("wizard-frame__content");
+        content.addClassName(CssClasses.CLASS_WIZARD_FRAME_CONTENT);
         content.add(stepperSection);
         for (WizardStep step : steps) {
             step.content().setVisible(false);

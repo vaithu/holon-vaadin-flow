@@ -50,7 +50,7 @@ import com.vaadin.flow.server.streams.DownloadHandler;
  * }</pre>
  *
  * @see AvatarConfigurator
- * @see AvatarColor
+ * @see com.holonplatform.vaadin.flow.components.builders.AvatarColor
  * @since 10.0.0
  */
 public interface AvatarBuilder

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.IconBadge;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
@@ -14,9 +15,9 @@ class TestIconBadge {
         IconBadge badge = new IconBadge(LucideIcon.CIRCLE_HELP, Alert.Variant.DEFAULT);
 
         assertNull(badge.getVariant());
-        assertTrue(badge.getClassNames().contains("icon-badge"));
-        assertFalse(badge.getClassNames().contains("icon-badge--default"));
-        assertFalse(badge.getClassNames().contains("icon-badge--info"));
+        assertTrue(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE));
+        assertFalse(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_DEFAULT));
+        assertFalse(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_INFO));
     }
 
     @Test
@@ -26,8 +27,8 @@ class TestIconBadge {
         badge.setVariant(Alert.Variant.SUCCESS);
 
         assertEquals(Alert.Variant.SUCCESS, badge.getVariant());
-        assertFalse(badge.getClassNames().contains("icon-badge--warning"));
-        assertTrue(badge.getClassNames().contains("icon-badge--success"));
+        assertFalse(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_WARNING));
+        assertTrue(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_SUCCESS));
     }
 
     @Test
@@ -37,7 +38,7 @@ class TestIconBadge {
         badge.setVariant(null);
 
         assertNull(badge.getVariant());
-        assertFalse(badge.getClassNames().contains("icon-badge--info"));
+        assertFalse(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_INFO));
     }
 
     @Test
@@ -47,7 +48,7 @@ class TestIconBadge {
         badge.setText("Draft");
 
         assertEquals("Draft", badge.getText());
-        assertTrue(badge.getClassNames().contains("icon-badge--has-text"));
+        assertTrue(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_HAS_TEXT));
         assertFalse(badge.getElement().hasAttribute("aria-hidden"));
     }
 
@@ -60,7 +61,7 @@ class TestIconBadge {
         badge.clearText();
 
         assertEquals("", badge.getText());
-        assertFalse(badge.getClassNames().contains("icon-badge--has-text"));
+        assertFalse(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_HAS_TEXT));
         assertTrue(badge.getElement().hasAttribute("aria-hidden"));
     }
 
@@ -70,7 +71,7 @@ class TestIconBadge {
 
         assertEquals("Draft", badge.getText());
         assertTrue(badge.hasText());
-        assertTrue(badge.getClassNames().contains("icon-badge--has-text"));
+        assertTrue(badge.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_HAS_TEXT));
 
         badge.text("Published");
 
@@ -85,10 +86,10 @@ class TestIconBadge {
 
         assertEquals(IconBadge.Size.XS, compact.getBadgeSize());
         assertEquals(IconBadge.Size.XL, spacious.getBadgeSize());
-        assertTrue(compact.getClassNames().contains("icon-badge--has-text"));
-        assertTrue(spacious.getClassNames().contains("icon-badge--has-text"));
-        assertTrue(compact.getClassNames().contains("icon-badge--xs"));
-        assertTrue(spacious.getClassNames().contains("icon-badge--xl"));
+        assertTrue(compact.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_HAS_TEXT));
+        assertTrue(spacious.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_HAS_TEXT));
+        assertTrue(compact.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_XS));
+        assertTrue(spacious.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_XL));
 
         compact.clearText();
         spacious.text("Archived");
@@ -105,10 +106,10 @@ class TestIconBadge {
         IconBadge xl = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XL).build();
 
         assertEquals(IconBadge.Size.XS, xs.getBadgeSize());
-        assertTrue(xs.getClassNames().contains("icon-badge--xs"));
+        assertTrue(xs.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_XS));
 
         assertEquals(IconBadge.Size.XL, xl.getBadgeSize());
-        assertTrue(xl.getClassNames().contains("icon-badge--xl"));
+        assertTrue(xl.getClassNames().contains(CssClasses.CLASS_ICON_BADGE_XL));
     }
 }
 

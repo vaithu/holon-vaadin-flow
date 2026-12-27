@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.html.Div;
 
@@ -51,7 +52,7 @@ public class CarouselContent extends Div {
      * Creates an empty carousel content viewport.
      */
     public CarouselContent() {
-        addClassName("carousel__content");
+        addClassName(CssClasses.CLASS_CAROUSEL_CONTENT);
         getElement().setAttribute("aria-live", "polite");
     }
 
@@ -92,9 +93,9 @@ public class CarouselContent extends Div {
      */
     void setOrientation(Carousel.Orientation orientation) {
         if (orientation == Carousel.Orientation.VERTICAL) {
-            addClassName("carousel__content--vertical");
+            addClassName(CssClasses.CLASS_CAROUSEL_CONTENT_VERTICAL);
         } else {
-            removeClassName("carousel__content--vertical");
+            removeClassName(CssClasses.CLASS_CAROUSEL_CONTENT_VERTICAL);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.support.ButtonPreset;
 import com.vaadin.flow.component.button.Button;
@@ -83,8 +84,8 @@ class TestButtonBuilder {
                 .iconRounded()
                 .build();
         assertTrue(btn.getThemeNames().contains("icon"));
-        assertTrue(btn.getClassNames().contains("btn--icon"));
-        assertTrue(btn.getClassNames().contains("btn--icon-rounded"));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_ICON));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_ICON_ROUNDED));
     }
 
     @Test
@@ -175,39 +176,39 @@ class TestButtonBuilder {
         @Test
         void borderContrast_addsClasses() {
             Button btn = ButtonBuilder.create().borderContrast().build();
-            assertTrue(btn.getClassNames().contains("btn--outlined-border"));
-            assertTrue(btn.getClassNames().contains("btn--tertiary"));
-            assertTrue(btn.getClassNames().contains("border-color-contrast"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_OUTLINED_BORDER));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_TERTIARY));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BORDER_COLOR_CONTRAST));
         }
 
         @Test
         void borderPrimary_addsClasses() {
             Button btn = ButtonBuilder.create().borderPrimary().build();
-            assertTrue(btn.getClassNames().contains("border-color-primary-50"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BORDER_COLOR_PRIMARY_50));
         }
 
         @Test
         void borderError_addsClasses() {
             Button btn = ButtonBuilder.create().borderError().build();
-            assertTrue(btn.getClassNames().contains("border-color-error-50"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BORDER_COLOR_ERROR_50));
         }
 
         @Test
         void borderWarning_addsClasses() {
             Button btn = ButtonBuilder.create().borderWarning().build();
-            assertTrue(btn.getClassNames().contains("border-color-warning"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BORDER_COLOR_WARNING));
         }
 
         @Test
         void borderSuccess_addsClasses() {
             Button btn = ButtonBuilder.create().borderSuccess().build();
-            assertTrue(btn.getClassNames().contains("border-color-success-50"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BORDER_COLOR_SUCCESS_50));
         }
 
         @Test
         void borderRadius_addsClass() {
             Button btn = ButtonBuilder.create().borderRadius().build();
-            assertTrue(btn.getClassNames().contains("btn--rounded"));
+            assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_ROUNDED));
         }
     }
 
@@ -218,13 +219,13 @@ class TestButtonBuilder {
     @Test
     void marginInlineEndAuto_addsClass() {
         Button btn = ButtonBuilder.create().marginInlineEndAuto().build();
-        assertTrue(btn.getClassNames().contains("btn--push-end"));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_PUSH_END));
     }
 
     @Test
     void marginInlineStartAuto_addsClass() {
         Button btn = ButtonBuilder.create().marginInlineStartAuto().build();
-        assertTrue(btn.getClassNames().contains("btn--push-start"));
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_BTN_PUSH_START));
     }
 
     // =========================================================================
@@ -275,8 +276,8 @@ class TestButtonBuilder {
 
     @Test
     void styleName_addsClass() {
-        Button btn = ButtonBuilder.create().styleName("custom-btn").build();
-        assertTrue(btn.getClassNames().contains("custom-btn"));
+        Button btn = ButtonBuilder.create().styleName(CssClasses.CLASS_CUSTOM_BTN).build();
+        assertTrue(btn.getClassNames().contains(CssClasses.CLASS_CUSTOM_BTN));
     }
 
     // =========================================================================
@@ -292,7 +293,7 @@ class TestButtonBuilder {
                 .disableOnClick()
                 .ariaLabel("Delete item")
                 .id("btn-delete")
-                .styleName("action-btn")
+                .styleName(CssClasses.CLASS_ACTION_BTN)
                 .build();
         assertNotNull(btn);
         assertEquals("Delete", btn.getText());

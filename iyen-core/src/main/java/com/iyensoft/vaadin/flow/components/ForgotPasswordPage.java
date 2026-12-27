@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -55,7 +56,7 @@ import java.io.Serializable;
 @StyleSheet("context://reset-password-page.css")
 public class ForgotPasswordPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-reset";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_RESET;
 
     private static final String DEFAULT_BRAND_LOGO_SVG = """
             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
@@ -75,7 +76,7 @@ public class ForgotPasswordPage extends Div implements LocaleChangeObserver {
             .placeholder(ResetPasswordI18N.EMAIL_PLACEHOLDER)
             .clearButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-reset__email")
+            .styleName(CssClasses.CLASS_IYEN_RESET_EMAIL)
             .validatable()
             .required(ResetPasswordI18N.EMAIL_REQUIRED)
             .withValidator(Validator.email(ResetPasswordI18N.EMAIL_INVALID))
@@ -83,7 +84,7 @@ public class ForgotPasswordPage extends Div implements LocaleChangeObserver {
     private final Button submitButton = ButtonBuilder.create()
             .text(ResetPasswordI18N.SEND_RESET_LINK_BUTTON)
             .primary()
-            .styleName("iyen-reset__submit")
+            .styleName(CssClasses.CLASS_IYEN_RESET_SUBMIT)
             .withClickListener(e -> fireReset())
             .build();
 
@@ -126,24 +127,24 @@ public class ForgotPasswordPage extends Div implements LocaleChangeObserver {
     // ---------------------------------------------------------------------
 
     private void buildFormSide() {
-        formSide.addClassName("iyen-reset__form-side");
+        formSide.addClassName(CssClasses.CLASS_IYEN_RESET_FORM_SIDE);
 
         Div card = new Div();
-        card.addClassName("iyen-reset__card");
+        card.addClassName(CssClasses.CLASS_IYEN_RESET_CARD);
 
-        heading.addClassName("iyen-reset__heading");
-        subtitle.addClassName("iyen-reset__subtitle");
+        heading.addClassName(CssClasses.CLASS_IYEN_RESET_HEADING);
+        subtitle.addClassName(CssClasses.CLASS_IYEN_RESET_SUBTITLE);
 
         submitButton.addClickShortcut(Key.ENTER);
 
-        errorMessage.addClassName("iyen-reset__error");
+        errorMessage.addClassName(CssClasses.CLASS_IYEN_RESET_ERROR);
         errorMessage.setVisible(false);
 
-        confirmationMessage.addClassName("iyen-reset__confirmation");
+        confirmationMessage.addClassName(CssClasses.CLASS_IYEN_RESET_CONFIRMATION);
         confirmationMessage.setVisible(false);
 
-        signInRow.addClassName("iyen-reset__signin");
-        signInLink.addClassName("iyen-reset__link");
+        signInRow.addClassName(CssClasses.CLASS_IYEN_RESET_SIGNIN);
+        signInLink.addClassName(CssClasses.CLASS_IYEN_RESET_LINK);
         signInLink.addClickListener(e -> fireEvent(new BackToSignInEvent(this, true)));
         signInRow.add(signInPrompt, signInLink);
 
@@ -155,21 +156,21 @@ public class ForgotPasswordPage extends Div implements LocaleChangeObserver {
 
     private Component buildFields() {
         Div fields = new Div(emailField.getComponent());
-        fields.addClassName("iyen-reset__fields");
+        fields.addClassName(CssClasses.CLASS_IYEN_RESET_FIELDS);
         return fields;
     }
 
     private void buildBrandSide() {
-        brandSide.addClassName("iyen-reset__brand-side");
+        brandSide.addClassName(CssClasses.CLASS_IYEN_RESET_BRAND_SIDE);
 
-        brandLogo.addClassName("iyen-reset__brand-logo");
+        brandLogo.addClassName(CssClasses.CLASS_IYEN_RESET_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
 
-        brandTitle.addClassName("iyen-reset__brand-title");
-        brandText.addClassName("iyen-reset__brand-text");
+        brandTitle.addClassName(CssClasses.CLASS_IYEN_RESET_BRAND_TITLE);
+        brandText.addClassName(CssClasses.CLASS_IYEN_RESET_BRAND_TEXT);
 
         Div content = new Div(brandLogo, brandTitle, brandText);
-        content.addClassName("iyen-reset__brand-content");
+        content.addClassName(CssClasses.CLASS_IYEN_RESET_BRAND_CONTENT);
         brandSide.add(content);
     }
 

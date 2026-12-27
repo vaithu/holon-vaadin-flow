@@ -1,7 +1,12 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.holonplatform.vaadin.flow.demo.workflow.DemoUser;
 import com.holonplatform.vaadin.flow.demo.workflow.OnboardingStore;
 import com.iyensoft.vaadin.flow.bpmn.BpmnMarker;
@@ -24,9 +29,6 @@ import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -74,7 +76,7 @@ public class OnboardingDemoView extends Div {
         this.workflow = workflow;
         this.deployer = deployer;
         this.store = store;
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("Employee onboarding workflow"),
             new Paragraph("When a new hire is registered, IT, HR and Facilities each get their own task "
@@ -94,10 +96,10 @@ public class OnboardingDemoView extends Div {
 
         configureGrids();
 
-        var layout = new VerticalLayout(new HorizontalLayout(actingAs), newHirePanel(),
+        var layout = LayoutBuilder.create(LayoutBuilder.create(actingAs).horizontal().build(), newHirePanel(),
                                         section("My tasks", taskGrid), section("New hires", hireGrid),
-                                        diagramPanel(), section("Messages sent by the workflow", outboxGrid));
-        layout.setPadding(false);
+                                        diagramPanel(), section("Messages sent by the workflow", outboxGrid))
+                .vertical().spacing().build();
         layout.setWidthFull();
 
         return new DemoExample("1 – Parallel preparation, joined automatically", layout, """
@@ -119,7 +121,7 @@ public class OnboardingDemoView extends Div {
                 """);
     }
 
-    private VerticalLayout newHirePanel() {
+    private Layout newHirePanel() {
         var name = new TextField("New hire");
         name.setValue("Jordan Lee");
         var role = new TextField("Role");
@@ -141,12 +143,12 @@ public class OnboardingDemoView extends Div {
         register.addThemeVariants(ButtonVariant.PRIMARY);
         register.getStyle().set("margin-top", "var(--app-space-l)");
 
-        var row = new HorizontalLayout(name, role, register);
-        row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.START);
+        var row = LayoutBuilder.create(name, role, register).horizontal().spacing()
+                .alignItems(AlignItems.START).build();
         return section("Register a new hire", row);
     }
 
-    private VerticalLayout diagramPanel() {
+    private Layout diagramPanel() {
         viewer.setHeight("420px");
         viewerCaption.getStyle().set("color", "var(--app-secondary-text-color)");
         viewerCaption.setText("Select a hire to see where the onboarding is.");
@@ -242,11 +244,9 @@ public class OnboardingDemoView extends Div {
                 () -> viewerCaption.setText(selectedHireId + " has no process instance."));
     }
 
-    private static VerticalLayout section(String title, Component... content) {
-        var section = new VerticalLayout(new H4(title));
+    private static Layout section(String title, Component... content) {
+        var section = LayoutBuilder.create(new H4(title)).vertical().build();
         section.add(content);
-        section.setPadding(false);
-        section.setSpacing(false);
         section.setWidthFull();
         return section;
     }

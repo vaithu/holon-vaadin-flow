@@ -182,10 +182,10 @@
 .kanban-board-column .kanban-board-column-title { color: var(--text-primary, #334155); }
 
 .kanban-board-column.kanban-col-default { --kb-accent: var(--text-secondary, #64748b); }
-.kanban-board-column.kanban-col-info    { --kb-accent: var(--violet-text, #6d5bd0); }
-.kanban-board-column.kanban-col-warning { --kb-accent: var(--warn-text, #c98a1b); }
-.kanban-board-column.kanban-col-success { --kb-accent: var(--ok-text, #2f9e6f); }
-.kanban-board-column.kanban-col-error   { --kb-accent: var(--err-text, #d0524f); }
+.kanban-board-column.kanban-col-info    { --kb-accent: var(--violet-text, #5b35b1); }
+.kanban-board-column.kanban-col-warning { --kb-accent: var(--warn-text, #b54708); }
+.kanban-board-column.kanban-col-success { --kb-accent: var(--ok-text, #027a48); }
+.kanban-board-column.kanban-col-error   { --kb-accent: var(--err-text, #b42318); }
 
 /* -----------------------------------------------------------------------
  * Dark-mode column lane overrides
@@ -302,7 +302,7 @@
 
 /* Keyboard focus ring — for when cards are navigable via Tab/arrow keys */
 .kanban-board-card:focus-visible {
-    outline        : 2px solid var(--brand-500, #2563eb);
+    outline        : 2px solid var(--focus-color, var(--text-primary));
     outline-offset : 2px;
 }
 
@@ -398,7 +398,7 @@
  * ----------------------------------------------------------------------- */
 
 .kanban-board-drop-target {
-    outline: 2px dashed var(--brand-500, #2563eb);
+    outline: 2px dashed var(--focus-color, var(--text-primary));
     outline-offset: -2px;
     border-radius: 0.375rem;
 }

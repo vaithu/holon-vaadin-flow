@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.lines;
 
+import com.iyensoft.vaadin.flow.components.AccessPolicy;
 import com.holonplatform.core.property.PropertyBox;
 
 import java.util.Collection;
@@ -210,7 +211,7 @@ public final class LineEditorBuilder {
      * @return this builder
      */
     public LineEditorBuilder permissions(java.util.function.Predicate<String> permitted) {
-        editor.setPermissions(permitted == null ? p -> com.iyensoft.vaadin.flow.components.AccessPolicy.current().permits(p)
+        editor.setPermissions(permitted == null ? p -> AccessPolicy.current().permits(p)
                 : permitted::test);
         return this;
     }

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 
 import com.holonplatform.vaadin.flow.components.HasComponent;
@@ -73,9 +74,9 @@ public abstract class AbstractInputGroupLayoutConfigurator<C extends InputGroupL
     @Override
     public C responsive(boolean responsive) {
         if (responsive) {
-            getComponent().addClassName("input-group--responsive");
+            getComponent().addClassName(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE);
         } else {
-            getComponent().removeClassName("input-group--responsive");
+            getComponent().removeClassName(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE);
         }
         return getConfigurator();
     }

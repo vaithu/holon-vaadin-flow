@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

@@ -1,18 +1,20 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum ColumnSpan {
-    COLUMN_SPAN_1("col-span-1"),
-    COLUMN_SPAN_2("col-span-2"),
-    COLUMN_SPAN_3("col-span-3"),
-    COLUMN_SPAN_4("col-span-4"),
-    COLUMN_SPAN_5("col-span-5"),
-    COLUMN_SPAN_6("col-span-6"),
-    COLUMN_SPAN_7("col-span-7"),
-    COLUMN_SPAN_8("col-span-8"),
-    COLUMN_SPAN_9("col-span-9"),
-    COLUMN_SPAN_10("col-span-10"),
-    COLUMN_SPAN_11("col-span-11"),
-    COLUMN_SPAN_12("col-span-12");
+    COLUMN_SPAN_1(CssClasses.CLASS_COL_SPAN_1),
+    COLUMN_SPAN_2(CssClasses.CLASS_COL_SPAN_2),
+    COLUMN_SPAN_3(CssClasses.CLASS_COL_SPAN_3),
+    COLUMN_SPAN_4(CssClasses.CLASS_COL_SPAN_4),
+    COLUMN_SPAN_5(CssClasses.CLASS_COL_SPAN_5),
+    COLUMN_SPAN_6(CssClasses.CLASS_COL_SPAN_6),
+    COLUMN_SPAN_7(CssClasses.CLASS_COL_SPAN_7),
+    COLUMN_SPAN_8(CssClasses.CLASS_COL_SPAN_8),
+    COLUMN_SPAN_9(CssClasses.CLASS_COL_SPAN_9),
+    COLUMN_SPAN_10(CssClasses.CLASS_COL_SPAN_10),
+    COLUMN_SPAN_11(CssClasses.CLASS_COL_SPAN_11),
+    COLUMN_SPAN_12(CssClasses.CLASS_COL_SPAN_12);
 
     private final String className;
 

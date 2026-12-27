@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.iyensoft.vaadin.flow.components.builders.DetailPanelConfigurator;
 import com.vaadin.flow.component.Component;
@@ -31,7 +32,7 @@ public abstract class AbstractDetailPanelConfigurator<C extends DetailPanelConfi
     protected AbstractDetailPanelConfigurator(Panel panel, String title) {
         super(panel);
         this.title.add(new Text(Objects.requireNonNull(title, "Title must not be null")));
-        this.title.addClassName("panel-title");
+        this.title.addClassName(CssClasses.CLASS_PANEL_TITLE);
         header.add(this.title);
         panel.setHeader(header);
     }

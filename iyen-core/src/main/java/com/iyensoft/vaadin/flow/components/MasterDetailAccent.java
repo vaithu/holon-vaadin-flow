@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 /**
  * Pre-defined accent colour variants for {@link MasterDetailLayout} row highlighting.
  *
@@ -38,25 +40,25 @@ package com.iyensoft.vaadin.flow.components;
 public enum MasterDetailAccent {
 
     /** Default blue (#1864ff). */
-    DEFAULT("mdl-accent--blue"),
+    DEFAULT(CssClasses.CLASS_MDL_ACCENT_BLUE),
 
     /** Success green. Resolves to {@code --success} token or {@code #16a34a}. */
-    SUCCESS("mdl-accent--success"),
+    SUCCESS(CssClasses.CLASS_MDL_ACCENT_SUCCESS),
 
     /** Warning amber. Resolves to {@code --warning} token or {@code #d97706}. */
-    WARNING("mdl-accent--warning"),
+    WARNING(CssClasses.CLASS_MDL_ACCENT_WARNING),
 
     /** Danger red. Resolves to {@code --error} token or {@code #dc2626}. */
-    DANGER("mdl-accent--danger"),
+    DANGER(CssClasses.CLASS_MDL_ACCENT_DANGER),
 
     /** Info cyan. Resolves to {@code --info} token or {@code #0891b2}. */
-    INFO("mdl-accent--info"),
+    INFO(CssClasses.CLASS_MDL_ACCENT_INFO),
 
     /** Purple (#7c3aed). */
-    PURPLE("mdl-accent--purple"),
+    PURPLE(CssClasses.CLASS_MDL_ACCENT_PURPLE),
 
     /** Neutral gray (#6b7280). */
-    GRAY("mdl-accent--gray");
+    GRAY(CssClasses.CLASS_MDL_ACCENT_GRAY);
 
     private final String cssClass;
 

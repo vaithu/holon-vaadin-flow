@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.ComparisonMatrixBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -38,11 +39,11 @@ public class ComparisonMatrix extends Div {
     private boolean hasRows;
 
     public ComparisonMatrix() {
-        addClassName("matrix");
-        table.addClassName("mx-table");
+        addClassName(CssClasses.CLASS_MATRIX);
+        table.addClassName(CssClasses.CLASS_MX_TABLE);
         headerRow = table.addHeaderRow();
         rowLabelHeader = headerRow.addColumnHeaderCell("");
-        rowLabelHeader.addClassName("label");
+        rowLabelHeader.addClassName(CssClasses.CLASS_LABEL);
         add(table);
     }
 
@@ -68,7 +69,7 @@ public class ComparisonMatrix extends Div {
             throw new IllegalStateException("Add columns before rows");
         }
         TableHeaderCell cell = headerRow.addColumnHeaderCell(content);
-        cell.addClassName("col-hd");
+        cell.addClassName(CssClasses.CLASS_COL_HD);
         columnCount++;
         return cell;
     }
@@ -87,10 +88,10 @@ public class ComparisonMatrix extends Div {
         validateCount(Objects.requireNonNull(values, "values").length);
         TableRow row = table.addRow();
         TableHeaderCell heading = row.addRowHeaderCell(label);
-        heading.addClassName("label");
+        heading.addClassName(CssClasses.CLASS_LABEL);
         for (Component value : values) {
             TableDataCell cell = row.addDataCell(Objects.requireNonNull(value, "value"));
-            cell.addClassName("val");
+            cell.addClassName(CssClasses.CLASS_VAL);
         }
         hasRows = true;
         return row;
@@ -108,7 +109,7 @@ public class ComparisonMatrix extends Div {
         TableRow row = table.addRow();
         TableHeaderCell heading = row.addRowHeaderCell(Objects.requireNonNull(label, "label"));
         heading.getElement().setAttribute("colspan", Integer.toString(columnCount + 1));
-        row.addClassName("mx-group");
+        row.addClassName(CssClasses.CLASS_MX_GROUP);
         hasRows = true;
         return row;
     }

@@ -3,9 +3,13 @@ package com.iyensoft.vaadin.flow.internal.components.builders;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
+import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
+import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailConfigurator.ActionType;
+import com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
@@ -14,6 +18,7 @@ import com.holonplatform.vaadin.flow.util.LucideIcon;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,7 +35,7 @@ class EntityDetailSelectionTest {
             var detail = builder.build();
                 assertTrue(containsDetail(detail));
                 assertEquals(0, countComponents(detail,
-                        com.iyensoft.vaadin.flow.components.MasterDetailLayout.class));
+                        MasterDetailLayout.class));
                 assertEquals(0, countComponents(detail, com.vaadin.flow.component.grid.Grid.class));
                 assertEquals(0, countComponents(detail, com.vaadin.flow.component.virtuallist.VirtualList.class));
                 if (mode.isMobile()) {
@@ -79,7 +84,7 @@ class EntityDetailSelectionTest {
                         default -> Optional.empty();
                     })
                     .tab("Private", item -> "one".equals(item.getName()), item -> new Span("Private content"))
-                    .on(com.iyensoft.vaadin.flow.components.builders.PhoneDetailPresentation.<Item>builder().tile(LucideIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {}).build())
+                    .on(PhoneDetailPresentation.<Item>builder().tile(LucideIcon.EDIT, "Edit", item -> "one".equals(item.getName()), item -> {}).build())
                     ;
             var detail = builder.build();
 
@@ -103,7 +108,7 @@ class EntityDetailSelectionTest {
                     .initialEntity(() -> Optional.of(one))
                     .action("Edit", LucideIcon.EDIT, item -> permitted.get(), item -> {})
                     .action(ActionType.PRIMARY, "Publish", LucideIcon.CHECK, item -> permitted.get(), item -> {})
-                    .on(com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation.<Item>builder().iconAction(LucideIcon.PRINTER, "Print", item -> permitted.get(), item -> {}).build())
+                    .on(DesktopDetailPresentation.<Item>builder().iconAction(LucideIcon.PRINTER, "Print", item -> permitted.get(), item -> {}).build())
                     .action(ActionType.DECISION, "Approve", LucideIcon.CHECK, null,
                             item -> permitted.get(), item -> {})
                     ;
@@ -160,6 +165,66 @@ class EntityDetailSelectionTest {
         }
     }
 
+    @Test
+    void changingSelectedEntityDiscardsContentsFromEveryPreviouslyOpenedTab() {
+        try (var modes = mockStatic(ViewModeContext.class)) {
+            modes.when(ViewModeContext::getCurrent).thenReturn(ViewMode.DESKTOP);
+            Item one = new Item();
+            Item two = new Item();
+            two.setName("two");
+            var oldHistory = new AtomicReference<Span>();
+            var oldInvoices = new AtomicReference<Span>();
+            var builder = EntityDetailBuilder.create(Components.entityList(Item.class)
+                    .rows((offset, limit, text, filter, sort) -> Stream.of(one, two).skip(offset).limit(limit))
+                    .count(filter -> 2)
+                    .positionOf((item, text, filter, sort) -> item == one ? 0 : item == two ? 1 : null)
+                    .title("List-owned title")
+                    .on(DesktopListPresentation.<Item>builder().columns("name").build())
+                    .idOf(Item::getName))
+                    .initialEntity(Optional::empty)
+                    .entityLookup(id -> switch (id) {
+                        case "one" -> Optional.of(one);
+                        case "two" -> Optional.of(two);
+                        default -> Optional.empty();
+                    })
+                    .tab("History", item -> {
+                        Span content = new Span("History " + item.getName());
+                        if (item == one) oldHistory.set(content);
+                        return content;
+                    })
+                    .tab("Invoices", item -> {
+                        Span content = new Span("Invoices " + item.getName());
+                        if (item == one) oldInvoices.set(content);
+                        return content;
+                    });
+            var detail = builder.build();
+            var master = findMasterDetail(detail);
+
+            master.dispatchSync(one);
+            var tabs = findTabs(detail);
+            tabs.setSelectedIndex(1);
+            tabs.setSelectedIndex(2);
+            assertTrue(oldHistory.get().getParent().isPresent());
+
+            master.dispatchSync(two);
+
+            assertTrue(oldHistory.get().getParent().isEmpty());
+            assertTrue(oldInvoices.get().getParent().isEmpty());
+            tabs.setSelectedIndex(1);
+            assertEquals(1, textCount(detail, "History two"));
+            assertEquals(0, textCount(detail, "History one"));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> MasterDetailLayout<T> findMasterDetail(Component component) {
+        if (component instanceof MasterDetailLayout<?> master) {
+            return (MasterDetailLayout<T>) master;
+        }
+        return component.getChildren().map(this::<T>findMasterDetail)
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     private com.vaadin.flow.component.tabs.Tabs findTabs(Component component) {
         if (component instanceof com.vaadin.flow.component.tabs.Tabs tabs) {
             return tabs;
@@ -186,7 +251,7 @@ class EntityDetailSelectionTest {
                 modes.when(ViewModeContext::getCurrent).thenReturn(mode);
                 bindings.get(detail).accept(mode);
                 if (!mode.isMobile()) {
-                    var master = (com.iyensoft.vaadin.flow.components.MasterDetailLayout<?>)
+                    var master = (MasterDetailLayout<?>)
                             detail.getChildren().findFirst().orElseThrow();
                     master.selectFirst(mode);
                 }
@@ -219,7 +284,7 @@ class EntityDetailSelectionTest {
     }
 
     private void selectFirstDesktopItem(Component component) {
-        var master = (com.iyensoft.vaadin.flow.components.MasterDetailLayout<?>)
+        var master = (MasterDetailLayout<?>)
                 component.getChildren().findFirst().orElseThrow();
         master.selectFirst(ViewMode.DESKTOP);
     }
@@ -305,7 +370,7 @@ class EntityDetailSelectionTest {
                 .count(filter -> 1)
                 .positionOf((it, text, filter, sort) -> 0)
                 .title("List-owned title")
-                .on(com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation.<Item>builder()
+                .on(DesktopListPresentation.<Item>builder()
                         .columns("name").build()).idOf(Item::getName))
                 .initialEntity(() -> Optional.of(item)).entityLookup(id -> "one".equals(id) ? Optional.of(item) : Optional.empty())
                 .header(value -> Components.materialHeader().headline(value.getName()).build())

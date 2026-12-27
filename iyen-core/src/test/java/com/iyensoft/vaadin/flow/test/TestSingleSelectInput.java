@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.datastore.Datastore;
@@ -175,11 +176,11 @@ public class TestSingleSelectInput {
 	@Test
 	public void testStyles() {
 
-		Input<String> input = Input.singleSimpleSelect(String.class).styleName("test").build();
+		Input<String> input = Input.singleSimpleSelect(String.class).styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.singleSimpleSelect(String.class).styleNames("test1", "test2").build();
+		input = Input.singleSimpleSelect(String.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

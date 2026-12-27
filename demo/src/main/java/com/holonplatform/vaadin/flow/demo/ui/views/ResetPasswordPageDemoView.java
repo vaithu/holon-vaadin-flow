@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -17,7 +18,7 @@ import com.vaadin.flow.router.Route;
 public class ResetPasswordPageDemoView extends Div {
 
     public ResetPasswordPageDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Reset Password");
         Paragraph description = new Paragraph(
@@ -25,7 +26,7 @@ public class ResetPasswordPageDemoView extends Div {
                         + "update the account in the password-reset listener.");
 
         ResetPasswordPage page = Components.resetPasswordPage()
-                .styleName("iyen-password-reset--boxed")
+                .styleName(CssClasses.CLASS_IYEN_PASSWORD_RESET_BOXED)
                 .withPasswordResetListener(e -> notify("Password reset submitted (demo only)."))
                 .withBackToSignInListener(e -> notify("Back to sign in clicked"))
                 .build();

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.iyensoft.vaadin.flow.components.builders.InputGroupBuilder;
@@ -78,7 +79,7 @@ class TestInputGroupBuilder {
     @Test
     void build_emptyGroup_hasBaseClass() {
         InputGroup result = InputGroup.builder().build();
-        assertTrue(result.getClassNames().contains("input-group"),
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "built group must have 'input-group' class");
     }
 
@@ -219,7 +220,7 @@ class TestInputGroupBuilder {
                 .responsive()
                 .build();
 
-        assertTrue(result.getClassNames().contains("input-group--responsive"),
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE),
                 "responsive() must content 'input-group--responsive' class");
     }
 
@@ -229,7 +230,7 @@ class TestInputGroupBuilder {
                 .responsive(true)
                 .build();
 
-        assertTrue(result.getClassNames().contains("input-group--responsive"));
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE));
     }
 
     @Test
@@ -238,7 +239,7 @@ class TestInputGroupBuilder {
                 .responsive(false)
                 .build();
 
-        assertFalse(result.getClassNames().contains("input-group--responsive"),
+        assertFalse(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE),
                 "responsive(false) must not content the modifier class");
     }
 
@@ -249,7 +250,7 @@ class TestInputGroupBuilder {
                 .responsive(false)
                 .build();
 
-        assertFalse(result.getClassNames().contains("input-group--responsive"),
+        assertFalse(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE),
                 "calling responsive(false) after responsive(true) must remove the class");
     }
 
@@ -259,7 +260,7 @@ class TestInputGroupBuilder {
                 .responsive()
                 .build();
 
-        assertTrue(result.getClassNames().contains("input-group"),
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "base 'input-group' class must remain after responsive()");
     }
 
@@ -297,19 +298,19 @@ class TestInputGroupBuilder {
     @Test
     void styleName_addsCustomClass() {
         InputGroup result = InputGroup.builder()
-                .styleName("my-custom-group")
+                .styleName(CssClasses.CLASS_MY_CUSTOM_GROUP)
                 .build();
 
-        assertTrue(result.getClassNames().contains("my-custom-group"));
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_MY_CUSTOM_GROUP));
     }
 
     @Test
     void styleName_doesNotRemoveBaseClass() {
         InputGroup result = InputGroup.builder()
-                .styleName("extra")
+                .styleName(CssClasses.CLASS_EXTRA)
                 .build();
 
-        assertTrue(result.getClassNames().contains("input-group"),
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "adding a custom style name must not remove the base class");
     }
 
@@ -375,7 +376,7 @@ class TestInputGroupBuilder {
         InputGroup existing = new InputGroup();
         InputGroupLayoutConfigurator.configure(existing).responsive(true);
 
-        assertTrue(existing.getClassNames().contains("input-group--responsive"));
+        assertTrue(existing.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE));
     }
 
     @Test
@@ -390,11 +391,11 @@ class TestInputGroupBuilder {
     void configure_existingGroup_doesNotDuplicateBaseClass() {
         InputGroup existing = new InputGroup();  // already has "input-group"
         InputGroupLayoutConfigurator.configure(existing)
-                .styleName("extra");
+                .styleName(CssClasses.CLASS_EXTRA);
 
-        assertTrue(existing.getClassNames().contains("input-group"),
+        assertTrue(existing.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP),
                 "configure must not remove base class");
-        assertTrue(existing.getClassNames().contains("extra"));
+        assertTrue(existing.getClassNames().contains(CssClasses.CLASS_EXTRA));
     }
 
     // =========================================================================
@@ -442,7 +443,7 @@ class TestInputGroupBuilder {
         assertEquals(3, result.getElement().getChildCount());
         assertEquals("email-group", result.getId().orElse(null));
         assertEquals("100%", result.getWidth());
-        assertTrue(result.getClassNames().contains("input-group"));
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP));
     }
 
     @Test
@@ -455,7 +456,7 @@ class TestInputGroupBuilder {
                 .build();
 
         assertEquals(3, result.getElement().getChildCount());
-        assertTrue(result.getClassNames().contains("input-group--responsive"));
+        assertTrue(result.getClassNames().contains(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE));
     }
 
     @Test

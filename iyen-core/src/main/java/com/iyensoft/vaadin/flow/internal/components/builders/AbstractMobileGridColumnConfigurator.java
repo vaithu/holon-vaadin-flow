@@ -1,5 +1,8 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -8,7 +11,7 @@ import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
@@ -22,7 +25,6 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.shared.HasTooltip;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -46,13 +48,13 @@ public abstract class AbstractMobileGridColumnConfigurator<
         StyleSheetSupport.require(layout, "mobile-grid.css", "utilities.css");
 
         // Root container
-        getComponent().addClassName("mobile-grid-column");
+        getComponent().addClassName(CssClasses.CLASS_MOBILE_GRID_COLUMN);
         getComponent().setFlexDirection(FlexDirection.COLUMN);
 
         // Sections
-        primary.addClassName("mobile-grid-primary");
-        secondary.addClassName("mobile-grid-secondary");
-        tertiary.addClassName("mobile-grid-tertiary");
+        primary.addClassName(CssClasses.CLASS_MOBILE_GRID_PRIMARY);
+        secondary.addClassName(CssClasses.CLASS_MOBILE_GRID_SECONDARY);
+        tertiary.addClassName(CssClasses.CLASS_MOBILE_GRID_TERTIARY);
 
         // Initially hidden
         primary.setVisible(false);
@@ -112,11 +114,11 @@ public abstract class AbstractMobileGridColumnConfigurator<
         getComponent().setFlexDirection(direction);
 
         if (direction == FlexDirection.ROW) {
-            primary.addClassName("mobile-grid-column-layout");
-            secondary.addClassName("mobile-grid-column-layout");
-            tertiary.addClassName("mobile-grid-column-layout");
+            primary.addClassName(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT);
+            secondary.addClassName(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT);
+            tertiary.addClassName(CssClasses.CLASS_MOBILE_GRID_COLUMN_LAYOUT);
 
-            secondary.addClassName("mobile-grid-grow");
+            secondary.addClassName(CssClasses.CLASS_MOBILE_GRID_GROW);
         }
 
         return getConfigurator();
@@ -129,7 +131,7 @@ public abstract class AbstractMobileGridColumnConfigurator<
     @Override
     public C withImageAsPrimary(String imagePath, String altText) {
         Image image = new Image(imagePath, altText);
-        image.addClassName("mobile-grid-image");
+        image.addClassName(CssClasses.CLASS_MOBILE_GRID_IMAGE);
         getComponent().addComponentAsFirst(image);
         return getConfigurator();
     }
@@ -149,7 +151,8 @@ public abstract class AbstractMobileGridColumnConfigurator<
                 .tertiaryInline()
                 .iconConfigurator(LucideIcon.ELLIPSIS_VERTICAL)
                 .add()
-                .tooltipText("Action")
+                .tooltipText(LocalizationProvider.localize("Action", "mobile_grid.action_tooltip"))
+                .ariaLabel(LocalizationProvider.localize("Action", "mobile_grid.action_tooltip"))
                 .build();
 
         contextMenu.setOpenOnClick(true);
@@ -182,8 +185,8 @@ public abstract class AbstractMobileGridColumnConfigurator<
 
     @Override
     public C withBadgeAsPrimary(Badge badge) {
+        badge.addClassName(CssClasses.CLASS_MOBILE_GRID_BADGE);
         primary.add(badge);
-        primary.setFlexShrink(0, badge);
         show(primary);
         return getConfigurator();
     }
@@ -195,11 +198,11 @@ public abstract class AbstractMobileGridColumnConfigurator<
     @Override
     public C withPrimaryText(String text) {
         Span label = createText(text);
-        label.addClassName("mobile-grid-primary-text");
+        label.addClassName(CssClasses.CLASS_MOBILE_GRID_PRIMARY_TEXT);
 
         primary.add(label);
         if (primary.getComponentCount() == 1) {
-            primary.setFlexGrow(1, label);
+            label.addClassName(CssClasses.CLASS_MOBILE_GRID_PRIMARY_TEXT_GROW);
         }
         show(primary);
         return getConfigurator();
@@ -208,7 +211,7 @@ public abstract class AbstractMobileGridColumnConfigurator<
     @Override
     public C withSecondaryText(String text) {
         Span label = createText(text);
-        label.addClassName("mobile-grid-secondary-text");
+        label.addClassName(CssClasses.CLASS_MOBILE_GRID_SECONDARY_TEXT);
 
         secondary.add(label);
         show(secondary);
@@ -219,20 +222,19 @@ public abstract class AbstractMobileGridColumnConfigurator<
     public C withTertiaryText(String text) {
         Span label = createText(text);
         label.setId("tertiary-text");
-        label.addClassName("mobile-grid-tertiary-value");
+        label.addClassName(CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE);
 
         if (NumberUtils.isCreatable(text)) {
             label.setText(UIUtils.getCurrencySymbol() + text);
-            label.addClassName("mobile-grid-currency");
+            label.addClassName(CssClasses.CLASS_MOBILE_GRID_CURRENCY);
 
             double value = NumberUtils.createNumber(text).doubleValue();
             label.addClassName(value > 0
-                    ? "mobile-grid-positive"
-                    : "mobile-grid-negative");
+                    ? CssClasses.CLASS_MOBILE_GRID_POSITIVE
+                    : CssClasses.CLASS_MOBILE_GRID_NEGATIVE);
         }
 
         tertiary.add(label);
-        tertiary.setFlexGrow(1, label);
         show(tertiary);
         return getConfigurator();
     }
@@ -241,11 +243,11 @@ public abstract class AbstractMobileGridColumnConfigurator<
     public C withTertiaryText(String text, String textClassName) {
         Span label = createText(text);
         label.setId("tertiary-text");
-        label.addClassName("mobile-grid-tertiary-value");
+        label.addClassName(CssClasses.CLASS_MOBILE_GRID_TERTIARY_VALUE);
 
         if (NumberUtils.isCreatable(text)) {
             label.setText(UIUtils.getCurrencySymbol() + text);
-            label.addClassName("mobile-grid-currency");
+            label.addClassName(CssClasses.CLASS_MOBILE_GRID_CURRENCY);
         }
 
         if (textClassName != null && !textClassName.isBlank()) {
@@ -253,7 +255,6 @@ public abstract class AbstractMobileGridColumnConfigurator<
         }
 
         tertiary.add(label);
-        tertiary.setFlexGrow(1, label);
         show(tertiary);
         return getConfigurator();
     }
@@ -263,7 +264,7 @@ public abstract class AbstractMobileGridColumnConfigurator<
         withTertiaryText(currencyValue);
 
         Span dateLabel = createText(date.format(DateTimeFormatter.ISO_LOCAL_DATE));
-        dateLabel.addClassName("mobile-grid-tertiary-date");
+        dateLabel.addClassName(CssClasses.CLASS_MOBILE_GRID_TERTIARY_DATE);
 
         tertiary.add(dateLabel);
         show(tertiary);
@@ -276,9 +277,6 @@ public abstract class AbstractMobileGridColumnConfigurator<
 
     private void add(FlexLayout layout, Component... components) {
         layout.add(components);
-        if (components.length > 0) {
-            layout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        }
         show(layout);
     }
 

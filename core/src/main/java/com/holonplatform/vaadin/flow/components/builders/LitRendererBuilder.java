@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultLitRendererBuilder;
 import com.holonplatform.vaadin.flow.internal.components.builders.DocumentRowLitRenderer;
 import com.holonplatform.vaadin.flow.internal.components.builders.GenericGridCellLitRenderer;
@@ -44,7 +45,7 @@ import java.util.function.Consumer;
  * LitRenderer<Person> renderer = LitRendererBuilder.<Person>create()
  *     .horizontalLayout(h -> h
  *         .theme("spacing")
- *         .style("align-items: center")
+ *         .className("customer-row")
  *         .avatar(a -> a.name("${item.fullName}").img("${item.avatar}"))
  *         .span(s -> s.text("${item.fullName}")))
  *     .withProperty("fullName", Person::getFullName)
@@ -104,12 +105,12 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
     LitRendererBuilder<T> div(Consumer<DivElement> configurator);
 
     /**
-     * Add a {@code <vaadin-horizontal-layout>} element.
+     * Add a token-styled horizontal {@code <div>} layout.
      */
     LitRendererBuilder<T> horizontalLayout(Consumer<LayoutElement> configurator);
 
     /**
-     * Add a {@code <vaadin-vertical-layout>} element.
+     * Add a token-styled vertical {@code <div>} layout.
      */
     LitRendererBuilder<T> verticalLayout(Consumer<LayoutElement> configurator);
 
@@ -214,7 +215,8 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
      */
     interface BaseElement<E extends BaseElement<E>> {
         E className(String className);
-        E style(String inlineStyle);
+        /** Adds runtime CSS custom-property declarations, not CSS property rules. */
+        E style(String customProperties);
         E attribute(String name, String value);
     }
 
@@ -245,12 +247,12 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
     }
 
     /**
-     * Layout element ({@code <vaadin-horizontal-layout>} / {@code <vaadin-vertical-layout>}) configurator.
+     * Token-styled flex layout ({@code <div>}) configurator.
      */
     interface LayoutElement extends BaseElement<LayoutElement>, LitComponents<LayoutElement> {
         LayoutElement horizontalLayout(Consumer<LayoutElement> configurator);
         LayoutElement verticalLayout(Consumer<LayoutElement> configurator);
-        LayoutElement theme(String theme);
+        LayoutElement gap(com.holonplatform.vaadin.flow.internal.utility.Gap gap);
         LayoutElement span(Consumer<SpanElement> configurator);
         LayoutElement div(Consumer<DivElement> configurator);
         LayoutElement avatar(Consumer<AvatarElement> configurator);
@@ -721,11 +723,12 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
             /** Returns the full class string for the root {@code .mli} element. */
             public String toRootClass() {
                 return switch (this) {
-                    case EXCEPTION          -> "mli exception";
-                    case SELECTED           -> "mli on";
-                    case SELECTED_EXCEPTION -> "mli on exception";
-                    case PAID               -> "mli paid";
-                    default                 -> "mli";
+                    case EXCEPTION          -> CssClasses.CLASS_MLI + " " + CssClasses.CLASS_EXCEPTION;
+                    case SELECTED           -> CssClasses.CLASS_MLI + " " + CssClasses.CLASS_ON;
+                    case SELECTED_EXCEPTION -> CssClasses.CLASS_MLI + " " + CssClasses.CLASS_ON
+                            + " " + CssClasses.CLASS_EXCEPTION;
+                    case PAID               -> CssClasses.CLASS_MLI + " " + CssClasses.CLASS_PAID;
+                    default                 -> CssClasses.CLASS_MLI;
                 };
             }
         }
@@ -789,14 +792,14 @@ public interface LitRendererBuilder<T> extends LitComponents<LitRendererBuilder<
             /** Returns the full class string for the status badge element. */
             public String toStatusClass() {
                 return switch (this) {
-                    case AWAITING -> "mli-status st-await";
-                    case APPROVED -> "mli-status st-approve";
-                    case PAID     -> "mli-status st-paid";
-                    case DUE      -> "mli-status st-due";
-                    case OVERDUE  -> "mli-status st-overdue";
-                    case DRAFT    -> "mli-status st-draft";
-                    case VOID     -> "mli-status st-void";
-                    default       -> "mli-status";
+                    case AWAITING -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_AWAIT;
+                    case APPROVED -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_APPROVE;
+                    case PAID     -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_PAID;
+                    case DUE      -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_DUE;
+                    case OVERDUE  -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_OVERDUE;
+                    case DRAFT    -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_DRAFT;
+                    case VOID     -> CssClasses.CLASS_MLI_STATUS + " " + CssClasses.CLASS_ST_VOID;
+                    default       -> CssClasses.CLASS_MLI_STATUS;
                 };
             }
         }

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.TabBuilder;
 import com.iyensoft.vaadin.flow.components.builders.TabsBuilder;
@@ -95,9 +96,9 @@ class TestTabsBuilder {
     @Test
     void styleName_addsClassName() {
         Tabs tabs = TabsBuilder.create()
-                .styleName("my-tabs")
+                .styleName(CssClasses.CLASS_MY_TABS)
                 .build();
-        assertTrue(tabs.getClassNames().contains("my-tabs"));
+        assertTrue(tabs.getClassNames().contains(CssClasses.CLASS_MY_TABS));
     }
 
     @Test
@@ -107,7 +108,7 @@ class TestTabsBuilder {
                 .orientation(Tabs.Orientation.HORIZONTAL)
                 .autoselect(true)
                 .flexGrowForEnclosedTabs(1.0)
-                .styleName("nav-tabs")
+                .styleName(CssClasses.CLASS_NAV_TABS)
                 .build();
         assertNotNull(tabs);
         assertEquals(2, tabs.getTabCount());

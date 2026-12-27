@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.holonplatform.vaadin.flow.components.BeanPropertyInputForm;
 import com.vaadin.flow.component.Component;
@@ -70,13 +72,13 @@ public class TestEntityFormPanel {
         Div layout = (Div) panel.getForm().getComponent();
         List<Component> children = layout.getChildren().toList();
 
-        assertTrue(layout.getClassNames().contains("grid"));
-        assertTrue(layout.getClassNames().contains("grid-cols-12"));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_GRID));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_GRID_COLS_12));
         assertEquals(5, children.size());
-        assertTrue(children.get(0).getClassNames().contains("col-span-12"));
-        assertTrue(children.get(0).getClassNames().contains("lg:col-span-4"));
-        assertTrue(children.get(3).getClassNames().contains("lg:col-span-6"));
-        assertTrue(children.get(4).getClassNames().contains("lg:col-span-6"));
+        assertTrue(children.get(0).getClassNames().contains(CssClasses.CLASS_COL_SPAN_12));
+        assertTrue(children.get(0).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_4));
+        assertTrue(children.get(3).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_6));
+        assertTrue(children.get(4).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_6));
     }
 
     @Test
@@ -93,10 +95,10 @@ public class TestEntityFormPanel {
         List<Component> children = layout.getChildren().toList();
 
         assertEquals(5, children.size());
-        assertTrue(children.get(0).getClassNames().contains("col-span-12"));
-        assertTrue(children.get(0).getClassNames().contains("lg:col-span-4"));
-        assertTrue(children.get(3).getClassNames().contains("lg:col-span-4"));
-        assertTrue(children.get(4).getClassNames().contains("lg:col-span-4"));
+        assertTrue(children.get(0).getClassNames().contains(CssClasses.CLASS_COL_SPAN_12));
+        assertTrue(children.get(0).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_4));
+        assertTrue(children.get(3).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_4));
+        assertTrue(children.get(4).getClassNames().contains(CssClasses.CLASS_LG_COL_SPAN_4));
     }
 
     @Test
@@ -104,10 +106,10 @@ public class TestEntityFormPanel {
         EntityFormPanel<RowBean> panel = EntityFormPanel.bean(RowBean.class)
                 .layout(EntityFormPanel.LayoutMode.GRID)
                 .properties("first", "second")
-                .initializer(layout -> layout.addClassName("custom-grid"))
+                .initializer(layout -> layout.addClassName(CssClasses.CLASS_CUSTOM_GRID))
                 .withPostProcessor((layout, property, input) -> {
                     if ("second".equals(property.getName())) {
-                        input.getComponent().addClassName("custom-field");
+                        input.getComponent().addClassName(CssClasses.CLASS_CUSTOM_FIELD);
                     }
                 })
                 .saveButton(btn -> btn.text("Save"), bean -> { })
@@ -117,8 +119,8 @@ public class TestEntityFormPanel {
         Div layout = (Div) panel.getForm().getComponent();
         List<Component> children = layout.getChildren().toList();
 
-        assertTrue(layout.getClassNames().contains("custom-grid"));
-        assertTrue(children.get(1).getClassNames().contains("custom-field"));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_CUSTOM_GRID));
+        assertTrue(children.get(1).getClassNames().contains(CssClasses.CLASS_CUSTOM_FIELD));
     }
 
     @Test

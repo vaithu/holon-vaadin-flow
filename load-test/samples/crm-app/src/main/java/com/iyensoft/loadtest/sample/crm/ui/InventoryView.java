@@ -2,10 +2,13 @@ package com.iyensoft.loadtest.sample.crm.ui;
 
 import com.iyensoft.loadtest.sample.crm.data.InventoryService;
 import com.iyensoft.loadtest.sample.crm.data.Product;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -17,12 +20,15 @@ import jakarta.annotation.security.PermitAll;
 @Route("inventory")
 @PageTitle("Inventory | Sample CRM")
 @PermitAll
-public class InventoryView extends VerticalLayout {
+public class InventoryView extends Layout {
 
 	private final TextField search = new TextField("Search");
 	private final Grid<Product> grid = new Grid<>();
 
 	public InventoryView(InventoryService service, AuthenticationContext auth) {
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
 		setSizeFull();
 		search.setPlaceholder("Product or SKU");
 		search.setClearButtonVisible(true);
@@ -40,6 +46,6 @@ public class InventoryView extends VerticalLayout {
 		grid.setSizeFull();
 
 		add(new H2("Inventory"), search, grid);
-		expand(grid);
+		setFlexGrow(grid);
 	}
 }

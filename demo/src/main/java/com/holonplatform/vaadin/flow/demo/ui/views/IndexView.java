@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -21,7 +22,7 @@ import java.util.List;
 public class IndexView extends Div {
 
     public IndexView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Holon Vaadin Flow Components");
 
@@ -165,7 +166,7 @@ public class IndexView extends Div {
         link.add(cardTitle, cardDesc);
 
         var card = new Div(link);
-        card.addClassName("app-card");
+        card.addClassName(CssClasses.CLASS_APP_CARD);
         return card;
     }
 }

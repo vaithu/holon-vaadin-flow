@@ -15,6 +15,8 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.operation.TriConsumer;
 import com.holonplatform.core.property.PathProperty;
@@ -194,9 +196,9 @@ public class EntityFormPanel<T> extends Div {
         this.postProcessors = postProcessors;
         this.beanClass = beanClass;
 
-        addClassName("entity-form-panel");
+        addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL);
         if (bordered) {
-            addClassName("entity-form-panel--bordered");
+            addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BORDERED);
         }
 
         if (title != null && !title.isBlank()) {
@@ -204,16 +206,16 @@ public class EntityFormPanel<T> extends Div {
             // styles it (font-size/weight/colour/line-height), so an inner Span would be
             // an unstyled, class-less extra Component, state node and DOM node.
             Div titleDiv = new Div(title);
-            titleDiv.addClassName("entity-form-panel__title");
+            titleDiv.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_TITLE);
             add(titleDiv);
         }
 
-        Div body = Components.div().add(form.getComponent()).styleName("entity-form-panel__body").build();
+        Div body = Components.div().add(form.getComponent()).styleName(CssClasses.CLASS_ENTITY_FORM_PANEL_BODY).build();
 
-        this.footer = Components.div().styleName("entity-form-panel__footer").build();
+        this.footer = Components.div().styleName(CssClasses.CLASS_ENTITY_FORM_PANEL_FOOTER).build();
 
         if (showFooter && saveBtn != null) {
-            saveBtn.addClassName("entity-form-panel__btn-save");
+            saveBtn.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BTN_SAVE);
             saveBtn.addClickListener(e -> {
                 try {
                     T value = valueSupplier.get();
@@ -225,7 +227,7 @@ public class EntityFormPanel<T> extends Div {
             footer.add(saveBtn);
 
             if (saveAndNewBtn != null) {
-                saveAndNewBtn.addClassName("entity-form-panel__btn-save-new");
+                saveAndNewBtn.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BTN_SAVE_NEW);
                 saveAndNewBtn.addClickListener(e -> {
                     try {
                         T value = valueSupplier.get();
@@ -238,19 +240,19 @@ public class EntityFormPanel<T> extends Div {
                 footer.add(saveAndNewBtn);
             }
 
-            clearBtn.addClassName("entity-form-panel__btn-clear");
+            clearBtn.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BTN_CLEAR);
             clearBtn.getElement().removeAttribute("theme");
             clearBtn.addClickListener(e -> form.clear());
             footer.add(clearBtn);
 
             if (cancelBtn != null) {
-                cancelBtn.addClassName("entity-form-panel__btn-cancel");
+                cancelBtn.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BTN_CANCEL);
                 cancelBtn.getElement().removeAttribute("theme");
                 cancelBtn.addClickListener(e -> cancelAction.run());
                 footer.add(cancelBtn);
             }
         } else if (!showFooter && saveAndNewBtn != null) {
-            saveAndNewBtn.addClassName("entity-form-panel__btn-save-new");
+            saveAndNewBtn.addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_BTN_SAVE_NEW);
         }
 
         if (showFooter) {
@@ -523,9 +525,9 @@ public class EntityFormPanel<T> extends Div {
      */
     public void setReadOnly(boolean readOnly) {
         if (readOnly) {
-            addClassName("entity-form-panel--readonly");
+            addClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_READONLY);
         } else {
-            removeClassName("entity-form-panel--readonly");
+            removeClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_READONLY);
         }
         form.getElements().forEach(input -> input.setReadOnly(readOnly));
         footer.setVisible(!readOnly);
@@ -538,7 +540,7 @@ public class EntityFormPanel<T> extends Div {
      * @see #setReadOnly(boolean)
      */
     public boolean isReadOnly() {
-        return hasClassName("entity-form-panel--readonly");
+        return hasClassName(CssClasses.CLASS_ENTITY_FORM_PANEL_READONLY);
     }
 
     // -----------------------------------------------------------------------
@@ -1433,7 +1435,7 @@ public class EntityFormPanel<T> extends Div {
 
             if (layoutMode == LayoutMode.GRID) {
                 Div content = new Div();
-                content.addClassNames("entity-form-panel__grid", "grid", "grid-cols-12", "gap-m");
+                content.addClassNames(CssClasses.CLASS_ENTITY_FORM_PANEL_GRID, CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_12, CssClasses.CLASS_GAP_M);
 
                 BeanPropertyInputFormBuilder<Div, T> beanFormBuilder =
                         new com.holonplatform.vaadin.flow.internal.components.DefaultBeanPropertyInputForm.DefaultBuilder<>(content, beanClass)
@@ -1585,7 +1587,7 @@ public class EntityFormPanel<T> extends Div {
 
             if (layoutMode == LayoutMode.GRID) {
                 Div content = new Div();
-                content.addClassNames("entity-form-panel__grid", "grid", "grid-cols-12", "gap-m");
+                content.addClassNames(CssClasses.CLASS_ENTITY_FORM_PANEL_GRID, CssClasses.CLASS_GRID, CssClasses.CLASS_GRID_COLS_12, CssClasses.CLASS_GAP_M);
 
                 PropertyInputFormBuilder<Div> formBuilder =
                         PropertyInputForm.builder(content, propertySet.stream().toArray(Property[]::new))

@@ -1,9 +1,10 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Tag;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -32,7 +33,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class TagDemoView extends Div {
 
     public TagDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Tag");
 
@@ -57,7 +58,7 @@ public class TagDemoView extends Div {
 
     private DemoExample textColorsExample() {
         var row = new Div();
-        row.addClassName("tag-row");
+        row.addClassName(CssClasses.CLASS_TAG_ROW);
 
         for (Color.Text color : Color.Text.values()) {
             String label = color.name().charAt(0)
@@ -79,7 +80,7 @@ public class TagDemoView extends Div {
 
     private DemoExample withIconExample() {
         var row = new Div();
-        row.addClassName("tag-row");
+        row.addClassName(CssClasses.CLASS_TAG_ROW);
 
         row.add(new Tag(LucideIcon.CHECK_CIRCLE, "Verified",   Color.Text.SUCCESS));
         row.add(new Tag(LucideIcon.TRIANGLE_ALERT,      "Deprecated", Color.Text.ERROR));
@@ -99,7 +100,7 @@ public class TagDemoView extends Div {
 
     private DemoExample withAvatarExample() {
         var row = new Div();
-        row.addClassName("tag-row");
+        row.addClassName(CssClasses.CLASS_TAG_ROW);
 
         var alice = new Avatar("Alice Smith");
         row.add(new Tag(alice, "Alice Smith", Color.Text.HEADER));
@@ -119,17 +120,17 @@ public class TagDemoView extends Div {
 
     private DemoExample statusChipsExample() {
         var row = new Div();
-        row.addClassName("tag-row");
+        row.addClassName(CssClasses.CLASS_TAG_ROW);
 
         // Status chips using semantic modifier classes for background colour
         record Status(String label, LucideIcon icon, Color.Text color, String modifier) {}
         var statuses = java.util.List.of(
-                new Status("Active",      LucideIcon.CHECK_CIRCLE, Color.Text.SUCCESS,   "tag--success"),
-                new Status("Pending",     LucideIcon.CLOCK,        Color.Text.PRIMARY,   "tag--info"),
-                new Status("Warning",     LucideIcon.TRIANGLE_ALERT,      Color.Text.ERROR,     "tag--warning"),
-                new Status("Inactive",    LucideIcon.X,        Color.Text.SECONDARY, "tag--neutral"),
-                new Status("Processing",  LucideIcon.REFRESH_CW,      Color.Text.PRIMARY,   "tag--info"),
-                new Status("Archived",    LucideIcon.INBOX,        Color.Text.TERTIARY,  "tag--neutral")
+                new Status("Active",      LucideIcon.CHECK_CIRCLE, Color.Text.SUCCESS,   CssClasses.CLASS_TAG_SUCCESS),
+                new Status("Pending",     LucideIcon.CLOCK,        Color.Text.PRIMARY,   CssClasses.CLASS_TAG_INFO),
+                new Status("Warning",     LucideIcon.TRIANGLE_ALERT,      Color.Text.ERROR,     CssClasses.CLASS_TAG_WARNING),
+                new Status("Inactive",    LucideIcon.X,        Color.Text.SECONDARY, CssClasses.CLASS_TAG_NEUTRAL),
+                new Status("Processing",  LucideIcon.REFRESH_CW,      Color.Text.PRIMARY,   CssClasses.CLASS_TAG_INFO),
+                new Status("Archived",    LucideIcon.INBOX,        Color.Text.TERTIARY,  CssClasses.CLASS_TAG_NEUTRAL)
         );
 
         for (var s : statuses) {
@@ -141,19 +142,19 @@ public class TagDemoView extends Div {
         return new DemoExample("Semantic Status Chips", row, """
                 // Combine Color.Text with a semantic background modifier.
                 Tag active = new Tag(LucideIcon.CHECK_CIRCLE, "Active", Color.Text.SUCCESS);
-                active.addClassName("tag--success");
+                active.addClassName(CssClasses.CLASS_TAG_SUCCESS);
 
                 Tag pending = new Tag(LucideIcon.CLOCK, "Pending", Color.Text.PRIMARY);
-                pending.addClassName("tag--info");
+                pending.addClassName(CssClasses.CLASS_TAG_INFO);
 
                 Tag warning = new Tag(LucideIcon.TRIANGLE_ALERT, "Warning", Color.Text.ERROR);
-                warning.addClassName("tag--warning");
+                warning.addClassName(CssClasses.CLASS_TAG_WARNING);
                 """);
     }
 
     private DemoExample tagCloudExample() {
         var cloud = new Div();
-        cloud.addClassName("tag-row");
+        cloud.addClassName(CssClasses.CLASS_TAG_ROW);
         var topics = new String[][]{
                 {"Java",        "HEADER"},
                 {"Spring Boot", "PRIMARY"},

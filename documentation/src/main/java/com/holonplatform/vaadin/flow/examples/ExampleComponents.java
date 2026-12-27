@@ -18,7 +18,8 @@ package com.holonplatform.vaadin.flow.examples;
 import java.util.Optional;
 
 import com.holonplatform.vaadin.flow.components.Input;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -34,7 +35,6 @@ import com.vaadin.flow.component.html.H6;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 @SuppressWarnings("unused")
 public class ExampleComponents {
@@ -104,6 +104,7 @@ public class ExampleComponents {
 		Layout verticalLayout = Components.layout() // <1>
 				.vertical() // <2>
 				.spacing() // <3>
+				.styleName(CssClasses.CLASS_UI_WIDTH_FULL)
 				.add(myComponent1) // <4>
 				.build();
 
@@ -143,9 +144,8 @@ public class ExampleComponents {
 
 		Components.configure(btn).text("Default text", "message.code"); // <1>
 
-		VerticalLayout vl = new VerticalLayout();
-
-		Components.configure(vl).withoutSpacing().add(myComponent); // <2>
+		Layout vl = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(myComponent).build(); // <2>
 		// end::configurators[]
 	}
 
@@ -153,7 +153,7 @@ public class ExampleComponents {
 		// tag::hascomponent[]
 		Input<String> input = Input.string().build(); // <1>
 
-		VerticalLayout layout = new VerticalLayout();
+		Layout layout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		layout.add(input.getComponent()); // <2>
 		// end::hascomponent[]
 	}

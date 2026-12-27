@@ -12,11 +12,15 @@ import com.holonplatform.vaadin.flow.ai.datastore.DialogActionConfirmer;
 import com.holonplatform.vaadin.flow.demo.ai.CustomerAiTools;
 import com.holonplatform.vaadin.flow.demo.data.service.CustomerService;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.ai.provider.SpringAILLMProvider;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -30,7 +34,7 @@ import com.vaadin.flow.router.Route;
  */
 @PageTitle("AI assistant – Holon Demo")
 @Route(value = "ai-assistant", layout = DemoMainLayout.class)
-public class AiAssistantDemoView extends VerticalLayout {
+public class AiAssistantDemoView extends Layout {
 
     private static final String SYSTEM_PROMPT = """
             You are an assistant for the customer module of a CRM. Use the tools to look up and change customers; \
@@ -39,6 +43,10 @@ public class AiAssistantDemoView extends VerticalLayout {
             tell the user plainly and do not retry. Answer concisely.""";
 
     public AiAssistantDemoView(ChatModel chatModel, CustomerService customers) {
+        setDisplay(Display.FLEX);
+        setFlexDirection(FlexDirection.COLUMN);
+        setGap(Gap.MEDIUM);
+        addClassName(CssClasses.CLASS_PADDING_MEDIUM);
         setSizeFull();
 
         Checkbox canWrite = new Checkbox("I may let the assistant change customers (" + CustomerAiTools.WRITE + ")");
@@ -58,7 +66,7 @@ public class AiAssistantDemoView extends VerticalLayout {
         AIAssistant assistant = AIAssistant.builder(new SpringAILLMProvider(chatModel), SYSTEM_PROMPT)
                 .withController(controller.build()).fullSize().build();
         add(assistant);
-        expand(assistant);
+        setFlexGrow(assistant);
     }
 
 }

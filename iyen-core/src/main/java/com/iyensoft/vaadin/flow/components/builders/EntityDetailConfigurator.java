@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;

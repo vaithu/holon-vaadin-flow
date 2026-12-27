@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.ClickNotifier;
@@ -40,11 +41,11 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 @StyleSheet("context://chip.css")
 public class Chip extends Component implements ClickNotifier<Chip> {
 
-    private static final String CSS_BASE   = "chip-btn";
-    private static final String CSS_ACTIVE = "chip-btn--active";
-    private static final String CSS_COUNT  = "chip-count";
-    private static final String CSS_SM     = "chip-btn--sm";
-    private static final String CSS_LG     = "chip-btn--lg";
+    private static final String CSS_BASE   = CssClasses.CLASS_CHIP_BTN;
+    private static final String CSS_ACTIVE = CssClasses.CLASS_CHIP_BTN_ACTIVE;
+    private static final String CSS_COUNT  = CssClasses.CLASS_CHIP_COUNT;
+    private static final String CSS_SM     = CssClasses.CLASS_CHIP_BTN_SM;
+    private static final String CSS_LG     = CssClasses.CLASS_CHIP_BTN_LG;
 
     private final Span labelSpan = new Span();
     private Span countSpan;

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.ListingBundleConfigurer;

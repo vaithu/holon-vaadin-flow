@@ -117,6 +117,6 @@ public interface LitElement extends LitComponents<LitElement> {
     default LitElement avatar(Consumer<LitElement> c)           { return element("vaadin-avatar", c); }
     default LitElement button(Consumer<LitElement> c)           { return element("vaadin-button", c); }
     default LitElement progressBar(Consumer<LitElement> c)      { return element("vaadin-progress-bar", c); }
-    default LitElement horizontalLayout(Consumer<LitElement> c) { return element("vaadin-horizontal-layout", c); }
-    default LitElement verticalLayout(Consumer<LitElement> c)   { return element("vaadin-vertical-layout", c); }
+    LitElement horizontalLayout(Consumer<LitElement> c);
+    LitElement verticalLayout(Consumer<LitElement> c);
 }

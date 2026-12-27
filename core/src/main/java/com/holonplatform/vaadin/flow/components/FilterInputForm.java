@@ -17,13 +17,10 @@ package com.holonplatform.vaadin.flow.components;
 
 import com.holonplatform.vaadin.flow.components.builders.FilterInputFormBuilder;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.holonplatform.vaadin.flow.internal.components.DefaultFilterInputForm;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 import java.io.Serializable;
 
@@ -112,22 +109,23 @@ public interface FilterInputForm<C extends Component> extends FilterInputGroup, 
 
     /**
      * Creates a {@link FilterInputFormBuilder} backed by a
-     * {@link VerticalLayout}.
+     * vertical {@link Layout}.
      *
      * @return a new builder
      */
-    static FilterInputFormBuilder<VerticalLayout> verticalLayout() {
-        return new DefaultFilterInputForm.DefaultBuilder<>(VerticalLayoutBuilder.create().build());
+    static FilterInputFormBuilder<Layout> verticalLayout() {
+        return new DefaultFilterInputForm.DefaultBuilder<>(LayoutBuilder.create().vertical()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build());
     }
 
     /**
      * Creates a {@link FilterInputFormBuilder} backed by a
-     * {@link HorizontalLayout}.
+     * horizontal {@link Layout}.
      *
      * @return a new builder
      */
-    static FilterInputFormBuilder<HorizontalLayout> horizontalLayout() {
-        return new DefaultFilterInputForm.DefaultBuilder<>(HorizontalLayoutBuilder.create().build());
+    static FilterInputFormBuilder<Layout> horizontalLayout() {
+        return new DefaultFilterInputForm.DefaultBuilder<>(LayoutBuilder.create().horizontal().build());
     }
 
     /**

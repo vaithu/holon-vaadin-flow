@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
@@ -137,7 +138,7 @@ public class DocumentRowLitRenderer<T> implements LitRendererBuilder.DocumentRow
         var sb = new StringBuilder();
 
         // Root wrapper — optionally clickable
-        sb.append("<div class=\"list-item\"");
+        sb.append("<div class=\"").append(CssClasses.CLASS_LIST_ITEM).append('"');
         if (itemClickFn != null) {
             sb.append(" @click=\"${").append(itemClickFn).append("}\"");
         }
@@ -145,14 +146,14 @@ public class DocumentRowLitRenderer<T> implements LitRendererBuilder.DocumentRow
 
         // ── Row 1: reference (left) + amount (right) ─────────────────────
         if (reference != null || amount != null) {
-            sb.append("<div class=\"li-row1\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_LI_ROW1).append("\">");
             if (reference != null) {
-                sb.append("<span class=\"li-po\" title=\"${item.")
+                sb.append("<span class=\"").append(CssClasses.CLASS_LI_PO).append("\" title=\"${item.")
                         .append(reference.key()).append("}\">${item.")
                         .append(reference.key()).append("}</span>");
             }
             if (amount != null) {
-                sb.append("<span class=\"li-amt\" title=\"${item.")
+                sb.append("<span class=\"").append(CssClasses.CLASS_LI_AMT).append("\" title=\"${item.")
                         .append(amount.key()).append("}\">${item.")
                         .append(amount.key()).append("}</span>");
             }
@@ -161,21 +162,21 @@ public class DocumentRowLitRenderer<T> implements LitRendererBuilder.DocumentRow
 
         // ── Row 2: title / company name ──────────────────────────────────
         if (title != null) {
-            sb.append("<div class=\"li-row2\" title=\"${item.")
+            sb.append("<div class=\"").append(CssClasses.CLASS_LI_ROW2).append("\" title=\"${item.")
                     .append(title.key()).append("}\">${item.")
                     .append(title.key()).append("}</div>");
         }
 
         // ── Row 3: status badge (left) + meta (right) ────────────────────
         if (statusLabel != null || meta != null) {
-            sb.append("<div class=\"li-row3\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_LI_ROW3).append("\">");
             if (statusLabel != null) {
                 // statusClass property holds the full "status st-xxx" string
                 sb.append("<span class=\"${item.").append(statusClass.key())
                         .append("}\">${item.").append(statusLabel.key()).append("}</span>");
             }
             if (meta != null) {
-                sb.append("<span class=\"li-meta\">${item.")
+                sb.append("<span class=\"").append(CssClasses.CLASS_LI_META).append("\">${item.")
                         .append(meta.key()).append("}</span>");
             }
             sb.append("</div>");

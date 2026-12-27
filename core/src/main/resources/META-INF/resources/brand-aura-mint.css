@@ -33,7 +33,7 @@ html {
   --app-font-family-monospace: var(--font-display);
 
   --brand-text: light-dark(#007a52, #6ee7b7);
-  --btn-primary-bg: light-dark(#009966, #34d399);
+  --btn-primary-bg: light-dark(#007a52, #34d399);
   --btn-primary-bg-hover: light-dark(#007a52, #6ee7b7);
   --on-brand: light-dark(#ffffff, #052e1f);
   --surface-0: light-dark(#ffffff, #202026);
@@ -41,7 +41,7 @@ html {
   --surface-2: light-dark(#f8fafb, #27272a);
   --text-primary: light-dark(#102019, #ecf3ef);
   --text-secondary: light-dark(#52605a, #b3c0b9);
-  --text-tertiary: light-dark(#85918b, #8a9892);
+  --text-tertiary: light-dark(#52605a, #8a9892);
   --comp-border-color: light-dark(#e2e9e5, #34343a);
   --comp-border-hover: var(--aura-accent-color);
   --comp-shadow: 0 1px 2px rgb(16 32 25 / 4%), 0 1px 1px rgb(16 32 25 / 3%);

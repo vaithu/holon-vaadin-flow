@@ -21,7 +21,8 @@ import com.iyensoft.vaadin.flow.components.AlertDialog;
 /**
  * Default {@link AlertDialogBuilder} implementation.
  *
- * <p>Instantiates an {@link AlertDialog} with the specified {@link Alert.Variant} and
+ * <p>Instantiates an {@link AlertDialog} with the specified
+ * {@link com.iyensoft.vaadin.flow.components.Alert.Variant} and
  * delegates all configuration to {@link AbstractAlertDialogConfigurator}.</p>
  */
 public class DefaultAlertDialogBuilder

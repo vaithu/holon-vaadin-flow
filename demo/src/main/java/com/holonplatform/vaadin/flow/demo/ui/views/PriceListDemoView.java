@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.PriceListItem;
 import com.holonplatform.vaadin.flow.UnorderedPriceList;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -18,7 +19,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class PriceListDemoView extends Div {
 
     public PriceListDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("PriceList");
 

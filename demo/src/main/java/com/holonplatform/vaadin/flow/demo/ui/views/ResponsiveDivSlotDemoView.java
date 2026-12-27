@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
@@ -78,7 +79,7 @@ public class ResponsiveDivSlotDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public ResponsiveDivSlotDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ResponsiveDiv — slotOnce");
 
@@ -148,7 +149,7 @@ public class ResponsiveDivSlotDemoView extends Div {
 
         grid.setItems(PRODUCTS);
         grid.setAllRowsVisible(true);
-        grid.addClassName("product-grid");
+        grid.addClassName(CssClasses.CLASS_PRODUCT_GRID);
         return grid;
     }
 
@@ -169,7 +170,7 @@ public class ResponsiveDivSlotDemoView extends Div {
         header.add(statusBadge(p.status()));
 
         var meta = new Span(p.category() + " · $" + String.format("%.2f", p.price()));
-        meta.addClassName("text-secondary");
+        meta.addClassName(CssClasses.CLASS_TEXT_SECONDARY);
 
         card.add(header, meta);
         return card;
@@ -218,13 +219,13 @@ public class ResponsiveDivSlotDemoView extends Div {
 
             // Avatar circle (initials)
             var avatar = new Div(new Span(initials(m.name())));
-            avatar.addClassName("avatar-circle");
+            avatar.addClassName(CssClasses.CLASS_AVATAR_CIRCLE);
 
             var info = Responsive.flex().column().noGap().grow().build();
             var nameSpan = new Span(m.name());
             nameSpan.addClassName(Font.Weight.BOLD.getClassName());
             var roleSpan = new Span(m.role() + " · " + m.department());
-            roleSpan.addClassName("text-secondary");
+            roleSpan.addClassName(CssClasses.CLASS_TEXT_SECONDARY);
             info.add(nameSpan, roleSpan);
 
             card.add(avatar, info);
@@ -289,12 +290,12 @@ public class ResponsiveDivSlotDemoView extends Div {
     private static Component statusBadge(String status) {
         var tag = new Tag(status);
         tag.addClassName(switch (status) {
-            case "In Stock"   -> "tag--success";
-            case "Low Stock"  -> "tag--warning";
-            case "Out of Stock", "Shipped" -> "tag--neutral";
-            case "Processing" -> "tag--info";
-            case "Delivered"  -> "tag--success";
-            default           -> "tag--neutral";
+            case "In Stock"   -> CssClasses.CLASS_TAG_SUCCESS;
+            case "Low Stock"  -> CssClasses.CLASS_TAG_WARNING;
+            case "Out of Stock", CssClasses.CLASS_SHIPPED -> CssClasses.CLASS_TAG_NEUTRAL;
+            case CssClasses.CLASS_PROCESSING -> CssClasses.CLASS_TAG_INFO;
+            case CssClasses.CLASS_DELIVERED  -> CssClasses.CLASS_TAG_SUCCESS;
+            default           -> CssClasses.CLASS_TAG_NEUTRAL;
         });
         return tag;
     }

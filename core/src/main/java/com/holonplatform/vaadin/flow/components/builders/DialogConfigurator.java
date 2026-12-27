@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasComponent;
@@ -311,16 +313,16 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
         DEFAULT(""),
 
         /** Destructive (delete, irreversible) — red. */
-        DESTRUCTIVE("h-dialog__action-btn--destructive"),
+        DESTRUCTIVE(CssClasses.CLASS_H_DIALOG_ACTION_BTN_DESTRUCTIVE),
 
         /** Warning (cautionary) — amber. */
-        WARNING("h-dialog__action-btn--warning"),
+        WARNING(CssClasses.CLASS_H_DIALOG_ACTION_BTN_WARNING),
 
         /** Positive confirmation — green. */
-        SUCCESS("h-dialog__action-btn--success"),
+        SUCCESS(CssClasses.CLASS_H_DIALOG_ACTION_BTN_SUCCESS),
 
         /** Informational / neutral — blue. */
-        INFO("h-dialog__action-btn--info");
+        INFO(CssClasses.CLASS_H_DIALOG_ACTION_BTN_INFO);
 
         private final String cssModifier;
 
@@ -356,16 +358,16 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
     enum IconVariant {
 
         /** Red circle — delete / irreversible operations. */
-        DESTRUCTIVE("h-dialog__icon--destructive"),
+        DESTRUCTIVE(CssClasses.CLASS_H_DIALOG_ICON_DESTRUCTIVE),
 
         /** Amber circle — cautionary / potentially irreversible operations. */
-        WARNING("h-dialog__icon--warning"),
+        WARNING(CssClasses.CLASS_H_DIALOG_ICON_WARNING),
 
         /** Blue circle — informational / neutral operations. */
-        INFO("h-dialog__icon--info"),
+        INFO(CssClasses.CLASS_H_DIALOG_ICON_INFO),
 
         /** Green circle — positive / success confirmations. */
-        SUCCESS("h-dialog__icon--success");
+        SUCCESS(CssClasses.CLASS_H_DIALOG_ICON_SUCCESS);
 
         private final String cssClass;
 
@@ -505,37 +507,37 @@ public interface DialogConfigurator<C extends DialogConfigurator<C>>
          * 24 rem (384 px) — compact alerts and simple info dialogs.
          * Equivalent to Tailwind {@code max-w-sm}.
          */
-        SM("h-dialog--sm"),
+        SM(CssClasses.CLASS_H_DIALOG_SM),
 
         /**
          * 32 rem (512 px) — default width (no-size baseline).
          * Equivalent to Tailwind {@code max-w-lg}.
          */
-        MD("h-dialog--md"),
+        MD(CssClasses.CLASS_H_DIALOG_MD),
 
         /**
          * 42 rem (672 px) — form dialogs with several input fields.
          * Equivalent to Tailwind {@code max-w-2xl}.
          */
-        LG("h-dialog--lg"),
+        LG(CssClasses.CLASS_H_DIALOG_LG),
 
         /**
          * 56 rem (896 px) — wide content, data tables, multi-column forms.
          * Equivalent to Tailwind {@code max-w-4xl}.
          */
-        XL("h-dialog--xl"),
+        XL(CssClasses.CLASS_H_DIALOG_XL),
 
         /**
          * 68 rem (1088 px) — very wide content, dense data tables, side-by-side panels.
          * Between Tailwind {@code max-w-5xl} and {@code max-w-6xl}.
          */
-        XXL("h-dialog--xxl"),
+        XXL(CssClasses.CLASS_H_DIALOG_XXL),
 
         /**
          * 95 vw — nearly full-screen for complex, data-dense layouts.
          * Equivalent to Tailwind {@code max-w-[95vw]}.
          */
-        FULL("h-dialog--full");
+        FULL(CssClasses.CLASS_H_DIALOG_FULL);
 
         private final String themeModifier;
 

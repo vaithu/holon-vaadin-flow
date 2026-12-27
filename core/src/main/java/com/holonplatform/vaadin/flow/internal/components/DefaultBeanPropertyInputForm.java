@@ -367,7 +367,7 @@ public class DefaultBeanPropertyInputForm<T> implements BeanPropertyInputForm<T>
             // 3. Create the standard PropertyInputFormBuilder with the filtered set.
             //    The Composable.Composer raw cast is intentional – componentContainerComposer()
             //    is inferred as Composer<HasComponents,...> while C is only bounded by Component.
-            //    All concrete layout types (FormLayout, VerticalLayout, HorizontalLayout) do
+            //    All concrete layout types (FormLayout, Layout) do
             //    implement HasComponents, so the cast is safe at runtime.
             Composable.Composer rawComposer = Composable.componentContainerComposer();
             PropertyInputFormBuilder<C> fb = PropertyInputForm.builder(content, orderedProperties)

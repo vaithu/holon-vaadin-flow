@@ -71,11 +71,17 @@ Use this when you just need a general-purpose chat surface — no domain tools r
   component, queued exactly like a dropped file.
 
 ```java
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+
 @Route("assistant")
 @RolesAllowed("USER")
-public class AssistantView extends VerticalLayout {
+public class AssistantView extends Layout {
 
     public AssistantView(LLMProvider provider) {
+        setDisplay(Display.FLEX);
+        setFlexDirection(FlexDirection.COLUMN);
         AIChatClient chat = AIChatClient.builder(provider,
                 "You are a helpful general-purpose assistant. Be concise.")
             .fullSize()

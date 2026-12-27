@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -113,7 +114,7 @@ public final class MobileDetail {
      * @return the CSS class name
      */
     public static String toneClass(Tone tone) {
-        return "md-tone-" + tone.name().toLowerCase();
+        return CssClasses.CLASS_MD_TONE_PREFIX + tone.name().toLowerCase();
     }
 
     // ---------------------------------------------------------------- platform
@@ -200,8 +201,8 @@ public final class MobileDetail {
                 StyleSheetSupport.require(this, STYLESHEET);
             }
         };
-        root.addClassNames("md-app", mobile ? "md-mobile" : "md-desktop",
-                platform() == Platform.IOS ? "md-ios" : "md-android");
+        root.addClassNames(CssClasses.CLASS_MD_APP, mobile ? CssClasses.CLASS_MD_MOBILE : CssClasses.CLASS_MD_DESKTOP,
+                platform() == Platform.IOS ? CssClasses.CLASS_MD_IOS : CssClasses.CLASS_MD_ANDROID);
         return root;
     }
 
@@ -213,7 +214,7 @@ public final class MobileDetail {
      */
     public static Div embedded(boolean mobile) {
         Div root = root(mobile);
-        root.addClassName("md-embedded");
+        root.addClassName(CssClasses.CLASS_MD_EMBEDDED);
         return root;
     }
 
@@ -222,14 +223,14 @@ public final class MobileDetail {
     /** Top bar with a leading and a trailing slot (either may be null). */
     public static Div topBar(Component leading, Component trailing) {
         Div bar = new Div();
-        bar.addClassName("md-topbar");
+        bar.addClassName(CssClasses.CLASS_MD_TOPBAR);
         Div l = new Div();
-        l.addClassName("md-topbar__leading");
+        l.addClassName(CssClasses.CLASS_MD_TOPBAR_LEADING);
         if (leading != null) {
             l.add(leading);
         }
         Div t = new Div();
-        t.addClassName("md-topbar__trailing");
+        t.addClassName(CssClasses.CLASS_MD_TOPBAR_TRAILING);
         if (trailing != null) {
             t.add(trailing);
         }
@@ -240,10 +241,11 @@ public final class MobileDetail {
     /** Back control: "‹ label" on iOS, an arrow on Android. */
     public static Button backButton(String iosLabel, Runnable onBack) {
         boolean ios = platform() == Platform.IOS;
-        Button b = iconButton(ios ? LucideIcon.CHEVRON_LEFT : LucideIcon.ARROW_LEFT, "Back", onBack);
+        Button b = iconButton(ios ? LucideIcon.CHEVRON_LEFT : LucideIcon.ARROW_LEFT,
+                LocalizationProvider.localize("Back", "utils.back_aria"), onBack);
         if (ios) {
             b.setText(iosLabel);
-            b.addClassName("md-back--labelled");
+            b.addClassName(CssClasses.CLASS_MD_BACK_LABELLED);
         }
         return b;
     }
@@ -251,14 +253,14 @@ public final class MobileDetail {
     /** The overflow control: three dots, horizontal on iOS and vertical on Android. */
     public static Button moreButton(Runnable onClick) {
         return iconButton(platform() == Platform.IOS ? LucideIcon.ELLIPSIS : LucideIcon.ELLIPSIS_VERTICAL,
-                "More", onClick);
+                LocalizationProvider.localize("More actions", "material_header.more_actions_aria"), onClick);
     }
 
     /** Round icon-only tertiary button with an accessible label. */
     public static Button iconButton(LucideIcon icon, String ariaLabel, Runnable onClick) {
         Button b = new Button(icon.create());
         b.addThemeVariants(ButtonVariant.TERTIARY);
-        b.addClassName("md-icon-btn");
+        b.addClassName(CssClasses.CLASS_MD_ICON_BTN);
         b.setAriaLabel(ariaLabel);
         if (onClick != null) {
             b.addClickListener(e -> onClick.run());
@@ -269,7 +271,7 @@ public final class MobileDetail {
     /** Screen title: large and bold on iOS, regular on Android. */
     public static H2 title(String text) {
         H2 h = new H2(text);
-        h.addClassName("md-title");
+        h.addClassName(CssClasses.CLASS_MD_TITLE);
         return h;
     }
 
@@ -278,14 +280,14 @@ public final class MobileDetail {
     /** Initials avatar. */
     public static Span avatar(String initials) {
         Span s = new Span(initials);
-        s.addClassName("md-avatar");
+        s.addClassName(CssClasses.CLASS_MD_AVATAR);
         return s;
     }
 
     /** Small pill tinted by the given tone. */
     public static Span tag(String text, Tone tone) {
         Span s = new Span(text);
-        s.addClassNames("md-tag", toneClass(tone));
+        s.addClassNames(CssClasses.CLASS_MD_TAG, toneClass(tone));
         return s;
     }
 
@@ -295,21 +297,21 @@ public final class MobileDetail {
      */
     public static Div hero(String initials, String name, String subtitle, Component... tags) {
         Div hero = new Div();
-        hero.addClassName("md-hero");
+        hero.addClassName(CssClasses.CLASS_MD_HERO);
         Div text = new Div();
-        text.addClassName("md-hero__text");
+        text.addClassName(CssClasses.CLASS_MD_HERO_TEXT);
         H2 h = new H2(name);
-        h.addClassName("md-hero__name");
+        h.addClassName(CssClasses.CLASS_MD_HERO_NAME);
         Span sub = new Span(subtitle);
-        sub.addClassName("md-hero__subtitle");
+        sub.addClassName(CssClasses.CLASS_MD_HERO_SUBTITLE);
         text.add(h, sub);
         if (tags.length > 0) {
             Div t = new Div(tags);
-            t.addClassName("md-hero__tags");
+            t.addClassName(CssClasses.CLASS_MD_HERO_TAGS);
             text.add(t);
         }
         Span avatar = avatar(initials);
-        avatar.addClassName("md-avatar--xl");
+        avatar.addClassName(CssClasses.CLASS_MD_AVATAR_XL);
         hero.add(avatar, text);
         return hero;
     }
@@ -351,9 +353,9 @@ public final class MobileDetail {
         cb.setAriaLabel(title);
         cb.addValueChangeListener(e -> onChange.accept(e.getValue()));
         Div text = new Div(new Span(title), new Span(helper));
-        text.addClassName("md-item__text");
+        text.addClassName(CssClasses.CLASS_MD_ITEM_TEXT);
         Div row = new Div(text, cb);
-        row.addClassName("md-switch-row");
+        row.addClassName(CssClasses.CLASS_MD_SWITCH_ROW);
         return row;
     }
 
@@ -363,20 +365,26 @@ public final class MobileDetail {
     public static Div listRow(String initials, String title, String subtitle, String value, Tone tone,
             Runnable onClick) {
         Div text = new Div(new Span(title), new Span(subtitle));
-        text.addClassName("md-list-row__text");
+        text.addClassName(CssClasses.CLASS_MD_LIST_ROW_TEXT);
         Span v = new Span(value);
-        v.addClassNames("md-list-row__value", toneClass(tone));
+        v.addClassNames(CssClasses.CLASS_MD_LIST_ROW_VALUE, toneClass(tone));
         Div row = new Div(avatar(initials), text, v);
-        row.addClassName("md-list-row");
+        row.addClassName(CssClasses.CLASS_MD_LIST_ROW);
         if (platform() == Platform.IOS) {
             SvgIcon chevron = LucideIcon.CHEVRON_RIGHT.create();
-            chevron.addClassName("md-list-row__chevron");
+            chevron.addClassName(CssClasses.CLASS_MD_LIST_ROW_CHEVRON);
             row.add(chevron);
         }
-        row.getElement().setAttribute("role", "button");
-        row.getElement().setAttribute("tabindex", "0");
         if (onClick != null) {
+            row.getElement().setAttribute("role", "button");
+            row.getElement().setAttribute("tabindex", "0");
             row.addClickListener(e -> onClick.run());
+            row.getElement().addEventListener("keydown", event ->
+                    ComponentUtil.fireEvent(row,
+                            new com.vaadin.flow.component.ClickEvent<>(row, true,
+                                    0, 0, 0, 0, 1, 0, false, false, false, false)))
+                    .setFilter("event.target === element && (event.key === 'Enter' || event.key === ' ')")
+                    .addEventData("event.preventDefault()");
         }
         return row;
     }
@@ -384,17 +392,21 @@ public final class MobileDetail {
     /** Container for list rows: an inset group on iOS, flat on Android. */
     public static Div list(Component... rows) {
         Div list = new Div(rows);
-        list.addClassName("md-list");
+        list.addClassName(CssClasses.CLASS_MD_LIST);
         return list;
     }
 
     /** Filter: a segmented control on iOS, filter chips on Android. */
     public static Div filter(String[] options, String selected, Consumer<String> onSelect) {
         Div group = new Div();
-        group.addClassNames("md-filter", platform() == Platform.IOS ? "md-filter--segmented" : "md-filter--chips");
+        group.addClassNames(CssClasses.CLASS_MD_FILTER, platform() == Platform.IOS ? CssClasses.CLASS_MD_FILTER_SEGMENTED : CssClasses.CLASS_MD_FILTER_CHIPS);
         for (Button b : options(group, options, selected)) {
             b.addClickListener(e -> {
-                group.getChildren().forEach(c -> c.getElement().getClassList().set("md-filter__option--on", c == b));
+                group.getChildren().forEach(c -> {
+                    boolean pressed = c == b;
+                    c.getElement().getClassList().set(CssClasses.CLASS_MD_FILTER_OPTION_ON, pressed);
+                    c.getElement().setAttribute("aria-pressed", Boolean.toString(pressed));
+                });
                 onSelect.accept(b.getText());
             });
         }
@@ -405,10 +417,11 @@ public final class MobileDetail {
         List<Button> buttons = new ArrayList<>();
         for (String option : options) {
             Button b = new Button(option);
-            b.addClassName("md-filter__option");
+            b.addClassName(CssClasses.CLASS_MD_FILTER_OPTION);
             if (option.equals(selected)) {
-                b.addClassName("md-filter__option--on");
+                b.addClassName(CssClasses.CLASS_MD_FILTER_OPTION_ON);
             }
+            b.getElement().setAttribute("aria-pressed", Boolean.toString(option.equals(selected)));
             group.add(b);
             buttons.add(b);
         }
@@ -418,7 +431,7 @@ public final class MobileDetail {
     /** Extended floating action button (Android's add control). */
     public static Button fab(String label, Runnable onClick) {
         Button b = new Button(label, LucideIcon.PLUS.create());
-        b.addClassName("md-fab");
+        b.addClassName(CssClasses.CLASS_MD_FAB);
         b.addClickListener(e -> onClick.run());
         return b;
     }
@@ -426,7 +439,7 @@ public final class MobileDetail {
     /** Small caption above a list, e.g. "7 customers". */
     public static Span caption(String text) {
         Span s = new Span(text);
-        s.addClassName("md-caption");
+        s.addClassName(CssClasses.CLASS_MD_CAPTION);
         return s;
     }
 
@@ -434,12 +447,12 @@ public final class MobileDetail {
 
     /** Bottom action bar pinned to the screen on a phone, a right-aligned footer on desktop. */
     public static Div stickyActions(Button secondary, Button primary) {
-        secondary.addClassName("md-sticky__secondary");
-        primary.addClassName("md-sticky__primary");
+        secondary.addClassName(CssClasses.CLASS_MD_STICKY_SECONDARY);
+        primary.addClassName(CssClasses.CLASS_MD_STICKY_PRIMARY);
         primary.addThemeVariants(ButtonVariant.PRIMARY);
         secondary.addThemeVariants(ButtonVariant.TERTIARY);
         Div bar = new Div(secondary, primary);
-        bar.addClassName("md-sticky");
+        bar.addClassName(CssClasses.CLASS_MD_STICKY);
         return bar;
     }
 
@@ -525,7 +538,7 @@ public final class MobileDetail {
      * @return the same row
      */
     public static Div selected(Div row) {
-        row.addClassName("md-list-row--on");
+        row.addClassName(CssClasses.CLASS_MD_LIST_ROW_ON);
         return row;
     }
 
@@ -537,9 +550,13 @@ public final class MobileDetail {
     public static TextField search(String placeholder) {
         TextField search = new TextField();
         search.setPlaceholder(placeholder);
+        search.setAriaLabel(placeholder == null || placeholder.isBlank()
+                ? LocalizationProvider.localize("Search", "utils.search_aria")
+                : placeholder);
         search.setPrefixComponent(LucideIcon.SEARCH.create());
-        search.setWidthFull();
-        search.addClassName("md-search");
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(search, "utilities.css");
+        search.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
+        search.addClassName(CssClasses.CLASS_MD_SEARCH);
         return search;
     }
 
@@ -554,7 +571,7 @@ public final class MobileDetail {
      */
     public static Button primaryAction(String label, LucideIcon icon, Runnable onClick) {
         Button button = new Button(label, icon.create(), e -> onClick.run());
-        button.addClassName("md-add");
+        button.addClassName(CssClasses.CLASS_MD_ADD);
         button.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         return button;
     }
@@ -585,7 +602,7 @@ public final class MobileDetail {
      */
     public static Div identityRow(String initials, Component... actions) {
         Span avatar = avatar(initials);
-        avatar.addClassName("md-avatar--xl");
+        avatar.addClassName(CssClasses.CLASS_MD_AVATAR_XL);
         Div row = withClass(new Div(avatar), "md-identity");
         row.add(actions);
         return row;
@@ -599,7 +616,7 @@ public final class MobileDetail {
      */
     public static Button chip(String label, Runnable onClick) {
         Button button = new Button(label);
-        button.addClassName("md-chip");
+        button.addClassName(CssClasses.CLASS_MD_CHIP);
         if (onClick != null) {
             button.addClickListener(e -> onClick.run());
         }
@@ -614,11 +631,11 @@ public final class MobileDetail {
      * @return the row {@link Div}
      */
     public static Div navRow(String number, String title, String subtitle) {
-        Div text = withClass(new Div(new Span(title), new Span(subtitle)), "md-item__text");
-        Div row = withClass(new Div(avatar(number), text), "md-nav-row");
+        Div text = withClass(new Div(new Span(title), new Span(subtitle)), CssClasses.CLASS_MD_ITEM_TEXT);
+        Div row = withClass(new Div(avatar(number), text), CssClasses.CLASS_MD_NAV_ROW);
         if (platform() == Platform.IOS) {
             SvgIcon chevron = LucideIcon.CHEVRON_RIGHT.create();
-            chevron.addClassName("md-list-row__chevron");
+            chevron.addClassName(CssClasses.CLASS_MD_LIST_ROW_CHEVRON);
             row.add(chevron);
         }
         return row;
@@ -630,7 +647,7 @@ public final class MobileDetail {
      * @return the same component
      */
     public static <C extends Component> C valid(C field) {
-        field.getElement().getClassList().add("md-field--valid");
+        field.getElement().getClassList().add(CssClasses.CLASS_MD_FIELD_VALID);
         return field;
     }
 
@@ -646,7 +663,7 @@ public final class MobileDetail {
         IFrame frame = new IFrame(url);
         frame.setWidth(width + "px");
         frame.setHeight(height + "px");
-        frame.addClassNames("md-device", phone ? "md-device--phone" : "md-device--desktop");
+        frame.addClassNames(CssClasses.CLASS_MD_DEVICE, phone ? CssClasses.CLASS_MD_DEVICE_PHONE : CssClasses.CLASS_MD_DEVICE_DESKTOP);
         return frame;
     }
 

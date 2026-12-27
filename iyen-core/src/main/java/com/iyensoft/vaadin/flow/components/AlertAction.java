@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -18,7 +19,7 @@ public class AlertAction extends Div {
      * @param components action components (buttons, anchors, etc.)
      */
     public AlertAction(Component... components) {
-        addClassName("alert__action");
+        addClassName(CssClasses.CLASS_ALERT_ACTION);
         if (components != null) {
             add(components);
         }

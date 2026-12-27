@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.NumericProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
@@ -43,7 +44,7 @@ public class ViewComponentDemoView extends Div {
     private static final PropertySet<?> EMPLOYEE_SET = PropertySet.of(NAME, EMAIL, DEPARTMENT, SALARY, STATUS);
 
     public ViewComponentDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ViewComponent / PropertyViewForm");
 

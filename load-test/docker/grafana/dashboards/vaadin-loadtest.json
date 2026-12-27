@@ -1,7 +1,7 @@
 {
   "uid": "vaadin-loadtest-poc",
   "title": "Vaadin load test (Phase 1 PoC)",
-  "schemaVersion": 39,
+  "schemaVersion": 40,
   "time": { "from": "now-30m", "to": "now" },
   "refresh": "5s",
   "panels": [
@@ -133,6 +133,25 @@
         { "expr": "sum(tomcat_threads_busy_threads{application=\"sample-crm-app\"})", "legendFormat": "busy" },
         { "expr": "sum(tomcat_threads_current_threads{application=\"sample-crm-app\"})", "legendFormat": "current" },
         { "expr": "max(tomcat_threads_config_max_threads{application=\"sample-crm-app\"})", "legendFormat": "max" }
+      ]
+    },
+    { "type": "row", "title": "Vaadin lifecycle and state", "gridPos": { "x": 0, "y": 52, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Heartbeat traffic and live UIs", "gridPos": { "x": 0, "y": 53, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(vaadin_request_seconds_count{application=\"sample-crm-app\",type=\"heartbeat\"}[1m]))", "legendFormat": "heartbeats/s" },
+        { "expr": "sum(vaadin_ui_active{application=\"sample-crm-app\"})", "legendFormat": "active UIs" },
+        { "expr": "sum(vaadin_sessions_active{application=\"sample-crm-app\"})", "legendFormat": "active sessions" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Sampled components per UI (opt-in)", "gridPos": { "x": 12, "y": 53, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "targets": [
+        { "expr": "max(loadtest_vaadin_ui_component_count_max{application=\"sample-crm-app\"})", "legendFormat": "largest sampled UI" },
+        { "expr": "sum(rate(loadtest_vaadin_ui_component_count_sum{application=\"sample-crm-app\"}[5m])) / sum(rate(loadtest_vaadin_ui_component_count_count{application=\"sample-crm-app\"}[5m]))", "legendFormat": "mean sampled UI" }
       ]
     }
   ]

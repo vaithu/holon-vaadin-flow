@@ -37,11 +37,23 @@ public interface SplitLayoutConfigurator<C extends SplitLayoutConfigurator<C>>
 
     C splitterPosition(double position);
 
-    C primaryStyle(String styleName,
-                   String value);
+    /**
+     * Sets a runtime CSS custom property on the primary content.
+     *
+     * @param styleName CSS custom property name, beginning with {@code --}
+     * @param value CSS custom property value
+     * @return this configurator
+     */
+    C primaryStyle(String styleName, String value);
 
-    C secondaryStyle(String styleName,
-                     String value);
+    /**
+     * Sets a runtime CSS custom property on the secondary content.
+     *
+     * @param styleName CSS custom property name, beginning with {@code --}
+     * @param value CSS custom property value
+     * @return this configurator
+     */
+    C secondaryStyle(String styleName, String value);
 
     static BaseSplitLayoutConfigurator configure(SplitLayout splitLayout) {
         return new DefaultSplitLayoutConfigurator(splitLayout);

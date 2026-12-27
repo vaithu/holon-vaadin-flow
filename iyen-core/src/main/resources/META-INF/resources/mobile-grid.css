@@ -10,6 +10,10 @@
   padding-right: 1%;
 }
 
+.mobile-grid-column--clickable {
+  cursor: pointer;
+}
+
 /* When rendered inside a row-based parent */
 .mobile-grid-column.flex-row {
   flex-direction: row;
@@ -24,6 +28,7 @@
 .mobile-grid-secondary,
 .mobile-grid-tertiary {
   display: flex;
+  justify-content: space-between;
 }
 
 /* ---------- Primary ----------
@@ -32,6 +37,7 @@
 
 .mobile-grid-primary {
   align-items: center;
+  justify-content: space-between;
   gap: var(--app-space-xs);
 }
 
@@ -68,6 +74,14 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.mobile-grid-primary-text--grow {
+  flex-grow: 1;
+}
+
+.mobile-grid-badge {
+  flex-shrink: 0;
 }
 
 /* ---------- Secondary text ---------- */

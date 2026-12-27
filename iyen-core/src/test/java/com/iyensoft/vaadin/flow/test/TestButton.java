@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
@@ -26,7 +27,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
-import com.vaadin.flow.dom.ElementConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -102,21 +102,21 @@ public class TestButton {
 	@Test
 	public void testStyles() {
 
-		Button button = ButtonBuilder.create().styleName("test").build();
+		Button button = ButtonBuilder.create().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(button);
 
-		assertTrue(button.getClassNames().contains("test"));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		button = ButtonBuilder.create().styleName("test1").styleName("test2").build();
-		assertTrue(button.getClassNames().contains("test1"));
-		assertTrue(button.getClassNames().contains("test2"));
+		button = ButtonBuilder.create().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		button = ButtonBuilder.create().styleNames("test").build();
-		assertTrue(button.getClassNames().contains("test"));
+		button = ButtonBuilder.create().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		button = ButtonBuilder.create().styleNames("test1", "test2").build();
-		assertTrue(button.getClassNames().contains("test1"));
-		assertTrue(button.getClassNames().contains("test2"));
+		button = ButtonBuilder.create().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 
@@ -212,27 +212,27 @@ public class TestButton {
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof Icon);
 
-		button = ButtonBuilder.create().iconConfigurator(LucideIcon.ASTERISK).size("20px").styleName("test")
+		button = ButtonBuilder.create().iconConfigurator(LucideIcon.ASTERISK).size("20px").styleName(CssClasses.CLASS_TEST)
 				.color("green").add().build();
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof SvgIcon);
 
 		SvgIcon icon = (SvgIcon) button.getIcon();
-		assertEquals("20px", icon.getStyle().get(ElementConstants.STYLE_WIDTH));
-		assertEquals("20px", icon.getStyle().get(ElementConstants.STYLE_HEIGHT));
+		assertEquals("20px", icon.getStyle().get("--configured-icon-size"));
+		assertTrue(icon.getClassNames().contains(CssClasses.CLASS_CONFIGURED_ICON));
 //		assertEquals("green", icon.getStyle().get("fill"));
-		assertEquals("test", icon.getClassName());
+		assertTrue(icon.getClassNames().contains(CssClasses.CLASS_TEST));
 
 		button = ButtonBuilder.create().iconConfigurator(new Icon("custom", "asterisk")).size("20px")
-				.styleName("test").color("green").add().build();
+				.styleName(CssClasses.CLASS_TEST).color("green").add().build();
 		assertNotNull(button.getIcon());
 		assertTrue(button.getIcon() instanceof Icon);
 
 		Icon iicon = (Icon) button.getIcon();
-		assertEquals("20px", iicon.getStyle().get(ElementConstants.STYLE_WIDTH));
-		assertEquals("20px", iicon.getStyle().get(ElementConstants.STYLE_HEIGHT));
+		assertEquals("20px", iicon.getStyle().get("--configured-icon-size"));
+		assertTrue(iicon.getClassNames().contains(CssClasses.CLASS_CONFIGURED_ICON));
 //		assertEquals("green", iicon.getStyle().get(ElementConstants.STYLE_COLOR));
-		assertEquals("test", iicon.getClassName());
+		assertTrue(iicon.getClassNames().contains(CssClasses.CLASS_TEST));
 
 		button = ButtonBuilder.create().icon(LucideIcon.ASTERISK).build();
 		assertFalse(button.isIconAfterText());

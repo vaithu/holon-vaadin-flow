@@ -169,7 +169,7 @@ public interface BulkItemPickerDialogConfigurator<C extends BulkItemPickerDialog
     C onCancel(Runnable callback);
 
     /**
-     * Immediately opens the dialog after {@link #build()} returns.
+     * Immediately opens the dialog after {@link BulkItemPickerDialogBuilder#build()} returns.
      *
      * @return this configurator (for chaining)
      */

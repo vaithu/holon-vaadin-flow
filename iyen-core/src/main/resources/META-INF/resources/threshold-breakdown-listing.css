@@ -105,6 +105,7 @@
 .threshold-meter__fill {
     display: block;
     height: 100%;
+    width: var(--threshold-meter-fill-width, 0%);
     border-radius: inherit;
 }
 
@@ -130,6 +131,7 @@
 
 .threshold-meter__marker {
     position: absolute;
+    left: var(--threshold-meter-marker-position, 0%);
     top: -0.1875rem;
     height: 0.75rem;
     border-left: 1px dashed var(--text-tertiary);

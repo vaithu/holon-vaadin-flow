@@ -82,13 +82,30 @@
 .clp__item-ic--current {
     background: var(--brand-500, #1576d3);
     color:      #ffffff;
-    box-shadow: 0 0 0 3px var(--brand-50, #e6f1fb);
-    animation:  clp-pulse 1.8s ease-in-out infinite;
+    position:   relative;
+    isolation:  isolate;
 }
 
-@keyframes clp-pulse {
-    0%, 100% { box-shadow: 0 0 0 3px var(--brand-50, #e6f1fb); }
-    50%       { box-shadow: 0 0 0 5px var(--brand-50, #e6f1fb); }
+/* Ping ring: scales out from the circle and fades */
+.clp__item-ic--current::after {
+    content:        "";
+    position:       absolute;
+    inset:          0;
+    border-radius:  inherit;
+    background:     var(--brand-500, #1576d3);
+    opacity:        0.75;
+    z-index:        -1;
+    pointer-events: none;
+    animation:      clp-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes clp-ping {
+    0%        { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clp__item-ic--current::after { animation: none; opacity: 0; }
 }
 
 /* ── PENDING state — grey outlined circle ──────────────────────────────── */

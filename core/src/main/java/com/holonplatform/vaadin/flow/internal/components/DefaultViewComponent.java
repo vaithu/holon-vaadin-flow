@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.presentation.StringValuePresenter;
@@ -62,7 +63,7 @@ public class DefaultViewComponent<T> extends AbstractViewComponent<Div, T> {
 		ObjectUtils.argumentNotNull(stringValueConverter, "String value converter must be non null");
 		this.stringValueConverter = stringValueConverter;
 
-		getContent().addClassName("h-viewcomponent");
+		getContent().addClassName(CssClasses.CLASS_H_VIEWCOMPONENT);
 	}
 
 	/**

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.entity;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.List;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -69,6 +70,7 @@ public abstract class EntityCreationView extends Div implements BeforeLeaveObser
     private Component closeButton() {
         String path = listCrumb().getPath();
         var close = CoreUIUtils.createCloseButton();
+        close.addClassName(CssClasses.CLASS_H_DIALOG_CLOSE_BTN_ALIGN_END);
         close.addClickListener(event -> getUI().ifPresent(ui -> {
             if (path != null && !path.isEmpty()) {
                 ui.navigate(path);

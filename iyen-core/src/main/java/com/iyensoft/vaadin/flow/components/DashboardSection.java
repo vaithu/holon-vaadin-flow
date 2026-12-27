@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -38,7 +39,7 @@ import com.vaadin.flow.component.html.H2;
 @StyleSheet("context://dashboard.css")
 public class DashboardSection extends Div {
 
-    static final String CLASS_ROOT = "dashboard-section";
+    static final String CLASS_ROOT = CssClasses.CLASS_DASHBOARD_SECTION;
 
     private final Div header;
     private final H2 title = new H2();
@@ -54,14 +55,14 @@ public class DashboardSection extends Div {
         addClassName(CLASS_ROOT);
         getElement().setAttribute("role", "region");
 
-        title.addClassName(CLASS_ROOT + "__title");
-        headerContent.addClassName(CLASS_ROOT + "__header-content");
+        title.addClassName(CLASS_ROOT + CssClasses.CLASS_TITLE);
+        headerContent.addClassName(CLASS_ROOT + CssClasses.CLASS_HEADER_CONTENT);
 
         header = ResponsiveDiv.flex()
                 .row().noWrap().alignCenter().justifyBetween().gapS()
                 .add(title, headerContent)
+                .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_HEADER)
                 .build();
-        header.addClassName(CLASS_ROOT + "__header");
 
         grid = RowBuilder.create().styleNames(Dashboard.CLASS_GRID).build();
 

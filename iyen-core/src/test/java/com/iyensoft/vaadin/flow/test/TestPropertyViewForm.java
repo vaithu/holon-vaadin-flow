@@ -15,6 +15,8 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,8 +45,8 @@ import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.holonplatform.vaadin.flow.test.util.ComponentTestUtils;
 import com.holonplatform.vaadin.flow.test.util.LocalizationTestUtils;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 
 public class TestPropertyViewForm {
 
@@ -58,7 +60,7 @@ public class TestPropertyViewForm {
 	@Test
 	public void testBuilder() {
 
-		final VerticalLayout layout = new VerticalLayout();
+		final Layout layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		PropertyViewForm form = PropertyViewForm.builder(layout, SET).build();
 		assertNotNull(form);
@@ -68,7 +70,7 @@ public class TestPropertyViewForm {
 		form = Components.view.form(layout, SET).build();
 		assertNotNull(form);
 
-		final VerticalLayout layout2 = new VerticalLayout();
+		final Layout layout2 = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 		layout2.add(form.getComponent());
 
 		assertEquals(layout, layout2.getComponentAt(0));
@@ -123,7 +125,7 @@ public class TestPropertyViewForm {
 
 		form = PropertyViewForm.formLayout(SET).withPostProcessor((property, component) -> {
 			if (ID.equals(property)) {
-				component.hasStyle().ifPresent(hs -> hs.addClassName("post-processed"));
+				component.hasStyle().ifPresent(hs -> hs.addClassName(CssClasses.CLASS_POST_PROCESSED));
 			}
 		}).build();
 		assertNotNull(form);
@@ -221,7 +223,7 @@ public class TestPropertyViewForm {
 	@Test
 	public void testComposer() {
 
-		VerticalLayout layout = new VerticalLayout();
+		Layout layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		PropertyViewForm form = PropertyViewForm.builder(layout, SET).build();
 		assertNotNull(form);
@@ -230,7 +232,7 @@ public class TestPropertyViewForm {
 		form.compose();
 		assertEquals(3, layout.getComponentCount());
 
-		layout = new VerticalLayout();
+		layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		form = PropertyViewForm.builder(layout, SET).build();
 		assertNotNull(form);
@@ -239,7 +241,7 @@ public class TestPropertyViewForm {
 		ComponentUtil.onComponentAttach(form.getComponent(), true);
 		assertEquals(3, layout.getComponentCount());
 
-		layout = new VerticalLayout();
+		layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		form = PropertyViewForm.builder(layout, SET).composeOnAttach(false).build();
 		assertNotNull(form);
@@ -251,19 +253,19 @@ public class TestPropertyViewForm {
 		form.compose();
 		assertEquals(3, layout.getComponentCount());
 
-		layout = new VerticalLayout();
+		layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		form = PropertyViewForm.builder(layout, SET).composer((content, source) -> {
 			source.getComponents().forEach(c -> content.add(c));
 		}).initializer(content -> {
-			content.setAlignItems(Alignment.STRETCH);
+			content.setAlignItems(AlignItems.STRETCH);
 		}).build();
 
 		form.compose();
 		assertEquals(3, layout.getComponentCount());
-		assertEquals(Alignment.STRETCH, layout.getAlignItems());
+		assertEquals(AlignItems.STRETCH, layout.getAlignItems());
 
-		layout = new VerticalLayout();
+		layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		form = PropertyViewForm.builder(layout, SET).composer((content, source) -> {
 			source.getElement(ID).ifPresent(c -> content.add(c.getComponent()));
@@ -273,7 +275,7 @@ public class TestPropertyViewForm {
 		form.compose();
 		assertEquals(2, layout.getComponentCount());
 
-		layout = new VerticalLayout();
+		layout = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		final ViewComponent<Long> vc1 = ViewComponent.create(ID);
 

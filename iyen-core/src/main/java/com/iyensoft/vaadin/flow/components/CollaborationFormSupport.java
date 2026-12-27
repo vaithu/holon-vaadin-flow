@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.collaborationengine.CollaborationAvatarGroup;
 import com.vaadin.collaborationengine.CollaborationBinder;
@@ -100,9 +101,9 @@ public final class CollaborationFormSupport<T> implements Serializable {
     private static final String INVITE_MAP_NAME = "collab-form-invitations";
 
     /** Applied to the toggle button while collaboration is active. */
-    public static final String CLASS_ACTIVE   = "collab-form--active";
+    public static final String CLASS_ACTIVE   = CssClasses.CLASS_COLLAB_FORM_ACTIVE;
     /** Applied to the toggle button while collaboration is inactive. */
-    public static final String CLASS_INACTIVE = "collab-form--inactive";
+    public static final String CLASS_INACTIVE = CssClasses.CLASS_COLLAB_FORM_INACTIVE;
 
     private static final Pattern CAMEL_SPLIT =
             Pattern.compile("(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])");

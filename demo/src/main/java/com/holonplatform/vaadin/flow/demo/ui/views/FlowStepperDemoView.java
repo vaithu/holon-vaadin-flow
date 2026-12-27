@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -36,7 +37,7 @@ import java.util.List;
 public class FlowStepperDemoView extends Div {
 
     public FlowStepperDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("FlowStepper");
 
@@ -130,23 +131,23 @@ public class FlowStepperDemoView extends Div {
                 .steps("RFQ sent", "Awaiting quotes", "Compare quotes", "Select supplier", "Purchase order")
                 .currentStep(1)
                 .clickNavigation(FlowStepper.ClickNavigation.NONE)
+                .elementConfiguration(element -> element.setAttribute("aria-label", "RFQ lifecycle progress"))
                 .build();
-        stepper.setAriaLabel("RFQ lifecycle progress");
 
         var recordTitle = new H3("RFQ-2026-014 — Acme Industrial Supplies");
         var status = new Span("Awaiting supplier quotes");
-        status.addClassName("app-badge");
-        status.addClassName("app-badge--warning");
+        status.addClassName(CssClasses.CLASS_APP_BADGE);
+        status.addClassName(CssClasses.CLASS_APP_BADGE_WARNING);
         var recordHeader = new Div(recordTitle, status);
-        recordHeader.addClassName("app-card__header");
+        recordHeader.addClassName(CssClasses.CLASS_APP_CARD_HEADER);
 
         var progressCard = new Div(recordHeader, stepper,
                 new Paragraph("Sent to 5 suppliers · 3 quotes received · 2 suppliers have not replied · Deadline: 18 Dec 2026"));
-        progressCard.addClassName("app-card");
-        progressCard.addClassName("app-card--elevated");
+        progressCard.addClassName(CssClasses.CLASS_APP_CARD);
+        progressCard.addClassName(CssClasses.CLASS_APP_CARD_ELEVATED);
 
         var nextAction = new Div();
-        nextAction.addClassName("app-card");
+        nextAction.addClassName(CssClasses.CLASS_APP_CARD);
         nextAction.add(new H3("What happens next"),
                 new Paragraph("When the remaining suppliers reply—or the deadline passes—compare the quotes by price, delivery time, and terms, then choose a supplier."));
 

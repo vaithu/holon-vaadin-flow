@@ -61,7 +61,7 @@ vaadin-button.btn--icon {
 /* Double class beats the tertiary theme rules in vaadin-shell-theme.css */
 vaadin-button.btn--icon.btn--icon-rounded {
     --vaadin-button-border-radius: var(--radius-md, 0.5rem);
-    --vaadin-button-border-color: var(--comp-border-color, var(--zinc-200, #e4e4e7));
+    --vaadin-button-border-color: var(--control-border-color, var(--comp-border-color, var(--zinc-200, #e4e4e7)));
     --vaadin-button-border-width: 1px;
     --vaadin-button-shadow: var(--button-outline-shadow, none);
     border: 1px solid var(--vaadin-button-border-color);

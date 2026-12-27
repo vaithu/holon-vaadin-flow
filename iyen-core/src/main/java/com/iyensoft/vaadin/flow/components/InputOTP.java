@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.iyensoft.vaadin.flow.components.builders.InputOTPBuilder;
@@ -141,13 +142,13 @@ public class InputOTP extends Div {
      * {@link InputOTPSeparator}s via {@link #add(Component...)}.
      */
     public InputOTP() {
-        addClassName("input-otp");
+        addClassName(CssClasses.CLASS_INPUT_OTP);
         getElement().setAttribute("role", "group");
         getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("One-time password", "input_otp.aria_label"));
 
         // errorSpan is attached lazily to the DOM only when an error occurs
-        errorSpan.addClassName("input-otp__error-message");
+        errorSpan.addClassName(CssClasses.CLASS_INPUT_OTP_ERROR_MESSAGE);
         errorSpan.setVisible(false);
     }
 
@@ -353,7 +354,7 @@ public class InputOTP extends Div {
             }
             errorSpan.setText(message);
             errorSpan.setVisible(true);
-            addClassName("input-otp--error");
+            addClassName(CssClasses.CLASS_INPUT_OTP_ERROR);
             invalid = true;
         } else {
             clearError();
@@ -376,7 +377,7 @@ public class InputOTP extends Div {
     public void clearError() {
         errorSpan.setText("");
         errorSpan.setVisible(false);
-        removeClassName("input-otp--error");
+        removeClassName(CssClasses.CLASS_INPUT_OTP_ERROR);
         invalid = false;
     }
 

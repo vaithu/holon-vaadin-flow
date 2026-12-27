@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -42,7 +43,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
         super(component);
 
         Components.configure(component)
-                .styleNames("master-view", "master-view-content");
+                .styleNames(CssClasses.CLASS_MASTER_VIEW, CssClasses.CLASS_MASTER_VIEW_CONTENT);
     }
 
     @Override
@@ -88,7 +89,7 @@ public abstract class AbstractMasterConfigurator<C extends MasterConfigurator<C>
 
     @Override
     public C card() {
-        getComponent().addClassName("card");
+        getComponent().addClassName(CssClasses.CLASS_CARD_2);
         return getConfigurator();
     }
 

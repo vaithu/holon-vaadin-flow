@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.FilterInputGroup;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.holonplatform.vaadin.flow.components.ItemListingMatrix;
@@ -192,7 +193,7 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
         this.currentPageSz = new int[] { builder.defaultSize };
         this.countSupplier = builder.countSupplier;
 
-        addClassName("page-size-selector");
+        addClassName(CssClasses.CLASS_PAGE_SIZE_SELECTOR);
 
         // Managed-fetch mode: the selector owns the data binding
         if (builder.fetchCallback != null) {
@@ -554,7 +555,7 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
     private void buildUI(List<Integer> options, int defaultSize) {
         Span prefix = Components.span()
                 .text(LocalizationProvider.localize("Show", "page_size_selector.show"))
-                .styleName("page-size-selector__label").build();
+                .styleName(CssClasses.CLASS_PAGE_SIZE_SELECTOR_LABEL).build();
 
         // Apply initial page size (unmanaged mode only — managed is handled in
         // initManagedFetch)
@@ -564,14 +565,14 @@ public class ItemListingPageSizeSelector<T, P> extends Div {
 
         Span suffix = Components.span()
                 .text(LocalizationProvider.localize("entries", "page_size_selector.entries"))
-                .styleName("page-size-selector__label").build();
+                .styleName(CssClasses.CLASS_PAGE_SIZE_SELECTOR_LABEL).build();
 
         ListDataProvider<Integer> dataProvider = new ListDataProvider<>(options);
 
         SingleSelect<Integer> itemCount = Components.input.singleSelect(Integer.class)
                 .dataSource(dataProvider)
                 .ariaLabel(LocalizationProvider.localize("Page size", "page_size_selector.count_aria"))
-                .styleName("page-size-selector__select")
+                .styleName(CssClasses.CLASS_PAGE_SIZE_SELECTOR_SELECT)
                 .allowCustomValue(true)
                 .withValueChangeListener(event -> {
                     if (event.isUserOriginated() && event.getValue() > 0) {

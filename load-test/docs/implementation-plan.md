@@ -103,6 +103,9 @@ Delivered as `loadtest-spring-boot-starter` ([instrumentation.md](instrumentatio
 - [x] Database monitoring SPI with PostgreSQL provider: connections, locks, transactions, rows, cache hit
   ratio, top statements from `pg_stat_statements`.
 - [x] Per-session memory estimates: sampled serialized size and post-GC heap delta per session.
+- [x] Optional component-instance samples per UI, plus heartbeat counts in run evidence and reports.
+- [x] Sample-app lifecycle integration test: heartbeats keep an idle UI alive, while
+  `close-idle-sessions` enforces the configured HTTP session timeout.
 - [x] Pluggable evidence endpoint (`EvidenceContributor`); the CRM audit moved to a `crm` contributor.
 - [x] OpenTelemetry tracing in the sample app (OTLP to the collector under compose, off locally).
 - [x] Grafana instrumentation row; alerts for DB connection saturation, lock waits, pool exhaustion.
@@ -138,7 +141,7 @@ Per-run JSON and HTML reports, comparison with a baseline run, and evidence-base
   - throughput and errors;
   - latency per metric and step;
   - workers and generator capacity;
-  - JVM, Vaadin, session memory and PostgreSQL over the run interval.
+  - JVM, Vaadin (including heartbeat requests), session memory and PostgreSQL over the run interval.
 - [x] **Downloads.** Raw export (JSON) and metrics CSV with formula escaping, through both the REST API and the
   admin UI Report tab.
 - [x] **Storage.** Finished runs' default reports are stored (migration V7, SHA-256) and invalidated when new

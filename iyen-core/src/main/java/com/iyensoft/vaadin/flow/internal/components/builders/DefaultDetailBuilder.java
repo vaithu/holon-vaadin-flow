@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.iyensoft.vaadin.flow.components.Components;
@@ -13,7 +15,7 @@ public class DefaultDetailBuilder
     public DefaultDetailBuilder(Div detail) {
         super(detail);
         StyleSheetSupport.require(detail, "master-detail-v2.css");
-        Components.configure(detail).styleName("detail-view");
+        Components.configure(detail).styleName(CssClasses.CLASS_DETAIL_VIEW);
     }
 
     @Override

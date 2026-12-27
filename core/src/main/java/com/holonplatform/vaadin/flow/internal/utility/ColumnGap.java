@@ -1,11 +1,13 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum ColumnGap {
-    XSMALL("gap-x-xs"),
-    SMALL("gap-x-s"),
-    MEDIUM("gap-x-m"),
-    LARGE("gap-x-l"),
-    XLARGE("gap-x-xl");
+    XSMALL(CssClasses.CLASS_GAP_X_XS),
+    SMALL(CssClasses.CLASS_GAP_X_S),
+    MEDIUM(CssClasses.CLASS_GAP_X_M),
+    LARGE(CssClasses.CLASS_GAP_X_L),
+    XLARGE(CssClasses.CLASS_GAP_X_XL);
 
     private final String className;
 

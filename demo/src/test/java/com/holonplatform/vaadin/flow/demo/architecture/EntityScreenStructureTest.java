@@ -39,8 +39,7 @@ class EntityScreenStructureTest {
     private static final String DETAIL_BASE = "com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView";
     private static final String FORM_BASE = "com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView";
 
-    private static final Set<String> RAW_LAYOUTS = Set.of("com.vaadin.flow.component.orderedlayout.VerticalLayout",
-            "com.vaadin.flow.component.orderedlayout.HorizontalLayout",
+    private static final Set<String> RAW_LAYOUTS = Set.of("com.holonplatform.vaadin.flow.components.Layout",
             "com.vaadin.flow.component.orderedlayout.FlexLayout", "com.vaadin.flow.component.html.Div",
             "com.vaadin.flow.component.formlayout.FormLayout", "com.vaadin.flow.component.grid.Grid",
             "com.vaadin.flow.component.splitlayout.SplitLayout");

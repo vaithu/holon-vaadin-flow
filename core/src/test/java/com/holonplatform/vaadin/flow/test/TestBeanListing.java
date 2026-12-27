@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.beans.BeanPropertySet;
 import com.holonplatform.core.beans.DataPath;
@@ -438,11 +439,11 @@ public class TestBeanListing {
     @Test
     public void testStyles() {
 
-        BeanListing<TestBean> listing = BeanListing.builder(TestBean.class).styleName("test").build();
+        BeanListing<TestBean> listing = BeanListing.builder(TestBean.class).styleName(CssClasses.CLASS_TEST).build();
         assertNotNull(listing);
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test"));
 
-        listing = BeanListing.builder(TestBean.class).styleNames("test1", "test2").build();
+        listing = BeanListing.builder(TestBean.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
         assertNotNull(listing);
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test1"));
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test2"));

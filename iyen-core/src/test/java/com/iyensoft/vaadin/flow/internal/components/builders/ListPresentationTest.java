@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.ListingBundle;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
@@ -87,7 +89,7 @@ class ListPresentationTest {
             try (var modes = mockStatic(ViewModeContext.class)) {
                 modes.when(ViewModeContext::getCurrent).thenReturn(mode);
                 var bundle = new java.util.concurrent.atomic.AtomicReference<
-                        com.iyensoft.vaadin.flow.components.ListingBundle<Member>>();
+                        ListingBundle<Member>>();
                 Components.entityList(Member.class).rows((offset, limit, text, filter, sort) -> {
                     requested.set(sort);
                     return Stream.empty();

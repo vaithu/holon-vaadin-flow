@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.datastore.Datastore;
@@ -171,11 +172,11 @@ public class TestOptionsMultiSelectInput {
 	@Test
 	public void testStyles() {
 
-		Input<Set<String>> input = Input.multiOptionSelect(String.class).styleName("test").build();
+		Input<Set<String>> input = Input.multiOptionSelect(String.class).styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test"));
 
-		input = Input.multiOptionSelect(String.class).styleNames("test1", "test2").build();
+		input = Input.multiOptionSelect(String.class).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
 		assertNotNull(input);
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test1"));
 		assertTrue(ComponentTestUtils.getClassNames(input).contains("test2"));

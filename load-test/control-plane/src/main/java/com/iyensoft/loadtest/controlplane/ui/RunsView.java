@@ -15,6 +15,13 @@ import com.iyensoft.loadtest.controlplane.service.CreateRunInput;
 import com.iyensoft.loadtest.controlplane.service.ProfileService;
 import com.iyensoft.loadtest.controlplane.service.RunScenarioInput;
 import com.iyensoft.loadtest.controlplane.service.RunService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.iyensoft.loadtest.controlplane.service.ScenarioService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -24,9 +31,6 @@ import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Menu;
@@ -41,7 +45,7 @@ import jakarta.annotation.security.RolesAllowed;
 @PageTitle("Test runs")
 @Menu(order = 0, title = "Test runs")
 @RolesAllowed(Roles.ADMIN)
-public class RunsView extends VerticalLayout {
+public class RunsView extends Layout {
 
 	private final RunService runs;
 	private final ApplicationService applications;
@@ -57,6 +61,10 @@ public class RunsView extends VerticalLayout {
 		this.applications = applications;
 		this.scenarios = scenarios;
 		this.profiles = profiles;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(CssClasses.CLASS_PADDING_MEDIUM);
 		setSizeFull();
 
 		appFilter.setItems(applications.list().stream().map(Application::key).toList());
@@ -68,8 +76,8 @@ public class RunsView extends VerticalLayout {
 		statusFilter.addValueChangeListener(e -> refresh());
 		Button create = Ui.primary("New run", this::openCreateDialog);
 		Button reload = new Button("Refresh", e -> refresh());
-		HorizontalLayout toolbar = new HorizontalLayout(appFilter, statusFilter, reload, create);
-		toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+		Layout toolbar = LayoutBuilder.create(appFilter, statusFilter, reload, create)
+				.horizontal().spacing().alignItems(AlignItems.BASELINE).build();
 
 		grid.addColumn(RunSummary::runNumber).setHeader("#").setAutoWidth(true).setFlexGrow(0);
 		grid.addColumn(RunSummary::applicationKey).setHeader("Application").setAutoWidth(true);

@@ -5,12 +5,15 @@ import java.util.List;
 import com.iyensoft.loadtest.sample.crm.data.Customer;
 import com.iyensoft.loadtest.sample.crm.data.CustomerFilter;
 import com.iyensoft.loadtest.sample.crm.data.CustomerService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.QuerySortOrder;
@@ -24,7 +27,7 @@ import jakarta.annotation.security.PermitAll;
 @Route("")
 @PageTitle("Customers | Sample CRM")
 @PermitAll
-public class CustomersView extends VerticalLayout {
+public class CustomersView extends Layout {
 
 	static final String ALL = "All";
 
@@ -35,6 +38,9 @@ public class CustomersView extends VerticalLayout {
 
 	public CustomersView(CustomerService service, AuthenticationContext auth) {
 		this.service = service;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
 		setSizeFull();
 
 
@@ -63,10 +69,10 @@ public class CustomersView extends VerticalLayout {
 				() -> grid.getDataProvider().refreshAll()).open());
 		grid.setSizeFull();
 
-		HorizontalLayout toolbar = new HorizontalLayout(search, status);
-		toolbar.setAlignItems(FlexComponent.Alignment.BASELINE);
+		Layout toolbar = LayoutBuilder.create(search, status).horizontal().spacing()
+				.alignItems(AlignItems.BASELINE).build();
 		add(new H2("Customers"), toolbar, grid);
-		expand(grid);
+		setFlexGrow(grid);
 	}
 
 	private CustomerFilter filter() {

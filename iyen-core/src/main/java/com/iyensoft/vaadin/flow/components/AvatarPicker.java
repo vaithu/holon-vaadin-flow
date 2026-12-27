@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
@@ -48,17 +49,16 @@ public class AvatarPicker extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final String DEFAULT_SUBTITLE = "Auto-generated from initials · shown across the CRM";
     private static final int DEFAULT_MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     // ── BEM class constants ───────────────────────────────────────────────
 
-    private static final String CSS_ROOT    = "avp";
-    private static final String CSS_AVATAR  = "avp__avatar";
-    private static final String CSS_INFO    = "avp__info";
-    private static final String CSS_NAME    = "avp__name";
-    private static final String CSS_SUB     = "avp__sub";
-    private static final String CSS_ACTIONS = "avp__actions";
+    private static final String CSS_ROOT    = CssClasses.CLASS_AVP;
+    private static final String CSS_AVATAR  = CssClasses.CLASS_AVP_AVATAR;
+    private static final String CSS_INFO    = CssClasses.CLASS_AVP_INFO;
+    private static final String CSS_NAME    = CssClasses.CLASS_AVP_NAME;
+    private static final String CSS_SUB     = CssClasses.CLASS_AVP_SUB;
+    private static final String CSS_ACTIONS = CssClasses.CLASS_AVP_ACTIONS;
 
     // ── DOM structure ─────────────────────────────────────────────────────
 
@@ -66,7 +66,7 @@ public class AvatarPicker extends Div {
     private final Span   nameSpan     = new Span();
     private Span subtitleSpan;
     private Button initialsButton;
-    private final Button uploadButton   = new Button("Upload logo");
+    private final Button uploadButton = new Button(UIUtils.translate("Upload logo", "avatar_picker.upload_button"));
     private final Upload upload;
     private final Div info = new Div();
     private final Div actions = new Div();
@@ -82,7 +82,8 @@ public class AvatarPicker extends Div {
      * @param name display name of the entity/person (initials derived automatically)
      */
     public AvatarPicker(String name) {
-        this(name, DEFAULT_SUBTITLE);
+        this(name, UIUtils.translate(
+                "Auto-generated from initials · shown across the CRM", "avatar_picker.default_subtitle"));
     }
 
     /**
@@ -106,7 +107,7 @@ public class AvatarPicker extends Div {
         info.addClassName(CSS_INFO);
         setSubtitle(subtitle);
 
-        initialsButton = new Button("Initials");
+        initialsButton = new Button(UIUtils.translate("Initials", "avatar_picker.initials_button"));
         initialsButton.addClickListener(e -> resetToInitials());
 
         upload = new Upload(UploadHandler.inMemory(this::handleUpload)
@@ -306,12 +307,12 @@ public class AvatarPicker extends Div {
     private void showFeedback(String text, boolean error) {
         if (feedback == null) {
             feedback = new Span();
-            feedback.addClassName("avp__feedback");
+            feedback.addClassName(CssClasses.CLASS_AVP_FEEDBACK);
             add(feedback);
         }
         feedback.getElement().setAttribute("role", error ? "alert" : "status");
         feedback.getElement().setAttribute("aria-atomic", "true");
-        feedback.setClassName("avp__feedback--error", error);
+        feedback.setClassName(CssClasses.CLASS_AVP_FEEDBACK_ERROR, error);
         feedback.setText(text);
     }
 

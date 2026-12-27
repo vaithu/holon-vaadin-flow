@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.beans.Identifier;
 import com.holonplatform.core.beans.Sequence;
@@ -33,7 +34,7 @@ import com.vaadin.flow.router.Route;
  *   <li>configure() escape hatch — content validators via PropertyInputFormBuilder</li>
  *   <li>@Identifier + @Caption annotations — auto-hidden ID, custom labels</li>
  *   <li>@Identifier + @Version — auto-hide behaviour, round-trip value preservation, opt-in reveal</li>
- *   <li>VerticalLayout layout variant</li>
+ *   <li>Vertical layout variant</li>
  * </ol>
  */
 @PageTitle("BeanInputForm – Holon Demo")
@@ -249,7 +250,7 @@ public class BeanInputFormDemoView extends Div {
     // ── Constructor ──────────────────────────────────────────────────────────
 
     public BeanInputFormDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("BeanPropertyInputForm");
 
@@ -643,7 +644,7 @@ public class BeanInputFormDemoView extends Div {
                 """);
     }
 
-    // ── Example 8 – VerticalLayout variant ───────────────────────────────────
+    // ── Example 8 – vertical layout variant ──────────────────────────────────
 
     private DemoExample verticalLayoutExample() {
         var form = BeanPropertyInputForm.verticalLayout(Employee.class)
@@ -664,7 +665,7 @@ public class BeanInputFormDemoView extends Div {
 
         var container = new Div(form.getComponent(), submitBtn, result);
 
-        return new DemoExample("VerticalLayout variant", container, """
+        return new DemoExample("Vertical layout variant", container, """
                 // Use verticalLayout() instead of formLayout() to stack inputs top-to-bottom.
                 // horizontalLayout() is also available for inline side-by-side layouts.
                 var form = BeanPropertyInputForm.verticalLayout(Employee.class)
@@ -874,9 +875,9 @@ public class BeanInputFormDemoView extends Div {
         };
         for (var row : rows) {
             var lbl = new Span(row.label());
-            lbl.addClassName("demo-bif-summary-label");
+            lbl.addClassName(CssClasses.CLASS_DEMO_BIF_SUMMARY_LABEL);
             var val = row.value();
-            val.addClassName("demo-bif-summary-value");
+            val.addClassName(CssClasses.CLASS_DEMO_BIF_SUMMARY_VALUE);
             var pair = Responsive.flex().row().gapS().alignCenter().add(lbl, val).build();
             summaryRows.add(pair);
         }
@@ -964,7 +965,7 @@ public class BeanInputFormDemoView extends Div {
                 .build();
 
         var statusLabel = new Span("Tab into any field — try Enter, Escape, or Ctrl+S");
-        statusLabel.addClassName("demo-keyboard-hint");
+        statusLabel.addClassName(CssClasses.CLASS_DEMO_KEYBOARD_HINT);
 
         var result = new Span("No submission yet");
 

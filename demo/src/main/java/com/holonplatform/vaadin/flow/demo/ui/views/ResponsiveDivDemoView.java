@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -49,7 +50,7 @@ import com.vaadin.flow.router.Route;
 public class ResponsiveDivDemoView extends Div {
 
     public ResponsiveDivDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ResponsiveDiv");
 
@@ -86,25 +87,25 @@ public class ResponsiveDivDemoView extends Div {
         var p  = new Paragraph("A full-stack Vaadin + Spring Boot platform with enterprise-grade " +
                 "components and a fluent builder API. Stacked on mobile — side-by-side on desktop.");
 
-        var textBlock  = DivBuilder.create().styleName("demo-rdiv-text-block").add(h3, p).build();
-        var imageBlock = DivBuilder.create().styleName("demo-rdiv-image-block")
+        var textBlock  = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_TEXT_BLOCK).add(h3, p).build();
+        var imageBlock = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_IMAGE_BLOCK)
                 .add(LucideIcon.IMAGE.create(), new Span("Product screenshot")).build();
 
         var hero = Responsive.flex()
                 .column().gapM()
                 .desktop().row().gapXL().alignCenter().end()
-                .styleName("demo-rdiv-hero")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_HERO)
                 .add(textBlock, imageBlock)
                 .build();
 
         return new DemoExample("Stack → Inline — hero section (Pattern 1)", hero, """
-                var textBlock  = DivBuilder.create().styleName("demo-rdiv-text-block").add(h3, p).build();
-                var imageBlock = DivBuilder.create().styleName("demo-rdiv-image-block").add(icon, caption).build();
+                var textBlock  = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_TEXT_BLOCK).add(h3, p).build();
+                var imageBlock = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_IMAGE_BLOCK).add(icon, caption).build();
 
                 var hero = Responsive.flex()
                     .column().gapM()
                     .desktop().row().gapXL().alignCenter().end()
-                    .styleName("demo-rdiv-hero")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_HERO)
                     .add(textBlock, imageBlock)
                     .build();
 
@@ -140,7 +141,7 @@ public class ResponsiveDivDemoView extends Div {
             var p = new Paragraph(f.text());
 
             grid.add(DivBuilder.create()
-                    .styleName("demo-rdiv-feature-card")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_FEATURE_CARD)
                     .add(icon, h4, p)
                     .build());
         }
@@ -151,7 +152,7 @@ public class ResponsiveDivDemoView extends Div {
 
                 for (var f : features) {
                     grid.add(DivBuilder.create()
-                        .styleName("demo-rdiv-feature-card")
+                        .styleName(CssClasses.CLASS_DEMO_RDIV_FEATURE_CARD)
                         .add(icon, h4, paragraph)
                         .build());
                 }
@@ -168,19 +169,19 @@ public class ResponsiveDivDemoView extends Div {
      */
     private DemoExample asymmetricSplitExample() {
         var article = DivBuilder.create()
-                .styleName("demo-rdiv-article")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_ARTICLE)
                 .add(new H3("Article Title"),
                      new Paragraph("This is the main content column. It spans the full width on mobile " +
                              "(col-span-12) and takes 8 of 12 grid columns on desktop."),
                      new Paragraph("Resize below 1024 px to see both blocks stack vertically."))
                 .build();
 
-        var link1 = new Span("→ Getting Started");    link1.addClassName("demo-rdiv-sidebar-link");
-        var link2 = new Span("→ Component Overview"); link2.addClassName("demo-rdiv-sidebar-link");
-        var link3 = new Span("→ Theming Guide");       link3.addClassName("demo-rdiv-sidebar-link");
+        var link1 = new Span("→ Getting Started");    link1.addClassName(CssClasses.CLASS_DEMO_RDIV_SIDEBAR_LINK);
+        var link2 = new Span("→ Component Overview"); link2.addClassName(CssClasses.CLASS_DEMO_RDIV_SIDEBAR_LINK);
+        var link3 = new Span("→ Theming Guide");       link3.addClassName(CssClasses.CLASS_DEMO_RDIV_SIDEBAR_LINK);
 
         var sidebar = DivBuilder.create()
-                .styleName("demo-rdiv-sidebar")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_SIDEBAR)
                 .add(new H4("Related"),
                      new Paragraph("4 of 12 columns on desktop."),
                      new Paragraph("Full-width below 1024 px."),
@@ -197,8 +198,8 @@ public class ResponsiveDivDemoView extends Div {
                 .build();
 
         return new DemoExample("Asymmetric Split 8 / 4 — main + sidebar (Pattern 3)", layout, """
-                var article = DivBuilder.create().styleName("demo-rdiv-article").add(h3, p1, p2).build();
-                var sidebar = DivBuilder.create().styleName("demo-rdiv-sidebar").add(h4, p, link1).build();
+                var article = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_ARTICLE).add(h3, p1, p2).build();
+                var sidebar = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_SIDEBAR).add(h4, p, link1).build();
 
                 var layout = Responsive.grid()
                     .mobile(1).desktop(12)
@@ -228,7 +229,7 @@ public class ResponsiveDivDemoView extends Div {
 
         for (int i = 0; i < 4; i++) {
             grid.add(DivBuilder.create()
-                    .styleNames("demo-rdiv-box", "demo-rdiv-box--" + mods[i])
+                    .styleNames(CssClasses.CLASS_DEMO_RDIV_BOX, CssClasses.CLASS_DEMO_RDIV_BOX_2 + mods[i])
                     .add(new Span(labels[i]))
                     .build());
         }
@@ -259,14 +260,14 @@ public class ResponsiveDivDemoView extends Div {
         var mobileNav = Responsive.flex()
                 .alignCenter().gapS()
                 .hide(ViewMode.DESKTOP)
-                .styleName("demo-rdiv-mobile-nav")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_MOBILE_NAV)
                 .add(LucideIcon.MENU.create(), new Span("Menu"))
                 .build();
 
         var desktopNav = Responsive.flex()
                 .row().alignCenter().gapL().justifyBetween()
                 .hidden().show(ViewMode.DESKTOP)
-                .styleName("demo-rdiv-desktop-nav")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_DESKTOP_NAV)
                 .build();
         for (String label : new String[]{"Home", "Products", "Pricing", "Docs", "Contact"}) {
             var link = new Span(label);
@@ -274,7 +275,7 @@ public class ResponsiveDivDemoView extends Div {
         }
 
         var wrapper = DivBuilder.create()
-                .styleName("demo-rdiv-nav-wrapper")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_NAV_WRAPPER)
                 .add(mobileNav, desktopNav)
                 .build();
 
@@ -282,19 +283,19 @@ public class ResponsiveDivDemoView extends Div {
                 var mobileNav = Responsive.flex()
                     .alignCenter().gapS()
                     .hide(ViewMode.DESKTOP)
-                    .styleName("demo-rdiv-mobile-nav")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_MOBILE_NAV)
                     .add(menuIcon, new Span("Menu"))
                     .build();
 
                 var desktopNav = Responsive.flex()
                     .row().alignCenter().gapL().justifyBetween()
                     .hidden().show(ViewMode.DESKTOP)
-                    .styleName("demo-rdiv-desktop-nav")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_DESKTOP_NAV)
                     .add(homeLink, productsLink, docsLink)
                     .build();
 
                 var wrapper = DivBuilder.create()
-                    .styleName("demo-rdiv-nav-wrapper")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_NAV_WRAPPER)
                     .add(mobileNav, desktopNav)
                     .build();
                 """);
@@ -323,17 +324,17 @@ public class ResponsiveDivDemoView extends Div {
         var filterBar = Responsive.flex()
                 .row().wrap().gapS()
                 .desktop().gapM().end()
-                .styleName("demo-rdiv-filter-bar")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_FILTER_BAR)
                 .build();
 
         for (var f : fields) {
             var lbl = new Span(f.label());
             var inp = DivBuilder.create()
-                    .styleName("demo-rdiv-field-input")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_FIELD_INPUT)
                     .add(new Span(f.placeholder()))
                     .build();
             var field = DivBuilder.create()
-                    .styleName("demo-rdiv-field")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_FIELD)
                     .add(lbl, inp)
                     .build();
             filterBar.add(field);
@@ -347,12 +348,12 @@ public class ResponsiveDivDemoView extends Div {
                 var filterBar = Responsive.flex()
                     .row().wrap().gapS()
                     .desktop().gapM().end()
-                    .styleName("demo-rdiv-filter-bar")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_FILTER_BAR)
                     .build();
 
                 for (var f : fields) {
                     filterBar.add(DivBuilder.create()
-                        .styleName("demo-rdiv-field")
+                        .styleName(CssClasses.CLASS_DEMO_RDIV_FIELD)
                         .add(label, input)
                         .build());
                 }
@@ -383,13 +384,13 @@ public class ResponsiveDivDemoView extends Div {
         // Bordered cards — use for regular content tiles
         var borderedRow = Responsive.grid()
                 .mobile(1).tablet(2).desktop(4).gapM()
-                .styleName("demo-rdiv-card-section")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_CARD_SECTION)
                 .build();
         for (var s : stats) {
-            var icon  = s.icon().create();   icon.addClassName("demo-rdiv-stat-icon");
-            var value = new Span(s.value()); value.addClassName("demo-rdiv-stat-value");
-            var label = new Span(s.label()); label.addClassName("demo-rdiv-stat-label");
-            var sub   = new Span(s.sub());   sub.addClassName("demo-rdiv-stat-sub");
+            var icon  = s.icon().create();   icon.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_ICON);
+            var value = new Span(s.value()); value.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_VALUE);
+            var label = new Span(s.label()); label.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_LABEL);
+            var sub   = new Span(s.sub());   sub.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_SUB);
 
             borderedRow.add(Responsive.flex()
                     .column().gapXS().card()             // ← .card() = bordered surface
@@ -400,13 +401,13 @@ public class ResponsiveDivDemoView extends Div {
         // Elevated cards — use for featured / prominent content
         var elevatedRow = Responsive.grid()
                 .mobile(1).tablet(2).desktop(4).gapM()
-                .styleName("demo-rdiv-card-section")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_CARD_SECTION)
                 .build();
         for (var s : stats) {
-            var icon  = s.icon().create();   icon.addClassName("demo-rdiv-stat-icon");
-            var value = new Span(s.value()); value.addClassName("demo-rdiv-stat-value");
-            var label = new Span(s.label()); label.addClassName("demo-rdiv-stat-label");
-            var sub   = new Span(s.sub());   sub.addClassName("demo-rdiv-stat-sub");
+            var icon  = s.icon().create();   icon.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_ICON);
+            var value = new Span(s.value()); value.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_VALUE);
+            var label = new Span(s.label()); label.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_LABEL);
+            var sub   = new Span(s.sub());   sub.addClassName(CssClasses.CLASS_DEMO_RDIV_STAT_SUB);
 
             elevatedRow.add(Responsive.flex()
                     .column().gapXS().elevated()         // ← .elevated() = shadow surface
@@ -414,8 +415,8 @@ public class ResponsiveDivDemoView extends Div {
                     .build());
         }
 
-        var label1 = new Span(".card() — bordered"); label1.addClassName("demo-rdiv-card-label");
-        var label2 = new Span(".elevated() — shadow lift"); label2.addClassName("demo-rdiv-card-label");
+        var label1 = new Span(".card() — bordered"); label1.addClassName(CssClasses.CLASS_DEMO_RDIV_CARD_LABEL);
+        var label2 = new Span(".elevated() — shadow lift"); label2.addClassName(CssClasses.CLASS_DEMO_RDIV_CARD_LABEL);
 
         var wrapper = Responsive.flex()
                 .column().gapL()
@@ -453,12 +454,12 @@ public class ResponsiveDivDemoView extends Div {
         var logo = new Span("⬡ Holon");
 
         var searchBox = DivBuilder.create()
-                .styleName("demo-rdiv-search")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_SEARCH)
                 .add(LucideIcon.SEARCH.create(), new Span("Search…"))
                 .build();
 
         var actions = DivBuilder.create()
-                .styleName("demo-rdiv-actions")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_ACTIONS)
                 .add(LucideIcon.BELL.create(), LucideIcon.USER.create())
                 .build();
 
@@ -467,20 +468,20 @@ public class ResponsiveDivDemoView extends Div {
                 .mobile().column().gapXS().end()
                 .tablet().row().gapM().end()
                 .desktop().row().gapL().justifyBetween().end()
-                .styleName("demo-rdiv-toolbar")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_TOOLBAR)
                 .add(logo, searchBox, actions)
                 .build();
 
         return new DemoExample("Scoped chain across 3 breakpoints — toolbar (Pattern 8)", toolbar, """
-                var searchBox = DivBuilder.create().styleName("demo-rdiv-search").add(searchIcon, hint).build();
-                var actions   = DivBuilder.create().styleName("demo-rdiv-actions").add(bellIcon, userIcon).build();
+                var searchBox = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_SEARCH).add(searchIcon, hint).build();
+                var actions   = DivBuilder.create().styleName(CssClasses.CLASS_DEMO_RDIV_ACTIONS).add(bellIcon, userIcon).build();
 
                 var toolbar = Responsive.flex()
                     .gapS().alignCenter()
                     .mobile().column().gapXS().end()
                     .tablet().row().gapM().end()
                     .desktop().row().gapL().justifyBetween().end()
-                    .styleName("demo-rdiv-toolbar")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_TOOLBAR)
                     .add(logo, searchBox, actions)
                     .build();
                 """);
@@ -505,10 +506,10 @@ public class ResponsiveDivDemoView extends Div {
                 new Kpi("Customers", "18 204", "↑ 3%"),
                 new Kpi("Avg Order", "$73.98", "↓ 1%"))) {
 
-            var val   = new Span(k.value());   val.addClassName("demo-rdiv-kpi-value");
-            var lbl   = new Span(k.label());   lbl.addClassName("demo-rdiv-kpi-label");
+            var val   = new Span(k.value());   val.addClassName(CssClasses.CLASS_DEMO_RDIV_KPI_VALUE);
+            var lbl   = new Span(k.label());   lbl.addClassName(CssClasses.CLASS_DEMO_RDIV_KPI_LABEL);
             var trend = new Span(k.trend());
-            trend.addClassName(k.trend().startsWith("↑") ? "demo-rdiv-kpi-trend--up" : "demo-rdiv-kpi-trend--down");
+            trend.addClassName(k.trend().startsWith("↑") ? CssClasses.CLASS_DEMO_RDIV_KPI_TREND_UP : CssClasses.CLASS_DEMO_RDIV_KPI_TREND_DOWN);
 
             // Each KPI tile is a flex column card
             kpiRow.add(Responsive.flex()
@@ -519,7 +520,7 @@ public class ResponsiveDivDemoView extends Div {
 
         // ── Chart panel — elevated card (prominent main content)
         var chartPlaceholder = DivBuilder.create()
-                .styleName("demo-rdiv-chart-placeholder")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_CHART_PLACEHOLDER)
                 .add(LucideIcon.TRENDING_UP.create())
                 .build();
         var chartPanel = Responsive.flex()
@@ -534,7 +535,7 @@ public class ResponsiveDivDemoView extends Div {
         feedPanel.add(new H4("Activity Feed"));
         for (String activity : new String[]{"User signed up", "Order #1842 placed", "Export completed", "Report generated"}) {
             feedPanel.add(DivBuilder.create()
-                    .styleName("demo-rdiv-feed-item")
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_FEED_ITEM)
                     .add(LucideIcon.CIRCLE.create(), new Span(activity))
                     .build());
         }
@@ -551,7 +552,7 @@ public class ResponsiveDivDemoView extends Div {
         // ── Dashboard shell
         var dashboard = Responsive.flex()
                 .column().gapM()
-                .styleName("demo-rdiv-dashboard")
+                .styleName(CssClasses.CLASS_DEMO_RDIV_DASHBOARD)
                 .add(kpiRow, body)
                 .build();
 
@@ -579,7 +580,7 @@ public class ResponsiveDivDemoView extends Div {
 
                 // Outer shell: flex column to stack KPI row above body panels
                 var dashboard = Responsive.flex().column().gapM()
-                    .styleName("demo-rdiv-dashboard").add(kpiRow, body).build();
+                    .styleName(CssClasses.CLASS_DEMO_RDIV_DASHBOARD).add(kpiRow, body).build();
                 """);
     }
 }

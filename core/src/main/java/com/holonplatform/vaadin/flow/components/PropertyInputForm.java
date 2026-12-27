@@ -19,14 +19,11 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.holonplatform.vaadin.flow.components.builders.PropertyInputFormBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
 import com.holonplatform.vaadin.flow.internal.components.DefaultPropertyInputForm;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 /**
  * A {@link PropertyInputGroup} which provides an UI component to display the group elements, which can be composed
@@ -104,7 +101,7 @@ public interface PropertyInputForm extends PropertyInputGroup, ValueComponent<Pr
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyInputForm} using given property set and a {@link VerticalLayout} as
+	 * Get a builder to create a {@link PropertyInputForm} using given property set and a vertical {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -116,13 +113,13 @@ public interface PropertyInputForm extends PropertyInputGroup, ValueComponent<Pr
 	 * @return A {@link PropertyInputForm} builder
 	 */
 	@SuppressWarnings("rawtypes")
-	static <P extends Property> PropertyInputFormBuilder<VerticalLayout> verticalLayout(Iterable<P> properties) {
-		return builder(VerticalLayoutBuilder.create().build(), properties)
+	static <P extends Property> PropertyInputFormBuilder<Layout> verticalLayout(Iterable<P> properties) {
+		return builder(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyInputForm} using given property set and a {@link VerticalLayout} as
+	 * Get a builder to create a {@link PropertyInputForm} using given property set and a vertical {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -132,13 +129,13 @@ public interface PropertyInputForm extends PropertyInputGroup, ValueComponent<Pr
 	 * @param properties The property set (not null)
 	 * @return A {@link PropertyInputForm} builder
 	 */
-	static PropertyInputFormBuilder<VerticalLayout> verticalLayout(Property<?>... properties) {
-		return builder(VerticalLayoutBuilder.create().build(), properties)
+	static PropertyInputFormBuilder<Layout> verticalLayout(Property<?>... properties) {
+		return builder(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyInputForm} using given property set and a {@link HorizontalLayout} as
+	 * Get a builder to create a {@link PropertyInputForm} using given property set and a horizontal {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -150,13 +147,13 @@ public interface PropertyInputForm extends PropertyInputGroup, ValueComponent<Pr
 	 * @return A {@link PropertyInputForm} builder
 	 */
 	@SuppressWarnings("rawtypes")
-	static <P extends Property> PropertyInputFormBuilder<HorizontalLayout> horizontalLayout(Iterable<P> properties) {
-		return builder(HorizontalLayoutBuilder.create().build(), properties)
+	static <P extends Property> PropertyInputFormBuilder<Layout> horizontalLayout(Iterable<P> properties) {
+		return builder(LayoutBuilder.create().horizontal().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyInputForm} using given property set and a {@link HorizontalLayout} as
+	 * Get a builder to create a {@link PropertyInputForm} using given property set and a horizontal {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -166,8 +163,8 @@ public interface PropertyInputForm extends PropertyInputGroup, ValueComponent<Pr
 	 * @param properties The property set (not null)
 	 * @return A {@link PropertyInputForm} builder
 	 */
-	static PropertyInputFormBuilder<HorizontalLayout> horizontalLayout(Property<?>... properties) {
-		return builder(HorizontalLayoutBuilder.create().build(), properties)
+	static PropertyInputFormBuilder<Layout> horizontalLayout(Property<?>... properties) {
+		return builder(LayoutBuilder.create().horizontal().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 	void setAutoRequiredIndicators(boolean autoRequiredIndicators);

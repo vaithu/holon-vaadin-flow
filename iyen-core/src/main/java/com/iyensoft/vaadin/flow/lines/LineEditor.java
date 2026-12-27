@@ -1,9 +1,11 @@
 package com.iyensoft.vaadin.flow.lines;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.Components;
+import com.iyensoft.vaadin.flow.components.AccessPolicy;
 import com.iyensoft.vaadin.flow.components.Highlight;
 import com.iyensoft.vaadin.flow.components.LineItemEditor;
 import com.iyensoft.vaadin.flow.components.TotalsCard;
@@ -81,7 +83,7 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
     private boolean linesRequired;
     private boolean readOnly;
     /** Whether the current user holds a permission; every column is shown and editable by default. */
-    private SerializablePredicate<String> permissions = p -> com.iyensoft.vaadin.flow.components.AccessPolicy.current().permits(p);
+    private SerializablePredicate<String> permissions = p -> AccessPolicy.current().permits(p);
     private PricingResult result;
 
     /**
@@ -91,7 +93,7 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
     public LineEditor(LineSchemaProvider schemaProvider, PricingProcedure pricing) {
         this.schemaProvider = Objects.requireNonNull(schemaProvider, "schemaProvider");
         this.pricing = Objects.requireNonNull(pricing, "pricing");
-        getContent().addClassName("line-editor");
+        getContent().addClassName(CssClasses.CLASS_LINE_EDITOR);
         getContent().add(editor);
         editor.setFooter(this::footer);
         editor.setOnChangeListener(lines -> resultListeners.forEach(l -> l.accept(result)));
@@ -396,9 +398,10 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
         };
         Component cell = (Component) input;
         cell.getElement().setAttribute("aria-label", field.label());
-        cell.getElement().getClassList().add("line-editor-" + field.type().name().toLowerCase(java.util.Locale.ROOT));
+        cell.getElement().getClassList().add(CssClasses.CLASS_LINE_EDITOR_2 + field.type().name().toLowerCase(java.util.Locale.ROOT));
         if (cell instanceof HasSize sized) {
-            sized.setWidthFull();
+            com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(cell, "utilities.css");
+            cell.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
         }
         if (input instanceof IntegerField || input instanceof BigDecimalField) {
             cell.getElement().getThemeList().add("align-right");
@@ -418,12 +421,12 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
 
     private Component computedCell(LineField field, PropertyBox line) {
         Span value = new Span();
-        value.addClassName("line-editor-value");
+        value.addClassName(CssClasses.CLASS_LINE_EDITOR_VALUE);
         Span[] note = {null};
         Div cell = new Div(value);
-        cell.addClassName("line-editor-computed");
+        cell.addClassName(CssClasses.CLASS_LINE_EDITOR_COMPUTED);
         if (field.type() == LineField.Type.TEXT || field.type() == LineField.Type.LOOKUP) {
-            cell.addClassName("line-editor-text");
+            cell.addClassName(CssClasses.CLASS_LINE_EDITOR_TEXT);
         }
         Runnable update = () -> {
             value.setText(format(field, schema.get(line, field.key())));
@@ -431,7 +434,7 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
             if (text != null && !text.isBlank()) {
                 if (note[0] == null) {
                     note[0] = new Span();
-                    note[0].addClassName("line-editor-note");
+                    note[0].addClassName(CssClasses.CLASS_LINE_EDITOR_NOTE);
                     cell.add(note[0]);
                 }
                 note[0].setText(text);
@@ -450,13 +453,14 @@ public class LineEditor extends Composite<Div> implements HasComponent, HasSize 
      * only the formatted value and note of each row.
      */
     private LitRenderer<PropertyBox> litCell(LineField field) {
-        String classes = "ile-cell line-editor-computed"
+        String classes = CssClasses.CLASS_ILE_CELL + " " + CssClasses.CLASS_LINE_EDITOR_COMPUTED
                 + (field.type() == LineField.Type.TEXT || field.type() == LineField.Type.LOOKUP
-                        ? " line-editor-text" : "");
+                        ? " " + CssClasses.CLASS_LINE_EDITOR_TEXT : "");
         return Components.<PropertyBox>litRenderer()
                 .div(d -> d.className(classes).attribute("data-ile-col", field.key())
-                        .span(s -> s.className("line-editor-value").text("${item.value}"))
-                        .html("${item.note ? html`<span class=\"line-editor-note\">${item.note}</span>` : ''}"))
+                        .span(s -> s.className(CssClasses.CLASS_LINE_EDITOR_VALUE).text("${item.value}"))
+                        .html("${item.note ? html`<span class=\"" + CssClasses.CLASS_LINE_EDITOR_NOTE
+                                + "\">${item.note}</span>` : ''}"))
                 .withProperty("value", line -> format(field, schema.get(line, field.key())))
                 .withProperty("note", line -> {
                     String note = computedNote(field, line);

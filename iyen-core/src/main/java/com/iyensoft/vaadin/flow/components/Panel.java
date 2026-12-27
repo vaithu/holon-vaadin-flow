@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
@@ -10,7 +12,7 @@ import java.util.List;
 @StyleSheet("context://panel.css")
 public class Panel extends Div {
 
-    private static final String CLASS_PANEL = "iyen-panel";
+    private static final String CLASS_PANEL = CssClasses.CLASS_IYEN_PANEL;
     private Component header;
     private Component footer;
     private final List<Component> contentComponents = new ArrayList<>();
@@ -33,14 +35,14 @@ public class Panel extends Div {
             return;
         }
         if (header.getClassNames().stream().noneMatch(s -> s.contains("header"))) {
-            header.addClassName("panel-header");
+            header.addClassName(CssClasses.CLASS_PANEL_HEADER);
         }
         addComponentAsFirst(header);
     }
 
     public void setHeader(String title) {
         setHeader(
-                Components.span().styleName("section-heading")
+                Components.span().styleName(CssClasses.CLASS_SECTION_HEADING)
                         .text(title).build()
         );
     }
@@ -65,7 +67,7 @@ public class Panel extends Div {
         }
         int insertIndex = header != null ? 1 : 0;
         panelContent = Components.layout(components)
-                .styleName("panel-content")
+                .styleName(CssClasses.CLASS_PANEL_CONTENT)
                 .build();
         addComponentAtIndex(insertIndex, panelContent);
     }

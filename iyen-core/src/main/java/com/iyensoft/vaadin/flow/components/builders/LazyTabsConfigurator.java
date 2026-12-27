@@ -3,7 +3,7 @@ package com.iyensoft.vaadin.flow.components.builders;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.*;
 import com.holonplatform.vaadin.flow.components.builders.DeferrableLocalizationConfigurator;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultLazyTabsConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
@@ -153,7 +153,7 @@ public interface LazyTabsConfigurator<C extends LazyTabsConfigurator<C>>
      * and the content area on the right.
      *
      * <pre>{@code
-     * var sidebar = LazyTabsConfigurator.configure(new VerticalLayout())
+     * var sidebar = LazyTabsConfigurator.configure(LayoutBuilder.create().vertical().build())
      *     .orientation(Tabs.Orientation.VERTICAL)
      *     .withLazyTab("Profile",  () -> profilePanel())
      *     .withLazyTab("Settings", () -> settingsPanel())

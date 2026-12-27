@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
 import com.iyensoft.vaadin.flow.components.builders.SheetConfigurator;
@@ -56,7 +57,7 @@ class TestSheet {
     void bottomSheet_staysModalEvenInStandardMode() {
         Sheet sheet = new Sheet(Sheet.Side.BOTTOM);
         sheet.setMode(Sheet.Mode.STANDARD);
-        assertFalse(sheet.getClassNames().contains("sheet--standard"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_STANDARD));
         assertFalse(sheet.isResizable());
     }
 
@@ -64,8 +65,8 @@ class TestSheet {
     void topSheet_isModalAndNotResizable() {
         Sheet sheet = new Sheet(Sheet.Side.TOP);
         sheet.setMode(Sheet.Mode.STANDARD);
-        assertTrue(sheet.getClassNames().contains("sheet--top"));
-        assertFalse(sheet.getClassNames().contains("sheet--standard"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_TOP));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_STANDARD));
         assertFalse(sheet.isResizable());
     }
 
@@ -118,15 +119,15 @@ class TestSheet {
     void constructor_default_isBottomSide() {
         Sheet sheet = new Sheet();
         assertEquals(Sheet.Side.BOTTOM, sheet.getSide());
-        assertTrue(sheet.getClassNames().contains("sheet"));
-        assertTrue(sheet.getClassNames().contains("sheet--bottom"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_BOTTOM));
     }
 
     @Test
     void constructor_isNotOpenByDefault() {
         Sheet sheet = new Sheet();
         assertFalse(sheet.isOpen());
-        assertFalse(sheet.getClassNames().contains("sheet--open"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_OPEN));
     }
 
     @Test
@@ -139,7 +140,7 @@ class TestSheet {
     void constructor_isModalAndRequiresExplicitClose() {
         Sheet sheet = new Sheet();
         assertTrue(sheet.isModal());
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         sheet.closeFromSwipe();
         sheet.closeFromHistory();
@@ -164,15 +165,15 @@ class TestSheet {
     void constructor_explicitSide_left() {
         Sheet sheet = new Sheet(Sheet.Side.LEFT);
         assertEquals(Sheet.Side.LEFT, sheet.getSide());
-        assertTrue(sheet.getClassNames().contains("sheet--left"));
-        assertFalse(sheet.getClassNames().contains("sheet--bottom"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_LEFT));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_BOTTOM));
     }
 
     @Test
     void constructor_explicitSide_right() {
         Sheet sheet = new Sheet(Sheet.Side.RIGHT);
         assertEquals(Sheet.Side.RIGHT, sheet.getSide());
-        assertTrue(sheet.getClassNames().contains("sheet--right"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_RIGHT));
     }
 
     // =========================================================================
@@ -183,12 +184,12 @@ class TestSheet {
     void close_removesOpenClass() {
         Sheet sheet = new Sheet();
         // Manually content the open class (simulating open without a live UI)
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
         assertTrue(sheet.isOpen());
 
         sheet.close();
         assertFalse(sheet.isOpen());
-        assertFalse(sheet.getClassNames().contains("sheet--open"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_OPEN));
     }
 
     @Test
@@ -219,7 +220,7 @@ class TestSheet {
     void closeFromHistory_whenOpen_closesSheet() {
         Sheet sheet = new Sheet();
         sheet.setModal(false);
-        sheet.addClassName("sheet--open"); // simulate open without live UI
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN); // simulate open without live UI
 
         // Simulate back button
         sheet.closeFromHistory();
@@ -250,7 +251,7 @@ class TestSheet {
         AtomicBoolean fired = new AtomicBoolean(false);
         Sheet sheet = new Sheet();
         sheet.setOnClose(() -> fired.set(true));
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         sheet.close();
 
@@ -271,7 +272,7 @@ class TestSheet {
     @Test
     void onClose_doesNotFireWhenNeverSet() {
         Sheet sheet = new Sheet();
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
         assertDoesNotThrow(sheet::close);
     }
 
@@ -282,11 +283,11 @@ class TestSheet {
     @Test
     void setSide_swapsCssClass() {
         Sheet sheet = new Sheet(Sheet.Side.BOTTOM);
-        assertTrue(sheet.getClassNames().contains("sheet--bottom"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_BOTTOM));
 
         sheet.setSide(Sheet.Side.LEFT);
-        assertFalse(sheet.getClassNames().contains("sheet--bottom"));
-        assertTrue(sheet.getClassNames().contains("sheet--left"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_BOTTOM));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_LEFT));
         assertEquals(Sheet.Side.LEFT, sheet.getSide());
     }
 
@@ -294,7 +295,7 @@ class TestSheet {
     void setSide_right_appliesCorrectClass() {
         Sheet sheet = new Sheet();
         sheet.setSide(Sheet.Side.RIGHT);
-        assertTrue(sheet.getClassNames().contains("sheet--right"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_RIGHT));
         assertEquals(Sheet.Side.RIGHT, sheet.getSide());
     }
 
@@ -402,7 +403,7 @@ class TestSheet {
     void setModal_false_allowsAutomaticDismissal() {
         Sheet sheet = new Sheet();
         sheet.setModal(false);
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         sheet.closeFromSwipe();
 
@@ -424,7 +425,7 @@ class TestSheet {
     void sheetTitle_string_setsText() {
         SheetTitle t = new SheetTitle("Settings");
         assertEquals("Settings", t.getText());
-        assertTrue(t.getClassNames().contains("sheet__title"));
+        assertTrue(t.getClassNames().contains(CssClasses.CLASS_SHEET_TITLE));
     }
 
     @Test
@@ -449,7 +450,7 @@ class TestSheet {
     void sheetDescription_string_setsText() {
         SheetDescription d = new SheetDescription("Choose your preferences.");
         assertEquals("Choose your preferences.", d.getText());
-        assertTrue(d.getClassNames().contains("sheet__description"));
+        assertTrue(d.getClassNames().contains(CssClasses.CLASS_SHEET_DESCRIPTION));
     }
 
     @Test
@@ -477,7 +478,7 @@ class TestSheet {
     void sheetBuilder_createWithSide_appliesSide() {
         Sheet sheet = SheetBuilder.create(Sheet.Side.LEFT).build();
         assertEquals(Sheet.Side.LEFT, sheet.getSide());
-        assertTrue(sheet.getClassNames().contains("sheet--left"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_LEFT));
     }
 
     @Test
@@ -535,10 +536,10 @@ class TestSheet {
     void sheetBuilder_idAndStyleName() {
         Sheet sheet = SheetBuilder.create()
                 .id("filter-sheet")
-                .styleName("my-sheet")
+                .styleName(CssClasses.CLASS_MY_SHEET)
                 .build();
         assertEquals("filter-sheet", sheet.getId().orElse(null));
-        assertTrue(sheet.getClassNames().contains("my-sheet"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_MY_SHEET));
     }
 
     @Test
@@ -623,8 +624,8 @@ class TestSheet {
         second.setOnClose(() -> secondClosedAt.set(closeOrder.incrementAndGet()));
 
         // Simulate both opened
-        first.addClassName("sheet--open");
-        second.addClassName("sheet--open");
+        first.addClassName(CssClasses.CLASS_SHEET_OPEN);
+        second.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         // Back button closes second first (LIFO)
         second.closeFromHistory();
@@ -642,7 +643,7 @@ class TestSheet {
     void setFullscreenOnMobile_defaultIsFalse() {
         Sheet sheet = new Sheet();
         assertFalse(sheet.isFullscreenOnMobile());
-        assertFalse(sheet.getClassNames().contains("sheet--fullscreen-mobile"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE));
     }
 
     @Test
@@ -650,7 +651,7 @@ class TestSheet {
         Sheet sheet = new Sheet();
         sheet.setFullscreenOnMobile(true);
         assertTrue(sheet.isFullscreenOnMobile());
-        assertTrue(sheet.getClassNames().contains("sheet--fullscreen-mobile"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE));
     }
 
     @Test
@@ -659,7 +660,7 @@ class TestSheet {
         sheet.setFullscreenOnMobile(true);
         sheet.setFullscreenOnMobile(false);
         assertFalse(sheet.isFullscreenOnMobile());
-        assertFalse(sheet.getClassNames().contains("sheet--fullscreen-mobile"));
+        assertFalse(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE));
     }
 
     // =========================================================================
@@ -728,7 +729,7 @@ class TestSheet {
         AtomicInteger callCount = new AtomicInteger(0);
         Sheet sheet = new Sheet();
         sheet.setOnClose(callCount::incrementAndGet);
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         sheet.close();   // first close — fires callback
         sheet.close();   // second close — sheet already closed, must be no-op
@@ -766,7 +767,7 @@ class TestSheet {
         // First open populates content and discards the supplier reference
         sheet.open();
         // Close and re-open — supplier must NOT be called again
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
         sheet.close();
         sheet.open();
 
@@ -814,7 +815,7 @@ class TestSheet {
         Sheet sheet = new Sheet();
         sheet.setModal(false);
         sheet.setOnClose(() -> fired.set(true));
-        sheet.addClassName("sheet--open");
+        sheet.addClassName(CssClasses.CLASS_SHEET_OPEN);
 
         sheet.closeFromHistory();
 
@@ -851,7 +852,7 @@ class TestSheet {
     void sheetDescription_components_addsChildren() {
         SheetDescription d = new SheetDescription(new Span("note"), new Span("hint"));
         assertEquals(2, d.getComponentCount());
-        assertTrue(d.getClassNames().contains("sheet__description"));
+        assertTrue(d.getClassNames().contains(CssClasses.CLASS_SHEET_DESCRIPTION));
     }
 
     @Test
@@ -872,7 +873,7 @@ class TestSheet {
                 .fullscreenOnMobile(true)
                 .build();
         assertTrue(sheet.isFullscreenOnMobile());
-        assertTrue(sheet.getClassNames().contains("sheet--fullscreen-mobile"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE));
     }
 
     @Test
@@ -915,7 +916,7 @@ class TestSheet {
         Sheet sheet = new Sheet();
         SheetConfigurator.configure(sheet).fullscreenOnMobile(true);
         assertTrue(sheet.isFullscreenOnMobile());
-        assertTrue(sheet.getClassNames().contains("sheet--fullscreen-mobile"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SHEET_FULLSCREEN_MOBILE));
     }
 
     @Test

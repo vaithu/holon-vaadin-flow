@@ -1,12 +1,14 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum RowSpan {
-    ROW_SPAN_1("row-span-1"),
-    ROW_SPAN_2("row-span-2"),
-    ROW_SPAN_3("row-span-3"),
-    ROW_SPAN_4("row-span-4"),
-    ROW_SPAN_5("row-span-5"),
-    ROW_SPAN_6("row-span-6");
+    ROW_SPAN_1(CssClasses.CLASS_ROW_SPAN_1),
+    ROW_SPAN_2(CssClasses.CLASS_ROW_SPAN_2),
+    ROW_SPAN_3(CssClasses.CLASS_ROW_SPAN_3),
+    ROW_SPAN_4(CssClasses.CLASS_ROW_SPAN_4),
+    ROW_SPAN_5(CssClasses.CLASS_ROW_SPAN_5),
+    ROW_SPAN_6(CssClasses.CLASS_ROW_SPAN_6);
 
     private final String value;
 

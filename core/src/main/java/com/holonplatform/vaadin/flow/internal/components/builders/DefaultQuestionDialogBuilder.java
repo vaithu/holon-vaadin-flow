@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
@@ -44,7 +46,7 @@ public class DefaultQuestionDialogBuilder extends AbstractDialogConfigurator<Que
 
 		this.confirmButton = ButtonBuilder.create()
 				.text(Localizable.of("Yes", DEFAULT_CONFIRM_BUTTON_MESSAGE_CODE))
-				.styleName("h-dialog__action-btn")
+				.styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
 				.withClickListener(e -> {
 					getComponent().attemptClose();
 					questionDialogCallback.onUserAnswer(true);
@@ -53,7 +55,7 @@ public class DefaultQuestionDialogBuilder extends AbstractDialogConfigurator<Que
 
 		this.denyButton = ButtonBuilder.create()
 				.text(Localizable.of("No", DEFAULT_DENY_BUTTON_MESSAGE_CODE))
-				.styleName("h-dialog__cancel-btn")
+				.styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
 				.withClickListener(e -> {
 					getComponent().attemptClose();
 					questionDialogCallback.onUserAnswer(false);

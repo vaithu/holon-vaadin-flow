@@ -1,7 +1,9 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.EntityFormPanel;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.Sheet;
@@ -46,7 +48,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
 public class SheetDemoView extends Div {
 
     public SheetDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Sheet");
 
@@ -79,8 +81,8 @@ public class SheetDemoView extends Div {
                 .content(new Paragraph("Add content here — buttons, lists, forms, etc."))
                 .build();
 
-        var triggerBtn = new Button("Open Bottom Sheet", LucideIcon.ARROW_UP.create());
-        triggerBtn.addClickListener(e -> sheet.open());
+        var triggerBtn = Components.button().text("Open Bottom Sheet").icon(LucideIcon.ARROW_UP)
+                .onClick(e -> sheet.open()).build();
 
         return new DemoExample("Bottom (default — action sheet pattern)", triggerBtn, """
                 Sheet sheet = Sheet.builder(Sheet.Side.BOTTOM)
@@ -105,8 +107,8 @@ public class SheetDemoView extends Div {
                 .onClose(() -> Notification.show("Filter: " + filterBox.getValue()))
                 .build();
 
-        var triggerBtn = new Button("Open Filter Panel", LucideIcon.FILTER.create());
-        triggerBtn.addClickListener(e -> sheet.open());
+        var triggerBtn = Components.button().text("Open Filter Panel").icon(LucideIcon.FILTER)
+                .onClick(e -> sheet.open()).build();
 
         return new DemoExample("Right (filter / detail panel)", triggerBtn, """
                 Sheet sheet = Sheet.builder(Sheet.Side.RIGHT)
@@ -130,8 +132,8 @@ public class SheetDemoView extends Div {
                 .content(navItems)
                 .build();
 
-        var menuBtn = new Button("Open Nav Sheet", LucideIcon.MENU.create());
-        menuBtn.addClickListener(e -> sheet.open());
+        var menuBtn = Components.button().text("Open Nav Sheet").icon(LucideIcon.MENU)
+                .onClick(e -> sheet.open()).build();
 
         return new DemoExample("Left (navigation drawer)", menuBtn, """
                 Sheet sheet = Sheet.builder(Sheet.Side.LEFT)

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const brand of ['payvora', 'finexy']) {
+for (const brand of ['finexy']) {
   test(`${brand} retains its finish with shared rules`, async ({ page }) => {
     await page.addInitScript(brand => {
       localStorage.setItem('vaadin-theme', 'light');

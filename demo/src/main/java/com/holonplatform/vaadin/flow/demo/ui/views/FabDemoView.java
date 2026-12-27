@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -34,7 +35,7 @@ import com.vaadin.flow.router.Route;
 public class FabDemoView extends Div {
 
     public FabDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Fab");
 
@@ -60,7 +61,7 @@ public class FabDemoView extends Div {
 
     private DemoExample colorsExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.SURFACE).build());
         row.add(Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY).build());
@@ -84,7 +85,7 @@ public class FabDemoView extends Div {
 
     private DemoExample sizesExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.SMALL).build());
         row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).size(Fab.Size.DEFAULT).build());
@@ -104,7 +105,7 @@ public class FabDemoView extends Div {
 
     private DemoExample extendedExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         var compose = Fab.builder(LucideIcon.EDIT, Fab.Color.PRIMARY).extended("Compose").build();
         var collapsed = Fab.builder(LucideIcon.PLUS, Fab.Color.SECONDARY).extended("New item").build();
@@ -128,7 +129,7 @@ public class FabDemoView extends Div {
 
     private DemoExample loweredExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).build());
         row.add(Fab.builder(LucideIcon.PLUS, Fab.Color.PRIMARY).lowered().build());
@@ -144,7 +145,7 @@ public class FabDemoView extends Div {
 
     private DemoExample builderExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(Fab.builder().build());
         row.add(Fab.builder(LucideIcon.CHECK).build());
@@ -167,7 +168,7 @@ public class FabDemoView extends Div {
 
     private DemoExample positionExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
         row.add(new Paragraph(
                 "Fab.Position docks the FAB with position:fixed and a 16dp margin from the " +
                 "screen edge — M3 recommends a single, consistently placed FAB per screen."));
@@ -182,7 +183,7 @@ public class FabDemoView extends Div {
 
     private DemoExample menuExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW);
         row.getStyle().set("min-height", "260px").set("align-items", "flex-end");
 
         var menu = FabMenu.builder(LucideIcon.PLUS, Fab.Color.PRIMARY)

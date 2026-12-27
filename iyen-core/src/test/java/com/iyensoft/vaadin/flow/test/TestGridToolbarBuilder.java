@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -51,7 +52,7 @@ class TestGridToolbarBuilder {
 
         assertEquals("Search applicants", toolbar.getSearchField().getPlaceholder());
         assertEquals(1, toolbar.getFilterSlot().getComponentCount());
-        assertTrue(toolbar.getElement().getClassList().contains("grid-toolbar"));
+        assertTrue(toolbar.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR));
         assertEquals("toolbar", toolbar.getElement().getAttribute("role"));
     }
 
@@ -119,7 +120,7 @@ class TestGridToolbarBuilder {
 
         assertEquals(3, toolbar.getSelectedCount());
         assertFalse(toolbar.getElement().getChildren().findFirst().orElseThrow().isVisible());
-        assertTrue(toolbar.getElement().getClassList().contains("grid-toolbar--selected"));
+        assertTrue(toolbar.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2));
         assertEquals(3, toolbar.getBulkActionLabels().size());
     }
 
@@ -130,7 +131,7 @@ class TestGridToolbarBuilder {
 
         assertEquals(0, toolbar.getSelectedCount());
         assertTrue(toolbar.getElement().getChildren().findFirst().orElseThrow().isVisible());
-        assertFalse(toolbar.getElement().getClassList().contains("grid-toolbar--selected"));
+        assertFalse(toolbar.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2));
     }
 
     @Test
@@ -145,13 +146,13 @@ class TestGridToolbarBuilder {
 
         grid.select("Alpha");
         assertEquals(1, toolbar.getSelectedCount());
-        assertTrue(toolbar.getElement().getClassList().contains("grid-toolbar--selected"));
+        assertTrue(toolbar.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2));
 
         toolbar.getClearButton().click();
 
         assertTrue(grid.getSelectedItems().isEmpty());
         assertEquals(0, toolbar.getSelectedCount());
-        assertFalse(toolbar.getElement().getClassList().contains("grid-toolbar--selected"));
+        assertFalse(toolbar.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2));
     }
 
     @Test
@@ -209,7 +210,8 @@ class TestGridToolbarBuilder {
         assertFalse(panel.isAnyActive());
         assertTrue(panel.toPredicate().test(new Product("Beta", 10, "B")));
         assertEquals(2, filterChanges.get());
-        assertFalse(filterBadge.isVisible());
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> findComponentByTestId(toolbar, "grid-toolbar-filter-badge"));
     }
 
     @Test
@@ -222,8 +224,8 @@ class TestGridToolbarBuilder {
 
         toolbar.setFilterPanel(second);
 
-        Component filterBadge = findComponentByTestId(toolbar, "grid-toolbar-filter-badge");
-        assertFalse(filterBadge.isVisible());
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> findComponentByTestId(toolbar, "grid-toolbar-filter-badge"));
 
         // The replaced panel is no longer bound: activating a filter on it must not
         // touch this toolbar's badge. Before the fix its listener was never removed,
@@ -232,13 +234,15 @@ class TestGridToolbarBuilder {
                 QueryFilter.eq(PathProperty.create("name", String.class), "Alpha"));
 
         assertTrue(first.isAnyActive());
-        assertFalse(filterBadge.isVisible(), "replaced panel must not update the badge");
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> findComponentByTestId(toolbar, "grid-toolbar-filter-badge"),
+                "replaced panel must not update the badge");
 
         // ...while the currently bound panel still does.
         second.applyFilterProgrammatically(
                 QueryFilter.eq(PathProperty.create("name", String.class), "Beta"));
 
-        assertTrue(filterBadge.isVisible());
+        assertTrue(findComponentByTestId(toolbar, "grid-toolbar-filter-badge").isVisible());
     }
 
     private static Button findButton(Component component, String text) {

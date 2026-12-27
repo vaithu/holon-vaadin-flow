@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -30,7 +31,7 @@ import com.vaadin.flow.router.Route;
 public class StatusBadgeDemoView extends Div {
 
     public StatusBadgeDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(new H1("StatusBadge"));
         add(new Paragraph(
                 "A non-interactive status pill with a coloured dot prefix and semantic tinted background. " +
@@ -52,7 +53,7 @@ public class StatusBadgeDemoView extends Div {
 
     private DemoExample allVariantsExample() {
         var row = new Div();
-        row.addClassName("st-badge-row");
+        row.addClassName(CssClasses.CLASS_ST_BADGE_ROW);
         row.add(
                 Components.statusBadge("Default"),
                 Components.statusBadge("Success",  Variant.SUCCESS),
@@ -76,7 +77,7 @@ public class StatusBadgeDemoView extends Div {
 
     private DemoExample documentMetaRowExample() {
         var meta = new Div();
-        meta.addClassName("st-badge-row");
+        meta.addClassName(CssClasses.CLASS_ST_BADGE_ROW);
         meta.add(
                 Components.statusBadge("Posted",               Variant.SUCCESS),
                 Components.statusBadge("Partial receipt",      Variant.WARNING),
@@ -92,7 +93,7 @@ public class StatusBadgeDemoView extends Div {
                 //   ● 3-way match: …     (gray)
                 //   ● ASN: NW-2281        (gray)
                 Div meta = new Div();
-                meta.addClassName("st-badge-row");
+                meta.addClassName(CssClasses.CLASS_ST_BADGE_ROW);
                 meta.add(
                     Components.statusBadge("Posted",               Variant.SUCCESS),
                     Components.statusBadge("Partial receipt",      Variant.WARNING),
@@ -119,10 +120,10 @@ public class StatusBadgeDemoView extends Div {
         var list = new Div();
         for (var item : items) {
             var card = new Div();
-            card.addClassNames("card");
+            card.addClassNames(CssClasses.CLASS_CARD_2);
 
             var ref    = new Span(item.ref());
-            ref.addClassName("font-weight-bold");
+            ref.addClassName(CssClasses.CLASS_FONT_WEIGHT_BOLD);
             var vendor = new Paragraph(item.vendor() + " · " + item.lines() + " line items");
             var badge  = Components.statusBadge(item.statusLabel(), item.variant());
 
@@ -144,7 +145,7 @@ public class StatusBadgeDemoView extends Div {
 
     private DemoExample sizesExample() {
         var row = new Div();
-        row.addClassName("st-badge-row");
+        row.addClassName(CssClasses.CLASS_ST_BADGE_ROW);
         row.add(
                 // SM (default)
                 new StatusBadge("Posted SM",         Variant.SUCCESS, StatusBadge.Size.SM),
@@ -183,7 +184,7 @@ public class StatusBadgeDemoView extends Div {
                 .build();
 
         var container = new Div(badge, cycleBtn);
-        container.addClassNames("d-flex", "align-items-center", "gap-3");
+        container.addClassNames(CssClasses.CLASS_D_FLEX, CssClasses.CLASS_ALIGN_ITEMS_CENTER, CssClasses.CLASS_GAP_3);
 
         return new DemoExample("Runtime setVariant() — click to cycle", container, """
                 StatusBadge badge = Components.statusBadge("Pending", Variant.INFO);

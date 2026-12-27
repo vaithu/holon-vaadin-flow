@@ -1,9 +1,10 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorBuilder;
 import com.iyensoft.vaadin.flow.components.builders.SeparatorConfigurator;
 import com.iyensoft.vaadin.flow.components.Separator;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,7 @@ class TestSeparatorBuilder {
     @Test
     void build_default_hasBaseClassName() {
         Separator sep = SeparatorBuilder.create().build();
-        assertTrue(sep.getClassNames().contains("separator"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR));
     }
 
     // =========================================================================
@@ -59,7 +60,7 @@ class TestSeparatorBuilder {
             Separator sep = SeparatorBuilder.create()
                     .orientation(Separator.Orientation.VERTICAL)
                     .build();
-            assertTrue(sep.getClassNames().contains("separator--vertical"));
+            assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
         }
     }
 
@@ -165,9 +166,9 @@ class TestSeparatorBuilder {
     @Test
     void styleName_addsClass() {
         Separator sep = SeparatorBuilder.create()
-                .styleName("custom-sep")
+                .styleName(CssClasses.CLASS_CUSTOM_SEP)
                 .build();
-        assertTrue(sep.getClassNames().contains("custom-sep"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_CUSTOM_SEP));
     }
 
     // =========================================================================
@@ -181,7 +182,7 @@ class TestSeparatorBuilder {
                 .orientation(Separator.Orientation.VERTICAL)
                 .decorative(true);
         assertEquals("none", sep.getElement().getAttribute("role"));
-        assertTrue(sep.getClassNames().contains("separator--vertical"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR_VERTICAL));
     }
 
     // =========================================================================
@@ -196,11 +197,11 @@ class TestSeparatorBuilder {
                 .thickness(Separator.Thickness.MEDIUM)
                 .color(Color.Background.PRIMARY)
                 .id("divider-1")
-                .styleName("my-divider")
+                .styleName(CssClasses.CLASS_MY_DIVIDER)
                 .build();
         assertNotNull(sep);
-        assertTrue(sep.getClassNames().contains("separator"));
-        assertTrue(sep.getClassNames().contains("my-divider"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_SEPARATOR));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_MY_DIVIDER));
         assertEquals("divider-1", sep.getId().orElse(null));
     }
 }

@@ -2,11 +2,13 @@ package com.holonplatform.vaadin.flow.demo.ui.views;
 
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.data.entity.Customer;
 import com.holonplatform.vaadin.flow.demo.data.entity.CustomerModel;
 import com.holonplatform.vaadin.flow.demo.data.service.CustomerService;
 import com.holonplatform.vaadin.flow.demo.data.service.GroupedCounts;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
@@ -20,7 +22,6 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
-import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.router.PageTitle;
@@ -48,10 +49,12 @@ import java.util.stream.Collectors;
 @StyleSheet("context://crm-customers.css")
 public final class CustomersListView extends EntityListView<Customer> {
 
-    /** The status-to-colour declaration, used by the list and by the master pane of the detail. */
+    /**
+     * The status-to-colour declaration, used by the list and by the master pane of the detail.
+     */
     static final Map<String, AccentColor> STATUS_TONES = Map.of(Customer.STATUS_ACTIVE, AccentColor.SUCCESS,
-            Customer.STATUS_CHURN_RISK, AccentColor.ERROR, Customer.STATUS_TRIAL, AccentColor.WARNING,
-            Customer.STATUS_ONBOARDING, AccentColor.INFO);
+                                                                Customer.STATUS_CHURN_RISK, AccentColor.ERROR, Customer.STATUS_TRIAL, AccentColor.WARNING,
+                                                                Customer.STATUS_ONBOARDING, AccentColor.INFO);
 
     private final CustomerService service;
 
@@ -86,8 +89,12 @@ public final class CustomersListView extends EntityListView<Customer> {
                         .trailing(exportButton(service, currentFilter))
                         .build())
                 .chips("All", null)
-                .listing(b -> b.matrixView(5)
-                        .matrixHeading(c -> c.getName() + " · " + c.getNumber())
+                .listing(b -> {
+                             b.matrixView(5)
+                                     .matrixHeading(c -> c.getName() + " · " + c.getNumber());
+                             b.styleName("listing-bundle--dense");
+
+                         }
                 )
                 .chips("Active", CustomerModel.STATUS.eq(Customer.STATUS_ACTIVE))
                 .chips("Overdue", CustomerModel.OVERDUE_DAYS.gt(0))
@@ -323,7 +330,8 @@ public final class CustomersListView extends EntityListView<Customer> {
             case Customer.STATUS_TRIAL -> "violet";
             default -> "blue";
         }, x -> x.overdue() ? x.getOverdueDays() + "d overdue" : x.getStatus())));
-        col(columns, "lastActivity").ifPresent(c -> c.setRenderer(LitRenderer.<Customer>of("<span class=\"crm-muted\">${item.t}</span>")
+        col(columns, "lastActivity").ifPresent(c -> c.setRenderer(LitRenderer.<Customer>of(
+                        "<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.t}</span>")
                                                                           .withProperty("t", x -> UIUtils.ago(x.getLastActivity()))));
     }
 
@@ -333,25 +341,28 @@ public final class CustomersListView extends EntityListView<Customer> {
 
     private static LitRenderer<Customer> customerCell() {
         return LitRenderer.<Customer>of("""
-                                                <div class="crm-cell"><span class="crm-av">${item.i}</span>
-                                                  <div><div class="crm-cell__name">${item.n}</div><div class="crm-cell__sub">${item.s}</div></div></div>
-                                                """)
+                                                <div class="%s"><span class="%s">${item.i}</span>
+                                                  <div><div class="%s">${item.n}</div><div class="%s">${item.s}</div></div></div>
+                                                """.formatted(CssClasses.CLASS_CRM_CELL, CssClasses.CLASS_CRM_AV,
+                                                              CssClasses.CLASS_CRM_CELL_NAME, CssClasses.CLASS_CRM_CELL_SUB))
                 .withProperty("i", c -> UIUtils.initials(c.getName()))
                 .withProperty("n", c -> c.getName() + (c.isVip() ? " ★" : ""))
                 .withProperty("s", c -> c.getNumber() + " · " + (c.getVatId() != null ? c.getVatId() : c.getCity()));
     }
 
     private static LitRenderer<Customer> pill(Function<Customer, String> color, Function<Customer, String> label) {
-        return LitRenderer.<Customer>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+        return LitRenderer.<Customer>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                 .withProperty("c", color::apply).withProperty("l", label::apply);
     }
 
     private static LitRenderer<Customer> number(Function<Customer, String> value, boolean flagOverdue) {
-        return LitRenderer.<Customer>of("<span class=\"crm-num ${item.w}\">${item.v}</span>")
+        return LitRenderer.<Customer>of("<span class=\"" + CssClasses.CLASS_CRM_NUM
+                                        + " ${item.w}\">${item.v}</span>")
                 .withProperty("v", c -> {
                     String v = value.apply(c);
                     return "0".equals(v) ? "0" : String.format("%,d", Long.parseLong(v));
                 })
-                .withProperty("w", c -> flagOverdue && c.overdue() ? "crm-num--warn" : "");
+                .withProperty("w", c -> flagOverdue && c.overdue() ? CssClasses.CLASS_CRM_NUM_WARN : "");
     }
 }

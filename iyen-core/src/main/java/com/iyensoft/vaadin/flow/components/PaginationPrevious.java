@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -51,19 +52,27 @@ public class PaginationPrevious extends Div {
      * Creates the previous-page control with a chevron-left icon and "Previous" label.
      */
     public PaginationPrevious() {
-        addClassName("pagination__previous");
+        addClassName(CssClasses.CLASS_PAGINATION_PREVIOUS);
+        getElement().setAttribute("role", "button");
         getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Go to previous page", "pagination.previous_aria"));
         getElement().setAttribute("tabindex", "0");
+        getElement().addEventListener("keydown", event ->
+                com.vaadin.flow.component.ComponentUtil.fireEvent(this,
+                        new com.vaadin.flow.component.ClickEvent<>(this, true,
+                                0, 0, 0, 0, 1, 0, false, false, false, false)))
+                .setFilter("event.target === element && !element.hasAttribute('aria-disabled') "
+                        + "&& (event.key === 'Enter' || event.key === ' ')")
+                .addEventData("event.preventDefault()");
 
         SvgIcon chevron = LucideIcon.CHEVRON_LEFT.create();
-        chevron.addClassName("pagination__nav-icon");
+        chevron.addClassName(CssClasses.CLASS_PAGINATION_NAV_ICON);
         chevron.getElement().setAttribute("aria-hidden", "true");
         add(chevron);
 
         Span label = Components.span()
                 .text(LocalizationProvider.localize("Previous", "pagination.previous_label"))
-                .styleName("pagination__nav-label").build();
+                .styleName(CssClasses.CLASS_PAGINATION_NAV_LABEL).build();
         add(label);
     }
 
@@ -74,11 +83,11 @@ public class PaginationPrevious extends Div {
      */
     public void setDisabled(boolean disabled) {
         if (disabled) {
-            addClassName("pagination__link--disabled");
+            addClassName(CssClasses.CLASS_PAGINATION_LINK_DISABLED);
             getElement().setAttribute("aria-disabled", "true");
             getElement().setAttribute("tabindex", "-1");
         } else {
-            removeClassName("pagination__link--disabled");
+            removeClassName(CssClasses.CLASS_PAGINATION_LINK_DISABLED);
             getElement().removeAttribute("aria-disabled");
             getElement().setAttribute("tabindex", "0");
         }

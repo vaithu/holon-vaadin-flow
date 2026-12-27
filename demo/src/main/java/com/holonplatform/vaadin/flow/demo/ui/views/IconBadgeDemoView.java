@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Alert;
@@ -30,7 +31,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class IconBadgeDemoView extends Div {
 
     public IconBadgeDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("IconBadge");
 
@@ -54,7 +55,7 @@ public class IconBadgeDemoView extends Div {
 
     private DemoExample variantsExample() {
         var row = new Div();
-        row.addClassNames("demo-stack","demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK,CssClasses.CLASS_DEMO_STACK_ROW);
 
         row.add(IconBadge.builder(LucideIcon.CIRCLE.create()).build());
         row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS).build());
@@ -82,7 +83,7 @@ public class IconBadgeDemoView extends Div {
 
     private DemoExample sizesExample() {
         var row = new Div();
-        row.addClassNames("demo-stack","demo-stack--row","demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK,CssClasses.CLASS_DEMO_STACK_ROW,CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.XS).build());
         row.add(IconBadge.builder(LucideIcon.CHECK_CIRCLE.create(), Alert.Variant.SUCCESS, IconBadge.Size.SM).build());
@@ -110,7 +111,7 @@ public class IconBadgeDemoView extends Div {
 
     private DemoExample builderExample() {
         var row = new Div();
-        row.addClassNames("demo-stack","demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK,CssClasses.CLASS_DEMO_STACK_ROW);
 
         // builder() — bare neutral
         row.add(IconBadge.builder(LucideIcon.CIRCLE.create()).build());
@@ -143,7 +144,7 @@ public class IconBadgeDemoView extends Div {
 
     private DemoExample textExample() {
         var row = new Div();
-        row.addClassNames("demo-stack", "demo-stack--row", "demo-stack--align-center");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK, CssClasses.CLASS_DEMO_STACK_ROW, CssClasses.CLASS_DEMO_STACK_ALIGN_CENTER);
 
         var compactPill = IconBadge.builder(LucideIcon.CIRCLE_HELP.create(), Alert.Variant.INFO, IconBadge.Size.XS, "Draft").build();
         compactPill.text("Ready");
@@ -179,7 +180,7 @@ public class IconBadgeDemoView extends Div {
         // Cycle through variants on each click (demo: show all states without buttons)
         // We demonstrate the API by building five mutated states side-by-side.
         var row = new Div();
-        row.addClassNames("demo-stack","demo-stack--row");
+        row.addClassNames(CssClasses.CLASS_DEMO_STACK,CssClasses.CLASS_DEMO_STACK_ROW);
 
         var b1 = IconBadge.builder(LucideIcon.STAR.create(), Alert.Variant.INFO).build();
         b1.setBadgeSize(IconBadge.Size.LG);

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.iyensoft.vaadin.flow.components.builders.TransferListBuilder;
@@ -108,19 +109,19 @@ public class TransferList extends Div {
      * Creates an empty {@code TransferList} with default "Available" / "Selected" titles.
      */
     public TransferList() {
-        addClassName("transfer-list");
+        addClassName(CssClasses.CLASS_TRANSFER_LIST);
 
         //  Left panel (Available)
         availableTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Available", "transfer_list.available_title"))
-                .styleName("transfer-list__panel-title").build();
-        availableCountSpan = Components.span().text("0").styleName("transfer-list__panel-count").build();
+                .styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_TITLE).build();
+        availableCountSpan = Components.span().text("0").styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_COUNT).build();
 
-        Div availableHeader = Components.div().add(availableTitleSpan, availableCountSpan).styleName("transfer-list__panel-header").build();
+        Div availableHeader = Components.div().add(availableTitleSpan, availableCountSpan).styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_HEADER).build();
 
-        availableListDiv = Components.div().styleName("transfer-list__panel-list").build();
+        availableListDiv = Components.div().styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_LIST).build();
 
-        Div availablePanel = Components.div().add(availableHeader, availableListDiv).styleName("transfer-list__panel").build();
+        Div availablePanel = Components.div().add(availableHeader, availableListDiv).styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL).build();
         availablePanel.getElement().setAttribute("role", "region");
         availablePanel.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Available items", "transfer_list.available_region_aria"));
@@ -140,22 +141,22 @@ public class TransferList extends Div {
         moveLeftBtn.addClickListener(e -> moveHighlightedLeft());
         moveAllLeftBtn.addClickListener(e -> moveAllLeft());
 
-        Div toRightGroup = Components.div().add(moveRightBtn, moveAllRightBtn).styleName("transfer-list__ctrl-group").build();
-        Div sep = Components.div().styleName("transfer-list__ctrl-sep").build();
-        Div toLeftGroup = Components.div().add(moveLeftBtn, moveAllLeftBtn).styleName("transfer-list__ctrl-group").build();
-        Div controls = Components.div().add(toRightGroup, sep, toLeftGroup).styleName("transfer-list__controls").build();
+        Div toRightGroup = Components.div().add(moveRightBtn, moveAllRightBtn).styleName(CssClasses.CLASS_TRANSFER_LIST_CTRL_GROUP).build();
+        Div sep = Components.div().styleName(CssClasses.CLASS_TRANSFER_LIST_CTRL_SEP).build();
+        Div toLeftGroup = Components.div().add(moveLeftBtn, moveAllLeftBtn).styleName(CssClasses.CLASS_TRANSFER_LIST_CTRL_GROUP).build();
+        Div controls = Components.div().add(toRightGroup, sep, toLeftGroup).styleName(CssClasses.CLASS_TRANSFER_LIST_CONTROLS).build();
 
         //  Right panel (Selected)
         selectedTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Selected", "transfer_list.selected_title"))
-                .styleName("transfer-list__panel-title").build();
-        selectedCountSpan = Components.span().text("0").styleName("transfer-list__panel-count").build();
+                .styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_TITLE).build();
+        selectedCountSpan = Components.span().text("0").styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_COUNT).build();
 
-        Div selectedHeader = Components.div().add(selectedTitleSpan, selectedCountSpan).styleName("transfer-list__panel-header").build();
+        Div selectedHeader = Components.div().add(selectedTitleSpan, selectedCountSpan).styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_HEADER).build();
 
-        selectedListDiv = Components.div().styleName("transfer-list__panel-list").build();
+        selectedListDiv = Components.div().styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL_LIST).build();
 
-        Div selectedPanel = Components.div().add(selectedHeader, selectedListDiv).styleName("transfer-list__panel").build();
+        Div selectedPanel = Components.div().add(selectedHeader, selectedListDiv).styleName(CssClasses.CLASS_TRANSFER_LIST_PANEL).build();
         selectedPanel.getElement().setAttribute("role", "region");
         selectedPanel.getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Selected items", "transfer_list.selected_region_aria"));
@@ -359,7 +360,7 @@ public class TransferList extends Div {
         if (availableItems.isEmpty()) {
             availableListDiv.add(Components.span()
                     .text(LocalizationProvider.localize("No items available", "transfer_list.empty_available"))
-                    .styleName("transfer-list__empty").build());
+                    .styleName(CssClasses.CLASS_TRANSFER_LIST_EMPTY).build());
         } else {
             availableItems.forEach(item -> {
                 Div row = buildItemRow(item, highlightedAvailable, id -> toggleAvailableHighlight(id));
@@ -376,7 +377,7 @@ public class TransferList extends Div {
         if (selectedItems.isEmpty()) {
             selectedListDiv.add(Components.span()
                     .text(LocalizationProvider.localize("No items selected", "transfer_list.empty_selected"))
-                    .styleName("transfer-list__empty").build());
+                    .styleName(CssClasses.CLASS_TRANSFER_LIST_EMPTY).build());
         } else {
             selectedItems.forEach(item -> {
                 Div row = buildItemRow(item, highlightedSelected, id -> toggleSelectedHighlight(id));
@@ -392,15 +393,15 @@ public class TransferList extends Div {
         boolean isHighlighted = highlighted.contains(item.id());
 
         // Check box visual
-        Div checkBox = Components.div().styleName("transfer-list__item-check").build();
+        Div checkBox = Components.div().styleName(CssClasses.CLASS_TRANSFER_LIST_ITEM_CHECK).build();
         if (isHighlighted) {
             checkBox.add(LucideIcon.CHECK.create());
         }
 
-        Span labelSpan = Components.span().text(item.label()).styleName("transfer-list__item-label").build();
+        Span labelSpan = Components.span().text(item.label()).styleName(CssClasses.CLASS_TRANSFER_LIST_ITEM_LABEL).build();
 
-        Div row = Components.div().add(checkBox, labelSpan).styleName("transfer-list__item").build();
-        if (isHighlighted) row.addClassName("transfer-list__item--highlighted");
+        Div row = Components.div().add(checkBox, labelSpan).styleName(CssClasses.CLASS_TRANSFER_LIST_ITEM).build();
+        if (isHighlighted) row.addClassName(CssClasses.CLASS_TRANSFER_LIST_ITEM_HIGHLIGHTED);
         row.addClickListener(e -> toggleFn.accept(item.id()));
 
         return row;
@@ -444,7 +445,7 @@ public class TransferList extends Div {
         if (row == null) {
             return;
         }
-        row.setClassName("transfer-list__item--highlighted", highlighted);
+        row.setClassName(CssClasses.CLASS_TRANSFER_LIST_ITEM_HIGHLIGHTED, highlighted);
         row.getChildren().findFirst().ifPresent(checkBox -> {
             checkBox.getElement().removeAllChildren();
             if (highlighted) {
@@ -470,9 +471,8 @@ public class TransferList extends Div {
     }
 
     private static Button buildCtrlButton(LucideIcon icon, String ariaLabel) {
-        Button btn = Components.button().icon(icon).tertiary().styleName("transfer-list__ctrl-btn").ariaLabel(ariaLabel).build();
-        btn.setEnabled(false); // initially disabled  enabled by updateMoveButtonStates
-        return btn;
+        return Components.button().icon(icon).tertiary().styleName(CssClasses.CLASS_TRANSFER_LIST_CTRL_BTN)
+                .ariaLabel(ariaLabel).enabled(false).build();
     }
 
     private void fireTransferEvent() {

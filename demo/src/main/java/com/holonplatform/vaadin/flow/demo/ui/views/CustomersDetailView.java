@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.core.query.QuerySort;
@@ -139,7 +141,7 @@ public final class CustomersDetailView extends EntityDetailView<Customer> {
         KeyValueItem outstanding = new KeyValueItem("Outstanding",
                 UIUtils.formatMoney(customer.getOpenAr(), "EUR"));
         if (customer.overdue()) {
-            outstanding.getValueContainer().addClassName("entity-detail__value--danger");
+            outstanding.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_DANGER);
         }
         return list.addItem(outstanding)
                 .addItem("ARR", UIUtils.formatMoney(customer.getArr(), "EUR"))

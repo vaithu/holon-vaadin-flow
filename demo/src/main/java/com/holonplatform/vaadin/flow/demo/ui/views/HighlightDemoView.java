@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJs;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsDataset;
@@ -48,7 +49,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class HighlightDemoView extends Div {
 
     public HighlightDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Highlight");
 
@@ -222,8 +223,8 @@ public class HighlightDemoView extends Div {
         for (var kpi : kpis) {
             var trend = new Span(kpi.trend());
             trend.addClassName(kpi.trend().startsWith("↑")
-                    ? "demo-highlight-detail--positive"
-                    : "demo-highlight-detail--negative");
+                    ? CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE
+                    : CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
 
             grid.add(Components.highlight(kpi.label(), kpi.value())
                     .valueFontSize(Font.Size.XXLARGE)
@@ -317,7 +318,7 @@ public class HighlightDemoView extends Div {
             boolean done = p.done() == p.total();
 
             var folderIcon = LucideIcon.FOLDER.create();
-            folderIcon.addClassName(done ? "demo-highlight-icon--green" : "demo-highlight-icon--purple");
+            folderIcon.addClassName(done ? CssClasses.CLASS_DEMO_HIGHLIGHT_ICON_GREEN : CssClasses.CLASS_DEMO_HIGHLIGHT_ICON_PURPLE);
 
             String progressText = done ? "Complete!" : ((int) (pct * 100)) + "% complete";
 
@@ -370,9 +371,9 @@ public class HighlightDemoView extends Div {
         for (var f : cards) {
             var trendSpan = new Span(f.trend());
             trendSpan.addClassName(f.positive()
-                    ? "demo-highlight-detail--positive"
-                    : f.trend().contains("0%") ? "demo-highlight-detail--neutral"
-                      : "demo-highlight-detail--negative");
+                    ? CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE
+                    : f.trend().contains("0%") ? CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEUTRAL
+                      : CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
 
             var subtext = new Span(f.subtext());
 
@@ -421,13 +422,13 @@ public class HighlightDemoView extends Div {
 
         for (var s : stocks) {
             var arrow = (s.up() ? LucideIcon.ARROW_UP : LucideIcon.ARROW_DOWN).create();
-            arrow.addClassName(s.up() ? "demo-highlight-trend-icon--positive"
-                    : "demo-highlight-trend-icon--negative");
+            arrow.addClassName(s.up() ? CssClasses.CLASS_DEMO_HIGHLIGHT_TREND_ICON_POSITIVE
+                    : CssClasses.CLASS_DEMO_HIGHLIGHT_TREND_ICON_NEGATIVE);
 
             Span trendWrapper = new Span();
             trendWrapper.add(arrow, new Span(s.pct()));
-            trendWrapper.addClassName(s.up() ? "demo-highlight-detail--positive"
-                    : "demo-highlight-detail--negative");
+            trendWrapper.addClassName(s.up() ? CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE
+                    : CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
 
             grid.add(Highlight.builder(s.name(), s.price())
                     .subheading(s.fullName())                      // muted secondary label
@@ -491,8 +492,8 @@ public class HighlightDemoView extends Div {
 
         for (var k : items) {
             var trend = new Span(k.up() ? "↗ " + k.trend() : "↘ " + k.trend());
-            trend.addClassName(k.up() ? "demo-highlight-detail--positive"
-                    : "demo-highlight-detail--negative");
+            trend.addClassName(k.up() ? CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE
+                    : CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
 
             var sparkline = ChartJs.builder()
                     .type(ChartType.LINE)

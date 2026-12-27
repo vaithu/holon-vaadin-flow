@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.data.service.ProductService;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -26,7 +27,7 @@ public class ResponsiveLayoutsPreviewView extends Div implements BeforeEnterObse
 
     public ResponsiveLayoutsPreviewView(ProductService productService) {
         this.productService = productService;
-        addClassName("rl-preview");
+        addClassName(CssClasses.CLASS_RL_PREVIEW);
     }
 
     @Override

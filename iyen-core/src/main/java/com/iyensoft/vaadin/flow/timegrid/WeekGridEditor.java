@@ -1,8 +1,11 @@
 package com.iyensoft.vaadin.flow.timegrid;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -15,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
@@ -231,7 +235,8 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         List<String> problems = new ArrayList<>();
         for (int d = 0; d < DAYS; d++) {
             if (dayTotal(d).compareTo(MAX_DAY_HOURS) > 0) {
-                problems.add("More than 24 hours on " + dayLabel(d, TextStyle.FULL) + " " + day(d).getDayOfMonth());
+                problems.add(LocalizationProvider.localize("More than 24 hours on {0} {1}", "week_grid.over_limit",
+                        dateLabel(d)));
             }
         }
         return problems;
@@ -246,15 +251,15 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         stripTotals.clear();
         dayButtons.clear();
         rowTotals.clear();
-        root.addClassName("week-grid");
-        root.setClassName("week-grid--readonly", readOnly);
+        root.addClassName(CssClasses.CLASS_WEEK_GRID);
+        root.setClassName(CssClasses.CLASS_WEEK_GRID_READONLY, readOnly);
         root.getElement().setAttribute("data-day", String.valueOf(selectedDay));
 
         root.add(dayStrip(), header());
         rows.values().forEach(r -> root.add(row(r)));
         if (rows.isEmpty()) {
-            Span empty = new Span("No rows yet");
-            empty.addClassName("wg-empty");
+            Span empty = new Span(LocalizationProvider.localize("No rows yet", "week_grid.empty"));
+            empty.addClassName(CssClasses.CLASS_WG_EMPTY);
             root.add(empty);
         }
         root.add(footer());
@@ -266,18 +271,23 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
 
     private Div dayStrip() {
         Div strip = new Div();
-        strip.addClassName("wg-days");
+        strip.addClassName(CssClasses.CLASS_WG_DAYS);
+        strip.getElement().setAttribute("role", "group");
+        strip.getElement().setAttribute("aria-label",
+                LocalizationProvider.localize("Select a day", "week_grid.day_group_aria"));
         for (int d = 0; d < DAYS; d++) {
             int index = d;
             NativeButton button = new NativeButton();
-            button.addClassName("wg-day");
-            button.setClassName("wg-day--selected", d == selectedDay);
+            button.addClassName(CssClasses.CLASS_WG_DAY);
+            button.setClassName(CssClasses.CLASS_WG_DAY_SELECTED, d == selectedDay);
+            button.getElement().setAttribute("aria-pressed", Boolean.toString(d == selectedDay));
+            button.setAriaLabel(LocalizationProvider.localize("Select {0}", "week_grid.day_aria", dateLabel(d)));
             Span name = new Span(dayLabel(d, TextStyle.SHORT));
-            name.addClassName("wg-day__name");
+            name.addClassName(CssClasses.CLASS_WG_DAY_NAME);
             Span number = new Span(String.valueOf(day(d).getDayOfMonth()));
-            number.addClassName("wg-day__number");
+            number.addClassName(CssClasses.CLASS_WG_DAY_NUMBER);
             Span total = new Span();
-            total.addClassName("wg-day__total");
+            total.addClassName(CssClasses.CLASS_WG_DAY_TOTAL);
             stripTotals.add(total);
             button.add(name, number, total);
             button.addClickListener(e -> selectDay(index));
@@ -289,34 +299,34 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
 
     private Div header() {
         Div head = new Div();
-        head.addClassNames("wg-line", "wg-head");
-        Span label = new Span("Project");
-        label.addClassName("wg-label");
+        head.addClassNames(CssClasses.CLASS_WG_LINE, CssClasses.CLASS_WG_HEAD);
+        Span label = new Span(LocalizationProvider.localize("Project", "week_grid.project"));
+        label.addClassName(CssClasses.CLASS_WG_LABEL);
         head.add(label);
         for (int d = 0; d < DAYS; d++) {
             Span cell = new Span(dayLabel(d, TextStyle.SHORT) + " " + day(d).getDayOfMonth());
-            cell.addClassName("wg-cell");
-            cell.setClassName("wg-weekend", isWeekend(d));
+            cell.addClassName(CssClasses.CLASS_WG_CELL);
+            cell.setClassName(CssClasses.CLASS_WG_WEEKEND, isWeekend(d));
             cell.getElement().setAttribute("data-i", String.valueOf(d));
             head.add(cell);
         }
-        Span total = new Span("Total");
-        total.addClassName("wg-total");
+        Span total = new Span(LocalizationProvider.localize("Total", "week_grid.total"));
+        total.addClassName(CssClasses.CLASS_WG_TOTAL);
         head.add(total);
         return head;
     }
 
     private Div row(Row row) {
         Div line = new Div();
-        line.addClassName("wg-line");
+        line.addClassName(CssClasses.CLASS_WG_LINE);
         Div label = new Div();
-        label.addClassName("wg-label");
+        label.addClassName(CssClasses.CLASS_WG_LABEL);
         Span title = new Span(row.label());
-        title.addClassName("wg-label__title");
+        title.addClassName(CssClasses.CLASS_WG_LABEL_TITLE);
         label.add(title);
         if (row.detail() != null && !row.detail().isBlank()) {
             Span detail = new Span(row.detail());
-            detail.addClassName("wg-label__detail");
+            detail.addClassName(CssClasses.CLASS_WG_LABEL_DETAIL);
             label.add(detail);
         }
         line.add(label);
@@ -325,14 +335,15 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
             line.add(cell(row, week, d));
         }
         Span total = new Span();
-        total.addClassName("wg-total");
+        total.addClassName(CssClasses.CLASS_WG_TOTAL);
         rowTotals.put(row.key(), total);
         line.add(total);
         if (!readOnly) {
             Button remove = new Button(LucideIcon.X.create());
             remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-            remove.addClassName("wg-remove");
-            remove.setAriaLabel("Remove " + row.label());
+            remove.addClassName(CssClasses.CLASS_WG_REMOVE);
+            remove.setAriaLabel(LocalizationProvider.localize("Remove {0}", "week_grid.remove_row_aria",
+                    row.label()));
             remove.addClickListener(e -> {
                 rows.remove(row.key());
                 hours.remove(row.key());
@@ -346,11 +357,11 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
 
     private Div cell(Row row, BigDecimal[] week, int day) {
         Div cell = new Div();
-        cell.addClassName("wg-cell");
-        cell.setClassName("wg-weekend", isWeekend(day));
+        cell.addClassName(CssClasses.CLASS_WG_CELL);
+        cell.setClassName(CssClasses.CLASS_WG_WEEKEND, isWeekend(day));
         cell.getElement().setAttribute("data-i", String.valueOf(day));
         if (readOnly) {
-            cell.setClassName("wg-zero", week[day] == null || week[day].signum() == 0);
+            cell.setClassName(CssClasses.CLASS_WG_ZERO, week[day] == null || week[day].signum() == 0);
             cell.add(new Span(hoursText(week[day])));
             return cell;
         }
@@ -359,8 +370,9 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         field.setMax(MAX_DAY_HOURS.doubleValue());
         field.setStep(0.25);
         field.setPlaceholder("0");
-        field.addClassName("wg-input");
-        field.setAriaLabel(row.label() + ", " + dayLabel(day, TextStyle.FULL));
+        field.addClassName(CssClasses.CLASS_WG_INPUT);
+        field.setAriaLabel(LocalizationProvider.localize("{0}, {1}", "week_grid.hours_aria",
+                row.label(), dateLabel(day)));
         field.getElement().setAttribute("inputmode", "decimal");
         if (week[day] != null && week[day].signum() != 0) {
             field.setValue(week[day].doubleValue());
@@ -378,28 +390,29 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
 
     private Div footer() {
         Div foot = new Div();
-        foot.addClassNames("wg-line", "wg-foot");
-        Span label = new Span("Total");
-        label.addClassName("wg-label");
+        foot.addClassNames(CssClasses.CLASS_WG_LINE, CssClasses.CLASS_WG_FOOT);
+        Span label = new Span(LocalizationProvider.localize("Total", "week_grid.total"));
+        label.addClassName(CssClasses.CLASS_WG_LABEL);
         foot.add(label);
         for (int d = 0; d < DAYS; d++) {
             Span cell = new Span();
-            cell.addClassName("wg-cell");
-            cell.setClassName("wg-weekend", isWeekend(d));
+            cell.addClassName(CssClasses.CLASS_WG_CELL);
+            cell.setClassName(CssClasses.CLASS_WG_WEEKEND, isWeekend(d));
             cell.getElement().setAttribute("data-i", String.valueOf(d));
             dayTotals.add(cell);
             foot.add(cell);
         }
-        grandTotal.addClassName("wg-total");
+        grandTotal.addClassName(CssClasses.CLASS_WG_TOTAL);
         foot.add(grandTotal);
         return foot;
     }
 
     private Div adder() {
         Div box = new Div();
-        box.addClassName("wg-add");
+        box.addClassName(CssClasses.CLASS_WG_ADD);
         ComboBox<Row> picker = new ComboBox<>();
-        picker.setPlaceholder("Add a project");
+        picker.setLabel(LocalizationProvider.localize("Add a project", "week_grid.add_project_label"));
+        picker.setPlaceholder(LocalizationProvider.localize("Choose a project", "week_grid.add_project_placeholder"));
         picker.setItems(availableToAdd());
         picker.setItemLabelGenerator(Row::label);
         picker.setClearButtonVisible(false);
@@ -424,7 +437,8 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         selectedDay = day;
         getContent().getElement().setAttribute("data-day", String.valueOf(day));
         for (int i = 0; i < dayButtons.size(); i++) {
-            dayButtons.get(i).setClassName("wg-day--selected", i == day);
+            dayButtons.get(i).setClassName(CssClasses.CLASS_WG_DAY_SELECTED, i == day);
+            dayButtons.get(i).getElement().setAttribute("aria-pressed", Boolean.toString(i == day));
         }
     }
 
@@ -432,7 +446,7 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         for (int d = 0; d < dayTotals.size(); d++) {
             BigDecimal total = dayTotal(d);
             dayTotals.get(d).setText(hoursText(total));
-            dayTotals.get(d).setClassName("wg-over", total.compareTo(MAX_DAY_HOURS) > 0);
+            dayTotals.get(d).setClassName(CssClasses.CLASS_WG_OVER, total.compareTo(MAX_DAY_HOURS) > 0);
             stripTotals.get(d).setText(hoursText(total));
         }
         rowTotals.forEach((key, span) -> span.setText(hoursText(sum(hours.get(key)))));
@@ -474,6 +488,12 @@ public class WeekGridEditor extends Composite<Div> implements HasSize {
         DayOfWeek dow = day(index).getDayOfWeek();
         UI ui = UI.getCurrent();
         return dow.getDisplayName(style, ui != null ? ui.getLocale() : Locale.getDefault());
+    }
+
+    private String dateLabel(int index) {
+        UI ui = UI.getCurrent();
+        Locale locale = ui != null ? ui.getLocale() : Locale.getDefault();
+        return DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day(index));
     }
 
     private int defaultDay() {

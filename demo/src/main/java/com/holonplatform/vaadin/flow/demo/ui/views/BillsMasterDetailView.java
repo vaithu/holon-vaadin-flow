@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.ChipVariant;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder.MobileListItemBuilder.RowVariant;
@@ -205,7 +206,7 @@ public class BillsMasterDetailView extends Div {
      */
     private Component detailStatus() {
         statusBadge = new Span("—");
-        statusBadge.addClassName("mli-status");
+        statusBadge.addClassName(CssClasses.CLASS_MLI_STATUS);
         return statusBadge;
     }
 

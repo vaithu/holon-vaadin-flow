@@ -1,11 +1,13 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -44,7 +46,7 @@ public class BottomTabBar extends Nav {
 
     private static final long serialVersionUID = 1L;
 
-    private static final String BAR_CLASS = "bottom-tab-bar";
+    private static final String BAR_CLASS = CssClasses.CLASS_BOTTOM_TAB_BAR;
 
     /** A declared tab: what is needed to create its link when the bar is shown. */
     private record Tab(LucideIcon icon, String label, Class<? extends Component> route,
@@ -59,7 +61,8 @@ public class BottomTabBar extends Nav {
      * Creates an empty tab bar.
      */
     public BottomTabBar() {
-        getElement().setAttribute("aria-label", "Main navigation");
+        getElement().setAttribute("aria-label",
+                LocalizationProvider.localize("Main navigation", "app_side_nav.aria_label"));
         ViewModeContext.bind(this, this::render);
     }
 
@@ -133,11 +136,11 @@ public class BottomTabBar extends Nav {
 
     private static RouterLink link(Tab tab) {
         SvgIcon glyph = tab.icon().create();
-        glyph.addClassName("bottom-tab-bar__icon");
+        glyph.addClassName(CssClasses.CLASS_BOTTOM_TAB_BAR_ICON);
         Span text = new Span(tab.label());
-        text.addClassName("bottom-tab-bar__label");
+        text.addClassName(CssClasses.CLASS_BOTTOM_TAB_BAR_LABEL);
         RouterLink link = new RouterLink(tab.route());
-        link.addClassName("bottom-tab-bar__tab");
+        link.addClassName(CssClasses.CLASS_BOTTOM_TAB_BAR_TAB);
         link.add(glyph, text);
         link.setHighlightCondition(tab.highlight());
         return link;

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
@@ -200,21 +201,21 @@ public class TestLabel {
 	@Test
 	public void testStyles() {
 
-		Div label = LabelBuilder.div().styleName("test").build();
+		Div label = LabelBuilder.div().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(label);
 
-		assertTrue(label.getClassNames().contains("test"));
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		label = LabelBuilder.div().styleName("test1").styleName("test2").build();
-		assertTrue(label.getClassNames().contains("test1"));
-		assertTrue(label.getClassNames().contains("test2"));
+		label = LabelBuilder.div().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		label = LabelBuilder.div().styleNames("test").build();
-		assertTrue(label.getClassNames().contains("test"));
+		label = LabelBuilder.div().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		label = LabelBuilder.div().styleNames("test1", "test2").build();
-		assertTrue(label.getClassNames().contains("test1"));
-		assertTrue(label.getClassNames().contains("test2"));
+		label = LabelBuilder.div().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(label.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 

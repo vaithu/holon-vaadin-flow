@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
@@ -404,7 +405,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
     public void compact() {
         // CSS: vaadin-grid.grid--compact::part(row) in utilities.css
         StyleSheetSupport.require(getGrid(), "utilities.css");
-        getGrid().addClassName("grid--compact");
+        getGrid().addClassName(CssClasses.CLASS_GRID_COMPACT);
     }
 
     public void stretch() {
@@ -415,7 +416,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
     public void wrapCellContent() {
         // CSS: vaadin-grid.grid--wrap-cell-content::part(cell) in utilities.css
         StyleSheetSupport.require(getGrid(), "utilities.css");
-        getGrid().addClassName("grid--wrap-cell-content");
+        getGrid().addClassName(CssClasses.CLASS_GRID_WRAP_CELL_CONTENT);
     }
 
     /*
@@ -776,7 +777,7 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
 
         com.vaadin.flow.component.page.Page.ExtendedClientDetailsReceiver receiver = details -> {
             if (!details.isTouchDevice()) {
-                getGrid().addClassNames("hover:scale-102", "transition");
+                getGrid().addClassNames(CssClasses.CLASS_HOVER_SCALE_102, CssClasses.CLASS_TRANSITION);
             }
             getGrid().setPartNameGenerator(partNameGenerator);
         };
@@ -795,13 +796,13 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
     public void addIndexColumn() {
         final Column<T> rowIndex = (Column<T>) getGrid().addColumn(item -> "").setKey("rowIndex").setHeader("#ID");
         indexColumn = rowIndex;
-        indexColumn.addClassName("bay-num");
+        indexColumn.addClassName(CssClasses.CLASS_BAY_NUM);
         configureIndexColumn(rowIndex);
     }
 
     private void configureIndexColumn(Column<T> column) {
         column.setHeader("#ID");
-        column.setWidth("50px");
+        column.setWidth("var(--app-item-listing-index-column-width)");
         column.setFrozen(true);
         executeIndexColumnJs(column);
         displayIndexColumnAsFirst(column);
@@ -1003,7 +1004,8 @@ public abstract class AbstractItemListing<T, P> implements ItemListing<T, P>, Ed
         final Map<Column<?>, String> toggleableColumns = new HashMap<>();
         getAllColumns().forEach(tColumn -> toggleableColumns.put(tColumn, tColumn.getHeaderText()));
         if (!toggleableColumns.isEmpty()) {
-            Column<T> settingColumn = getGrid().addColumn(box -> "").setWidth("auto").setFlexGrow(0);
+            Column<T> settingColumn = getGrid().addColumn(box -> "")
+                    .setWidth("var(--app-item-listing-settings-column-width)").setFlexGrow(0);
             getGrid().getHeaderRows().getFirst().getCell(settingColumn)
                     .setComponent(CoreUIUtils.createMenuToggle(toggleableColumns));
         } else {

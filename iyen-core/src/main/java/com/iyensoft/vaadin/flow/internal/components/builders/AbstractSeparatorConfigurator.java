@@ -19,7 +19,7 @@ import com.holonplatform.vaadin.flow.internal.components.builders.AbstractCompon
 
 import com.iyensoft.vaadin.flow.components.builders.SeparatorConfigurator;
 import com.iyensoft.vaadin.flow.components.Separator;
-import com.iyensoft.vaadin.flow.utils.Color;
+import com.holonplatform.vaadin.flow.components.utils.Color;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;

@@ -1,8 +1,9 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.Components;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.holonplatform.vaadin.flow.components.builders.DeferrableLocalizationConfigurator;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -67,11 +68,12 @@ public abstract class AbstractLazyTabsConfigurator<C extends LazyTabsConfigurato
 
     public AbstractLazyTabsConfigurator(Tabs component) {
         super(component);
-        getComponent().setWidthFull();
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(getComponent(), "utilities.css");
+        getComponent().addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
         // Initialize a default content container so switchToTab is always safe to call,
         // even when withContainer() is never invoked.
         tabController.contentContainer = new SyncableContentContainer(tabController::refreshCounters);
-        tabController.contentContainer.addClassName("d-body");
+        tabController.contentContainer.addClassName(CssClasses.CLASS_D_BODY);
         // Register the listener once here. withContainer() only swaps the container
         // reference; it must NOT add another listener.
         TabController tc = tabController;
@@ -145,7 +147,8 @@ public <T> C withLazyTabContents(String label, SerializableFunction<T, Integer> 
 @Override
 public Layout buildHorizontal() {
     Layout layout = Components.layout().horizontal().add(getComponent(), tabController.contentContainer).build();
-    layout.setSizeFull();
+    com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(layout, "utilities.css");
+    layout.addClassName(CssClasses.CLASS_UI_SIZE_FULL);
     return layout;
 }
 

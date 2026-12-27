@@ -1,5 +1,9 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.bpmn.BpmnDesigner;
@@ -22,9 +26,6 @@ import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
@@ -59,7 +60,7 @@ public class BpmnDemoView extends Div {
     private static final String CANVAS_HEIGHT = "480px";
 
     public BpmnDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var heading = new H1("BpmnDesigner & BpmnViewer");
 
@@ -130,13 +131,11 @@ public class BpmnDemoView extends Div {
         export.addThemeVariants(ButtonVariant.PRIMARY);
 
         // Toolbar ABOVE the canvas — never over the bottom-right watermark.
-        var toolbar = new HorizontalLayout(undo, redo, fit, importMenu, export, status);
-        toolbar.setAlignItems(FlexComponent.Alignment.CENTER);
+        var toolbar = LayoutBuilder.create(undo, redo, fit, importMenu, export, status)
+                .horizontal().spacing().alignItems(AlignItems.CENTER).build();
         toolbar.setWidthFull();
 
-        var layout = new VerticalLayout(toolbar, designer);
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        var layout = LayoutBuilder.create(toolbar, designer).vertical().build();
         layout.setWidthFull();
 
         return new DemoExample("1 – Designer (import, palette, undo/redo, export)", layout, """
@@ -181,8 +180,8 @@ public class BpmnDemoView extends Div {
 
     private MenuBar buildImportMenu(BpmnDesigner designer, String[] pendingImport) {
         var menu = new MenuBar();
-        var root = menu.addItem(new HorizontalLayout(
-                LucideIcon.UPLOAD.create(), new Span("Import BPMN")));
+        var root = menu.addItem(LayoutBuilder.create(LucideIcon.UPLOAD.create(), new Span("Import BPMN"))
+                .horizontal().spacing().build());
         var items = root.getSubMenu();
 
         items.addItem("From file…", e -> openFileImportDialog(designer, pendingImport));
@@ -353,19 +352,17 @@ public class BpmnDemoView extends Div {
             }
         });
 
-        var panel = new VerticalLayout(elementType, nameField, assignee, documentation);
-        panel.setWidth("320px");
-        panel.setPadding(true);
+        var panel = LayoutBuilder.create(elementType, nameField, assignee, documentation).vertical().spacing()
+                .padding().width("320px").build();
         panel.getStyle()
                 .set("background", "var(--app-contrast-5pct)")
                 .set("border-radius", "var(--app-border-radius-m)");
 
         // Flex row: the canvas SHRINKS to make room for the panel rather than being
         // overlaid by it, which would cover the watermark.
-        var row = new HorizontalLayout(designer, panel);
+        var row = LayoutBuilder.create(designer, panel).horizontal().spacing().flexGrow(designer).build();
         row.setWidthFull();
-        row.setFlexGrow(1, designer);
-        row.setFlexShrink(0, panel);
+        panel.addClassName(CssClasses.CLASS_FLEX_SHRINK_0);
 
         return new DemoExample("2 – Server-side property editor", row, """
                 // No bpmn-js properties panel: the selection drives ordinary Vaadin fields,
@@ -389,8 +386,8 @@ public class BpmnDemoView extends Div {
                 designer.setRestrictedPalette();
 
                 // Flex row so the canvas SHRINKS beside the panel instead of being overlaid.
-                var row = new HorizontalLayout(designer, panel);
-                row.setFlexGrow(1, designer);
+                var row = LayoutBuilder.create(designer, panel).horizontal().spacing().flexGrow(designer).build();
+                panel.addClassName(CssClasses.CLASS_FLEX_SHRINK_0);
                 """);
     }
 
@@ -412,9 +409,7 @@ public class BpmnDemoView extends Div {
             info.setText(label);
         });
 
-        var layout = new VerticalLayout(info, viewer);
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        var layout = LayoutBuilder.create(info, viewer).vertical().build();
         layout.setWidthFull();
 
         return new DemoExample("3 – Read-only viewer (specification diagram)", layout, """
@@ -453,12 +448,10 @@ public class BpmnDemoView extends Div {
             viewer.clearOverlays();
         });
 
-        var toolbar = new HorizontalLayout(replay, clear);
+        var toolbar = LayoutBuilder.create(replay, clear).horizontal().spacing().build();
         toolbar.setWidthFull();
 
-        var layout = new VerticalLayout(toolbar, viewer);
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        var layout = LayoutBuilder.create(toolbar, viewer).vertical().build();
         layout.setWidthFull();
 
         return new DemoExample("4 – Runtime monitoring (markers & badges)", layout, """
@@ -492,9 +485,7 @@ public class BpmnDemoView extends Div {
         var designer = new BpmnDesigner(SampleDiagrams.ORDER_APPROVAL);
         designer.setHeight(CANVAS_HEIGHT);
 
-        var report = new VerticalLayout();
-        report.setPadding(false);
-        report.setSpacing(false);
+        var report = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         var validate = new Button("Validate", LucideIcon.CHECK_CIRCLE.create(), e -> {
             UI ui = UI.getCurrent();
@@ -507,13 +498,11 @@ public class BpmnDemoView extends Div {
         hint.setText("Delete a gateway condition or a task assignee, then validate again.");
         hint.getStyle().set("color", "var(--app-secondary-text-color)");
 
-        var toolbar = new HorizontalLayout(validate, hint);
-        toolbar.setAlignItems(FlexComponent.Alignment.CENTER);
+        var toolbar = LayoutBuilder.create(validate, hint).horizontal().spacing()
+                .alignItems(AlignItems.CENTER).build();
         toolbar.setWidthFull();
 
-        var layout = new VerticalLayout(toolbar, designer, report);
-        layout.setPadding(false);
-        layout.setSpacing(false);
+        var layout = LayoutBuilder.create(toolbar, designer, report).vertical().build();
         layout.setWidthFull();
 
         return new DemoExample("5 – Validate before deploy", layout, """
@@ -538,7 +527,7 @@ public class BpmnDemoView extends Div {
                 """);
     }
 
-    private void renderValidationReport(VerticalLayout report, String xml) {
+    private void renderValidationReport(Layout report, String xml) {
         report.removeAll();
 
         List<BpmnValidationIssue> issues = new BpmnValidator()

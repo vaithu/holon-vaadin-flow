@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.vaadin.flow.component.Component;
@@ -204,16 +205,16 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 
 
 	default C card() {
-		return styleName("card");
+		return styleName(CssClasses.CLASS_CARD_2);
 	}
 
 	default C redBorder() {
-		return borderColor("border-color-error-50");
+		return borderColor(CssClasses.CLASS_BORDER_COLOR_ERROR_50);
 	}
 
 	default C borderColor(String color) {
 		com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require("utilities.css");
-		return styleNames("border-all", color);
+		return styleNames(CssClasses.CLASS_BORDER_ALL, color);
 	}
 
 	/**
@@ -221,7 +222,7 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 	 * This is an escape hatch for one-off tweaks that are not covered by the fluent API.
 	 * The consumer receives {@code this} configurator and can call any of its methods.
 	 * <p>Renamed from {@code withPostProcessor} (which clashed with
-	 * {@link com.holonplatform.vaadin.flow.components.builders.ComponentBuilder#withPostProcessor}).</p>
+	 * {@link ComponentBuilder#withBuildPostProcessor(Consumer)}).</p>
 	 * @param configurator Consumer to apply (not null)
 	 * @return this
 	 * @since 10.0.3

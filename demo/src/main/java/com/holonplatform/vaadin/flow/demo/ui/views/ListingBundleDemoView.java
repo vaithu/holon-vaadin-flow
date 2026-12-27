@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
@@ -61,7 +62,7 @@ public class ListingBundleDemoView extends Div {
     public ListingBundleDemoView(ProductService productService) {
         this.productService = productService;
 
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(new H1("ListingBundle"),
                 new Paragraph(

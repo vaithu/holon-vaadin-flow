@@ -1,0 +1,5 @@
+.configured-icon {
+  width: var(--configured-icon-size);
+  height: var(--configured-icon-size);
+  color: var(--configured-icon-color);
+}

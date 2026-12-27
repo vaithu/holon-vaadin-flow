@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const brands = ['acme', 'agentpay', 'finexy', 'lime', 'payvora'];
+const brands = ['acme', 'agentpay', 'finexy', 'lime'];
 const platforms = [
   { name: 'ios', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Version/17.4 Mobile/15E148 Safari/604.1' },
   { name: 'android', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36' },

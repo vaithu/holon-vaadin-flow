@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -17,7 +18,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class DivDemoView extends Div {
 
     public DivDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("DivBuilder");
 
@@ -36,7 +37,7 @@ public class DivDemoView extends Div {
     private DemoExample basicExample() {
         var div = DivBuilder.create()
                 .id("my-container")
-                .styleName("demo-box")
+                .styleName(CssClasses.CLASS_DEMO_BOX)
                 .add(new Span("Content inside a styled Div"))
                 .build();
         div.getStyle().set("padding", "var(--space-m)");
@@ -45,7 +46,7 @@ public class DivDemoView extends Div {
         return new DemoExample("Basic Div", div, """
                 DivBuilder.create()
                     .id("my-container")
-                    .styleName("demo-box")
+                    .styleName(CssClasses.CLASS_DEMO_BOX)
                     .add(new Span("Content"))
                     .build();""");
     }

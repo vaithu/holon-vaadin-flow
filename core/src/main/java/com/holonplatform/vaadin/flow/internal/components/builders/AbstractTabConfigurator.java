@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.TabConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
@@ -90,7 +91,7 @@ public abstract class AbstractTabConfigurator<C extends TabConfigurator<C>>
     private Badge createBadge(int value) {
         Badge badge = new Badge(String.valueOf(value));
         badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.CONTRAST);
-        badge.addClassName("tab__badge");
+        badge.addClassName(CssClasses.CLASS_TAB_BADGE);
         return badge;
     }
 

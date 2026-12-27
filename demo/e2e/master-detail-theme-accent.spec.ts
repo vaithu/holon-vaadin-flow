@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const brand of ['payvora']) {
+for (const brand of ['acme']) {
   test(`${brand} detail selection follows the theme unless explicitly overridden`, async ({ page }) => {
     await page.addInitScript(brand => {
       localStorage.setItem('vaadin-theme', 'light');

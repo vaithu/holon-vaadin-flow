@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -90,21 +91,21 @@ public class TestNativeButton {
 	@Test
 	public void testStyles() {
 
-		NativeButton button = NativeButtonBuilder.create().styleName("test").build();
+		NativeButton button = NativeButtonBuilder.create().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(button);
 
-		assertTrue(button.getClassNames().contains("test"));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		button = NativeButtonBuilder.create().styleName("test1").styleName("test2").build();
-		assertTrue(button.getClassNames().contains("test1"));
-		assertTrue(button.getClassNames().contains("test2"));
+		button = NativeButtonBuilder.create().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		button = NativeButtonBuilder.create().styleNames("test").build();
-		assertTrue(button.getClassNames().contains("test"));
+		button = NativeButtonBuilder.create().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		button = NativeButtonBuilder.create().styleNames("test1", "test2").build();
-		assertTrue(button.getClassNames().contains("test1"));
-		assertTrue(button.getClassNames().contains("test2"));
+		button = NativeButtonBuilder.create().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(button.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 

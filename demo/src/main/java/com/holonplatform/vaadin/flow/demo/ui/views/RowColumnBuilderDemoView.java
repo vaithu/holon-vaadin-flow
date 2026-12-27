@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.builders.RowBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -33,7 +34,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class RowColumnBuilderDemoView extends Div {
 
     public RowColumnBuilderDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("RowBuilder & ColumnBuilder");
 
@@ -64,7 +65,7 @@ public class RowColumnBuilderDemoView extends Div {
         var wrapper = Responsive.flex().column().gapM().marginS().build();
 
         for (ColSpan cs : ColSpan.values()) {
-            wrapper.add(RowBuilder.create().styleName("gap-m")
+            wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                     .add(ColumnBuilder.create().span(cs).add(
                             Highlight.builder("ColSpan." + cs.name(), cs.getCssClass())
                                     .valueFontSize(Font.Size.MEDIUM)
@@ -92,35 +93,35 @@ public class RowColumnBuilderDemoView extends Div {
     private DemoExample spanCompositionsExample() {
         var wrapper = new Div();
 
-        wrapper.add(RowBuilder.create().styleName("gap-m")
-                .add(kpi(ColSpan.COL_12, "Full Width", "COL_12", "col-span-12"))
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
+                .add(kpi(ColSpan.COL_12, "Full Width", "COL_12", CssClasses.CLASS_COL_SPAN_12))
                 .build());
 
-        wrapper.add(RowBuilder.create().styleName("gap-m")
-                .add(kpi(ColSpan.COL_6, "Left",  "COL_6", "col-span-6"),
-                     kpi(ColSpan.COL_6, "Right", "COL_6", "col-span-6"))
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
+                .add(kpi(ColSpan.COL_6, "Left",  "COL_6", CssClasses.CLASS_COL_SPAN_6),
+                     kpi(ColSpan.COL_6, "Right", "COL_6", CssClasses.CLASS_COL_SPAN_6))
                 .build());
 
-        wrapper.add(RowBuilder.create().styleName("gap-m")
-                .add(kpi(ColSpan.COL_4, "Col 1", "COL_4", "col-span-4"),
-                     kpi(ColSpan.COL_4, "Col 2", "COL_4", "col-span-4"),
-                     kpi(ColSpan.COL_4, "Col 3", "COL_4", "col-span-4"))
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
+                .add(kpi(ColSpan.COL_4, "Col 1", "COL_4", CssClasses.CLASS_COL_SPAN_4),
+                     kpi(ColSpan.COL_4, "Col 2", "COL_4", CssClasses.CLASS_COL_SPAN_4),
+                     kpi(ColSpan.COL_4, "Col 3", "COL_4", CssClasses.CLASS_COL_SPAN_4))
                 .build());
 
-        wrapper.add(RowBuilder.create().styleName("gap-m")
-                .add(kpi(ColSpan.COL_3, "Q1", "COL_3", "col-span-3"),
-                     kpi(ColSpan.COL_3, "Q2", "COL_3", "col-span-3"),
-                     kpi(ColSpan.COL_3, "Q3", "COL_3", "col-span-3"),
-                     kpi(ColSpan.COL_3, "Q4", "COL_3", "col-span-3"))
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
+                .add(kpi(ColSpan.COL_3, "Q1", "COL_3", CssClasses.CLASS_COL_SPAN_3),
+                     kpi(ColSpan.COL_3, "Q2", "COL_3", CssClasses.CLASS_COL_SPAN_3),
+                     kpi(ColSpan.COL_3, "Q3", "COL_3", CssClasses.CLASS_COL_SPAN_3),
+                     kpi(ColSpan.COL_3, "Q4", "COL_3", CssClasses.CLASS_COL_SPAN_3))
                 .build());
 
-        wrapper.add(RowBuilder.create().styleName("gap-m")
-                .add(kpi(ColSpan.COL_2, "1", "COL_2", "col-span-2"),
-                     kpi(ColSpan.COL_2, "2", "COL_2", "col-span-2"),
-                     kpi(ColSpan.COL_2, "3", "COL_2", "col-span-2"),
-                     kpi(ColSpan.COL_2, "4", "COL_2", "col-span-2"),
-                     kpi(ColSpan.COL_2, "5", "COL_2", "col-span-2"),
-                     kpi(ColSpan.COL_2, "6", "COL_2", "col-span-2"))
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
+                .add(kpi(ColSpan.COL_2, "1", "COL_2", CssClasses.CLASS_COL_SPAN_2),
+                     kpi(ColSpan.COL_2, "2", "COL_2", CssClasses.CLASS_COL_SPAN_2),
+                     kpi(ColSpan.COL_2, "3", "COL_2", CssClasses.CLASS_COL_SPAN_2),
+                     kpi(ColSpan.COL_2, "4", "COL_2", CssClasses.CLASS_COL_SPAN_2),
+                     kpi(ColSpan.COL_2, "5", "COL_2", CssClasses.CLASS_COL_SPAN_2),
+                     kpi(ColSpan.COL_2, "6", "COL_2", CssClasses.CLASS_COL_SPAN_2))
                 .build());
 
         return new DemoExample("Span Compositions — COL_12 / COL_6+6 / COL_4×3 / COL_3×4 / COL_2×6", wrapper, """
@@ -145,7 +146,7 @@ public class RowColumnBuilderDemoView extends Div {
 
     /** Mobile-first responsive chain: 1 → 2 → 3 → 4 items per row. */
     private DemoExample responsiveChainExample() {
-        var row = RowBuilder.create().styleName("gap-m")
+        var row = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .add(
                     kpiResponsive("Downloads", "101.1K", "↑ 3%"),
                     kpiResponsive("Purchases", "12.2K",  "↑ 7%"),
@@ -174,20 +175,20 @@ public class RowColumnBuilderDemoView extends Div {
         var wrapper = new Div();
 
         wrapper.add(labeledRow("gridColumns(2)",
-                RowBuilder.create().styleName("gap-m").gridColumns(2)
+                RowBuilder.create().styleName(CssClasses.CLASS_GAP_M).gridColumns(2)
                         .add(kpiNoSpan("Revenue", "$18K", "↑ 4%"),
                              kpiNoSpan("Costs",   "$14K", "↓ 2%"))
                         .build()));
 
         wrapper.add(labeledRow("gridColumns(3)",
-                RowBuilder.create().styleName("gap-m").gridColumns(3)
+                RowBuilder.create().styleName(CssClasses.CLASS_GAP_M).gridColumns(3)
                         .add(kpiNoSpan("Jan", "8,201", "↑ 2%"),
                              kpiNoSpan("Feb", "7,943", "↓ 3%"),
                              kpiNoSpan("Mar", "9,102", "↑ 14%"))
                         .build()));
 
         wrapper.add(labeledRow("gridColumns(4)",
-                RowBuilder.create().styleName("gap-m").gridColumns(4)
+                RowBuilder.create().styleName(CssClasses.CLASS_GAP_M).gridColumns(4)
                         .add(kpiNoSpan("Q1", "$84K",  "↑ 5%"),
                              kpiNoSpan("Q2", "$91K",  "↑ 8%"),
                              kpiNoSpan("Q3", "$78K",  "↓ 14%"),
@@ -196,9 +197,9 @@ public class RowColumnBuilderDemoView extends Div {
 
         return new DemoExample("RowBuilder gridColumns(int) — Fixed Column Count", wrapper, """
                 // Equal-column grid — children need no span class.
-                RowBuilder.create().gridColumns(2).styleName("gap-m")
-                RowBuilder.create().gridColumns(3).styleName("gap-m")
-                RowBuilder.create().gridColumns(4).styleName("gap-m")
+                RowBuilder.create().gridColumns(2).styleName(CssClasses.CLASS_GAP_M)
+                RowBuilder.create().gridColumns(3).styleName(CssClasses.CLASS_GAP_M)
+                RowBuilder.create().gridColumns(4).styleName(CssClasses.CLASS_GAP_M)
                 """);
     }
 
@@ -212,7 +213,7 @@ public class RowColumnBuilderDemoView extends Div {
             {"Rating",  "4.8 ★", "↑ 0%"},  {"NPS",       "72",  "↑ 3%"},
         };
 
-        var row = RowBuilder.create().styleName("gap-m")
+        var row = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)
                 .gridColumns(ViewMode.MOBILE,  2)
                 .gridColumns(ViewMode.TABLET,  3)
@@ -229,7 +230,7 @@ public class RowColumnBuilderDemoView extends Div {
                 // 1 → 2 → 3 → 6 columns as viewport grows.
                 // Children need no span class.
                 RowBuilder.create()
-                    .styleName("gap-m")
+                    .styleName(CssClasses.CLASS_GAP_M)
                     .gridColumns(1)                      // base: 1 col
                     .gridColumns(ViewMode.MOBILE,  2)    // sm:grid-cols-2
                     .gridColumns(ViewMode.TABLET,  3)    // md:grid-cols-3
@@ -280,8 +281,8 @@ public class RowColumnBuilderDemoView extends Div {
                         .build()).build();
 
         var wrapper = new Div();
-        wrapper.add(RowBuilder.create().styleName("gap-m").add(main8, side4).build());
-        wrapper.add(RowBuilder.create().styleName("gap-m").add(main10, narrow2).build());
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M).add(main8, side4).build());
+        wrapper.add(RowBuilder.create().styleName(CssClasses.CLASS_GAP_M).add(main10, narrow2).build());
 
         return new DemoExample("Asymmetric Layout — at(ViewMode, ColSpan)", wrapper, """
                 // at(ViewMode, ColSpan) uses the EXACT span — no 12/N division.
@@ -320,7 +321,7 @@ public class RowColumnBuilderDemoView extends Div {
             new Bp(ViewMode.ULTRA_WIDE,   1536),
         };
 
-        var row = RowBuilder.create().styleName("gap-m")
+        var row = RowBuilder.create().styleName(CssClasses.CLASS_GAP_M)
                 .gridColumns(1)
                 .gridColumns(ViewMode.TABLET,        2)
                 .gridColumns(ViewMode.DESKTOP,       3)
@@ -402,9 +403,9 @@ public class RowColumnBuilderDemoView extends Div {
 
     private Span trend(String text) {
         var s = new Span(text);
-        if (text.startsWith("↑"))      s.addClassName("demo-highlight-detail--positive");
-        else if (text.startsWith("↓")) s.addClassName("demo-highlight-detail--negative");
-        else                           s.addClassName("demo-highlight-detail");
+        if (text.startsWith("↑"))      s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_POSITIVE);
+        else if (text.startsWith("↓")) s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL_NEGATIVE);
+        else                           s.addClassName(CssClasses.CLASS_DEMO_HIGHLIGHT_DETAIL);
         return s;
     }
 }

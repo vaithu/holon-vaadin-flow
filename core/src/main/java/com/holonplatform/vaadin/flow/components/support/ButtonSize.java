@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.components.support;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 /**
  * Semantic size variants for buttons.
  *
@@ -15,13 +17,13 @@ package com.holonplatform.vaadin.flow.components.support;
 public enum ButtonSize {
 
     /** Compact button — reduced font-size, padding and min-height. */
-    SMALL("btn--small"),
+    SMALL(CssClasses.CLASS_BTN_SMALL),
 
     /** Default button size — no extra class applied. */
     NORMAL(null),
 
     /** Spacious button — larger font-size, padding and min-height. */
-    LARGE("btn--large");
+    LARGE(CssClasses.CLASS_BTN_LARGE);
 
     private final String cssClass;
 

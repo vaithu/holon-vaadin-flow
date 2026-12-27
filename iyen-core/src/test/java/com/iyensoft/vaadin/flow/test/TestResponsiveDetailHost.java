@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,7 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
@@ -56,7 +57,7 @@ class TestResponsiveDetailHost {
 
     @Test
     void initialState_slotHasNoSelectionClass() {
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "Desktop slot must have 'mdl-detail--no-selection' class initially");
     }
 
@@ -73,7 +74,7 @@ class TestResponsiveDetailHost {
 
         host.place(p, ViewMode.DESKTOP, item -> new Component[]{ new Span(item.name()) });
 
-        assertFalse(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertFalse(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "'mdl-detail--no-selection' must be removed on desktop placement");
     }
 
@@ -111,7 +112,7 @@ class TestResponsiveDetailHost {
         host.place(new Product(1L, "Mobile"), ViewMode.MOBILE,
                 item -> new Component[]{ new Span(item.name()) });
 
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "Desktop slot must still have 'mdl-detail--no-selection' on mobile placement");
     }
 
@@ -170,11 +171,11 @@ class TestResponsiveDetailHost {
         host.place(new Product(1L, "W"), ViewMode.DESKTOP,
                 item -> new Component[]{ new Span() });
 
-        assertFalse(slot.getClassNames().contains("mdl-detail--no-selection"));
+        assertFalse(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION));
 
         host.hide();
 
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "'mdl-detail--no-selection' must be re-added after hide()");
     }
 
@@ -194,7 +195,7 @@ class TestResponsiveDetailHost {
     void hide_noop_whenNothingPlaced() {
         // Must not throw
         host.hide();
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"));
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION));
         assertFalse(sheet.isOpen());
     }
 
@@ -222,7 +223,7 @@ class TestResponsiveDetailHost {
         host.onModeChanged(ViewMode.MOBILE, p,
                 item -> new Component[]{ new Span(item.name()) });
 
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "Desktop slot must get 'mdl-detail--no-selection' after transition to mobile");
     }
 
@@ -249,7 +250,7 @@ class TestResponsiveDetailHost {
         host.onModeChanged(ViewMode.DESKTOP, p,
                 item -> new Component[]{ new Span(item.name()) });
 
-        assertFalse(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertFalse(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "'mdl-detail--no-selection' must be removed after transition to desktop");
     }
 
@@ -272,7 +273,7 @@ class TestResponsiveDetailHost {
     void onModeChanged_nullItem_desktopMode_slotHasNoSelectionClass() {
         host.onModeChanged(ViewMode.DESKTOP, null, item -> new Component[]{ new Span() });
 
-        assertTrue(slot.getClassNames().contains("mdl-detail--no-selection"),
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_MDL_DETAIL_NO_SELECTION),
                 "Desktop slot must retain no-selection class when switching to desktop with no item");
     }
 

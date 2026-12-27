@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
 import com.iyensoft.vaadin.flow.components.builders.MobileSectionBuilder;
@@ -39,11 +40,11 @@ public class DefaultMobileSectionBuilder implements MobileSectionBuilder {
      */
     public DefaultMobileSectionBuilder(String title) {
         super();
-        section.addClassName("md-section");
-        body.addClassName("md-section__body");
+        section.addClassName(CssClasses.CLASS_MD_SECTION);
+        body.addClassName(CssClasses.CLASS_MD_SECTION_BODY);
         if (title != null) {
             H3 heading = new H3(title);
-            heading.addClassName("md-section__title");
+            heading.addClassName(CssClasses.CLASS_MD_SECTION_TITLE);
             section.add(heading);
         }
         section.add(body);
@@ -52,7 +53,7 @@ public class DefaultMobileSectionBuilder implements MobileSectionBuilder {
     @Override
     public MobileSectionBuilder subtitle(String text) {
         Span subtitle = new Span(text);
-        subtitle.addClassName("md-section__subtitle");
+        subtitle.addClassName(CssClasses.CLASS_MD_SECTION_SUBTITLE);
         section.addComponentAtIndex(0, subtitle);
         return this;
     }
@@ -75,11 +76,11 @@ public class DefaultMobileSectionBuilder implements MobileSectionBuilder {
     @Override
     public MobileSectionBuilder row(String label, Component value, MobileDetail.Tone tone) {
         Span caption = new Span(label);
-        caption.addClassName("md-row__label");
+        caption.addClassName(CssClasses.CLASS_MD_ROW_LABEL);
         Div content = new Div(value);
-        content.addClassNames("md-row__value", MobileDetail.toneClass(tone));
+        content.addClassNames(CssClasses.CLASS_MD_ROW_VALUE, MobileDetail.toneClass(tone));
         Div row = new Div(caption, content);
-        row.addClassName("md-row");
+        row.addClassName(CssClasses.CLASS_MD_ROW);
         body.add(row);
         return this;
     }
@@ -87,14 +88,14 @@ public class DefaultMobileSectionBuilder implements MobileSectionBuilder {
     @Override
     public MobileSectionBuilder item(String title, String subtitle, String value, Component trailing) {
         Div text = new Div(new Span(title), new Span(subtitle));
-        text.addClassName("md-item__text");
+        text.addClassName(CssClasses.CLASS_MD_ITEM_TEXT);
         Div end = new Div(new Span(value));
-        end.addClassName("md-item__end");
+        end.addClassName(CssClasses.CLASS_MD_ITEM_END);
         if (trailing != null) {
             end.add(trailing);
         }
         Div row = new Div(text, end);
-        row.addClassName("md-item");
+        row.addClassName(CssClasses.CLASS_MD_ITEM);
         body.add(row);
         return this;
     }
@@ -103,7 +104,7 @@ public class DefaultMobileSectionBuilder implements MobileSectionBuilder {
     public MobileSectionBuilder add(Component... components) {
         for (Component component : components) {
             Div row = new Div(component);
-            row.addClassName("md-field-row");
+            row.addClassName(CssClasses.CLASS_MD_FIELD_ROW);
             body.add(row);
         }
         return this;

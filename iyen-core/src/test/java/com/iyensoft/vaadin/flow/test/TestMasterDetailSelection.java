@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -97,7 +99,7 @@ class TestMasterDetailSelection {
 
         layout.selectItem(SECOND);
 
-        assertTrue(layout.getClassNames().contains("mdl-accent--beta"));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_MDL_ACCENT_BETA));
     }
 
     @Test
@@ -107,9 +109,9 @@ class TestMasterDetailSelection {
         layout.selectItem(FIRST);
         layout.selectItem(SECOND);
 
-        assertFalse(layout.getClassNames().contains("mdl-accent--alpha"),
+        assertFalse(layout.getClassNames().contains(CssClasses.CLASS_MDL_ACCENT_ALPHA),
                 "The accent class of the previous selection must be removed");
-        assertTrue(layout.getClassNames().contains("mdl-accent--beta"));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_MDL_ACCENT_BETA));
     }
 
     @Test
@@ -365,7 +367,7 @@ class TestMasterDetailSelection {
         layout.clearSelection();
 
         assertTrue(layout.getCurrentItem().isEmpty());
-        assertFalse(layout.getClassNames().contains("mdl-accent--beta"));
+        assertFalse(layout.getClassNames().contains(CssClasses.CLASS_MDL_ACCENT_BETA));
         assertNull(layout.selectionSignal().peek());
     }
 

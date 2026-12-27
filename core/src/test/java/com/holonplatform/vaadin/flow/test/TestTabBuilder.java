@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.TabBuilder;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.tabs.Tab;
@@ -90,9 +91,9 @@ class TestTabBuilder {
     @Test
     void styleName_addsClassName() {
         Tab tab = TabBuilder.create()
-                .styleName("my-tab")
+                .styleName(CssClasses.CLASS_MY_TAB)
                 .build();
-        assertTrue(tab.getClassNames().contains("my-tab"));
+        assertTrue(tab.getClassNames().contains(CssClasses.CLASS_MY_TAB));
     }
 
     @Test
@@ -109,10 +110,10 @@ class TestTabBuilder {
                 .label("Dashboard")
                 .selected(true)
                 .flexGrow(1.0)
-                .styleName("nav-tab")
+                .styleName(CssClasses.CLASS_NAV_TAB)
                 .build();
         assertEquals("Dashboard", tab.getLabel());
         assertTrue(tab.isSelected());
-        assertTrue(tab.getClassNames().contains("nav-tab"));
+        assertTrue(tab.getClassNames().contains(CssClasses.CLASS_NAV_TAB));
     }
 }

@@ -1,17 +1,18 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.HasInputEditorConfigurator;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 
 public class DefaultInputEditorBuilder
         extends AbstractInputEditorConfigurator<HasInputEditorConfigurator.InputEditorBuilder>
         implements HasInputEditorConfigurator.InputEditorBuilder {
 
-    private final HorizontalLayout horizontalLayout;
-    public DefaultInputEditorBuilder(HorizontalLayout horizontalLayout) {
+    private final Layout horizontalLayout;
+    public DefaultInputEditorBuilder(Layout horizontalLayout) {
         super(horizontalLayout);
         this.horizontalLayout = horizontalLayout;
-        this.horizontalLayout.setSpacing(false);
+        this.horizontalLayout.addClassName(CssClasses.CLASS_HOLON_INPUT_EDITOR_LAYOUT);
     }
 
     /**
@@ -25,7 +26,8 @@ public class DefaultInputEditorBuilder
     }
 
     @Override
-    public HorizontalLayout build() {
+    public Layout build() {
+        applyPostProcessors();
         return this.horizontalLayout;
     }
 }

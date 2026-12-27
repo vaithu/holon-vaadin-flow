@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.ComponentView;
 import com.vaadin.flow.component.html.Span;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,7 @@ class TestComponentView {
     @Test
     void testDefaultClassName() {
         var view = new ComponentView();
-        assertTrue(view.getClassNames().contains("component-view"));
+        assertTrue(view.getClassNames().contains(CssClasses.CLASS_COMPONENT_VIEW));
     }
 
     @Test
@@ -20,7 +21,7 @@ class TestComponentView {
         view.addH2("My Heading");
         assertEquals(1, view.getComponentCount());
         var h2 = view.getChildren().findFirst().orElseThrow();
-        assertTrue(h2.getClassNames().contains("component-view__heading"));
+        assertTrue(h2.getClassNames().contains(CssClasses.CLASS_COMPONENT_VIEW_HEADING));
     }
 
     @Test

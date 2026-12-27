@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.itemgroups;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Map;
 import java.util.List;
 import java.math.BigDecimal;
@@ -59,18 +60,18 @@ public final class ItemGroupsView extends ComponentView implements BeforeEnterOb
 
     public ItemGroupsView() {
         var mode = ViewModeContext.getCurrent();
-        addClassName("item-groups-demo");
+        addClassName(CssClasses.CLASS_ITEM_GROUPS_DEMO);
         var filters = Components.chipGroup()
                 .addChip("All", true).addChip("Sellable").addChip("Raw").addChip("Service").addChip("Bundle")
                 .onSelect(e -> kind.set(e.getLabel()));
-        filters.addClassName("item-groups-filters");
+        filters.addClassName(CssClasses.CLASS_ITEM_GROUPS_FILTERS);
 
         var sort = Components.button().text(message("Sort", "sort")).secondary()
                 .onClick(e -> alphabetical.set(!alphabetical.peek())).build();
         sort.getElement().bindAttribute("aria-pressed", alphabetical.map(String::valueOf));
         var actions = Components.layout().horizontal().spacing()
-                .add(disabledAction("＋ Add group", "addGroup", true), sort).build();
-        actions.addClassName("item-groups-actions");
+                .add(disabledAction("＋ Add group", "addGroup", true), sort)
+                .styleName(CssClasses.CLASS_ITEM_GROUPS_ACTIONS).build();
 
         layout = Components.masterDetail(Group.class)
                 .viewMode(mode)
@@ -137,7 +138,7 @@ public final class ItemGroupsView extends ComponentView implements BeforeEnterOb
                 .withLazyTab(message("Vendors", "tab.vendors"), this::vendors)
                 .withLazyTab(message("Documents", "tab.documents"), () -> unavailable("Documents"))
                 .withLazyTab(message("Activity", "tab.activity"), () -> unavailable("Activity"));
-        return Responsive.flex().column().gapM().styleName("item-groups-detail")
+        return Responsive.flex().column().gapM().styleName(CssClasses.CLASS_ITEM_GROUPS_DETAIL)
                 .add(banner, tabs.build(), tabs.getContentContainer()).build();
     }
 
@@ -171,8 +172,8 @@ public final class ItemGroupsView extends ComponentView implements BeforeEnterOb
         var side = Responsive.flex().column().gapM().add(attributes(), vendors(), related()).build();
         var columns = Responsive.grid().mobile(12).desktop(12).gapM()
                 .add(GridEntry.of(main).base(ColSpan.COL_12).desktop(ColSpan.COL_8),
-                        GridEntry.of(side).base(ColSpan.COL_12).desktop(ColSpan.COL_4)).build();
-        columns.addClassName("item-groups-columns");
+                        GridEntry.of(side).base(ColSpan.COL_12).desktop(ColSpan.COL_4))
+                .styleName(CssClasses.CLASS_ITEM_GROUPS_COLUMNS).build();
         return Responsive.flex().column().gapM().add(stats, columns).build();
     }
 
@@ -231,7 +232,7 @@ public final class ItemGroupsView extends ComponentView implements BeforeEnterOb
                 .fetch((query, search, sort) -> ItemGroupDemoData.tiers(selected.peek(),
                         search, query.getSortOrders(), query.getOffset(), query.getLimit()))
                 .build().refreshOn(selected);
-        bundle.addClassName("item-groups-pricing");
+        bundle.addClassName(CssClasses.CLASS_ITEM_GROUPS_PRICING);
         return bundle;
     }
 

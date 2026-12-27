@@ -27,18 +27,6 @@ public interface ChatService {
     // ------------------------------------------------------------------ //
 
     /**
-     * Returns all rooms of type {@link ChatRoom.Type#CHANNEL} ordered by name.
-     * Includes both public and private channels.
-     * Use {@link #findPublicRooms()} for the browse dialog (public only).
-     *
-     * @return live list of channels; never null
-     * @deprecated Prefer {@link #findJoinedRooms(String)} for the sidebar and
-     *             {@link #findPublicRooms()} for the browse dialog.
-     */
-    @Deprecated
-    List<ChatRoom> findAllChannels();
-
-    /**
      * Returns all non-private rooms (public channels) in name order.
      * Used by the browse dialog to show rooms the user can join.
      *

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
@@ -8,6 +9,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableSupplier;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -186,7 +188,7 @@ public final class ThresholdAlertListing extends Div {
 
     private ThresholdAlertListing(ListingBundle<Row> listing) {
         this.listing = Objects.requireNonNull(listing, "listing must not be null");
-        addClassName("threshold-listing");
+        addClassName(CssClasses.CLASS_THRESHOLD_LISTING);
         add(listing);
     }
 
@@ -206,46 +208,59 @@ public final class ThresholdAlertListing extends Div {
         column.setHeader("").setSortable(false).setResizable(false).setFlexGrow(1);
         column.setRenderer(LitRendererBuilder.<Row>create()
                 .html("""
-                        <article class="threshold-alert-row threshold-alert-row--${item.severity}">
-                          <span class="threshold-alert__icon" aria-hidden="true">${item.mark}</span>
-                          <div class="threshold-alert__identity">
-                            <span class="threshold-alert__code" ?hidden="${!item.hasCode}">${item.code}</span>
-                            <span class="threshold-alert__title">${item.title}</span>
-                            <span class="threshold-alert__context" ?hidden="${!item.hasContext}">
-                              <span class="threshold-alert__context-mark" ?hidden="${!item.hasContextMark}">${item.contextMark}</span>
+                        <article class="%s %s${item.severity}">
+                          <span class="%s" aria-hidden="true">${item.mark}</span>
+                          <div class="%s">
+                            <span class="%s" ?hidden="${!item.hasCode}">${item.code}</span>
+                            <span class="%s">${item.title}</span>
+                            <span class="%s" ?hidden="${!item.hasContext}">
+                              <span class="%s" ?hidden="${!item.hasContextMark}">${item.contextMark}</span>
                               ${item.context}
                             </span>
                           </div>
-                          <div class="threshold-alert__current">
-                            <span class="threshold-alert__value">${item.currentValue}</span>
-                            <span class="threshold-alert__caption" ?hidden="${!item.hasCurrentCaption}">${item.currentCaption}</span>
+                          <div class="%s">
+                            <span class="%s">${item.currentValue}</span>
+                            <span class="%s" ?hidden="${!item.hasCurrentCaption}">${item.currentCaption}</span>
                           </div>
-                          <div class="threshold-alert__meter" role="img" aria-label="${item.barDescription}">
-                            <span class="threshold-alert__fill" style="width:${item.currentPercent}%"></span>
-                            <span class="threshold-alert__marker" style="left:${item.thresholdPercent}%"></span>
+                          <div class="%s" role="img" aria-label="${item.barDescription}">
+                            <span class="%s" style="--threshold-alert-fill-width:${item.currentPercent}%%"></span>
+                            <span class="%s" style="--threshold-alert-marker-position:${item.thresholdPercent}%%"></span>
                           </div>
-                          <div class="threshold-alert__threshold">
-                            <span class="threshold-alert__value">${item.thresholdValue}</span>
-                            <span class="threshold-alert__caption">${item.thresholdCaption}</span>
+                          <div class="%s">
+                            <span class="%s">${item.thresholdValue}</span>
+                            <span class="%s">${item.thresholdCaption}</span>
                           </div>
-                          <div class="threshold-alert__metric" ?hidden="${!item.hasMetric}">
-                            <span class="threshold-alert__value">${item.metricValue}</span>
-                            <span class="threshold-alert__caption">${item.metricCaption}</span>
+                          <div class="%s" ?hidden="${!item.hasMetric}">
+                            <span class="%s">${item.metricValue}</span>
+                            <span class="%s">${item.metricCaption}</span>
                           </div>
-                          <div class="threshold-alert__impact" ?hidden="${!item.hasImpact}">
-                            <span class="threshold-alert__value">${item.impactValue}</span>
-                            <span class="threshold-alert__caption">${item.impactCaption}</span>
+                          <div class="%s" ?hidden="${!item.hasImpact}">
+                            <span class="%s">${item.impactValue}</span>
+                            <span class="%s">${item.impactCaption}</span>
                           </div>
-                          <div class="threshold-alert__actions">
-                            <button class="threshold-alert__action"
+                          <div class="%s">
+                            <button class="%s"
                                     ?hidden="${!item.hasPrimaryAction}"
                                     @click="${primaryAction}">${item.primaryAction}</button>
-                            <button class="threshold-alert__link"
+                            <button class="%s"
                                     ?hidden="${!item.hasSecondaryAction}"
                                     @click="${secondaryAction}">${item.secondaryAction}</button>
                           </div>
                         </article>
-                        """)
+                        """.formatted(
+                        CssClasses.CLASS_THRESHOLD_ALERT_ROW, CssClasses.CLASS_THRESHOLD_ALERT_ROW_2,
+                        CssClasses.CLASS_THRESHOLD_ALERT_ICON, CssClasses.CLASS_THRESHOLD_ALERT_IDENTITY,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CODE, CssClasses.CLASS_THRESHOLD_ALERT_TITLE,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CONTEXT, CssClasses.CLASS_THRESHOLD_ALERT_CONTEXT_MARK,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CURRENT, CssClasses.CLASS_THRESHOLD_ALERT_VALUE,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CAPTION, CssClasses.CLASS_THRESHOLD_ALERT_METER,
+                        CssClasses.CLASS_THRESHOLD_ALERT_FILL, CssClasses.CLASS_THRESHOLD_ALERT_MARKER,
+                        CssClasses.CLASS_THRESHOLD_ALERT_THRESHOLD, CssClasses.CLASS_THRESHOLD_ALERT_VALUE,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CAPTION, CssClasses.CLASS_THRESHOLD_ALERT_METRIC,
+                        CssClasses.CLASS_THRESHOLD_ALERT_VALUE, CssClasses.CLASS_THRESHOLD_ALERT_CAPTION,
+                        CssClasses.CLASS_THRESHOLD_ALERT_IMPACT, CssClasses.CLASS_THRESHOLD_ALERT_VALUE,
+                        CssClasses.CLASS_THRESHOLD_ALERT_CAPTION, CssClasses.CLASS_THRESHOLD_ALERT_ACTIONS,
+                        CssClasses.CLASS_THRESHOLD_ALERT_ACTION, CssClasses.CLASS_THRESHOLD_ALERT_LINK))
                 .withProperty("severity", Row::severityName)
                 .withProperty("mark", Row::severityMark)
                 .withProperty("code", Row::code)
@@ -278,9 +293,9 @@ public final class ThresholdAlertListing extends Div {
                 .styleSheet("threshold-alert-listing.css")
                 .build());
 
-        addClassName("threshold-alert-listing");
-        listing.addClassName("threshold-alert-listing__bundle");
-        listing.grid().addClassName("threshold-alert-listing__grid");
+        addClassName(CssClasses.CLASS_THRESHOLD_ALERT_LISTING);
+        listing.addClassName(CssClasses.CLASS_THRESHOLD_ALERT_LISTING_BUNDLE);
+        listing.grid().addClassName(CssClasses.CLASS_THRESHOLD_ALERT_LISTING_GRID);
     }
 
     /**
@@ -310,10 +325,14 @@ public final class ThresholdAlertListing extends Div {
         private Presentation presentation = Presentation.ALERT;
         private String title;
         private String search;
-        private String identityHeader = "Item";
-        private String valueHeader = "Value";
-        private String meterHeader = "Level / threshold";
-        private String statusHeader = "Status";
+        private String identityHeader = LocalizationProvider.localize(
+                "Item", "threshold_alert_listing.identity_header");
+        private String valueHeader = LocalizationProvider.localize(
+                "Value", "threshold_alert_listing.value_header");
+        private String meterHeader = LocalizationProvider.localize(
+                "Level / threshold", "threshold_alert_listing.meter_header");
+        private String statusHeader = LocalizationProvider.localize(
+                "Status", "threshold_alert_listing.status_header");
         private String height;
         private ListingBundleConfigurer.FetchCallback<Row> fetch;
         private SerializableSupplier<Summary> summary;
@@ -409,11 +428,11 @@ public final class ThresholdAlertListing extends Div {
                         handler.accept(row, action);
                     });
             if (breakdown) {
-                bundle.addClassName("threshold-breakdown__listing");
-                bundle.grid().addClassName("threshold-breakdown__grid");
+                bundle.addClassName(CssClasses.CLASS_THRESHOLD_BREAKDOWN_LISTING);
+                bundle.grid().addClassName(CssClasses.CLASS_THRESHOLD_BREAKDOWN_GRID);
                 Div header = new Div(new Span(identityHeader), new Span(valueHeader),
                         new Span(meterHeader), new Span(statusHeader));
-                header.addClassName("threshold-breakdown__header");
+                header.addClassName(CssClasses.CLASS_THRESHOLD_BREAKDOWN_HEADER);
                 bundle.grid().getColumnByKey("title").setHeader(header);
             }
             if (height != null) {
@@ -440,28 +459,36 @@ public final class ThresholdAlertListing extends Div {
         grid.getColumns().forEach(column -> column.setSortable(false));
         grid.getColumnByKey("title").setFlexGrow(1).setRenderer(LitRendererBuilder.<Row>create()
                 .html("""
-                        <article class="threshold-breakdown-row">
-                        <div class="threshold-breakdown__main">
-                        <div class="threshold-location">
-                          <span class="threshold-location__avatar" ?hidden="${!item.hasMark}">${item.mark}</span>
-                          <div class="threshold-location__text">
-                            <span class="threshold-location__name">${item.title}</span>
-                            <span class="threshold-location__detail">${item.detail}</span>
+                        <article class="%s">
+                        <div class="%s">
+                        <div class="%s">
+                          <span class="%s" ?hidden="${!item.hasMark}">${item.mark}</span>
+                          <div class="%s">
+                            <span class="%s">${item.title}</span>
+                            <span class="%s">${item.detail}</span>
                           </div>
                         </div>
-                        <span class="threshold-amount">${item.value}</span>
+                        <span class="%s">${item.value}</span>
                         </div>
-                        <div class="threshold-breakdown__level">
-                        <div class="threshold-meter" role="img" aria-label="${item.description}">
-                          <span class="threshold-meter__fill threshold-meter__fill--${item.tone}"
-                                style="width:${item.fill}%"></span>
-                          <span class="threshold-meter__marker" style="left:${item.threshold}%"></span>
+                        <div class="%s">
+                        <div class="%s" role="img" aria-label="${item.description}">
+                          <span class="%s %s${item.tone}"
+                                style="--threshold-meter-fill-width:${item.fill}%%"></span>
+                          <span class="%s" style="--threshold-meter-marker-position:${item.threshold}%%"></span>
                         </div>
-                        <span class="threshold-status threshold-status--${item.tone}"
+                        <span class="%s %s${item.tone}"
                               ?hidden="${!item.hasStatus}">${item.status}</span>
                         </div>
                         </article>
-                        """)
+                        """.formatted(
+                        CssClasses.CLASS_THRESHOLD_BREAKDOWN_ROW, CssClasses.CLASS_THRESHOLD_BREAKDOWN_MAIN,
+                        CssClasses.CLASS_THRESHOLD_LOCATION, CssClasses.CLASS_THRESHOLD_LOCATION_AVATAR,
+                        CssClasses.CLASS_THRESHOLD_LOCATION_TEXT, CssClasses.CLASS_THRESHOLD_LOCATION_NAME,
+                        CssClasses.CLASS_THRESHOLD_LOCATION_DETAIL, CssClasses.CLASS_THRESHOLD_AMOUNT,
+                        CssClasses.CLASS_THRESHOLD_BREAKDOWN_LEVEL, CssClasses.CLASS_THRESHOLD_METER,
+                        CssClasses.CLASS_THRESHOLD_METER_FILL, CssClasses.CLASS_THRESHOLD_METER_FILL_2,
+                        CssClasses.CLASS_THRESHOLD_METER_MARKER, CssClasses.CLASS_THRESHOLD_STATUS,
+                        CssClasses.CLASS_THRESHOLD_STATUS_2))
                 .withProperty("mark", Row::contextMark).withProperty("hasMark", Row::hasContextMark)
                 .withProperty("title", Row::title).withProperty("detail", Row::context)
                 .withProperty("value", Row::currentValue).withProperty("description", Row::barDescription)

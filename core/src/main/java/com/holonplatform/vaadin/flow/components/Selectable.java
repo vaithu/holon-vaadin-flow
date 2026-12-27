@@ -113,7 +113,7 @@ public interface Selectable<T> {
 	 * <strong>Note:</strong> a signal models the current selection <em>state</em>. Use
 	 * {@link #addSelectionListener(SelectionListener)} instead when the selection <em>event</em> itself matters, for
 	 * example to know whether the change originated from the client via
-	 * {@link SelectionEvent#isFromClient()}.
+	 * {@link SelectionEvent#isUserOriginated()}.
 	 * </p>
 	 *
 	 * @param owner the component whose lifecycle scopes the internal listener bridge (not null)

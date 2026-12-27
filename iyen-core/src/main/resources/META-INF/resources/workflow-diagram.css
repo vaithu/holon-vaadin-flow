@@ -148,20 +148,19 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: currentColor;
-  animation: workflow-current-pulse 1.8s ease-out infinite;
+  animation: workflow-current-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   position: absolute;
   left: 17px;
   top: 30px;
 }
 
-@keyframes workflow-current-pulse {
-  0%, 100% {
-    opacity: 1;
-    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+/* Ping ring expands from the dot and fades */
+@keyframes workflow-current-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 75%, transparent);
   }
-  50% {
-    opacity: 0.25;
-    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+  75%, 100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 0%, transparent);
   }
 }
 

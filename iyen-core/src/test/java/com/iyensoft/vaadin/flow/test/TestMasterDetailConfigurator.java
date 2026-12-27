@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -61,7 +63,7 @@ class TestMasterDetailConfigurator {
         sut.withCollapsibleMaster(true, true);
 
         assertTrue(layout.isMasterCollapsed());
-        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-master-toggle")));
+        assertTrue(layout.getChildren().anyMatch(c -> c.hasClassName(CssClasses.CLASS_MDL_MASTER_TOGGLE)));
         assertEquals("false", layout.getElement().getAttribute("aria-expanded"));
 
         layout.toggleMaster();
@@ -69,7 +71,7 @@ class TestMasterDetailConfigurator {
         assertEquals("true", layout.getElement().getAttribute("aria-expanded"));
 
         layout.setMasterToggleVisible(false);
-        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName("mdl-master-toggle")));
+        assertFalse(layout.getChildren().anyMatch(c -> c.hasClassName(CssClasses.CLASS_MDL_MASTER_TOGGLE)));
     }
 
     // ── mobile(Div) ────────────────────────────────────────────────────────────
@@ -406,7 +408,7 @@ class TestMasterDetailConfigurator {
     // ── withMobileDetail() ────────────────────────────────────────────────────
 
     private boolean isPushScreenShown() {
-        return layout.getChildren().anyMatch(c -> c.hasClassName("mdl-push-screen"));
+        return layout.getChildren().anyMatch(c -> c.hasClassName(CssClasses.CLASS_MDL_PUSH_SCREEN));
     }
 
     @Test

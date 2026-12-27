@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.button.Button;
@@ -109,56 +110,56 @@ public class ChartOfAccountsDemoView extends Div {
 
     // ── Constructor ──────────────────────────────────────────────────────────
     public ChartOfAccountsDemoView() {
-        addClassName("coa-page");
+        addClassName(CssClasses.CLASS_COA_PAGE);
 
         // ── Page header ──
         var header = new Div();
-        header.addClassName("coa-header");
+        header.addClassName(CssClasses.CLASS_COA_HEADER);
 
         var titleRow = new H2("All Accounts");
-        titleRow.addClassName("coa-title");
+        titleRow.addClassName(CssClasses.CLASS_COA_TITLE);
         var chevron = LucideIcon.CHEVRON_DOWN.create();
-        chevron.addClassName("coa-title-chevron");
+        chevron.addClassName(CssClasses.CLASS_COA_TITLE_CHEVRON);
         titleRow.add(chevron);
 
         var newBtn = new Button("+ New Account");
         newBtn.addThemeVariants(ButtonVariant.PRIMARY);
-        newBtn.addClassName("coa-new-btn");
+        newBtn.addClassName(CssClasses.CLASS_COA_NEW_BTN);
 
         header.add(titleRow, newBtn);
 
         // ── Grid ──
         var gridWrapper = new Div();
-        gridWrapper.addClassName("coa-grid");
+        gridWrapper.addClassName(CssClasses.CLASS_COA_GRID);
 
         var listing = BeanListing.builder(Account.class, false)
                 .withComponentColumn(account -> {
                     var container = new Span();
-                    container.addClassName("coa-icon-col");
+                    container.addClassName(CssClasses.CLASS_COA_ICON_COL);
                     if (account.isSystemAccount()) {
                         var lockIcon = LucideIcon.LOCK.create();
-                        lockIcon.addClassName("coa-lock-icon");
+                        lockIcon.addClassName(CssClasses.CLASS_COA_LOCK_ICON);
                         container.add(lockIcon);
                     } else {
                         var checkbox = new com.vaadin.flow.component.checkbox.Checkbox();
-                        checkbox.addClassName("coa-icon-col");
+                        checkbox.addClassName(CssClasses.CLASS_COA_ICON_COL);
                         container.add(checkbox);
                     }
                     return container;
                 }).header("").flexGrow(0).add()
                 .withComponentColumn(account -> {
                     var nameSpan = new Span(account.getName());
-                    nameSpan.addClassName("coa-account-name");
+                    nameSpan.addClassName(CssClasses.CLASS_COA_ACCOUNT_NAME);
                     return nameSpan;
                 }).header("Account Name").flexGrow(3).add() // content() to prevent auto-linking by header()
                 .withComponentColumn(account -> {
                     var codeSpan = new Span(String.valueOf(account.getCode()));
-                    codeSpan.addClassName("coa-account-code");
+                    codeSpan.addClassName(CssClasses.CLASS_COA_ACCOUNT_CODE);
                     return codeSpan;
                 }).header("Account Code").flexGrow(2).add()
                 .withComponentColumn(account -> {
                     var typeSpan = new Span(account.getType().getLabel());
-                    typeSpan.addClassName("coa-account-type");
+                    typeSpan.addClassName(CssClasses.CLASS_COA_ACCOUNT_TYPE);
                     return typeSpan;
                 }).header("Type").flexGrow(2).add()
                 .build();

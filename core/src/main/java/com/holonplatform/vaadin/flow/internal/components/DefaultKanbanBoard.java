@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 
 import com.holonplatform.core.i18n.Localizable;
@@ -68,8 +69,8 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
     private KanbanI18n i18n = KanbanI18n.defaults();
 
     public DefaultKanbanBoard() {
-        addClassName("kanban-board");
-        columnsLayout.addClassName("kanban-board-columns");
+        addClassName(CssClasses.CLASS_KANBAN_BOARD);
+        columnsLayout.addClassName(CssClasses.CLASS_KANBAN_BOARD_COLUMNS);
         add(columnsLayout);
     }
 
@@ -378,19 +379,19 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
     }
 
     private Div buildColumnComponent(KanbanColumn<C> column, String serializedColumnId) {
-        final Div columnRoot = CoreUIUtils.div("kanban-board-column");
+        final Div columnRoot = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_COLUMN);
         if (column.className() != null && !column.className().isBlank()) {
             columnRoot.addClassName(column.className());
         }
 
-        final Div header = CoreUIUtils.div("kanban-board-column-header");
+        final Div header = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_COLUMN_HEADER);
 
         final Span title = new Span(column.label());
-        title.addClassName("kanban-board-column-title");
+        title.addClassName(CssClasses.CLASS_KANBAN_BOARD_COLUMN_TITLE);
 
         final Button optionsButton = ButtonBuilder.create()
                 .text(resolveLabel(i18n.getColumnOptions()))
-                .styleName("kanban-board-column-options")
+                .styleName(CssClasses.CLASS_KANBAN_BOARD_COLUMN_OPTIONS)
                 .withClickListener(event -> {
                     if (columnActionHandler != null) {
                         columnActionHandler.onOptions(column.id());
@@ -398,21 +399,21 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
                 })
                 .build();
 
-        final Div cards = CoreUIUtils.div("kanban-board-column-cards");
+        final Div cards = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_COLUMN_CARDS);
         wireDropTarget(cards, serializedColumnId);
 
         final List<T> items = fetchColumnItems(column.id());
         final Span count = new Span(String.valueOf(resolveColumnCount(column.id(), items.size())));
-        count.addClassName("kanban-board-column-count");
+        count.addClassName(CssClasses.CLASS_KANBAN_BOARD_COLUMN_COUNT);
 
-        final Div heading = CoreUIUtils.div("kanban-board-column-heading", title, count);
+        final Div heading = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_COLUMN_HEADING, title, count);
         header.add(heading, optionsButton);
         columnRoot.add(header, cards);
 
         if (columnActionHandler != null) {
             final Button addCardButton = ButtonBuilder.create()
                     .text(resolveLabel(i18n.getAddCard()))
-                    .styleName("kanban-board-column-content-card")
+                    .styleName(CssClasses.CLASS_KANBAN_BOARD_COLUMN_CONTENT_CARD)
                     .withClickListener(event -> columnActionHandler.onAddCard(column.id()))
                     .build();
             columnRoot.add(addCardButton);
@@ -452,7 +453,7 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
     }
 
     private Div buildCardComponent(T item) {
-        final Div card = CoreUIUtils.div("kanban-board-card");
+        final Div card = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_CARD);
 
         final Component rendered = cardRenderer.apply(item);
         if (rendered != null) {
@@ -460,11 +461,11 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
         }
 
         if (cardActionHandler != null) {
-            final Div actions = CoreUIUtils.div("kanban-board-card-actions");
+            final Div actions = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_CARD_ACTIONS);
 
-            final Button openButton = ButtonBuilder.create().text(resolveLabel(i18n.getOpen())).styleName("kanban-board-card-action-open").withClickListener(event -> cardActionHandler.onOpen(item)).build();
-            final Button editButton = ButtonBuilder.create().text(resolveLabel(i18n.getEdit())).styleName("kanban-board-card-action-edit").withClickListener(event -> cardActionHandler.onEdit(item)).build();
-            final Button deleteButton = ButtonBuilder.create().text(resolveLabel(i18n.getDelete())).styleName("kanban-board-card-action-delete").withClickListener(event -> cardActionHandler.onDelete(item)).build();
+            final Button openButton = ButtonBuilder.create().text(resolveLabel(i18n.getOpen())).styleName(CssClasses.CLASS_KANBAN_BOARD_CARD_ACTION_OPEN).withClickListener(event -> cardActionHandler.onOpen(item)).build();
+            final Button editButton = ButtonBuilder.create().text(resolveLabel(i18n.getEdit())).styleName(CssClasses.CLASS_KANBAN_BOARD_CARD_ACTION_EDIT).withClickListener(event -> cardActionHandler.onEdit(item)).build();
+            final Button deleteButton = ButtonBuilder.create().text(resolveLabel(i18n.getDelete())).styleName(CssClasses.CLASS_KANBAN_BOARD_CARD_ACTION_DELETE).withClickListener(event -> cardActionHandler.onDelete(item)).build();
 
             actions.add(openButton, editButton, deleteButton);
             card.add(actions);
@@ -472,9 +473,9 @@ public class DefaultKanbanBoard<T, C> extends Div implements KanbanBoard<T, C> {
 
         final Collection<KanbanComment> comments = getComments(item);
         if (!comments.isEmpty()) {
-            final Div commentsContainer = CoreUIUtils.div("kanban-board-card-comments");
+            final Div commentsContainer = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_CARD_COMMENTS);
             for (KanbanComment comment : comments) {
-                final Div commentRow = CoreUIUtils.div("kanban-board-card-comment");
+                final Div commentRow = CoreUIUtils.div(CssClasses.CLASS_KANBAN_BOARD_CARD_COMMENT);
                 commentRow.getElement().setText(comment.message());
                 commentsContainer.add(commentRow);
             }

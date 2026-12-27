@@ -1,18 +1,20 @@
 package com.iyensoft.vaadin.flow.utils;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public class Font {
 
     private Font() {}
 
     public enum Size {
-        XXSMALL("font-size-xxsmall"),
-        XSMALL("font-size-xsmall"),
-        SMALL("font-size-small"),
-        MEDIUM("font-size-medium"),
-        LARGE("font-size-large"),
-        XLARGE("font-size-xlarge"),
-        XXLARGE("font-size-xxlarge"),
-        XXXLARGE("font-size-xxxlarge");
+        XXSMALL(CssClasses.CLASS_FONT_SIZE_XXSMALL),
+        XSMALL(CssClasses.CLASS_FONT_SIZE_XSMALL),
+        SMALL(CssClasses.CLASS_FONT_SIZE_SMALL),
+        MEDIUM(CssClasses.CLASS_FONT_SIZE_MEDIUM),
+        LARGE(CssClasses.CLASS_FONT_SIZE_LARGE),
+        XLARGE(CssClasses.CLASS_FONT_SIZE_XLARGE),
+        XXLARGE(CssClasses.CLASS_FONT_SIZE_XXLARGE),
+        XXXLARGE(CssClasses.CLASS_FONT_SIZE_XXXLARGE);
 
         private final String className;
 
@@ -26,15 +28,15 @@ public class Font {
     }
 
     public enum Weight {
-        THIN("font-weight-thin"),
-        EXTRALIGHT("font-weight-extralight"),
-        LIGHT("font-weight-light"),
-        NORMAL("font-weight-normal"),
-        MEDIUM("font-weight-medium"),
-        SEMIBOLD("font-weight-semibold"),
-        BOLD("font-weight-bold"),
-        EXTRABOLD("font-weight-extrabold"),
-        BLACK("font-weight-black");
+        THIN(CssClasses.CLASS_FONT_WEIGHT_THIN),
+        EXTRALIGHT(CssClasses.CLASS_FONT_WEIGHT_EXTRALIGHT),
+        LIGHT(CssClasses.CLASS_FONT_WEIGHT_LIGHT),
+        NORMAL(CssClasses.CLASS_FONT_WEIGHT_NORMAL),
+        MEDIUM(CssClasses.CLASS_FONT_WEIGHT_MEDIUM),
+        SEMIBOLD(CssClasses.CLASS_FONT_WEIGHT_SEMIBOLD),
+        BOLD(CssClasses.CLASS_FONT_WEIGHT_BOLD),
+        EXTRABOLD(CssClasses.CLASS_FONT_WEIGHT_EXTRABOLD),
+        BLACK(CssClasses.CLASS_FONT_WEIGHT_BLACK);
 
         private final String className;
 
@@ -48,10 +50,10 @@ public class Font {
     }
 
     public enum LineHeight {
-        NONE("line-height-none"),
-        XSMALL("line-height-xsmall"),
-        SMALL("line-height-small"),
-        MEDIUM("line-height-medium");
+        NONE(CssClasses.CLASS_LINE_HEIGHT_NONE),
+        XSMALL(CssClasses.CLASS_LINE_HEIGHT_XSMALL),
+        SMALL(CssClasses.CLASS_LINE_HEIGHT_SMALL),
+        MEDIUM(CssClasses.CLASS_LINE_HEIGHT_MEDIUM);
 
         private final String className;
 

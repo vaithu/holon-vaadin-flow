@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LabelConfigurator;
 import com.vaadin.flow.component.html.*;
@@ -122,8 +123,8 @@ class TestLabelBuilder {
 
     @Test
     void styleName_addsClass() {
-        Span span = LabelBuilder.span().styleName("title").build();
-        assertTrue(span.getClassNames().contains("title"));
+        Span span = LabelBuilder.span().styleName(CssClasses.CLASS_TITLE_2).build();
+        assertTrue(span.getClassNames().contains(CssClasses.CLASS_TITLE_2));
     }
 
     @Test
@@ -158,13 +159,13 @@ class TestLabelBuilder {
         Span span = LabelBuilder.span()
                 .text("My Label")
                 .id("lbl-1")
-                .styleName("highlight")
+                .styleName(CssClasses.CLASS_HIGHLIGHT)
                 .visible(true)
                 .enabled(true)
                 .build();
         assertNotNull(span);
         assertEquals("My Label", span.getText());
         assertEquals("lbl-1", span.getId().orElse(null));
-        assertTrue(span.getClassNames().contains("highlight"));
+        assertTrue(span.getClassNames().contains(CssClasses.CLASS_HIGHLIGHT));
     }
 }

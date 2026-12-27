@@ -18,6 +18,10 @@ was **not executed** in Phase 1 because no licence key is available on the build
 The `open-vaadin` converter was written from observation of the wire protocol (see protocol-investigation.md).
 No Vaadin TestBench code was copied or decompiled.
 
+Vaadin Observability Kit 5 was also reviewed and excluded: it is commercially licensed and its current
+requirements are Vaadin 25.4+, while this project remains on the Vaadin 25.3 baseline. The platform keeps its
+existing Micrometer/OpenTelemetry instrumentation and adds its own optional sampled UI component counts instead.
+
 ## Components used
 
 | Component | Use | Licence | Notes |

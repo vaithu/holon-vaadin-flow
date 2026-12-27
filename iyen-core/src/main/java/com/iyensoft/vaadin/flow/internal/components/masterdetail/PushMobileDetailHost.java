@@ -1,8 +1,11 @@
 package com.iyensoft.vaadin.flow.internal.components.masterdetail;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Footer;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -27,8 +30,8 @@ public final class PushMobileDetailHost implements MobileDetailHost {
     private MaterialHeader header;
 
     public PushMobileDetailHost() {
-        screen.addClassName("mdl-push-screen");
-        body.addClassName("mdl-push-body");
+        screen.addClassName(CssClasses.CLASS_MDL_PUSH_SCREEN);
+        body.addClassName(CssClasses.CLASS_MDL_PUSH_BODY);
         screen.add(body);
     }
 
@@ -83,15 +86,15 @@ public final class PushMobileDetailHost implements MobileDetailHost {
 
     private Div backBar() {
         Div bar = new Div(backButton());
-        bar.addClassName("mdl-push-bar");
+        bar.addClassName(CssClasses.CLASS_MDL_PUSH_BAR);
         return bar;
     }
 
     private Button backButton() {
         Button back = new Button(LucideIcon.ARROW_LEFT.create());
         back.addThemeVariants(ButtonVariant.TERTIARY);
-        back.addClassName("mdl-push-back");
-        back.getElement().setAttribute("aria-label", "Back");
+        back.addClassName(CssClasses.CLASS_MDL_PUSH_BACK);
+        back.setAriaLabel(LocalizationProvider.localize("Back", "utils.back_aria"));
         back.addClickListener(event -> back());
         return back;
     }

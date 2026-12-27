@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import org.junit.jupiter.api.Test;
 
@@ -54,16 +55,16 @@ class TotalsCardTest {
 
         discount.setAccent(Highlight.AccentColor.WARNING);
         assertThat(discount.getAccent()).isEqualTo(Highlight.AccentColor.WARNING);
-        assertThat(discount.hasClassName("totals-card__row--accent-warning")).isTrue();
+        assertThat(discount.hasClassName(CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_WARNING)).isTrue();
 
         discount.setAccent(null);
         assertThat(discount.getAccent()).isNull();
-        assertThat(discount.hasClassName("totals-card__row--accent-warning")).isFalse();
-        assertThat(discount.hasClassName("totals-card__row--accent-neutral")).isTrue();
+        assertThat(discount.hasClassName(CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_WARNING)).isFalse();
+        assertThat(discount.hasClassName(CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_NEUTRAL)).isTrue();
 
         discount.clearAccent();
         assertThat(discount.getAccent()).isEqualTo(Highlight.AccentColor.SUCCESS);
-        assertThat(discount.hasClassName("totals-card__row--accent-neutral")).isFalse();
+        assertThat(discount.hasClassName(CssClasses.CLASS_TOTALS_CARD_ROW_ACCENT_NEUTRAL)).isFalse();
     }
 
     private static <T extends Component> List<T> findNestedChildren(Component root, Class<T> type) {

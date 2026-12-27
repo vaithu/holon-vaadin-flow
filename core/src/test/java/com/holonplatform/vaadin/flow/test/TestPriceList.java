@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.PriceListItem;
 import com.holonplatform.vaadin.flow.UnorderedPriceList;
 import com.vaadin.flow.component.html.Span;
@@ -12,13 +13,13 @@ class TestPriceList {
     @Test
     void testUnorderedPriceListClassName() {
         var list = new UnorderedPriceList();
-        assertTrue(list.getClassNames().contains("price-list"));
+        assertTrue(list.getClassNames().contains(CssClasses.CLASS_PRICE_LIST));
     }
 
     @Test
     void testPriceListItemClassName() {
         var item = new PriceListItem(new Span("9:00-12:00"), new Span("$25"));
-        assertTrue(item.getClassNames().contains("price-list__item"));
+        assertTrue(item.getClassNames().contains(CssClasses.CLASS_PRICE_LIST_ITEM));
     }
 
     @Test

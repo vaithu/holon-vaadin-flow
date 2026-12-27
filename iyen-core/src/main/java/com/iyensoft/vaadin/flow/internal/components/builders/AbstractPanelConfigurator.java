@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
 import com.iyensoft.vaadin.flow.components.*;
@@ -50,9 +51,9 @@ public abstract class AbstractPanelConfigurator<C extends PanelConfigurator<C>>
     @Override
     public C padding(boolean padding) {
         if (padding) {
-            getComponent().removeClassName("iyen-panel--no-padding");
+            getComponent().removeClassName(CssClasses.CLASS_IYEN_PANEL_NO_PADDING);
         } else {
-            getComponent().addClassName("iyen-panel--no-padding");
+            getComponent().addClassName(CssClasses.CLASS_IYEN_PANEL_NO_PADDING);
         }
         return getConfigurator();
     }

@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
@@ -86,9 +88,7 @@ public final class Responsive {
         }
 
         public ResponsiveDiv build() {
-            ResponsiveDiv row = builder.build();
-            row.addClassName("responsive-stat-row");
-            return row;
+            return builder.styleName(CssClasses.CLASS_RESPONSIVE_STAT_ROW).build();
         }
     }
 

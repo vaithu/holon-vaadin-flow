@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.KeyValuePair;
 import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.vaadin.flow.component.Unit;
@@ -13,26 +14,26 @@ class TestKeyValuePair {
     @Test
     void testStringConstructor() {
         var pair = new KeyValuePair("Name", "John");
-        assertTrue(pair.getClassNames().contains("key-value-pair"));
+        assertTrue(pair.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIR));
     }
 
     @Test
     void testStringComponentConstructor() {
         var pair = new KeyValuePair("Status", new Span("Active"));
-        assertTrue(pair.getClassNames().contains("key-value-pair"));
+        assertTrue(pair.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIR));
     }
 
     @Test
     void testComponentConstructor() {
         var pair = new KeyValuePair(new Span("Key"), new Span("Value"));
-        assertTrue(pair.getClassNames().contains("key-value-pair"));
+        assertTrue(pair.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIR));
     }
 
     @Test
     void testDefaultKeyPositionSide() {
         var pair = new KeyValuePair("Key", "Value");
         // default is SIDE, validated via class names
-        assertTrue(pair.getClassNames().contains("key-value-pair"));
+        assertTrue(pair.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIR));
     }
 
     @Test
@@ -77,6 +78,6 @@ class TestKeyValuePair {
     void testRemoveHorizontalPadding() {
         var pair = new KeyValuePair("Key", "Value");
         pair.removeHorizontalPadding();
-        assertTrue(pair.getClassNames().contains("key-value-pair--no-h-padding"));
+        assertTrue(pair.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIR_NO_H_PADDING));
     }
 }

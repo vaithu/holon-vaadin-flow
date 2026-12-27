@@ -78,10 +78,10 @@ class LitComponentsTest {
     @Test
     void containersNest() {
         String t = templateOf(builder()
-                .div(d -> d.horizontalLayout(h -> h.verticalLayout(v -> v.badge(b -> b.text("x"))))
+                .div(d -> d.horizontalLayout(h -> h.verticalLayout(v -> v.className("custom").badge(b -> b.text("x"))))
                         .checkbox(c -> c.checked("${item.a}")))
                 .build());
-        assertThat(t).startsWith("<div><vaadin-horizontal-layout><vaadin-vertical-layout><vaadin-badge>x")
+        assertThat(t).startsWith("<div><div class=\"flex flex-row\"><div class=\"flex flex-col custom\"><vaadin-badge>x")
                 .contains("<vaadin-checkbox");
     }
 

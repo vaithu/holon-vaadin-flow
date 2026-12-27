@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
@@ -44,7 +46,7 @@ public class DefaultDeleteDialogBuilder extends AbstractDialogConfigurator<Dialo
 
 		this.confirmButton = ButtonBuilder.create()
 				.text(Localizable.of("Delete", DEFAULT_DELETE_BUTTON_MESSAGE_CODE))
-				.styleName("h-dialog__action-btn h-dialog__action-btn--destructive")
+				.styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN + " " + CssClasses.CLASS_H_DIALOG_ACTION_BTN_DESTRUCTIVE)
 				.withClickListener(e -> {
 					getComponent().attemptClose();
 					deleteDialogCallback.onUserAnswer(true);
@@ -52,7 +54,7 @@ public class DefaultDeleteDialogBuilder extends AbstractDialogConfigurator<Dialo
 				.build();
 		this.denyButton = ButtonBuilder.create()
 				.text(Localizable.of("Cancel", DEFAULT_DENY_BUTTON_MESSAGE_CODE))
-				.styleName("h-dialog__cancel-btn")
+				.styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
 				.autofocus()
 				.withClickListener(e -> {
 					getComponent().attemptClose();

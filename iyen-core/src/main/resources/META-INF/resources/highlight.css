@@ -60,49 +60,75 @@
 
 /* ── Accent border (coloured left stripe) ─────────────────────────────────── */
 
-.highlight--accent-purple,
-.highlight--accent-orange,
-.highlight--accent-teal,
-.highlight--accent-green,
-.highlight--accent-red,
-.highlight--accent-blue {
+/* Explicit accents take precedence over generic brand card borders. */
+.highlight.highlight--accent-purple,
+.highlight.highlight--accent-orange,
+.highlight.highlight--accent-teal,
+.highlight.highlight--accent-green,
+.highlight.highlight--accent-red,
+.highlight.highlight--accent-blue {
     border-left-width: 3px;
     border-left-style: solid;
 }
 
-.highlight--accent-purple { border-left-color: var(--highlight-color-purple); }
-.highlight--accent-orange { border-left-color: var(--highlight-color-orange); }
-.highlight--accent-teal   { border-left-color: var(--highlight-color-teal);   }
-.highlight--accent-green  { border-left-color: var(--highlight-color-green);  }
-.highlight--accent-red    { border-left-color: var(--highlight-color-red);    }
-.highlight--accent-blue   { border-left-color: var(--highlight-color-blue);   }
+.highlight.highlight--accent-purple { border-left-color: var(--highlight-color-purple); }
+.highlight.highlight--accent-orange { border-left-color: var(--highlight-color-orange); }
+.highlight.highlight--accent-teal   { border-left-color: var(--highlight-color-teal);   }
+.highlight.highlight--accent-green  { border-left-color: var(--highlight-color-green);  }
+.highlight.highlight--accent-red    { border-left-color: var(--highlight-color-red);    }
+.highlight.highlight--accent-blue   { border-left-color: var(--highlight-color-blue);   }
 
 /* ── Attention pulse ─────────────────────────────────────────────────────── */
 
-.highlight--accent-orange { --highlight-pulse-color: var(--highlight-color-orange); }
-.highlight--accent-red    { --highlight-pulse-color: var(--highlight-color-red); }
-.highlight--value-error   { --highlight-pulse-color: var(--err-text); }
-
-.highlight--accent-orange,
+.highlight--accent-orange { --highlight-pulse-color: var(--highlight-color-orange); --highlight-ping-color: color-mix(in srgb, var(--highlight-color-orange) 75%, white); }
 .highlight--accent-red,
-.highlight--value-error {
-    animation: highlight-attention-pulse 1.2s ease-in-out infinite;
+.highlight--value-error   { --highlight-pulse-color: #ef4444; --highlight-ping-color: #f87171; }
+
+/* Corner status dot (8px) inside a 16px ping ring that scales to 2x and fades (TailAdmin "animate-ping") */
+.highlight--accent-orange::before,
+.highlight--accent-red::before,
+.highlight--value-error::before,
+.highlight--accent-orange::after,
+.highlight--accent-red::after,
+.highlight--value-error::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
 }
 
-@keyframes highlight-attention-pulse {
-    0%, 100% {
-        box-shadow: var(--shadow-xs), 0 0 0 0 color-mix(in srgb, var(--highlight-pulse-color) 0%, transparent);
-    }
-    50% {
-        box-shadow: var(--shadow-xs), 0 0 0 6px color-mix(in srgb, var(--highlight-pulse-color) 24%, transparent);
-    }
+.highlight--accent-orange::before,
+.highlight--accent-red::before,
+.highlight--value-error::before {
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 8px;
+    height: 8px;
+    background: var(--highlight-pulse-color);
+}
+
+.highlight--accent-orange::after,
+.highlight--accent-red::after,
+.highlight--value-error::after {
+    top: 8px;
+    inset-inline-end: 8px;
+    width: 16px;
+    height: 16px;
+    background: var(--highlight-ping-color);
+    opacity: 0.75;
+    animation: highlight-attention-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes highlight-attention-ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .highlight--accent-orange,
-    .highlight--accent-red,
-    .highlight--value-error {
+    .highlight--accent-orange::after,
+    .highlight--accent-red::after,
+    .highlight--value-error::after {
         animation: none;
+        opacity: 0;
     }
 }
 
@@ -117,7 +143,7 @@
 
 .highlight__card-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     margin-bottom: 0.875rem;
 }
@@ -138,7 +164,7 @@
 
 .highlight__body {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
     flex: 1;
 }
@@ -148,6 +174,12 @@
 .highlight__prefix {
     align-self: flex-start;
     color: var(--text-tertiary, #8a96a6);
+}
+
+.highlight__prefix,
+.highlight__suffix {
+    display: flex;
+    align-items: center;
 }
 
 .highlight__prefix vaadin-icon {
@@ -227,6 +259,9 @@
 /* ── Details: flex-wrap row below the value ───────────────────────────────── */
 
 .highlight__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-s);
     margin-top: 2px;
     font-size: 0.656rem;    /* 10.5px */
     color: var(--text-secondary, #5b6878);

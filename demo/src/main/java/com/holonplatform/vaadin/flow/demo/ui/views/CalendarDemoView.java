@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.calendar.VaadinCalendar;
 import com.holonplatform.vaadin.flow.calendar.VaadinCalendar.CalendarEvent;
 import com.holonplatform.vaadin.flow.calendar.VaadinCalendar.CalendarTheme;
@@ -32,7 +33,7 @@ import java.util.List;
 public class CalendarDemoView extends Div {
 
     public CalendarDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var heading = new H1("VaadinCalendar");
 

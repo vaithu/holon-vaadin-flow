@@ -44,7 +44,7 @@ are prefixed with `'` to defuse spreadsheet formulas.
 | Throughput, errors, business outcome | merged `run` metrics (`http_reqs`, `iterations`, `http_req_failed`, `checks`, `business_outcome_ok`, `vaadin_*`, `browser_*`) |
 | Latency percentiles (avg, med, p90, p95, p99, max) per trend metric and per journey step | `run` and `run/step:` scopes |
 | Workers: VUs, status, capacity (CPU p90, memory, saturated, recommended max VUs), per-worker p95 | run workers and `worker:` scopes |
-| Server: JVM (heap, GC time over the run, threads), Vaadin (sessions, UIs, requests), session memory, PostgreSQL (connections, TPS, cache hit, deadlocks, temp bytes, rollbacks, top statements by run-interval time) | evidence `after` minus `before`; a negative difference is treated as a counter reset |
+| Server: JVM (heap, GC time over the run, threads), Vaadin (sessions, UIs, requests including heartbeats), session memory and optional sampled UI component counts, PostgreSQL (connections, TPS, cache hit, deadlocks, temp bytes, rollbacks, top statements by run-interval time) | evidence `after` minus `before`; a negative difference is treated as a counter reset |
 | Application-specific evidence (e.g. `crm`) | other evidence sections, shown as-is |
 | Findings, recommendations, not assessed | `BottleneckAnalyzer` |
 | Comparison | `RunComparison` against the baseline |

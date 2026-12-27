@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.lines;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PropertyBox;
 import com.iyensoft.vaadin.flow.components.LineItemEditor;
 import com.iyensoft.vaadin.flow.components.TotalsCard;
@@ -412,7 +413,7 @@ class LineEditorTest {
         assertThat(documentDiscount.getBreakdownToggle().getElement().getAttribute("aria-expanded"))
                 .isEqualTo("false");
         assertThat(documentDiscount.getElement().getChildren()
-                .filter(e -> e.getClassList().contains("totals-card__breakdown")).findFirst().orElseThrow()
+                .filter(e -> e.getClassList().contains(CssClasses.CLASS_TOTALS_CARD_BREAKDOWN)).findFirst().orElseThrow()
                 .hasAttribute("hidden")).isTrue();
         assertThat(documentDiscount.getBreakdownToggle().getElement().getChildren().map(e -> e.getText()))
                 .containsExactly("per line", "hide");

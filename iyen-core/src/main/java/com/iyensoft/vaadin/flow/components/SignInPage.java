@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -53,7 +54,7 @@ import java.io.Serializable;
 @StyleSheet("context://signin-page.css")
 public class SignInPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-signin";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_SIGNIN;
 
     private static final String DEFAULT_BRAND_LOGO_SVG = """
             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
@@ -79,7 +80,7 @@ public class SignInPage extends Div implements LocaleChangeObserver {
             .placeholder(SignInI18N.EMAIL_PLACEHOLDER)
             .clearButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signin__email")
+            .styleName(CssClasses.CLASS_IYEN_SIGNIN_EMAIL)
             .validatable()
             .required(SignInI18N.EMAIL_REQUIRED)
             .withValidator(Validator.email(SignInI18N.EMAIL_INVALID))
@@ -89,19 +90,19 @@ public class SignInPage extends Div implements LocaleChangeObserver {
             .placeholder(SignInI18N.PASSWORD_PLACEHOLDER)
             .revealButtonVisible(true)
             .fullWidth()
-            .styleName("iyen-signin__password")
+            .styleName(CssClasses.CLASS_IYEN_SIGNIN_PASSWORD)
             .validatable()
             .required(SignInI18N.PASSWORD_REQUIRED)
             .build();
     private final Input<Boolean> keepLoggedIn = Input.boolean_()
             .label(SignInI18N.KEEP_LOGGED_IN)
-            .styleName("iyen-signin__keep")
+            .styleName(CssClasses.CLASS_IYEN_SIGNIN_KEEP)
             .build();
     private final Span forgotPasswordLink = new Span();
     private final Button signInButton = ButtonBuilder.create()
             .text(SignInI18N.SIGN_IN_BUTTON)
             .primary()
-            .styleName("iyen-signin__submit")
+            .styleName(CssClasses.CLASS_IYEN_SIGNIN_SUBMIT)
             .withClickListener(e -> fireSignIn())
             .build();
 
@@ -145,23 +146,23 @@ public class SignInPage extends Div implements LocaleChangeObserver {
     // ---------------------------------------------------------------------
 
     private void buildFormSide() {
-        formSide.addClassName("iyen-signin__form-side");
+        formSide.addClassName(CssClasses.CLASS_IYEN_SIGNIN_FORM_SIDE);
 
         Div card = new Div();
-        card.addClassName("iyen-signin__card");
+        card.addClassName(CssClasses.CLASS_IYEN_SIGNIN_CARD);
 
-        heading.addClassName("iyen-signin__heading");
-        subtitle.addClassName("iyen-signin__subtitle");
+        heading.addClassName(CssClasses.CLASS_IYEN_SIGNIN_HEADING);
+        subtitle.addClassName(CssClasses.CLASS_IYEN_SIGNIN_SUBTITLE);
 
         buildSocialButtons();
         buildDivider();
         buildForm();
 
-        errorMessage.addClassName("iyen-signin__error");
+        errorMessage.addClassName(CssClasses.CLASS_IYEN_SIGNIN_ERROR);
         errorMessage.setVisible(false);
 
-        signUpRow.addClassName("iyen-signin__signup");
-        signUpLink.addClassName("iyen-signin__link");
+        signUpRow.addClassName(CssClasses.CLASS_IYEN_SIGNIN_SIGNUP);
+        signUpLink.addClassName(CssClasses.CLASS_IYEN_SIGNIN_LINK);
         signUpLink.addClickListener(e -> fireEvent(new SignUpEvent(this, true)));
         signUpRow.add(signUpPrompt, signUpLink);
 
@@ -172,19 +173,19 @@ public class SignInPage extends Div implements LocaleChangeObserver {
     }
 
     private void buildSocialButtons() {
-        socialRow.addClassName("iyen-signin__social");
+        socialRow.addClassName(CssClasses.CLASS_IYEN_SIGNIN_SOCIAL);
 
         Button google = ButtonBuilder.create()
                 .text(SignInI18N.SOCIAL_GOOGLE)
                 .icon(googleIcon())
-                .styleName("iyen-signin__social-button")
+                .styleName(CssClasses.CLASS_IYEN_SIGNIN_SOCIAL_BUTTON)
                 .withClickListener(e -> fireEvent(new SocialSignInEvent(this, true, "google")))
                 .build();
 
         Button x = ButtonBuilder.create()
                 .text(SignInI18N.SOCIAL_X)
                 .icon(xIcon())
-                .styleName("iyen-signin__social-button")
+                .styleName(CssClasses.CLASS_IYEN_SIGNIN_SOCIAL_BUTTON)
                 .withClickListener(e -> fireEvent(new SocialSignInEvent(this, true, "x")))
                 .build();
 
@@ -192,7 +193,7 @@ public class SignInPage extends Div implements LocaleChangeObserver {
     }
 
     private void buildDivider() {
-        divider.addClassName("iyen-signin__divider");
+        divider.addClassName(CssClasses.CLASS_IYEN_SIGNIN_DIVIDER);
         divider.add(dividerLabel);
     }
 
@@ -202,30 +203,30 @@ public class SignInPage extends Div implements LocaleChangeObserver {
 
     private Component buildFields() {
         Div fields = new Div(emailField.getComponent(), passwordField.getComponent());
-        fields.addClassName("iyen-signin__fields");
+        fields.addClassName(CssClasses.CLASS_IYEN_SIGNIN_FIELDS);
         return fields;
     }
 
     private Component buildOptions() {
         Div options = new Div();
-        options.addClassName("iyen-signin__options");
-        forgotPasswordLink.addClassName("iyen-signin__link");
+        options.addClassName(CssClasses.CLASS_IYEN_SIGNIN_OPTIONS);
+        forgotPasswordLink.addClassName(CssClasses.CLASS_IYEN_SIGNIN_LINK);
         forgotPasswordLink.addClickListener(e -> fireEvent(new ForgotPasswordEvent(this, true)));
         options.add(keepLoggedIn.getComponent(), forgotPasswordLink);
         return options;
     }
 
     private void buildBrandSide() {
-        brandSide.addClassName("iyen-signin__brand-side");
+        brandSide.addClassName(CssClasses.CLASS_IYEN_SIGNIN_BRAND_SIDE);
 
-        brandLogo.addClassName("iyen-signin__brand-logo");
+        brandLogo.addClassName(CssClasses.CLASS_IYEN_SIGNIN_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
 
-        brandTitle.addClassName("iyen-signin__brand-title");
-        brandText.addClassName("iyen-signin__brand-text");
+        brandTitle.addClassName(CssClasses.CLASS_IYEN_SIGNIN_BRAND_TITLE);
+        brandText.addClassName(CssClasses.CLASS_IYEN_SIGNIN_BRAND_TEXT);
 
         brandContent.add(brandLogo, brandTitle, brandText);
-        brandContent.addClassName("iyen-signin__brand-content");
+        brandContent.addClassName(CssClasses.CLASS_IYEN_SIGNIN_BRAND_CONTENT);
         brandSide.add(brandContent);
     }
 

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -36,7 +37,7 @@ public class EmptyAction extends Div {
      * @param components action components (buttons, anchors, etc.)
      */
     public EmptyAction(Component... components) {
-        addClassName("empty__action");
+        addClassName(CssClasses.CLASS_EMPTY_ACTION);
         if (components != null) {
             add(components);
         }

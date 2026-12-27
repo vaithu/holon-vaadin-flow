@@ -131,6 +131,11 @@ vaadin-app-layout {
    --aura-* inputs; everything below is shared.
    ══════════════════════════════════════════════════════════════ */
 :root {
+  --app-size-full: 100%;
+  --app-grid-selection-column-width: 56px;
+  --app-space-none: 0;
+  --control-border-color: color-mix(in srgb, var(--text-primary) 52%, var(--surface-0));
+
   /* Status colours; --*-text variants meet AA on white. */
   --ok-light:   light-dark(#ecfdf3, color-mix(in srgb, #32d583 16%, var(--surface-0)));  --ok:   light-dark(#12b76a, #32d583);  --ok-dark:   light-dark(#027a48, #6ce9a6);
   --err-light:  light-dark(#fef3f2, color-mix(in srgb, #f97066 16%, var(--surface-0)));  --err:  light-dark(#f04438, #f97066);  --err-dark:  light-dark(#b42318, #fda29b);
@@ -198,7 +203,7 @@ vaadin-app-layout {
   --comp-shadow:       0 1px 2px 0 rgba(16, 24, 40, .05);
   --comp-shadow-inset: inset 0 1px 2px rgba(16, 24, 40, .04);
   --comp-radius:       var(--radius-md);
-  --comp-focus-ring:   0 0 0 2px var(--surface-0), 0 0 0 4px var(--brand-500);
+  --comp-focus-ring:   0 0 0 2px var(--surface-0), 0 0 0 4px var(--focus-color);
 
   --type-sz-display:  2.25rem;    --type-wt-display: 700;
   --type-lh-display:  1.1;        --type-ls-display: -0.02em;
@@ -284,15 +289,15 @@ vaadin-app-layout {
   --app-error-color:           var(--err, #dc2626);
   --app-error-color-10pct:     color-mix(in srgb, var(--app-error-color) 10%, transparent);
   --app-error-color-50pct:     color-mix(in srgb, var(--app-error-color) 50%, transparent);
-  --app-error-text-color:      var(--app-error-color);
+  --app-error-text-color:      var(--err-text, var(--app-error-color));
   --app-error-contrast-color:  var(--surface-0);
   --app-success-color:         var(--ok, #2e9a6a);
   --app-success-color-10pct:   color-mix(in srgb, var(--app-success-color) 10%, transparent);
   --app-success-color-50pct:   color-mix(in srgb, var(--app-success-color) 50%, transparent);
-  --app-success-text-color:    var(--app-success-color);
+  --app-success-text-color:    var(--ok-text, var(--app-success-color));
   --app-success-contrast-color: var(--surface-0);
   --app-warning-color-10pct:   color-mix(in srgb, var(--warn, #b8860b) 10%, transparent);
-  --app-warning-text-color:    var(--warn, #b8860b);
+  --app-warning-text-color:    var(--warn-text, var(--warn, #b8860b));
   --app-contrast-5pct:         color-mix(in srgb, var(--text-primary) 5%, transparent);
   --app-contrast-10pct:        color-mix(in srgb, var(--text-primary) 10%, transparent);
   --app-contrast-20pct:        color-mix(in srgb, var(--text-primary) 20%, transparent);
@@ -331,6 +336,22 @@ vaadin-app-layout {
   --app-size-m:                2.25rem;
   --app-size-l:                2.75rem;
   --app-size-xl:               3.5rem;
+  --app-icon-size-small:       15px;
+  --app-icon-size-medium:      20px;
+  --app-icon-size-xl:          2.5em;
+  --app-icon-size-menu:        1.25rem;
+  --app-icon-size-header:      1.125rem;
+  --app-space-hairline:        1px;
+  --app-font-weight-black:     900;
+  --app-icon-size-inline:      25px;
+  --app-dialog-responsive-width: min(95vw, 900px);
+  --app-dialog-responsive-max-height: min(90dvh, 600px);
+  --app-wrapper-max-width:     64rem;
+  --app-master-tree-column-width: 13.125rem;
+  --app-item-listing-index-column-width: 3.125rem;
+  --app-item-listing-settings-column-width: auto;
+  --app-line-item-control-column-width: 3rem;
+  --app-line-item-editor-dialog-width: 56.25rem;
   --app-icon-size-s:           1.25rem;
   --app-icon-size-l:           2.25rem;
 
@@ -406,7 +427,7 @@ html {
   /* Vaadin's busy bar and connection indicator read this; follow the active accent. */
   --lumo-primary-color: var(--aura-accent-color);
   --vaadin-button-background:    var(--surface-0);
-  --vaadin-button-border-color:  var(--zinc-200);
+  --vaadin-button-border-color:  var(--control-border-color);
   --vaadin-button-border-width:  1px;
   --vaadin-button-border-radius: var(--radius-md);
   --vaadin-button-font-weight:   400;
@@ -416,7 +437,7 @@ html {
   --vaadin-button-shadow:
     0 1px 3px 0   rgb(0 0 0 / 0.10),
     0 1px 2px -1px rgb(0 0 0 / 0.06),
-    0 0 0 1px var(--zinc-200, #e4e4e7);
+    0 0 0 1px var(--control-border-color);
 }
 
 /* ── OUTLINE (default) ── white + elevation shadow + border ring */
@@ -424,11 +445,11 @@ vaadin-button:not([theme~="primary"]):not([theme~="error"]):not([theme~="success
   box-shadow: var(--button-outline-shadow,
     0 1px 3px 0   rgb(0 0 0 / 0.10),
     0 1px 2px -1px rgb(0 0 0 / 0.06),
-    0 0 0 1px var(--zinc-200, #e4e4e7));
+    0 0 0 1px var(--control-border-color));
   --vaadin-button-shadow: var(--button-outline-shadow,
     0 1px 3px 0 rgb(0 0 0 / 0.10),
     0 1px 2px -1px rgb(0 0 0 / 0.06),
-    0 0 0 1px var(--zinc-200, #e4e4e7));
+    0 0 0 1px var(--control-border-color));
 }
 
 vaadin-button:not([theme~="primary"]):not([theme~="error"]):not([theme~="success"]):not([theme~="warning"]):not([theme~="tertiary"]):not([theme~="contrast"]):not([disabled]):hover {
@@ -441,8 +462,8 @@ vaadin-button:not([theme~="primary"]):not([theme~="error"]):not([theme~="success
 /* ── SECONDARY (contrast) ── gray fill, no outline ring */
 vaadin-button[theme~="contrast"] {
   --vaadin-button-background:   var(--zinc-100, #f4f4f5);
-  --vaadin-button-border-color: transparent;
-  --vaadin-button-border-width: 0;
+  --vaadin-button-border-color: var(--control-border-color);
+  --vaadin-button-border-width: 1px;
   --vaadin-button-text-color:   var(--text-primary);
   --vaadin-button-shadow:
     0 1px 2px 0   rgb(0 0 0 / 0.08),
@@ -1032,12 +1053,12 @@ vaadin-menu-bar {
 /* ── Rest: outlined white pill — clearly interactive ── */
 vaadin-menu-bar-button {
   --vaadin-button-background:   var(--surface-0);
-  --vaadin-button-border-color: var(--zinc-200);
+  --vaadin-button-border-color: var(--control-border-color);
   --vaadin-button-border-width: 1px;
-  --vaadin-button-shadow:       0 0 0 1px var(--zinc-200);
+  --vaadin-button-shadow:       0 0 0 1px var(--control-border-color);
   --vaadin-button-text-color:   var(--text-secondary);
   --vaadin-button-font-weight:  500;
-  box-shadow: 0 0 0 1px var(--zinc-200);
+  box-shadow: 0 0 0 1px var(--control-border-color);
 }
 
 /* ── Hover: neutral tint only — border/ring unchanged ── */
@@ -1094,7 +1115,7 @@ vaadin-menu-bar-button[expanded] {
 }
 
 /* Keyboard-focus colour: needs 3:1 against the surface (WCAG 1.4.11). */
-:root { --focus-color: var(--comp-border-focus, var(--brand-500)); }
+:root { --focus-color: var(--text-primary); }
 /* iOS Safari: size the shell to the visible viewport so the bottom bars are not hidden behind the browser toolbar. */
 vaadin-app-layout { height: 100%; }
 @supports (height: 100dvh) {

@@ -182,6 +182,7 @@
 .threshold-alert__fill {
     display: block;
     height: 100%;
+    width: var(--threshold-alert-fill-width, 0%);
     border-radius: inherit;
     background: var(--brand-500);
 }
@@ -200,6 +201,7 @@
 
 .threshold-alert__marker {
     position: absolute;
+    left: var(--threshold-alert-marker-position, 0%);
     top: -0.1875rem;
     height: 0.875rem;
     border-left: 2px solid var(--warn);

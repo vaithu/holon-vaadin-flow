@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.vaadin.flow.component.Component;
@@ -64,15 +65,15 @@ public class InputOTPSeparator extends Div {
      * @param icon the icon to render as separator content (not null)
      */
     public InputOTPSeparator(LucideIcon icon) {
-        addClassName("input-otp__separator");
+        addClassName(CssClasses.CLASS_INPUT_OTP_SEPARATOR);
         getElement().setAttribute("aria-hidden", "true");
         getElement().setAttribute("role", "presentation");
         if (icon != null) {
             var ic = icon.create();
-            ic.addClassName("input-otp__separator-icon");
+            ic.addClassName(CssClasses.CLASS_INPUT_OTP_SEPARATOR_ICON);
             add(ic);
         } else {
-            add(Components.span().text("").styleName("input-otp__separator-icon").build());
+            add(Components.span().text("").styleName(CssClasses.CLASS_INPUT_OTP_SEPARATOR_ICON).build());
         }
     }
 
@@ -83,14 +84,14 @@ public class InputOTPSeparator extends Div {
      * @param customContent the separator content, or {@code null} for the default glyph
      */
     public InputOTPSeparator(Component customContent) {
-        addClassName("input-otp__separator");
+        addClassName(CssClasses.CLASS_INPUT_OTP_SEPARATOR);
         getElement().setAttribute("aria-hidden", "true");
         getElement().setAttribute("role", "presentation");
 
         if (customContent != null) {
             add(customContent);
         } else {
-            Span dash = Components.span().text("").styleName("input-otp__separator-icon").build();
+            Span dash = Components.span().text("").styleName(CssClasses.CLASS_INPUT_OTP_SEPARATOR_ICON).build();
             add(dash);
         }
     }

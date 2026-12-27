@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.vaadin.flow.demo.data.entity.Product;
@@ -36,7 +37,7 @@ public class GridToolbarDemoView extends Div {
 
     public GridToolbarDemoView(ProductService productService) {
         this.productService = productService;
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(new H1("Grid Toolbar"), new Paragraph(
                 "Grid toolbar with search, DynamicFilterPanel, selection, and responsive bulk actions backed by JPA and Holon Datastore."),
                 toolbarExample());
@@ -51,8 +52,8 @@ public class GridToolbarDemoView extends Div {
         var filterPreview = buildFilterPreview();
 
         var mobileToggle = new Button("Simulate mobile width (380px)", LucideIcon.SMARTPHONE.create(), event -> {
-            boolean mobile = plainPreview.getElement().getClassList().contains("grid-toolbar-preview--mobile");
-            plainPreview.getElement().getClassList().set("grid-toolbar-preview--mobile", !mobile);
+            boolean mobile = plainPreview.getElement().getClassList().contains(CssClasses.CLASS_GRID_TOOLBAR_PREVIEW_MOBILE);
+            plainPreview.getElement().getClassList().set(CssClasses.CLASS_GRID_TOOLBAR_PREVIEW_MOBILE, !mobile);
             plainPreview.getStyle().set("max-width", mobile ? "920px" : "380px");
         });
         mobileToggle.setId("grid-toolbar-mobile-toggle");

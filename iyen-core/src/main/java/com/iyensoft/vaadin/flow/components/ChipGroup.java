@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.html.Div;
@@ -44,7 +45,7 @@ public class ChipGroup extends Div {
     // ── Constructor ───────────────────────────────────────────────────────
 
     public ChipGroup() {
-        addClassName("chip-group");
+        addClassName(CssClasses.CLASS_CHIP_GROUP);
         getElement().setAttribute("role", "group");
         getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Filter options", "chip_group.aria_label"));
@@ -148,7 +149,7 @@ public class ChipGroup extends Div {
      * @return this
      */
     public ChipGroup wrap() {
-        addClassName("chip-group--wrap");
+        addClassName(CssClasses.CLASS_CHIP_GROUP_WRAP);
         return this;
     }
 

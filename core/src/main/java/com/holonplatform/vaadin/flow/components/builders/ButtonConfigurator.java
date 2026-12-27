@@ -130,7 +130,7 @@ public interface ButtonConfigurator<C extends ButtonConfigurator<C>> extends Com
 	/**
 	 * Styles the button as a pill-shaped filter chip (inactive state).
 	 * Applies {@code theme="tertiary"} and adds class {@code btn--chip}.
-	 * Requires {@code chip.css} to be loaded (auto-loaded when using {@link ChipGroup}).
+	 * Requires {@code chip.css} to be loaded (auto-loaded when using {@code ChipGroup}).
 	 * @return this
 	 */
 	C chip();

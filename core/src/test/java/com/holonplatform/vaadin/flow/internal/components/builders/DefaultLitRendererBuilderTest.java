@@ -1,6 +1,9 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import org.junit.jupiter.api.Test;
@@ -54,13 +57,19 @@ class DefaultLitRendererBuilderTest {
     @Test
     void span_withClassNameAndStyle() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .span(s -> s.text("hello").className("bold").style("color:red"))
+                .span(s -> s.text("hello").className(CssClasses.CLASS_BOLD).style("--test-color:red"))
                 .build();
         String html = templateOf(r);
         assertThat(html).contains("class=\"bold\"");
-        assertThat(html).contains("style=\"color:red\"");
+        assertThat(html).contains("style=\"--test-color:red\"");
         assertThat(html).startsWith("<span");
         assertThat(html).endsWith("</span>");
+    }
+
+    @Test
+    void style_rejectsCssRules() {
+        assertThatThrownBy(() -> LitRendererBuilder.<String>create().span(s -> s.style("color:red")))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -75,7 +84,7 @@ class DefaultLitRendererBuilderTest {
     void span_emptyText() {
         // no text() call → no text node in output
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .span(s -> s.className("x"))
+                .span(s -> s.className(CssClasses.CLASS_X))
                 .build();
         assertThat(templateOf(r)).isEqualTo("<span class=\"x\"></span>");
     }
@@ -151,7 +160,7 @@ class DefaultLitRendererBuilderTest {
         void mobileGridColumn_configureSecondaryRendersStackedContent() {
         LitRenderer<String> r = new MobileGridColumnLitRenderer<String>()
             .configureSecondary(stack -> stack
-                .className("stack")
+                .className(CssClasses.CLASS_STACK)
                 .span(s -> s.text("first"))
                 .span(s -> s.text("second")))
             .build();
@@ -171,15 +180,16 @@ class DefaultLitRendererBuilderTest {
     // ── horizontalLayout ────────────────────────────────────────────────────
 
     @Test
-    void horizontalLayout_withTheme() {
+    void horizontalLayout_withGapAndCustomClass() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .horizontalLayout(h -> h.theme("spacing").span(s -> s.text("x")))
+                .horizontalLayout(h -> h.gap(Gap.MEDIUM).className(CssClasses.CLASS_TOOLBAR).span(s -> s.text("x")))
                 .build();
         String html = templateOf(r);
-        assertThat(html).startsWith("<vaadin-horizontal-layout");
-        assertThat(html).contains("theme=\"spacing\"");
+        assertThat(html).startsWith("<div class=\"flex flex-row ");
+        assertThat(html).contains(Gap.MEDIUM.getColumnGap().getClassName(), Gap.MEDIUM.getRowGap().getClassName(),
+                CssClasses.CLASS_TOOLBAR);
         assertThat(html).contains("<span>x</span>");
-        assertThat(html).endsWith("</vaadin-horizontal-layout>");
+        assertThat(html).endsWith("</div>");
     }
 
     @Test
@@ -241,8 +251,8 @@ class DefaultLitRendererBuilderTest {
                 .verticalLayout(v -> v.span(s -> s.text("y")))
                 .build();
         String html = templateOf(r);
-        assertThat(html).startsWith("<vaadin-vertical-layout");
-        assertThat(html).endsWith("</vaadin-vertical-layout>");
+        assertThat(html).startsWith("<div class=\"flex flex-col\"");
+        assertThat(html).endsWith("</div>");
     }
 
     // ── avatar (top-level) ───────────────────────────────────────────────────
@@ -250,7 +260,7 @@ class DefaultLitRendererBuilderTest {
     @Test
     void avatar_allAttributes() {
         LitRenderer<String> r = LitRendererBuilder.<String>create()
-                .avatar(a -> a.name("Jane").img("/jane.png").abbr("JD").className("small"))
+                .avatar(a -> a.name("Jane").img("/jane.png").abbr("JD").className(CssClasses.CLASS_SMALL))
                 .build();
         String html = templateOf(r);
         assertThat(html).contains("name=\"Jane\"");
@@ -454,14 +464,14 @@ class DefaultLitRendererBuilderTest {
         // Verify fluid chaining on a span element does not lose values
         LitRenderer<String> r = LitRendererBuilder.<String>create()
                 .span(s -> s
-                        .className("cls")
-                        .style("color:blue")
+                        .className(CssClasses.CLASS_CLS)
+                        .style("--test-color:blue")
                         .attribute("aria-label", "name")
                         .text("${item.name}"))
                 .build();
         String html = templateOf(r);
         assertThat(html).contains("class=\"cls\"");
-        assertThat(html).contains("style=\"color:blue\"");
+        assertThat(html).contains("style=\"--test-color:blue\"");
         assertThat(html).contains("aria-label=\"name\"");
         assertThat(html).contains("${item.name}");
     }
@@ -472,8 +482,8 @@ class DefaultLitRendererBuilderTest {
                 .horizontalLayout(h -> h
                         .avatar(a -> a.name("${item.name}"))
                         .div(d -> d
-                                .span(s -> s.text("${item.name}").className("primary"))
-                                .span(s -> s.text("${item.email}").className("secondary"))))
+                                .span(s -> s.text("${item.name}").className(CssClasses.CLASS_PRIMARY))
+                                .span(s -> s.text("${item.email}").className(CssClasses.CLASS_SECONDARY))))
                 .build();
         String html = templateOf(r);
         assertThat(html).contains("<vaadin-avatar");

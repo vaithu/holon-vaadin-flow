@@ -9,9 +9,10 @@ import com.vaadin.flow.component.grid.editor.Editor;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.JustifyContent;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.textfield.BigDecimalField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
@@ -71,14 +72,13 @@ public class AccumUpdateDialog extends Dialog {
         addBtn.getElement().setProperty("theme", "primary");
         submitBtn.getElement().setProperty("theme", "primary");
 
-        HorizontalLayout controls = new HorizontalLayout(addBtn, removeBtn, clearBtn, new Span(), submitBtn, closeBtn);
+        var controls = LayoutBuilder.create(addBtn, removeBtn, clearBtn, new Span(), submitBtn, closeBtn)
+                .horizontal().spacing().justifyContent(JustifyContent.BETWEEN)
+                .alignItems(AlignItems.CENTER).build();
         controls.setWidthFull();
-        controls.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        controls.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        VerticalLayout layout = new VerticalLayout(batchGuidField, grid, controls);
-        layout.setPadding(false);
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create(batchGuidField, grid, controls).vertical().gap(Gap.MEDIUM)
+                .padding().build();
         layout.setSizeFull();
 
         add(layout);

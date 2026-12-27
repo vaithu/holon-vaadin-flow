@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 /** Visual variants supported by {@link Panel}. */
 public final class PanelVariant {
 
@@ -30,7 +32,7 @@ public final class PanelVariant {
         private final String className;
 
         Background(String className) {
-            this.className = "iyen-panel--bg-" + className;
+            this.className = CssClasses.CLASS_IYEN_PANEL_BG_PREFIX + className;
         }
 
         public String getClassName() {

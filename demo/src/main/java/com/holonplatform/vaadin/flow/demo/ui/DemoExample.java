@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
@@ -17,7 +18,7 @@ import com.vaadin.flow.component.html.Pre;
  *
  * <p>No CSS class names are assigned; styling comes from the global theme.</p>
  */
-public class DemoExample extends ResponsiveDiv {
+public class DemoExample extends Div {
 
     /**
      * @param title   short name displayed above the tabs
@@ -25,7 +26,7 @@ public class DemoExample extends ResponsiveDiv {
      * @param code    Java code snippet shown in the Code pane (leading indent is stripped)
      */
     public DemoExample(String title, Component preview, String code) {
-        addClassName("rdiv-card");
+        addClassName(CssClasses.CLASS_RDIV_CARD);
         // ── Heading ─────────────────────────────────────────────────────────
         var heading = new H3(title);
 

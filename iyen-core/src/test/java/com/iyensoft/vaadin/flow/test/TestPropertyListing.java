@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
@@ -134,11 +135,11 @@ public class TestPropertyListing {
     @Test
     public void testStyles() {
 
-        PropertyListing listing = PropertyListing.builder(SET).styleName("test").build();
+        PropertyListing listing = PropertyListing.builder(SET).styleName(CssClasses.CLASS_TEST).build();
         assertNotNull(listing);
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test"));
 
-        listing = PropertyListing.builder(SET).styleNames("test1", "test2").build();
+        listing = PropertyListing.builder(SET).styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
         assertNotNull(listing);
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test1"));
         assertTrue(ComponentTestUtils.getClassNames(listing).contains("test2"));

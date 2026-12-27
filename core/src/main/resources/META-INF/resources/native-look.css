@@ -91,7 +91,7 @@
     --native-avatar-font-size: 13px;
     --native-list-row-height: 60px;
     --native-chevron-size: 8px;
-    --native-outline: color-mix(in srgb, var(--native-text-secondary) 60%, transparent);
+    --native-outline: var(--control-border-color, var(--native-text-secondary));
     --native-chip-radius: 16px;
     --native-tab-label-size: var(--native-size-nano);
     --native-tab-icon-size: 24px;
@@ -1383,18 +1383,15 @@
   html[data-platform="android"] .entity-detail__back::part(label) {
     display: none;
   }
-  .entity-detail__more vaadin-menu-bar-button {
+  .entity-detail__more {
     min-width: var(--native-touch-target);
     border: 0;
     background: transparent;
     box-shadow: none;
     color: var(--native-accent);
   }
-  html[data-platform="android"] .entity-detail__more vaadin-menu-bar-button {
+  html[data-platform="android"] .entity-detail__more {
     color: var(--text-primary);
-  }
-  html[data-platform="android"] .entity-detail__more vaadin-icon {
-    transform: rotate(90deg);
   }
 
   /* Hero */
@@ -1479,7 +1476,7 @@
   html[data-platform] body .entity-detail__tile:focus-visible,
   html[data-platform] body .chip-btn:focus-visible,
   html[data-platform] body .kv-item.kv-clickable:focus-visible {
-    outline: 2px solid var(--native-accent);
+    outline: 2px solid var(--focus-color, var(--text-primary));
     outline-offset: -2px;
   }
   html[data-platform] body .entity-detail__tile:active,
@@ -2332,11 +2329,11 @@
   /* The form body owns the inset surface; step cards must not add another side gutter. */
   html[data-platform] body .ecf:not(.ecf--cards) .d-body {
     width: auto;
-    margin-inline: var(--native-gutter);
     /*margin-top: var(--native-space-m);*/
     margin-bottom: var(--native-space-m);
     padding: 0;
-    border-radius: var(--native-radius-group);
+    /*margin-inline: var(--native-gutter);*/
+    /*border-radius: var(--native-radius-group);*/
   }
   html[data-platform] body .highlight .highlight__heading {
     font-family: var(--native-font), sans-serif;
@@ -2918,7 +2915,7 @@
     background: var(--native-tonal);
   }
   html[data-platform] body .entity-list__feed .entity-list__row:focus-visible {
-    outline: 2px solid var(--native-accent);
+    outline: 2px solid var(--focus-color, var(--text-primary));
     outline-offset: -2px;
   }
   html[data-platform] body .entity-list__feed .mli-vendor > span,
@@ -2960,7 +2957,7 @@
   html[data-platform] body .entity-detail--media .entity-detail__back::part(label) {
     display: none;
   }
-  html[data-platform] body .entity-detail--media .entity-detail__more vaadin-menu-bar-button {
+  html[data-platform] body .entity-detail--media .entity-detail__more {
     color: var(--text-primary);
   }
   html[data-platform] body .entity-detail--media.entity-detail--compact .entity-detail__cover {
@@ -3102,9 +3099,6 @@
   html[data-platform] body .entity-list__results > * {
     order: 0;
   }
-  html[data-platform] body .entity-detail__more vaadin-menu-bar-button::part(suffix) {
-    display: none;
-  }
 
   html[data-platform] body .material-header--sticky {
     position: relative;
@@ -3183,6 +3177,22 @@
     position: static;
     flex: 0 0 auto;
     padding: var(--native-gutter);
+    border-top: var(--native-separator) solid var(--native-sep-inset-color);
+    background: var(--native-surface);
+  }
+  /* The actions of a sheet sit at the end, as on desktop, whatever the width of the screen. */
+  html[data-platform] body .sheet .sheet__footer .iyen-footer__actions {
+    justify-content: flex-end;
+  }
+  /* The sheet content already carries the gutter: a form inside it must not add a second one. */
+  html[data-platform] body .sheet .ecf:not(.ecf--cards) .d-body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+  }
+  html[data-platform] body .sheet .ecf:not(.ecf--cards) .d-body > .fsc + .fsc {
+    border-top: none;
   }
   html[data-platform] body .sheet .kv-list--fields {
     display: block;

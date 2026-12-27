@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 
 import com.iyensoft.vaadin.flow.components.builders.BulkItemPickerDialogBuilder;
@@ -172,7 +173,7 @@ public class BulkItemPickerDialog extends Dialog {
      */
     public BulkItemPickerDialog() {
         // Theme: reuse h-dialog shell styles + bip-specific sizing
-        getElement().getThemeList().add("h-dialog");
+        getElement().getThemeList().add(CssClasses.CLASS_H_DIALOG);
         getElement().getThemeList().add("bip-dialog");
         setDraggable(false);
         setResizable(false);
@@ -182,9 +183,9 @@ public class BulkItemPickerDialog extends Dialog {
         //  Header
         titleHeading = Components.h3()
                 .text(LocalizationProvider.localize("Add Items in Bulk", "bulk_picker.title"))
-                .styleName("h-dialog__title").build();
+                .styleName(CssClasses.CLASS_H_DIALOG_TITLE).build();
 
-        Div headerText = Components.div().add(titleHeading).styleName("h-dialog__header-text").build();
+        Div headerText = Components.div().add(titleHeading).styleName(CssClasses.CLASS_H_DIALOG_HEADER_TEXT).build();
 
         Button closeBtn = UIUtils.Buttons.createCloseButton();
         closeBtn.addClickListener(event -> handleCancel());
@@ -197,7 +198,7 @@ public class BulkItemPickerDialog extends Dialog {
                 "Type to search or scan the barcode of the item", "bulk_picker.search_placeholder"));
         searchField.setAriaLabel(LocalizationProvider.localize("Search items", "bulk_picker.search_aria"));
         searchField.setClearButtonVisible(true);
-        searchField.addClassName("bip__search");
+        searchField.addClassName(CssClasses.CLASS_BIP_SEARCH);
         searchField.setPrefixComponent(LucideIcon.SEARCH.create());
         // Lazy mode: wait for the user to pause typing before triggering a search.
         // This prevents a round-trip on every keystroke  critical for provider mode.
@@ -210,22 +211,25 @@ public class BulkItemPickerDialog extends Dialog {
             refreshItemList();
         });
 
-        itemListDiv = Components.div().styleName("bip__item-list").build();
+        itemListDiv = Components.div().styleName(CssClasses.CLASS_BIP_ITEM_LIST).build();
+        itemListDiv.getElement().setAttribute("role", "group");
+        itemListDiv.getElement().setAttribute("aria-label",
+                LocalizationProvider.localize("Available items", "bulk_picker.available_items_aria"));
 
         //  Pagination bar (hidden until a paged provider is set) €
         prevBtn = Components.button()
                 .icon(LucideIcon.CHEVRON_LEFT)
-                .styleName("bip__pagination-btn")
+                .styleName(CssClasses.CLASS_BIP_PAGINATION_BTN)
                 .tertiary()
                 .ariaLabel(LocalizationProvider.localize("Previous page", "bulk_picker.prev_page_aria"))
                 .withClickListener(e -> navigatePage(-1))
                 .build();
 
-        pageInfoSpan = Components.span().styleName("bip__pagination-info").build();
+        pageInfoSpan = Components.span().styleName(CssClasses.CLASS_BIP_PAGINATION_INFO).build();
 
         nextBtn = Components.button()
                 .icon(LucideIcon.CHEVRON_RIGHT)
-                .styleName("bip__pagination-btn")
+                .styleName(CssClasses.CLASS_BIP_PAGINATION_BTN)
                 .tertiary()
                 .ariaLabel(LocalizationProvider.localize("Next page", "bulk_picker.next_page_aria"))
                 .withClickListener(e -> navigatePage(1))
@@ -233,50 +237,49 @@ public class BulkItemPickerDialog extends Dialog {
 
         paginationBar = Components.div()
                 .add(prevBtn, pageInfoSpan, nextBtn)
-                .styleName("bip__pagination")
+                .styleName(CssClasses.CLASS_BIP_PAGINATION)
                 .visible(false)
                 .build();
 
-        Div leftPanel = Components.div().add(searchField, itemListDiv, paginationBar).styleName("bip__left").build();
+        Div leftPanel = Components.div().add(searchField, itemListDiv, paginationBar).styleName(CssClasses.CLASS_BIP_LEFT).build();
 
         //  Right panel €
         rightTitleSpan = Components.span()
                 .text(LocalizationProvider.localize("Selected Items", "bulk_picker.selected_title"))
-                .styleName("bip__right-title").build();
+                .styleName(CssClasses.CLASS_BIP_RIGHT_TITLE).build();
 
-        countBadge = Components.span().text("0").styleName("bip__count-badge").build();
+        countBadge = Components.span().text("0").styleName(CssClasses.CLASS_BIP_COUNT_BADGE).build();
 
         totalQtySpan = Components.span()
-                .text(LocalizationProvider.localize("Total Quantity: {0}", "bulk_picker.total_qty")
-                              .replace("{0}", "0"))
-                .styleName("bip__total-qty").build();
+                .text(format("Total Quantity: {0}", "bulk_picker.total_qty", 0))
+                .styleName(CssClasses.CLASS_BIP_TOTAL_QTY).build();
 
-        Div rightHeader = Components.div().add(rightTitleSpan, countBadge, totalQtySpan).styleName("bip__right-header").build();
+        Div rightHeader = Components.div().add(rightTitleSpan, countBadge, totalQtySpan).styleName(CssClasses.CLASS_BIP_RIGHT_HEADER).build();
 
-        selectedListDiv = Components.div().styleName("bip__selected-list").build();
+        selectedListDiv = Components.div().styleName(CssClasses.CLASS_BIP_SELECTED_LIST).build();
 
         renderSelectedEmptyState();
 
-        Div rightPanel = Components.div().add(rightHeader, selectedListDiv).styleName("bip__right").build();
+        Div rightPanel = Components.div().add(rightHeader, selectedListDiv).styleName(CssClasses.CLASS_BIP_RIGHT).build();
 
         //  Body split
-        Div divider = Components.div().styleName("bip__divider").build();
+        Div divider = Components.div().styleName(CssClasses.CLASS_BIP_DIVIDER).build();
 
-        Div body = Components.div().add(leftPanel, divider, rightPanel).styleName("bip").build();
+        Div body = Components.div().add(leftPanel, divider, rightPanel).styleName(CssClasses.CLASS_BIP).build();
 
         add(body);
 
         //  Footer
         cancelBtn = Components.button()
                 .text(LocalizationProvider.localize("Cancel", "bulk_picker.cancel_btn"))
-                .styleName("h-dialog__cancel-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
                 .link()
                 .withClickListener(e -> handleCancel())
                 .build();
 
         addItemsBtn = Components.button()
                 .text(LocalizationProvider.localize("Add Items", "bulk_picker.add_btn"))
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .primary()
                 .withClickListener(e -> handleConfirm())
                 .build();
@@ -629,9 +632,9 @@ public class BulkItemPickerDialog extends Dialog {
         nextBtn.setEnabled((long) (currentPage + 1) * pageSize < totalCount);
 
         String info = pagedCountProvider != null
-                      ? "Page " + (currentPage + 1) + " of " + totalPages
-                        + "  Â·  " + totalCount + " items"
-                      : "Page " + (currentPage + 1);
+                ? format("Page {0} of {1} ({2} items)", "bulk_picker.page_info",
+                        currentPage + 1, totalPages, totalCount)
+                : format("Page {0}", "bulk_picker.page_info_simple", currentPage + 1);
         pageInfoSpan.setText(info);
         paginationBar.setVisible(true);
     }
@@ -651,7 +654,7 @@ public class BulkItemPickerDialog extends Dialog {
         String text = rawQuery.isEmpty()
                       ? LocalizationProvider.localize("No items available", "bulk_picker.empty_items")
                       : LocalizationProvider.localize("No items match your search", "bulk_picker.no_results");
-        return Components.span().text(text).styleName("bip__empty").build();
+        return Components.span().text(text).styleName(CssClasses.CLASS_BIP_EMPTY).build();
     }
 
     private static boolean matchesFilter(BulkPickerItem item, String filter) {
@@ -664,29 +667,40 @@ public class BulkItemPickerDialog extends Dialog {
         boolean isSelected = selectedQty.containsKey(item.id());
 
         // Item name
-        Span nameSpan = Components.span().text(item.name()).styleName("bip__item-name").build();
-        if (isSelected) nameSpan.addClassName("bip__item-name--link");
+        Span nameSpan = Components.span().text(item.name()).styleName(CssClasses.CLASS_BIP_ITEM_NAME).build();
+        if (isSelected) nameSpan.addClassName(CssClasses.CLASS_BIP_ITEM_NAME_LINK);
 
+        String purchaseRate = UIUtils.formatMoney(java.math.BigDecimal.valueOf(item.purchaseRate()), "USD");
         Span metaSpan = Components.span()
-                .text("SKU: " + item.sku() + "  Purchase Rate: $" + String.format(Locale.ROOT, "%.2f", item.purchaseRate()))
-                .styleName("bip__item-meta")
+                .text(format("SKU: {0}  Purchase Rate: {1}",
+                        "bulk_picker.item_metadata", item.sku(), purchaseRate))
+                .styleName(CssClasses.CLASS_BIP_ITEM_META)
                 .build();
 
-        Div info = Components.div().add(nameSpan, metaSpan).styleName("bip__item-info").build();
+        Div info = Components.div().add(nameSpan, metaSpan).styleName(CssClasses.CLASS_BIP_ITEM_INFO).build();
 
         // Selection indicator
-        Div checkDiv = Components.div().styleName("bip__item-check").build();
+        Div checkDiv = Components.div().styleName(CssClasses.CLASS_BIP_ITEM_CHECK).build();
+        checkDiv.getElement().setAttribute("aria-hidden", "true");
         if (isSelected) {
-            checkDiv.addClassName("bip__item-check--checked");
+            checkDiv.addClassName(CssClasses.CLASS_BIP_ITEM_CHECK_CHECKED);
             checkDiv.add(LucideIcon.CHECK_CIRCLE.create());
         } else {
-            checkDiv.addClassName("bip__item-check--unchecked");
+            checkDiv.addClassName(CssClasses.CLASS_BIP_ITEM_CHECK_UNCHECKED);
             checkDiv.add(LucideIcon.CIRCLE.create());
         }
 
-        Div row = Components.div().add(info, checkDiv).styleName("bip__item").build();
-        if (isSelected) row.addClassName("bip__item--selected");
-        row.addClickListener(e -> toggleItem(item));
+        Div row = Components.div().add(info, checkDiv).styleName(CssClasses.CLASS_BIP_ITEM).build();
+        row.getElement().setAttribute("role", "checkbox");
+        row.getElement().setAttribute("tabindex", "0");
+        row.getElement().setAttribute("aria-label", format(
+                "{0}, SKU: {1}, Purchase rate: {2}", "bulk_picker.item_aria",
+                item.name(), item.sku(), purchaseRate));
+        row.getElement().setAttribute("aria-checked", Boolean.toString(isSelected));
+        if (isSelected) row.addClassName(CssClasses.CLASS_BIP_ITEM_SELECTED);
+        row.addClickListener(e -> toggleItem(item, row, nameSpan, checkDiv));
+        row.getElement().addEventListener("keydown", e -> toggleItem(item, row, nameSpan, checkDiv))
+                .setFilter("event.key === 'Enter' || event.key === ' '");
 
         return row;
     }
@@ -711,16 +725,20 @@ public class BulkItemPickerDialog extends Dialog {
         selectedListDiv.removeAll();
         var empty = Components.span()
                 .text(LocalizationProvider.localize("No items selected", "bulk_picker.selected_empty"))
-                .styleName("bip__empty").build();
+                .styleName(CssClasses.CLASS_BIP_EMPTY).build();
         selectedListDiv.add(empty);
         updateCounters();
     }
 
     private Div buildSelectedRow(BulkPickerItem item, int qty) {
-        var nameSpan = Components.span().text("[" + item.sku() + "] " + item.name()).styleName("bip__selected-name").build();
+        var nameSpan = Components.span().text(format(
+                "[{0}] {1}", "bulk_picker.selected_item", item.sku(), item.name()))
+                .styleName(CssClasses.CLASS_BIP_SELECTED_NAME).build();
 
         IntegerField qtyField = new IntegerField();
-        qtyField.addClassName("bip__qty-field");
+        qtyField.setAriaLabel(format("Quantity for {0}",
+                "bulk_picker.quantity_aria", item.name()));
+        qtyField.addClassName(CssClasses.CLASS_BIP_QTY_FIELD);
         qtyField.setStepButtonsVisible(true);
         qtyField.setMin(1);
         qtyField.setMax(9999);
@@ -732,7 +750,7 @@ public class BulkItemPickerDialog extends Dialog {
             updateCounters();
         });
 
-        var row = Components.div().add(nameSpan, qtyField).styleName("bip__selected-item").build();
+        var row = Components.div().add(nameSpan, qtyField).styleName(CssClasses.CLASS_BIP_SELECTED_ITEM).build();
         return row;
     }
 
@@ -740,13 +758,21 @@ public class BulkItemPickerDialog extends Dialog {
         int count = selectedQty.size();
         int total = selectedQty.values().stream().mapToInt(Integer::intValue).sum();
         countBadge.setText(String.valueOf(count));
-        String template = LocalizationProvider.localize("Total Quantity: {0}", "bulk_picker.total_qty");
-        totalQtySpan.setText(template.replace("{0}", String.valueOf(total)));
+        totalQtySpan.setText(format(
+                "Total Quantity: {0}", "bulk_picker.total_qty", total));
+    }
+
+    private static String format(String defaultText, String key, Object... args) {
+        String text = LocalizationProvider.localize(defaultText, key);
+        for (int i = 0; i < args.length; i++) {
+            text = text.replace("{" + i + "}", String.valueOf(args[i]));
+        }
+        return text;
     }
 
     //  Interaction handlers
 
-    private void toggleItem(BulkPickerItem item) {
+    private void toggleItem(BulkPickerItem item, Div row, Span nameSpan, Div checkDiv) {
         if (selectedQty.containsKey(item.id())) {
             selectedQty.remove(item.id());
             selectedItemsCache.remove(item.id()); // evict from cache on deselect
@@ -756,7 +782,14 @@ public class BulkItemPickerDialog extends Dialog {
             // it's no longer present in the current provider search results.
             selectedItemsCache.put(item.id(), item);
         }
-        refreshItemList();
+        boolean isSelected = selectedQty.containsKey(item.id());
+        row.getClassNames().set(CssClasses.CLASS_BIP_ITEM_SELECTED, isSelected);
+        nameSpan.getClassNames().set(CssClasses.CLASS_BIP_ITEM_NAME_LINK, isSelected);
+        row.getElement().setAttribute("aria-checked", Boolean.toString(isSelected));
+        checkDiv.removeAll();
+        checkDiv.getClassNames().set(CssClasses.CLASS_BIP_ITEM_CHECK_CHECKED, isSelected);
+        checkDiv.getClassNames().set(CssClasses.CLASS_BIP_ITEM_CHECK_UNCHECKED, !isSelected);
+        checkDiv.add(isSelected ? LucideIcon.CHECK_CIRCLE.create() : LucideIcon.CIRCLE.create());
         refreshSelectedList();
     }
 

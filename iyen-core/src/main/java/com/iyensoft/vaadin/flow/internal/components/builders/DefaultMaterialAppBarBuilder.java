@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.iyensoft.vaadin.flow.components.MaterialAppBar;
 import com.iyensoft.vaadin.flow.components.builders.MaterialAppBarBuilder;
 import com.vaadin.flow.component.Component;
 
@@ -8,7 +9,7 @@ public class DefaultMaterialAppBarBuilder extends AbstractMaterialAppBarConfigur
         implements MaterialAppBarBuilder {
 
     public DefaultMaterialAppBarBuilder(Component... components) {
-        super(new com.iyensoft.vaadin.flow.components.MaterialAppBar());
+        super(new MaterialAppBar());
         leading(components);
     }
 
@@ -18,7 +19,7 @@ public class DefaultMaterialAppBarBuilder extends AbstractMaterialAppBarConfigur
     }
 
     @Override
-    public com.iyensoft.vaadin.flow.components.MaterialAppBar build() {
+    public MaterialAppBar build() {
         applyPostProcessors();
         return getComponent();
     }

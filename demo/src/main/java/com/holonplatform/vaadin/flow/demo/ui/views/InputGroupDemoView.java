@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.InputGroup;
@@ -37,7 +38,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class InputGroupDemoView extends Div {
 
     public InputGroupDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("InputGroup");
 
@@ -185,7 +186,7 @@ public class InputGroupDemoView extends Div {
 
         var group = new InputGroup(searchField, goBtn);
         // CSS modifier class that stacks children vertically on very small screens
-        group.addClassName("input-group--responsive");
+        group.addClassName(CssClasses.CLASS_INPUT_GROUP_RESPONSIVE);
 
         var note = new Paragraph("Resize the window below the sm breakpoint to see the group stack vertically.");
 

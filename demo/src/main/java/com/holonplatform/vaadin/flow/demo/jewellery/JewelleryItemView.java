@@ -4,6 +4,7 @@ import com.holonplatform.vaadin.flow.components.chartjs.ChartJs;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsDataset;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartJsOptions;
 import com.holonplatform.vaadin.flow.components.chartjs.ChartType;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.HeroStrip;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -52,8 +53,10 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
                         .addItem("Data source", "Illustrative fixtures / no stock mutations"))
                 .tab("Valuation", JewelleryItemView::valuation)
                 .tab("Certificates", JewelleryItemView::certificates)
-                .detailFooter(p -> Components.layout().horizontal().width("100%").spacing()
+                .detailFooter(p -> Components.layout().horizontal()
+                        .styleName(CssClasses.CLASS_UI_WIDTH_FULL).spacing()
                         .addAndExpand(Components.layout().vertical()
+                                .styleName(CssClasses.CLASS_UI_WIDTH_FULL)
                                 .add(Components.span().text("Retail price").build(),
                                         Components.span().text(JewelleryInventoryView.money(p)).build()).build())
                         .add(Components.button().text("Price breakdown").primary()
@@ -64,7 +67,7 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
     }
 
     private static Component valuation(JewelleryPiece piece) {
-        return Components.layout().vertical().spacing().width("100%")
+        return Components.layout().vertical().spacing().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
                 .add(Responsive.statRow(
                         Components.highlight("Metal",
                                 UIUtils.formatMoneyWhole(piece.metalValue(), "EUR")).build(),
@@ -99,7 +102,7 @@ public final class JewelleryItemView extends EntityDetailView<JewelleryPiece> {
     }
 
     private static Component certificates(JewelleryPiece piece) {
-        return Components.layout().vertical().spacing().width("100%")
+        return Components.layout().vertical().spacing().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
                 .add(Components.highlight("Document status", "Sample only")
                                 .details(Components.span().text("No genuine hallmark or laboratory certificate is supplied.").build())
                                 .build(),

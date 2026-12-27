@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -32,7 +33,8 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.Scroller.ScrollDirection;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 
 public class TestScroller {
 
@@ -48,10 +50,10 @@ public class TestScroller {
 		builder = Components.scroller();
 		assertNotNull(builder);
 
-		builder = Components.scroller(new VerticalLayout());
+		builder = Components.scroller(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build());
 		assertNotNull(builder);
 
-		builder = Components.scroller(new VerticalLayout(), ScrollDirection.VERTICAL);
+		builder = Components.scroller(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build(), ScrollDirection.VERTICAL);
 		assertNotNull(builder);
 
 	}
@@ -59,7 +61,7 @@ public class TestScroller {
 	@Test
 	public void testContent() {
 
-		final VerticalLayout vl = new VerticalLayout();
+		final Layout vl = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		Scroller scroller = ScrollerBuilder.create().content(vl).build();
 		Component c = scroller.getContent();
@@ -81,7 +83,7 @@ public class TestScroller {
 	@Test
 	public void testDirection() {
 
-		final VerticalLayout vl = new VerticalLayout();
+		final Layout vl = LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).gap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM).padding().build();
 
 		Scroller scroller = ScrollerBuilder.create().content(vl).scrollDirection(ScrollDirection.VERTICAL).build();
 		assertNotNull(scroller);
@@ -141,21 +143,21 @@ public class TestScroller {
 	@Test
 	public void testStyles() {
 
-		Scroller scroller = ScrollerBuilder.create().styleName("test").build();
+		Scroller scroller = ScrollerBuilder.create().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(scroller);
 
-		assertTrue(scroller.getClassNames().contains("test"));
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		scroller = ScrollerBuilder.create().styleName("test1").styleName("test2").build();
-		assertTrue(scroller.getClassNames().contains("test1"));
-		assertTrue(scroller.getClassNames().contains("test2"));
+		scroller = ScrollerBuilder.create().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		scroller = ScrollerBuilder.create().styleNames("test").build();
-		assertTrue(scroller.getClassNames().contains("test"));
+		scroller = ScrollerBuilder.create().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		scroller = ScrollerBuilder.create().styleNames("test1", "test2").build();
-		assertTrue(scroller.getClassNames().contains("test1"));
-		assertTrue(scroller.getClassNames().contains("test2"));
+		scroller = ScrollerBuilder.create().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(scroller.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 

@@ -13,10 +13,20 @@ Chart.js integration module for Vaadin Flow.
 ## Example
 
 ```java
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
+
 @Route("chart")
-public class ChartView extends VerticalLayout {
+public class ChartView extends Layout {
 
   public ChartView() {
+    setDisplay(Display.FLEX);
+    setFlexDirection(FlexDirection.COLUMN);
+    setGap(Gap.MEDIUM);
+    addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
 var chart = ChartJs.builder()
     .type(ChartType.BAR)
     .xAxis(axis -> axis

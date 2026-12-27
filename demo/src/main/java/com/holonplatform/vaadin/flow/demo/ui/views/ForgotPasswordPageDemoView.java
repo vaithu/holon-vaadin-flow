@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -20,7 +21,7 @@ import com.vaadin.flow.router.Route;
 public class ForgotPasswordPageDemoView extends Div {
 
     public ForgotPasswordPageDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Forgot Password");
         Paragraph description = new Paragraph(
@@ -28,7 +29,7 @@ public class ForgotPasswordPageDemoView extends Div {
                         + "sends no email itself — wire its events to your own security layer.");
 
         Div examples = new Div();
-        examples.addClassName("demo-examples");
+        examples.addClassName(CssClasses.CLASS_DEMO_EXAMPLES);
         examples.add(fullExample(), minimalExample());
 
         add(title, description, examples);
@@ -36,7 +37,7 @@ public class ForgotPasswordPageDemoView extends Div {
 
     private DemoExample fullExample() {
         ForgotPasswordPage reset = Components.forgotPasswordPage()
-                .styleName("iyen-reset--boxed")
+                .styleName(CssClasses.CLASS_IYEN_RESET_BOXED)
                 .withResetPasswordListener(e -> notify("Reset link requested for: " + e.getEmail()))
                 .withBackToSignInListener(e -> notify("Back to sign in clicked"))
                 .build();
@@ -54,7 +55,7 @@ public class ForgotPasswordPageDemoView extends Div {
 
     private DemoExample minimalExample() {
         ForgotPasswordPage reset = Components.forgotPasswordPage()
-                .styleName("iyen-reset--boxed")
+                .styleName(CssClasses.CLASS_IYEN_RESET_BOXED)
                 .signIn(false)
                 .branding(false)
                 .heading("Forgot your password?")

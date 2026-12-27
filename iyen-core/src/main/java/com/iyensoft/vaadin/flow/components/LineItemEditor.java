@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -339,7 +340,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
     private IntegerField bulkAddCountField;
 
     // ── Generic catalog/bulk-content picker dialog (opt-in) ──────────────────
-    private String pickerButtonText = "Pick Items";
+    private String pickerButtonText = LocalizationProvider.localize("Pick Items", "line_item_editor.picker_btn");
     @SuppressWarnings("rawtypes")
     private List pickerCatalog;
     @SuppressWarnings("rawtypes")
@@ -364,28 +365,28 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         ObjectUtils.argumentNotNull(itemType, "Item type must be not null");
         this.itemType = itemType;
 
-        getContent().addClassName("line-item-editor");
+        getContent().addClassName(CssClasses.CLASS_LINE_ITEM_EDITOR);
 
-        this.countBadge = Components.span().styleName("ile-count-badge").build();
+        this.countBadge = Components.span().styleName(CssClasses.CLASS_ILE_COUNT_BADGE).build();
         // aria-live region: screen readers announce item count changes without needing focus
         countBadge.getElement().setAttribute("aria-live", "polite");
         this.titleSpan = Components.span()
                 .text(resolveText(LocalizationProvider.localize("Items", "line_item_editor.title")))
-                .styleName("ile-title").build();
-        Div titleGroup = Components.div().add(titleSpan, countBadge).styleName("ile-title-group").build();
+                .styleName(CssClasses.CLASS_ILE_TITLE).build();
+        Div titleGroup = Components.div().add(titleSpan, countBadge).styleName(CssClasses.CLASS_ILE_TITLE_GROUP).build();
 
         String addItemText = LocalizationProvider.localize("Add item", "line_item_editor.add_item_btn");
         this.addText = addItemText;
         this.addBtn = Components.button().text(addItemText).icon(LucideIcon.PLUS).tertiary()
                 .withClickListener(e -> addRows(requestedRows())).build();
         addBtn.addThemeVariants(ButtonVariant.SMALL);
-        this.toolbarActions = Components.div().add(addBtn).styleName("ile-toolbar-actions").build();
+        this.toolbarActions = Components.div().add(addBtn).styleName(CssClasses.CLASS_ILE_TOOLBAR_ACTIONS).build();
 
-        Div toolbar = Components.div().add(titleGroup, toolbarActions).styleName("ile-toolbar").build();
+        Div toolbar = Components.div().add(titleGroup, toolbarActions).styleName(CssClasses.CLASS_ILE_TOOLBAR).build();
 
         this.grid = buildGrid();
-        this.keysHint = Components.span().styleName("ile-keys-hint").build();
-        this.gridWrapper = Components.div().add(grid, keysHint).styleName("ile-table").build();
+        this.keysHint = Components.span().styleName(CssClasses.CLASS_ILE_KEYS_HINT).build();
+        this.gridWrapper = Components.div().add(grid, keysHint).styleName(CssClasses.CLASS_ILE_TABLE).build();
 
         this.emptyAddBtn = Components.button().text(addItemText).icon(LucideIcon.PLUS).primary()
                 .withClickListener(e -> addRow()).build();
@@ -395,13 +396,13 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 .description(LocalizationProvider.localize("Add an item to get started.",
                         "line_item_editor.empty_description"))
                 .action(emptyAddBtn)
+                .hidden()
                 .build();
-        emptyState.setVisible(false);
 
         // Responsive mobile FormLayout fallback: shown below the 640px breakpoint whenever no
         // setMobileCard(...) summary/edit-sheet view has been configured (see line-item-editor.css),
         // so the editor is always usable on small screens without requiring extra per-domain wiring.
-        this.mobileFormsContainer = Components.div().styleName("ile-mobile-forms").build();
+        this.mobileFormsContainer = Components.div().styleName(CssClasses.CLASS_ILE_MOBILE_FORMS).build();
 
         getContent().add(toolbar, gridWrapper, mobileFormsContainer, emptyState);
 
@@ -466,9 +467,9 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 .setHeader(column.header).setKey(column.key).setFlexGrow(column.flexGrow)
                 : grid.addColumn(new ComponentRenderer<>(row -> {
             Component cell = column.renderer.apply(row);
-            cell.getElement().getClassList().add("ile-cell");
+            cell.getElement().getClassList().add(CssClasses.CLASS_ILE_CELL);
             if (newlyAddedRows.contains(row)) {
-                cell.getElement().getClassList().add("ile-cell-new");
+                cell.getElement().getClassList().add(CssClasses.CLASS_ILE_CELL_NEW);
             }
             cell.getElement().setAttribute("data-ile-col", column.key);
             cell.getElement().setAttribute("data-ile-row", String.valueOf(rowIndexes.getOrDefault(row, -1)));
@@ -496,13 +497,13 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         }
         // A template button: one renderer for every row instead of a server Button per row.
         deleteColumn = grid.addColumn(Components.<T>litRenderer()
-                .vaadinButton(b -> b.className("ile-delete-btn").theme("tertiary error small icon")
+                .vaadinButton(b -> b.className(CssClasses.CLASS_ILE_DELETE_BTN).theme("tertiary error small icon")
                         .attribute("aria-label", "${item.removeLabel}").onClick("remove")
                         .icon(i -> i.src(LucideIcon.X.path())))
                 .withProperty("removeLabel", row -> LocalizationProvider.localize("Remove item",
                         "line_item_editor.delete_row_aria"))
                 .withFunction("remove", (row, ignored) -> removeRow(row))
-                .build()).setWidth("48px").setFlexGrow(0).setKey("__delete");
+                .build()).setWidth("var(--app-line-item-control-column-width)").setFlexGrow(0).setKey("__delete");
     }
 
     /**
@@ -562,7 +563,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 deleteSelectedBtn = Components.button().icon(LucideIcon.TRASH).error().tertiary()
                         .withClickListener(e -> deleteSelected()).build();
                 deleteSelectedBtn.addThemeVariants(ButtonVariant.SMALL);
-                deleteSelectedBtn.addClassName("ile-delete-selected-btn");
+                deleteSelectedBtn.addClassName(CssClasses.CLASS_ILE_DELETE_SELECTED_BTN);
                 toolbarActions.addComponentAsFirst(deleteSelectedBtn);
             }
             if (readOnly) {
@@ -667,7 +668,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         });
         selectColumn = grid.addColumn(new ComponentRenderer<>(row -> {
             Checkbox box = new Checkbox(selectedRows.contains(row));
-            box.addClassName("ile-select");
+            box.addClassName(CssClasses.CLASS_ILE_SELECT);
             box.setAriaLabel(LocalizationProvider.localize("Select item", "line_item_editor.select_aria"));
             box.addValueChangeListener(e -> {
                 if (e.isFromClient()) {
@@ -680,7 +681,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 }
             });
             return box;
-        })).setHeader(selectAllBox).setWidth("48px").setFlexGrow(0).setKey("__select");
+        })).setHeader(selectAllBox).setWidth("var(--app-line-item-control-column-width)").setFlexGrow(0).setKey("__select");
     }
 
     private void updateSelectionState() {
@@ -719,7 +720,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
     public void setFooter(Function<List<T>, TotalsCard> footer) {
         this.footerFunction = footer;
         if (footer != null && footerWrapper == null) {
-            footerWrapper = Components.div().styleName("ile-footer-wrapper").build();
+            footerWrapper = Components.div().styleName(CssClasses.CLASS_ILE_FOOTER_WRAPPER).build();
             getContent().add(footerWrapper);
         }
         updateFooter();
@@ -937,13 +938,13 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         this.mobileCardSubtitle = subtitle;
         this.mobileCardValue = value;
         if (cardsContainer == null) {
-            cardsContainer = Components.div().styleName("ile-cards").build();
+            cardsContainer = Components.div().styleName(CssClasses.CLASS_ILE_CARDS).build();
             // Directly after the table, so the cards sit where the rows do (above any footer).
             getContent().addComponentAtIndex(getContent().indexOf(gridWrapper) + 1, cardsContainer);
             // Only switch the mobile breakpoint from "scrollable table" to "card list" (see
             // line-item-editor.css) once a card fallback actually exists — otherwise consumers
             // that never call setMobileCard(...) would end up with nothing visible on mobile.
-            getContent().addClassName("ile-has-mobile-cards");
+            getContent().addClassName(CssClasses.CLASS_ILE_HAS_MOBILE_CARDS);
         }
         if (mobileEverActive) {
             refreshCards();
@@ -1029,7 +1030,8 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
      */
     public <S> void setItemPicker(String buttonText, List<S> catalog, Function<S, String> primaryLabel,
             Function<S, String> secondaryLabel, BiFunction<S, Integer, T> rowMapper) {
-        this.pickerButtonText = (buttonText != null) ? buttonText : "Pick Items";
+        this.pickerButtonText = (buttonText != null) ? buttonText
+                : LocalizationProvider.localize("Pick Items", "line_item_editor.picker_btn");
         this.pickerCatalog = catalog;
         this.pickerPrimaryLabel = primaryLabel;
         this.pickerSecondaryLabel = secondaryLabel;
@@ -1074,7 +1076,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         var g = new Grid<>(itemType, false);
         g.setAllRowsVisible(true);
         g.addThemeVariants(GridVariant.NO_BORDER, GridVariant.NO_ROW_BORDERS);
-        g.addClassName("ile-grid");
+        g.addClassName(CssClasses.CLASS_ILE_GRID);
         // Row highlighting for newly added rows is applied directly on each rendered cell
         // component (see addColumn(...)'s ComponentRenderer, class "ile-cell-new") rather than
         // via Grid#setPartNameGenerator(...): the generator only marks the shadow-DOM cell parts,
@@ -1095,13 +1097,13 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         // columns stay visible to Flow (it sends no cell data for an invisible column) and are hidden by the
         // column's own "hidden" property.
         Span show = new Span(LocalizationProvider.localize("Show Details", "line_item_editor.show_details"));
-        show.addClassName("ile-details-toggle__show");
+        show.addClassName(CssClasses.CLASS_ILE_DETAILS_TOGGLE_SHOW);
         Span hide = new Span(LocalizationProvider.localize("Hide Details", "line_item_editor.hide_details"));
-        hide.addClassName("ile-details-toggle__hide");
+        hide.addClassName(CssClasses.CLASS_ILE_DETAILS_TOGGLE_HIDE);
         hide.getElement().setAttribute("hidden", true);
         // No server click listener (see ClientButton): the click costs no round trip.
         toggleDetailsBtn = new ClientButton(show, hide);
-        toggleDetailsBtn.addClassName("ile-details-toggle");
+        toggleDetailsBtn.addClassName(CssClasses.CLASS_ILE_DETAILS_TOGGLE);
         toggleDetailsBtn.getThemeNames().addAll(List.of("tertiary", "small"));
         toggleDetailsBtn.getElement().setAttribute("aria-pressed", "false");
         toolbarActions.add(toggleDetailsBtn);
@@ -1567,25 +1569,25 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
 
     private Div buildCard(T row) {
         String titleText = cardTitle(row);
-        Span titleSpan = Components.span().text(titleText).styleName("ile-card-title").build();
+        Span titleSpan = Components.span().text(titleText).styleName(CssClasses.CLASS_ILE_CARD_TITLE).build();
         Span subtitleSpan = Components.span()
                 .text(mobileCardSubtitle != null ? mobileCardSubtitle.apply(row) : "")
-                .styleName("ile-card-subtitle").build();
+                .styleName(CssClasses.CLASS_ILE_CARD_SUBTITLE).build();
         Span valueSpan = Components.span()
                 .text(mobileCardValue != null ? mobileCardValue.apply(row) : "")
-                .styleName("ile-card-value").build();
+                .styleName(CssClasses.CLASS_ILE_CARD_VALUE).build();
 
-        Div left = Components.div().add(titleSpan, subtitleSpan).styleName("ile-card-left").build();
+        Div left = Components.div().add(titleSpan, subtitleSpan).styleName(CssClasses.CLASS_ILE_CARD_LEFT).build();
         // valueSpan is a direct flex child of .ile-card: the old ".ile-card-right"
         // wrapper only contributed "flex-shrink: 0", which now lives on
         // .ile-card-value itself. buildCard() runs once per row, so that wrapper cost
         // one Component, one state node and one DOM node on every card.
-        Div card = Components.div().add(left, valueSpan).styleName("ile-card").build();
+        Div card = Components.div().add(left, valueSpan).styleName(CssClasses.CLASS_ILE_CARD).build();
         if (newlyAddedRows.contains(row)) {
-            card.addClassName("ile-card-new");
+            card.addClassName(CssClasses.CLASS_ILE_CARD_NEW);
         }
         if (selectedRows.contains(row)) {
-            card.addClassName("ile-card-selected");
+            card.addClassName(CssClasses.CLASS_ILE_CARD_SELECTED);
         }
         if (readOnly) {
             return card;
@@ -1628,9 +1630,12 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         Button deleteBtn = Components.button()
                 .text(LocalizationProvider.localize("Delete Row", "line_item_editor.mobile_delete_btn"))
                 .error().tertiary()
-                .withClickListener(e -> removeRow(row)).build();
+                .withClickListener(e -> {
+                    removeRow(row);
+                    sheet.close();
+                }).build();
 
-        Div body = Components.div().add(form, deleteBtn).styleName("ile-sheet-body").build();
+        Div body = Components.div().add(form, deleteBtn).styleName(CssClasses.CLASS_ILE_SHEET_BODY).build();
         sheetRow = row;
         sheetForm = form;
         sheet = Sheet.builder(Sheet.Side.BOTTOM)
@@ -1645,7 +1650,6 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                     refreshAll();
                 })
                 .build();
-        deleteBtn.addClickListener(e -> sheet.close());
         sheet.open();
     }
 
@@ -1663,8 +1667,8 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
             } else {
                 // A computed (read-only) cell: show it as a labelled value row.
                 form.add(Components.div()
-                        .add(Components.span().text(column.header).styleName("ile-sheet-value-label").build(), field)
-                        .styleName("ile-sheet-value").build());
+                        .add(Components.span().text(column.header).styleName(CssClasses.CLASS_ILE_SHEET_VALUE_LABEL).build(), field)
+                        .styleName(CssClasses.CLASS_ILE_SHEET_VALUE).build());
             }
         }
     }
@@ -1716,7 +1720,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         }
         var form = new FormLayout(fields.toArray(new Component[0]));
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1));
-        form.addClassName("ile-mobile-form-fields");
+        form.addClassName(CssClasses.CLASS_ILE_MOBILE_FORM_FIELDS);
 
         Button deleteBtn = Components.button()
                 .text(LocalizationProvider.localize("Remove", "line_item_editor.mobile_form_remove_btn"))
@@ -1725,11 +1729,11 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         deleteBtn.addThemeVariants(ButtonVariant.SMALL);
 
         deleteBtn.setVisible(!readOnly);
-        Div rowForm = Components.div().add(form, deleteBtn).styleName("ile-mobile-form-row").build();
+        Div rowForm = Components.div().add(form, deleteBtn).styleName(CssClasses.CLASS_ILE_MOBILE_FORM_ROW).build();
         if (selecting()) {
             Checkbox box = new Checkbox(LocalizationProvider.localize("Select", "line_item_editor.select_label"),
                     selectedRows.contains(row));
-            box.addClassName("ile-select");
+            box.addClassName(CssClasses.CLASS_ILE_SELECT);
             box.addValueChangeListener(e -> {
                 if (e.isFromClient()) {
                     select(row, Boolean.TRUE.equals(e.getValue()));
@@ -1738,7 +1742,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
             rowForm.addComponentAsFirst(box);
         }
         if (newlyAddedRows.contains(row)) {
-            rowForm.addClassName("ile-mobile-form-row-new");
+            rowForm.addClassName(CssClasses.CLASS_ILE_MOBILE_FORM_ROW_NEW);
         }
         return rowForm;
     }
@@ -1747,7 +1751,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
 
     private void addBulkAddControls() {
         bulkAddCountField = new IntegerField();
-        bulkAddCountField.addClassName("ile-row-count-field");
+        bulkAddCountField.addClassName(CssClasses.CLASS_ILE_ROW_COUNT_FIELD);
         bulkAddCountField.setValue(1);
         bulkAddCountField.setMin(1);
         bulkAddCountField.setMax(50);
@@ -1776,7 +1780,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
     private void openItemPickerDialog() {
         var dialog = new Dialog();
         dialog.setHeaderTitle(pickerButtonText);
-        dialog.setWidth("900px");
+        dialog.addClassName(CssClasses.CLASS_LINE_ITEM_EDITOR_DIALOG);
         dialog.setCloseOnOutsideClick(true);
 
         var selection = new LinkedHashMap<Object, Integer>();
@@ -1784,7 +1788,8 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         var renderRef = new Runnable[1];
 
         var searchField = new TextField();
-        searchField.setWidthFull();
+        com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require(searchField, "utilities.css");
+        searchField.addClassName(CssClasses.CLASS_UI_WIDTH_FULL);
         searchField.setPlaceholder(
                 LocalizationProvider.localize("Type to search…", "line_item_editor.picker_search_placeholder"));
         searchField.setAriaLabel(LocalizationProvider.localize("Search catalog", "line_item_editor.picker_search_aria"));
@@ -1792,27 +1797,27 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
         searchField.setValueChangeMode(ValueChangeMode.LAZY);
         searchField.setValueChangeTimeout(300);
 
-        Div searchWrapper = Components.div().add(searchField).styleName("ile-bulk-search-wrapper").build();
-        Div itemList = Components.div().styleName("ile-bulk-item-list").build();
+        Div searchWrapper = Components.div().add(searchField).styleName(CssClasses.CLASS_ILE_BULK_SEARCH_WRAPPER).build();
+        Div itemList = Components.div().styleName(CssClasses.CLASS_ILE_BULK_ITEM_LIST).build();
         itemList.getElement().setAttribute("role", "listbox");
-        Div leftPanel = Components.div().add(searchWrapper, itemList).styleName("ile-bulk-left").build();
+        Div leftPanel = Components.div().add(searchWrapper, itemList).styleName(CssClasses.CLASS_ILE_BULK_LEFT).build();
 
         Span selectedTitle = Components.span()
                 .text(LocalizationProvider.localize("Selected Items", "line_item_editor.picker_selected_title"))
-                .styleName("ile-bulk-selected-title").build();
-        Span countBadge = Components.span().text("0").styleName("ile-bulk-count-badge").build();
+                .styleName(CssClasses.CLASS_ILE_BULK_SELECTED_TITLE).build();
+        Span countBadge = Components.span().text("0").styleName(CssClasses.CLASS_ILE_BULK_COUNT_BADGE).build();
         Span totalQtyLabel = Components.span()
                 .text(LocalizationProvider.localize("Total Quantity: {0}", "line_item_editor.picker_total_qty", 0)
                         .replace("{0}", "0"))
-                .styleName("ile-bulk-total-qty").build();
+                .styleName(CssClasses.CLASS_ILE_BULK_TOTAL_QTY).build();
         totalQtyLabel.getElement().setAttribute("aria-live", "polite");
 
         Div rightHeader = Components.div().add(selectedTitle, countBadge, totalQtyLabel)
-                .styleName("ile-bulk-right-header").build();
-        Div selectedList = Components.div().styleName("ile-bulk-selected-list").build();
-        Div rightPanel = Components.div().add(rightHeader, selectedList).styleName("ile-bulk-right").build();
+                .styleName(CssClasses.CLASS_ILE_BULK_RIGHT_HEADER).build();
+        Div selectedList = Components.div().styleName(CssClasses.CLASS_ILE_BULK_SELECTED_LIST).build();
+        Div rightPanel = Components.div().add(rightHeader, selectedList).styleName(CssClasses.CLASS_ILE_BULK_RIGHT).build();
 
-        Div split = Components.div().add(leftPanel, rightPanel).styleName("ile-bulk-split").build();
+        Div split = Components.div().add(leftPanel, rightPanel).styleName(CssClasses.CLASS_ILE_BULK_SPLIT).build();
         dialog.add(split);
 
         renderRef[0] = () -> {
@@ -1828,17 +1833,17 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                         String primary = String.valueOf(pickerPrimaryLabel.apply(s));
 
                         Span nameSpan = Components.span().text(primary)
-                                .styleName("ile-bulk-item-name").build();
-                        Div textCol = Components.div().add(nameSpan).styleName("ile-bulk-item-text").build();
+                                .styleName(CssClasses.CLASS_ILE_BULK_ITEM_NAME).build();
+                        Div textCol = Components.div().add(nameSpan).styleName(CssClasses.CLASS_ILE_BULK_ITEM_TEXT).build();
                         if (pickerSecondaryLabel != null) {
                             textCol.add(Components.span().text(String.valueOf(pickerSecondaryLabel.apply(s)))
-                                    .styleName("ile-bulk-item-meta").build());
+                                    .styleName(CssClasses.CLASS_ILE_BULK_ITEM_META).build());
                         }
-                        Div itemRow = Components.div().add(textCol).styleName("ile-bulk-item-row").build();
+                        Div itemRow = Components.div().add(textCol).styleName(CssClasses.CLASS_ILE_BULK_ITEM_ROW).build();
                         if (sel) {
-                            itemRow.addClassName("ile-bulk-item-row--selected");
+                            itemRow.addClassName(CssClasses.CLASS_ILE_BULK_ITEM_ROW_SELECTED);
                             var check = LucideIcon.CHECK_CIRCLE.create();
-                            check.addClassName("ile-bulk-item-check");
+                            check.addClassName(CssClasses.CLASS_ILE_BULK_ITEM_CHECK);
                             check.getElement().setAttribute("aria-hidden", "true");
                             itemRow.add(check);
                         }
@@ -1859,17 +1864,17 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
             selection.forEach((s, qty) -> {
                 int[] qHolder = {qty};
                 Span nameLabel = Components.span().text(String.valueOf(pickerPrimaryLabel.apply(s)))
-                        .styleName("ile-bulk-selected-name").build();
+                        .styleName(CssClasses.CLASS_ILE_BULK_SELECTED_NAME).build();
 
                 Button minusBtn = Components.button().icon(LucideIcon.MINUS).tertiary()
-                        .styleName("ile-bulk-qty-btn")
+                        .styleName(CssClasses.CLASS_ILE_BULK_QTY_BTN)
                         .ariaLabel("Decrease quantity", "line_item_editor.picker_decrease_qty_aria")
                         .build();
                 minusBtn.addThemeVariants(ButtonVariant.SMALL);
-                Span qtySpan = Components.span().text(String.valueOf(qHolder[0])).styleName("ile-bulk-qty-value")
+                Span qtySpan = Components.span().text(String.valueOf(qHolder[0])).styleName(CssClasses.CLASS_ILE_BULK_QTY_VALUE)
                         .build();
                 Button plusBtn = Components.button().icon(LucideIcon.PLUS).tertiary()
-                        .styleName("ile-bulk-qty-btn")
+                        .styleName(CssClasses.CLASS_ILE_BULK_QTY_BTN)
                         .ariaLabel("Increase quantity", "line_item_editor.picker_increase_qty_aria")
                         .build();
                 plusBtn.addThemeVariants(ButtonVariant.SMALL);
@@ -1892,9 +1897,9 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                     syncPickerTotals(selection, countBadge, totalQtyLabel);
                 });
 
-                Div stepper = Components.div().add(minusBtn, qtySpan, plusBtn).styleName("ile-bulk-qty-stepper")
+                Div stepper = Components.div().add(minusBtn, qtySpan, plusBtn).styleName(CssClasses.CLASS_ILE_BULK_QTY_STEPPER)
                         .build();
-                Div selectedRow = Components.div().add(nameLabel, stepper).styleName("ile-bulk-selected-row").build();
+                Div selectedRow = Components.div().add(nameLabel, stepper).styleName(CssClasses.CLASS_ILE_BULK_SELECTED_ROW).build();
                 selectedList.add(selectedRow);
             });
 
@@ -1913,8 +1918,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
                 .tertiary().withClickListener(e -> dialog.close()).build();
         var confirmBtn = Components.button()
                 .text(LocalizationProvider.localize("Add Items", "line_item_editor.picker_add_btn"))
-                .icon(LucideIcon.PLUS).primary().build();
-        confirmBtn.addClickListener(e -> {
+                .icon(LucideIcon.PLUS).primary().onClick(e -> {
             if (selection.isEmpty()) {
                 return;
             }
@@ -1927,7 +1931,7 @@ public class LineItemEditor<T> extends Composite<Div> implements HasComponent, H
             });
             refreshAll();
             dialog.close();
-        });
+        }).build();
 
         dialog.getFooter().add(cancelBtn, confirmBtn);
         dialog.open();

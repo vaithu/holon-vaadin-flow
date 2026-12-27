@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -33,7 +34,7 @@ public class ResponsiveLayoutsDemoView extends Div {
     };
 
     public ResponsiveLayoutsDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var examples = Responsive.flex().column().gapL().build();
         for (var c : ResponsiveLayoutCases.ALL) {
@@ -49,19 +50,21 @@ public class ResponsiveLayoutsDemoView extends Div {
 
     private static Component frames(ResponsiveLayoutCases.Case c) {
         var wrapper = new Div();
-        wrapper.addClassName("rl-frames");
+        wrapper.addClassName(CssClasses.CLASS_RL_FRAMES);
         wrapper.add(new Paragraph(c.description()));
         var row = new Div();
-        row.addClassName("rl-frame-row");
+        row.addClassNames(CssClasses.CLASS_FLEX, CssClasses.CLASS_GAP_M, CssClasses.CLASS_ITEMS_START,
+                CssClasses.CLASS_OVERFLOW_X_AUTO);
         for (var device : DEVICES) {
             var frame = new IFrame("responsive-layouts-preview?case=" + c.id());
             frame.setWidth(device.width() + "px");
             frame.setHeight("460px");
-            frame.addClassName("rl-frame");
+            frame.addClassName(CssClasses.CLASS_RL_FRAME);
             var label = new Span(device.label());
-            label.addClassName("rl-frame-label");
+            label.addClassName(CssClasses.CLASS_RL_FRAME_LABEL);
             var cell = new Div(label, frame);
-            cell.addClassName("rl-frame-cell");
+            cell.addClassNames(CssClasses.CLASS_FLEX, CssClasses.CLASS_FLEX_COL, CssClasses.CLASS_GAP_XS,
+                    CssClasses.CLASS_FLEX_NONE);
             row.add(cell);
         }
         wrapper.add(row);

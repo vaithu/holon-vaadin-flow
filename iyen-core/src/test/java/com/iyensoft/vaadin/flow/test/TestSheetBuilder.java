@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.SheetBuilder;
 import com.iyensoft.vaadin.flow.components.Sheet;
 import com.vaadin.flow.component.html.Div;
@@ -199,9 +200,9 @@ class TestSheetBuilder {
     @Test
     void styleName_addsClass() {
         Sheet sheet = SheetBuilder.create()
-                .styleName("custom-sheet")
+                .styleName(CssClasses.CLASS_CUSTOM_SHEET)
                 .build();
-        assertTrue(sheet.getClassNames().contains("custom-sheet"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_CUSTOM_SHEET));
     }
 
     // =========================================================================
@@ -220,10 +221,10 @@ class TestSheetBuilder {
                 .backButton(false)
                 .onClose(() -> {})
                 .id("settings-sheet")
-                .styleName("settings")
+                .styleName(CssClasses.CLASS_SETTINGS)
                 .build();
         assertNotNull(sheet);
         assertEquals("settings-sheet", sheet.getId().orElse(null));
-        assertTrue(sheet.getClassNames().contains("settings"));
+        assertTrue(sheet.getClassNames().contains(CssClasses.CLASS_SETTINGS));
     }
 }

@@ -1,11 +1,11 @@
 package com.iyensoft.vaadin.flow.test;
 
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.iyensoft.vaadin.flow.components.builders.LazyTabsBuilder;
 import com.iyensoft.vaadin.flow.components.DetailSyncAware;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.tabs.Tabs;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Updated for the current API where:
  * <ul>
- *   <li>{@code build()} returns the {@link Tabs} component (not a {@code VerticalLayout}).</li>
+ *   <li>{@code build()} returns the {@link Tabs} component (not a {@code Layout}).</li>
  *   <li>The content container is no longer auto-created — callers must wire one via
  *       {@link LazyTabsBuilder#withContainer(Div)} for content to render.</li>
  *   <li>{@link LazyTabsBuilder#buildHorizontal()} produces a side-by-side
- *       {@link HorizontalLayout} of {@code Tabs} + content container.</li>
+ *       horizontal {@link Layout} of {@code Tabs} + content container.</li>
  * </ul>
  */
 class TestLazyTabsBuilder {
@@ -162,7 +162,7 @@ class TestLazyTabsBuilder {
         sync(contentContainer, "customer-1");
         builder.selectedIndex(0);
 
-        assertTrue(contentContainer.getClassNames().contains("d-body"));
+        assertTrue(contentContainer.getClassNames().contains(CssClasses.CLASS_D_BODY));
         assertEquals(1, contentContainer.getChildren().count());
         assertSame(child, contentContainer.getChildren().findFirst().orElseThrow());
         assertSame(contentContainer, child.getParent().orElseThrow());

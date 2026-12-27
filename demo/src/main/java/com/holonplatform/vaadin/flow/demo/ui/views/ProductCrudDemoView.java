@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanPropertyInputForm;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ListingBundle;
@@ -17,7 +18,7 @@ import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.data.renderer.NumberRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -101,14 +102,14 @@ public class ProductCrudDemoView extends Div {
     public ProductCrudDemoView(ProductService productService) {
         this.productService = productService;
 
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         // ── Page header ───────────────────────────────────────────────────────
         var heading  = new H1("Product Catalogue");
         var subTitle = new Paragraph(
                 "Full CRUD backed by Spring Data JPA + Hibernate + H2 in-memory database. " +
                 "All data survives page navigation and is reset on application restart.");
-        heading.addClassName("app-page-header");
+        heading.addClassName(CssClasses.CLASS_APP_PAGE_HEADER);
 
         var addButton = Components.button()
                 .text("Add product")
@@ -116,9 +117,9 @@ public class ProductCrudDemoView extends Div {
                 .primary()
                 .onClick(e -> openForm(null))
                 .build();
-        var headerRow = new HorizontalLayout(heading, addButton);
+        var headerRow = LayoutBuilder.create(heading, addButton).horizontal().spacing().build();
         headerRow.setWidthFull();
-        headerRow.setFlexGrow(1, heading);
+        headerRow.setFlexGrow(heading);
 
         // ── Info banner ───────────────────────────────────────────────────────
         var infoAlert = Alert.builder(Alert.Variant.INFO)
@@ -133,7 +134,7 @@ public class ProductCrudDemoView extends Div {
         var bundle = buildBundle();
 
         var content = new Div();
-        content.addClassName("listing-page");
+        content.addClassName(CssClasses.CLASS_LISTING_PAGE);
         content.add(headerRow, subTitle, infoAlert, bundle);
         add(content);
     }

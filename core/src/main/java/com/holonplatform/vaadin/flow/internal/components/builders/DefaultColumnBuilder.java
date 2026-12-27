@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.ColumnBuilder;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.internal.components.DefaultXPanel;
@@ -50,14 +51,14 @@ public class DefaultColumnBuilder implements ColumnBuilder {
 
     @Override
     public ColumnBuilder span(int span) {
-        columnDiv.addClassName("col-span-" + span);
+        columnDiv.addClassName(CssClasses.CLASS_COL_SPAN + span);
         return this;
     }
 
     /** Equal-division: N items per row → span = 12 / itemsPerRow. */
     @Override
     public ColumnBuilder at(ViewMode mode, int itemsPerRow) {
-        columnDiv.addClassName(mode.toCssClass("col-span-" + (12 / itemsPerRow)));
+        columnDiv.addClassName(mode.toCssClass(CssClasses.CLASS_COL_SPAN + (12 / itemsPerRow)));
         return this;
     }
 

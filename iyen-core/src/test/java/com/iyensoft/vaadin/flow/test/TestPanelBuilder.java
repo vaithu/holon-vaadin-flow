@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Empty;
 import com.iyensoft.vaadin.flow.components.Footer;
@@ -41,17 +42,17 @@ class TestPanelBuilder {
         Panel panel = PanelBuilder.create().build();
 
         assertNotNull(panel);
-        assertTrue(panel.getClassNames().contains("iyen-panel"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_IYEN_PANEL));
         assertEquals("group", panel.getElement().getAttribute("role"));
     }
 
     @Test
     void styleName_addsClassName() {
         Panel panel = PanelBuilder.create()
-                .styleName("my-panel")
+                .styleName(CssClasses.CLASS_MY_PANEL)
                 .build();
 
-        assertTrue(panel.getClassNames().contains("my-panel"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_MY_PANEL));
     }
 
     @Test
@@ -61,13 +62,13 @@ class TestPanelBuilder {
                 .build();
 
         assertEquals(PanelVariant.Background.PRIMARY, panel.getBackground());
-        assertTrue(panel.getClassNames().contains("iyen-panel--bg-primary"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_IYEN_PANEL_BG_PRIMARY));
 
         PanelConfigurator.configure(panel).background(PanelVariant.Background.SUCCESS_SOFT);
 
         assertEquals(PanelVariant.Background.SUCCESS_SOFT, panel.getBackground());
-        assertFalse(panel.getClassNames().contains("iyen-panel--bg-primary"));
-        assertTrue(panel.getClassNames().contains("iyen-panel--bg-success-soft"));
+        assertFalse(panel.getClassNames().contains(CssClasses.CLASS_IYEN_PANEL_BG_PRIMARY));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_IYEN_PANEL_BG_SUCCESS_SOFT));
     }
 
     @Test
@@ -81,7 +82,7 @@ class TestPanelBuilder {
         footer.setLegal(new Span("Legal"));
 
         Panel panel = PanelBuilder.create()
-                .styleName("card-panel")
+                .styleName(CssClasses.CLASS_CARD_PANEL)
                 .header()
                     .headline("Header")
                     .details(new Span("Live details"))
@@ -93,7 +94,7 @@ class TestPanelBuilder {
 
         List<com.vaadin.flow.component.Component> children = panel.getChildren().toList();
         assertEquals(3, children.size());
-        assertTrue(panel.getClassNames().contains("card-panel"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_CARD_PANEL));
 
         MaterialHeader header = (MaterialHeader) children.get(0);
         List<com.vaadin.flow.component.Component> actions = header.getTrailingSlot().getChildren().toList();
@@ -109,7 +110,7 @@ class TestPanelBuilder {
         Panel panel = new Panel();
 
         Components.panel(panel)
-                .styleName("factory-panel")
+                .styleName(CssClasses.CLASS_FACTORY_PANEL)
                 .header()
                     .headline("Factory header")
                     .add()
@@ -119,7 +120,7 @@ class TestPanelBuilder {
                     .add();
 
         assertEquals(3, panel.getChildren().count());
-        assertTrue(panel.getClassNames().contains("factory-panel"));
+        assertTrue(panel.getClassNames().contains(CssClasses.CLASS_FACTORY_PANEL));
     }
 
     @Test

@@ -525,7 +525,7 @@ Besides the builders, the `Components` API provides a set of _configurator_ meth
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.java[tag=configurators,indent=0]
 ----
 <1> Configure the `Button`, setting a localizable text
-<2> Configure the `VerticalLayout`, disabling spacing and adding a component
+<2> Configure a vertical `Layout` and add a component
 
 [[Dialogs]]
 === Dialogs
@@ -1520,7 +1520,7 @@ A default `Composer` for a `com.vaadin.flow.component.HasComponents` type UI ele
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleViewComponent.java[tag=vc10,indent=0]
 ----
-<1> Create a `PropertyViewForm` using the `SUBJECT` property set, a `VerticalLayout` as group UI element
+<1> Create a `PropertyViewForm` using the `SUBJECT` property set, a vertical `Layout` as group UI element
 <2> The default component container composer is used
 <3> The `getComponent()` method can be used to add the `PropertyViewForm` to a layout
 <4> Set a form value
@@ -1531,8 +1531,8 @@ A set of convenience builder methods are available for the base Vaadin layouts:
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleViewComponent.java[tag=vc11,indent=0]
 ----
-<1> Create a `PropertyViewForm` using the `SUBJECT` property set and a `VerticalLayout` as group UI element
-<2> Create a `PropertyViewForm` using the `SUBJECT` property set and a `HorizontalLayout` as group UI element
+<1> Create a `PropertyViewForm` using the `SUBJECT` property set and a vertical `Layout` as group UI element
+<2> Create a `PropertyViewForm` using the `SUBJECT` property set and a horizontal `Layout` as group UI element
 <3> Create a `PropertyViewForm` using the `SUBJECT` property set and a `FormLayout` as group UI element
 
 A custom `Composer` can be used to control and customize the group element composition strategy:
@@ -2116,7 +2116,7 @@ A default `Composer` for a `com.vaadin.flow.component.HasComponents` type UI ele
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleInput.java[tag=input30,indent=0]
 ----
-<1> Create a `PropertyInputForm` using the `SUBJECT` property set, a `VerticalLayout` as group UI element
+<1> Create a `PropertyInputForm` using the `SUBJECT` property set, a vertical `Layout` as group UI element
 <2> The default component container composer is used
 <3> The `getComponent()` method can be used to add the `PropertyInputForm` to a layout
 <4> Set a form value
@@ -2127,8 +2127,8 @@ A set of convenience builder methods are available for the base Vaadin layouts:
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleInput.java[tag=input31,indent=0]
 ----
-<1> Create a `PropertyInputForm` using the `SUBJECT` property set and a `VerticalLayout` as group UI element
-<2> Create a `PropertyInputForm` using the `SUBJECT` property set and a `HorizontalLayout` as group UI element
+<1> Create a `PropertyInputForm` using the `SUBJECT` property set and a vertical `Layout` as group UI element
+<2> Create a `PropertyInputForm` using the `SUBJECT` property set and a horizontal `Layout` as group UI element
 <3> Create a `PropertyInputForm` using the `SUBJECT` property set and a `FormLayout` as group UI element
 
 A custom `Composer` can be used to control and customize the group element composition strategy:

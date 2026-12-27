@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.utils.BeanToMap;
 
 import com.vaadin.flow.component.Composite;
@@ -69,8 +70,8 @@ public class KeyValueList extends Composite<Div> {
      */
     public enum Variant {
         DEFAULT(""),
-        INVENTORY("kv-list--inventory"),
-        SUPPLIER("kv-list--supplier");
+        INVENTORY(CssClasses.CLASS_KV_LIST_INVENTORY),
+        SUPPLIER(CssClasses.CLASS_KV_LIST_SUPPLIER);
 
         private final String cssClass;
 
@@ -84,7 +85,7 @@ public class KeyValueList extends Composite<Div> {
     }
 
     public KeyValueList() {
-        getContent().addClassName("kv-list");
+        getContent().addClassName(CssClasses.CLASS_KV_LIST);
         // Announce as a list so screen readers enumerate items correctly
         getContent().getElement().setAttribute("role", "list");
     }
@@ -222,9 +223,9 @@ public class KeyValueList extends Composite<Div> {
      */
     public KeyValueList setFieldDisplay(boolean fields) {
         if (fields) {
-            getContent().addClassName("kv-list--fields");
+            getContent().addClassName(CssClasses.CLASS_KV_LIST_FIELDS);
         } else {
-            getContent().removeClassName("kv-list--fields");
+            getContent().removeClassName(CssClasses.CLASS_KV_LIST_FIELDS);
         }
         return this;
     }
@@ -233,7 +234,7 @@ public class KeyValueList extends Composite<Div> {
      * Returns {@code true} if this list is currently in field display mode.
      */
     public boolean isFieldDisplay() {
-        return getContent().hasClassName("kv-list--fields");
+        return getContent().hasClassName(CssClasses.CLASS_KV_LIST_FIELDS);
     }
 
     // ── Summary / no-card variant ─────────────────────────────────────────
@@ -267,9 +268,9 @@ public class KeyValueList extends Composite<Div> {
      */
     public KeyValueList setSummaryDisplay(boolean summary) {
         if (summary) {
-            getContent().addClassName("kv-summary");
+            getContent().addClassName(CssClasses.CLASS_KV_SUMMARY);
         } else {
-            getContent().removeClassName("kv-summary");
+            getContent().removeClassName(CssClasses.CLASS_KV_SUMMARY);
         }
         return this;
     }
@@ -278,7 +279,7 @@ public class KeyValueList extends Composite<Div> {
      * Returns {@code true} if this list is in summary (no-card) display mode.
      */
     public boolean isSummaryDisplay() {
-        return getContent().hasClassName("kv-summary");
+        return getContent().hasClassName(CssClasses.CLASS_KV_SUMMARY);
     }
 
     // ── Dense mode ────────────────────────────────────────────────────────
@@ -311,9 +312,9 @@ public class KeyValueList extends Composite<Div> {
      */
     public KeyValueList setDenseMode(boolean dense) {
         if (dense) {
-            getContent().addClassName("kv-dense");
+            getContent().addClassName(CssClasses.CLASS_KV_DENSE);
         } else {
-            getContent().removeClassName("kv-dense");
+            getContent().removeClassName(CssClasses.CLASS_KV_DENSE);
         }
         return this;
     }
@@ -322,7 +323,7 @@ public class KeyValueList extends Composite<Div> {
      * Returns {@code true} if this list is in dense (compact) mode.
      */
     public boolean isDenseMode() {
-        return getContent().hasClassName("kv-dense");
+        return getContent().hasClassName(CssClasses.CLASS_KV_DENSE);
     }
 
     /**

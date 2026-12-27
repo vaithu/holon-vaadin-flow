@@ -43,7 +43,7 @@ import java.lang.annotation.Target;
  * }
  *
  * &#64;Route("orders")
- * public class OrdersView extends VerticalLayout {
+ * public class OrdersView extends Layout {
  *
  * 	&#64;QueryParameterRecord
  * 	private OrderFilter filter;

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.AccordionBuilder;
 import com.iyensoft.vaadin.flow.components.builders.AlertBuilder;
 import com.iyensoft.vaadin.flow.components.builders.AlertDialogBuilder;
@@ -25,7 +26,7 @@ import com.iyensoft.vaadin.flow.internal.components.builders.MobileGridColumnBui
 import com.iyensoft.vaadin.flow.components.builders.PanelBuilder;
 import com.iyensoft.vaadin.flow.components.builders.SideNavBuilder;
 import com.iyensoft.vaadin.flow.components.builders.TabsBuilder;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarGroup;
@@ -79,11 +80,11 @@ class AllBuildersPostProcessorTest {
         Alert result = AlertBuilder.create(Alert.Variant.SUCCESS)
                 .withBuildPostProcessor(a -> {
                     called.set(true);
-                    a.addClassName("alert-custom");
+                    a.addClassName(CssClasses.CLASS_ALERT_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("alert-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_ALERT_CUSTOM)).isTrue();
     }
 
     @Test
@@ -125,11 +126,11 @@ class AllBuildersPostProcessorTest {
         AlertModal result = AlertModalBuilder.create(Alert.Variant.DESTRUCTIVE)
                 .withBuildPostProcessor(m -> {
                     called.set(true);
-                    m.addClassName("modal-custom");
+                    m.addClassName(CssClasses.CLASS_MODAL_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("modal-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_MODAL_CUSTOM)).isTrue();
     }
 
     @Test
@@ -171,11 +172,11 @@ class AllBuildersPostProcessorTest {
         AvatarGroup result = AvatarGroupBuilder.create()
                 .withBuildPostProcessor(g -> {
                     called.set(true);
-                    g.addClassName("group-custom");
+                    g.addClassName(CssClasses.CLASS_GROUP_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("group-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_GROUP_CUSTOM)).isTrue();
     }
 
     @Test
@@ -194,11 +195,11 @@ class AllBuildersPostProcessorTest {
         BulkItemPickerDialog result = BulkItemPickerDialogBuilder.create()
                 .withBuildPostProcessor(d -> {
                     called.set(true);
-                    d.addClassName("bulk-picker-custom");
+                    d.addClassName(CssClasses.CLASS_BULK_PICKER_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("bulk-picker-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_BULK_PICKER_CUSTOM)).isTrue();
     }
 
     @Test
@@ -217,11 +218,11 @@ class AllBuildersPostProcessorTest {
         ButtonGroup result = ButtonGroupBuilder.create()
                 .withBuildPostProcessor(g -> {
                     called.set(true);
-                    g.addClassName("btn-group-custom");
+                    g.addClassName(CssClasses.CLASS_BTN_GROUP_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("btn-group-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_BTN_GROUP_CUSTOM)).isTrue();
     }
 
     @Test
@@ -240,11 +241,11 @@ class AllBuildersPostProcessorTest {
         Breadcrumbs result = BreadcrumbBuilder.create()
                 .withBuildPostProcessor(b -> {
                     called.set(true);
-                    b.addClassName("breadcrumb-custom");
+                    b.addClassName(CssClasses.CLASS_BREADCRUMB_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("breadcrumb-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_BREADCRUMB_CUSTOM)).isTrue();
     }
 
     @Test
@@ -263,11 +264,11 @@ class AllBuildersPostProcessorTest {
         Panel result = PanelBuilder.create()
                 .withBuildPostProcessor(p -> {
                     called.set(true);
-                    p.addClassName("panel-custom");
+                    p.addClassName(CssClasses.CLASS_PANEL_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("panel-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_PANEL_CUSTOM)).isTrue();
     }
 
     @Test
@@ -309,11 +310,11 @@ class AllBuildersPostProcessorTest {
         Tabs result = TabsBuilder.create()
                 .withBuildPostProcessor(t -> {
                     called.set(true);
-                    t.addClassName("tabs-custom");
+                    t.addClassName(CssClasses.CLASS_TABS_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("tabs-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_TABS_CUSTOM)).isTrue();
     }
 
     @Test
@@ -332,11 +333,11 @@ class AllBuildersPostProcessorTest {
         Tabs result = LazyTabsBuilder.create()
                 .withBuildPostProcessor(t -> {
                     called.set(true);
-                    t.addClassName("lazy-tabs-custom");
+                    t.addClassName(CssClasses.CLASS_LAZY_TABS_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("lazy-tabs-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_LAZY_TABS_CUSTOM)).isTrue();
     }
 
     @Test
@@ -355,11 +356,11 @@ class AllBuildersPostProcessorTest {
         MasterDetailLayout<String> result = MasterDetailBuilder.create(String.class)
                 .withBuildPostProcessor(md -> {
                     called.set(true);
-                    md.addClassName("master-detail-custom");
+                    md.addClassName(CssClasses.CLASS_MASTER_DETAIL_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("master-detail-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_MASTER_DETAIL_CUSTOM)).isTrue();
     }
 
     @Test
@@ -378,11 +379,11 @@ class AllBuildersPostProcessorTest {
         Layout result = MobileGridColumnBuilder.create()
                 .withBuildPostProcessor(l -> {
                     called.set(true);
-                    l.addClassName("mobile-grid-custom");
+                    l.addClassName(CssClasses.CLASS_MOBILE_GRID_CUSTOM);
                 })
                 .build();
         assertThat(called).isTrue();
-        assertThat(result.hasClassName("mobile-grid-custom")).isTrue();
+        assertThat(result.hasClassName(CssClasses.CLASS_MOBILE_GRID_CUSTOM)).isTrue();
     }
 
     @Test

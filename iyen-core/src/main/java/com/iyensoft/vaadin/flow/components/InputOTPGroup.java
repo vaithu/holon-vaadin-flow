@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.html.Div;
 
@@ -61,7 +62,7 @@ public class InputOTPGroup extends Div {
      * Creates an empty group. Add slots via {@link #add(InputOTPSlot...)}.
      */
     public InputOTPGroup() {
-        addClassName("input-otp__group");
+        addClassName(CssClasses.CLASS_INPUT_OTP_GROUP);
     }
 
     // -----------------------------------------------------------------------

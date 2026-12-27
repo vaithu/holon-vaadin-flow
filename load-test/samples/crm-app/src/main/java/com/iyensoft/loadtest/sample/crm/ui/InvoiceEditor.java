@@ -11,6 +11,9 @@ import com.iyensoft.loadtest.sample.crm.data.InvoiceService;
 import com.iyensoft.loadtest.sample.crm.data.InvoiceService.InvoiceRejectedException;
 import com.iyensoft.loadtest.sample.crm.data.InvoiceService.Line;
 import com.iyensoft.loadtest.sample.crm.data.Product;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -19,9 +22,6 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -85,10 +85,9 @@ class InvoiceEditor extends Dialog {
 			quantity.setValue(1);
 			refresh.run();
 		});
-		HorizontalLayout lineEntry = new HorizontalLayout(product, quantity, add);
-		lineEntry.setAlignItems(FlexComponent.Alignment.BASELINE);
+		var lineEntry = LayoutBuilder.create(product, quantity, add).horizontal().spacing()
+				.alignItems(AlignItems.BASELINE).flexGrow(product).build();
 		lineEntry.setWidthFull();
-		lineEntry.expand(product);
 
 		createButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 		createButton.addClickListener(e -> {
@@ -107,7 +106,8 @@ class InvoiceEditor extends Dialog {
 		Button cancel = new Button("Cancel", e -> close());
 		refresh.run();
 
-		add(new VerticalLayout(customer, lineEntry, grid, total));
+		add(LayoutBuilder.create(customer, lineEntry, grid, total).vertical().spacing().padding()
+				.styleName(CssClasses.CLASS_UI_WIDTH_FULL).build());
 		getFooter().add(cancel, createButton);
 	}
 }

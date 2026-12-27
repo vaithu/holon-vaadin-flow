@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -26,7 +27,7 @@ import com.vaadin.flow.router.Route;
 public class MaterialAppBarDemoView extends Div {
 
     public MaterialAppBarDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Material AppBar");
         var description = new Paragraph(
@@ -164,7 +165,7 @@ public class MaterialAppBarDemoView extends Div {
         var toggle = new Button("Toggle scroll state", LucideIcon.ARROW_DOWN.create());
         toggle.addThemeVariants(ButtonVariant.TERTIARY);
         toggle.addClickListener(event -> {
-            boolean scrolled = appBar.getClassNames().contains("material-app-bar--scrolled");
+            boolean scrolled = appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_SCROLLED);
             appBar.setScrolled(!scrolled);
         });
 

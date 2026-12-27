@@ -10,7 +10,7 @@ import com.iyensoft.vaadin.flow.components.builders.EntityFormBuilder;
 import com.vaadin.flow.component.Component;
 
 /**
- * The reusable body of an entity form: its steps, panels, bean factory, required rules, {@link #load(String)} and
+ * The reusable body of an entity form: its steps, panels, bean factory, required rules, {@link #load(Function)} and
  * {@link #save(EntityFormBuilder.Saver)}. It is declared once and rendered by either host, so create and edit stay in
  * one place:
  * <ul>

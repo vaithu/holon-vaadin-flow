@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.iyensoft.vaadin.flow.components.ButtonGroup;
@@ -37,7 +38,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 public class ButtonGroupDemoView extends Div {
 
     public ButtonGroupDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("ButtonGroup");
 
@@ -90,9 +91,9 @@ public class ButtonGroupDemoView extends Div {
         var underl = new Button(LucideIcon.UNDERLINE.create());
 
         // icon buttons — content btn--icon class for square sizing (from buttons.css)
-        bold.addClassName("btn--icon");
-        italic.addClassName("btn--icon");
-        underl.addClassName("btn--icon");
+        bold.addClassName(CssClasses.CLASS_BTN_ICON);
+        italic.addClassName(CssClasses.CLASS_BTN_ICON);
+        underl.addClassName(CssClasses.CLASS_BTN_ICON);
 
         var group = new ButtonGroup(bold, italic, underl);
 
@@ -100,11 +101,11 @@ public class ButtonGroupDemoView extends Div {
                 // Add the btn--icon class (from buttons.css) to each button for
                 // square sizing. No theme variants are used.
                 var bold   = new Button(LucideIcon.BOLD.create());
-                bold.addClassName("btn--icon");
+                bold.addClassName(CssClasses.CLASS_BTN_ICON);
                 var italic = new Button(LucideIcon.ITALIC.create());
-                italic.addClassName("btn--icon");
+                italic.addClassName(CssClasses.CLASS_BTN_ICON);
                 var underl = new Button(LucideIcon.UNDERLINE.create());
-                underl.addClassName("btn--icon");
+                underl.addClassName(CssClasses.CLASS_BTN_ICON);
 
                 var group = new ButtonGroup(bold, italic, underl);
                 """);
@@ -165,8 +166,8 @@ public class ButtonGroupDemoView extends Div {
         group.getElement().getStyle().set("--btn-group-radius", "9999px");
 
         return new DemoExample("Custom corner radius via --btn-group-radius", group, """
-                // By default --btn-group-radius is 0 (fully square).
-                // Override it to add rounding — pill example:
+                // By default the outer corners follow the shared theme radius.
+                // Override it to customize the rounding — pill example:
                 var group = new ButtonGroup(
                     new Button("Left"), new Button("Center"), new Button("Right")
                 );

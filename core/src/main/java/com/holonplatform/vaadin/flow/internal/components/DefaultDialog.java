@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.utils.CoreUIUtils;
 
 import java.io.Serial;
@@ -116,17 +117,18 @@ public class DefaultDialog extends Dialog {
 
     public DefaultDialog() {
         super();
-        getElement().getClassList().add("h-dialog");
-        getElement().getThemeList().add("h-dialog");
+        getElement().getClassList().add(CssClasses.CLASS_H_DIALOG);
+        getElement().getThemeList().add(CssClasses.CLASS_H_DIALOG);
 
         // Close button lives in the header slot, after the title text, and is pushed to the
         // end of the flex row by CSS. It is attached only while it is shown.
         this.closeButton = CoreUIUtils.createCloseButton();
+        this.closeButton.addClassName(CssClasses.CLASS_H_DIALOG_CLOSE_BTN_ALIGN_END);
         this.closeButton.setAriaLabel(LocalizationProvider.localize("Close", "dialog.close_aria"));
         this.closeButton.addClickListener(e -> attemptClose());
         getHeader().add(this.closeButton);
         // Scrollable body content area
-        this.body = CoreUIUtils.div("h-dialog__body");
+        this.body = CoreUIUtils.div(CssClasses.CLASS_H_DIALOG_BODY);
         add(body);
 
         // Vaadin 25.2 fix: route ESC and outside-click through the same condition/callback
@@ -313,7 +315,7 @@ public class DefaultDialog extends Dialog {
     /** Creates the title/description wrapper on first use, keeping it before the close button. */
     private Div headerText() {
         if (this.headerText == null) {
-            this.headerText = CoreUIUtils.div("h-dialog__header-text");
+            this.headerText = CoreUIUtils.div(CssClasses.CLASS_H_DIALOG_HEADER_TEXT);
             if (this.closeButtonVisible) {
                 getHeader().remove(this.closeButton);
                 getHeader().add(this.headerText, this.closeButton);
@@ -327,17 +329,17 @@ public class DefaultDialog extends Dialog {
     private void applyTitle(String text) {
         // Remove any existing title element from the header-text wrapper
         headerText().getChildren()
-                .filter(c -> c.getClassNames().contains("h-dialog__title"))
+                .filter(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_TITLE))
                 .findFirst()
                 .ifPresent(headerText()::remove);
 
         if (text != null && !text.isBlank()) {
             H4 titleEl = new H4(text);
-            titleEl.addClassName("h-dialog__title");
+            titleEl.addClassName(CssClasses.CLASS_H_DIALOG_TITLE);
 
             // Insert before description if description already present (title always first)
             boolean hasDesc = headerText().getChildren()
-                    .anyMatch(c -> c.getClassNames().contains("h-dialog__description"));
+                    .anyMatch(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_DESCRIPTION));
             if (hasDesc) {
                 headerText().addComponentAsFirst(titleEl);
             } else {
@@ -354,7 +356,7 @@ public class DefaultDialog extends Dialog {
      */
     public String getDialogTitle() {
         return headerText().getChildren()
-                .filter(c -> c.getClassNames().contains("h-dialog__title"))
+                .filter(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_TITLE))
                 .findFirst()
                 .map(c -> ((H4) c).getText())
                 .orElse(null);
@@ -386,13 +388,13 @@ public class DefaultDialog extends Dialog {
 
     private void applyDescription(String text) {
         headerText().getChildren()
-                .filter(c -> c.getClassNames().contains("h-dialog__description"))
+                .filter(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_DESCRIPTION))
                 .findFirst()
                 .ifPresent(headerText()::remove);
 
         if (text != null && !text.isBlank()) {
             Paragraph desc = new Paragraph(text);
-            desc.addClassName("h-dialog__description");
+            desc.addClassName(CssClasses.CLASS_H_DIALOG_DESCRIPTION);
             headerText().add(desc); // always after title (end of headerText wrapper)
         }
     }
@@ -402,7 +404,7 @@ public class DefaultDialog extends Dialog {
      */
     public String getDialogDescription() {
         return headerText().getChildren()
-                .filter(c -> c.getClassNames().contains("h-dialog__description"))
+                .filter(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_DESCRIPTION))
                 .findFirst()
                 .map(c -> ((Paragraph) c).getText())
                 .orElse(null);
@@ -436,11 +438,11 @@ public class DefaultDialog extends Dialog {
 
         // Remove any previously added icon container
         getHeader().getChildren()
-                .filter(c -> c.getClassNames().contains("h-dialog__icon"))
+                .filter(c -> c.getClassNames().contains(CssClasses.CLASS_H_DIALOG_ICON))
                 .findFirst()
                 .ifPresent(getHeader()::remove);
 
-        Div iconContainer = CoreUIUtils.div("h-dialog__icon", icon);
+        Div iconContainer = CoreUIUtils.div(CssClasses.CLASS_H_DIALOG_ICON, icon);
         iconContainer.addClassNames(variantClass);
         iconContainer.getElement().setAttribute("aria-hidden", "true");
         // Always the first element  headerText and closeButton follow naturally
@@ -556,8 +558,7 @@ public class DefaultDialog extends Dialog {
      * </ul>
      */
     public void makeDialogResponsive() {
-        setWidth("min(95vw, 900px)");
-        setMaxHeight("min(90dvh, 600px)");
+        addClassName(CssClasses.CLASS_H_DIALOG_RESPONSIVE);
     }
 
     // -----------------------------------------------------------------------

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
 
@@ -128,7 +129,8 @@ public final class SuppliersListView extends EntityListView<Supplier> {
         col(columns, "number").ifPresent(c -> c.setWidth("90px").setFlexGrow(0));
         col(columns, "name").ifPresent(c -> c.setWidth("260px").setFlexGrow(2));
         col(columns, "status").ifPresent(c -> c.setWidth("120px").setFlexGrow(0).setRenderer(
-                LitRenderer.<Supplier>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+                LitRenderer.<Supplier>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                         .withProperty("c", s -> pillSuffix(STATUS_TONES.get(s.getStatus())))
                         .withProperty("l", Supplier::getStatus)));
     }

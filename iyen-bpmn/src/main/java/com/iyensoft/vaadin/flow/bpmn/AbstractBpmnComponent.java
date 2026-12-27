@@ -53,7 +53,8 @@ import java.util.concurrent.CompletableFuture;
  * <h3>Sizing</h3>
  * bpmn-js measures its container, so the component needs a resolved, non-zero height. Give it
  * {@link #setSizeFull()} and make sure every ancestor has a definite height — in a
- * {@code VerticalLayout}, that usually means {@code expand(component)}.
+ * a vertical {@code Layout}, that usually means growing the component with
+ * {@code layout.setFlexGrow(component)}.
  *
  * @since 12.0.1
  */

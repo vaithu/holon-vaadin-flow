@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.SplitLayoutBuilder;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
@@ -136,9 +137,9 @@ class TestSplitLayoutBuilder {
     @Test
     void styleName_addsClass() {
         SplitLayout layout = SplitLayoutBuilder.create()
-                .styleName("main-split")
+                .styleName(CssClasses.CLASS_MAIN_SPLIT)
                 .build();
-        assertTrue(layout.getClassNames().contains("main-split"));
+        assertTrue(layout.getClassNames().contains(CssClasses.CLASS_MAIN_SPLIT));
     }
 
     // =========================================================================
@@ -155,7 +156,7 @@ class TestSplitLayoutBuilder {
                 .width("100%")
                 .height("600px")
                 .id("master-detail")
-                .styleName("md-split")
+                .styleName(CssClasses.CLASS_MD_SPLIT)
                 .build();
         assertNotNull(layout);
         assertEquals(SplitLayout.Orientation.HORIZONTAL, layout.getOrientation());

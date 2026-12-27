@@ -15,6 +15,8 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.MasterDetailLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,8 @@ import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.KeyValueList;
 import com.iyensoft.vaadin.flow.components.KeyValueItem;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
+import com.iyensoft.vaadin.flow.components.EmptyStates;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.MobileDetail;
@@ -160,7 +164,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
     private void deriveBack() {
         if (backLabel == null) {
             backLabel = masterTitle == null || masterTitle.isBlank()
-                    ? com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Back", "entity_detail.back")
+                    ? UIUtils.translate("Back", "entity_detail.back")
                     : masterTitle;
         }
         if (backTarget == null) {
@@ -186,7 +190,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
         if (panels.isEmpty()) {
             List<java.lang.reflect.Field> fields = BeanFields.editable(list.entityType()).stream()
                     .filter(f -> !shown.contains(f.getName())).toList();
-            panel(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("Details", "entity_detail.details"), e -> {
+            panel(UIUtils.translate("Details", "entity_detail.details"), e -> {
                 KeyValueList details = Components.keyValueList().asFields();
                 fields.forEach(f -> details.addItem(new KeyValueItem(BeanFields.humanize(f.getName()),
                         text(BeanFields.format(BeanFields.read(e, f.getName()))))));
@@ -211,8 +215,8 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
 
         DetailView(Div host, String openId) {
             this.host = host;
-            host.addClassName("app-view");
-            host.setHeightFull();
+            host.addClassName(CssClasses.CLASS_APP_VIEW);
+            host.addClassName(CssClasses.CLASS_ENTITY_DETAIL_HOST);
             StyleSheetSupport.require(host, "entity-detail.css", EntityMenuEntries.STYLESHEET);
             if (standalone) {
                 StyleSheetSupport.require(host, "master-detail-v2.css");
@@ -224,10 +228,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             }
             detailScreen = standalone || ownMaster || (openId != null && selected != null);
             mobile = ViewModeContext.getCurrent().isMobile();
-            refreshHook = () -> {
-                selected = reload(selected);
-                render();
-            };
+            refreshHook = this::refresh;
             render();
             ViewModeContext.bind(host, mode -> {
                 if (mode.isMobile() != mobile) {
@@ -235,6 +236,11 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                     render();
                 }
             });
+        }
+
+        private void refresh() {
+            selected = reload(selected);
+            render();
         }
 
         boolean openById(String id) {
@@ -250,9 +256,9 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             host.removeAll();
             if (!list.isPermitted()) {
                 // like the list: nothing is built or read for a user who may not see the entity
-                host.add(com.iyensoft.vaadin.flow.components.EmptyStates.noAccess(
-                        com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("You don't have access", "entity_list.denied_title"),
-                        com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
+                host.add(EmptyStates.noAccess(
+                        UIUtils.translate("You don't have access", "entity_list.denied_title"),
+                        UIUtils.translate(
                                 "Your role doesn't include this screen. Ask an administrator if you need it.",
                                 "entity_list.denied_description"), list.accessDenialDetail()));
                 return;
@@ -265,10 +271,10 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
         }
 
         private Component recordNotFound() {
-            return com.iyensoft.vaadin.flow.components.EmptyStates.noItems(
-                    com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
+            return EmptyStates.noItems(
+                    UIUtils.translate(
                             "Record not found", "entity_detail.not_found"),
-                    com.iyensoft.vaadin.flow.components.utils.UIUtils.translate(
+                    UIUtils.translate(
                             "Open a record from its list.", "entity_detail.open_from_list"));
         }
 
@@ -297,19 +303,19 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             DesktopPane pane = new DesktopPane(true);
             pane.sync(selected);
             Div page = new Div();
-            page.addClassName("entity-detail");
+            page.addClassName(CssClasses.CLASS_ENTITY_DETAIL);
             if (cover != null) {
-                page.addClassName("entity-detail--media");
+                page.addClassName(CssClasses.CLASS_ENTITY_DETAIL_MEDIA);
                 Component bar = phoneBar();
                 var artwork = new java.util.concurrent.atomic.AtomicReference<Component>(
                         Objects.requireNonNull(cover.apply(selected)));
                 Div media = new Div(artwork.get(), bar);
-                media.addClassName("entity-detail__cover");
+                media.addClassName(CssClasses.CLASS_ENTITY_DETAIL_COVER);
                 page.add(media);
                 if (pane.tabBar != null) {
                     pane.tabBar.addSelectedChangeListener(event -> {
                         boolean compact = pane.tabBar.getSelectedIndex() > 0;
-                        page.setClassName("entity-detail--compact", compact);
+                        page.setClassName(CssClasses.CLASS_ENTITY_DETAIL_COMPACT, compact);
                         if (compact) {
                             Component previous = artwork.getAndSet(null);
                             if (previous != null) {
@@ -332,7 +338,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             page.add(pane.contentBody());
             if (footer != null) {
                 Div area = new Div(Objects.requireNonNull(footer.apply(selected)));
-                area.addClassName("entity-detail__footer");
+                area.addClassName(CssClasses.CLASS_ENTITY_DETAIL_FOOTER);
                 page.add(area);
             }
             if (decisions.stream().anyMatch(d -> d.visibleFor().test(selected))) {
@@ -356,29 +362,28 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 }
             });
             back.addThemeVariants(ButtonVariant.TERTIARY);
-            back.addClassName("entity-detail__back");
+            back.addClassName(CssClasses.CLASS_ENTITY_DETAIL_BACK);
             back.setAriaLabel(backLabel);
             Div bar = new Div(back);
-            bar.addClassName("entity-detail__bar");
+            bar.addClassName(CssClasses.CLASS_ENTITY_DETAIL_BAR);
             List<Action<T>> availableActions = actions.stream().filter(a -> a.visibleFor().test(selected)).toList();
             boolean anyMenuAction = selected != null
                     && menuActions.stream().anyMatch(a -> a.visibleFor() == null || a.visibleFor().test(selected));
-            if (!availableActions.isEmpty() || anyMenuAction) {
-                MenuBar more = new MenuBar();
-                more.addThemeVariants(MenuBarVariant.TERTIARY);
-                more.addClassName("entity-detail__more");
-                MenuItem root = more.addItem(LucideIcon.ELLIPSIS.create());
-                root.getElement().setAttribute("aria-label",
-                    com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("More", "entity_detail.more"));
-                availableActions.forEach(a -> root.getSubMenu().addItem(a.label(), e -> {
-                    if (selected != null && a.visibleFor().test(selected)) {
-                        a.handler().accept(selected);
-                    }
-                }));
-                // the declared menu actions follow, and the screen is rebuilt for the item as it is after one has run
-                fillMenuActions(root.getSubMenu(), selected, item -> {
-                    selected = reload(item);
-                    render();
+            if (selected != null || !availableActions.isEmpty() || anyMenuAction) {
+                T item = selected;
+                var more = EntityMenuEntries.ellipsisButton(CssClasses.CLASS_ENTITY_DETAIL_MORE, menu -> {
+                    EntityMenuEntries.addEntry(menu, LucideIcon.REFRESH_CW,
+                            UIUtils.translate("Refresh", "entity_list.refresh"), false, this::refresh);
+                    availableActions.forEach(a -> EntityMenuEntries.addEntry(menu, a.icon(), a.label(), false, () -> {
+                        if (selected != null && a.visibleFor().test(selected)) {
+                            a.handler().accept(selected);
+                        }
+                    }));
+                    // the declared menu actions follow, and the screen is rebuilt for the item as it is after one has run
+                    fillMenuActions(menu, item, done -> {
+                        selected = reload(done);
+                        render();
+                    });
                 });
                 bar.add(more);
             }
@@ -396,7 +401,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
          *
          * @return whether at least one entry was added
          */
-        private boolean fillMenuActions(com.vaadin.flow.component.contextmenu.SubMenu menu, T item,
+        private boolean fillMenuActions(com.vaadin.flow.component.contextmenu.HasMenuItems menu, T item,
                 Consumer<T> afterAction) {
             boolean any = false;
             for (MenuAction<T> a : menuActions) {
@@ -429,7 +434,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 }
             });
             button.addThemeVariants(ButtonVariant.PRIMARY);
-            button.addClassNames("entity-detail__decision", "entity-detail__decision--" + toneName(d.tone()));
+            button.addClassNames(CssClasses.CLASS_ENTITY_DETAIL_DECISION, CssClasses.CLASS_ENTITY_DETAIL_DECISION_2 + toneName(d.tone()));
             return button;
         }
 
@@ -440,13 +445,13 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
         /** The declared tiles as a row of icon-over-label buttons. */
         private Component phoneTiles() {
             Div row = new Div();
-            row.addClassName("entity-detail__tiles");
+            row.addClassName(CssClasses.CLASS_ENTITY_DETAIL_TILES);
             tiles.stream().filter(t -> selected != null && t.visibleFor().test(selected)).forEach(t -> {
                 SvgIcon glyph = t.icon().create();
                 Span label = new Span(t.label());
                 NativeButton tile = new NativeButton();
                 tile.add(glyph, label);
-                tile.addClassName("entity-detail__tile");
+                tile.addClassName(CssClasses.CLASS_ENTITY_DETAIL_TILE);
                 tile.addClickListener(e -> {
                     if (selected != null && t.visibleFor().test(selected)) {
                         t.handler().accept(selected);
@@ -471,20 +476,19 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
             }
             DesktopPane pane = new DesktopPane(false);
             if (standalone) {
-                pane.body().addClassName("detail-view");
+                pane.body().addClassName(CssClasses.CLASS_DETAIL_VIEW);
                 pane.sync(selected);
                 return pane.body();
             }
             var layoutRef = new java.util.concurrent.atomic.AtomicReference<MasterDetailLayout<T>>();
             java.util.function.Supplier<Component> collapseButton = !collapsibleMaster ? null
-                    : () -> {
-                        var b = Components.button().icon(LucideIcon.CHEVRONS_LEFT).tertiary()
-                                .ariaLabel("Collapse list").build();
-                        b.setTooltipText("Collapse list");
-                        b.addClickListener(e -> layoutRef.get().setMasterCollapsed(true));
-                        b.addClassName("mdl-master-collapse");
-                        return b;
-                    };
+                    : () -> Components.button().icon(LucideIcon.CHEVRONS_LEFT).tertiary()
+                            .ariaLabel("Collapse list", "entity_detail.collapse_list_aria")
+                            .tooltipText(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize(
+                                    "Collapse list", "entity_detail.collapse_list_tooltip"))
+                            .styleName(CssClasses.CLASS_MDL_MASTER_COLLAPSE)
+                            .onClick(e -> layoutRef.get().setMasterCollapsed(true))
+                            .build();
             MasterDetailLayout<T> built = Components.masterDetail(list.entityType())
                     .fullHeight()
                     .viewMode(ViewModeContext.getCurrent())
@@ -518,7 +522,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
 
             private T current;
             /** Holds the ellipsis menu of the header, which {@link #sync} builds again for each item. */
-            private final Div menuHolder = menuActions.isEmpty() ? null : new Div();
+            private final Div menuHolder = new Div();
             private final Avatar avatar = Components.avatar("?").build();
             private final Div headerHolder = new Div();
             private final Div heroHolder = new Div();
@@ -546,11 +550,11 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
 
             DesktopPane(boolean phone) {
                 this.phone = phone;
-                body.setWidthFull();
-                body.addClassName("entity-detail__body");
-                overview.addClassName("entity-detail__overview");
+                body.addClassName(CssClasses.CLASS_ENTITY_DETAIL_FULL_WIDTH);
+                body.addClassName(CssClasses.CLASS_ENTITY_DETAIL_BODY);
+                overview.addClassName(CssClasses.CLASS_ENTITY_DETAIL_OVERVIEW);
                 if (!phone && cover != null) {
-                    coverHolder.addClassName("entity-detail__cover");
+                    coverHolder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_COVER);
                     overview.add(coverHolder);
                 }
                 if (phone && cover != null) {
@@ -559,12 +563,12 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                         overview.add(phoneTiles());
                     }
                 }
-                heroHolder.addClassName("entity-detail__hero");
-                headerHolder.addClassName("entity-detail__header");
-                overview.setWidthFull();
+                heroHolder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_HERO);
+                headerHolder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_HEADER);
+                overview.addClassName(CssClasses.CLASS_ENTITY_DETAIL_FULL_WIDTH);
                 if (!contentTabs.isEmpty()) {
-                    contentBody.setWidthFull();
-                    contentBody.addClassName("entity-detail__body-content");
+                    contentBody.addClassName(CssClasses.CLASS_ENTITY_DETAIL_FULL_WIDTH);
+                    contentBody.addClassName(CssClasses.CLASS_ENTITY_DETAIL_BODY_CONTENT);
                 }
                 if (phone && cover != null) {
                     body.add(contentBody);
@@ -572,21 +576,21 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                     body.add(headerHolder, contentBody);
                 }
                 if (!phone && footer != null) {
-                    footerHolder.addClassName("entity-detail__footer");
+                    footerHolder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_FOOTER);
                     body.add(footerHolder);
                 }
                 // one panel per declaration, built once; the overview arranges them below
                 List<Component> panels = new ArrayList<>();
                 DefaultEntityDetailBuilder.this.panels.forEach(p -> {
                     Div holder = new Div();
-                    holder.addClassName("entity-detail__custom");
+                    holder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_CUSTOM);
                     holders.add(holder);
                     DetailPanelBuilder builder = Components.detailPanel(p.title()).content(holder);
                     configurators.add(builder);
                     panels.add(builder.build());
                 });
                 if (contentFn != null) {
-                    extra.addClassName("entity-detail__content");
+                    extra.addClassName(CssClasses.CLASS_ENTITY_DETAIL_CONTENT);
                 }
                 if (layoutItems == null) {
                     if (hero != null) {
@@ -639,7 +643,7 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                     }
                     default -> {
                         Div holder = new Div();
-                        holder.addClassName("entity-detail__block");
+                        holder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_BLOCK);
                         blocks.add(holder);
                         blockFns.add(item.custom());
                         overview.add(holder);
@@ -679,14 +683,14 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 lazy.withLazyTab(overviewLabel, () -> overview);
                 for (int i = 0; i < visibleTabs.size(); i++) {
                     Div holder = new Div();
-                    holder.addClassName("entity-detail__content");
+                    holder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_CONTENT);
                     tabHolders.put(i + 1, holder);
                     lazy.withLazyTab(visibleTabs.get(i).label(), () -> holder);
                 }
                 int selectedIndex = previouslySelected == null ? 0 : visibleTabs.indexOf(previouslySelected) + 1;
                 lazy.selectedIndex(Math.max(selectedIndex, 0));
+                lazy.styleName(CssClasses.CLASS_ENTITY_DETAIL_TABS);
                 tabBar = lazy.build();
-                tabBar.addClassName("entity-detail__tabs");
                 tabBar.addSelectedChangeListener(event -> refreshSelectedTab());
                 contentBody.add(tabBar, lazy.getContentContainer());
                 refreshSelectedTab();
@@ -737,29 +741,27 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                 return contentBody;
             }
 
-            /**
-             * A new ellipsis button for the item, or null when no entry applies to it. It is built again for each item
-             * shown, see {@link #sync}, because a menu that is edited from inside one of its own entries keeps showing
-             * the entries it had.
-             */
-            private MenuBar menuFor(T item) {
-                boolean[] any = new boolean[1];
-                MenuBar bar = EntityMenuEntries.ellipsisBar("entity-detail__menu",
-                        button -> any[0] = fillMenuActions(button.getSubMenu(), item, done -> sync(reload(done))));
-                return any[0] ? bar : null;
+            /** The ellipsis button for the item: Refresh and the declared menu actions that apply to it. */
+            private Button menuFor(T item) {
+                return EntityMenuEntries.ellipsisButton("entity-detail__menu", menu -> {
+                    EntityMenuEntries.addEntry(menu, LucideIcon.REFRESH_CW,
+                            UIUtils.translate("Refresh", "entity_list.refresh"), false, DetailView.this::refresh);
+                    fillMenuActions(menu, item, done -> sync(reload(done)));
+                });
             }
 
             void sync(T e) {
+                if (!contentTabs.isEmpty()) {
+                    // Inactive cached tabs must not keep the previously selected entity alive.
+                    clearOverview();
+                    tabHolders.values().forEach(Div::removeAll);
+                    filledFor.clear();
+                }
                 current = e;
                 selected = e;
                 DefaultEntityListBuilder.markOpened(backTarget, list.identityExtractor().apply(e));
-                if (!menuActions.isEmpty()) {
-                    menuHolder.removeAll();
-                    MenuBar bar = menuFor(e);
-                    if (bar != null) {
-                        menuHolder.add(bar);
-                    }
-                }
+                menuHolder.removeAll();
+                menuHolder.add(menuFor(e));
                 String name = title.apply(e);
                 headerHolder.removeAll();
                 headerHolder.add(createHeader(e, name));
@@ -821,18 +823,19 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                     if (collapsibleMaster) {
                         // Shown by CSS only while the master pane is collapsed, like the app drawer toggle
                         var expand = Components.button().icon(LucideIcon.CHEVRONS_RIGHT).tertiary()
-                                .ariaLabel("Expand list").build();
-                        expand.setTooltipText("Expand list");
-                        expand.addClassName("mdl-master-expand");
-                        expand.addClickListener(ev -> {
-                            Component c = expand;
-                            while (c != null && !(c instanceof MasterDetailLayout)) {
-                                c = c.getParent().orElse(null);
-                            }
-                            if (c instanceof MasterDetailLayout<?> layout) {
-                                layout.setMasterCollapsed(false);
-                            }
-                        });
+                                .ariaLabel("Expand list", "entity_detail.expand_list_aria")
+                                .tooltipText(com.holonplatform.vaadin.flow.i18n.LocalizationProvider.localize(
+                                        "Expand list", "entity_detail.expand_list_tooltip"))
+                                .styleName(CssClasses.CLASS_MDL_MASTER_EXPAND)
+                                .onClick(ev -> {
+                                    Component c = ev.getSource();
+                                    while (c != null && !(c instanceof MasterDetailLayout)) {
+                                        c = c.getParent().orElse(null);
+                                    }
+                                    if (c instanceof MasterDetailLayout<?> layout) {
+                                        layout.setMasterCollapsed(false);
+                                    }
+                                }).build();
                         result.addToLeading(expand);
                         result.getLeadingSlot().addComponentAsFirst(expand);
                     }
@@ -845,10 +848,8 @@ public class DefaultEntityDetailBuilder<T> extends AbstractEntityDetailConfigura
                     actions.stream().filter(a -> a.visibleFor().test(item)).forEach(a -> trailing.add(action(a)));
                     decisions.stream().filter(d -> d.visibleFor().test(item))
                             .forEach(d -> trailing.add(decisionButton(d, false, () -> current)));
-                    if (!menuActions.isEmpty()) {
-                        menuHolder.addClassName("entity-detail__menu-holder");
-                        trailing.add(menuHolder);
-                    }
+                    menuHolder.addClassName(CssClasses.CLASS_ENTITY_DETAIL_MENU_HOLDER);
+                    trailing.add(menuHolder);
                     trailing.add(closeButton());
                     result.addToTrailing(trailing.toArray(Component[]::new));
                 }

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.utility.Background;
 import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.holonplatform.vaadin.flow.internal.utility.GridColumns;
@@ -15,7 +16,7 @@ class TestKeyValuePairs {
     @Test
     void testDefaultClassName() {
         var pairs = new KeyValuePairs();
-        assertTrue(pairs.getClassNames().contains("key-value-pairs"));
+        assertTrue(pairs.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIRS));
     }
 
     @Test
@@ -23,7 +24,7 @@ class TestKeyValuePairs {
         var pair1 = new KeyValuePair("Name", "John");
         var pair2 = new KeyValuePair("Age", "30");
         var pairs = new KeyValuePairs(pair1, pair2);
-        assertTrue(pairs.getClassNames().contains("key-value-pairs"));
+        assertTrue(pairs.getClassNames().contains(CssClasses.CLASS_KEY_VALUE_PAIRS));
     }
 
     @Test

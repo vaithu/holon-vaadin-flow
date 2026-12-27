@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -441,7 +443,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
             this.accentColorProvider = accentColorProvider;
             this.rowPartNameGenerator = rowPartNameGenerator;
             this.contextualItemIndexProvider = contextualItemIndexProvider;
-            div.addClassNames("master-view", "master-view-content");
+            div.addClassNames(CssClasses.CLASS_MASTER_VIEW, CssClasses.CLASS_MASTER_VIEW_CONTENT);
         }
 
         @Override
@@ -538,7 +540,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
 
         @Override
         public MasterDetailConfigurator.MasterOptions<T> card() {
-            div.addClassName("card");
+            div.addClassName(CssClasses.CLASS_CARD_2);
             return this;
         }
 
@@ -566,7 +568,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
                 // Required: CSS rules in master-detail-v2.css target
                 // .mdl-master-grid::part(first-column-cell mdl-selected) — without this class on
                 // the grid element the SelectionHighlighter's part-name generator has no effect.
-                typedBundle.listing().getComponent().addClassName("mdl-master-grid");
+                typedBundle.listing().getComponent().addClassName(CssClasses.CLASS_MDL_MASTER_GRID);
 
                 // Resolve effective key extractor.
                 SerializableFunction<T, ?> effectiveKey = selectionKeyExtractor;
@@ -690,7 +692,7 @@ public abstract class AbstractMasterDetailConfigurator<T, C extends MasterDetail
 
         DefaultDetailOptions(Div div) {
             super(div);
-            div.addClassNames("detail-view","detail-view-content");
+            div.addClassNames(CssClasses.CLASS_DETAIL_VIEW,CssClasses.CLASS_DETAIL_VIEW_CONTENT);
         }
 
         @Override

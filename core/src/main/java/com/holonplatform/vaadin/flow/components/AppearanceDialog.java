@@ -18,7 +18,7 @@ class AppearanceDialog extends Dialog {
 	private static final long serialVersionUID = 1L;
 
 	AppearanceDialog() {
-		getElement().getThemeList().add("h-dialog");
+		getElement().getThemeList().add(CssClasses.CLASS_H_DIALOG);
 		getElement().getThemeList().add("appearance-dialog");
 		setModality(ModalityMode.STRICT);
 		setDraggable(true);

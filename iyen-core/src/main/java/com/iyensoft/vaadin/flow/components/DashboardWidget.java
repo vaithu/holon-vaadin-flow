@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
@@ -42,7 +43,7 @@ import com.vaadin.flow.dom.Element;
 @StyleSheet("context://dashboard.css")
 public class DashboardWidget extends Div {
 
-    static final String CLASS_ROOT = "dashboard-widget";
+    static final String CLASS_ROOT = CssClasses.CLASS_DASHBOARD_WIDGET;
 
     private final Div header;
     private final H3 title = new H3();
@@ -61,15 +62,15 @@ public class DashboardWidget extends Div {
         addClassName(CLASS_ROOT);
         getElement().setAttribute("role", "region");
 
-        title.addClassName(CLASS_ROOT + "__title");
-        headerContent.addClassName(CLASS_ROOT + "__header-content");
-        content.addClassName(CLASS_ROOT + "__content");
+        title.addClassName(CLASS_ROOT + CssClasses.CLASS_TITLE);
+        headerContent.addClassName(CLASS_ROOT + CssClasses.CLASS_HEADER_CONTENT);
+        content.addClassName(CLASS_ROOT + CssClasses.CLASS_CONTENT);
 
         header = ResponsiveDiv.flex()
                 .row().noWrap().alignCenter().justifyBetween().gapS()
                 .add(title, headerContent)
+                .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_HEADER)
                 .build();
-        header.addClassName(CLASS_ROOT + "__header");
 
         // Internal structure is appended at element level: add(...) is reserved for body content.
         getElement().appendChild(header.getElement(), content.getElement());

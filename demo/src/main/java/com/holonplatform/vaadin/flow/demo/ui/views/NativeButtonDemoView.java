@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.NativeButtonBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -7,7 +8,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -18,7 +20,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class NativeButtonDemoView extends Div {
 
     public NativeButtonDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("NativeButton");
 
@@ -50,12 +52,12 @@ public class NativeButtonDemoView extends Div {
     private DemoExample styledExample() {
         var primary = NativeButtonBuilder.create()
                 .text("Primary")
-                .styleName("btn-primary")
+                .styleName(CssClasses.CLASS_BTN_PRIMARY)
                 .build();
 
         var secondary = NativeButtonBuilder.create()
                 .text("Secondary")
-                .styleName("btn-secondary")
+                .styleName(CssClasses.CLASS_BTN_SECONDARY)
                 .build();
 
         var disabled = NativeButtonBuilder.create()
@@ -63,13 +65,12 @@ public class NativeButtonDemoView extends Div {
                 .enabled(false)
                 .build();
 
-        var layout = new HorizontalLayout(primary, secondary, disabled);
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create(primary, secondary, disabled).horizontal().gap(Gap.MEDIUM).build();
 
         return new DemoExample("With CSS Classes", layout, """
                 NativeButtonBuilder.create()
                     .text("Primary")
-                    .styleName("btn-primary")
+                    .styleName(CssClasses.CLASS_BTN_PRIMARY)
                     .build();
                 NativeButtonBuilder.create()
                     .text("Disabled")

@@ -6,12 +6,14 @@ import com.vaadin.flow.function.SerializableFunction;
 
 /**
  * Fluent builder that assembles a {@link ListingBundle} — a fully pre-wired set of
- * {@link BeanListing}, {@link ItemListingPaginationBar}, {@link ItemListingPageSizeSelector},
+ * {@link com.holonplatform.vaadin.flow.components.BeanListing}, {@link ItemListingPaginationBar},
+ * {@link ItemListingPageSizeSelector},
  * an optional search field, and an optional filter panel — in a single chained call.
  *
  * <p>Most build-time configuration methods are inherited from {@link ListingBundleConfigurer};
  * matrix headings and rendered-column values are specific to bean listings.
- * Post-build accessors and mutations are inherited from {@link ListingBundleConfigurator}.
+ * Post-build accessors and mutations are inherited from
+ * {@link com.iyensoft.vaadin.flow.components.builders.ListingBundleConfigurator}.
  * The terminal operation is {@link #build()}, returning a fully wired {@link ListingBundle}.</p>
  *
  * <p>If you enable {@code withFilterPanel()}, use a filter-aware fetch overload so the panel's

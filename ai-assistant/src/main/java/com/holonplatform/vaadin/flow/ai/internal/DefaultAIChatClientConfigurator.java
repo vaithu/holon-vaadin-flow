@@ -12,7 +12,7 @@ import java.util.Objects;
  * <p>Size, style, and component attributes are applied directly to the component's content
  * {@code Div} as each setter is called. AI-specific setters (controller, listeners, streaming,
  * ...) only make sense before {@link AIChatClient#assemble} has run, so this configurator only
- * covers the {@link com.vaadin.flow.component.ComponentConfigurator} /
+ * covers the {@link com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator} /
  * {@link com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator} /
  * {@link com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator} surface.
  */

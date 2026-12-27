@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
@@ -219,13 +220,13 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 .title(Components.span().text(row.title()));
         if (onOpen != null) {
             var chevron = LucideIcon.CHEVRON_RIGHT.create();
-            chevron.addClassName("entity-media-card__open");
+            chevron.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_OPEN);
             chevron.getElement().setAttribute("aria-hidden", "true");
             card.headerSuffix(chevron);
         }
         Span subtitle = new Span(row.subtitle() == null ? "" : row.subtitle());
         Div metadata = new Div(subtitle);
-        metadata.addClassName("entity-media-card__metadata");
+        metadata.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_METADATA);
         if (mediaPresentation == MediaPresentation.COVER) {
             card.subtitle(subtitle).media(media)
                     .withThemeVariants(com.vaadin.flow.component.card.CardVariant.COVER_MEDIA);
@@ -234,11 +235,11 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         }
         if (row.status() != null && !row.status().isBlank()) {
             var status = Components.statusBadge(row.status(), switch (row.statusTone() == null ? "" : row.statusTone().name()) {
-                case "SUCCESS" -> com.iyensoft.vaadin.flow.components.StatusBadge.Variant.SUCCESS;
-                case "WARNING" -> com.iyensoft.vaadin.flow.components.StatusBadge.Variant.WARNING;
-                case "ERROR" -> com.iyensoft.vaadin.flow.components.StatusBadge.Variant.DANGER;
-                case "INFO" -> com.iyensoft.vaadin.flow.components.StatusBadge.Variant.INFO;
-                default -> com.iyensoft.vaadin.flow.components.StatusBadge.Variant.DEFAULT;
+                case "SUCCESS" -> StatusBadge.Variant.SUCCESS;
+                case "WARNING" -> StatusBadge.Variant.WARNING;
+                case "ERROR" -> StatusBadge.Variant.DANGER;
+                case "INFO" -> StatusBadge.Variant.INFO;
+                default -> StatusBadge.Variant.DEFAULT;
             });
             if (mediaPresentation == MediaPresentation.COVER) {
                 card.add(status);
@@ -247,23 +248,23 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             }
         }
         Div metrics = new Div();
-        metrics.addClassName("entity-media-card__metrics");
+        metrics.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_METRICS);
         for (MediaMetric metric : row.metrics()) {
             Span label = new Span(metric.label());
-            label.addClassName("entity-media-card__label");
+            label.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_LABEL);
             Span value = new Span(metric.value());
-            value.addClassName("entity-media-card__value");
+            value.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_VALUE);
             if (metric.tone() != null) {
-                value.addClassName("entity-media-card__value--" + metric.tone().name().toLowerCase(java.util.Locale.ROOT));
+                value.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_VALUE_2 + metric.tone().name().toLowerCase(java.util.Locale.ROOT));
             }
             Div fact = new Div(label, value);
-            fact.addClassName("entity-media-card__metric");
+            fact.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_METRIC);
             metrics.add(fact);
         }
         metrics.getStyle().set("--entity-media-columns", String.valueOf(Math.min(3, row.metrics().size())));
         if (mediaPresentation == MediaPresentation.THUMBNAIL) {
             Div summary = new Div(metadata);
-            summary.addClassName("entity-media-card__summary");
+            summary.addClassName(CssClasses.CLASS_ENTITY_MEDIA_CARD_SUMMARY);
             if (!row.metrics().isEmpty()) {
                 summary.add(metrics);
             }
@@ -271,9 +272,9 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         } else if (!row.metrics().isEmpty()) {
             card.withFooter(metrics);
         }
-        Component component = card.build();
-        component.addClassNames("entity-media-card", "entity-media-card--" + mediaPresentation.name().toLowerCase(java.util.Locale.ROOT));
-        return component;
+        return card.styleNames(CssClasses.CLASS_ENTITY_MEDIA_CARD,
+                CssClasses.CLASS_ENTITY_MEDIA_CARD_VARIANT_PREFIX
+                        + mediaPresentation.name().toLowerCase(java.util.Locale.ROOT)).build();
     }
 
     @Override
@@ -376,7 +377,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             header.variant(MaterialHeader.Variant.SMALL).headline(masterTitle == null ? "" : masterTitle);
             if (masterAction != null && extraTrailing != null) {
                 var trailing = new Div(masterAction.get(), extraTrailing.get());
-                trailing.getStyle().set("display", "flex").set("align-items", "center");
+                trailing.addClassName(CssClasses.CLASS_ENTITY_LIST_TRAILING);
                 header.trailing(trailing);
             } else if (masterAction != null) {
                 header.trailing(masterAction.get());
@@ -422,7 +423,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
     }
 
     @Override
-    public Integer indexOf(T item, com.iyensoft.vaadin.flow.components.ListingQueryContext context) {
+    public Integer indexOf(T item, ListingQueryContext context) {
         if (item == null) {
             return null;
         }
@@ -470,7 +471,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         }
         return new ComponentRenderer<Component, T>(item -> {
             Div row = new Div(phoneComponent.apply(item));
-            row.addClassName("entity-list__row");
+            row.addClassName(CssClasses.CLASS_ENTITY_LIST_ROW);
             return row;
         });
     }
@@ -534,11 +535,11 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
 
     private static String statusBadgeClass(AccentColor tone) {
         return switch (tone == null ? "" : tone.name()) {
-            case "SUCCESS" -> "st-badge st-badge--success";
-            case "WARNING" -> "st-badge st-badge--warning";
-            case "ERROR" -> "st-badge st-badge--danger";
-            case "INFO" -> "st-badge st-badge--info";
-            default -> "st-badge";
+            case "SUCCESS" -> CssClasses.CLASS_ST_BADGE + " " + CssClasses.CLASS_ST_BADGE_SUCCESS;
+            case "WARNING" -> CssClasses.CLASS_ST_BADGE + " " + CssClasses.CLASS_ST_BADGE_WARNING;
+            case "ERROR" -> CssClasses.CLASS_ST_BADGE + " " + CssClasses.CLASS_ST_BADGE_DANGER;
+            case "INFO" -> CssClasses.CLASS_ST_BADGE + " " + CssClasses.CLASS_ST_BADGE_INFO;
+            default -> CssClasses.CLASS_ST_BADGE;
         };
     }
 
@@ -551,14 +552,17 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         String mediaSlot = cover ? "media" : "header-prefix";
         String presentation = mediaPresentation.name().toLowerCase(java.util.Locale.ROOT);
         String badge = "${item.d.status ? html`<span class=\"${item.d.sc}\">${item.d.status}</span>` : ''}";
-        String metrics = "<div" + (cover ? " slot=\"footer\"" : "") + " class=\"entity-media-card__metrics\" "
+        String metrics = "<div" + (cover ? " slot=\"footer\"" : "") + " class=\""
+                + CssClasses.CLASS_ENTITY_MEDIA_CARD_METRICS + "\" "
                 + "style=\"--entity-media-columns:${item.d.cols}\">${item.d.metrics.map(m => html`"
-                + "<div class=\"entity-media-card__metric\"><span class=\"entity-media-card__label\">${m.l}</span>"
-                + "<span class=\"entity-media-card__value ${m.c}\">${m.v}</span></div>`)}</div>";
+                + "<div class=\"" + CssClasses.CLASS_ENTITY_MEDIA_CARD_METRIC + "\"><span class=\""
+                + CssClasses.CLASS_ENTITY_MEDIA_CARD_LABEL + "\">${m.l}</span>"
+                + "<span class=\"" + CssClasses.CLASS_ENTITY_MEDIA_CARD_VALUE + " ${m.c}\">${m.v}</span></div>`)}</div>";
         StringBuilder t = new StringBuilder();
         t.append("<vaadin-card ").append(cover ? "theme=\"cover-media\" " : "")
-                .append("class=\"entity-media-card entity-media-card--").append(presentation)
-                .append("\" style=\"width:100%\">")
+                .append("class=\"").append(CssClasses.CLASS_ENTITY_MEDIA_CARD).append(' ')
+                .append(CssClasses.CLASS_ENTITY_MEDIA_CARD_VARIANT_PREFIX).append(presentation)
+                .append("\">")
                 .append("${item.d.initials ? html`<vaadin-avatar slot=\"").append(mediaSlot)
                 .append("\" name=\"${item.d.title}\" abbr=\"${item.d.initials}\"></vaadin-avatar>` : html`<img slot=\"")
                 .append(mediaSlot).append("\" src=\"${item.d.image}\" alt=\"${item.d.title}\" loading=\"lazy\" ")
@@ -567,14 +571,15 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         if (onOpen != null) {
             t.append("<vaadin-icon slot=\"header-suffix\" src=\"").append(LucideIcon.CHEVRON_RIGHT.path())
                     .append("\" aria-hidden=\"true\" ")
-                    .append("class=\"entity-media-card__open\"></vaadin-icon>");
+                    .append("class=\"").append(CssClasses.CLASS_ENTITY_MEDIA_CARD_OPEN).append("\"></vaadin-icon>");
         }
         if (cover) {
             t.append("<span slot=\"subtitle\">${item.d.sub}</span>").append(badge)
                     .append("${item.d.cols ? html`").append(metrics).append("` : ''}");
         } else {
-            t.append("<div slot=\"subtitle\" class=\"entity-media-card__summary\">")
-                    .append("<div class=\"entity-media-card__metadata\"><span>${item.d.sub}</span>").append(badge)
+            t.append("<div slot=\"subtitle\" class=\"").append(CssClasses.CLASS_ENTITY_MEDIA_CARD_SUMMARY).append("\">")
+                    .append("<div class=\"").append(CssClasses.CLASS_ENTITY_MEDIA_CARD_METADATA)
+                    .append("\"><span>${item.d.sub}</span>").append(badge)
                     .append("</div>${item.d.cols ? html`").append(metrics).append("` : ''}</div>");
         }
         t.append("</vaadin-card>");
@@ -590,7 +595,8 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             d.put("sc", statusBadgeClass(row.statusTone()));
             d.put("cols", row.metrics().isEmpty() ? 0 : Math.min(3, row.metrics().size()));
             d.put("metrics", row.metrics().stream().map(m -> Map.of("l", m.label(), "v", m.value(), "c",
-                    m.tone() == null ? "" : "entity-media-card__value--" + m.tone().name().toLowerCase(java.util.Locale.ROOT)))
+                    m.tone() == null ? "" : CssClasses.CLASS_ENTITY_MEDIA_CARD_VALUE_2
+                            + m.tone().name().toLowerCase(java.util.Locale.ROOT)))
                     .toList());
             return com.vaadin.flow.internal.JacksonUtils.mapToJson(d);
         };
@@ -752,7 +758,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
 
         EntityList(Div host) {
             this.host = host;
-            host.addClassName("app-view");
+            host.addClassName(CssClasses.CLASS_APP_VIEW);
             StyleSheetSupport.require(host, STYLESHEET);
             mobile = ViewModeContext.getCurrent().isMobile();
             refreshHook = this::render;
@@ -790,11 +796,18 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                                                      : (mobile ? ListRenderer.PHONE : ListRenderer.DESKTOP).render(this);
                 Component screen = mobile && hasPhoneRows() ? scrollingFeed((Div) page) : page;
                 if (mobile) {
-                    screen.getElement().getClassList().add("entity-list--phone");
+                    screen.getElement().getClassList().add(CssClasses.CLASS_ENTITY_LIST_PHONE);
                 }
                 host.add(screen);
             } catch (RuntimeException e) {
                 showError(e);
+            }
+        }
+
+        private void refresh() {
+            render();
+            if (!failing) {
+                UIUtils.successNotification(UIUtils.translate("List refreshed", "entity_list.refreshed"));
             }
         }
 
@@ -844,17 +857,17 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                         bundle.add(c);
                     });
             Div tail = new Div();
-            tail.addClassName("entity-list__feed-tail");
+            tail.addClassName(CssClasses.CLASS_ENTITY_LIST_FEED_TAIL);
             List<Component> blocks = controls.getChildren().toList();
             int rows = blocks.indexOf(bundle);
             if (rows >= 0) {
                 blocks.subList(rows + 1, blocks.size()).stream()
-                        .filter(c -> !c.hasClassName("fab")).forEach(tail::add);
+                        .filter(c -> !c.hasClassName(CssClasses.CLASS_FAB)).forEach(tail::add);
             }
-            controls.removeClassName("entity-list");
-            controls.addClassName("entity-list__feed-controls");
+            controls.removeClassName(CssClasses.CLASS_ENTITY_LIST);
+            controls.addClassName(CssClasses.CLASS_ENTITY_LIST_FEED_CONTROLS);
             VirtualList<FeedEntry<T>> feed = new VirtualList<>();
-            feed.addClassName("entity-list__feed");
+            feed.addClassName(CssClasses.CLASS_ENTITY_LIST_FEED);
             FeedEntry<T> first = new FeedEntry<>("controls", null, -1);
             FeedEntry<T> last = new FeedEntry<>("tail", null, -2);
             Integer[] end = {null};
@@ -872,14 +885,14 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 }
                 Component content = phoneComponent.apply(entry.item());
                 Div row = new Div(content);
-                row.addClassName("entity-list__row");
-                row.setClassName("entity-list__row--first", entry.index() == 0);
-                row.setClassName("entity-list__row--last", end[0] != null && entry.index() == end[0] - 1);
+                row.addClassName(CssClasses.CLASS_ENTITY_LIST_ROW);
+                row.setClassName(CssClasses.CLASS_ENTITY_LIST_ROW_FIRST, entry.index() == 0);
+                row.setClassName(CssClasses.CLASS_ENTITY_LIST_ROW_LAST, end[0] != null && entry.index() == end[0] - 1);
                 row.getElement().setAttribute("data-record-index", String.valueOf(entry.index()));
                 ListState saved = savedState();
-                row.setClassName("entity-last-opened", saved != null && Objects.equals(id.apply(entry.item()), saved.openedId()));
+                row.setClassName(CssClasses.CLASS_ENTITY_LAST_OPENED, saved != null && Objects.equals(id.apply(entry.item()), saved.openedId()));
                 if (phoneComponent == null) {
-                    row.addClassName("listing-bundle");
+                    row.addClassName(CssClasses.CLASS_LISTING_BUNDLE);
                 }
                 if (onOpen != null) {
                     row.getElement().setAttribute("role", "link").setAttribute("tabindex", "0");
@@ -972,11 +985,11 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 }
             });
             Div shell = new Div(feed);
-            shell.addClassNames("entity-list", "entity-list__feed-shell");
+            shell.addClassNames(CssClasses.CLASS_ENTITY_LIST, CssClasses.CLASS_ENTITY_LIST_FEED_SHELL);
             controls.getChildren().filter(Fab.class::isInstance).toList().forEach(shell::add);
             phonePage = shell;
             if (mediaRow != null) {
-                shell.addClassName("entity-list--media");
+                shell.addClassName(CssClasses.CLASS_ENTITY_LIST_MEDIA);
             }
             return shell;
         }
@@ -992,7 +1005,8 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         private Renderer<FeedEntry<T>> litFeedRenderer(LitRendererBuilder.MobileListItemBuilder.Markup<T> markup,
                 FeedEntry<T> first, FeedEntry<T> last, Component controls, Component tail, Integer[] end,
                 ListState[] openedState) {
-            String rowClass = "entity-list__row" + (phoneComponent == null && mediaRow == null ? " listing-bundle" : "");
+            String rowClass = CssClasses.CLASS_ENTITY_LIST_ROW
+                    + (phoneComponent == null && mediaRow == null ? " " + CssClasses.CLASS_LISTING_BUNDLE : "");
             StringBuilder row = new StringBuilder("<div class=\"").append(rowClass)
                     .append(" ${item.rc}\" data-record-index=\"${item.ri}\"");
             if (onOpen != null) {
@@ -1012,10 +1026,11 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                     return null;
                 }
                 ListState state = openedState[0];
-                return (entry.index() == 0 ? "entity-list__row--first " : "")
-                        + (end[0] != null && entry.index() == end[0] - 1 ? "entity-list__row--last " : "")
+                return (entry.index() == 0 ? CssClasses.CLASS_ENTITY_LIST_ROW_FIRST + " " : "")
+                        + (end[0] != null && entry.index() == end[0] - 1
+                                ? CssClasses.CLASS_ENTITY_LIST_ROW_LAST + " " : "")
                         + (state != null && Objects.equals(id.apply(entry.item()), state.openedId())
-                                ? "entity-last-opened" : "");
+                                ? CssClasses.CLASS_ENTITY_LAST_OPENED : "");
             });
             markup.properties().forEach((name, provider) -> renderer.withProperty(name,
                     entry -> entry.item() == null ? null : provider.apply(entry.item())));
@@ -1128,14 +1143,14 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
          */
         private Component laidOut() {
             Div page = new Div();
-            page.addClassName("entity-list");
+            page.addClassName(CssClasses.CLASS_ENTITY_LIST);
             if (mediaRow != null) {
-                page.addClassName("entity-list--media");
+                page.addClassName(CssClasses.CLASS_ENTITY_LIST_MEDIA);
             }
             if (mobile) {
                 phonePage = page;
             }
-            page.addClassName("entity-list--composed");
+            page.addClassName(CssClasses.CLASS_ENTITY_LIST_COMPOSED);
             caption = null;
             boolean withSearch = layoutItems.stream().anyMatch(i -> "search".equals(i.part()));
             int order = 0;
@@ -1144,13 +1159,13 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 Component block = null;
                 if (item.custom() != null) {
                     block = new Div(item.custom().get());
-                    block.addClassNames("entity-list__block");
+                    block.addClassNames(CssClasses.CLASS_ENTITY_LIST_BLOCK);
                 } else if (item.slot() != null) {
                     Supplier<Component> slot = (mobile ? phoneSlots : desktopSlots).get(item.slot());
                     if (slot != null) {
                         block = new Div(Objects.requireNonNull(slot.get(),
                                 "The component supplier for slot '" + item.slot() + "' returned null"));
-                        block.addClassNames("entity-list__block");
+                        block.addClassNames(CssClasses.CLASS_ENTITY_LIST_BLOCK);
                     }
                 } else {
                     switch (item.part()) {
@@ -1175,7 +1190,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 }
                 if (block != null) {
                     if (mobile) {
-                        block.getElement().getStyle().set("order", String.valueOf(order));
+                        block.getElement().getStyle().set("--entity-list-block-order", String.valueOf(order));
                     }
                     page.add(block);
                 }
@@ -1237,7 +1252,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 return content;
             }
             Div block = new Div(content);
-            block.addClassName("entity-list__block");
+            block.addClassName(CssClasses.CLASS_ENTITY_LIST_BLOCK);
             return block;
         }
 
@@ -1246,7 +1261,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
          */
         private Component topComponent() {
             Div wrapper = new Div(top.get());
-            wrapper.addClassName("entity-list__top");
+            wrapper.addClassName(CssClasses.CLASS_ENTITY_LIST_TOP);
             return wrapper;
         }
 
@@ -1263,7 +1278,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
 
         private Component results() {
             caption = new Span();
-            caption.addClassName("entity-list__caption");
+            caption.addClassName(CssClasses.CLASS_ENTITY_LIST_CAPTION);
             refreshCaption();
             if (sortOptions.isEmpty()) {
                 return caption;
@@ -1278,7 +1293,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 bundle.selector().resetToPage1();
             }));
             Div result = new Div(caption, button);
-            result.addClassName("entity-list__results");
+            result.addClassName(CssClasses.CLASS_ENTITY_LIST_RESULTS);
             return result;
         }
 
@@ -1301,23 +1316,28 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             if (mobile && !ios()) {
                 // Android: search opens from this icon; iOS always shows the field and has no icon
                 Div searchToggle = new Div(Components.button().icon(LucideIcon.SEARCH).tertiary().ariaLabel(UIUtils.translate("Search", "grid_toolbar.search_aria"))
-                                                   .withClickListener(e -> phonePage.getClassNames().set("entity-list--searching",
-                                                                                                         !phonePage.hasClassName("entity-list--searching")))
+                                                   .withClickListener(e -> phonePage.getClassNames().set(
+                                                                                                         CssClasses.CLASS_ENTITY_LIST_SEARCHING,
+                                                                                                         !phonePage.hasClassName(CssClasses.CLASS_ENTITY_LIST_SEARCHING)))
                                                    .build());
-                searchToggle.addClassName("entity-list__search-toggle");
+                searchToggle.addClassName(CssClasses.CLASS_ENTITY_LIST_SEARCH_TOGGLE);
                 trailing.add(searchToggle);
             }
             if (onCreate != null && ios()) {
                 // iOS uses a header action; Android keeps one FAB and adapts it to compact viewports.
                 Div add = new Div(Components.button().icon(LucideIcon.PLUS).tertiary().ariaLabel(createLabel)
                                           .withClickListener(e -> onCreate.run()).build());
-                add.addClassName("entity-list__add");
+                add.addClassName(CssClasses.CLASS_ENTITY_LIST_ADD);
                 trailing.add(add);
             }
             if (onCreate != null && !mobile) {
                 trailing.add(Components.button().text(createLabel).icon(LucideIcon.PLUS).primary()
                                      .withClickListener(e -> onCreate.run()).build());
             }
+            // joins the header's own overflow menu instead of adding a second one
+            header.addOverflowAction(LucideIcon.REFRESH_CW, UIUtils.translate("Refresh", "entity_list.refresh"),
+                    this::refresh);
+            menuActions.forEach(a -> header.addOverflowAction(a.icon(), a.label(), a.handler()));
             trailing.forEach(header::addToTrailing);
             return header;
         }
@@ -1335,7 +1355,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                     bundle.listing().refresh();
                 }
             });
-            chips.addClassName("entity-list__toolbar");
+            chips.addClassName(CssClasses.CLASS_ENTITY_LIST_TOOLBAR);
             return chips;
         }
 
@@ -1421,13 +1441,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
             builder.withListingPostProcessor(listing -> {
                 if (onOpen != null) {
                     // rows open a detail: show the hand pointer (rule in pagination.css)
-                    listing.hasStyle().ifPresent(style -> style.addClassName("listing-bundle-clickable"));
-                }
-                if (selectable) {
-                    // the default 45px leaves 17px inside the cell padding, which clips the 16px checkbox
-                    listing.getElement().getChildren()
-                            .filter(e -> "vaadin-grid-flow-selection-column".equals(e.getTag()))
-                            .forEach(e -> e.setProperty("width", "56px"));
+                    listing.hasStyle().ifPresent(style -> style.addClassName(CssClasses.CLASS_LISTING_BUNDLE_CLICKABLE));
                 }
                 formatColumns(listing.getAllColumns());
                 if (columnStyler != null) {
@@ -1437,6 +1451,11 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 }
             });
             bundle = builder.build();
+            if (onRefresh != null) {
+                final ListingBundle<T> built = bundle;
+                built.onRefresh(reload -> onRefresh.accept(
+                        () -> built.getUI().ifPresent(ui -> ui.access(() -> refreshHook.run()))));
+            }
             // a chip or the phone's own search field filters outside the bundle's toolbar
             bundle.setExternalFilter(() -> chipFilter() != null || !text.isBlank());
             if (mobileRows) {
@@ -1446,9 +1465,9 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
                 restore(saved);
                 final Object openedId = saved.openedId();
                 // the row the user came from keeps a mark; ids are compared, so no row is looked up
-                bundle.markRows("entity-last-opened", item -> Objects.equals(id.apply(item), openedId));
+                bundle.markRows(CssClasses.CLASS_ENTITY_LAST_OPENED, item -> Objects.equals(id.apply(item), openedId));
             }
-            bundle.addClassName("entity-list__card");
+            bundle.addClassName(CssClasses.CLASS_ENTITY_LIST_CARD);
             return bundle;
         }
 
@@ -1471,7 +1490,7 @@ public class DefaultEntityListBuilder<T> extends AbstractEntityListConfigurator<
         private void runBulkAction(BulkActionSpec<T> action) {
             if (!policy().permits(action.permission())) {
                 // the permission may have been revoked since the toolbar was built
-                Components.notification().error().text(com.iyensoft.vaadin.flow.components.AccessPolicy.DENIED_MESSAGE).open();
+                Components.notification().error().text(AccessPolicy.DENIED_MESSAGE).open();
                 return;
             }
             List<T> rows = List.copyOf(bundle.listing().getSelectedItems());

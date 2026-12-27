@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,6 +24,7 @@ import com.iyensoft.vaadin.flow.components.ListingBundleBuilder;
 import com.iyensoft.vaadin.flow.components.MaterialHeader;
 import com.iyensoft.vaadin.flow.components.builders.EntityListBuilder;
 import com.iyensoft.vaadin.flow.components.builders.EntityListConfigurator;
+import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityDetailView;
 import com.iyensoft.vaadin.flow.internal.components.entity.EntityFormView;
@@ -65,6 +67,11 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
             Consumer<List<E>> handler, String permission) {
     }
 
+    protected record MenuActionSpec(LucideIcon icon, String label, Runnable handler) {
+    }
+
+    protected final List<MenuActionSpec> menuActions = new ArrayList<>();
+
     protected static final Function<Object, Object> IDENTITY = Function.identity();
 
     protected EntityListBuilder.Rows<T> rows;
@@ -85,6 +92,7 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     protected Consumer<T> onOpen;
     protected String createLabel;
     protected Runnable onCreate;
+    protected Consumer<Runnable> onRefresh;
     protected Runnable refreshHook = () -> {
     };
     protected Class<? extends Component> listRoute;
@@ -98,7 +106,7 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     @SuppressWarnings("unchecked")
     protected Function<T, ?> id = (Function<T, ?>) (Function<?, ?>) IDENTITY;
     protected Function<T, AccentColor> statusTone = item -> null;
-    protected Function<T, com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow> masterRow;
+    protected Function<T, MasterRow> masterRow;
     protected String masterTitle;
     protected Supplier<Component> masterAction;
 
@@ -263,6 +271,19 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     }
 
     @Override
+    public C onRefresh(Consumer<Runnable> starter) {
+        this.onRefresh = starter;
+        return getConfigurator();
+    }
+
+    @Override
+    public C menuAction(LucideIcon icon, String label, Runnable handler) {
+        menuActions.add(new MenuActionSpec(Objects.requireNonNull(icon), Objects.requireNonNull(label),
+                Objects.requireNonNull(handler)));
+        return getConfigurator();
+    }
+
+    @Override
     public C route(Class<? extends Component> listView) {
         this.listRoute = Objects.requireNonNull(listView);
         return getConfigurator();
@@ -409,7 +430,7 @@ public abstract class AbstractEntityListConfigurator<T, C extends EntityListConf
     }
 
     @Override
-    public C masterRow(Function<T, com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow> row) {
+    public C masterRow(Function<T, MasterRow> row) {
         this.masterRow = Objects.requireNonNull(row);
         return getConfigurator();
     }

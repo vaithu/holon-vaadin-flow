@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
@@ -87,15 +89,16 @@ class DashboardTest {
     }
 
     @Test
-    void rowspan_isAppliedAsGridRowStyleAndRefreshed() {
+    void rowspan_isAppliedAsGridRowTokenAndRefreshed() {
         DashboardWidget widget = new DashboardWidget("Tall");
         Dashboard dashboard = new Dashboard(widget);
         assertThat(dashboard.getCell(widget).orElseThrow().getStyle().get("grid-row")).isNull();
+        assertThat(dashboard.getCell(widget).orElseThrow().getStyle().get("--dashboard-cell-row-span")).isNull();
 
         widget.setRowspan(2);
 
-        assertThat(dashboard.getCell(widget).orElseThrow().getStyle().get("grid-row"))
-                .isEqualTo("span 2 / span 2");
+        assertThat(dashboard.getCell(widget).orElseThrow().getStyle().get("--dashboard-cell-row-span"))
+                .isEqualTo("2");
     }
 
     @Test
@@ -324,7 +327,7 @@ class DashboardTest {
         assertThat(events).extracting(Dashboard.ItemResizedEvent::getRowspan).containsExactly(1, 2);
         Div cell = dashboard.getCell(a).orElseThrow();
         assertThat(cell.getClassNames()).contains("xl:col-span-6");
-        assertThat(cell.getStyle().get("grid-row")).isEqualTo("span 2 / span 2");
+        assertThat(cell.getStyle().get("--dashboard-cell-row-span")).isEqualTo("2");
         assertThat(toolbarButton(dashboard, a, "Decrease width").isEnabled()).isTrue();
     }
 
@@ -357,7 +360,7 @@ class DashboardTest {
         assertThat(widget.getSize()).contains(WidgetSize.LARGE);
         Div cell = dashboard.getCell(widget).orElseThrow();
         assertThat(cell.getClassNames()).contains("xl:col-span-6");
-        assertThat(cell.getStyle().get("grid-row")).isEqualTo("span 2 / span 2");
+        assertThat(cell.getStyle().get("--dashboard-cell-row-span")).isEqualTo("2");
     }
 
     @Test
@@ -598,7 +601,7 @@ class DashboardTest {
         DashboardWidget x = keyed("x");
         Span badge = new Span("3");
         DashboardSection team = Components.dashboardSection()
-                .title("Team").itemKey("team").headerContent(badge).add(x).styleName("my-team")
+                .title("Team").itemKey("team").headerContent(badge).add(x).styleName(CssClasses.CLASS_MY_TEAM)
                 .build();
         Dashboard dashboard = Components.dashboard().add(keyed("a")).addSection(team)
                 .layout(DashboardLayout.of(DashboardLayout.Item.section("team", DashboardLayout.Item.widget("x", 2, 1)),
@@ -658,7 +661,7 @@ class DashboardTest {
     private static Button toolbarButton(Dashboard dashboard, Component item, String label) {
         Div cell = dashboard.getCell(item).orElseThrow();
         return cell.getChildren()
-                .filter(c -> c instanceof Div d && d.getClassNames().contains("dashboard__toolbar"))
+                .filter(c -> c instanceof Div d && d.getClassNames().contains(CssClasses.CLASS_DASHBOARD_TOOLBAR))
                 .flatMap(Component::getChildren)
                 .filter(Button.class::isInstance).map(Button.class::cast)
                 .filter(b -> label.equals(b.getElement().getAttribute("aria-label")))

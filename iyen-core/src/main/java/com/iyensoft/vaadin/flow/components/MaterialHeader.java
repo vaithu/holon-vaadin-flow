@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ClickEvent;
@@ -26,7 +27,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 /**
  * Material 3 content header with explicit leading, headline, subtitle, and
  * trailing action slots.
@@ -63,26 +65,37 @@ public class MaterialHeader extends Div implements HasTheme {
     private final Div detailsSlot = new Div();
     private final Div tagsSlot = new Div();
     private final List<Component> trailingComponents = new ArrayList<>();
-    private final List<MenuItem> collapsedItems = new ArrayList<>();
+    private final List<OverflowEntry> collapsedEntries = new ArrayList<>();
+    private final List<OverflowEntry> declaredEntries = new ArrayList<>();
     private Variant variant = Variant.SMALL;
     private Button overflowButton;
     private ContextMenu overflowMenu;
     private ViewMode viewMode = ViewMode.DESKTOP;
 
+    /**
+     * One entry of the overflow menu. The menu itself is built only when it opens.
+     *
+     * @param label   the text of the entry
+     * @param icon    creates the icon, or null; called each time the menu opens
+     * @param action  runs when the entry is chosen
+     * @param enabled whether the entry can be chosen when the menu opens
+     */
+    public record OverflowEntry(String label, Supplier<Component> icon, Runnable action, BooleanSupplier enabled) {
+    }
+
     public MaterialHeader() {
 
-        leadingSlot.addClassName("material-header__leading");
-        mediaSlot.addClassName("material-header__media");
-        contentSlot.addClassName("material-header__content");
-        trailingSlot.addClassName("material-header__trailing");
-        headlineSlot.addClassName("material-header__headline-slot");
-        bodySlot.addClassName("material-header__body");
-        breadcrumbSlot.addClassName("material-header__breadcrumb");
-        detailsSlot.addClassName("material-header__details");
-        tagsSlot.addClassName("material-header__tags");
+        leadingSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_LEADING);
+        mediaSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_MEDIA);
+        contentSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_CONTENT);
+        trailingSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_TRAILING);
+        headlineSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_HEADLINE_SLOT);
+        bodySlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_BODY);
+        breadcrumbSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_BREADCRUMB);
+        detailsSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_DETAILS);
+        tagsSlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_TAGS);
 
-        addClassNames("material-header", "material-header--small");
-        setWidthFull();
+        addClassNames(CssClasses.CLASS_MATERIAL_HEADER, CssClasses.CLASS_MATERIAL_HEADER_SMALL);
         getElement().setAttribute("role", "region");
         contentSlot.add(headlineSlot, bodySlot);
         updateBodySpacing();
@@ -102,13 +115,13 @@ public class MaterialHeader extends Div implements HasTheme {
      */
     private void updateBodySpacing() {
         int subtitle = bodySlot.getChildren()
-                .anyMatch(c -> c.getClassNames().contains("material-header__subtitle")) ? 1 : 0;
+                .anyMatch(c -> c.getClassNames().contains(CssClasses.CLASS_MATERIAL_HEADER_SUBTITLE)) ? 1 : 0;
         int mounted = (detailsSlot.getParent().isPresent() ? 1 : 0) + (tagsSlot.getParent().isPresent() ? 1 : 0);
         int extra = (subtitle + 1) - Math.max(subtitle + mounted - 1, 0);
-        bodySlot.getClassNames().remove("material-header__body--gap-1");
-        bodySlot.getClassNames().remove("material-header__body--gap-2");
+        bodySlot.getClassNames().remove(CssClasses.CLASS_MATERIAL_HEADER_BODY_GAP_1);
+        bodySlot.getClassNames().remove(CssClasses.CLASS_MATERIAL_HEADER_BODY_GAP_2);
         if (extra > 0) {
-            bodySlot.addClassName("material-header__body--gap-" + Math.min(extra, 2));
+            bodySlot.addClassName(CssClasses.CLASS_MATERIAL_HEADER_BODY_GAP + Math.min(extra, 2));
         }
     }
 
@@ -124,10 +137,10 @@ public class MaterialHeader extends Div implements HasTheme {
 
     public void setVariant(Variant variant) {
         this.variant = Objects.requireNonNull(variant, "variant must not be null");
-        getClassNames().remove("material-header--small");
-        getClassNames().remove("material-header--medium");
-        getClassNames().remove("material-header--large");
-        addClassName("material-header--" + variant.getClassName());
+        getClassNames().remove(CssClasses.CLASS_MATERIAL_HEADER_SMALL);
+        getClassNames().remove(CssClasses.CLASS_MATERIAL_HEADER_MEDIUM);
+        getClassNames().remove(CssClasses.CLASS_MATERIAL_HEADER_LARGE);
+        addClassName(CssClasses.CLASS_MATERIAL_HEADER_2 + variant.getClassName());
     }
 
     public Variant getVariant() {
@@ -144,7 +157,7 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     public void setSticky(boolean sticky) {
-        getElement().getClassList().set("material-header--sticky", sticky);
+        getElement().getClassList().set(CssClasses.CLASS_MATERIAL_HEADER_STICKY, sticky);
     }
 
     public ViewMode getViewMode() {
@@ -154,7 +167,7 @@ public class MaterialHeader extends Div implements HasTheme {
     public void setHeadline(Component headline) {
         headlineSlot.removeAll();
         if (headline != null) {
-            headline.addClassName("material-header__headline");
+            headline.addClassName(CssClasses.CLASS_MATERIAL_HEADER_HEADLINE);
             headlineSlot.add(headline);
             ensureContentMounted();
         } else {
@@ -195,11 +208,11 @@ public class MaterialHeader extends Div implements HasTheme {
 
     public void setSubtitle(Component subtitle) {
         bodySlot.getChildren()
-                .filter(component -> component.getClassNames().contains("material-header__subtitle"))
+                .filter(component -> component.getClassNames().contains(CssClasses.CLASS_MATERIAL_HEADER_SUBTITLE))
                 .findFirst()
                 .ifPresent(bodySlot::remove);
         if (subtitle != null) {
-            subtitle.addClassName("material-header__subtitle");
+            subtitle.addClassName(CssClasses.CLASS_MATERIAL_HEADER_SUBTITLE);
             bodySlot.addComponentAtIndex(0, subtitle);
             updateBodySpacing();
             ensureContentMounted();
@@ -212,7 +225,7 @@ public class MaterialHeader extends Div implements HasTheme {
     public void setBreadcrumbs(Component breadcrumb) {
         breadcrumbSlot.removeAll();
         if (breadcrumb != null) {
-            breadcrumb.addClassName("material-header__breadcrumb-content");
+            breadcrumb.addClassName(CssClasses.CLASS_MATERIAL_HEADER_BREADCRUMB_CONTENT);
             breadcrumbSlot.add(breadcrumb);
             ensureBreadcrumbMounted();
         } else {
@@ -236,9 +249,10 @@ public class MaterialHeader extends Div implements HasTheme {
             return;
         }
         Nav nav = new Nav();
-        nav.getElement().setAttribute("aria-label", "Breadcrumb");
+        nav.getElement().setAttribute("aria-label",
+                LocalizationProvider.localize("Breadcrumb", "breadcrumb.aria_label"));
         OrderedList list = new OrderedList();
-        list.addClassName("material-header__breadcrumb-list");
+        list.addClassName(CssClasses.CLASS_MATERIAL_HEADER_BREADCRUMB_LIST);
         for (ListItem item : items) {
             if (item != null) {
                 list.add(item);
@@ -309,10 +323,7 @@ public class MaterialHeader extends Div implements HasTheme {
     }
 
     private void renderTrailing() {
-        if (overflowMenu != null) {
-            collapsedItems.forEach(overflowMenu::remove);
-        }
-        collapsedItems.clear();
+        collapsedEntries.clear();
         trailingComponents.stream().filter(c -> c.getParent().filter(p -> p == trailingSlot).isPresent())
                 .forEach(trailingSlot::remove);
 
@@ -325,22 +336,34 @@ public class MaterialHeader extends Div implements HasTheme {
         for (Component component : trailingComponents) {
             if (collapse && isCollapsible(component)) {
                 Button button = (Button) component;
-                MenuItem item = overflowMenu.addItem(menuLabel(button), event -> fireClick(button));
-                menuIcon(button).ifPresent(icon -> {
-                    icon.getStyle().set("width", "1.125rem").set("height", "1.125rem")
-                            .set("margin-inline-end", "var(--app-space-s, 0.5rem)");
-                    item.addComponentAsFirst(icon);
-                });
-                item.setEnabled(button.isEnabled());
-                collapsedItems.add(item);
+                collapsedEntries.add(new OverflowEntry(menuLabel(button), () -> menuIcon(button).orElse(null),
+                        () -> fireClick(button), button::isEnabled));
             } else {
                 trailingSlot.addComponentAtIndex(index++, component);
             }
         }
         if (overflowButton != null) {
-            overflowButton.setVisible(!overflowMenu.getItems().isEmpty());
+            overflowButton.setVisible(hasOverflowEntries());
         }
         ensureTrailingMounted();
+    }
+
+    private boolean hasOverflowEntries() {
+        return !collapsedEntries.isEmpty() || !declaredEntries.isEmpty();
+    }
+
+    private void fillOverflowMenu(ContextMenu menu) {
+        List<OverflowEntry> entries = new ArrayList<>(collapsedEntries);
+        entries.addAll(declaredEntries);
+        for (OverflowEntry entry : entries) {
+            MenuItem item = menu.addItem(entry.label(), event -> entry.action().run());
+            Component icon = entry.icon() == null ? null : entry.icon().get();
+            if (icon != null) {
+                icon.addClassName(CssClasses.CLASS_MATERIAL_HEADER_OVERFLOW_ICON);
+                item.addComponentAsFirst(icon);
+            }
+            item.setEnabled(entry.enabled().getAsBoolean());
+        }
     }
 
     private static boolean isCollapsible(Component component) {
@@ -383,9 +406,28 @@ public class MaterialHeader extends Div implements HasTheme {
      * Adds a command that is always available from the More actions menu.
      */
     public void addOverflowAction(String label, Runnable action) {
+        addOverflowAction(null, label, action);
+    }
+
+    /**
+     * Adds a command, with an icon, that is always available from the More actions menu.
+     */
+    public void addOverflowAction(LucideIcon icon, String label, Runnable action) {
+        Objects.requireNonNull(label, "label must not be null");
+        Objects.requireNonNull(action, "action must not be null");
         ensureOverflowMenu();
-        addMenuAction(label, action);
+        declaredEntries.add(new OverflowEntry(label, icon == null ? null : icon::create, action, () -> true));
+        overflowButton.setVisible(true);
         ensureTrailingMounted();
+    }
+
+    /**
+     * @return the entries the overflow menu shows when it opens, collapsed buttons first
+     */
+    public List<OverflowEntry> getOverflowEntries() {
+        List<OverflowEntry> entries = new ArrayList<>(collapsedEntries);
+        entries.addAll(declaredEntries);
+        return List.copyOf(entries);
     }
 
     private void ensureOverflowMenu() {
@@ -394,18 +436,10 @@ public class MaterialHeader extends Div implements HasTheme {
         }
         overflowButton = new Button(LucideIcon.ELLIPSIS_VERTICAL.create());
         overflowButton.addThemeVariants(ButtonVariant.TERTIARY);
-        overflowButton.addClassName("material-header__overflow");
+        overflowButton.addClassName(CssClasses.CLASS_MATERIAL_HEADER_OVERFLOW);
         overflowButton.setAriaLabel(LocalizationProvider.localize("More actions", "material_header.more_actions_aria"));
         trailingSlot.add(overflowButton);
-        overflowMenu = new ContextMenu(overflowButton);
-        overflowMenu.setOpenOnClick(true);
-    }
-
-    private void addMenuAction(String label, Runnable action) {
-        Objects.requireNonNull(label, "label must not be null");
-        Objects.requireNonNull(action, "action must not be null");
-        overflowMenu.addItem(label, event -> action.run());
-        overflowButton.setVisible(true);
+        overflowMenu = Components.lazyContextMenu(overflowButton, this::fillOverflowMenu).openOnClick();
     }
 
     private void ensureBreadcrumbMounted() {

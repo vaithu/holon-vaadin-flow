@@ -347,7 +347,7 @@ public interface ListingBundleConfigurer<T, C extends ListingBundleConfigurer<T,
 
     /**
      * Sets the icon of the button that opens the per-row actions dropdown. The default is the vertical dots; use
-     * {@link LucideIcon#ELLIPSIS_H} for the horizontal ones. Has no effect with {@link #withHighPerformanceActions()},
+     * {@code LucideIcon.ELLIPSIS_H} for the horizontal ones. Has no effect with {@link #withHighPerformanceActions()},
      * which shows one button per action.
      *
      * @param icon the icon of the trigger

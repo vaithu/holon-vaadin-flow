@@ -16,6 +16,7 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.function.SerializableBiConsumer;
 import com.vaadin.flow.function.SerializableConsumer;
@@ -91,7 +92,8 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
             ValueProvider<T, LitRendererBuilder.MobileListItemBuilder.RowVariant> variantProvider) {
         this.rootVariantClass = bind(item -> {
             LitRendererBuilder.MobileListItemBuilder.RowVariant v = variantProvider.apply(item);
-            return (v != null ? v.toRootClass() : "mli") + (avatar != null ? " mli-has-av" : "");
+            return (v != null ? v.toRootClass() : CssClasses.CLASS_MLI)
+                    + (avatar != null ? " " + CssClasses.CLASS_MLI_HAS_AV : "");
         });
         return this;
     }
@@ -169,7 +171,7 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
         this.statusLabel = bind(labelProvider);
         this.statusClass = bind(item -> {
             LitRendererBuilder.MobileListItemBuilder.StatusVariant v = variantProvider.apply(item);
-            return v != null ? v.toStatusClass() : "mli-status";
+            return v != null ? v.toStatusClass() : CssClasses.CLASS_MLI_STATUS;
         });
         return this;
     }
@@ -210,7 +212,11 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
         if (rootVariantClass != null) {
             sb.append("<div class=\"${item.").append(rootVariantClass.key()).append("}\"");
         } else {
-            sb.append("<div class=\"").append(avatar != null ? "mli mli-has-av" : "mli").append("\"");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI);
+            if (avatar != null) {
+                sb.append(' ').append(CssClasses.CLASS_MLI_HAS_AV);
+            }
+            sb.append('"');
         }
         if (itemClickFn != null) {
             sb.append(" @click=\"${").append(itemClickFn).append("}\"");
@@ -218,19 +224,20 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
         sb.append(">");
 
         if (avatar != null) {
-            sb.append("<div class=\"mli-av\" aria-hidden=\"true\">${item.").append(avatar.key()).append("}</div>");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI_AV)
+                    .append("\" aria-hidden=\"true\">${item.").append(avatar.key()).append("}</div>");
         }
 
         // ── Top row: number + when ────────────────────────────────────────
         if (number != null || when != null) {
-            sb.append("<div class=\"mli-top\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI_TOP).append("\">");
             if (number != null) {
-                sb.append("<div class=\"mli-num\" title=\"${item.")
+                sb.append("<div class=\"").append(CssClasses.CLASS_MLI_NUM).append("\" title=\"${item.")
                         .append(number.key()).append("}\">${item.")
                         .append(number.key()).append("}</div>");
             }
             if (when != null) {
-                sb.append("<div class=\"mli-when\">${item.")
+                sb.append("<div class=\"").append(CssClasses.CLASS_MLI_WHEN).append("\">${item.")
                         .append(when.key()).append("}</div>");
             }
             sb.append("</div>");
@@ -238,14 +245,14 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
 
         // ── Body: vendor / name ───────────────────────────────────────────
         if (vendor != null) {
-            sb.append("<div class=\"mli-vendor\" title=\"${item.")
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI_VENDOR).append("\" title=\"${item.")
                     .append(vendor.key()).append("}\">${item.")
                     .append(vendor.key()).append("}</div>");
         }
 
         // ── Meta row: chip(s) + reference text ────────────────────────────────
         if (chipLabel != null || chip2Label != null || metaRef != null) {
-            sb.append("<div class=\"mli-meta\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI_META).append("\">");
             if (chipLabel != null) {
                 sb.append("<span class=\"${item.").append(chipClass.key())
                         .append("}\">${item.").append(chipLabel.key()).append("}</span>");
@@ -262,9 +269,9 @@ public class MobileListItemLitRenderer<T> implements LitRendererBuilder.MobileLi
 
         // ── Bottom row: amount + status ───────────────────────────────────
         if (amount != null || statusLabel != null) {
-            sb.append("<div class=\"mli-bot\">");
+            sb.append("<div class=\"").append(CssClasses.CLASS_MLI_BOT).append("\">");
             if (amount != null) {
-                sb.append("<div class=\"mli-amt\">${item.")
+                sb.append("<div class=\"").append(CssClasses.CLASS_MLI_AMT).append("\">${item.")
                         .append(amount.key()).append("}</div>");
             }
             if (statusLabel != null) {

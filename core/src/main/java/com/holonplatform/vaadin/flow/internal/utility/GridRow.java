@@ -1,12 +1,14 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum GridRow {
-    ROWS_1("grid-rows-1"),
-    ROWS_2("grid-rows-2"),
-    ROWS_3("grid-rows-3"),
-    ROWS_4("grid-rows-4"),
-    ROWS_5("grid-rows-5"),
-    ROWS_6("grid-rows-6");
+    ROWS_1(CssClasses.CLASS_GRID_ROWS_1),
+    ROWS_2(CssClasses.CLASS_GRID_ROWS_2),
+    ROWS_3(CssClasses.CLASS_GRID_ROWS_3),
+    ROWS_4(CssClasses.CLASS_GRID_ROWS_4),
+    ROWS_5(CssClasses.CLASS_GRID_ROWS_5),
+    ROWS_6(CssClasses.CLASS_GRID_ROWS_6);
 
     private final String value;
 

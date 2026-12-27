@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopListPresentation;
 import com.iyensoft.vaadin.flow.components.builders.PhoneListPresentation;
 
@@ -136,17 +137,18 @@ public final class InvoicesListView extends EntityListView<Invoice> {
         col(columns, "number").ifPresent(c -> c.setWidth("130px").setFlexGrow(0));
         col(columns, "supplierName").ifPresent(c -> c.setWidth("240px").setFlexGrow(2));
         col(columns, "status").ifPresent(c -> c.setWidth("120px").setFlexGrow(0).setRenderer(
-                LitRenderer.<Invoice>of("<span class=\"crm-pill crm-pill--${item.c}\">${item.l}</span>")
+                LitRenderer.<Invoice>of("<span class=\"" + CssClasses.CLASS_CRM_PILL + " "
+                        + CssClasses.CLASS_CRM_PILL_PREFIX + "${item.c}\">${item.l}</span>")
                         .withProperty("c", i -> pillSuffix(STATUS_TONES.get(i.getStatus())))
                         .withProperty("l", Invoice::getStatus)));
         col(columns, "issueDate").ifPresent(c -> c.setRenderer(
-                LitRenderer.<Invoice>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<Invoice>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", i -> UIUtils.formatDate(i.getIssueDate()))));
         col(columns, "dueDate").ifPresent(c -> c.setRenderer(
-                LitRenderer.<Invoice>of("<span class=\"crm-muted\">${item.d}</span>")
+                LitRenderer.<Invoice>of("<span class=\"" + CssClasses.CLASS_CRM_MUTED + "\">${item.d}</span>")
                         .withProperty("d", i -> UIUtils.formatDate(i.getDueDate()))));
         col(columns, "total").ifPresent(c -> c.setWidth("130px").setTextAlign(ColumnTextAlign.END).setRenderer(
-                LitRenderer.<Invoice>of("<span class=\"crm-num\">${item.v}</span>")
+                LitRenderer.<Invoice>of("<span class=\"" + CssClasses.CLASS_CRM_NUM + "\">${item.v}</span>")
                         .withProperty("v", i -> UIUtils.formatMoney(i.getTotal(), i.getCurrency()))));
     }
 

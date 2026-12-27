@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -48,7 +49,7 @@ public class ItemListingMatrixView<T, P> extends Div {
     public ItemListingMatrixView(ItemListing<T, P> listing) {
         this.listing = Objects.requireNonNull(listing, "listing");
         this.pagination = new ItemListingPaginationBar<>(listing);
-        addClassName("item-listing-matrix-view");
+        addClassName(CssClasses.CLASS_ITEM_LISTING_MATRIX_VIEW);
         modeSwitch.setLabel(LocalizationProvider.localize("Matrix view", "listing.matrix.toggle"));
         modeSwitch.addValueChangeListener(event -> {
             if (event.getValue()) {

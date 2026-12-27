@@ -1,5 +1,8 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -11,8 +14,6 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.PageTitle;
@@ -48,7 +49,7 @@ import java.util.Map;
 public class TabsDemoView extends Div {
 
     public TabsDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("TabsBuilder");
 
@@ -169,9 +170,8 @@ public class TabsDemoView extends Div {
             if (selected != null) selected.setVisible(true);
         });
 
-        var wrapper = new VerticalLayout(tabs, contentArea);
-        wrapper.setPadding(false);
-        wrapper.setSpacing(false);
+        var wrapper = LayoutBuilder.create(tabs, contentArea).vertical()
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         return new DemoExample("Manual content switching via addSelectedChangeListener", wrapper, """
                 // TabsBuilder is a bare Tabs selector — wire content manually.
@@ -272,18 +272,18 @@ public class TabsDemoView extends Div {
             if (panel != null) contentArea.add(panel);
         });
 
-        var wrapper = new HorizontalLayout(tabs, contentArea);
+        var wrapper = LayoutBuilder.create(tabs, contentArea).horizontal().gap(Gap.MEDIUM).build();
         wrapper.setWidthFull();
 
         return new DemoExample("Vertical orientation with side panel", wrapper, """
                 // orientation(Tabs.Orientation.VERTICAL) stacks tabs top-to-bottom.
-                // Pair with HorizontalLayout to place tabs on the left, content on the right.
+                // Pair with a horizontal Layout to place tabs on the left, content on the right.
                 var tabs = TabsBuilder.create()
                     .orientation(Tabs.Orientation.VERTICAL)
                     .withTab("Profile", "Security", "Notifications", "Billing")
                     .build();
 
-                var layout = new HorizontalLayout(tabs, contentArea);
+                var layout = LayoutBuilder.create(tabs, contentArea).horizontal().spacing().build();
                 """);
     }
 

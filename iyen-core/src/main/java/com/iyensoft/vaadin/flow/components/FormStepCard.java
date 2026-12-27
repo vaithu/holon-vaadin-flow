@@ -1,6 +1,8 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.FormStepCardBuilder;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Span;
@@ -45,10 +47,10 @@ public class FormStepCard extends Panel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    static final String CSS_ROOT    = "fsc";
-    static final String CSS_PENDING = "fsc--pending";
-    static final String CSS_CURRENT = "fsc--current";
-    static final String CSS_DONE    = "fsc--done";
+    static final String CSS_ROOT    = CssClasses.CLASS_FSC;
+    static final String CSS_PENDING = CssClasses.CLASS_FSC_PENDING;
+    static final String CSS_CURRENT = CssClasses.CLASS_FSC_CURRENT;
+    static final String CSS_DONE    = CssClasses.CLASS_FSC_DONE;
 
     private StepState currentState;
     private Span      badge;
@@ -123,7 +125,7 @@ public class FormStepCard extends Panel {
             badge.setText(currentState == StepState.DONE ? "✓" : String.valueOf(stepNumber));
         }
         if (counter != null) {
-            counter.setText(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
+            counter.setText(UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
                     String.valueOf(stepNumber), String.valueOf(totalSteps)));
         }
         return this;

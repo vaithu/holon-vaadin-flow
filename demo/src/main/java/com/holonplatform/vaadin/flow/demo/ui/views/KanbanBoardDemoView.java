@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.KanbanBoard;
 import com.iyensoft.vaadin.flow.components.builders.DivBuilder;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
@@ -196,7 +197,7 @@ public class KanbanBoardDemoView extends Div {
     // ── Constructor ─────────────────────────────────────────────────────────
 
     public KanbanBoardDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("KanbanBoard");
 
@@ -239,22 +240,22 @@ public class KanbanBoardDemoView extends Div {
                 .withCardRenderer(task -> {
                     var assignee = LabelBuilder.span()
                             .text("\uD83D\uDC64 " + task.getAssignee())
-                            .styleName("demo-kanban-card__assignee")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE)
                             .build();
                     var idBadge = LabelBuilder.span()
                             .text(task.getId())
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
                     var title = LabelBuilder.span()
                             .text(task.getTitle())
-                            .styleName("demo-kanban-card__title")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE)
                             .build();
                     var footer = DivBuilder.create()
-                            .styleName("demo-kanban-card__footer")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_FOOTER)
                             .add(idBadge)
                             .build();
                     return DivBuilder.create()
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .add(title, assignee, footer)
                             .build();
                 })
@@ -352,26 +353,26 @@ public class KanbanBoardDemoView extends Div {
                     };
                     var idBadge = LabelBuilder.span()
                             .text(issue.getId())
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
                     var reporter = LabelBuilder.span()
                             .text("\uD83D\uDC64 " + issue.getReporter())
-                            .styleName("demo-kanban-card__assignee")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE)
                             .build();
                     var header = DivBuilder.create()
-                            .styleName("demo-kanban-card__header")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_HEADER)
                             .add(typeBadge, priorityBadge)
                             .build();
                     var title = LabelBuilder.span()
                             .text(issue.getTitle())
-                            .styleName("demo-kanban-card__title")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE)
                             .build();
                     var footer = DivBuilder.create()
-                            .styleName("demo-kanban-card__footer")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_FOOTER)
                             .add(idBadge, reporter)
                             .build();
                     return DivBuilder.create()
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .add(header, title, footer)
                             .build();
                 })
@@ -588,7 +589,7 @@ public class KanbanBoardDemoView extends Div {
         int[] moveCount = {0};
 
         Span[] auditLabel = {new Span("No moves yet")};
-        auditLabel[0].addClassName("demo-kanban-audit__count");
+        auditLabel[0].addClassName(CssClasses.CLASS_DEMO_KANBAN_AUDIT_COUNT);
 
         // Live TimelineStepper — each move prepends a new entry at the top
         var timeline = new TimelineStepper();
@@ -612,10 +613,10 @@ public class KanbanBoardDemoView extends Div {
 
                     return CardBuilder.create()
                             .title(LabelBuilder.span().text(article.getTitle())
-                                    .styleName("demo-kanban-card__title"))
+                                    .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE))
                             .subtitle(authorBadge)
                             .withFooter(wordsBadge)
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .build();
                 })
                 .withMoveHandler(new KanbanMoveHandler<Article, ArticleStatus>() {
@@ -828,22 +829,22 @@ public class KanbanBoardDemoView extends Div {
                 .withCardRenderer(ticket -> {
                     var idBadge = LabelBuilder.span()
                             .text(ticket.getId())
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
                     var teamBadge = LabelBuilder.span()
                             .text("\uD83D\uDCE6 " + ticket.getTeam())
-                            .styleName("demo-kanban-card__assignee")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE)
                             .build();
                     var ptsBadge = LabelBuilder.span()
                             .text(ticket.getStoryPoints() + " pts")
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
 
                     return CardBuilder.create()
                             .title(LabelBuilder.span().text(ticket.getSummary())
-                                    .styleName("demo-kanban-card__title"))
+                                    .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE))
                             .withFooter(idBadge, teamBadge, ptsBadge)
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .build();
                 })
                 // ── Slice data provider: no COUNT query, just offset + limit ─────
@@ -944,20 +945,20 @@ public class KanbanBoardDemoView extends Div {
                 .withCardRenderer(task -> {
                     var assignee = LabelBuilder.span()
                             .text("\uD83D\uDC64 " + task.getAssignee())
-                            .styleName("demo-kanban-card__assignee")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE)
                             .build();
                     var idBadge = LabelBuilder.span()
                             .text(task.getId())
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
                     var title = LabelBuilder.span()
                             .text(task.getTitle())
-                            .styleName("demo-kanban-card__title")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE)
                             .build();
                     return DivBuilder.create()
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .add(title, assignee,
-                                    DivBuilder.create().styleName("demo-kanban-card__footer").add(idBadge).build())
+                                    DivBuilder.create().styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_FOOTER).add(idBadge).build())
                             .build();
                 })
                 // ── In-memory: use panel.toPredicate() inside the provider lambda ─────
@@ -1050,16 +1051,16 @@ public class KanbanBoardDemoView extends Div {
                 .withItemColumnUpdater(Ticket::setStatus)
                 .withCardRenderer(ticket -> {
                     var idBadge   = LabelBuilder.span().text(ticket.getId())
-                            .styleName("demo-kanban-card__id").build();
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID).build();
                     var teamBadge = LabelBuilder.span().text("\uD83D\uDCE6 " + ticket.getTeam())
-                            .styleName("demo-kanban-card__assignee").build();
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE).build();
                     var ptsBadge  = LabelBuilder.span().text(ticket.getStoryPoints() + " pts")
-                            .styleName("demo-kanban-card__id").build();
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID).build();
                     return CardBuilder.create()
                             .title(LabelBuilder.span().text(ticket.getSummary())
-                                    .styleName("demo-kanban-card__title"))
+                                    .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE))
                             .withFooter(idBadge, teamBadge, ptsBadge)
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .build();
                 })
                 .withColumnPageSize(15)
@@ -1152,25 +1153,25 @@ public class KanbanBoardDemoView extends Div {
                         case LOW    -> KanbanStatusBadge.success(issue.getPriority().getLabel());
                     };
                     var header = DivBuilder.create()
-                            .styleName("demo-kanban-card__header")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_HEADER)
                             .add(typeBadge, priorityBadge)
                             .build();
                     var title = LabelBuilder.span()
                             .text(issue.getTitle())
-                            .styleName("demo-kanban-card__title")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE)
                             .build();
                     var idBadge = LabelBuilder.span()
                             .text(issue.getId())
-                            .styleName("demo-kanban-card__id")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID)
                             .build();
                     var footer = DivBuilder.create()
-                            .styleName("demo-kanban-card__footer")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_FOOTER)
                             .add(idBadge,
                                  LabelBuilder.span().text("\uD83D\uDC64 " + issue.getReporter())
-                                         .styleName("demo-kanban-card__assignee").build())
+                                         .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE).build())
                             .build();
                     return DivBuilder.create()
-                            .styleName("demo-kanban-card")
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
                             .add(header, title, footer)
                             .build();
                 })
@@ -1246,9 +1247,9 @@ public class KanbanBoardDemoView extends Div {
                 .withItemColumnProvider(Task::getStatus)
                 .withItemColumnUpdater(Task::setStatus)
                 .withCardRenderer(task -> DivBuilder.create()
-                        .styleName("demo-kanban-card")
-                        .add(LabelBuilder.span().text(task.getTitle()).styleName("demo-kanban-card__title").build(),
-                             LabelBuilder.span().text("\uD83D\uDC64 " + task.getAssignee()).styleName("demo-kanban-card__assignee").build())
+                        .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
+                        .add(LabelBuilder.span().text(task.getTitle()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE).build(),
+                             LabelBuilder.span().text("\uD83D\uDC64 " + task.getAssignee()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE).build())
                         .build())
                 .withCardActionHandler(new KanbanCardActionHandler<Task>() {
                     @Override
@@ -1364,9 +1365,9 @@ public class KanbanBoardDemoView extends Div {
                                     ? KanbanStatusBadge.Variant.WARNING
                                     : KanbanStatusBadge.Variant.DEFAULT);
                     return DivBuilder.create()
-                            .styleName("demo-kanban-card")
-                            .add(LabelBuilder.span().text(ticket.getSummary()).styleName("demo-kanban-card__title").build(),
-                                 LabelBuilder.span().text("\uD83D\uDCE6 " + ticket.getTeam()).styleName("demo-kanban-card__assignee").build(),
+                            .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
+                            .add(LabelBuilder.span().text(ticket.getSummary()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE).build(),
+                                 LabelBuilder.span().text("\uD83D\uDCE6 " + ticket.getTeam()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE).build(),
                                  ptsBadge)
                             .build();
                 })
@@ -1481,10 +1482,10 @@ public class KanbanBoardDemoView extends Div {
                 .withItemColumnProvider(Task::getStatus)
                 .withItemColumnUpdater(Task::setStatus)
                 .withCardRenderer(task -> DivBuilder.create()
-                        .styleName("demo-kanban-card")
-                        .add(LabelBuilder.span().text(task.getTitle()).styleName("demo-kanban-card__title").build(),
-                             LabelBuilder.span().text("\uD83D\uDC64 " + task.getAssignee()).styleName("demo-kanban-card__assignee").build(),
-                             LabelBuilder.span().text(task.getId()).styleName("demo-kanban-card__id").build())
+                        .styleName(CssClasses.CLASS_DEMO_KANBAN_CARD)
+                        .add(LabelBuilder.span().text(task.getTitle()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_TITLE).build(),
+                             LabelBuilder.span().text("\uD83D\uDC64 " + task.getAssignee()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ASSIGNEE).build(),
+                             LabelBuilder.span().text(task.getId()).styleName(CssClasses.CLASS_DEMO_KANBAN_CARD_ID).build())
                         .build())
                 .withMoveHandler(req -> { req.item().setStatus(req.toColumn()); return KanbanMoveResult.ACCEPTED; })
                 .withItems(allTasks)
@@ -1596,8 +1597,8 @@ public class KanbanBoardDemoView extends Div {
 
         var result = new Span(entry.result().name());
         result.addClassName(entry.result() == KanbanMoveResult.ACCEPTED
-                ? "demo-kanban-audit-row__result--accepted"
-                : "demo-kanban-audit-row__result--rejected");
+                ? CssClasses.CLASS_DEMO_KANBAN_AUDIT_ROW_RESULT_ACCEPTED
+                : CssClasses.CLASS_DEMO_KANBAN_AUDIT_ROW_RESULT_REJECTED);
 
         var from = entry.fromColumn() != null ? String.valueOf(entry.fromColumn()) : "?";
         var move = new Span(entry.itemId() + ": " + from + " \u2192 " + entry.toColumn());

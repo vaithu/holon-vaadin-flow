@@ -25,7 +25,7 @@ import com.vaadin.flow.component.Component;
  * <p>Instantiates a {@link Highlight} from the given seed parameters and delegates all
  * configuration to {@link AbstractHighlightConfigurator}.
  * Returned by {@link HighlightBuilder#create(String, String)} and the convenience
- * shortcuts on {@link Highlight} and {@link com.holonplatform.vaadin.flow.components.Components}.</p>
+ * shortcuts on {@link Highlight} and {@link com.iyensoft.vaadin.flow.components.Components}.</p>
  */
 public class DefaultHighlightBuilder
         extends AbstractHighlightConfigurator<HighlightBuilder>

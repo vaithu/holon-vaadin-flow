@@ -1,28 +1,30 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum SeparatorColor {
-    BASE("color-bg-base"),
-    TRANSPARENT("color-bg-transparent"),
-    CONTRAST("color-bg-contrast"),
-    CONTRAST_90("color-bg-contrast-90"),
-    CONTRAST_80("color-bg-contrast-80"),
-    CONTRAST_70("color-bg-contrast-70"),
-    CONTRAST_60("color-bg-contrast-60"),
-    CONTRAST_50("color-bg-contrast-50"),
-    CONTRAST_40("color-bg-contrast-40"),
-    CONTRAST_30("color-bg-contrast-30"),
-    CONTRAST_20("color-bg-contrast-20"),
-    CONTRAST_10("color-bg-contrast-10"),
-    CONTRAST_5("color-bg-contrast-5"),
-    PRIMARY("color-bg-primary"),
-    PRIMARY_50("color-bg-primary-50"),
-    PRIMARY_10("color-bg-primary-10"),
-    ERROR("color-bg-error"),
-    ERROR_50("color-bg-error-50"),
-    ERROR_10("color-bg-error-10"),
-    SUCCESS("color-bg-success"),
-    SUCCESS_50("color-bg-success-50"),
-    SUCCESS_10("color-bg-success-10");
+    BASE(CssClasses.CLASS_COLOR_BG_BASE),
+    TRANSPARENT(CssClasses.CLASS_COLOR_BG_TRANSPARENT),
+    CONTRAST(CssClasses.CLASS_COLOR_BG_CONTRAST),
+    CONTRAST_90(CssClasses.CLASS_COLOR_BG_CONTRAST_90),
+    CONTRAST_80(CssClasses.CLASS_COLOR_BG_CONTRAST_80),
+    CONTRAST_70(CssClasses.CLASS_COLOR_BG_CONTRAST_70),
+    CONTRAST_60(CssClasses.CLASS_COLOR_BG_CONTRAST_60),
+    CONTRAST_50(CssClasses.CLASS_COLOR_BG_CONTRAST_50),
+    CONTRAST_40(CssClasses.CLASS_COLOR_BG_CONTRAST_40),
+    CONTRAST_30(CssClasses.CLASS_COLOR_BG_CONTRAST_30),
+    CONTRAST_20(CssClasses.CLASS_COLOR_BG_CONTRAST_20),
+    CONTRAST_10(CssClasses.CLASS_COLOR_BG_CONTRAST_10),
+    CONTRAST_5(CssClasses.CLASS_COLOR_BG_CONTRAST_5),
+    PRIMARY(CssClasses.CLASS_COLOR_BG_PRIMARY),
+    PRIMARY_50(CssClasses.CLASS_COLOR_BG_PRIMARY_50),
+    PRIMARY_10(CssClasses.CLASS_COLOR_BG_PRIMARY_10),
+    ERROR(CssClasses.CLASS_COLOR_BG_ERROR),
+    ERROR_50(CssClasses.CLASS_COLOR_BG_ERROR_50),
+    ERROR_10(CssClasses.CLASS_COLOR_BG_ERROR_10),
+    SUCCESS(CssClasses.CLASS_COLOR_BG_SUCCESS),
+    SUCCESS_50(CssClasses.CLASS_COLOR_BG_SUCCESS_50),
+    SUCCESS_10(CssClasses.CLASS_COLOR_BG_SUCCESS_10);
 
     private final String className;
 

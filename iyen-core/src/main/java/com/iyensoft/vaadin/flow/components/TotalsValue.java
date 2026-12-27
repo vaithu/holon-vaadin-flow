@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.AttachEvent;
@@ -47,7 +48,7 @@ public class TotalsValue extends Span {
      * @param text the value text
      */
     public TotalsValue(String text) {
-        addClassName("totals-card__value");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_VALUE);
         setText(text);
     }
 
@@ -58,7 +59,7 @@ public class TotalsValue extends Span {
      * @param localizable the localizable message
      */
     public TotalsValue(Localizable localizable) {
-        addClassName("totals-card__value");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_VALUE);
         setLocalizableText(localizable);
     }
 
@@ -68,7 +69,7 @@ public class TotalsValue extends Span {
      * @param components child components
      */
     public TotalsValue(Component... components) {
-        addClassName("totals-card__value");
+        addClassName(CssClasses.CLASS_TOTALS_CARD_VALUE);
         add(components);
     }
 
@@ -93,9 +94,9 @@ public class TotalsValue extends Span {
      */
     public void setMuted(boolean muted) {
         if (muted) {
-            addClassName("totals-card__value--muted");
+            addClassName(CssClasses.CLASS_TOTALS_CARD_VALUE_MUTED);
         } else {
-            removeClassName("totals-card__value--muted");
+            removeClassName(CssClasses.CLASS_TOTALS_CARD_VALUE_MUTED);
         }
     }
 

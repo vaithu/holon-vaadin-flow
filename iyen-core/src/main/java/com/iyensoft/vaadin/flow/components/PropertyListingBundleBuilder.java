@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.property.PathProperty;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
@@ -24,6 +25,7 @@ import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.builders.LitRendererBuilder;
+import com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
@@ -133,7 +135,8 @@ public final class PropertyListingBundleBuilder {
     /**
      * Label of the "Advanced Search" menu item (default: "Advanced Search").
      */
-    private String advancedSearchLabel = "Advanced Search";
+    private String advancedSearchLabel = LocalizationProvider.localize(
+            "Advanced Search", "listing_bundle.advanced_search");
     /**
      * When {@code true} (default) the filter dialog retains its values between
      * open/close cycles.  Set to {@code false} via {@link #retainFilterValues(boolean)}
@@ -166,7 +169,7 @@ public final class PropertyListingBundleBuilder {
     private final Map<ListingBundle.RowVariant, Highlight.AccentColor> rowAccents =
             new EnumMap<>(ListingBundle.RowVariant.class);
     private Highlight.AccentColor summaryFooterAccent;
-    private Consumer<com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder> toolbarCustomizer;
+    private Consumer<GridToolbarBuilder> toolbarCustomizer;
     /**
      * Optional empty state shown when dataset is genuinely empty (no search/filter).
      */
@@ -276,7 +279,7 @@ public final class PropertyListingBundleBuilder {
     }
 
     /**
-     * Sets the context-action components for the {@link GridHeader}.
+     * Sets the context-action components for the grid header.
      *
      * @param components context action components
      * @return this builder
@@ -297,7 +300,7 @@ public final class PropertyListingBundleBuilder {
     }
 
     /**
-     * Adds a {@link GridHeader} with the given title and optional context actions.
+     * Configures the grid header with the given title and optional context actions.
      *
      * @param title          the header title
      * @param contextActions optional components shown when rows are selected
@@ -546,7 +549,7 @@ public final class PropertyListingBundleBuilder {
      *
      * @see ListingBundleConfigurer#withToolbarCustomizer(Consumer)
      */
-    public PropertyListingBundleBuilder withToolbarCustomizer(Consumer<com.iyensoft.vaadin.flow.components.builders.GridToolbarBuilder> customizer) {
+    public PropertyListingBundleBuilder withToolbarCustomizer(Consumer<GridToolbarBuilder> customizer) {
         this.toolbarCustomizer = Objects.requireNonNull(customizer, "customizer must not be null");
         return this;
     }
@@ -795,7 +798,7 @@ public final class PropertyListingBundleBuilder {
         col.setAutoWidth(true);
         col.setFlexGrow(0);
         col.setFrozenToEnd(true);
-        col.addClassName("action-column");
+        col.addClassName(CssClasses.CLASS_ACTION_COLUMN);
     }
 
     /**
@@ -812,7 +815,7 @@ public final class PropertyListingBundleBuilder {
         // Function names "action0", "action1", ... avoid any browser-global name collision.
         LitRendererBuilder<PropertyBox> builder = LitRendererBuilder.<PropertyBox>create()
                 .horizontalLayout(row -> {
-                    row.className("action-column__wrap");
+                    row.className(CssClasses.CLASS_ACTION_COLUMN_WRAP);
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<PropertyBox> action = actions.get(i);
                         String functionName = "action" + i;
@@ -851,6 +854,6 @@ public final class PropertyListingBundleBuilder {
         col.setAutoWidth(true);
         col.setFlexGrow(0);
         col.setFrozenToEnd(true);
-        col.addClassName("action-column");
+        col.addClassName(CssClasses.CLASS_ACTION_COLUMN);
     }
 }

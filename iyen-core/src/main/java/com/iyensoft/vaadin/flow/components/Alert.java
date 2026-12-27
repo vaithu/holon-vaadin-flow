@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AlertBuilder;
 import com.vaadin.flow.component.Component;
@@ -54,11 +55,11 @@ public class Alert extends Div {
      */
     public enum Variant {
 
-        DEFAULT("default"),
-        DESTRUCTIVE("destructive"),
-        WARNING("warning"),
-        SUCCESS("success"),
-        INFO("info");
+        DEFAULT(CssClasses.CLASS_DEFAULT),
+        DESTRUCTIVE(CssClasses.CLASS_DESTRUCTIVE),
+        WARNING(CssClasses.CLASS_WARNING),
+        SUCCESS(CssClasses.CLASS_SUCCESS_2),
+        INFO(CssClasses.CLASS_INFO);
 
         private final String cssModifier;
 
@@ -148,17 +149,17 @@ public class Alert extends Div {
      * @param variant the visual variant (not null)
      */
     public Alert(Variant variant) {
-        addClassName("alert");
+        addClassName(CssClasses.CLASS_ALERT);
         getElement().setAttribute("role", "alert");
 
-        this.iconSlot = Components.div().styleName("alert__icon").visible(false).build();
+        this.iconSlot = Components.div().styleName(CssClasses.CLASS_ALERT_ICON).visible(false).build();
 
         // titleRow groups icon + title so they always appear side-by-side,
         // independent of outer layout or CSS alignment.
-        this.titleRow = Components.div().styleName("alert__title-row").build();
+        this.titleRow = Components.div().styleName(CssClasses.CLASS_ALERT_TITLE_ROW).build();
         this.titleRow.add(iconSlot);
 
-        this.contentSlot = Components.div().styleName("alert__content").build();
+        this.contentSlot = Components.div().styleName(CssClasses.CLASS_ALERT_CONTENT).build();
         this.contentSlot.add(titleRow);  // titleRow is always index 0
 
         add(contentSlot);
@@ -236,7 +237,7 @@ public class Alert extends Div {
         iconSlot.removeAll();
         iconSlot.add(icon);
         iconSlot.setVisible(true);
-        addClassName("alert--has-icon");
+        addClassName(CssClasses.CLASS_ALERT_HAS_ICON);
     }
 
     /**
@@ -245,7 +246,7 @@ public class Alert extends Div {
     public void clearIcon() {
         iconSlot.removeAll();
         iconSlot.setVisible(false);
-        removeClassName("alert--has-icon");
+        removeClassName(CssClasses.CLASS_ALERT_HAS_ICON);
     }
 
     // -----------------------------------------------------------------------
@@ -394,9 +395,9 @@ public class Alert extends Div {
      */
     public void setInlineAction(boolean inline) {
         if (inline) {
-            addClassName("alert--inline");
+            addClassName(CssClasses.CLASS_ALERT_INLINE);
         } else {
-            removeClassName("alert--inline");
+            removeClassName(CssClasses.CLASS_ALERT_INLINE);
         }
     }
 
@@ -415,9 +416,9 @@ public class Alert extends Div {
      */
     public void setLeftBorder(boolean leftBorder) {
         if (leftBorder) {
-            addClassName("alert--left-border");
+            addClassName(CssClasses.CLASS_ALERT_LEFT_BORDER);
         } else {
-            removeClassName("alert--left-border");
+            removeClassName(CssClasses.CLASS_ALERT_LEFT_BORDER);
         }
     }
 }

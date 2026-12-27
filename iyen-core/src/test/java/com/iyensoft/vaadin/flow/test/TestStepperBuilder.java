@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.StepperBuilder;
 import com.iyensoft.vaadin.flow.components.FlowStepper;
 import org.junit.jupiter.api.Nested;
@@ -208,9 +209,9 @@ class TestStepperBuilder {
     @Test
     void styleName_addsClass() {
         FlowStepper stepper = StepperBuilder.create()
-                .styleName("checkout")
+                .styleName(CssClasses.CLASS_CHECKOUT)
                 .build();
-        assertTrue(stepper.getClassNames().contains("checkout"));
+        assertTrue(stepper.getClassNames().contains(CssClasses.CLASS_CHECKOUT));
     }
 
     // =========================================================================
@@ -227,10 +228,10 @@ class TestStepperBuilder {
                 .clickNavigation(FlowStepper.ClickNavigation.COMPLETED)
                 .onStepChanged(e -> {})
                 .id("checkout-stepper")
-                .styleName("wizard")
+                .styleName(CssClasses.CLASS_WIZARD)
                 .build();
         assertNotNull(stepper);
         assertEquals("checkout-stepper", stepper.getId().orElse(null));
-        assertTrue(stepper.getClassNames().contains("wizard"));
+        assertTrue(stepper.getClassNames().contains(CssClasses.CLASS_WIZARD));
     }
 }

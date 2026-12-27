@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.*;
 import com.iyensoft.vaadin.flow.components.builders.InputOTPBuilder;
 import com.iyensoft.vaadin.flow.components.builders.InputOTPConfigurator;
@@ -44,7 +45,7 @@ class TestInputOTP {
     @Test
     void slot_hasBaseClass() {
         InputOTPSlot slot = new InputOTPSlot();
-        assertTrue(slot.getClassNames().contains("input-otp__slot"));
+        assertTrue(slot.getClassNames().contains(CssClasses.CLASS_INPUT_OTP_SLOT));
     }
 
     @Test
@@ -57,7 +58,7 @@ class TestInputOTP {
     @Test
     void slot_textFieldHasSlotInputClass() {
         InputOTPSlot slot = new InputOTPSlot();
-        assertTrue(slot.getTextField().getClassNames().contains("input-otp__slot-input"));
+        assertTrue(slot.getTextField().getClassNames().contains(CssClasses.CLASS_INPUT_OTP_SLOT_INPUT));
     }
 
     @Test
@@ -107,7 +108,7 @@ class TestInputOTP {
     @Test
     void group_hasBaseClass() {
         InputOTPGroup group = new InputOTPGroup();
-        assertTrue(group.getClassNames().contains("input-otp__group"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_INPUT_OTP_GROUP));
     }
 
     @Test
@@ -155,7 +156,7 @@ class TestInputOTP {
     @Test
     void separator_hasBaseClass() {
         InputOTPSeparator sep = new InputOTPSeparator();
-        assertTrue(sep.getClassNames().contains("input-otp__separator"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_INPUT_OTP_SEPARATOR));
     }
 
     @Test
@@ -184,7 +185,7 @@ class TestInputOTP {
         Span custom = new Span("·");
         InputOTPSeparator sep = new InputOTPSeparator(custom);
 
-        assertTrue(sep.getClassNames().contains("input-otp__separator"));
+        assertTrue(sep.getClassNames().contains(CssClasses.CLASS_INPUT_OTP_SEPARATOR));
         assertEquals(1, sep.getElement().getChildCount());
     }
 
@@ -202,7 +203,7 @@ class TestInputOTP {
     @Test
     void inputOTP_default_hasBaseClass() {
         InputOTP otp = new InputOTP();
-        assertTrue(otp.getClassNames().contains("input-otp"));
+        assertTrue(otp.getClassNames().contains(CssClasses.CLASS_INPUT_OTP));
     }
 
     @Test
@@ -503,9 +504,9 @@ class TestInputOTP {
 
     @Test
     void builder_styleName_addsClass() {
-        InputOTP otp = InputOTP.builder().group(4).styleName("my-otp").build();
-        assertTrue(otp.getClassNames().contains("my-otp"));
-        assertTrue(otp.getClassNames().contains("input-otp"), "base class must remain");
+        InputOTP otp = InputOTP.builder().group(4).styleName(CssClasses.CLASS_MY_OTP).build();
+        assertTrue(otp.getClassNames().contains(CssClasses.CLASS_MY_OTP));
+        assertTrue(otp.getClassNames().contains(CssClasses.CLASS_INPUT_OTP), "base class must remain");
     }
 
     @Test

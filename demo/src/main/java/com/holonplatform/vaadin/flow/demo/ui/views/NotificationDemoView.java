@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.builders.NotificationBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -13,7 +14,7 @@ import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -24,7 +25,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class NotificationDemoView extends Div {
 
     public NotificationDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Notification");
 
@@ -122,7 +123,8 @@ public class NotificationDemoView extends Div {
                         .build()
                         .open());
 
-        var layout = new HorizontalLayout(successBtn, errorBtn, warningBtn, contrastBtn, primaryBtn);
+        var layout = LayoutBuilder.create(successBtn, errorBtn, warningBtn, contrastBtn, primaryBtn)
+                .horizontal().spacing().build();
         return new DemoExample("Theme Variants", layout, """
                 NotificationBuilder.create().text("Success").success().build().open();
                 NotificationBuilder.create().text("Error").error().build().open();
@@ -156,7 +158,7 @@ public class NotificationDemoView extends Div {
                         .build()
                         .open());
 
-        var layout = new HorizontalLayout(topCenter, bottomEnd, middle);
+        var layout = LayoutBuilder.create(topCenter, bottomEnd, middle).horizontal().spacing().build();
         return new DemoExample("Positions", layout, """
                 NotificationBuilder.create().text("Top center").topCenter().duration(2000).build().open();
                 NotificationBuilder.create().text("Bottom end").bottomEnd().duration(2000).build().open();
@@ -170,7 +172,7 @@ public class NotificationDemoView extends Div {
                 .text("Your session will expire soon").bottomStretch().duration(4000).open());
         var start = button("Bottom Start", () -> Components.notification()
                 .text("Bottom start").bottomStart().duration(2000).open());
-        return new DemoExample("Stretch and start positions", new HorizontalLayout(top, bottom, start), """
+        return new DemoExample("Stretch and start positions", LayoutBuilder.create(top, bottom, start).horizontal().spacing().build(), """
                 Components.notification().text("...").warning().topStretch().duration(4000).open();
                 Components.notification().text("...").bottomStretch().duration(4000).open();
                 Components.notification().text("...").bottomStart().duration(2000).open();""");
@@ -181,7 +183,7 @@ public class NotificationDemoView extends Div {
                 .icon(LucideIcon.CHECK_CIRCLE).text("Financial report generated").success().topEnd().open());
         var err = button("Error with icon", () -> Components.notification()
                 .icon(LucideIcon.TRIANGLE_ALERT).text("Upload failed").error().autoClose(false).topEnd().open());
-        return new DemoExample("Icons", new HorizontalLayout(ok, err), """
+        return new DemoExample("Icons", LayoutBuilder.create(ok, err).horizontal().spacing().build(), """
                 Components.notification().icon(LucideIcon.CHECK_CIRCLE)
                     .text("Financial report generated").success().topEnd().open();
                 Components.notification().icon(LucideIcon.TRIANGLE_ALERT)
@@ -201,7 +203,7 @@ public class NotificationDemoView extends Div {
             var action = inlineButton("Undo", notification::close);
             builder.text("Customer deleted.").div(new Div(action)).open();
         });
-        return new DemoExample("Interactive elements", new HorizontalLayout(retry, undo), """
+        return new DemoExample("Interactive elements", LayoutBuilder.create(retry, undo).horizontal().spacing().build(), """
                 var builder = Components.notification().bottomStart().duration(8000);
                 var notification = builder.build();
                 var undo = Components.button().text("Undo").tertiaryInline()
@@ -249,7 +251,7 @@ public class NotificationDemoView extends Div {
                         + "where the bug is in my CSS? The checkmark doesn't get the right color. I'm trying to use "
                         + "the CSS custom properties from our design system, but for some reason it's not working.")
                 .open());
-        return new DemoExample("Content length", new HorizontalLayout(good, bad), """
+        return new DemoExample("Content length", LayoutBuilder.create(good, bad).horizontal().spacing().build(), """
                 // Do: show a preview and link to the details
                 Components.notification().middle().text("Aria Bailey: Yeah, I know. But could you help me with...")
                     .div(new Div(new Anchor("messages", "View"))).open();

@@ -1,11 +1,13 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum AlignItems {
-    BASELINE("items-baseline"),
-    CENTER("items-center"),
-    END("items-end"),
-    START("items-start"),
-    STRETCH("items-stretch");
+    BASELINE(CssClasses.CLASS_ITEMS_BASELINE),
+    CENTER(CssClasses.CLASS_ITEMS_CENTER),
+    END(CssClasses.CLASS_ITEMS_END),
+    START(CssClasses.CLASS_ITEMS_START),
+    STRETCH(CssClasses.CLASS_ITEMS_STRETCH);
 
     private final String className;
 

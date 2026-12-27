@@ -1,11 +1,9 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
-import com.holonplatform.vaadin.flow.internal.utility.Display;
-import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
-import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.NativeLabel;
@@ -14,7 +12,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 @StyleSheet("context://utilities.css")
 public class ListItem extends Layout {
 
-    private static final String CLASS_NAME = "list-item";
+    private static final String CLASS_NAME = CssClasses.CLASS_LIST_ITEM;
 
     private Div prefix;
     private Div suffix;
@@ -26,20 +24,14 @@ public class ListItem extends Layout {
 
     public ListItem(String primary, String secondary) {
         addClassName(CLASS_NAME);
-
-        setDisplay(Display.FLEX);
-        setAlignItems(AlignItems.CENTER);
-        setGap(Gap.MEDIUM);
-        getStyle().set("padding", "var(--app-space-wide-r-l)");
+        addClassName(CssClasses.CLASS_UI_LIST_ITEM);
 
         this.primary = new NativeLabel(primary);
         this.secondary = new NativeLabel(secondary);
-        this.secondary.addClassNames("font-size-small", "color-text-secondary");
+        this.secondary.addClassNames(CssClasses.CLASS_FONT_SIZE_SMALL, CssClasses.CLASS_COLOR_TEXT_SECONDARY);
 
         content = new Layout(this.primary, this.secondary);
-        content.setClassName(CLASS_NAME + "__content");
-        content.setDisplay(Display.FLEX);
-        content.setFlexDirection(FlexDirection.COLUMN);
+        content.setClassName(CssClasses.CLASS_UI_LIST_ITEM_CONTENT);
         add(content);
     }
 
@@ -90,17 +82,17 @@ public class ListItem extends Layout {
 
     public void setReverse(boolean reverse) {
         if (reverse) {
-            content.setFlexDirection(FlexDirection.COLUMN_REVERSE);
+            content.addClassName(CssClasses.CLASS_UI_LIST_ITEM_CONTENT_REVERSE);
         } else {
-            content.setFlexDirection(FlexDirection.COLUMN);
+            content.removeClassName(CssClasses.CLASS_UI_LIST_ITEM_CONTENT_REVERSE);
         }
     }
 
     public void setHorizontalPadding(boolean horizontalPadding) {
         if (horizontalPadding) {
-            addClassName("list-item--no-h-padding");
+            addClassName(CssClasses.CLASS_LIST_ITEM_NO_H_PADDING);
         } else {
-            removeClassName("list-item--no-h-padding");
+            removeClassName(CssClasses.CLASS_LIST_ITEM_NO_H_PADDING);
         }
     }
 
@@ -142,7 +134,7 @@ public class ListItem extends Layout {
     public void setPrefix(Component... components) {
         if (prefix == null) {
             prefix = new Div();
-            prefix.setClassName(CLASS_NAME + "__prefix");
+            prefix.setClassName(CLASS_NAME + CssClasses.CLASS_PREFIX);
             getElement().insertChild(0, prefix.getElement());
             getElement().setAttribute("with-prefix", true);
         }
@@ -153,7 +145,7 @@ public class ListItem extends Layout {
     public void setSuffix(Component... components) {
         if (suffix == null) {
             suffix = new Div();
-            suffix.setClassName(CLASS_NAME + "__suffix");
+            suffix.setClassName(CLASS_NAME + CssClasses.CLASS_SUFFIX);
             getElement().insertChild(getElement().getChildCount(),
                     suffix.getElement());
             getElement().setAttribute("with-suffix", true);

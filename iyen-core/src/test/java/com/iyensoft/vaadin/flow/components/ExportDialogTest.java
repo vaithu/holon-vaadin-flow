@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -100,8 +101,8 @@ class ExportDialogTest {
 
         List<Component> cards = withClass(d, "exp__format");
         assertThat(cards).hasSize(2);
-        assertThat(cards.get(0).hasClassName("exp__format--selected")).isTrue();
-        assertThat(cards.get(1).hasClassName("exp__format--selected")).isFalse();
+        assertThat(cards.get(0).hasClassName(CssClasses.CLASS_EXP_FORMAT_SELECTED)).isTrue();
+        assertThat(cards.get(1).hasClassName(CssClasses.CLASS_EXP_FORMAT_SELECTED)).isFalse();
         assertThat(button(d, "h-dialog__action-btn").getText()).contains("CSV");
     }
 

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -20,7 +21,7 @@ import com.vaadin.flow.router.Route;
 public class SignInPageDemoView extends Div {
 
     public SignInPageDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Sign In");
         Paragraph description = new Paragraph(
@@ -28,7 +29,7 @@ public class SignInPageDemoView extends Div {
                         + "authentication itself — wire its events to your own security layer.");
 
         Div examples = new Div();
-        examples.addClassName("demo-examples");
+        examples.addClassName(CssClasses.CLASS_DEMO_EXAMPLES);
         examples.add(fullExample(), minimalExample());
 
         add(title, description, examples);
@@ -36,7 +37,7 @@ public class SignInPageDemoView extends Div {
 
     private DemoExample fullExample() {
         SignInPage signIn = Components.signInPage()
-                .styleName("iyen-signin--boxed")
+                .styleName(CssClasses.CLASS_IYEN_SIGNIN_BOXED)
                 .withSignInListener(e -> {
                     if (e.getEmail() == null || e.getEmail().isBlank()
                             || e.getPassword() == null || e.getPassword().isBlank()) {
@@ -68,7 +69,7 @@ public class SignInPageDemoView extends Div {
 
     private DemoExample minimalExample() {
         SignInPage signIn = Components.signInPage()
-                .styleName("iyen-signin--boxed")
+                .styleName(CssClasses.CLASS_IYEN_SIGNIN_BOXED)
                 .socialLogin(false)
                 .signUp(false)
                 .branding(false)

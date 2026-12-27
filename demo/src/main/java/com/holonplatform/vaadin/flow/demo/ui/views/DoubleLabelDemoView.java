@@ -1,12 +1,14 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.DoubleLabel;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.iyensoft.vaadin.flow.components.Responsive;
@@ -17,7 +19,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class DoubleLabelDemoView extends Div {
 
     public DoubleLabelDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("DoubleLabel");
 
@@ -62,8 +64,7 @@ public class DoubleLabelDemoView extends Div {
     }
 
     private DemoExample multipleLabelsExample() {
-        var layout = new HorizontalLayout();
-        layout.setSpacing(true);
+        var layout = LayoutBuilder.create().horizontal().gap(Gap.MEDIUM).build();
 
         var lbl1 = new DoubleLabel("Q1", "$3,200");
         lbl1.setFixedWidth();
@@ -79,6 +80,6 @@ public class DoubleLabelDemoView extends Div {
                 lbl1.setFixedWidth();
                 var lbl2 = new DoubleLabel("Q2", "$4,100");
                 lbl2.setFixedWidth();
-                // ... add to HorizontalLayout""");
+                // ... add to a horizontal Layout""");
     }
 }

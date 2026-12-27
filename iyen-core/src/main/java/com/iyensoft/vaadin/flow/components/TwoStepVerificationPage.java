@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -54,7 +55,7 @@ import java.io.Serializable;
 @StyleSheet("context://two-step-verification-page.css")
 public class TwoStepVerificationPage extends Div implements LocaleChangeObserver {
 
-    private static final String CLASS_ROOT = "iyen-verify";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_VERIFY;
 
     /** Number of digits in the security code. */
     private static final int CODE_LENGTH = 6;
@@ -81,7 +82,7 @@ public class TwoStepVerificationPage extends Div implements LocaleChangeObserver
     private final Button verifyButton = ButtonBuilder.create()
             .text(TwoStepVerificationI18N.VERIFY_BUTTON)
             .primary()
-            .styleName("iyen-verify__submit")
+            .styleName(CssClasses.CLASS_IYEN_VERIFY_SUBMIT)
             .withClickListener(e -> fireVerify())
             .build();
 
@@ -126,24 +127,24 @@ public class TwoStepVerificationPage extends Div implements LocaleChangeObserver
     // ---------------------------------------------------------------------
 
     private void buildFormSide() {
-        formSide.addClassName("iyen-verify__form-side");
+        formSide.addClassName(CssClasses.CLASS_IYEN_VERIFY_FORM_SIDE);
 
         Div card = new Div();
-        card.addClassName("iyen-verify__card");
+        card.addClassName(CssClasses.CLASS_IYEN_VERIFY_CARD);
 
-        heading.addClassName("iyen-verify__heading");
-        subtitle.addClassName("iyen-verify__subtitle");
+        heading.addClassName(CssClasses.CLASS_IYEN_VERIFY_HEADING);
+        subtitle.addClassName(CssClasses.CLASS_IYEN_VERIFY_SUBTITLE);
 
         verifyButton.addClickShortcut(Key.ENTER);
 
-        errorMessage.addClassName("iyen-verify__error");
+        errorMessage.addClassName(CssClasses.CLASS_IYEN_VERIFY_ERROR);
         errorMessage.setVisible(false);
 
-        confirmationMessage.addClassName("iyen-verify__confirmation");
+        confirmationMessage.addClassName(CssClasses.CLASS_IYEN_VERIFY_CONFIRMATION);
         confirmationMessage.setVisible(false);
 
-        resendRow.addClassName("iyen-verify__resend");
-        resendLink.addClassName("iyen-verify__link");
+        resendRow.addClassName(CssClasses.CLASS_IYEN_VERIFY_RESEND);
+        resendLink.addClassName(CssClasses.CLASS_IYEN_VERIFY_LINK);
         resendLink.addClickListener(e -> fireEvent(new ResendCodeEvent(this, true)));
         resendRow.add(resendPrompt, resendLink);
 
@@ -154,25 +155,25 @@ public class TwoStepVerificationPage extends Div implements LocaleChangeObserver
     }
 
     private Component buildCode() {
-        codeLabel.addClassName("iyen-verify__code-label");
-        codeField.addClassName("iyen-verify__otp");
+        codeLabel.addClassName(CssClasses.CLASS_IYEN_VERIFY_CODE_LABEL);
+        codeField.addClassName(CssClasses.CLASS_IYEN_VERIFY_OTP);
 
         Div code = new Div(codeLabel, codeField);
-        code.addClassName("iyen-verify__code");
+        code.addClassName(CssClasses.CLASS_IYEN_VERIFY_CODE);
         return code;
     }
 
     private void buildBrandSide() {
-        brandSide.addClassName("iyen-verify__brand-side");
+        brandSide.addClassName(CssClasses.CLASS_IYEN_VERIFY_BRAND_SIDE);
 
-        brandLogo.addClassName("iyen-verify__brand-logo");
+        brandLogo.addClassName(CssClasses.CLASS_IYEN_VERIFY_BRAND_LOGO);
         brandLogo.add(new Html(DEFAULT_BRAND_LOGO_SVG));
 
-        brandTitle.addClassName("iyen-verify__brand-title");
-        brandText.addClassName("iyen-verify__brand-text");
+        brandTitle.addClassName(CssClasses.CLASS_IYEN_VERIFY_BRAND_TITLE);
+        brandText.addClassName(CssClasses.CLASS_IYEN_VERIFY_BRAND_TEXT);
 
         Div content = new Div(brandLogo, brandTitle, brandText);
-        content.addClassName("iyen-verify__brand-content");
+        content.addClassName(CssClasses.CLASS_IYEN_VERIFY_BRAND_CONTENT);
         brandSide.add(content);
     }
 

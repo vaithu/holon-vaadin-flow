@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.FilterInput;
@@ -83,10 +84,10 @@ public class RangeInputField<T extends Comparable<? super T>> extends CustomFiel
                 : separatorText);
 
         // Structural class names only; visual styling stays in CSS.
-        addClassName("range-input-field");
-        this.fromInput.getComponent().addClassName("range-input-field-from");
-        this.toInput.getComponent().addClassName("range-input-field-to");
-        this.separator.addClassName("range-input-field-separator");
+        addClassName(CssClasses.CLASS_RANGE_INPUT_FIELD);
+        this.fromInput.getComponent().addClassName(CssClasses.CLASS_RANGE_INPUT_FIELD_FROM);
+        this.toInput.getComponent().addClassName(CssClasses.CLASS_RANGE_INPUT_FIELD_TO);
+        this.separator.addClassName(CssClasses.CLASS_RANGE_INPUT_FIELD_SEPARATOR);
 
         add(this.fromInput.getComponent(), this.separator, this.toInput.getComponent());
     }

@@ -1,10 +1,12 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum FlexDirection {
-    COLUMN("flex-col"),
-    COLUMN_REVERSE("flex-col-reverse"),
-    ROW("flex-row"),
-    ROW_REVERSE("flex-row-reverse");
+    COLUMN(CssClasses.CLASS_FLEX_COL),
+    COLUMN_REVERSE(CssClasses.CLASS_FLEX_COL_REVERSE),
+    ROW(CssClasses.CLASS_FLEX_ROW),
+    ROW_REVERSE(CssClasses.CLASS_FLEX_ROW_REVERSE);
 
     private final String className;
 

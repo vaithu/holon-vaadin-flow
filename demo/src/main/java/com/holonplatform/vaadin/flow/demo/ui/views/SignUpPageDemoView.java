@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -20,7 +21,7 @@ import com.vaadin.flow.router.Route;
 public class SignUpPageDemoView extends Div {
 
     public SignUpPageDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         H1 title = new H1("Sign Up");
         Paragraph description = new Paragraph(
@@ -28,7 +29,7 @@ public class SignUpPageDemoView extends Div {
                         + "account registration itself — wire its events to your own security layer.");
 
         Div examples = new Div();
-        examples.addClassName("demo-examples");
+        examples.addClassName(CssClasses.CLASS_DEMO_EXAMPLES);
         examples.add(fullExample(), minimalExample());
 
         add(title, description, examples);
@@ -36,7 +37,7 @@ public class SignUpPageDemoView extends Div {
 
     private DemoExample fullExample() {
         SignUpPage signUp = Components.signUpPage()
-                .styleName("iyen-signup--boxed")
+                .styleName(CssClasses.CLASS_IYEN_SIGNUP_BOXED)
                 .withSignUpListener(e -> notify("Sign up: " + e.getFirstName() + " " + e.getLastName()
                         + " <" + e.getEmail() + "> (agreed: " + e.isAgreedToTerms() + ")"))
                 .withSocialSignUpListener(e -> notify("Social sign up with: " + e.getProvider()))
@@ -60,7 +61,7 @@ public class SignUpPageDemoView extends Div {
 
     private DemoExample minimalExample() {
         SignUpPage signUp = Components.signUpPage()
-                .styleName("iyen-signup--boxed")
+                .styleName(CssClasses.CLASS_IYEN_SIGNUP_BOXED)
                 .socialLogin(false)
                 .signIn(false)
                 .branding(false)

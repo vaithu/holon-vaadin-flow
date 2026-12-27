@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.DetailsBuilder;
 import com.holonplatform.vaadin.flow.components.builders.HasDetailsConfigurator;
 import com.vaadin.flow.component.details.Details;
@@ -168,9 +169,9 @@ class TestDetailsBuilder {
     @Test
     void styleName_addsClassName() {
         Details details = DetailsBuilder.create()
-                .styleName("custom-details")
+                .styleName(CssClasses.CLASS_CUSTOM_DETAILS)
                 .build();
-        assertTrue(details.getClassNames().contains("custom-details"));
+        assertTrue(details.getClassNames().contains(CssClasses.CLASS_CUSTOM_DETAILS));
     }
 
     @Test
@@ -212,14 +213,14 @@ class TestDetailsBuilder {
                 .opened(true)
                 .add(new Paragraph("Setting 1"), new Paragraph("Setting 2"))
                 .withThemeVariants(DetailsVariant.FILLED)
-                .styleName("advanced")
+                .styleName(CssClasses.CLASS_ADVANCED)
                 .id("adv-details")
                 .build();
 
         assertEquals("Advanced Settings", details.getSummaryText());
         assertTrue(details.isOpened());
         assertTrue(details.getThemeNames().contains("filled"));
-        assertTrue(details.getClassNames().contains("advanced"));
+        assertTrue(details.getClassNames().contains(CssClasses.CLASS_ADVANCED));
         assertEquals("adv-details", details.getId().orElse(""));
     }
 }

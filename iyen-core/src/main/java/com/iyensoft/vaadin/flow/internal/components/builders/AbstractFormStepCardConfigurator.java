@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
@@ -7,6 +8,7 @@ import com.holonplatform.vaadin.flow.internal.components.builders.AbstractCompon
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.FormStepCardConfigurator;
 import com.iyensoft.vaadin.flow.components.FormStepCard;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.iyensoft.vaadin.flow.components.builders.PanelConfigurator;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
@@ -98,7 +100,7 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
         var panelConfigurator = PanelConfigurator.configure(card);
 
         Span badge = new Span(state == FormStepCard.StepState.DONE ? "✓" : String.valueOf(stepNumber));
-        badge.addClassName("fsc__badge");
+        badge.addClassName(CssClasses.CLASS_FSC_BADGE);
         var headerBuilder = panelConfigurator.header().media(badge).sticky(false);
 
         if (title != null && !title.isEmpty()) {
@@ -107,15 +109,15 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
 
         if (subtitle != null && !subtitle.isEmpty()) {
             Span subtitleSpan = new Span(subtitle);
-            subtitleSpan.addClassName("fsc__subtitle");
+            subtitleSpan.addClassName(CssClasses.CLASS_FSC_SUBTITLE);
             headerBuilder.subtitle(subtitleSpan);
         }
 
         Span counter = null;
         if (!ViewModeContext.getCurrent().isMobile()) {
-            counter = new Span(com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
+            counter = new Span(UIUtils.translate("STEP {0} OF {1}", "entity_form.step_counter",
                     String.valueOf(stepNumber), String.valueOf(totalSteps)));
-            counter.addClassName("fsc__counter");
+            counter.addClassName(CssClasses.CLASS_FSC_COUNTER);
             headerBuilder.trailing(counter);
         }
 
@@ -127,9 +129,9 @@ public abstract class AbstractFormStepCardConfigurator<C extends FormStepCardCon
 
         if (helpText != null && !helpText.isEmpty()) {
             Span helpSpan = new Span(helpText);
-            helpSpan.addClassName("fsc__help");
+            helpSpan.addClassName(CssClasses.CLASS_FSC_HELP);
             panelConfigurator.footer(
-                    Components.div().styleName("card-help").add(1, helpSpan).build()
+                    Components.div().styleName(CssClasses.CLASS_CARD_HELP).add(1, helpSpan).build()
             );
         }
 

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -59,7 +60,7 @@ public class ExportDialog extends Dialog {
     private static final long serialVersionUID = 1L;
 
     private final H3 titleHeading;
-    private final Span subtitleSpan = new Span();
+    private final Span subtitleSpan = Components.span().styleName(CssClasses.CLASS_H_DIALOG_DESCRIPTION).hidden().build();
     private final Div body = new Div();
     private final Span sizeSpan = new Span();
     private final Button cancelBtn;
@@ -94,7 +95,7 @@ public class ExportDialog extends Dialog {
      * Creates an empty dialog; configure it through {@link #builder()}.
      */
     public ExportDialog() {
-        getElement().getThemeList().add("h-dialog");
+        getElement().getThemeList().add(CssClasses.CLASS_H_DIALOG);
         getElement().getThemeList().add("export-dialog");
         setDraggable(false);
         setResizable(false);
@@ -103,35 +104,33 @@ public class ExportDialog extends Dialog {
 
         titleHeading = Components.h3()
                 .text(LocalizationProvider.localize("Export data", "export_dialog.title"))
-                .styleName("h-dialog__title").build();
-        subtitleSpan.addClassName("h-dialog__description");
-        subtitleSpan.setVisible(false);
+                .styleName(CssClasses.CLASS_H_DIALOG_TITLE).build();
 
-        Div headerText = Components.div().add(titleHeading, subtitleSpan).styleName("h-dialog__header-text").build();
+        Div headerText = Components.div().add(titleHeading, subtitleSpan).styleName(CssClasses.CLASS_H_DIALOG_HEADER_TEXT).build();
         Button closeBtn = UIUtils.Buttons.createCloseButton();
         closeBtn.addClickListener(e -> handleCancel());
         getHeader().add(headerText, closeBtn);
 
-        body.addClassName("exp");
+        body.addClassName(CssClasses.CLASS_EXP);
         add(body);
 
-        sizeSpan.addClassName("exp__size");
+        sizeSpan.addClassName(CssClasses.CLASS_EXP_SIZE);
         cancelBtn = Components.button()
                 .text(LocalizationProvider.localize("Cancel", "export_dialog.cancel_btn"))
-                .styleName("h-dialog__cancel-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
                 .link()
                 .withClickListener(e -> handleCancel())
                 .build();
         exportBtn = Components.button()
                 .icon(LucideIcon.DOWNLOAD)
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .primary()
                 .withClickListener(e -> handleExport())
                 .build();
         getFooter().add(sizeSpan, cancelBtn, exportBtn);
 
         downloadAnchor.setDownload(true);
-        downloadAnchor.addClassName("exp__download");
+        downloadAnchor.addClassName(CssClasses.CLASS_EXP_DOWNLOAD);
 
         addDialogCloseActionListener(e -> handleCancel());
     }
@@ -336,7 +335,7 @@ public class ExportDialog extends Dialog {
             fromInput.addValueChangeListener(e -> refreshState());
             toInput.addValueChangeListener(e -> refreshState());
             body.add(section("export_dialog.date_range", "Date range",
-                    Components.div().styleName("exp__range")
+                    Components.div().styleName(CssClasses.CLASS_EXP_RANGE)
                             .add(fromInput.getComponent(), toInput.getComponent()).build()));
         }
 
@@ -358,32 +357,32 @@ public class ExportDialog extends Dialog {
 
     private Div section(String code, String caption, com.vaadin.flow.component.Component content) {
         Span label = Components.span().text(LocalizationProvider.localize(caption, code))
-                .styleName("exp__label").build();
-        return Components.div().styleName("exp__section").add(label, content).build();
+                .styleName(CssClasses.CLASS_EXP_LABEL).build();
+        return Components.div().styleName(CssClasses.CLASS_EXP_SECTION).add(label, content).build();
     }
 
     private Div buildFormatCards() {
-        Div group = Components.div().styleName("exp__formats").build();
+        Div group = Components.div().styleName(CssClasses.CLASS_EXP_FORMATS).build();
         group.getElement().setAttribute("role", "radiogroup");
         for (ExportFormat format : formats) {
             Div card = new Div();
-            card.addClassName("exp__format");
+            card.addClassName(CssClasses.CLASS_EXP_FORMAT);
             card.getElement().setAttribute("role", "radio");
             card.getElement().setAttribute("tabindex", "0");
 
             Div icon = new Div(format.icon().create());
-            icon.addClassName("exp__format-icon");
+            icon.addClassName(CssClasses.CLASS_EXP_FORMAT_ICON);
             Span radio = new Span();
-            radio.addClassName("exp__format-radio");
+            radio.addClassName(CssClasses.CLASS_EXP_FORMAT_RADIO);
             Div top = new Div(icon, radio);
-            top.addClassName("exp__format-top");
+            top.addClassName(CssClasses.CLASS_EXP_FORMAT_TOP);
 
             Span name = new Span(format.label());
-            name.addClassName("exp__format-name");
+            name.addClassName(CssClasses.CLASS_EXP_FORMAT_NAME);
             card.add(top, name);
             if (format.description() != null) {
                 Span desc = new Span(format.description());
-                desc.addClassName("exp__format-desc");
+                desc.addClassName(CssClasses.CLASS_EXP_FORMAT_DESC);
                 card.add(desc);
             }
 
@@ -402,14 +401,14 @@ public class ExportDialog extends Dialog {
     }
 
     private Div buildColumns() {
-        selectAllBtn = Components.button().styleName("exp__select-all").link()
+        selectAllBtn = Components.button().styleName(CssClasses.CLASS_EXP_SELECT_ALL).link()
                 .withClickListener(e -> toggleAllColumns()).build();
-        columnCount = Components.span().styleName("exp__column-count").build();
+        columnCount = Components.span().styleName(CssClasses.CLASS_EXP_COLUMN_COUNT).build();
         Span label = Components.span().text(LocalizationProvider.localize("Columns", "export_dialog.columns"))
-                .styleName("exp__label").build();
-        Div header = Components.div().styleName("exp__columns-header").add(label, columnCount, selectAllBtn).build();
+                .styleName(CssClasses.CLASS_EXP_LABEL).build();
+        Div header = Components.div().styleName(CssClasses.CLASS_EXP_COLUMNS_HEADER).add(label, columnCount, selectAllBtn).build();
 
-        Div grid = Components.div().styleName("exp__columns").build();
+        Div grid = Components.div().styleName(CssClasses.CLASS_EXP_COLUMNS).build();
         for (ExportColumn column : columns) {
             Input<Boolean> check = Components.input.boolean_().label(column.label()).build();
             check.setValue(column.selected());
@@ -417,7 +416,7 @@ public class ExportDialog extends Dialog {
             columnInputs.put(column, check);
             grid.add(check.getComponent());
         }
-        return Components.div().styleName("exp__section").add(header, grid).build();
+        return Components.div().styleName(CssClasses.CLASS_EXP_SECTION).add(header, grid).build();
     }
 
     private void toggleAllColumns() {
@@ -432,12 +431,12 @@ public class ExportDialog extends Dialog {
     }
 
     private Div switchRow(ExportOption option, Input<Boolean> input) {
-        Div text = Components.div().styleName("exp__switch-text")
-                .add(Components.span().text(option.label()).styleName("exp__switch-label").build()).build();
+        Div text = Components.div().styleName(CssClasses.CLASS_EXP_SWITCH_TEXT)
+                .add(Components.span().text(option.label()).styleName(CssClasses.CLASS_EXP_SWITCH_LABEL).build()).build();
         if (option.description() != null) {
-            text.add(Components.span().text(option.description()).styleName("exp__switch-desc").build());
+            text.add(Components.span().text(option.description()).styleName(CssClasses.CLASS_EXP_SWITCH_DESC).build());
         }
-        return Components.div().styleName("exp__switch").add(input.getComponent(), text).build();
+        return Components.div().styleName(CssClasses.CLASS_EXP_SWITCH).add(input.getComponent(), text).build();
     }
 
     // ── State ────────────────────────────────────────────────────────────────
@@ -463,7 +462,7 @@ public class ExportDialog extends Dialog {
     private void refreshState() {
         formatCards.forEach((format, card) -> {
             boolean on = format.equals(selectedFormat);
-            card.getClassNames().set("exp__format--selected", on);
+            card.getClassNames().set(CssClasses.CLASS_EXP_FORMAT_SELECTED, on);
             card.getElement().setAttribute("aria-checked", String.valueOf(on));
         });
 

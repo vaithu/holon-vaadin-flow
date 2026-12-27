@@ -17,10 +17,14 @@ public class DateRangeField extends CustomField<DateRange> {
 
     public DateRangeField() {
         startDatePicker = new DatePicker();
-        startDatePicker.setPlaceholder(LocalizationProvider.localize("Start date", "date_range.start_placeholder"));
+        String startDateLabel = LocalizationProvider.localize("Start date", "date_range.start_placeholder");
+        startDatePicker.setPlaceholder(startDateLabel);
+        startDatePicker.setAriaLabel(startDateLabel);
 
         endDatePicker = new DatePicker();
-        endDatePicker.setPlaceholder(LocalizationProvider.localize("End date", "date_range.end_placeholder"));
+        String endDateLabel = LocalizationProvider.localize("End date", "date_range.end_placeholder");
+        endDatePicker.setPlaceholder(endDateLabel);
+        endDatePicker.setAriaLabel(endDateLabel);
 
         add(startDatePicker, new Span(" – "), endDatePicker);
     }

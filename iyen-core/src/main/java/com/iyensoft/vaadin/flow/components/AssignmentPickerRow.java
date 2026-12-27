@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.ClickEvent;
@@ -12,7 +13,7 @@ import com.vaadin.flow.shared.Registration;
 import java.io.Serial;
 
 /**
- * A clickable assignment row displaying an avatar, primary name, secondary role/description,
+ * An assignment row displaying an avatar, primary name, secondary role/description,
  * and an optional action link (e.g. "Change").
  *
  * <p>Typically used in forms to show the currently assigned person (account owner,
@@ -53,13 +54,13 @@ public class AssignmentPickerRow extends Div {
 
     // ── BEM class constants ───────────────────────────────────────────────
 
-    private static final String CSS_ROOT       = "apr";
-    private static final String CSS_AVATAR     = "apr__avatar";
-    private static final String CSS_INFO       = "apr__info";
-    private static final String CSS_NAME       = "apr__name";
-    private static final String CSS_DESC       = "apr__desc";
-    private static final String CSS_ACTION     = "apr__action";
-    private static final String CSS_COLOR_PFX  = "apr__avatar--color-";
+    private static final String CSS_ROOT       = CssClasses.CLASS_APR;
+    private static final String CSS_AVATAR     = CssClasses.CLASS_APR_AVATAR;
+    private static final String CSS_INFO       = CssClasses.CLASS_APR_INFO;
+    private static final String CSS_NAME       = CssClasses.CLASS_APR_NAME;
+    private static final String CSS_DESC       = CssClasses.CLASS_APR_DESC;
+    private static final String CSS_ACTION     = CssClasses.CLASS_APR_ACTION;
+    private static final String CSS_COLOR_PFX  = CssClasses.CLASS_APR_AVATAR_COLOR;
 
     /** Number of distinct avatar colour presets defined in the CSS. */
     private static final int COLOR_PRESETS = 8;
@@ -92,8 +93,6 @@ public class AssignmentPickerRow extends Div {
      */
     public AssignmentPickerRow(String name, String description) {
         addClassName(CSS_ROOT);
-        getElement().setAttribute("role",    "button");
-        getElement().setAttribute("tabindex", "0");
 
         // Avatar circle — holds the initials directly as its own text
         avatar.addClassName(CSS_AVATAR);
@@ -108,6 +107,14 @@ public class AssignmentPickerRow extends Div {
         // Action link
         actionSpan.addClassName(CSS_ACTION);
         actionSpan.setText(LocalizationProvider.localize("Change", "apr.action_label"));
+        actionSpan.getElement().setAttribute("role", "button").setAttribute("tabindex", "0");
+        updateActionAriaLabel();
+        actionSpan.getElement().addEventListener("keydown", event ->
+                com.vaadin.flow.component.ComponentUtil.fireEvent(actionSpan,
+                        new ClickEvent<>(actionSpan, true,
+                                0, 0, 0, 0, 1, 0, false, false, false, false)))
+                .setFilter("event.target === element && (event.key === 'Enter' || event.key === ' ')")
+                .addEventData("event.preventDefault()");
         // Prevent the row's click event from also firing when the action span is clicked
         actionSpan.getElement().addEventListener("click", event -> {}).addEventData("event.stopPropagation()");
 
@@ -141,6 +148,7 @@ public class AssignmentPickerRow extends Div {
      */
     public AssignmentPickerRow setName(String name) {
         nameSpan.setText(name != null ? name : "");
+        updateActionAriaLabel();
         if (overrideInitials == null) {
             avatar.setText(deriveInitials(name));
         }
@@ -205,6 +213,7 @@ public class AssignmentPickerRow extends Div {
     public AssignmentPickerRow setActionLabel(String label) {
         actionSpan.setText(label != null ? label : "");
         actionSpan.setVisible(label != null && !label.isEmpty());
+        updateActionAriaLabel();
         return this;
     }
 
@@ -233,6 +242,11 @@ public class AssignmentPickerRow extends Div {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
+
+    private void updateActionAriaLabel() {
+        actionSpan.getElement().setAttribute("aria-label", LocalizationProvider.localize(
+                "{0} assignment for {1}", "apr.action_aria", actionSpan.getText(), nameSpan.getText()));
+    }
 
     /**
      * Derives up to two initials from a full name string.

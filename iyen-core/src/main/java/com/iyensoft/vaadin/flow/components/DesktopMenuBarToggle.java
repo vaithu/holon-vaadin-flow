@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.Objects;
 
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -36,15 +38,15 @@ public final class DesktopMenuBarToggle extends Button {
         setIcon(LucideIcon.GRID.create());
         setAriaLabel(topNavigationLabel());
         addThemeVariants(ButtonVariant.TERTIARY);
-        addClassName("app-bar__action-btn");
-        addClassName("app-bar__layout-toggle");
+        addClassName(CssClasses.CLASS_APP_BAR_ACTION_BTN);
+        addClassName(CssClasses.CLASS_APP_BAR_LAYOUT_TOGGLE);
         addClickListener(event -> toggleNavigation());
     }
 
     private void toggleNavigation() {
         if (topNavigation) {
-            menuBar.addClassName("app-bar__hidden");
-            nav.removeClassName("app-bar__hidden");
+            menuBar.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
+            nav.removeClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
             layout.setDrawerOpened(true);
             setDrawerTogglesHidden(false);
             setIcon(LucideIcon.GRID.create());
@@ -52,12 +54,12 @@ public final class DesktopMenuBarToggle extends Button {
         } else {
             if (menuBar == null) {
                 menuBar = model.toMenuBar();
-                menuBar.addClassName("app-bar__nav-menubar");
-                menuBar.addClassName("app-bar__hidden");
+                menuBar.addClassName(CssClasses.CLASS_APP_BAR_NAV_MENUBAR);
+                menuBar.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
                 appBar.addToBottom(menuBar);
             }
-            menuBar.removeClassName("app-bar__hidden");
-            nav.addClassName("app-bar__hidden");
+            menuBar.removeClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
+            nav.addClassName(CssClasses.CLASS_APP_BAR_HIDDEN);
             layout.setDrawerOpened(false);
             setDrawerTogglesHidden(true);
             setIcon(LucideIcon.MENU.create());

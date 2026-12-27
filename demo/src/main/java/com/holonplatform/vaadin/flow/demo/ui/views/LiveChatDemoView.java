@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.chat.ChatInvitation;
 import com.holonplatform.vaadin.flow.chat.ChatRoom;
 import com.holonplatform.vaadin.flow.chat.components.InviteToGroupDialog;
@@ -14,9 +15,10 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -120,16 +122,14 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         dialog.setCloseOnEsc(false);
         dialog.setHeaderTitle("Who are you? (pick a demo user)");
 
-        VerticalLayout content = new VerticalLayout();
-        content.setSpacing(true);
-        content.setPadding(false);
+        Layout content = LayoutBuilder.create().vertical().gap(Gap.MEDIUM)
+                .styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 
         Span hint = new Span("Tip: open another tab with ?user=bob to chat with yourself");
-        hint.addClassName("live-chat-demo__hint");
+        hint.addClassName(CssClasses.CLASS_LIVE_CHAT_DEMO_HINT);
         content.add(hint);
 
-        HorizontalLayout buttons = new HorizontalLayout();
-        buttons.setSpacing(true);
+        Layout buttons = LayoutBuilder.create().horizontal().gap(Gap.MEDIUM).build();
         for (DemoUser user : DEMO_USERS) {
             Button btn = new Button(user.name());
             btn.addThemeVariants(ButtonVariant.PRIMARY);
@@ -154,7 +154,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
 
     private void buildContent() {
         removeAll();
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         add(
                 new H1("LiveChat"),
@@ -174,10 +174,10 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
 
     private Div buildTabLinks() {
         Div links = new Div();
-        links.addClassName("live-chat-demo__tab-links");
+        links.addClassName(CssClasses.CLASS_LIVE_CHAT_DEMO_TAB_LINKS);
         for (DemoUser user : DEMO_USERS) {
             Span link = new Span("?user=" + user.id() + "  ");
-            link.addClassName("live-chat-demo__tab-link");
+            link.addClassName(CssClasses.CLASS_LIVE_CHAT_DEMO_TAB_LINK);
             link.getElement().setAttribute("title", "Open as " + user.name());
             link.addClickListener(e ->
                     UI.getCurrent().getPage().open("live-chat?user=" + user.id(), "_blank"));
@@ -199,17 +199,17 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         LiveChat chatAlice = LiveChat.builder(alice)
                 .room("demo-quick")
                 .withTypingIndicator()
+                .styleName(CssClasses.CLASS_DEMO_CHAT_PANE)
                 .build();
-        chatAlice.addClassName("demo-chat-pane");
 
         LiveChat chatBob = LiveChat.builder(bob)
                 .room("demo-quick")
                 .withTypingIndicator()
+                .styleName(CssClasses.CLASS_DEMO_CHAT_PANE)
                 .build();
-        chatBob.addClassName("demo-chat-pane");
 
         Div wrapper = new Div();
-        wrapper.addClassName("demo-chat-grid");
+        wrapper.addClassName(CssClasses.CLASS_DEMO_CHAT_GRID);
         wrapper.add(chatAlice, chatBob);
 
         section.add(wrapper);
@@ -235,18 +235,18 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 .room(dmRoomId)
                 .withTypingIndicator()
                 .directMessage()       // ← hides avatar + name for ALL messages
+                .styleName(CssClasses.CLASS_DEMO_CHAT_PANE)
                 .build();
-        chatAlice.addClassName("demo-chat-pane");
 
         LiveChat chatBob = LiveChat.builder(bob)
                 .room(dmRoomId)
                 .withTypingIndicator()
                 .directMessage()
+                .styleName(CssClasses.CLASS_DEMO_CHAT_PANE)
                 .build();
-        chatBob.addClassName("demo-chat-pane");
 
         Div wrapper = new Div();
-        wrapper.addClassName("demo-chat-grid");
+        wrapper.addClassName(CssClasses.CLASS_DEMO_CHAT_GRID);
         wrapper.add(chatAlice, chatBob);
 
         section.add(wrapper);
@@ -266,8 +266,8 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 .withPersistence(chatService)
                 .withTypingIndicator()
                 .withPageSize(10)   // small page size so "Load older" is easy to trigger
+                .styleName(CssClasses.CLASS_DEMO_CHAT_FULL)
                 .build();
-        chat.addClassName("demo-chat-full");
 
         section.add(chat);
         return section;
@@ -287,8 +287,8 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 .withPersistence(chatService)
                 .withTypingIndicator()
                 .withPageSize(25)
+                .styleName(CssClasses.CLASS_DEMO_CHAT_TALL)
                 .build();
-        chat.addClassName("demo-chat-tall");
 
         section.add(chat);
         return section;
@@ -332,7 +332,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
 
         // ── Pending invitations panel for the current user ──
         var pendingSection = new Div();
-        pendingSection.addClassName("invite-demo__pending");
+        pendingSection.addClassName(CssClasses.CLASS_INVITE_DEMO_PENDING);
         refreshPendingPanel(pendingSection);
 
         var refreshBtn = new Button("Refresh my pending invitations",
@@ -340,8 +340,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
                 e -> refreshPendingPanel(pendingSection));
         refreshBtn.addThemeVariants(ButtonVariant.TERTIARY);
 
-        var btnRow = new HorizontalLayout(openListMode, openManualMode);
-        btnRow.setSpacing(true);
+        var btnRow = LayoutBuilder.create(openListMode, openManualMode).horizontal().gap(Gap.MEDIUM).build();
 
         section.add(btnRow, pendingSection, refreshBtn);
         return section;
@@ -359,9 +358,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
         }
         container.add(new Paragraph("Your pending invitations:"));
         for (ChatInvitation inv : pending) {
-            var row = new HorizontalLayout();
-            row.setAlignItems(FlexComponent.Alignment.CENTER);
-            row.setSpacing(true);
+            var row = LayoutBuilder.create().horizontal().alignItems(AlignItems.CENTER).gap(Gap.MEDIUM).build();
             row.add(new Span("Join #" + inv.getRoomName()
                     + "  (invited by " + inv.getInviterName() + ")"));
 
@@ -389,7 +386,7 @@ public class LiveChatDemoView extends Div implements BeforeEnterObserver {
 
     private Div section(String title, String description) {
         Div section = new Div();
-        section.addClassName("demo-section");
+        section.addClassName(CssClasses.CLASS_DEMO_SECTION);
         section.add(new H2(title));
         section.add(new Paragraph(description));
         return section;

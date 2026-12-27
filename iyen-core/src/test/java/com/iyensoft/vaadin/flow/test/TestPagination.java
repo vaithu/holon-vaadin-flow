@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.ItemListingPaginationBar;
 import com.iyensoft.vaadin.flow.components.*;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class TestPagination {
     @Test
     void pagination_hasBaseClass() {
         Pagination p = new Pagination();
-        assertTrue(p.getClassNames().contains("pagination"));
+        assertTrue(p.getClassNames().contains(CssClasses.CLASS_PAGINATION));
     }
 
     @Test
@@ -74,7 +75,7 @@ class TestPagination {
     @Test
     void paginationContent_hasBaseClass() {
         PaginationContent c = new PaginationContent();
-        assertTrue(c.getClassNames().contains("pagination__content"));
+        assertTrue(c.getClassNames().contains(CssClasses.CLASS_PAGINATION_CONTENT));
     }
 
     @Test
@@ -112,7 +113,7 @@ class TestPagination {
     @Test
     void paginationItem_hasBaseClass() {
         PaginationItem item = new PaginationItem();
-        assertTrue(item.getClassNames().contains("pagination__item"));
+        assertTrue(item.getClassNames().contains(CssClasses.CLASS_PAGINATION_ITEM));
     }
 
     @Test
@@ -134,19 +135,19 @@ class TestPagination {
     @Test
     void paginationLink_hasBaseClass() {
         PaginationLink link = new PaginationLink(3, false);
-        assertTrue(link.getClassNames().contains("pagination__link"));
+        assertTrue(link.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK));
     }
 
     @Test
     void paginationLink_inactive_noActiveClass() {
         PaginationLink link = new PaginationLink(3, false);
-        assertFalse(link.getClassNames().contains("pagination__link--active"));
+        assertFalse(link.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_ACTIVE));
     }
 
     @Test
     void paginationLink_active_hasActiveClass() {
         PaginationLink link = new PaginationLink(3, true);
-        assertTrue(link.getClassNames().contains("pagination__link--active"));
+        assertTrue(link.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_ACTIVE));
     }
 
     @Test
@@ -171,7 +172,7 @@ class TestPagination {
     void paginationLink_setDisabled_addsDisabledClass() {
         PaginationLink link = new PaginationLink(2, false);
         link.setDisabled(true);
-        assertTrue(link.getClassNames().contains("pagination__link--disabled"));
+        assertTrue(link.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_DISABLED));
         assertEquals("true", link.getElement().getAttribute("aria-disabled"));
     }
 
@@ -180,7 +181,7 @@ class TestPagination {
         PaginationLink link = new PaginationLink(2, false);
         link.setDisabled(true);
         link.setDisabled(false);
-        assertFalse(link.getClassNames().contains("pagination__link--disabled"));
+        assertFalse(link.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_DISABLED));
         assertNull(link.getElement().getAttribute("aria-disabled"));
     }
 
@@ -191,7 +192,7 @@ class TestPagination {
     @Test
     void paginationPrevious_hasBaseClass() {
         PaginationPrevious prev = new PaginationPrevious();
-        assertTrue(prev.getClassNames().contains("pagination__previous"));
+        assertTrue(prev.getClassNames().contains(CssClasses.CLASS_PAGINATION_PREVIOUS));
     }
 
     @Test
@@ -210,7 +211,7 @@ class TestPagination {
     void paginationPrevious_setDisabled_addsDisabledClass() {
         PaginationPrevious prev = new PaginationPrevious();
         prev.setDisabled(true);
-        assertTrue(prev.getClassNames().contains("pagination__link--disabled"));
+        assertTrue(prev.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_DISABLED));
         assertEquals("true", prev.getElement().getAttribute("aria-disabled"));
     }
 
@@ -219,7 +220,7 @@ class TestPagination {
         PaginationPrevious prev = new PaginationPrevious();
         prev.setDisabled(true);
         prev.setDisabled(false);
-        assertFalse(prev.getClassNames().contains("pagination__link--disabled"));
+        assertFalse(prev.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_DISABLED));
     }
 
     // =========================================================================
@@ -229,7 +230,7 @@ class TestPagination {
     @Test
     void paginationNext_hasBaseClass() {
         PaginationNext next = new PaginationNext();
-        assertTrue(next.getClassNames().contains("pagination__next"));
+        assertTrue(next.getClassNames().contains(CssClasses.CLASS_PAGINATION_NEXT));
     }
 
     @Test
@@ -248,7 +249,7 @@ class TestPagination {
     void paginationNext_setDisabled_addsDisabledClass() {
         PaginationNext next = new PaginationNext();
         next.setDisabled(true);
-        assertTrue(next.getClassNames().contains("pagination__link--disabled"));
+        assertTrue(next.getClassNames().contains(CssClasses.CLASS_PAGINATION_LINK_DISABLED));
     }
 
     // =========================================================================
@@ -258,7 +259,7 @@ class TestPagination {
     @Test
     void paginationEllipsis_hasBaseClass() {
         PaginationEllipsis e = new PaginationEllipsis();
-        assertTrue(e.getClassNames().contains("pagination__ellipsis"));
+        assertTrue(e.getClassNames().contains(CssClasses.CLASS_PAGINATION_ELLIPSIS));
     }
 
     @Test

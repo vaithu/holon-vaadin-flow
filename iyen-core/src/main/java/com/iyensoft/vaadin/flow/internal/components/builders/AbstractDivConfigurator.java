@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 
@@ -22,7 +23,7 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.iyensoft.vaadin.flow.components.builders.DivConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
-import com.iyensoft.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.holonplatform.vaadin.flow.internal.utility.ColumnSpan;
 import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
@@ -92,14 +93,14 @@ public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
 
     @Override
     public C responsive() {
-        getComponent().addClassName("div--responsive");
+        getComponent().addClassName(CssClasses.CLASS_DIV_RESPONSIVE);
         return getConfigurator();
     }
 
     @Override
     public C gridLayout(int columns) {
         makeItGrid();
-        getComponent().addClassName("grid-cols-" + columns);
+        getComponent().addClassName(CssClasses.CLASS_GRID_COLS + columns);
         return getConfigurator();
     }
 
@@ -158,7 +159,7 @@ public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
     public C add(int columnSpan, Component... components) {
         makeItGrid();
         for (Component component : components) {
-            component.addClassName("col-span-" + columnSpan);
+            component.addClassName(CssClasses.CLASS_COL_SPAN + columnSpan);
         }
         add(components);
         return getConfigurator();
@@ -202,16 +203,16 @@ public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
     public C add(int columnSpan, HasComponent... components) {
         makeItGrid();
         for (HasComponent component : components) {
-            component.hasStyle().ifPresent(hasStyle -> hasStyle.addClassName("col-span-" + columnSpan));
+            component.hasStyle().ifPresent(hasStyle -> hasStyle.addClassName(CssClasses.CLASS_COL_SPAN + columnSpan));
             getComponent().add(component.getComponent());
-            getComponent().addClassName("div--grid");
+            getComponent().addClassName(CssClasses.CLASS_DIV_GRID);
         }
         return getConfigurator();
     }
 
     private void makeItGrid() {
         if (!isGrid) {
-            getComponent().addClassName("div--grid");
+            getComponent().addClassName(CssClasses.CLASS_DIV_GRID);
             isGrid = true;
         }
     }
@@ -256,7 +257,7 @@ public abstract class AbstractDivConfigurator<C extends DivConfigurator<C>>
         // Honour the legacy size hint via a CSS custom property on the element attribute
         // so no inline style is set directly in Java (the property is picked up by separator.css)
         if (size > 0) {
-            sep.getElement().setAttribute("style", "--separator-thickness:" + size + "px");
+            sep.getElement().getStyle().set("--separator-thickness", size + "px");
         }
         getComponent().add(sep);
         return getConfigurator();

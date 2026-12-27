@@ -1,6 +1,7 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
-import com.iyensoft.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
 import com.holonplatform.vaadin.flow.internal.utility.*;
@@ -18,12 +19,12 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class LayoutDemoView extends Div {
 
     public LayoutDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Layout");
 
         var desc = new Paragraph(
-                "Layout is the foundation layout component from the IyenSoft component library. "
+                "Layout is the foundation layout component from Holon Vaadin Flow. "
                 + "It extends Div with flex/grid CSS utility methods: "
                 + "horizontal(), vertical(), center(), wrap(), gap(), columns(), and more.");
 

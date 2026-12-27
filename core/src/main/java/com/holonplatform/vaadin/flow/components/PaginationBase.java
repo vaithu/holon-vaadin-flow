@@ -19,7 +19,7 @@ public class PaginationBase extends Nav {
 
     protected PaginationBase(UnorderedList content) {
         this.content = Objects.requireNonNull(content, "content");
-        addClassName("pagination");
+        addClassName(CssClasses.CLASS_PAGINATION);
         getElement().setAttribute("role", "navigation");
         getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Page navigation", "pagination.aria_label"));

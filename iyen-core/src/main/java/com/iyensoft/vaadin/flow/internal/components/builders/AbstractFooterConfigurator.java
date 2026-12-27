@@ -1,8 +1,9 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.internal.components.builders.AbstractLayoutConfigurator;
 import com.iyensoft.vaadin.flow.components.builders.FooterConfigurator;
 import com.iyensoft.vaadin.flow.components.Footer;
-import com.iyensoft.vaadin.flow.utils.Color.Background;
+import com.holonplatform.vaadin.flow.components.utils.Color.Background;
 import com.vaadin.flow.component.Component;
 
 public abstract class AbstractFooterConfigurator<C extends FooterConfigurator<C>>

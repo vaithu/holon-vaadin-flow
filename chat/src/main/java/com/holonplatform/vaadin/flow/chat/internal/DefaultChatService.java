@@ -33,7 +33,6 @@ public class DefaultChatService implements ChatService {
     // ChatRoom
     static final PathProperty<String>  ROOM_ID         = PathProperty.create("id",        String.class);
     static final PathProperty<String>  ROOM_NAME       = PathProperty.create("name",       String.class);
-    static final PathProperty<String>  ROOM_TYPE       = PathProperty.create("type",       String.class);
     static final PathProperty<Boolean> ROOM_IS_PRIVATE = PathProperty.create("privateRoom",  Boolean.class);
 
     // ChatRoomMember
@@ -79,14 +78,6 @@ public class DefaultChatService implements ChatService {
     // ================================================================== //
     // Room operations
     // ================================================================== //
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public List<ChatRoom> findAllChannels() {
-        try (Stream<ChatRoom> s = rooms.findAll(ROOM_TYPE.eq(ChatRoom.Type.CHANNEL.name()))) {
-            return s.sorted(Comparator.comparing(ChatRoom::getName)).toList();
-        }
-    }
 
     @Override
     public List<ChatRoom> findPublicRooms() {

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.ButtonGroupBuilder;
@@ -97,7 +98,7 @@ public class ButtonGroup extends Div {
      * Creates an empty horizontal button group.
      */
     public ButtonGroup() {
-        addClassName("btn-group");
+        addClassName(CssClasses.CLASS_BTN_GROUP);
         getElement().setAttribute("role", "group");
     }
 
@@ -166,9 +167,9 @@ public class ButtonGroup extends Div {
      */
     public void setOrientation(Orientation orientation) {
         if (orientation == Orientation.VERTICAL) {
-            addClassName("btn-group--vertical");
+            addClassName(CssClasses.CLASS_BTN_GROUP_VERTICAL);
         } else {
-            removeClassName("btn-group--vertical");
+            removeClassName(CssClasses.CLASS_BTN_GROUP_VERTICAL);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -258,7 +260,7 @@ class TestSelectionHighlighter {
 
     /** Recursively searches the component tree for a {@link Grid} carrying {@code mdl-master-grid}. */
     private boolean containsMdlMasterGrid(Component root) {
-        if (root instanceof Grid<?> g && g.getClassNames().contains("mdl-master-grid")) {
+        if (root instanceof Grid<?> g && g.getClassNames().contains(CssClasses.CLASS_MDL_MASTER_GRID)) {
             return true;
         }
         return root.getChildren().anyMatch(this::containsMdlMasterGrid);

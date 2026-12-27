@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.AlertBuilder;
 import com.iyensoft.vaadin.flow.components.builders.AlertConfigurator;
@@ -68,8 +69,8 @@ class TestAlert {
     void constructor_default_appliesDefaultVariantAndBaseClass() {
         Alert alert = new Alert();
 
-        assertTrue(alert.getClassNames().contains("alert"),           "base 'alert' class must be present");
-        assertTrue(alert.getClassNames().contains("alert--default"),  "DEFAULT modifier must be present");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT),           "base 'alert' class must be present");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DEFAULT),  "DEFAULT modifier must be present");
         assertEquals("alert", alert.getElement().getAttribute("role"), "role='alert' must be set");
         assertEquals(Alert.Variant.DEFAULT, alert.getVariant());
     }
@@ -78,8 +79,8 @@ class TestAlert {
     void constructor_withVariant_appliesCorrectModifierClass() {
         Alert alert = new Alert(Alert.Variant.DESTRUCTIVE);
 
-        assertTrue(alert.getClassNames().contains("alert--destructive"), "DESTRUCTIVE modifier must be present");
-        assertFalse(alert.getClassNames().contains("alert--default"),    "DEFAULT modifier must not be present");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DESTRUCTIVE), "DESTRUCTIVE modifier must be present");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DEFAULT),    "DEFAULT modifier must not be present");
         assertEquals(Alert.Variant.DESTRUCTIVE, alert.getVariant());
     }
 
@@ -93,8 +94,8 @@ class TestAlert {
 
         alert.setVariant(Alert.Variant.SUCCESS);
 
-        assertFalse(alert.getClassNames().contains("alert--default"), "old modifier must be removed");
-        assertTrue(alert.getClassNames().contains("alert--success"),  "new modifier must be added");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DEFAULT), "old modifier must be removed");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_SUCCESS),  "new modifier must be added");
         assertEquals(Alert.Variant.SUCCESS, alert.getVariant());
     }
 
@@ -103,7 +104,7 @@ class TestAlert {
         Alert alert = new Alert(Alert.Variant.INFO);
         alert.setVariant(null);
 
-        assertFalse(alert.getClassNames().contains("alert--info"), "modifier must be removed for null variant");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_INFO), "modifier must be removed for null variant");
         assertNull(alert.getVariant());
     }
 
@@ -115,11 +116,11 @@ class TestAlert {
     void setIcon_addsIconAndHasIconClass() {
         Alert alert = new Alert();
 
-        assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be absent initially");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON), "has-icon class must be absent initially");
 
         alert.setIcon(LucideIcon.CIRCLE_HELP.create());
 
-        assertTrue(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be added after setIcon");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON), "has-icon class must be added after setIcon");
     }
 
     @Test
@@ -127,11 +128,11 @@ class TestAlert {
         Alert alert = new Alert();
         alert.setIcon(LucideIcon.TRIANGLE_ALERT.create());
 
-        assertTrue(alert.getClassNames().contains("alert--has-icon"));
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON));
 
         alert.clearIcon();
 
-        assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be removed after clearIcon");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON), "has-icon class must be removed after clearIcon");
     }
 
     @Test
@@ -140,7 +141,7 @@ class TestAlert {
         alert.setIcon(LucideIcon.TRIANGLE_ALERT.create());
         alert.setIcon(null);
 
-        assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be absent after setIcon(null)");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON), "has-icon class must be absent after setIcon(null)");
     }
 
     // =========================================================================
@@ -158,7 +159,7 @@ class TestAlert {
         AlertTitle title = alert.getAlertTitle();
         assertNotNull(title);
         assertEquals("Something went wrong", title.getText());
-        assertTrue(title.getClassNames().contains("alert__title"));
+        assertTrue(title.getClassNames().contains(CssClasses.CLASS_ALERT_TITLE));
     }
 
     @Test
@@ -222,7 +223,7 @@ class TestAlert {
         AlertDescription desc = alert.getDescription();
         assertNotNull(desc);
         assertEquals("Your session has expired.", desc.getText());
-        assertTrue(desc.getClassNames().contains("alert__description"));
+        assertTrue(desc.getClassNames().contains(CssClasses.CLASS_ALERT_DESCRIPTION));
     }
 
     @Test
@@ -284,7 +285,7 @@ class TestAlert {
 
         AlertAction action = alert.getAction();
         assertNotNull(action);
-        assertTrue(action.getClassNames().contains("alert__action"));
+        assertTrue(action.getClassNames().contains(CssClasses.CLASS_ALERT_ACTION));
         // The button must be a child of the action container
         assertTrue(action.getChildren().anyMatch(c -> c == btn));
     }
@@ -365,7 +366,7 @@ class TestAlert {
         Alert alert = AlertBuilder.create(Alert.Variant.DESTRUCTIVE).build();
 
         assertEquals(Alert.Variant.DESTRUCTIVE, alert.getVariant());
-        assertTrue(alert.getClassNames().contains("alert--destructive"));
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DESTRUCTIVE));
     }
 
     @Test
@@ -394,7 +395,7 @@ class TestAlert {
                 .build();
 
         assertEquals(Alert.Variant.DESTRUCTIVE, alert.getVariant());
-        assertTrue(alert.getClassNames().contains("alert--has-icon"),  "icon class must be set");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON),  "icon class must be set");
         assertNotNull(alert.getAlertTitle(),                           "title must be set");
         assertEquals("Something went wrong", alert.getAlertTitle().getText());
         assertNotNull(alert.getDescription(),                          "description must be set");
@@ -410,8 +411,8 @@ class TestAlert {
                 .build();
 
         assertEquals(Alert.Variant.SUCCESS, alert.getVariant());
-        assertTrue(alert.getClassNames().contains("alert--success"));
-        assertFalse(alert.getClassNames().contains("alert--default"), "DEFAULT modifier must be swapped out");
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_ALERT_SUCCESS));
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_DEFAULT), "DEFAULT modifier must be swapped out");
     }
 
     @Test
@@ -421,7 +422,7 @@ class TestAlert {
                 .clearIcon()
                 .build();
 
-        assertFalse(alert.getClassNames().contains("alert--has-icon"), "has-icon class must be absent after clearIcon()");
+        assertFalse(alert.getClassNames().contains(CssClasses.CLASS_ALERT_HAS_ICON), "has-icon class must be absent after clearIcon()");
     }
 
     @Test
@@ -471,10 +472,10 @@ class TestAlert {
     @Test
     void alertBuilder_styleName_addsCustomClass() {
         Alert alert = AlertBuilder.create()
-                .styleName("my-custom-alert")
+                .styleName(CssClasses.CLASS_MY_CUSTOM_ALERT)
                 .build();
 
-        assertTrue(alert.getClassNames().contains("my-custom-alert"));
+        assertTrue(alert.getClassNames().contains(CssClasses.CLASS_MY_CUSTOM_ALERT));
     }
 
     // =========================================================================
@@ -513,7 +514,7 @@ class TestAlert {
     void alertTitle_string_hasCssClassAndText() {
         AlertTitle title = new AlertTitle("Error occurred");
 
-        assertTrue(title.getClassNames().contains("alert__title"));
+        assertTrue(title.getClassNames().contains(CssClasses.CLASS_ALERT_TITLE));
         assertEquals("Error occurred", title.getText());
     }
 
@@ -529,7 +530,7 @@ class TestAlert {
                 holder[0] = new AlertTitle(localizable)
         );
 
-        assertTrue(holder[0].getClassNames().contains("alert__title"));
+        assertTrue(holder[0].getClassNames().contains(CssClasses.CLASS_ALERT_TITLE));
         assertEquals("TestUS", holder[0].getText());
     }
 
@@ -557,7 +558,7 @@ class TestAlert {
     void alertDescription_string_hasCssClassAndText() {
         AlertDescription desc = new AlertDescription("Session expired.");
 
-        assertTrue(desc.getClassNames().contains("alert__description"));
+        assertTrue(desc.getClassNames().contains(CssClasses.CLASS_ALERT_DESCRIPTION));
         assertEquals("Session expired.", desc.getText());
     }
 
@@ -573,7 +574,7 @@ class TestAlert {
                 holder[0] = new AlertDescription(localizable)
         );
 
-        assertTrue(holder[0].getClassNames().contains("alert__description"));
+        assertTrue(holder[0].getClassNames().contains(CssClasses.CLASS_ALERT_DESCRIPTION));
         assertEquals("TestUS", holder[0].getText());
     }
 
@@ -600,7 +601,7 @@ class TestAlert {
     @Test
     void alertAction_hasCssClass() {
         AlertAction action = new AlertAction(new Button("Retry"));
-        assertTrue(action.getClassNames().contains("alert__action"));
+        assertTrue(action.getClassNames().contains(CssClasses.CLASS_ALERT_ACTION));
     }
 
     @Test
@@ -618,7 +619,7 @@ class TestAlert {
     @Test
     void alertAction_emptyConstructor_hasCssClassNoChildren() {
         AlertAction action = new AlertAction();
-        assertTrue(action.getClassNames().contains("alert__action"));
+        assertTrue(action.getClassNames().contains(CssClasses.CLASS_ALERT_ACTION));
         assertEquals(0, action.getChildren().count());
     }
 }

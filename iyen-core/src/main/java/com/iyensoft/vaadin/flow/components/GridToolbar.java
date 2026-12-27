@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.DialogConfigurator;
 import com.holonplatform.vaadin.flow.components.BeanListing;
@@ -92,7 +93,7 @@ public class GridToolbar extends Div implements HasTheme {
     }
 
     public GridToolbar(boolean filterEnabled, Component... components) {
-        addClassName("grid-toolbar");
+        addClassName(CssClasses.CLASS_GRID_TOOLBAR);
         getElement().setAttribute("role", "toolbar");
         getElement().setAttribute("aria-label", LocalizationProvider.localize("Grid toolbar", "grid_toolbar.aria_label"));
 
@@ -102,12 +103,12 @@ public class GridToolbar extends Div implements HasTheme {
                 .ariaLabel("Search", "grid_toolbar.search_aria")
                 .prefixComponent(LucideIcon.SEARCH.create())
                 .valueChangeMode(ValueChangeMode.TIMEOUT)
-                .styleName("grid-toolbar__search")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_SEARCH)
                 .build();
         getSearchField().setValueChangeTimeout(300);
 
         defaultRow = Components.div()
-                .styleNames("grid-toolbar__row", "grid-toolbar__default")
+                .styleNames(CssClasses.CLASS_GRID_TOOLBAR_ROW, CssClasses.CLASS_GRID_TOOLBAR_DEFAULT)
                 .elementConfiguration(el -> {
                     el.setAttribute("role", "region");
                     el.setAttribute("aria-label", LocalizationProvider.localize("Default toolbar actions", "grid_toolbar.default_row_aria"));
@@ -123,7 +124,7 @@ public class GridToolbar extends Div implements HasTheme {
                 .build();
 
         Div selectionInfo = Components.div()
-                .styleName("grid-toolbar__selection-info")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_SELECTION_INFO)
                 .add(selectedCount, selectedLabel)
                 .build();
 
@@ -134,7 +135,7 @@ public class GridToolbar extends Div implements HasTheme {
             }
         });
 
-        bulkActionsSlot = Components.div().styleName("grid-toolbar__bulk-actions")
+        bulkActionsSlot = Components.div().styleName(CssClasses.CLASS_GRID_TOOLBAR_BULK_ACTIONS)
                 .visible(false)
                 .build();
 
@@ -143,7 +144,7 @@ public class GridToolbar extends Div implements HasTheme {
                 .ariaLabel("More bulk actions", "grid_toolbar.more_actions_aria")
                 .tooltip("More bulk actions", "grid_toolbar.more_actions_tooltip")
                 .tertiary()
-                .styleName("grid-toolbar__more")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_MORE)
                 .visible(false)
                 .build();
 
@@ -151,7 +152,7 @@ public class GridToolbar extends Div implements HasTheme {
         moreMenu.setOpenOnClick(true);
 
         selectedRow = Components.div()
-                .styleNames("grid-toolbar__row", "grid-toolbar__selected")
+                .styleNames(CssClasses.CLASS_GRID_TOOLBAR_ROW, CssClasses.CLASS_GRID_TOOLBAR_SELECTED)
                 .elementConfiguration(el -> {
                     el.setAttribute("role", "region");
                     el.setAttribute("aria-live", "polite");
@@ -222,7 +223,7 @@ public class GridToolbar extends Div implements HasTheme {
                 .tertiary()
                 .ariaLabel("Open filters", "grid_toolbar.filter_aria")
                 .tooltip("Open filters", "grid_toolbar.filter_tooltip")
-                .styleName("grid-toolbar__filter")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_FILTER)
                 .onClick(event -> {
                     if (boundFilterPanel != null && boundFilterPanel.isAnyActive()) {
                         boundFilterPanel.resetAll();
@@ -234,7 +235,7 @@ public class GridToolbar extends Div implements HasTheme {
 
         filterBadge = Components.span()
                 .text("0")
-                .styleName("grid-toolbar__badge")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_BADGE)
                 .elementConfiguration(el -> {
                     el.setAttribute("data-testid", "grid-toolbar-filter-badge");
                     el.setAttribute("aria-label", LocalizationProvider.localize("0 active filters", "grid_toolbar.active_filters_aria", 0));
@@ -242,13 +243,13 @@ public class GridToolbar extends Div implements HasTheme {
                 .build();
 
         filterTrigger = Components.div()
-                .styleName("grid-toolbar__filter-trigger")
-                .add(filterButton, filterBadge)
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_FILTER_TRIGGER)
+                .add(filterButton)
                 .build();
 
         filterSlot = Components.div()
-                .styleName("grid-toolbar__filter-content")
-                .styleName("listing-filter-dialog__body")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_FILTER_CONTENT)
+                .styleName(CssClasses.CLASS_LISTING_FILTER_DIALOG_BODY)
                 .build();
 
         defaultRow.add(filterTrigger);
@@ -266,8 +267,6 @@ public class GridToolbar extends Div implements HasTheme {
                 .withOpenedChangeListener(event -> {
                     if (event.isOpened()) {
                         attachFilterSlot();
-                    } else if (filterSlot != null) {
-                        filterSlot.removeFromParent();
                     }
                 })
                 .elementConfiguration(element -> element.setAttribute("aria-label", LocalizationProvider.localize("Filter options", "grid_toolbar.filter_dialog_aria")))
@@ -393,7 +392,13 @@ public class GridToolbar extends Div implements HasTheme {
             return;
         }
         filterBadge.setText(String.valueOf(count));
-        filterBadge.setVisible(count > 0);
+        if (count > 0) {
+            if (filterBadge.getParent().isEmpty()) {
+                filterTrigger.add(filterBadge);
+            }
+        } else {
+            filterBadge.removeFromParent();
+        }
         if (filterButton != null) {
             filterButton.getElement().setAttribute("title", count > 0
                     ? LocalizationProvider.localize("Clear filters", "grid_toolbar.clear_filters_tooltip")
@@ -411,7 +416,7 @@ public class GridToolbar extends Div implements HasTheme {
      */
     public void setAfterSearch(Component... components) {
         if (afterSearchSlot == null) {
-            afterSearchSlot = Components.div().styleName("grid-toolbar__after-search").build();
+            afterSearchSlot = Components.div().styleName(CssClasses.CLASS_GRID_TOOLBAR_AFTER_SEARCH).build();
             defaultRow.getElement().insertChild(
                     defaultRow.getElement().indexOfChild(searchInput.getComponent().getElement()) + 1,
                     afterSearchSlot.getElement());
@@ -424,12 +429,12 @@ public class GridToolbar extends Div implements HasTheme {
 
     public void setPrimaryAction(Component action) {
         if (primaryAction != null) {
-            primaryAction.removeClassName("grid-toolbar__primary-action");
+            primaryAction.removeClassName(CssClasses.CLASS_GRID_TOOLBAR_PRIMARY_ACTION);
             defaultRow.remove(primaryAction);
         }
         primaryAction = action;
         if (action != null) {
-            action.addClassName("grid-toolbar__primary-action");
+            action.addClassName(CssClasses.CLASS_GRID_TOOLBAR_PRIMARY_ACTION);
             defaultRow.add(action);
         }
     }
@@ -481,15 +486,15 @@ public class GridToolbar extends Div implements HasTheme {
                 .tertiary()
                 .ariaLabel("Record view", "grid_toolbar.matrix_aria")
                 .tooltip("Record view", "grid_toolbar.matrix_tooltip")
-                .styleName("grid-toolbar__matrix")
-                .build();
-        matrixButton.addClickListener(event -> {
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_MATRIX)
+                .elementConfiguration(element ->
+                        element.setAttribute("aria-pressed", String.valueOf(matrixListing.isActive())))
+                .onClick(event -> {
             boolean active = !matrixListing.isActive();
             matrixListing.setActive(active);
             matrixButton.getElement().setAttribute("aria-pressed", String.valueOf(active));
-            matrixButton.setClassName("grid-toolbar__matrix--active", active);
-        });
-        matrixButton.getElement().setAttribute("aria-pressed", String.valueOf(matrixListing.isActive()));
+            matrixButton.setClassName(CssClasses.CLASS_GRID_TOOLBAR_MATRIX_ACTIVE, active);
+        }).build();
         defaultRow.add(matrixButton);
     }
 
@@ -530,15 +535,16 @@ public class GridToolbar extends Div implements HasTheme {
         selectedCount.setText(String.valueOf(count));
         selectedLabel.setText(LocalizationProvider.localize("selected", "grid_toolbar.selected_label"));
         selectedRow.getElement().setAttribute("aria-label",
-                                              LocalizationProvider.localize(count + " items selected", "grid_toolbar.selected_row_count_aria", count));
+                                              LocalizationProvider.localize("{0} items selected",
+                                                      "grid_toolbar.selected_row_count_aria", count));
 
         boolean selected = count > 0;
         defaultRow.setVisible(!selected);
         selectedRow.setVisible(selected);
         if (selected) {
-            addClassName("grid-toolbar--selected");
+            addClassName(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2);
         } else {
-            removeClassName("grid-toolbar--selected");
+            removeClassName(CssClasses.CLASS_GRID_TOOLBAR_SELECTED_2);
         }
         refreshBulkActionStates();
     }
@@ -635,13 +641,13 @@ public class GridToolbar extends Div implements HasTheme {
 
         ButtonBuilder buttonBuilder = Components.button()
                 .text(localizableLabel)
-                .styleName("grid-toolbar__bulk-action")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_BULK_ACTION)
                 .onClick(event -> action.run());
         if (icon != null) {
             buttonBuilder.icon(icon);
         }
         if (destructive) {
-            buttonBuilder.styleName("grid-toolbar__bulk-action--destructive");
+            buttonBuilder.styleName(CssClasses.CLASS_GRID_TOOLBAR_BULK_ACTION_DESTRUCTIVE);
         }
         Button button = buttonBuilder.build();
 
@@ -651,7 +657,7 @@ public class GridToolbar extends Div implements HasTheme {
         MenuItem menuItem;
         if (icon != null) {
             Div content = Components.div()
-                    .styleName("grid-toolbar__options-menu-item")
+                    .styleName(CssClasses.CLASS_GRID_TOOLBAR_OPTIONS_MENU_ITEM)
                     .add(icon.create(), new Span(resolvedLabel))
                     .build();
             menuItem = moreMenu.addItem(content);
@@ -729,7 +735,7 @@ public class GridToolbar extends Div implements HasTheme {
                 .tertiary()
                 .ariaLabel("Grid options", "grid_toolbar.options_menu_aria")
                 .tooltip("Grid options", "grid_toolbar.options_menu_tooltip")
-                .styleName("grid-toolbar__options")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_OPTIONS)
                 .build();
 
         optionsMenu = Components.contextMenu().build(optionsMenuButton);
@@ -797,7 +803,7 @@ public class GridToolbar extends Div implements HasTheme {
 
         String resolvedLabel = LocalizationProvider.localize(label).orElseGet(label::getMessage);
         Div content = Components.div()
-                .styleName("grid-toolbar__options-menu-item")
+                .styleName(CssClasses.CLASS_GRID_TOOLBAR_OPTIONS_MENU_ITEM)
                 .add(icon, new Span(resolvedLabel))
                 .build();
 

@@ -78,7 +78,7 @@ public interface EntityFormConfigurator<T, C extends EntityFormConfigurator<T, C
 
     /**
      * Edits an existing entity instead of creating a new one: the built form is bound to the given bean, and the
-     * {@link #defaults(Consumer) defaults} are not applied.
+     * {@link #initialValues(Consumer) defaults} are not applied.
      * @param bean the entity to edit
      * @return this
      */

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.ItemListingPageSizeSelector;
 
 import com.iyensoft.vaadin.flow.components.ItemListingPaginationBar;
@@ -23,6 +24,7 @@ import com.iyensoft.vaadin.flow.components.Empty;
 import com.iyensoft.vaadin.flow.components.GridToolbar;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
+import com.iyensoft.vaadin.flow.internal.components.EntityFormLayoutSupport;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.AttachEvent;
@@ -69,6 +71,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
 
     private final Map<ViewMode, ComponentEventListener<ItemClickEvent<T>>> itemClickListeners = new LinkedHashMap<>();
     private ComponentEventListener<ItemClickEvent<T>> globalItemClickListener;
+    private final List<String> styleNames = new ArrayList<>();
     private Supplier<ViewMode> viewModeSupplier;
     private Component mobileViewHeaderComponent;
     private boolean filterPanelAdvancedMode;
@@ -83,7 +86,8 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     private ListingBundleConfigurer.FetchCallback<T> fetchCallback;
     private ListingBundleConfigurer.FilteredFetchCallback<T> filteredFetchCallback;
     private ListingBundleConfigurer.ColumnAwareFilteredFetchCallback<T> columnAwareFilteredFetchCallback;
-    private String advancedSearchLabel = "Advanced Search";
+    private String advancedSearchLabel = LocalizationProvider.localize(
+            "Advanced Search", "listing_bundle.advanced_search");
     private boolean retainFilterValues = true;
     private boolean multiSelect;
     private int matrixPageSize;
@@ -538,6 +542,8 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             }
         }
 
+        applyPropertyColumnWidths(grid);
+
         if (mobileViewColumn) {
             listing.setMobileColumn(mobileColumnRenderer);
             if (mobileViewHeaderText != null) listing.setMobileHeader(mobileViewHeaderText);
@@ -644,6 +650,10 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         bundle.summaryFooterAccent(summaryFooterAccent);
         if (summaryFooter != null) bundle.summaryFooter(summaryFooter);
 
+        if (!styleNames.isEmpty()) {
+            bundle.addClassNames(styleNames.toArray(String[]::new));
+        }
+
         return bundle;
     }
 
@@ -708,7 +718,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         col.setAutoWidth(true);
         col.setFlexGrow(0);
         col.setFrozenToEnd(true);
-        col.addClassName("action-column");
+        col.addClassName(CssClasses.CLASS_ACTION_COLUMN);
     }
 
     /**
@@ -730,7 +740,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         // Function names "action0", "action1", ... avoid any browser-global name collision.
         LitRendererBuilder<T> builder = LitRendererBuilder.<T>create()
                 .horizontalLayout(row -> {
-                    row.className("action-column__wrap");
+                    row.className(CssClasses.CLASS_ACTION_COLUMN_WRAP);
                     for (int i = 0; i < actions.size(); i++) {
                         ListingBundleConfigurer.RowAction<T> action = actions.get(i);
                         String functionName = "action" + i;
@@ -769,7 +779,7 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
         col.setAutoWidth(true);
         col.setFlexGrow(0);
         col.setFrozenToEnd(true);
-        col.addClassName("action-column");
+        col.addClassName(CssClasses.CLASS_ACTION_COLUMN);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -841,8 +851,26 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
     @Override public C maxWidth(String maxWidth) { return getConfigurator(); }
     @Override public C minHeight(String minHeight) { return getConfigurator(); }
     @Override public C maxHeight(String maxHeight) { return getConfigurator(); }
-    @Override public C styleNames(String... styleNames) { return getConfigurator(); }
-    @Override public C styleName(String styleName) { return getConfigurator(); }
+    @Override
+    public C styleNames(String... styleNames) {
+        Objects.requireNonNull(styleNames, "styleNames must not be null");
+        for (String styleName : styleNames) {
+            this.styleNames.add(Objects.requireNonNull(styleName, "styleName must not be null"));
+        }
+        return getConfigurator();
+    }
+
+    @Override
+    public C styleName(String styleName) {
+        if (styleName != null) {
+            if (styleName.indexOf(' ') > 0) {
+                this.styleNames.addAll(Arrays.asList(styleName.split("\\s+")));
+            } else {
+                this.styleNames.add(styleName);
+            }
+        }
+        return getConfigurator();
+    }
     @SuppressWarnings("unused")
     public C enabled(boolean enabled) { return getConfigurator(); }
 
@@ -866,6 +894,27 @@ public abstract class AbstractListingBundleConfigurer<T, C extends ListingBundle
             return true;
         } catch (NoSuchFieldException e) {
             return false;
+        }
+    }
+
+    private void applyPropertyColumnWidths(com.vaadin.flow.component.grid.Grid<T> grid) {
+        for (var column : grid.getColumns()) {
+            String propertyName = column.getKey();
+            if (propertyName == null || propertyName.startsWith("__")) {
+                continue;
+            }
+
+            int columnLength = EntityFormLayoutSupport.resolveColumnLength(beanType, propertyName);
+            if (columnLength <= 0) {
+                column.setAutoWidth(true);
+                continue;
+            }
+
+            // Use the declared character limit as the preferred width, bounded to keep
+            // short fields usable and long text fields from dominating the grid.
+            column.setAutoWidth(false);
+            column.setWidth("clamp(6rem, calc(" + columnLength + "ch + 2rem), 30rem)");
+            column.setFlexGrow(0);
         }
     }
 

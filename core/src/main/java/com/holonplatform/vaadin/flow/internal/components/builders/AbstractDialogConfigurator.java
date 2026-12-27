@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.*;
@@ -149,7 +150,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
     @Override
     public C withContent(String message) {
         Paragraph p = new Paragraph(message);
-        p.addClassName("h-dialog__text");
+        p.addClassName(CssClasses.CLASS_H_DIALOG_TEXT);
         return withContent(p);
     }
 
@@ -168,7 +169,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
         String resolved = com.holonplatform.vaadin.flow.i18n.LocalizationProvider
                 .localize(message).orElse(message.getMessage());
         Paragraph p = new Paragraph(resolved);
-        p.addClassName("h-dialog__text");
+        p.addClassName(CssClasses.CLASS_H_DIALOG_TEXT);
         return withContent(p);
     }
 
@@ -186,7 +187,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
         ObjectUtils.argumentNotNull(onClick, "Click listener must be not null");
         Button btn = ButtonBuilder.create()
                 .text(text)
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .withClickListener(onClick)
                 .withClickListener(e -> getComponent().attemptClose())
                 .build();
@@ -199,7 +200,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
         ObjectUtils.argumentNotNull(onClick, "Click listener must be not null");
         Button btn = ButtonBuilder.create()
                 .text(Localizable.of(text, textCode))
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .withClickListener(onClick)
                 .withClickListener(e -> getComponent().attemptClose())
                 .build();
@@ -210,7 +211,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
     public C withActionButton(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator) {
         ObjectUtils.argumentNotNull(configurator, "Configurator must be not null");
         Button btn = ButtonBuilder.create()
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .withClickListener(e -> getComponent().attemptClose())
                 .build();
         configurator.accept(ButtonConfigurator.configure(btn));
@@ -397,7 +398,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
         ObjectUtils.argumentNotNull(text, "Trigger text must be not null");
         return withTrigger(ButtonBuilder.create()
                 .text(text)
-                .styleName("h-dialog__trigger")
+                .styleName(CssClasses.CLASS_H_DIALOG_TRIGGER)
                 .build());
     }
 
@@ -405,7 +406,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
     public C withTrigger(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator) {
         ObjectUtils.argumentNotNull(configurator, "Configurator must be not null");
         Button btn = ButtonBuilder.create()
-                .styleName("h-dialog__trigger")
+                .styleName(CssClasses.CLASS_H_DIALOG_TRIGGER)
                 .build();
         configurator.accept(ButtonConfigurator.configure(btn));
         return withTrigger(btn);
@@ -441,9 +442,9 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
      */
     private static String actionButtonStyle(DialogConfigurator.ActionVariant variant) {
         if (variant == null || variant == DialogConfigurator.ActionVariant.DEFAULT) {
-            return "h-dialog__action-btn";
+            return CssClasses.CLASS_H_DIALOG_ACTION_BTN;
         }
-        return "h-dialog__action-btn " + variant.getCssModifier();
+        return CssClasses.CLASS_H_DIALOG_ACTION_BTN + " " + variant.getCssModifier();
     }
 
     /**
@@ -454,7 +455,7 @@ public abstract class AbstractDialogConfigurator<C extends DialogConfigurator<C>
     private Button createCancelButton() {
         return ButtonBuilder.create()
                 .text(Localizable.of("Cancel", DialogBuilder.DEFAULT_DENY_BUTTON_MESSAGE_CODE))
-                .styleName("h-dialog__cancel-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
                 .withClickListener(e -> getComponent().attemptClose())
                 .build();
     }

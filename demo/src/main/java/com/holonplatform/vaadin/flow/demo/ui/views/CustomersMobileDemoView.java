@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
@@ -29,7 +30,7 @@ public class CustomersMobileDemoView extends Div {
 
     public CustomersMobileDemoView() {
         super();
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         Input<String> theme = Input.singleOptionSelect(String.class).items("light", "dark").label("Theme").build();
         theme.addValueChangeListener(e -> build(e.getValue()));

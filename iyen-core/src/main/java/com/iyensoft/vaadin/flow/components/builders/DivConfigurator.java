@@ -15,6 +15,8 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasComponentsConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
@@ -46,7 +48,7 @@ public interface DivConfigurator<C extends DivConfigurator<C>> extends HasCompon
     C add(String title, HasComponent... components);
 
     default C card() {
-        return styleName("card");
+        return styleName(CssClasses.CLASS_CARD_2);
     }
 
     C responsive();

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.ButtonGroupBuilder;
 import com.iyensoft.vaadin.flow.components.builders.ButtonGroupConfigurator;
 import com.iyensoft.vaadin.flow.components.ButtonGroup;
@@ -21,13 +22,13 @@ class TestButtonGroup {
     @Test
     void constructor_default_hasBaseClass() {
         ButtonGroup group = new ButtonGroup();
-        assertTrue(group.getClassNames().contains("btn-group"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP));
     }
 
     @Test
     void constructor_default_noVerticalClass() {
         ButtonGroup group = new ButtonGroup();
-        assertFalse(group.getClassNames().contains("btn-group--vertical"));
+        assertFalse(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 
     @Test
@@ -39,7 +40,7 @@ class TestButtonGroup {
     @Test
     void constructor_withOrientation_appliesVertical() {
         ButtonGroup group = new ButtonGroup(ButtonGroup.Orientation.VERTICAL, new Button("X"));
-        assertTrue(group.getClassNames().contains("btn-group--vertical"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
         assertEquals(1, group.getChildren().count());
     }
 
@@ -93,7 +94,7 @@ class TestButtonGroup {
     void setOrientation_vertical_addsModifier() {
         ButtonGroup group = new ButtonGroup();
         group.setOrientation(ButtonGroup.Orientation.VERTICAL);
-        assertTrue(group.getClassNames().contains("btn-group--vertical"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 
     @Test
@@ -101,7 +102,7 @@ class TestButtonGroup {
         ButtonGroup group = new ButtonGroup();
         group.setOrientation(ButtonGroup.Orientation.VERTICAL);
         group.setOrientation(ButtonGroup.Orientation.HORIZONTAL);
-        assertFalse(group.getClassNames().contains("btn-group--vertical"));
+        assertFalse(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 
     // =========================================================================
@@ -122,7 +123,7 @@ class TestButtonGroup {
     void builder_build_empty() {
         ButtonGroup group = ButtonGroupBuilder.create().build();
         assertNotNull(group);
-        assertTrue(group.getClassNames().contains("btn-group"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP));
     }
 
     // =========================================================================
@@ -147,7 +148,7 @@ class TestButtonGroup {
                 .add(new Button("A"))
                 .vertical()
                 .build();
-        assertTrue(group.getClassNames().contains("btn-group--vertical"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 
     @Test
@@ -155,7 +156,7 @@ class TestButtonGroup {
         ButtonGroup group = ButtonGroupBuilder.create()
                 .orientation(ButtonGroup.Orientation.HORIZONTAL)
                 .build();
-        assertFalse(group.getClassNames().contains("btn-group--vertical"));
+        assertFalse(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 
     // =========================================================================
@@ -182,9 +183,9 @@ class TestButtonGroup {
     @Test
     void builder_styleName_addsClassName() {
         ButtonGroup group = ButtonGroupBuilder.create()
-                .styleName("custom")
+                .styleName(CssClasses.CLASS_CUSTOM)
                 .build();
-        assertTrue(group.getClassNames().contains("custom"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_CUSTOM));
     }
 
     // =========================================================================
@@ -203,6 +204,6 @@ class TestButtonGroup {
                 .add(new Button("A"))
                 .vertical();
         assertEquals(1, group.getChildren().count());
-        assertTrue(group.getClassNames().contains("btn-group--vertical"));
+        assertTrue(group.getClassNames().contains(CssClasses.CLASS_BTN_GROUP_VERTICAL));
     }
 }

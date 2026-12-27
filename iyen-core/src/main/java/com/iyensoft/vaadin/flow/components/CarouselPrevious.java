@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.SvgIcon;
@@ -50,14 +51,20 @@ public class CarouselPrevious extends Div {
      * Creates the previous-slide button with a chevron-left icon.
      */
     public CarouselPrevious() {
-        addClassName("carousel__previous");
+        addClassName(CssClasses.CLASS_CAROUSEL_PREVIOUS);
         getElement().setAttribute("role", "button");
         getElement().setAttribute("aria-label",
                 LocalizationProvider.localize("Previous slide", "carousel.previous_aria"));
         getElement().setAttribute("tabindex", "0");
+        getElement().addEventListener("keydown", event ->
+                com.vaadin.flow.component.ComponentUtil.fireEvent(this,
+                        new com.vaadin.flow.component.ClickEvent<>(this, true,
+                                0, 0, 0, 0, 1, 0, false, false, false, false)))
+                .setFilter("event.target === element && (event.key === 'Enter' || event.key === ' ')")
+                .addEventData("event.preventDefault()");
 
         SvgIcon icon = LucideIcon.CHEVRON_LEFT.create();
-        icon.addClassName("carousel__button-icon");
+        icon.addClassName(CssClasses.CLASS_CAROUSEL_BUTTON_ICON);
         add(icon);
     }
 
@@ -72,11 +79,11 @@ public class CarouselPrevious extends Div {
      */
     public void setDisabled(boolean disabled) {
         if (disabled) {
-            addClassName("carousel__button--disabled");
+            addClassName(CssClasses.CLASS_CAROUSEL_BUTTON_DISABLED);
             getElement().setAttribute("aria-disabled", "true");
             getElement().setAttribute("tabindex", "-1");
         } else {
-            removeClassName("carousel__button--disabled");
+            removeClassName(CssClasses.CLASS_CAROUSEL_BUTTON_DISABLED);
             getElement().removeAttribute("aria-disabled");
             getElement().setAttribute("tabindex", "0");
         }

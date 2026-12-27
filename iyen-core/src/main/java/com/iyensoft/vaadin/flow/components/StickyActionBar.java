@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
@@ -62,16 +63,16 @@ public class StickyActionBar extends Div {
 
     // ── BEM class constants ───────────────────────────────────────────────
 
-    private static final String CSS_ROOT         = "sab";
-    private static final String CSS_LEFT         = "sab__left";
-    private static final String CSS_STATUS       = "sab__status";
-    private static final String CSS_DOT          = "sab__dot";
-    private static final String CSS_STATUS_TEXT  = "sab__status-text";
-    private static final String CSS_PROGRESS     = "sab__progress";
-    private static final String CSS_PROG_LABEL   = "sab__progress-label";
-    private static final String CSS_PROG_TRACK   = "sab__progress-track";
-    private static final String CSS_PROG_FILL    = "sab__progress-fill";
-    private static final String CSS_ACTIONS      = "sab__actions";
+    private static final String CSS_ROOT         = CssClasses.CLASS_SAB;
+    private static final String CSS_LEFT         = CssClasses.CLASS_SAB_LEFT;
+    private static final String CSS_STATUS       = CssClasses.CLASS_SAB_STATUS;
+    private static final String CSS_DOT          = CssClasses.CLASS_SAB_DOT;
+    private static final String CSS_STATUS_TEXT  = CssClasses.CLASS_SAB_STATUS_TEXT;
+    private static final String CSS_PROGRESS     = CssClasses.CLASS_SAB_PROGRESS;
+    private static final String CSS_PROG_LABEL   = CssClasses.CLASS_SAB_PROGRESS_LABEL;
+    private static final String CSS_PROG_TRACK   = CssClasses.CLASS_SAB_PROGRESS_TRACK;
+    private static final String CSS_PROG_FILL    = CssClasses.CLASS_SAB_PROGRESS_FILL;
+    private static final String CSS_ACTIONS      = CssClasses.CLASS_SAB_ACTIONS;
 
     // ── DOM structure ─────────────────────────────────────────────────────
 
@@ -135,7 +136,7 @@ public class StickyActionBar extends Div {
                 statusText = null;
                 currentVariant = null;
             }
-            removeClassName("sab--error");
+            removeClassName(CssClasses.CLASS_SAB_ERROR);
             removeEmptyLeft();
             return this;
         }
@@ -160,9 +161,9 @@ public class StickyActionBar extends Div {
         statusDot.addClassName(currentVariant.cssClass());
         // Reflect error state on the bar root so the background turns red
         if (currentVariant == Variant.ERROR) {
-            addClassName("sab--error");
+            addClassName(CssClasses.CLASS_SAB_ERROR);
         } else {
-            removeClassName("sab--error");
+            removeClassName(CssClasses.CLASS_SAB_ERROR);
         }
         return this;
     }
@@ -215,7 +216,7 @@ public class StickyActionBar extends Div {
         progressBlock.getElement().setAttribute("aria-label", label);
         progressBlock.getElement().setAttribute("aria-valuenow", Integer.toString(clamped));
         progressLabel.setText(label + " " + clamped + "%");
-        progressFill.getElement().setAttribute("style", "width:" + clamped + "%");
+        progressFill.getElement().getStyle().set("--sab-progress-width", clamped + "%");
         return this;
     }
 
@@ -304,16 +305,16 @@ public class StickyActionBar extends Div {
     public enum Variant {
 
         /** Green pulsing dot — operation succeeded / data is current. */
-        SUCCESS("sab__dot--success"),
+        SUCCESS(CssClasses.CLASS_SAB_DOT_SUCCESS),
 
         /** Amber pulsing dot — operation is in progress. */
-        PENDING("sab__dot--pending"),
+        PENDING(CssClasses.CLASS_SAB_DOT_PENDING),
 
         /** Orange static dot — there are unsaved / unsubmitted changes. */
-        WARNING("sab__dot--warning"),
+        WARNING(CssClasses.CLASS_SAB_DOT_WARNING),
 
         /** Red static dot — an error occurred. */
-        ERROR("sab__dot--error");
+        ERROR(CssClasses.CLASS_SAB_DOT_ERROR);
 
         private final String cssClass;
 

@@ -1,9 +1,26 @@
 /* Semantic report rows are opt-in; ordinary listings retain their existing appearance. */
+.listing-bundle {
+    height: var(--app-size-full, 100%);
+}
+
 vaadin-grid.listing-bundle-grid {
     --listing-section-color: var(--text-secondary);
     --listing-subtotal-color: var(--text-strong);
     --listing-total-color: var(--text-strong);
     --listing-summary-color: var(--text-strong);
+}
+
+/* Vaadin stores auto-width columns at the width they had while stretched by flex-grow, so they can add up to a few
+   pixels more than the grid. Letting the cells shrink absorbs that and keeps a horizontal scroller from appearing. */
+vaadin-grid.listing-bundle-grid::part(cell) {
+    flex-shrink: 1;
+}
+
+/* Opt-in density: a listing read by scanning many rows (a message browser) asks for it with
+   .styleName("listing-bundle--dense") on the builder. Ordinary listings keep the shell's 10px cell padding. */
+.listing-bundle--dense vaadin-grid.listing-bundle-grid,
+vaadin-grid.listing-bundle-grid.listing-bundle--dense {
+    --vaadin-grid-cell-padding: 6px 14px;
 }
 
 vaadin-grid.listing-bundle-grid::part(listing-section) {
@@ -71,6 +88,23 @@ vaadin-grid.listing-bundle-grid::part(listing-summary) {
     grid-column: 1 / -1;
 }
 
+.columns-dialog__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.columns-dialog__row > vaadin-checkbox {
+    flex: 1;
+    min-width: 0;
+}
+
+.columns-dialog__sequence {
+    flex: none;
+    text-align: right;
+  padding-right: 20px;
+}
+
 vaadin-button.sort-dialog__remove {
     margin: 0 0 0.25rem;
 }
@@ -92,4 +126,7 @@ vaadin-button.sort-dialog__clear {
         width: auto;
         margin-inline-end: auto;
     }
+}
+.listing-bundle vaadin-grid-flow-selection-column {
+  width: var(--app-grid-selection-column-width, 56px);
 }

@@ -1,7 +1,10 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.AlignItems;
 import com.iyensoft.vaadin.flow.components.Responsive;
 import com.iyensoft.vaadin.flow.components.Alert;
 import com.iyensoft.vaadin.flow.components.CollaborationFormSupport;
@@ -17,8 +20,6 @@ import com.vaadin.flow.component.html.Span;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -95,7 +96,7 @@ public class CollaborationFormSupportDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public CollaborationFormSupportDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var examples = Responsive.flex().column().gapL().build();
         examples.add(optionAExample(), signalsExample(), liveCollabExample());
@@ -212,21 +213,21 @@ public class CollaborationFormSupportDemoView extends Div {
 
         // ── 1. Reactive status badge driven by enabledSignal ──────────────────
         var statusBadge = new Span("🔒 Private editing");
-        statusBadge.addClassName("collab-status-badge");
+        statusBadge.addClassName(CssClasses.CLASS_COLLAB_STATUS_BADGE);
 
         Signal.effect(statusBadge, () -> {
             boolean on = Boolean.TRUE.equals(collab.enabledSignal().get());         // reactive dependency
             statusBadge.setText(on ? "🟢 Live collaboration" : "🔒 Private editing");
-            statusBadge.addClassName   ("collab-status--" + (on ? "active"   : "inactive"));
-            statusBadge.removeClassName("collab-status--" + (on ? "inactive" : "active"));
+            statusBadge.addClassName   (CssClasses.CLASS_COLLAB_STATUS + (on ? CssClasses.CLASS_ACTIVE   : CssClasses.CLASS_INACTIVE));
+            statusBadge.removeClassName(CssClasses.CLASS_COLLAB_STATUS + (on ? CssClasses.CLASS_INACTIVE : CssClasses.CLASS_ACTIVE));
         });
 
         // ── 2. Form border highlights when active ─────────────────────────────
         var formWrapper = new Div(form);
-        formWrapper.addClassName("collab-form-wrapper");
+        formWrapper.addClassName(CssClasses.CLASS_COLLAB_FORM_WRAPPER);
 
         Signal.effect(formWrapper, () ->
-            formWrapper.setClassName("collab-form-wrapper--active", Boolean.TRUE.equals(collab.enabledSignal().get())));
+            formWrapper.setClassName(CssClasses.CLASS_COLLAB_FORM_WRAPPER_ACTIVE, Boolean.TRUE.equals(collab.enabledSignal().get())));
 
         // ── 3. Save button enabled only while collaboration is on ─────────────
         var saveBtn = new Button("Save (enabled while Live)");
@@ -240,10 +241,8 @@ public class CollaborationFormSupportDemoView extends Div {
             if (collab.binder().writeBeanIfValid(draft)) showSuccess("Saved: " + draft.getName());
         });
 
-        var toolbar = new HorizontalLayout(collab.avatarGroup(), statusBadge,
-                                           collab.toggleButton(), saveBtn);
-        toolbar.setAlignItems(Alignment.CENTER);
-        toolbar.setFlexGrow(1, statusBadge);
+        var toolbar = LayoutBuilder.create(collab.avatarGroup(), statusBadge, collab.toggleButton(), saveBtn)
+                .horizontal().spacing().alignItems(AlignItems.CENTER).flexGrow(statusBadge).build();
 
         var container = Responsive.flex().column().gapS().build();
         container.add(toolbar, formWrapper);
@@ -260,7 +259,7 @@ public class CollaborationFormSupportDemoView extends Div {
 
                 // 2. Form wrapper gets a CSS class while live
                 Signal.effect(formWrapper, () ->
-                    formWrapper.setClassName("collab-active", collab.enabledSignal().get()));
+                    formWrapper.setClassName(CssClasses.CLASS_COLLAB_ACTIVE, collab.enabledSignal().get()));
 
                 // 3. Save button only active during live collaboration
                 Signal.effect(saveBtn, () -> saveBtn.setEnabled(collab.enabledSignal().get()));
@@ -385,18 +384,16 @@ public class CollaborationFormSupportDemoView extends Div {
                                      FormLayout form,
                                      Button saveBtn) {
         var titleSpan = new Span(title);
-        titleSpan.addClassName("collab-card-title");
+        titleSpan.addClassName(CssClasses.CLASS_COLLAB_CARD_TITLE);
 
         var statusBadge = buildStatusBadge(collab);
 
-        var header = new HorizontalLayout(titleSpan, collab.avatarGroup(),
-                                          statusBadge, collab.toggleButton(), saveBtn);
+        var header = LayoutBuilder.create(titleSpan, collab.avatarGroup(), statusBadge, collab.toggleButton(), saveBtn)
+                .horizontal().spacing().alignItems(AlignItems.CENTER).flexGrow(titleSpan).build();
         header.setWidthFull();
-        header.setAlignItems(Alignment.CENTER);
-        header.setFlexGrow(1, titleSpan);
 
         var card = new Div(header, form);
-        card.addClassName("collab-demo-panel");
+        card.addClassName(CssClasses.CLASS_COLLAB_DEMO_PANEL);
         return card;
     }
 
@@ -432,16 +429,15 @@ public class CollaborationFormSupportDemoView extends Div {
         saveBtn.getElement().setAttribute("title", "Save");
 
         var userLabel = new Span(userName);
-        userLabel.addClassName("collab-card-title");
+        userLabel.addClassName(CssClasses.CLASS_COLLAB_CARD_TITLE);
 
-        var header = new HorizontalLayout(userLabel, collab.avatarGroup(),
-                                          buildStatusBadge(collab), collab.toggleButton(), saveBtn);
+        var header = LayoutBuilder.create(userLabel, collab.avatarGroup(), buildStatusBadge(collab),
+                collab.toggleButton(), saveBtn).horizontal().spacing().alignItems(AlignItems.CENTER)
+                .flexGrow(userLabel).build();
         header.setWidthFull();
-        header.setAlignItems(Alignment.CENTER);
-        header.setFlexGrow(1, userLabel);
 
         var panel = new Div(header, form);
-        panel.addClassName("collab-demo-panel");
+        panel.addClassName(CssClasses.CLASS_COLLAB_DEMO_PANEL);
         return panel;
     }
 
@@ -451,14 +447,14 @@ public class CollaborationFormSupportDemoView extends Div {
      */
     private static Span buildStatusBadge(CollaborationFormSupport<?> collab) {
         var badge = new Span("🔒 Private");
-        badge.addClassName("collab-status-badge");
-        badge.addClassName("collab-status--inactive");
+        badge.addClassName(CssClasses.CLASS_COLLAB_STATUS_BADGE);
+        badge.addClassName(CssClasses.CLASS_COLLAB_STATUS_INACTIVE);
 
         Signal.effect(badge, () -> {
             boolean on = Boolean.TRUE.equals(collab.enabledSignal().get());          // reactive read
             badge.setText(on ? "🟢 Live" : "🔒 Private");
-            badge.addClassName   ("collab-status--" + (on ? "active"   : "inactive"));
-            badge.removeClassName("collab-status--" + (on ? "inactive" : "active"));
+            badge.addClassName   (CssClasses.CLASS_COLLAB_STATUS + (on ? CssClasses.CLASS_ACTIVE   : CssClasses.CLASS_INACTIVE));
+            badge.removeClassName(CssClasses.CLASS_COLLAB_STATUS + (on ? CssClasses.CLASS_INACTIVE : CssClasses.CLASS_ACTIVE));
         });
 
         return badge;

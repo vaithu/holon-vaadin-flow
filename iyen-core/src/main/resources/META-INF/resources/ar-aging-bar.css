@@ -24,7 +24,7 @@
  *
  *   Content slot:
  *   .arb__track             — horizontal flex proportional bar
- *   .arb__seg               — one segment; flex + background set inline per segment
+ *   .arb__seg               — one segment; its flex basis comes from --arb-segment-flex
  *   .arb__seg-lbl           — centred label inside a segment
  *
  *   Footer slot:
@@ -156,6 +156,7 @@
     align-items:     center;
     justify-content: center;
     position:        relative;
+    flex:            var(--arb-segment-flex, 0 1 auto);
 }
 
 /* Segment colour variants */

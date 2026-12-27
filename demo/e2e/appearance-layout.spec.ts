@@ -24,10 +24,10 @@ test('Appearance keeps its card grid after assignment picker styles load', async
   const cards = picker.locator('.apr__cards').first();
   await expect.poll(() => cards.evaluate(element =>
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBeGreaterThan(1);
-  await page.getByRole('radio', { name: 'Payvora Brand file', exact: true }).click();
+  await page.getByRole('radio', { name: 'Acme Brand file', exact: true }).click();
   expect(await page.evaluate(() =>
     JSON.parse(localStorage.getItem('vaadin-aura-theme')!).s)).toBe('brand-aura-lime.css');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect.poll(() => page.evaluate(() =>
-    JSON.parse(localStorage.getItem('vaadin-aura-theme')!).s)).toBe('brand-aura-payvora.css');
+    JSON.parse(localStorage.getItem('vaadin-aura-theme')!).s)).toBe('brand-aura-acme.css');
 });

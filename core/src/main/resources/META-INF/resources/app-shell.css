@@ -41,7 +41,7 @@
  *   .app-empty__description — helper text below title
  *
  * Java usage example:
- *   VerticalLayout root = new VerticalLayout();
+ *   Layout root = LayoutBuilder.create().vertical().build();
  *   root.addClassName("app-view");
  *
  *   Div header = new Div();
@@ -392,4 +392,51 @@ vaadin-app-layout > .material-app-bar {
   box-shadow: none;
   border-bottom: 0;
   padding-inline: var(--vaadin-padding-m, 0.75rem);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DEMO SAMPLE CONTENT
+   Classes used by the demo views' sample content (Highlight trends and
+   icons, demo boxes). The demo module carries no CSS of its own.
+   ══════════════════════════════════════════════════════════════ */
+.demo-highlight-detail {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.demo-highlight-detail--positive {
+  color: var(--app-success-text-color);
+  font-weight: 600;
+}
+
+.demo-highlight-detail--negative {
+  color: var(--app-error-text-color);
+  font-weight: 600;
+}
+
+.demo-highlight-detail--neutral {
+  color: var(--text-secondary);
+}
+
+.demo-box {
+  padding: var(--space-s) var(--space-m);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+}
+
+.demo-highlight-icon--green {
+  color: var(--highlight-color-green);
+}
+
+.demo-highlight-icon--purple {
+  color: var(--highlight-color-purple);
+}
+
+.demo-highlight-trend-icon--positive {
+  color: var(--app-success-text-color);
+}
+
+.demo-highlight-trend-icon--negative {
+  color: var(--app-error-text-color);
 }

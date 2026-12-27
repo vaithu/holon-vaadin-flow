@@ -5,8 +5,10 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.MemoryUsage;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,6 +38,7 @@ import com.iyensoft.loadtest.instrumentation.evidence.EvidenceContributor;
 import com.iyensoft.loadtest.instrumentation.memory.SessionSizeEstimator.Estimate;
 import com.iyensoft.loadtest.instrumentation.memory.SessionSizeEstimator.TooLargeException;
 import com.iyensoft.loadtest.instrumentation.vaadin.VaadinSessionTracker;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinSession;
 import com.sun.management.GarbageCollectionNotificationInfo;
@@ -67,10 +70,12 @@ public class SessionMemoryEstimator implements SmartLifecycle, EvidenceContribut
 	private final LongSupplier activeSessions;
 
 	private final DistributionSummary serialized;
+	private final DistributionSummary componentCounts;
 	private final Map<String, Counter> results = new ConcurrentHashMap<>();
 	private final Map<String, LongAdder> resultCounts = new ConcurrentHashMap<>();
 	private final MeterRegistry registry;
 	private final AtomicLong maxSerialized = new AtomicLong();
+	private final AtomicLong maxComponentCount = new AtomicLong();
 	private final LongAdder skippedObjects = new LongAdder();
 	private volatile double lastIntervalMeanBytes = Double.NaN;
 
@@ -90,6 +95,18 @@ public class SessionMemoryEstimator implements SmartLifecycle, EvidenceContribut
 		serialized = DistributionSummary.builder("vaadin.session.memory.serialized").baseUnit("bytes")
 				.description("Serialized size of sampled Vaadin sessions (estimate of per-session state)")
 				.register(registry);
+		if (settings.isComponentCountsEnabled()) {
+			componentCounts = DistributionSummary.builder("loadtest.vaadin.ui.component.count")
+					.baseUnit("components")
+					.description("Sampled Vaadin component instances per UI, excluding the UI root")
+					.register(registry);
+			Gauge.builder("loadtest.vaadin.ui.component.count.max", maxComponentCount, AtomicLong::get)
+					.baseUnit("components")
+					.description("Largest sampled Vaadin component count for one UI since startup")
+					.register(registry);
+		} else {
+			componentCounts = null;
+		}
 		Gauge.builder("vaadin.session.memory.heap.estimate", this, SessionMemoryEstimator::heapPerSession)
 				.baseUnit("bytes")
 				.description("(post-GC heap - idle post-GC heap) / active sessions; upper-bound estimate")
@@ -151,10 +168,18 @@ public class SessionMemoryEstimator implements SmartLifecycle, EvidenceContribut
 			return null;
 		}
 		try {
-			Estimate estimate = estimator().estimate(new ArrayList<UI>(session.getUIs()));
+			List<UI> uis = new ArrayList<>(session.getUIs());
+			Estimate estimate = estimator().estimate(uis);
 			serialized.record(estimate.bytes());
 			maxSerialized.accumulateAndGet(estimate.bytes(), Math::max);
 			skippedObjects.add(estimate.skippedObjects());
+			if (componentCounts != null) {
+				for (UI ui : uis) {
+					int count = componentCount(ui);
+					componentCounts.record(count);
+					maxComponentCount.accumulateAndGet(count, Math::max);
+				}
+			}
 			result("measured");
 			return estimate.bytes();
 		} catch (TooLargeException e) {
@@ -167,6 +192,18 @@ public class SessionMemoryEstimator implements SmartLifecycle, EvidenceContribut
 		} finally {
 			lock.unlock();
 		}
+	}
+
+	private static int componentCount(UI ui) {
+		int count = 0;
+		Deque<Component> pending = new ArrayDeque<>();
+		ui.getChildren().forEach(pending::addLast);
+		while (!pending.isEmpty()) {
+			Component component = pending.removeLast();
+			count++;
+			component.getChildren().forEach(pending::addLast);
+		}
+		return count;
 	}
 
 	private SessionSizeEstimator estimator() {
@@ -202,6 +239,11 @@ public class SessionMemoryEstimator implements SmartLifecycle, EvidenceContribut
 		result.put("serializedSamples", serialized.count());
 		result.put("serializedMeanBytes", serialized.count() == 0 ? null : Math.round(serialized.mean()));
 		result.put("serializedMaxBytes", serialized.count() == 0 ? null : maxSerialized.get());
+		if (componentCounts != null) {
+			result.put("componentCountSamples", componentCounts.count());
+			result.put("componentCountMean", componentCounts.count() == 0 ? null : componentCounts.mean());
+			result.put("componentCountMax", componentCounts.count() == 0 ? null : maxComponentCount.get());
+		}
 		result.put("serializedLastIntervalMeanBytes",
 				Double.isNaN(lastIntervalMeanBytes) ? null : Math.round(lastIntervalMeanBytes));
 		result.put("excludedObjectsPerSample",

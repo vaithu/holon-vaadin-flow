@@ -25,7 +25,7 @@
 		<!-- Minimum supported: Java 25 and Vaadin 25. -->
 		<maven.compiler.release>25</maven.compiler.release>
 
-		<vaadin.version>25.3.1</vaadin.version>
+		<vaadin.version>25.3.7</vaadin.version>
 		<spring-boot.version>4.1.1</spring-boot.version>
 		<!-- Spring Framework 7's SpringExtension needs the JUnit 6.1 API; Spring Boot 4.1.1 manages 6.0.3. -->
 		<junit.version>6.1.3</junit.version>

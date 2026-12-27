@@ -1,10 +1,11 @@
 package com.iyensoft.vaadin.flow.internal.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.FormFooter;
 import com.holonplatform.vaadin.flow.components.builders.ButtonConfigurator;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.iyensoft.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.HasSize;
@@ -37,7 +38,7 @@ public class DefaultFormFooter extends AbstractComponentConfigurator<Layout,Defa
                 .build();
 
         saveAndNewBtn = Components.button()
-                .text("Save&New", "form_footer.save_and_new")
+                .text("Save & New", "form_footer.save_and_new")
                 .primary()
 //                .onClick(event -> saveBtnAction())
                 .visible(true)
@@ -61,7 +62,7 @@ public class DefaultFormFooter extends AbstractComponentConfigurator<Layout,Defa
 
     @Override
     public DefaultFormFooter addAdditionalComponent(Component component) {
-        component.addClassName("form-footer__additional");
+        component.addClassName(CssClasses.CLASS_FORM_FOOTER_ADDITIONAL);
         getComponent().addComponentAtIndex(getComponent().getComponentCount() , component);
         return this;
     }

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.Panel;
 import com.vaadin.flow.component.Component;
@@ -90,7 +91,7 @@ public class ArAgingBar extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    static final String CSS_ROOT = "arb";
+    static final String CSS_ROOT = CssClasses.CLASS_ARB;
 
     // ── Variant ────────────────────────────────────────────────────────────
 
@@ -101,15 +102,15 @@ public class ArAgingBar extends Div {
     public enum Variant  {
 
         /** Neutral / no emphasis. */
-        DEFAULT("default",  "var(--text-mute, #5b6878)"),
+        DEFAULT(CssClasses.CLASS_DEFAULT,  "var(--text-mute, #5b6878)"),
         /** Healthy / on-track. */
-        SUCCESS("success",  "var(--success,   #2e9a6a)"),
+        SUCCESS(CssClasses.CLASS_SUCCESS_2,  "var(--success,   #2e9a6a)"),
         /** Attention required. */
-        WARNING("warning",  "var(--warn,      #b8860b)"),
+        WARNING(CssClasses.CLASS_WARNING,  "var(--warn,      #b8860b)"),
         /** Critical / action needed immediately. */
-        DANGER( "danger",   "var(--danger,    #c0392b)"),
+        DANGER( CssClasses.CLASS_DANGER,   "var(--danger,    #c0392b)"),
         /** Informational. */
-        INFO(   "info",     "var(--primary,   #1576d3)");
+        INFO(   CssClasses.CLASS_INFO,     "var(--primary,   #1576d3)");
 
         private final String cssModifier;
         private final String color;
@@ -213,35 +214,35 @@ public class ArAgingBar extends Div {
      */
     public ArAgingBar(Variant variant) {
         this.iconSpan = new Span("■");
-        iconSpan.addClassName("arb__icon");
+        iconSpan.addClassName(CssClasses.CLASS_ARB_ICON);
 
         this.titleSpan = new Span("");
-        titleSpan.addClassName("arb__heading-text");
+        titleSpan.addClassName(CssClasses.CLASS_ARB_HEADING_TEXT);
 
         Div headingDiv = new Div(iconSpan, titleSpan);
-        headingDiv.addClassName("arb__heading");
+        headingDiv.addClassName(CssClasses.CLASS_ARB_HEADING);
 
         this.legendDiv = new Div();
-        legendDiv.addClassName("arb__legend");
+        legendDiv.addClassName(CssClasses.CLASS_ARB_LEGEND);
 
         MaterialHeader header = new MaterialHeader();
         header.setHeadline(headingDiv);
         header.addToTrailing(legendDiv);
 
         this.trackDiv = new Div();
-        trackDiv.addClassName("arb__track");
+        trackDiv.addClassName(CssClasses.CLASS_ARB_TRACK);
         trackDiv.getElement().setAttribute("role", "img");
         trackDiv.getElement().setAttribute("aria-label", buildTrackAriaLabel(null));
 
         this.leftStatSpan   = new Span("");
         this.centerStatSpan = new Span("");
         this.rightStatSpan  = new Span("");
-        leftStatSpan.addClassName("arb__stat");
-        centerStatSpan.addClassName("arb__stat");
-        rightStatSpan.addClassName("arb__stat");
+        leftStatSpan.addClassName(CssClasses.CLASS_ARB_STAT);
+        centerStatSpan.addClassName(CssClasses.CLASS_ARB_STAT);
+        rightStatSpan.addClassName(CssClasses.CLASS_ARB_STAT);
 
         this.footerDiv = new Div(leftStatSpan, centerStatSpan, rightStatSpan);
-        footerDiv.addClassName("arb__footer");
+        footerDiv.addClassName(CssClasses.CLASS_ARB_FOOTER);
 
         this.panel = new Panel();
         panel.setHeader(header);
@@ -512,13 +513,13 @@ public class ArAgingBar extends Div {
     /** Builds a coloured segment div for the track bar. */
     static Div buildSegmentDiv(Segment seg) {
         Div div = new Div();
-        div.addClassName("arb__seg");
-        div.addClassName("arb__seg--" + seg.color().getCssModifier());
-        div.getStyle().set("flex", "0 0 " + seg.percent() + "%");
+        div.addClassName(CssClasses.CLASS_ARB_SEG);
+        div.addClassName(CssClasses.CLASS_ARB_SEG_2 + seg.color().getCssModifier());
+        div.getStyle().set("--arb-segment-flex", "0 0 " + seg.percent() + "%");
         div.getElement().setProperty("aria-label", (seg.key() != null ? seg.key() : "") + " " + (int) seg.percent() + "%");
         if (seg.value() != null && !seg.value().isBlank()) {
             Span lbl = new Span(seg.value());
-            lbl.addClassName("arb__seg-lbl");
+            lbl.addClassName(CssClasses.CLASS_ARB_SEG_LBL);
             div.add(lbl);
         }
         return div;
@@ -527,9 +528,9 @@ public class ArAgingBar extends Div {
     /** Builds one swatch + label item for the header legend. */
     static Div buildLegendItem(Segment seg) {
         Div item = new Div();
-        item.addClassName("arb__legend-item");
+        item.addClassName(CssClasses.CLASS_ARB_LEGEND_ITEM);
         Div swatch = new Div();
-        swatch.addClassNames("arb__legend-swatch", "arb__legend-swatch--" + seg.color().getCssModifier());
+        swatch.addClassNames(CssClasses.CLASS_ARB_LEGEND_SWATCH, CssClasses.CLASS_ARB_LEGEND_SWATCH_2 + seg.color().getCssModifier());
         // A11Y: the colour swatch is purely decorative — the text label carries the meaning
         swatch.getElement().setAttribute("aria-hidden", "true");
         item.add(swatch, new Span(seg.key() != null ? seg.key() : ""));
@@ -574,12 +575,12 @@ public class ArAgingBar extends Div {
 
     private static Div findOrCreateFooter(Panel panel, Span leftStatSpan, Span centerStatSpan, Span rightStatSpan) {
         return panel.getChildren()
-                .filter(component -> component instanceof Div div && div.hasClassName("arb__footer"))
+                .filter(component -> component instanceof Div div && div.hasClassName(CssClasses.CLASS_ARB_FOOTER))
                 .map(component -> (Div) component)
                 .findFirst()
                 .orElseGet(() -> {
                     Div footerDiv = new Div(leftStatSpan, centerStatSpan, rightStatSpan);
-                    footerDiv.addClassName("arb__footer");
+                    footerDiv.addClassName(CssClasses.CLASS_ARB_FOOTER);
                     panel.setContent(footerDiv);
                     return footerDiv;
                 });

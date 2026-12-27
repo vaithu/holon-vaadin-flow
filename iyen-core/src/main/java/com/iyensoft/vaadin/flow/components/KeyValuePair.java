@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.internal.utility.Breakpoint;
 import com.holonplatform.vaadin.flow.internal.utility.FlexRowBreakpoint;
 import com.vaadin.flow.component.Component;
@@ -27,12 +29,12 @@ public class KeyValuePair extends Layout {
 
     public KeyValuePair(Component key, Component value) {
         this.key = new DescriptionList.Term(key);
-        this.key.addClassName("key-value-pair__key");
+        this.key.addClassName(CssClasses.CLASS_KEY_VALUE_PAIR_KEY);
         this.value1 = new DescriptionList.Description(value);
-        this.value1.addClassName("key-value-pair__value");
+        this.value1.addClassName(CssClasses.CLASS_KEY_VALUE_PAIR_VALUE);
         add(this.key, this.value1);
 
-        addClassName("key-value-pair");
+        addClassName(CssClasses.CLASS_KEY_VALUE_PAIR);
         setBreakpoint(Breakpoint.MEDIUM);
         setColumnGap(com.holonplatform.vaadin.flow.internal.utility.Gap.MEDIUM);
         setKeyPosition(KeyPosition.SIDE);
@@ -63,17 +65,17 @@ public class KeyValuePair extends Layout {
 
     public void setKeyWidth(float width, Unit unit) {
         this.key.setMinWidth(width, unit);
-        this.key.removeClassName("key-value-pair__key--grow");
+        this.key.removeClassName(CssClasses.CLASS_KEY_VALUE_PAIR_KEY_GROW);
     }
 
     public void setKeyWidthFull() {
         this.key.setMinWidth(null);
-        this.key.addClassName("key-value-pair__key--grow");
+        this.key.addClassName(CssClasses.CLASS_KEY_VALUE_PAIR_KEY_GROW);
     }
 
     public void removeHorizontalPadding() {
-        removeClassName("key-value-pair--padded");
-        addClassName("key-value-pair--no-h-padding");
+        removeClassName(CssClasses.CLASS_KEY_VALUE_PAIR_PADDED);
+        addClassName(CssClasses.CLASS_KEY_VALUE_PAIR_NO_H_PADDING);
     }
 
     private void updateClassNames() {

@@ -19,6 +19,12 @@ import com.iyensoft.loadtest.controlplane.service.ScenarioInput;
 import com.iyensoft.loadtest.controlplane.service.ScenarioService;
 import com.iyensoft.loadtest.controlplane.service.ScenarioVersionInput;
 import com.iyensoft.loadtest.controlplane.service.TenantInput;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -28,8 +34,6 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -47,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Route("application")
 @PageTitle("Application")
 @RolesAllowed(Roles.ADMIN)
-public class ApplicationDetailView extends VerticalLayout implements HasUrlParameter<String> {
+public class ApplicationDetailView extends Layout implements HasUrlParameter<String> {
 
 	private final ApplicationService applications;
 	private final ScenarioService scenarios;
@@ -64,6 +68,10 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 		this.applications = applications;
 		this.scenarios = scenarios;
 		this.json = json;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(CssClasses.CLASS_PADDING_MEDIUM);
 		setSizeFull();
 	}
 
@@ -77,14 +85,14 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 					new RouterLink("Back to applications", ApplicationsView.class));
 			return;
 		}
-		HorizontalLayout actions = new HorizontalLayout(new RouterLink("All applications", ApplicationsView.class),
+		Layout actions = LayoutBuilder.create(new RouterLink("All applications", ApplicationsView.class),
 				new Button("Edit", e -> ApplicationsView.openDialog(applications, app,
 						() -> UI.getCurrent().getPage().reload())),
 				Ui.danger("Delete", () -> {
 					if (Ui.attempt(() -> applications.delete(app.key()))) {
 						UI.getCurrent().navigate(ApplicationsView.class);
 					}
-				}));
+				})).horizontal().spacing().build();
 		TabSheet tabs = new TabSheet();
 		tabs.add("Environments", environmentsTab());
 		tabs.add("Scenarios", scenariosTab());
@@ -96,7 +104,7 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 
 	// ------------------------------------------------------------------ environments
 
-	private VerticalLayout environmentsTab() {
+	private Layout environmentsTab() {
 		environments.addColumn(Environment::key).setHeader("Key").setAutoWidth(true);
 		environments.addColumn(Environment::name).setHeader("Name");
 		environments.addColumn(e -> e.kind().value()).setHeader("Kind").setAutoWidth(true);
@@ -114,32 +122,32 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 		tenants.addColumn(Tenant::userCount).setHeader("Users");
 		tenants.setAllRowsVisible(true);
 
-		HorizontalLayout envActions = new HorizontalLayout(
+		Layout envActions = LayoutBuilder.create(
 				Ui.primary("Add environment", () -> environmentDialog(null)),
 				new Button("Edit", e -> selectedEnvironment(this::environmentDialog)),
 				Ui.danger("Delete", () -> selectedEnvironment(env -> {
 					if (Ui.attempt(() -> applications.deleteEnvironment(app.key(), env.key()))) {
 						refreshEnvironments();
 					}
-				})));
-		HorizontalLayout credentialActions = new HorizontalLayout(
+				}))).horizontal().spacing().build();
+		Layout credentialActions = LayoutBuilder.create(
 				new Button("Set credential reference", e -> selectedEnvironment(this::credentialDialog)),
 				Ui.danger("Remove", () -> selectedEnvironment(env -> credentials.asSingleSelect().getOptionalValue()
 						.ifPresent(c -> {
 							Ui.attempt(() -> applications.deleteCredential(app.key(), env.key(), c.purpose()));
 							refreshEnvironmentChildren();
-						}))));
-		HorizontalLayout tenantActions = new HorizontalLayout(
+						})))).horizontal().spacing().build();
+		Layout tenantActions = LayoutBuilder.create(
 				new Button("Add or update tenant", e -> selectedEnvironment(this::tenantDialog)),
 				Ui.danger("Remove", () -> selectedEnvironment(env -> tenants.asSingleSelect().getOptionalValue()
 						.ifPresent(t -> {
 							Ui.attempt(() -> applications.deleteTenant(app.key(), env.key(), t.key()));
 							refreshEnvironmentChildren();
-						}))));
-		VerticalLayout tab = new VerticalLayout(envActions, environments,
+						})))).horizontal().spacing().build();
+		Layout tab = LayoutBuilder.create(envActions, environments,
 				new H3("Credential references of the selected environment"), credentialActions, credentials,
-				new H3("Tenants of the selected environment"), tenantActions, tenants);
-		tab.setPadding(false);
+				new H3("Tenants of the selected environment"), tenantActions, tenants).vertical().spacing()
+				.styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		return tab;
 	}
 
@@ -242,7 +250,7 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 
 	// ------------------------------------------------------------------ scenarios
 
-	private VerticalLayout scenariosTab() {
+	private Layout scenariosTab() {
 		scenarioGrid.addColumn(Scenario::key).setHeader("Key").setAutoWidth(true);
 		scenarioGrid.addColumn(Scenario::name).setHeader("Name");
 		scenarioGrid.addColumn(s -> s.modifiesData() ? "yes" : "no").setHeader("Modifies data").setAutoWidth(true);
@@ -265,17 +273,17 @@ public class ApplicationDetailView extends VerticalLayout implements HasUrlParam
 			d.open();
 		});
 
-		HorizontalLayout actions = new HorizontalLayout(Ui.primary("Add scenario", () -> scenarioDialog(null)),
+		Layout actions = LayoutBuilder.create(Ui.primary("Add scenario", () -> scenarioDialog(null)),
 				new Button("Edit", e -> selectedScenario(this::scenarioDialog)),
 				new Button("Add version", e -> selectedScenario(this::versionDialog)),
 				Ui.danger("Delete", () -> selectedScenario(s -> {
 					if (Ui.attempt(() -> scenarios.delete(app.key(), s.key()))) {
 						refreshScenarios();
 					}
-				})));
-		VerticalLayout tab = new VerticalLayout(actions, scenarioGrid,
-				new H3("Versions of the selected scenario (click to view)"), versions);
-		tab.setPadding(false);
+				}))).horizontal().spacing().build();
+		Layout tab = LayoutBuilder.create(actions, scenarioGrid,
+				new H3("Versions of the selected scenario (click to view)"), versions).vertical().spacing()
+				.styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		return tab;
 	}
 

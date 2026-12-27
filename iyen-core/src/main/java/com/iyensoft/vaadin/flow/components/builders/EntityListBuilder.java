@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.holonplatform.vaadin.flow.components.Layout;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -27,6 +28,8 @@ import com.holonplatform.core.query.QuerySort;
 import com.holonplatform.vaadin.flow.components.builders.ComponentBuilder;
 import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder.MasterRow;
+import com.iyensoft.vaadin.flow.components.ListingQueryContext;
+import com.iyensoft.vaadin.flow.components.ListFilter;
 import com.iyensoft.vaadin.flow.internal.components.builders.DefaultEntityListBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -307,7 +310,7 @@ public interface EntityListBuilder<T>
      * @param context the search, filter and sort in effect, may be null
      * @return the zero-based row index, or null when unknown
      */
-    default Integer indexOf(T item, com.iyensoft.vaadin.flow.components.ListingQueryContext context) {
+    default Integer indexOf(T item, ListingQueryContext context) {
         return null;
     }
 
@@ -320,7 +323,7 @@ public interface EntityListBuilder<T>
      * @see com.iyensoft.vaadin.flow.components.ListFilter
      */
     default EntityListBuilder<T> currentFilter(
-            Consumer<Supplier<com.iyensoft.vaadin.flow.components.ListFilter>> receiver) {
+            Consumer<Supplier<ListFilter>> receiver) {
         return this;
     }
 

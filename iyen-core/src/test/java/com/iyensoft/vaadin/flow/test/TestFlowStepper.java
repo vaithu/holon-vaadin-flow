@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.builders.StepperBuilder;
 import com.iyensoft.vaadin.flow.components.builders.StepperConfigurator;
@@ -408,9 +409,9 @@ class TestFlowStepper {
     @Test
     void builder_styleName_addsClass() {
         FlowStepper s = FlowStepper.builder()
-                .styleName("stepper--compact")
+                .styleName(CssClasses.CLASS_STEPPER_COMPACT)
                 .build();
-        assertTrue(s.getClassNames().contains("stepper--compact"));
+        assertTrue(s.getClassNames().contains(CssClasses.CLASS_STEPPER_COMPACT));
     }
 
     @Test
@@ -471,7 +472,7 @@ class TestFlowStepper {
                 .variant(FlowStepper.Variant.NUMBERED)
                 .id("full-stepper")
                 .width("400px")
-                .styleName("my-stepper")
+                .styleName(CssClasses.CLASS_MY_STEPPER)
                 .build();
 
         assertEquals("[\"Account\",\"Details\",\"Review\",\"Confirm\"]",
@@ -482,7 +483,7 @@ class TestFlowStepper {
         assertTrue(s.getId().isPresent());
         assertEquals("full-stepper", s.getId().get());
         assertEquals("400px", s.getWidth());
-        assertTrue(s.getClassNames().contains("my-stepper"));
+        assertTrue(s.getClassNames().contains(CssClasses.CLASS_MY_STEPPER));
     }
 
     // =========================================================================

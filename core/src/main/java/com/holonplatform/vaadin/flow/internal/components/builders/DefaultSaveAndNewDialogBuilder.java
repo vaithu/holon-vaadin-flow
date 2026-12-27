@@ -15,6 +15,8 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.ButtonBuilder;
@@ -39,7 +41,7 @@ public class DefaultSaveAndNewDialogBuilder extends AbstractDialogConfigurator<D
 
         this.saveAndNewButton = ButtonBuilder.create()
                 .text(Localizable.of("Save&New", DEFAULT_SAVE_NEW_BUTTON_MESSAGE_CODE))
-                .styleName("h-dialog__action-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_ACTION_BTN)
                 .withClickListener(e -> {
                     // Close first; the caller's callback handles form reset / re-open
                     getComponent().attemptClose();
@@ -50,7 +52,7 @@ public class DefaultSaveAndNewDialogBuilder extends AbstractDialogConfigurator<D
 
         this.denyButton = ButtonBuilder.create()
                 .text(Localizable.of("Cancel", DEFAULT_DENY_BUTTON_MESSAGE_CODE))
-                .styleName("h-dialog__cancel-btn")
+                .styleName(CssClasses.CLASS_H_DIALOG_CANCEL_BTN)
                 .withClickListener(e -> {
                     getComponent().attemptClose();
                     questionDialogCallback.onUserAnswer(false);

@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.FilterInputGroup;
 import com.holonplatform.vaadin.flow.components.ItemListing;
 
@@ -195,7 +196,7 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
     public ItemListingPaginationBar(ItemListing<T, P> listing) {
         ObjectUtils.argumentNotNull(listing, "ItemListing must be not null");
         this.listing = listing;
-        addClassName("listing-pagination-bar");
+        addClassName(CssClasses.CLASS_LISTING_PAGINATION_BAR);
         // Do NOT call refreshState() here — that would trigger a COUNT(*) SQL query
         // before the component is even added to the UI.  State is computed lazily on
         // first attach so the count fires only when the pagination bar becomes visible.
@@ -694,7 +695,7 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
             if (slot == ELLIPSIS || slot == TRAILING_ELLIPSIS) {
                 PaginationEllipsis ellipsis = new PaginationEllipsis();
                 if (slot == TRAILING_ELLIPSIS) {
-                    ellipsis.addClassName("pagination-ellipsis--trailing");
+                    ellipsis.addClassName(CssClasses.CLASS_PAGINATION_ELLIPSIS_TRAILING);
                 }
                 content.add(new PaginationItem(ellipsis));
             } else {
@@ -768,7 +769,7 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
 
     private PaginationItem createGoToItem(boolean unknownPageCount) {
         PaginationItem item = new PaginationItem(createGoToPageField(unknownPageCount));
-        item.addClassName("pagination__item--goto");
+        item.addClassName(CssClasses.CLASS_PAGINATION_ITEM_GOTO);
         return item;
     }
 
@@ -778,7 +779,7 @@ public class ItemListingPaginationBar<T, P> extends Pagination {
      */
     private IntegerField createGoToPageField(boolean unknownPageCount) {
         IntegerField field = new IntegerField();
-        field.addClassName("pagination__goto");
+        field.addClassName(CssClasses.CLASS_PAGINATION_GOTO);
         field.setMin(1);
         if (!unknownPageCount) {
             field.setMax(totalPages);

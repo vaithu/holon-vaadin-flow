@@ -1,7 +1,7 @@
 package com.holonplatform.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultInputEditorBuilder;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.holonplatform.vaadin.flow.components.Layout;
 
 import java.util.function.Consumer;
 
@@ -14,11 +14,11 @@ public interface HasInputEditorConfigurator<C extends HasInputEditorConfigurator
     C cancelBtnConfigurator(Consumer<ButtonConfigurator.BaseButtonConfigurator> configurator);
 
     interface InputEditorBuilder extends HasInputEditorConfigurator<InputEditorBuilder> {
-        HorizontalLayout build();
+        Layout build();
     }
 
     static InputEditorBuilder create() {
-        return new DefaultInputEditorBuilder(new HorizontalLayout());
+        return new DefaultInputEditorBuilder(LayoutBuilder.create().horizontal().build());
     }
 
 }

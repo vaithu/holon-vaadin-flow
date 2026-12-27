@@ -602,3 +602,50 @@ html[data-color-scheme="mixed"] .sheet {
     }
 }
 
+
+/* -----------------------------------------------------------------------
+ * A form in a sheet is flat
+ *
+ * The sheet content already carries the gutter and the sheet title already says what the form is. The form
+ * therefore adds no second surface: no padding of its own, no card, no radius, and, when it has a single step,
+ * no step header. The fields sit one gutter from the edge of the sheet, as the fields of any other sheet do.
+ * ----------------------------------------------------------------------- */
+
+.sheet .ecf .d-body {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+    gap: 16px;
+}
+
+.sheet .ecf .d-body > .fsc {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+}
+
+/* One step: the sheet title already names it. */
+.sheet .ecf .d-body > .fsc:only-child > .material-header {
+    display: none;
+}
+
+/* Several steps: a plain caption, not a card header. */
+.sheet .ecf .d-body > .fsc > .material-header {
+    padding-inline: 0;
+    background: transparent;
+}
+
+.sheet .ecf .d-body > .fsc .panel-content {
+    padding: 0;
+}
+
+.sheet .ecf .d-body > .fsc .entity-form-panel {
+    padding-inline: 0;
+}
+
+.sheet .ecf .d-body > .fsc + .fsc {
+    border-top: none;
+}

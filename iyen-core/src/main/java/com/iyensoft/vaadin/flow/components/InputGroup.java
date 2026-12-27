@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.io.Serial;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.HasComponent;
@@ -103,7 +104,7 @@ public class InputGroup extends Div {
      * Creates an empty input group.
      */
     public InputGroup() {
-        addClassName("input-group");
+        addClassName(CssClasses.CLASS_INPUT_GROUP);
         getElement().setAttribute("role", "group");
     }
 

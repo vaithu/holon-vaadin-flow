@@ -10,6 +10,7 @@ import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.splitlayout.SplitLayoutVariant;
 
 import java.util.Optional;
+import java.util.Objects;
 
 public abstract class AbstractSplitLayoutConfigurator<C extends SplitLayoutConfigurator<C>>
         extends AbstractComponentConfigurator<SplitLayout, C> implements SplitLayoutConfigurator<C> {
@@ -75,14 +76,23 @@ public abstract class AbstractSplitLayoutConfigurator<C extends SplitLayoutConfi
 
     @Override
     public C primaryStyle(String styleName, String value) {
+        requireCustomProperty(styleName);
         getComponent().getPrimaryComponent().getElement().getStyle().set(styleName, value);
         return getConfigurator();
     }
 
     @Override
     public C secondaryStyle(String styleName, String value) {
+        requireCustomProperty(styleName);
         getComponent().getSecondaryComponent().getElement().getStyle().set(styleName, value);
         return getConfigurator();
+    }
+
+    private static void requireCustomProperty(String name) {
+        Objects.requireNonNull(name, "CSS custom property name must not be null");
+        if (!name.startsWith("--") || name.length() == 2) {
+            throw new IllegalArgumentException("Style name must be a CSS custom property beginning with '--'");
+        }
     }
 
     @Override

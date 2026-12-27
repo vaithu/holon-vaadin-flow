@@ -460,3 +460,8 @@ vaadin-app-layout.sidenav-collapsed {
     overflow       : hidden;
     pointer-events : none;
 }
+.submenu__icon {
+  width: var(--app-icon-size-menu, 1.25rem);
+  height: var(--app-icon-size-menu, 1.25rem);
+  margin-inline-end: var(--vaadin-gap-s);
+}

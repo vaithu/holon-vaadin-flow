@@ -1,13 +1,15 @@
 package com.holonplatform.vaadin.flow.internal.utility;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 public enum Flex {
-    ONE("flex-1"),
-    AUTO("flex-auto"),
-    NONE("flex-none"),
-    GROW("flex-grow"),
-    GROW_NONE("flex-grow-0"),
-    SHRINK("flex-shrink"),
-    SHRINK_NONE("flex-shrink-0");
+    ONE(CssClasses.CLASS_FLEX_1),
+    AUTO(CssClasses.CLASS_FLEX_AUTO),
+    NONE(CssClasses.CLASS_FLEX_NONE),
+    GROW(CssClasses.CLASS_FLEX_GROW),
+    GROW_NONE(CssClasses.CLASS_FLEX_GROW_0),
+    SHRINK(CssClasses.CLASS_FLEX_SHRINK),
+    SHRINK_NONE(CssClasses.CLASS_FLEX_SHRINK_0);
 
     private final String value;
 

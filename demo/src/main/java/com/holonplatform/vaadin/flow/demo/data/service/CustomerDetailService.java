@@ -9,7 +9,6 @@ import com.holonplatform.vaadin.flow.demo.data.entity.CustomerOrder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 @Service
@@ -58,26 +57,6 @@ public class CustomerDetailService {
                 .map(row -> new Activity(String.valueOf(row.getId()), row.getEventTime(),
                         row.getActor(), row.getDescription(), row.getSeverity(), row.getDetail()))
                 .toList().stream();
-    }
-
-    @Deprecated
-    public List<Order> findOpenOrders(com.holonplatform.vaadin.flow.demo.data.entity.Product customer) {
-        return fetchOrders(customer.getId(), 0, Integer.MAX_VALUE).toList();
-    }
-
-    @Deprecated
-    public List<Invoice> findInvoices(com.holonplatform.vaadin.flow.demo.data.entity.Product customer) {
-        return fetchInvoices(customer.getId(), 0, Integer.MAX_VALUE).toList();
-    }
-
-    @Deprecated
-    public List<File> findFiles(com.holonplatform.vaadin.flow.demo.data.entity.Product customer) {
-        return fetchFiles(customer.getId(), 0, Integer.MAX_VALUE).toList();
-    }
-
-    @Deprecated
-    public List<Activity> findActivity(com.holonplatform.vaadin.flow.demo.data.entity.Product customer) {
-        return fetchActivity(customer.getId(), 0, Integer.MAX_VALUE).toList();
     }
 
     public record Order(String order, String date, String status, String amount) { }

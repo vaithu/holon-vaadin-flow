@@ -14,6 +14,12 @@ import com.iyensoft.loadtest.controlplane.service.ReportService;
 import com.iyensoft.loadtest.controlplane.service.ResultService;
 import com.iyensoft.loadtest.controlplane.service.RunDetail;
 import com.iyensoft.loadtest.controlplane.service.RunService;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
+import com.holonplatform.vaadin.flow.internal.utility.Gap;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -21,8 +27,6 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEvent;
@@ -37,7 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Route("run")
 @PageTitle("Test run")
 @RolesAllowed(Roles.ADMIN)
-public class RunDetailView extends VerticalLayout implements HasUrlParameter<Long> {
+public class RunDetailView extends Layout implements HasUrlParameter<Long> {
 
 	private final RunService runs;
 	private final ResultService results;
@@ -50,6 +54,10 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Lon
 		this.results = results;
 		this.reports = reports;
 		this.json = json;
+		setDisplay(Display.FLEX);
+		setFlexDirection(FlexDirection.COLUMN);
+		setGap(Gap.MEDIUM);
+		addClassName(CssClasses.CLASS_PADDING_MEDIUM);
 		setSizeFull();
 	}
 
@@ -70,7 +78,7 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Lon
 		RunDetail detail = runs.detail(runId);
 		RunSummary run = detail.run();
 
-		HorizontalLayout actions = new HorizontalLayout(new RouterLink("All runs", RunsView.class));
+		Layout actions = LayoutBuilder.create(new RouterLink("All runs", RunsView.class)).horizontal().spacing().build();
 		if (run.status() == RunStatus.PENDING) {
 			actions.add(Ui.primary("Start", () -> {
 				if (Ui.attempt(() -> runs.start(runId)) != null) {
@@ -120,8 +128,8 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Lon
 		metrics.setItems(results.metrics(runId));
 		metrics.setHeight("30em");
 
-		VerticalLayout evidence = new VerticalLayout();
-		evidence.setPadding(false);
+		Layout evidence = LayoutBuilder.create().vertical().spacing()
+				.styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		if (detail.evidence().isEmpty()) {
 			evidence.add(new Span("No evidence captured yet."));
 		}

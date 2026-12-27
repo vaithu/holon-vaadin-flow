@@ -16,6 +16,8 @@
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
 import com.holonplatform.vaadin.flow.components.builders.LitElement;
+import com.holonplatform.vaadin.flow.internal.utility.Display;
+import com.holonplatform.vaadin.flow.internal.utility.FlexDirection;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -144,6 +146,26 @@ final class LitElementImpl implements LitElement {
     @Override
     public LitElement element(String childTag, Consumer<LitElement> configurator) {
         children.add(render(childTag, configurator));
+        return this;
+    }
+
+    @Override
+    public LitElement horizontalLayout(Consumer<LitElement> configurator) {
+        return layout(FlexDirection.ROW, configurator);
+    }
+
+    @Override
+    public LitElement verticalLayout(Consumer<LitElement> configurator) {
+        return layout(FlexDirection.COLUMN, configurator);
+    }
+
+    private LitElement layout(FlexDirection direction, Consumer<LitElement> configurator) {
+        var child = new LitElementImpl("div");
+        configurator.accept(child);
+        String classes = Display.FLEX.getClassName() + " " + direction.getClassName();
+        String customClasses = child.attrs.get("class");
+        child.attrs.put("class", classes + (customClasses == null ? "" : " " + customClasses));
+        children.add(child.render());
         return this;
     }
 

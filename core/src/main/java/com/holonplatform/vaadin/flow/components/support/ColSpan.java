@@ -1,5 +1,7 @@
 package com.holonplatform.vaadin.flow.components.support;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 /**
  * Column-span constants for use with
  * {@link com.holonplatform.vaadin.flow.components.builders.ColumnConfigurator#span(ColSpan)}.
@@ -34,13 +36,13 @@ public enum ColSpan {
     COL_11(11),
     COL_12(12),
     /** Spans every column of the grid ({@code col-span-full}, i.e. {@code grid-column: 1 / -1}). */
-    COL_FULL(12, "col-span-full");
+    COL_FULL(12, CssClasses.CLASS_COL_SPAN_FULL);
 
     private final int gridSpan;
     private final String cssClass;
 
     ColSpan(int gridSpan) {
-        this(gridSpan, "col-span-" + gridSpan);
+        this(gridSpan, CssClasses.CLASS_COL_SPAN + gridSpan);
     }
 
     ColSpan(int gridSpan, String cssClass) {

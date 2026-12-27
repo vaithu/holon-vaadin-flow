@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Highlight;
 import com.iyensoft.vaadin.flow.utils.Font;
 import com.iyensoft.vaadin.flow.enums.HeadingLevel;
@@ -68,21 +69,21 @@ class TestHighlight {
     @Test
     void testBasicConstructor() {
         var h = new Highlight("Revenue", "$42,000");
-        assertTrue(h.getClassNames().contains("highlight"));
+        assertTrue(h.getClassNames().contains(CssClasses.CLASS_HIGHLIGHT));
     }
 
     @Test
     void testConstructorWithPrefix() {
         var icon = new Span("$");
         var h = new Highlight(icon, "Revenue", "$42,000");
-        assertTrue(h.getClassNames().contains("highlight"));
+        assertTrue(h.getClassNames().contains(CssClasses.CLASS_HIGHLIGHT));
     }
 
     @Test
     void testConstructorWithSuffix() {
         var suffix = new Span("+12%");
         var h = new Highlight("Revenue", "$42,000", suffix);
-        assertTrue(h.getClassNames().contains("highlight"));
+        assertTrue(h.getClassNames().contains(CssClasses.CLASS_HIGHLIGHT));
     }
 
     @Test
@@ -90,7 +91,7 @@ class TestHighlight {
         var prefix = new Span("$");
         var suffix = new Span("+12%");
         var h = new Highlight(prefix, "Revenue", "$42,000", suffix);
-        assertTrue(h.getClassNames().contains("highlight"));
+        assertTrue(h.getClassNames().contains(CssClasses.CLASS_HIGHLIGHT));
     }
 
     @Test

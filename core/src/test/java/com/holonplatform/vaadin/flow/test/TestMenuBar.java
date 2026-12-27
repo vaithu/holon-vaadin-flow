@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.builders.MenuBarBuilder;
 import com.holonplatform.vaadin.flow.test.util.LocalizationTestUtils;
@@ -64,21 +65,21 @@ public class TestMenuBar {
 	@Test
 	public void testStyles() {
 
-		MenuBar menu = MenuBarBuilder.create().styleName("test").build();
+		MenuBar menu = MenuBarBuilder.create().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(menu);
 
-		assertTrue(menu.getClassNames().contains("test"));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		menu = MenuBarBuilder.create().styleName("test1").styleName("test2").build();
-		assertTrue(menu.getClassNames().contains("test1"));
-		assertTrue(menu.getClassNames().contains("test2"));
+		menu = MenuBarBuilder.create().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		menu = MenuBarBuilder.create().styleNames("test").build();
-		assertTrue(menu.getClassNames().contains("test"));
+		menu = MenuBarBuilder.create().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		menu = MenuBarBuilder.create().styleNames("test1", "test2").build();
-		assertTrue(menu.getClassNames().contains("test1"));
-		assertTrue(menu.getClassNames().contains("test2"));
+		menu = MenuBarBuilder.create().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 

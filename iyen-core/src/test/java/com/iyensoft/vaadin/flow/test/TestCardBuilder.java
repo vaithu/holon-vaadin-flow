@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.CardBuilder;
 import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.html.Span;
@@ -74,9 +75,9 @@ class TestCardBuilder {
     @Test
     void styleName_addsClassName() {
         Card card = CardBuilder.create()
-                .styleName("my-card")
+                .styleName(CssClasses.CLASS_MY_CARD)
                 .build();
-        assertTrue(card.getClassNames().contains("my-card"));
+        assertTrue(card.getClassNames().contains(CssClasses.CLASS_MY_CARD));
     }
 
     @Test
@@ -86,9 +87,9 @@ class TestCardBuilder {
                 .subtitle(new Span("Subtitle"))
                 .add(new Span("Body"))
                 .withFooter(new Span("Footer"))
-                .styleName("custom-card")
+                .styleName(CssClasses.CLASS_CUSTOM_CARD)
                 .build();
         assertNotNull(card);
-        assertTrue(card.getClassNames().contains("custom-card"));
+        assertTrue(card.getClassNames().contains(CssClasses.CLASS_CUSTOM_CARD));
     }
 }

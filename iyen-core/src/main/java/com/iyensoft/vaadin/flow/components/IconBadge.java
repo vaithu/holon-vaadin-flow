@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.IconBadgeBuilder;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -126,11 +127,11 @@ public class IconBadge extends Div {
      * </ul>
      */
     public enum Size {
-        XS("icon-badge--xs"),
+        XS(CssClasses.CLASS_ICON_BADGE_XS),
         DEFAULT(null),
-        SM("icon-badge--sm"),
-        LG("icon-badge--lg"),
-        XL("icon-badge--xl");
+        SM(CssClasses.CLASS_ICON_BADGE_SM),
+        LG(CssClasses.CLASS_ICON_BADGE_LG),
+        XL(CssClasses.CLASS_ICON_BADGE_XL);
 
         private final String cssClass;
 
@@ -185,10 +186,10 @@ public class IconBadge extends Div {
      * @param size    the size preset (not null)
      */
     public IconBadge(Component icon, Alert.Variant variant, Size size) {
-        addClassName("icon-badge");
+        addClassName(CssClasses.CLASS_ICON_BADGE);
         this.iconSlot = new Div();
 
-        iconSlot.addClassName("icon-badge__icon");
+        iconSlot.addClassName(CssClasses.CLASS_ICON_BADGE_ICON);
         iconSlot.add(icon);
 
         add(iconSlot);
@@ -285,11 +286,11 @@ public class IconBadge extends Div {
      */
     public void setVariant(Alert.Variant variant) {
         if (currentVariant != null && !currentVariant.isDefault()) {
-            removeClassName(currentVariant.getCssClass("icon-badge"));
+            removeClassName(currentVariant.getCssClass(CssClasses.CLASS_ICON_BADGE));
         }
         currentVariant = (variant != null && !variant.isDefault()) ? variant : null;
         if (currentVariant != null) {
-            addClassName(currentVariant.getCssClass("icon-badge"));
+            addClassName(currentVariant.getCssClass(CssClasses.CLASS_ICON_BADGE));
         }
     }
 
@@ -329,16 +330,16 @@ public class IconBadge extends Div {
             if (textSlot == null) {
                 // created on first use: most badges are icon-only
                 textSlot = new Span();
-                textSlot.addClassName("icon-badge__text");
+                textSlot.addClassName(CssClasses.CLASS_ICON_BADGE_TEXT);
                 add(textSlot);
             }
             textSlot.setText(normalized);
         }
         if (normalized.isEmpty()) {
-            removeClassName("icon-badge--has-text");
+            removeClassName(CssClasses.CLASS_ICON_BADGE_HAS_TEXT);
             getElement().setAttribute("aria-hidden", "true");
         } else {
-            addClassName("icon-badge--has-text");
+            addClassName(CssClasses.CLASS_ICON_BADGE_HAS_TEXT);
             getElement().removeAttribute("aria-hidden");
         }
     }
@@ -373,10 +374,10 @@ public class IconBadge extends Div {
     public Size getBadgeSize() {
         if (currentSizeClass == null) return Size.DEFAULT;
         return switch (currentSizeClass) {
-            case "icon-badge--xs" -> Size.XS;
-            case "icon-badge--sm" -> Size.SM;
-            case "icon-badge--lg" -> Size.LG;
-            case "icon-badge--xl" -> Size.XL;
+            case CssClasses.CLASS_ICON_BADGE_XS -> Size.XS;
+            case CssClasses.CLASS_ICON_BADGE_SM -> Size.SM;
+            case CssClasses.CLASS_ICON_BADGE_LG -> Size.LG;
+            case CssClasses.CLASS_ICON_BADGE_XL -> Size.XL;
             default               -> Size.DEFAULT;
         };
     }

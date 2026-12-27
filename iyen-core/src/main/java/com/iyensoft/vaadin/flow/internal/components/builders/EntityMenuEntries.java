@@ -15,15 +15,18 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import com.iyensoft.vaadin.flow.components.utils.UIUtils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.contextmenu.HasMenuItems;
 import com.vaadin.flow.component.contextmenu.MenuItem;
-import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.holonplatform.vaadin.flow.util.LucideIcon;
-import com.vaadin.flow.component.menubar.MenuBar;
-import com.vaadin.flow.component.menubar.MenuBarVariant;
+import com.iyensoft.vaadin.flow.components.Components;
 
 /**
  * The horizontal-ellipsis menu in the header of {@code EntityDetailBuilder}: the button, and the entries with an icon, a
@@ -40,45 +43,42 @@ final class EntityMenuEntries {
     }
 
     /**
-     * A menu bar whose only button is the horizontal ellipsis.
+     * A tertiary button with the vertical ellipsis whose menu is built when it opens.
      *
      * @param className the CSS class of the screen that owns the menu
-     * @param ellipsis  receives the button, whose sub menu takes the entries
-     * @return the menu bar
+     * @param content   fills the menu each time it opens
+     * @return the button
      */
-    static MenuBar ellipsisBar(String className, java.util.function.Consumer<MenuItem> ellipsis) {
-        MenuBar bar = new MenuBar();
-        bar.addThemeVariants(MenuBarVariant.TERTIARY);
-        bar.addClassName(className);
-        MenuItem button = bar.addItem(LucideIcon.ELLIPSIS.create());
-        button.getElement().setAttribute("aria-label",
-                com.iyensoft.vaadin.flow.components.utils.UIUtils.translate("More actions", "entity_menu.more_actions"));
-        ellipsis.accept(button);
-        return bar;
+    static Button ellipsisButton(String className, java.util.function.Consumer<ContextMenu> content) {
+        Button button = Components.button().icon(LucideIcon.ELLIPSIS_VERTICAL).tertiary()
+                .ariaLabel(UIUtils.translate("More actions", "entity_menu.more_actions")).build();
+        button.addClassName(className);
+        Components.lazyContextMenu(button, content::accept).openOnClick();
+        return button;
     }
 
     /**
-     * Adds an entry to the sub menu.
+     * Adds an entry to the menu.
      *
-     * @param menu        the sub menu of the ellipsis button
+     * @param menu        the menu or sub menu
      * @param icon        the icon of the entry, may be null
      * @param label       the label of the entry
      * @param destructive true for an action that is hard to undo
      * @param onClick     runs when the entry is chosen
      */
-    static void addEntry(SubMenu menu, LucideIcon icon, String label, boolean destructive, Runnable onClick) {
+    static void addEntry(HasMenuItems menu, LucideIcon icon, String label, boolean destructive, Runnable onClick) {
         Span text = new Span(label);
         Component content = text;
         if (icon != null) {
             SvgIcon glyph = icon.create();
-            glyph.addClassName("entity-menu__icon");
+            glyph.addClassName(CssClasses.CLASS_ENTITY_MENU_ICON);
             Div row = new Div(glyph, text);
-            row.addClassName("entity-menu__entry");
+            row.addClassName(CssClasses.CLASS_ENTITY_MENU_ENTRY);
             content = row;
         }
         MenuItem entry = menu.addItem(content, e -> onClick.run());
         if (destructive) {
-            entry.addClassName("entity-menu__item--danger");
+            entry.addClassName(CssClasses.CLASS_ENTITY_MENU_ITEM_DANGER);
         }
     }
 }

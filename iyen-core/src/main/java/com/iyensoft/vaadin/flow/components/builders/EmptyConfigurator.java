@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components.builders;
 
+import com.iyensoft.vaadin.flow.components.Highlight.AccentColor;
 import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
@@ -160,7 +161,7 @@ public interface EmptyConfigurator<C extends EmptyConfigurator<C>>
      * @param tone the status tone, or {@code null} for neutral
      * @return this configurator for chaining
      */
-    C tone(com.iyensoft.vaadin.flow.components.Highlight.AccentColor tone);
+    C tone(AccentColor tone);
 
     // -----------------------------------------------------------------------
     // Configure factory

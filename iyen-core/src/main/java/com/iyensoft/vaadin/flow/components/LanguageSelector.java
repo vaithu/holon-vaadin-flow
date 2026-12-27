@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,7 +39,7 @@ public class LanguageSelector extends Div {
 
     private static final long serialVersionUID = 1L;
 
-    private static final String CLASS_ROOT = "iyen-language-selector";
+    private static final String CLASS_ROOT = CssClasses.CLASS_IYEN_LANGUAGE_SELECTOR;
 
     /**
      * A language the user can choose.
@@ -87,7 +88,7 @@ public class LanguageSelector extends Div {
         }
         List<String> codes = new ArrayList<>(labels.keySet());
         select = Input.singleSelect(String.class).items(codes).itemCaptionGenerator(labels::get)
-                .styleName(CLASS_ROOT + "__select").ariaLabel("Language").build();
+                .styleName(CLASS_ROOT + CssClasses.CLASS_MODIFIER_SELECT).ariaLabel("Language", "shell.language_aria").build();
         select.addValueChangeListener(event -> {
             if (!updating && event.getValue() != null) {
                 fireEvent(new LanguageChangeEvent(this, event.isUserOriginated(), event.getValue()));

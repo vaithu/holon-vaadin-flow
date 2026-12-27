@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.ItemListing;
@@ -143,6 +144,7 @@ public final class ListingBundle<T> extends Div {
      * Shown when search/filter is active but yields no results. {@code null} = feature disabled.
      */
     private final Empty noResultsState;
+    private Div emptyStateWrapper;
     private final ListingQueryContextTracker queryContextTracker;
     /** Tells whether something outside the toolbar filters the data, e.g. a chip rail. Null when nothing does. */
     private java.util.function.BooleanSupplier externalFilter;
@@ -158,7 +160,6 @@ public final class ListingBundle<T> extends Div {
                          Empty noResultsState,
                          ListingQueryContextTracker queryContextTracker) {
         super();
-        setHeightFull();
         this.listing = listing;
         this.bar = bar;
         this.selector = selector;
@@ -175,30 +176,28 @@ public final class ListingBundle<T> extends Div {
         }
         // Make the grid fill its container by default — avoids every view having
         // to set width/flex manually. The rule lives in pagination.css.
-        listing.getGrid().addClassName("listing-bundle-grid");
-        listing.getGrid().setColumnReorderingAllowed(true);
+        Grid<T> grid = listing.getGrid();
+        grid.addClassName(CssClasses.CLASS_LISTING_BUNDLE_GRID);
+        grid.setColumnReorderingAllowed(true);
+
 
         if (title != null) {
             headerTitle = Components.h2()
                     .text(title)
-                    .styleName("listing-header-title")
+                    .styleName(CssClasses.CLASS_LISTING_HEADER_TITLE)
                     .build();
             add(headerTitle);
         }
 
         if (emptyState != null || noResultsState != null) {
             if (emptyState != null && noResultsState != null) {
-                // Both states: wrap them in a single container so the Grid's one empty-state
-                // slot is occupied by the wrapper; onDataFetched() toggles each child's
-                // visibility inside the wrapper to show the correct state. Neither state is
-                // visible until the first backend fetch has reported its actual row count.
-                emptyState.setVisible(false);
-                noResultsState.setVisible(false);
-                var wrapper = Components.div()
-                        .styleName("listing-empty-state-wrapper")
-                        .add(emptyState, noResultsState)
+                // Both states: the Grid's one empty-state slot is occupied by a wrapper that onDataFetched()
+                // fills with the state to show. It stays empty (and neither state is mounted) until the first
+                // backend fetch has reported its actual row count.
+                emptyStateWrapper = Components.div()
+                        .styleName(CssClasses.CLASS_LISTING_EMPTY_STATE_WRAPPER)
                         .build();
-                listing.setEmptyStateComponent(wrapper);
+                listing.setEmptyStateComponent(emptyStateWrapper);
             } else {
                 // Single state: keep it hidden until the first backend fetch reports zero rows.
                 Empty state = emptyState != null ? emptyState : noResultsState;
@@ -244,8 +243,11 @@ public final class ListingBundle<T> extends Div {
             gridToolbar.addOptionsMenuAction(LineAwesomeIcon.SYNC_SOLID.create(), "Refresh",
                                              "grid_toolbar.options_refresh",
                                              () -> {
-                                                 refreshSummaryFooter();
-                                                 listing.getDataProvider().refreshAll();
+                                                 if (refreshStarter != null) {
+                                                     refreshStarter.accept(this::reloadNow);
+                                                     return;
+                                                 }
+                                                 reloadNow();
                                              });
         }
 
@@ -264,7 +266,7 @@ public final class ListingBundle<T> extends Div {
         if (gridToolbar.isShowHideColumnsEnabled()) {
             gridToolbar.addOptionsMenuAction(LineAwesomeIcon.COLUMNS_SOLID.create(), "Show/Hide columns…",
                                              "grid_toolbar.options_show_hide",
-                                             () -> openShowHideColumnsDialog(managedColumns));
+                                             () -> openShowHideColumnsDialog(getManagedColumns(listing.getGrid())));
         }
 
         if (gridToolbar.isViewModeToggleEnabled()) {
@@ -281,7 +283,7 @@ public final class ListingBundle<T> extends Div {
         }
 
         Components.configure(this)
-                .styleName("listing-bundle");
+                .styleName(CssClasses.CLASS_LISTING_BUNDLE);
 
     }
 
@@ -442,6 +444,26 @@ public final class ListingBundle<T> extends Div {
         return this;
     }
 
+    /** What the toolbar Refresh does when the caller took it over; null for the default reload. */
+    private transient java.util.function.Consumer<Runnable> refreshStarter;
+
+    /**
+     * Takes over the toolbar Refresh action. The starter receives the reload to run when its own work is done, so
+     * a slow refresh (a new read of a remote system) can run off the screen and fill it in when it ends.
+     *
+     * @param starter the starter, or null for the default reload
+     * @return this bundle
+     */
+    public ListingBundle<T> onRefresh(java.util.function.Consumer<Runnable> starter) {
+        this.refreshStarter = starter;
+        return this;
+    }
+
+    private void reloadNow() {
+        refreshSummaryFooter();
+        listing.getDataProvider().refreshAll();
+    }
+
     /** Re-reads the service summary. Also called by the toolbar Refresh action and {@link #refreshOn}. */
     public void refreshSummaryFooter() {
         if (summaryFooterSupplier == null) return;
@@ -529,7 +551,7 @@ public final class ListingBundle<T> extends Div {
      */
     public void addItemClickListener(com.vaadin.flow.component.ComponentEventListener<com.vaadin.flow.component.grid.ItemClickEvent<T>> listener) {
         listing.addItemClickListener(listener);
-        listing.hasStyle().ifPresent(style -> style.addClassName("listing-bundle-clickable"));
+        listing.hasStyle().ifPresent(style -> style.addClassName(CssClasses.CLASS_LISTING_BUNDLE_CLICKABLE));
     }
 
     // ── Empty state ────────────────────────────────────────────────────────
@@ -577,6 +599,15 @@ public final class ListingBundle<T> extends Div {
             }
         }
 
+        if (emptyStateWrapper != null) {
+            if (toShow == null || toShow.getParent().orElse(null) != emptyStateWrapper) {
+                emptyStateWrapper.removeAll();
+                if (toShow != null) {
+                    emptyStateWrapper.add(toShow);
+                }
+            }
+            return;
+        }
         if (emptyState != null) emptyState.setVisible(emptyState == toShow);
         if (noResultsState != null) noResultsState.setVisible(noResultsState == toShow);
     }
@@ -613,7 +644,7 @@ public final class ListingBundle<T> extends Div {
      */
     private Div createFooter() {
         if (footerDiv != null) return footerDiv;
-        footerDiv = Components.div().styleName("listing-footer").build();
+        footerDiv = Components.div().styleName(CssClasses.CLASS_LISTING_FOOTER).build();
         // Hidden by default — only shown when the user switches to paginated mode via the menu.
         footerDiv.setVisible(paginatedMode);
         if (selector != null) {
@@ -623,10 +654,7 @@ public final class ListingBundle<T> extends Div {
         return footerDiv;
     }
 
-    /**
-     * Managed columns for Sort / Show-Hide, in the exact order they were added to the grid —
-     * which already matches the builder's {@code columns(...)} order when one was configured.
-     */
+    /** Managed columns in their current display order. */
     private List<Grid.Column<T>> getManagedColumns(Grid<T> grid) {
         var columnsByKey = new LinkedHashMap<String, Grid.Column<T>>();
         for (Grid.Column<T> column : grid.getColumns()) {
@@ -638,10 +666,7 @@ public final class ListingBundle<T> extends Div {
         return new ArrayList<>(columnsByKey.values());
     }
 
-    /**
-     * Managed columns for Sort / Show-Hide, in the exact order they were added to the grid —
-     * which already matches the builder's {@code columns(...)} order when one was configured.
-     */
+    /** Managed columns in listing declaration order, used to initialize the options menu. */
     private List<Grid.Column<T>> getManagedColumns(ItemListing<T, ?> listing) {
         var columnsByKey = new LinkedHashMap<String, Grid.Column<T>>();
         listing.getAllColumns().forEach(column -> {
@@ -678,7 +703,7 @@ public final class ListingBundle<T> extends Div {
     }
 
     private void openSortDialog(ItemListing<T, ?> listing, List<Grid.Column<T>> availableColumns) {
-        var sortRows = Components.div().styleName("sort-dialog__rows").build();
+        var sortRows = Components.div().styleName(CssClasses.CLASS_SORT_DIALOG_ROWS).build();
 
         // Each sort row: column select + direction select + remove button
         record SortRow(SingleSelect<String> columnSelect, SingleSelect<String> directionSelect,
@@ -742,8 +767,8 @@ public final class ListingBundle<T> extends Div {
                     .tertiary()
                     .ariaLabel("Remove sort level", "listing_bundle.sort_dialog.remove_aria")
                     .tooltip("Remove sort level", "listing_bundle.sort_dialog.remove_tooltip")
-                    .styleName("filter-panel__remove")
-                    .styleName("sort-dialog__remove")
+                    .styleName(CssClasses.CLASS_FILTER_PANEL_REMOVE)
+                    .styleName(CssClasses.CLASS_SORT_DIALOG_REMOVE)
                     .onClick(ev -> {
                         rows.remove(self[0]);
                         sortRows.remove(self[0].container());
@@ -752,7 +777,7 @@ public final class ListingBundle<T> extends Div {
                     .build();
 
             // Layout (column | direction | remove) is a CSS grid, see listing-bundle.css
-            var row = Components.div().styleName("sort-dialog__row")
+            var row = Components.div().styleName(CssClasses.CLASS_SORT_DIALOG_ROW)
                     .add(colCombo.getComponent(), dirCombo.getComponent(), removeBtn)
                     .build();
 
@@ -796,7 +821,7 @@ public final class ListingBundle<T> extends Div {
                 .onClick(e -> addRow.run())
                 .build();
 
-        var content = Components.div().styleName("sort-dialog")
+        var content = Components.div().styleName(CssClasses.CLASS_SORT_DIALOG)
                 .add(sortRows, addSortBtn)
                 .build();
 
@@ -805,7 +830,7 @@ public final class ListingBundle<T> extends Div {
         var clearBtn = Components.button()
                 .text("Clear sort", "listing_bundle.sort_dialog.clear")
                 .tertiary()
-                .styleName("sort-dialog__clear")
+                .styleName(CssClasses.CLASS_SORT_DIALOG_CLEAR)
                 .onClick(e -> {
                     // Reset grid sorting to initial state
                     grid.sort(List.of());
@@ -851,20 +876,29 @@ public final class ListingBundle<T> extends Div {
     }
 
     private void openShowHideColumnsDialog(List<Grid.Column<T>> managedColumns) {
-        var content = Components.div().styleName("columns-dialog").build();
+        var content = Components.div().styleName(CssClasses.CLASS_COLUMNS_DIALOG).build();
 
-        managedColumns.forEach(col -> {
+        for (int index = 0; index < managedColumns.size(); index++) {
+            Grid.Column<T> col = managedColumns.get(index);
+            String label = col.getHeaderText();
+            if (label == null || label.isBlank()) {
+                label = FormatUtils.toSentenceCase(col.getKey());
+            }
             var cb = Components.input.boolean_()
-                    .label(FormatUtils.toSentenceCase(col.getKey()))
+                    .label(label)
                     .withValueChangeListener(e -> col.setVisible(Boolean.TRUE.equals(e.getValue())))
                     .build();
             cb.setValue(col.isVisible());
-            content.add(cb.getComponent());
-        });
+            var row = Components.div().styleName(CssClasses.CLASS_COLUMNS_DIALOG_ROW).build();
+            row.add(cb.getComponent(),
+                    Components.span().text(String.valueOf(index + 1))
+                            .styleName(CssClasses.CLASS_COLUMNS_DIALOG_SEQUENCE).build());
+            content.add(row);
+        }
 
         Components.dialog.create()
                 .withTitle(Localizable.builder().message("Show/Hide Columns").messageCode("listing_bundle.columns_dialog.title").build())
-                .width("min(400px, 90vw)")
+                .width("min(320px, 90vw)")
                 .withComponent(content)
                 .build()
                 .open();

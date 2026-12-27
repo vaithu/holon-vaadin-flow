@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.DesktopDetailPresentation;
 
 import java.util.List;
@@ -82,7 +83,7 @@ public final class SalesInvoiceDetailView extends EntityDetailView<SalesInvoice>
                             .addItem("Issued", UIUtils.formatDate(i.getIssueDate()));
                     KeyValueItem due = new KeyValueItem("Due", UIUtils.formatDate(i.getDueDate()));
                     if (i.late()) {
-                        due.getValueContainer().addClassName("entity-detail__value--warning");
+                        due.getValueContainer().addClassName(CssClasses.CLASS_ENTITY_DETAIL_VALUE_WARNING);
                     }
                     return terms.addItem(due)
                             .addItem("Payment terms", display(i.getPaymentTerms()))

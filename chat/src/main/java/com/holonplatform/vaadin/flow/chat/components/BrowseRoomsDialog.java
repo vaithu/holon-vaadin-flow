@@ -4,6 +4,8 @@ import com.holonplatform.vaadin.flow.chat.ChatRoom;
 import com.holonplatform.vaadin.flow.chat.api.ChatService;
 import com.holonplatform.vaadin.flow.chat.i18n.ChatI18N;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -14,7 +16,6 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 
 import java.io.Serial;
@@ -93,10 +94,10 @@ public class BrowseRoomsDialog extends Dialog {
         return searchField;
     }
 
-    private HorizontalLayout buildFooter() {
+    private Layout buildFooter() {
         Button close = new Button(LocalizationProvider.localize("Close", ChatI18N.BROWSE_ROOMS_CLOSE_BTN),
                 e -> close());
-        HorizontalLayout footer = new HorizontalLayout(close);
+        Layout footer = LayoutBuilder.create(close).horizontal().build();
         footer.addClassName("browse-rooms-dialog__footer");
         return footer;
     }

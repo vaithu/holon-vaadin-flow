@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.builders.DetailsBuilder;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -31,7 +32,7 @@ import com.iyensoft.vaadin.flow.components.Responsive;
 public class DetailsDemoView extends Div {
 
     public DetailsDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("Details");
 
@@ -154,7 +155,7 @@ public class DetailsDemoView extends Div {
                 .add(new Paragraph("Email: support@example.com"))
                 .add(new Paragraph("Phone: +1 (555) 123-4567"))
                 .add(new Paragraph("Hours: Mon–Fri, 9 AM – 5 PM EST"))
-                .styleName("rich-details")
+                .styleName(CssClasses.CLASS_RICH_DETAILS)
                 .id("contact-details")
                 .build();
 
@@ -168,7 +169,7 @@ public class DetailsDemoView extends Div {
                     .add(new Paragraph("Email: support@example.com"))
                     .add(new Paragraph("Phone: +1 (555) 123-4567"))
                     .add(new Paragraph("Hours: Mon-Fri, 9 AM - 5 PM"))
-                    .styleName("rich-details")
+                    .styleName(CssClasses.CLASS_RICH_DETAILS)
                     .id("contact-details")
                     .build();
                 """);

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.DoubleLabel;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,7 @@ class TestDoubleLabel {
     @Test
     void testConstruction() {
         var dl = new DoubleLabel("Top", "Bottom");
-        assertTrue(dl.getClassNames().contains("double-label"));
+        assertTrue(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL));
         assertNotNull(dl.getSpanTop());
         assertNotNull(dl.getSpanBottom());
     }
@@ -18,16 +19,16 @@ class TestDoubleLabel {
     @Test
     void testSpanClassNames() {
         var dl = new DoubleLabel("Top", "Bottom");
-        assertTrue(dl.getSpanTop().getClassNames().contains("double-label__top"));
-        assertTrue(dl.getSpanBottom().getClassNames().contains("double-label__bottom"));
+        assertTrue(dl.getSpanTop().getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_TOP));
+        assertTrue(dl.getSpanBottom().getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_BOTTOM));
     }
 
     @Test
     void testSetAlignLeft() {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.setAlignLeft();
-        assertTrue(dl.getClassNames().contains("double-label--align-left"));
-        assertFalse(dl.getClassNames().contains("double-label--align-center"));
+        assertTrue(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_ALIGN_LEFT));
+        assertFalse(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_ALIGN_CENTER));
     }
 
     @Test
@@ -37,7 +38,7 @@ class TestDoubleLabel {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.setAlignLeft();
         dl.setAlignCenter();
-        assertFalse(dl.getClassNames().contains("double-label--align-left"),
+        assertFalse(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_ALIGN_LEFT),
                 "setAlignCenter() must remove the left-alignment modifier");
     }
 
@@ -45,8 +46,8 @@ class TestDoubleLabel {
     void testSetFixedWidth() {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.setFixedWidth();
-        assertTrue(dl.getClassNames().contains("double-label--fixed-width"));
-        assertFalse(dl.getClassNames().contains("double-label--grow"));
+        assertTrue(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_FIXED_WIDTH));
+        assertFalse(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_GROW));
     }
 
     @Test
@@ -54,15 +55,15 @@ class TestDoubleLabel {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.setFixedWidth();
         dl.setGrow();
-        assertTrue(dl.getClassNames().contains("double-label--grow"));
-        assertFalse(dl.getClassNames().contains("double-label--fixed-width"));
+        assertTrue(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_GROW));
+        assertFalse(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_FIXED_WIDTH));
     }
 
     @Test
     void testSetNoBorder() {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.setNoBorder();
-        assertTrue(dl.getClassNames().contains("double-label--no-border"));
+        assertTrue(dl.getClassNames().contains(CssClasses.CLASS_DOUBLE_LABEL_NO_BORDER));
     }
 
     @Test
@@ -83,7 +84,7 @@ class TestDoubleLabel {
     void testAddClassNamesToSpans() {
         var dl = new DoubleLabel("Top", "Bottom");
         dl.addClassNamesToSpans("custom-class");
-        assertTrue(dl.getSpanTop().getClassNames().contains("custom-class"));
-        assertTrue(dl.getSpanBottom().getClassNames().contains("custom-class"));
+        assertTrue(dl.getSpanTop().getClassNames().contains(CssClasses.CLASS_CUSTOM_CLASS));
+        assertTrue(dl.getSpanBottom().getClassNames().contains(CssClasses.CLASS_CUSTOM_CLASS));
     }
 }

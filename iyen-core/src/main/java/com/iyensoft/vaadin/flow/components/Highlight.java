@@ -1,5 +1,7 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.Layout;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.i18n.Localizable;
 import com.iyensoft.vaadin.flow.components.builders.HighlightBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
@@ -72,20 +74,20 @@ public class Highlight extends Layout {
      * </ul>
      */
     public enum AccentColor {
-        PURPLE("highlight--accent-purple"),
-        ORANGE("highlight--accent-orange"),
-        TEAL("highlight--accent-teal"),
-        GREEN("highlight--accent-green"),
-        RED("highlight--accent-red"),
-        BLUE("highlight--accent-blue"),
+        PURPLE(CssClasses.CLASS_HIGHLIGHT_ACCENT_PURPLE),
+        ORANGE(CssClasses.CLASS_HIGHLIGHT_ACCENT_ORANGE),
+        TEAL(CssClasses.CLASS_HIGHLIGHT_ACCENT_TEAL),
+        GREEN(CssClasses.CLASS_HIGHLIGHT_ACCENT_GREEN),
+        RED(CssClasses.CLASS_HIGHLIGHT_ACCENT_RED),
+        BLUE(CssClasses.CLASS_HIGHLIGHT_ACCENT_BLUE),
         /** Value in the theme's success colour. */
-        SUCCESS("highlight--value-success"),
+        SUCCESS(CssClasses.CLASS_HIGHLIGHT_VALUE_SUCCESS),
         /** Value in the theme's warning colour. */
-        WARNING("highlight--value-warning"),
+        WARNING(CssClasses.CLASS_HIGHLIGHT_VALUE_WARNING),
         /** Value in the theme's error colour. */
-        ERROR("highlight--value-error"),
+        ERROR(CssClasses.CLASS_HIGHLIGHT_VALUE_ERROR),
         /** Value in the theme's brand colour. */
-        INFO("highlight--value-info");
+        INFO(CssClasses.CLASS_HIGHLIGHT_VALUE_INFO);
 
         private final String className;
 
@@ -144,7 +146,7 @@ public class Highlight extends Layout {
     }
 
     public Highlight(Component prefix, String heading, String value, Component suffix) {
-        addClassName("highlight");
+        addClassName(CssClasses.CLASS_HIGHLIGHT);
         // Accessibility: region landmark + labelled-by the heading
         getElement().setAttribute("role", "region");
 
@@ -152,29 +154,22 @@ public class Highlight extends Layout {
         // first use: every component costs about 1.3 KB of server memory per UI, and most cards use none of them.
 
         // ── Heading ───────────────────────────────────────────────────────────
-        this.heading = Components.h3().text(heading).styleName("highlight__heading").build();
+        this.heading = Components.h3().text(heading).styleName(CssClasses.CLASS_HIGHLIGHT_HEADING).build();
 
         // ── Value + inline metric row ─────────────────────────────────────────
-        Span valueSpan = Components.span().text(value).styleName("highlight__value").build();
+        Span valueSpan = Components.span().text(value).styleName(CssClasses.CLASS_HIGHLIGHT_VALUE).build();
         this.value = valueSpan;
 
         this.valueRow = new Layout(this.value);
-        this.valueRow.addClassName("highlight__value-row");
-        this.valueRow.setDisplay(Display.FLEX);
-        this.valueRow.setAlignItems(AlignItems.BASELINE);
+        this.valueRow.addClassName(CssClasses.CLASS_HIGHLIGHT_VALUE_ROW);
 
         // ── Column: heading → subheading → value-row → details ───────────────
         this.column = new Layout(this.heading, this.valueRow);
-        this.column.addClassName("highlight__column");
-        this.column.setDisplay(Display.FLEX);
-        this.column.setFlexDirection(FlexDirection.COLUMN);
-        this.column.setFlexGrow();
+        this.column.addClassName(CssClasses.CLASS_HIGHLIGHT_COLUMN);
 
         // ── Body: prefix + column + suffix (the original flex row) ────────────
         this.body = new Layout(this.column);
-        this.body.addClassName("highlight__body");
-        this.body.setDisplay(Display.FLEX);
-        this.body.setAlignItems(AlignItems.CENTER);
+        this.body.addClassName(CssClasses.CLASS_HIGHLIGHT_BODY);
 
         setPrefix(prefix);
         setSuffix(suffix);
@@ -185,16 +180,13 @@ public class Highlight extends Layout {
     private static Layout flexSlot(String className) {
         Layout slot = new Layout();
         slot.addClassName(className);
-        slot.setDisplay(Display.FLEX);
         return slot;
     }
 
     private Layout footer() {
         if (this.footer == null) {
             this.footer = new Layout();
-            this.footer.addClassName("highlight__footer");
-            this.footer.setDisplay(Display.FLEX);
-            this.footer.setFlexDirection(FlexDirection.COLUMN);
+            this.footer.addClassName(CssClasses.CLASS_HIGHLIGHT_FOOTER);
             addComponentAtIndex(indexOf(this.body) + 1, this.footer);
         }
         return this.footer;
@@ -203,7 +195,7 @@ public class Highlight extends Layout {
     private Layout sparkline() {
         if (this.sparkline == null) {
             this.sparkline = new Layout();
-            this.sparkline.addClassName("highlight__chart");
+            this.sparkline.addClassName(CssClasses.CLASS_HIGHLIGHT_CHART);
             add(this.sparkline);
         }
         return this.sparkline;
@@ -212,10 +204,7 @@ public class Highlight extends Layout {
     private Layout cardHeader() {
         if (this.cardHeader == null) {
             this.cardHeader = new Layout();
-            this.cardHeader.addClassName("highlight__card-header");
-            this.cardHeader.setDisplay(Display.FLEX);
-            this.cardHeader.setAlignItems(AlignItems.CENTER);
-            this.cardHeader.setJustifyContent(JustifyContent.BETWEEN);
+            this.cardHeader.addClassName(CssClasses.CLASS_HIGHLIGHT_CARD_HEADER);
             addComponentAsFirst(this.cardHeader);
         }
         return this.cardHeader;
@@ -223,7 +212,7 @@ public class Highlight extends Layout {
 
     private Span subheading() {
         if (this.subheading == null) {
-            this.subheading = Components.span().styleName("highlight__subheading").build();
+            this.subheading = Components.span().styleName(CssClasses.CLASS_HIGHLIGHT_SUBHEADING).build();
             this.column.addComponentAtIndex(this.column.indexOf(this.heading) + 1, this.subheading);
         }
         return this.subheading;
@@ -251,9 +240,9 @@ public class Highlight extends Layout {
      */
     public void setValueFirst(boolean valueFirst) {
         if (valueFirst) {
-            addClassName("highlight--value-first");
+            addClassName(CssClasses.CLASS_HIGHLIGHT_VALUE_FIRST);
         } else {
-            removeClassName("highlight--value-first");
+            removeClassName(CssClasses.CLASS_HIGHLIGHT_VALUE_FIRST);
         }
     }
 
@@ -268,7 +257,7 @@ public class Highlight extends Layout {
         if (components != null) {
             for (Component c : components) {
                 if (c != null) {
-                    c.addClassName("highlight__value-metric");
+                    c.addClassName(CssClasses.CLASS_HIGHLIGHT_VALUE_METRIC);
                     this.valueRow.add(c);
                 }
             }
@@ -336,7 +325,7 @@ public class Highlight extends Layout {
     private ProgressBar progressBar() {
         if (this.progressBar == null) {
             this.progressBar = new ProgressBar();
-            this.progressBar.addClassName("highlight__progress");
+            this.progressBar.addClassName(CssClasses.CLASS_HIGHLIGHT_PROGRESS);
             footer().add(this.progressBar);
         }
         return this.progressBar;
@@ -360,7 +349,7 @@ public class Highlight extends Layout {
             return;
         }
         if (this.progressLabel == null) {
-            this.progressLabel = Components.span().styleName("highlight__progress-label").build();
+            this.progressLabel = Components.span().styleName(CssClasses.CLASS_HIGHLIGHT_PROGRESS_LABEL).build();
             footer().addComponentAsFirst(this.progressLabel);
         }
         this.progressLabel.setText(label);
@@ -477,7 +466,7 @@ public class Highlight extends Layout {
             this.column.replace(this.heading, newHeading);
         }
         this.heading = newHeading;
-        this.heading.addClassName("highlight__heading");
+        this.heading.addClassName(CssClasses.CLASS_HIGHLIGHT_HEADING);
     }
 
     /** Sets the value text. */
@@ -506,10 +495,7 @@ public class Highlight extends Layout {
         }
         if (this.details == null) {
             this.details = new Layout();
-            this.details.setFlexWrap(FlexWrap.WRAP);
-            this.details.setGap(Gap.SMALL);
-            this.details.setDisplay(Display.FLEX);
-            this.details.addClassName("highlight__details");
+            this.details.addClassName(CssClasses.CLASS_HIGHLIGHT_DETAILS);
             this.column.add(this.details);
         }
         this.details.removeAll();

@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -31,7 +32,7 @@ import com.vaadin.flow.router.Route;
 public class ChipDemoView extends Div {
 
     public ChipDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
         add(new H1("Chip & ChipGroup"));
         add(new Paragraph(
                 "Interactive pill-shaped filter chips. " +
@@ -65,7 +66,7 @@ public class ChipDemoView extends Div {
                 .build();
 
         var container = new Div(group, selectionLabel);
-        container.addClassNames("d-flex", "flex-column", "gap-2");
+        container.addClassNames(CssClasses.CLASS_D_FLEX, CssClasses.CLASS_FLEX_COLUMN, CssClasses.CLASS_GAP_2);
 
         return new DemoExample("ChipGroup with count badges (filter-tab pattern)", container, """
                 // The canonical design: each chip carries a count badge.
@@ -95,7 +96,7 @@ public class ChipDemoView extends Div {
                 .addChip("Yearly")
                 .onSelect(e -> resultLabel.setText("Selected: " + e.getLabel()))
                 .build();        var container = new Div(group, resultLabel);
-        container.addClassNames("d-flex", "flex-column", "gap-2");
+        container.addClassNames(CssClasses.CLASS_D_FLEX, CssClasses.CLASS_FLEX_COLUMN, CssClasses.CLASS_GAP_2);
 
         return new DemoExample("ChipGroup — label-only chips", container, """
                 // Convenience addChip(String) / addChip(String, boolean) overloads
@@ -114,7 +115,7 @@ public class ChipDemoView extends Div {
 
     private DemoExample standaloneStatesExample() {
         var row = new Div();
-        row.addClassName("chip-group");
+        row.addClassName(CssClasses.CLASS_CHIP_GROUP);
 
         // Inactive (default)
         var inactive = Chip.of("Inactive");
@@ -151,7 +152,7 @@ public class ChipDemoView extends Div {
 
     private DemoExample sizesExample() {
         var row = new Div();
-        row.addClassName("chip-group");
+        row.addClassName(CssClasses.CLASS_CHIP_GROUP);
         row.add(
                 Chip.of("Small",   99).small().active(true),
                 Chip.of("Default", 99).active(true),
@@ -183,7 +184,7 @@ public class ChipDemoView extends Div {
         group.onSelect(e -> resultLabel.setText("Selected: " + e.getLabel()));
 
         var container = new Div(group, resultLabel);
-        container.addClassNames("d-flex", "flex-column", "gap-2");
+        container.addClassNames(CssClasses.CLASS_D_FLEX, CssClasses.CLASS_FLEX_COLUMN, CssClasses.CLASS_GAP_2);
 
         return new DemoExample("Wrapping ChipGroup — many chips", container, """
                 // Call .wrap() on the group to allow chips to wrap to the next line.
@@ -205,7 +206,7 @@ public class ChipDemoView extends Div {
         var label = new Span("Clicked: none");
 
         var row = new Div();
-        row.addClassName("chip-group");
+        row.addClassName(CssClasses.CLASS_CHIP_GROUP);
 
         var btn1 = Components.button()
                 .text("Orders")

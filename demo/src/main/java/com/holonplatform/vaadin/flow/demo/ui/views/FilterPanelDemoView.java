@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.holonplatform.vaadin.flow.demo.ui.DemoExample;
 import com.holonplatform.vaadin.flow.demo.ui.DemoMainLayout;
@@ -181,7 +182,7 @@ public class FilterPanelDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public FilterPanelDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("FilterPanel");
 
@@ -433,7 +434,7 @@ public class FilterPanelDemoView extends Div {
                 badge.addThemeVariants(BadgeVariant.SMALL, BadgeVariant.FILLED);
                 var openBtn = new Button("Filters", LucideIcon.FILTER.create(), e -> dialog.open());
 
-                badge.addClassName("demo-filter-active-badge"); // positions badge over button
+                badge.addClassName(CssClasses.CLASS_DEMO_FILTER_ACTIVE_BADGE); // positions badge over button
                 var btnWrap = new Div(openBtn, badge);
 
                 // ── Update badge + listing on every filter change ─────────────────

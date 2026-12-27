@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -68,21 +69,21 @@ public class TestContextMenu {
 	@Test
 	public void testStyles() {
 
-		ContextMenu menu = ContextMenuBuilder.create().styleName("test").build();
+		ContextMenu menu = ContextMenuBuilder.create().styleName(CssClasses.CLASS_TEST).build();
 		assertNotNull(menu);
 
-		assertTrue(menu.getClassNames().contains("test"));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		menu = ContextMenuBuilder.create().styleName("test1").styleName("test2").build();
-		assertTrue(menu.getClassNames().contains("test1"));
-		assertTrue(menu.getClassNames().contains("test2"));
+		menu = ContextMenuBuilder.create().styleName(CssClasses.CLASS_TEST1).styleName(CssClasses.CLASS_TEST2).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST2));
 
-		menu = ContextMenuBuilder.create().styleNames("test").build();
-		assertTrue(menu.getClassNames().contains("test"));
+		menu = ContextMenuBuilder.create().styleNames(CssClasses.CLASS_TEST).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST));
 
-		menu = ContextMenuBuilder.create().styleNames("test1", "test2").build();
-		assertTrue(menu.getClassNames().contains("test1"));
-		assertTrue(menu.getClassNames().contains("test2"));
+		menu = ContextMenuBuilder.create().styleNames(CssClasses.CLASS_TEST1, CssClasses.CLASS_TEST2).build();
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST1));
+		assertTrue(menu.getClassNames().contains(CssClasses.CLASS_TEST2));
 
 	}
 

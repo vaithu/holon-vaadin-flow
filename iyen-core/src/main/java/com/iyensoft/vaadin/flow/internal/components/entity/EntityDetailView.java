@@ -15,6 +15,7 @@
  */
 package com.iyensoft.vaadin.flow.internal.components.entity;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.EntityDetailBuilder;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
@@ -43,7 +44,7 @@ public abstract class EntityDetailView<T> extends Div implements BeforeEnterObse
      */
     protected EntityDetailView() {
         super();
-        setHeightFull();
+        addClassName(CssClasses.CLASS_ENTITY_DETAIL_ROUTE);
     }
 
     /**
@@ -82,7 +83,7 @@ public abstract class EntityDetailView<T> extends Div implements BeforeEnterObse
      */
     protected EntityDetailView(EntityDetailBuilder<T> definition, String selectedId) {
         super();
-        setHeightFull();
+        addClassName(CssClasses.CLASS_ENTITY_DETAIL_ROUTE);
         this.detail = definition;
         add(definition.build(selectedId));
     }

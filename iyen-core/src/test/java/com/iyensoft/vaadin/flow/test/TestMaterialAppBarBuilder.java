@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.MaterialAppBarBuilder;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.iyensoft.vaadin.flow.components.MaterialAppBar;
@@ -41,11 +42,11 @@ class TestMaterialAppBarBuilder {
                 .build();
 
         assertEquals(MaterialAppBarVariant.LARGE_FLEXIBLE, appBar.getVariant());
-        assertTrue(appBar.getClassNames().contains("material-app-bar--large-flexible"));
-        assertTrue(appBar.getClassNames().contains("material-app-bar--centered"));
-        assertTrue(appBar.getClassNames().contains("material-app-bar--search-active"));
-        assertTrue(appBar.getClassNames().contains("material-app-bar--scrolled"));
-        assertTrue(appBar.getClassNames().contains("material-app-bar--sticky"));
+        assertTrue(appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_LARGE_FLEXIBLE));
+        assertTrue(appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_CENTERED));
+        assertTrue(appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_SEARCH_ACTIVE));
+        assertTrue(appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_SCROLLED));
+        assertTrue(appBar.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_STICKY));
     }
 
     @Test
@@ -63,7 +64,7 @@ class TestMaterialAppBarBuilder {
 
         assertEquals(1, appBar.getTrailingSlot().getComponentCount());
         Component overflowButton = appBar.getTrailingSlot().getChildren().findFirst().orElseThrow();
-        assertTrue(overflowButton.getClassNames().contains("material-app-bar__overflow"));
+        assertTrue(overflowButton.getClassNames().contains(CssClasses.CLASS_MATERIAL_APP_BAR_OVERFLOW));
         assertEquals(LocalizationProvider.localize("More actions", "material_app_bar.more_actions_aria"),
                 overflowButton.getElement().getAttribute("aria-label"));
     }

@@ -127,7 +127,7 @@
 /* Context label (right side of top row) — dim, monospace */
 .mli-when {
   font-size: 11px;
-  color: var(--text-dim, #8a96a6);
+  color: var(--text-secondary, var(--text-dim, #5b6878));
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   white-space: nowrap;
   flex-shrink: 0;
@@ -269,16 +269,16 @@
 }
 
 .st-churn {
-  background: #fdecec;
-  color: #d35a4b;
+  background: var(--err-light);
+  color: var(--err-text);
 }
 
 .st-onboard {
-  background: #eaf3ff;
-  color: #2f7edb;
+  background: var(--brand-50);
+  color: var(--brand-text);
 }
 
 .st-trial {
-  background: #efeafd;
-  color: #8472eb;
+  background: var(--info-light);
+  color: var(--info-text);
 }

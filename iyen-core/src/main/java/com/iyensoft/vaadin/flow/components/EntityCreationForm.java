@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.components;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.iyensoft.vaadin.flow.components.builders.EntityCreationFormBuilder;
 import com.iyensoft.vaadin.flow.utils.responsive.ViewModeContext;
 import com.vaadin.flow.component.Component;
@@ -103,7 +104,7 @@ public class EntityCreationForm extends Div {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    static final String CSS_ROOT = "ecf";
+    static final String CSS_ROOT = CssClasses.CLASS_ECF;
 
     // ── Draft badge colour variants ───────────────────────────────────────
 
@@ -152,7 +153,7 @@ public class EntityCreationForm extends Div {
         ViewModeContext.bind(pageHead, pageHead::setViewMode);
         pageHead.setSticky(false);
 
-        this.mainCol = Components.div().styleName("d-body").build();
+        this.mainCol = Components.div().styleName(CssClasses.CLASS_D_BODY).build();
 
 
         this.actionBar = new StickyActionBar();
@@ -208,7 +209,7 @@ public class EntityCreationForm extends Div {
         Objects.requireNonNull(action, "action must not be null");
         Button back = new Button(label, LucideIcon.CHEVRON_LEFT.create(), e -> action.run());
         back.addThemeVariants(ButtonVariant.TERTIARY);
-        back.addClassName("ecf__back");
+        back.addClassName(CssClasses.CLASS_ECF_BACK);
         if (label != null) {
             back.setAriaLabel(label);
         }
@@ -294,7 +295,7 @@ public class EntityCreationForm extends Div {
             if (draftBadgeChip == null) {
                 draftBadgeChip = new Chip(badgeText);
                 draftBadgeChip.getElement().setAttribute("tabindex", "-1");
-                draftBadgeChip.getElement().getStyle().set("cursor", "default");
+                draftBadgeChip.addClassName(CssClasses.CLASS_ECF_DRAFT_BADGE);
                 pageHead.setHeadlineBadge(draftBadgeChip);
             } else {
                 draftBadgeChip.setLabel(badgeText);
@@ -335,8 +336,8 @@ public class EntityCreationForm extends Div {
      * @return this (fluent)
      */
     public EntityCreationForm setSectioned(Boolean sectioned) {
-        getClassNames().set("ecf--sectioned", Boolean.TRUE.equals(sectioned));
-        getClassNames().set("ecf--cards", Boolean.FALSE.equals(sectioned));
+        getClassNames().set(CssClasses.CLASS_ECF_SECTIONED, Boolean.TRUE.equals(sectioned));
+        getClassNames().set(CssClasses.CLASS_ECF_CARDS, Boolean.FALSE.equals(sectioned));
         return this;
     }
 

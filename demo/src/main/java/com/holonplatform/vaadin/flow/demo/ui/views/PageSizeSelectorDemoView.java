@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui.views;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.BeanListing;
 import com.iyensoft.vaadin.flow.components.Components;
 import com.iyensoft.vaadin.flow.components.ItemListingPageSizeSelector;
@@ -89,7 +90,7 @@ public class PageSizeSelectorDemoView extends Div {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public PageSizeSelectorDemoView() {
-        addClassName("app-view");
+        addClassName(CssClasses.CLASS_APP_VIEW);
 
         var title = new H1("PageSizeSelector");
 

@@ -1,5 +1,6 @@
 package com.iyensoft.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.support.ColSpan;
 import com.holonplatform.vaadin.flow.components.support.ViewMode;
 import com.iyensoft.vaadin.flow.components.ResponsiveDiv;
@@ -39,7 +40,7 @@ public class TestResponsiveDivLayouts {
         final Div a = new Div();
         final Div wide = new Div();
         final ResponsiveDiv row = Responsive.statRow(a).minTileWidth(200).wideLast(wide).build();
-        assertTrue(row.getClassNames().contains("fluid"));
+        assertTrue(row.getClassNames().contains(CssClasses.CLASS_FLUID));
         assertEquals("200px", row.getStyle().get("--fluid-min"));
         assertTrue(wide.getClassNames().containsAll(java.util.List.of("fluid-wide", "lg:fluid-auto")));
         assertEquals(2, row.getChildren().count());

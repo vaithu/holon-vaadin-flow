@@ -1,5 +1,6 @@
 package com.holonplatform.vaadin.flow.demo.ui;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.components.AppearanceMenu;
 import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
 import com.iyensoft.vaadin.flow.components.Components;
@@ -68,7 +69,6 @@ public final class DemoMainLayout extends AppLayout {
                         .item("Employees (page)",  com.holonplatform.vaadin.flow.demo.ui.formmode.EmployeesListView.class, LucideIcon.USERS)
                         .item("Payroll",           PayrollListView.class,           LucideIcon.WALLET)
                         .item("Sales Invoices",    SalesInvoicesListView.class,     LucideIcon.RECEIPT)
-                        .item("Payvora Payments",  PayvoraPaymentsView.class,       LucideIcon.CREDIT_CARD)
                         .item("Sales Orders", SalesOrdersListView.class, LucideIcon.SHOPPING_CART)
                         .item("Suppliers", SuppliersListView.class, LucideIcon.TRUCK)
                         .item("Invoices", InvoicesListView.class, LucideIcon.RECEIPT)
@@ -254,7 +254,7 @@ public final class DemoMainLayout extends AppLayout {
     /** Shown in the app bar only while the drawer is closed (CSS in app-shell.css), so it can be reopened. */
     private static Component createRestoreDrawerToggle() {
         var toggle = new DrawerToggle();
-        toggle.addClassName("app-bar__drawer-restore");
+        toggle.addClassName(CssClasses.CLASS_APP_BAR_DRAWER_RESTORE);
         return toggle;
     }
 
@@ -281,7 +281,7 @@ public final class DemoMainLayout extends AppLayout {
     public void showRouterLayoutContent(com.vaadin.flow.component.HasElement content) {
         super.showRouterLayoutContent(content);
         if (content != null) {
-            content.getElement().getClassList().add("aura-surface");
+            content.getElement().getClassList().add(CssClasses.CLASS_AURA_SURFACE);
         }
     }
 
@@ -296,7 +296,7 @@ public final class DemoMainLayout extends AppLayout {
         var search = new TextField();
         search.setPlaceholder("Search docs, components\u2026");
         search.setPrefixComponent(LucideIcon.SEARCH.create());
-        search.addClassName("app-bar__search");
+        search.addClassName(CssClasses.CLASS_APP_BAR_SEARCH);
         return search;
     }
 

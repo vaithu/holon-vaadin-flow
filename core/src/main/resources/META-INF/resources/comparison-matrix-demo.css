@@ -1,0 +1,97 @@
+/* RFQ-specific ComparisonMatrix sample styling; maps the sample's semantic names onto theme tokens. */
+.comparison-matrix-demo {
+  --line-soft: var(--line);
+  --text: var(--text-primary);
+  --text-mute: var(--text-secondary);
+  --text-dim: var(--text-tertiary);
+  --success: var(--ok);
+  --success-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --danger: var(--err);
+}
+
+.comparison-demo-card {
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+.comparison-demo-heading {
+  padding: var(--space-s) var(--space-m);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  font: 600 14px var(--font-display);
+}
+.comparison-demo-heading span:last-child {
+  color: var(--app-primary-color);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rfq-matrix .mx-table .col-hd.win::before {
+  content: 'WINNER';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--success-soft);
+  color: var(--success);
+  font: 700 8.5px var(--font-display);
+  letter-spacing: .04em;
+}
+.rfq-matrix .v-logo {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--surface-0);
+  font-size: 13px;
+  font-weight: 700;
+}
+.rfq-matrix .logo-teal { background: linear-gradient(135deg, var(--highlight-color-teal), color-mix(in srgb, var(--highlight-color-teal) 70%, black)); }
+.rfq-matrix .logo-violet { background: linear-gradient(135deg, var(--highlight-color-purple), color-mix(in srgb, var(--highlight-color-purple) 70%, black)); }
+.rfq-matrix .logo-pink { background: linear-gradient(135deg, var(--highlight-color-red), color-mix(in srgb, var(--highlight-color-red) 70%, black)); }
+.rfq-matrix .logo-muted { background: var(--line); color: var(--text-mute); }
+.rfq-matrix .v-name { font-size: 12px; font-weight: 600; }
+.rfq-matrix .v-meta { font-size: 10.5px; color: var(--text-mute); font-weight: 400; }
+.rfq-matrix .v-score { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 4px; }
+.rfq-matrix .col-hd:nth-child(3) .v-score { color: var(--text-mute); }
+.rfq-matrix .col-hd:nth-child(4) .v-score { color: var(--warn); }
+.rfq-matrix .col-hd.closed .v-score { color: var(--text-dim); }
+.rfq-matrix .submitted td {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+.rfq-matrix .submitted td:last-child { color: var(--text-dim); }
+.rfq-matrix .val.positive { color: var(--success); }
+.rfq-matrix .val.star .star-icon { color: var(--success); margin-left: 3px; font-size: 11px; }
+.rfq-matrix .val.dash { color: var(--text-dim); }
+.rfq-matrix .row-best .label::before {
+  content: '★';
+  color: var(--success);
+  margin-right: 5px;
+  font-size: 11px;
+}
+.rfq-matrix .total-row td { font-size: 14px; font-weight: 700; }
+.rfq-matrix .award-row .label { background: var(--success-soft); }
+.rfq-matrix .award-row vaadin-button {
+  min-width: 0;
+  min-height: 0;
+  height: 25px;
+  padding: 4px 10px;
+  font: 500 11px var(--font-display);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-mute);
+}
+.rfq-matrix .award-row vaadin-button.award-po { background: var(--success); color: var(--surface-0); border-color: var(--success); }
+.rfq-matrix .award-row vaadin-button.award-alt { background: var(--warn); color: var(--surface-0); border-color: var(--warn); }

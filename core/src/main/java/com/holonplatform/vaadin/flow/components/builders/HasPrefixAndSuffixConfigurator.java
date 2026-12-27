@@ -19,7 +19,8 @@ import com.vaadin.flow.component.Component;
 
 
 /**
- * Configurator for {@link HasPrefix,HasSuffix} type components.
+ * Configurator for {@link com.vaadin.flow.component.shared.HasPrefix} and
+ * {@link com.vaadin.flow.component.shared.HasSuffix} type components.
  * 
  * @param <C> Concrete configurator type
  * 

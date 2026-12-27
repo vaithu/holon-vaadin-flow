@@ -16,6 +16,12 @@
 
 	<dependencies>
 		<dependency>
+			<!-- Provides the token-based Layout and LayoutBuilder used by the views. -->
+			<groupId>com.holon-platform.vaadin</groupId>
+			<artifactId>holon-vaadin-flow</artifactId>
+			<version>12.0.1-SNAPSHOT</version>
+		</dependency>
+		<dependency>
 			<groupId>com.iyensoft.loadtest</groupId>
 			<artifactId>platform-db</artifactId>
 			<version>${project.version}</version>
