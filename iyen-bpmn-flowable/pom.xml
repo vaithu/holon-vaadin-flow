@@ -1,0 +1,121 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.holon-platform.vaadin</groupId>
+		<artifactId>holon-vaadin-flow-root</artifactId>
+		<version>12.0.1-SNAPSHOT</version>
+	</parent>
+
+	<groupId>com.iyensoft.vaadin</groupId>
+	<artifactId>iyen-bpmn-flowable</artifactId>
+	<packaging>jar</packaging>
+
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Flowable process execution for the IyenSoft BPMN designer: validate, deploy, run, task inbox, live state</description>
+
+	<url>https://github.com/vaithu/holon-vaadin-flow</url>
+	<inceptionYear>2026</inceptionYear>
+
+	<organization>
+		<name>IyenSoft</name>
+		<url>https://github.com/vaithu</url>
+	</organization>
+
+	<developers>
+		<developer>
+			<id>vaithu</id>
+			<organization>IyenSoft</organization>
+			<organizationUrl>https://github.com/vaithu</organizationUrl>
+		</developer>
+	</developers>
+
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/vaithu/holon-vaadin-flow/issues</url>
+	</issueManagement>
+
+	<scm>
+		<connection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</connection>
+		<developerConnection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</developerConnection>
+		<url>https://github.com/vaithu/holon-vaadin-flow/tree/main/iyen-bpmn-flowable</url>
+	</scm>
+
+	<dependencies>
+
+		<!-- The designer module. Used here only for BpmnValidator / BpmnValidationIssue, so a
+		     process is linted by exactly the same rules the designer UI shows. -->
+		<dependency>
+			<groupId>com.iyensoft.vaadin</groupId>
+			<artifactId>iyen-bpmn</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+	<!-- Flowable process engine, embedded. Brings flowable-engine, flowable-spring and
+	     spring-boot-starter-jdbc, and auto-configures against the application DataSource
+	     and PlatformTransactionManager. Flowable runs on plain MyBatis at runtime, but the
+	     HotswapAgent dev loop always loads its MyBatisPlus plugin alongside the MyBatis one
+	     (both trigger on org.apache.ibatis classes) and that plugin unconditionally patches
+	     MyBatis' XMLConfigBuilder to instantiate com.baomidou.mybatisplus.core.MybatisConfiguration
+	     instead of the plain MyBatis Configuration. Without mybatis-plus-core on the classpath
+	     that patched bytecode throws NoClassDefFoundError as soon as the ProcessEngine builds its
+	     SqlSessionFactory, so mybatis-plus-core must be present even though nothing here calls
+	     into MyBatis Plus directly. Its own org.mybatis:mybatis is excluded so Flowable's
+	     required MyBatis version (brought in transitively below) is the one actually used. -->
+	<dependency>
+		<groupId>org.flowable</groupId>
+		<artifactId>flowable-spring-boot-starter-process</artifactId>
+		<version>${flowable.version}</version>
+	</dependency>
+	<dependency>
+		<groupId>com.baomidou</groupId>
+		<artifactId>mybatis-plus-core</artifactId>
+		<version>${mybatis-plus.version}</version>
+		<exclusions>
+			<exclusion>
+				<groupId>org.mybatis</groupId>
+				<artifactId>mybatis</artifactId>
+			</exclusion>
+		</exclusions>
+	</dependency>
+
+		<!-- Compile-time utilities -->
+		<dependency>
+			<groupId>org.jetbrains</groupId>
+			<artifactId>annotations</artifactId>
+			<scope>compile</scope>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- Test -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- JDK9 Automatic-Module-Name -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<Automatic-Module-Name>com.iyensoft.vaadin.flow.bpmn.flowable</Automatic-Module-Name>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

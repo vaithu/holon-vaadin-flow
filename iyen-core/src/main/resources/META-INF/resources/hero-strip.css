@@ -1,0 +1,419 @@
+/*
+ * hero-strip.css
+ * BEM root: .hstrip
+ *
+ * .hstrip                  — gradient card wrapper (flex column: header row / tags row / metrics grid)
+ * .hstrip--default         — neutral dark gradient
+ * .hstrip--info            — blue gradient
+ * .hstrip--success         — green gradient
+ * .hstrip--warning         — amber gradient
+ * .hstrip--danger          — red gradient
+ * .hstrip--violet          — violet gradient
+ * .hstrip--responsive      — cells wrap to new rows; right-border dividers removed
+ *
+ * .hstrip__row             — header row (thumbnail + body), flex
+ * .hstrip__thumb           — icon box (translucent bg), holds the optional ribbon badge
+ * .hstrip__thumb-ribbon    — small corner badge on the thumbnail (e.g. "NEW", "T1")
+ * .hstrip__body            — name + meta column
+ * .hstrip__name            — large title text (flex, gap for star)
+ * .hstrip__name-star       — gold star suffix after the name
+ * .hstrip__meta            — muted monospace subtitle below the name
+ *
+ * .hstrip__tags            — wrapping row of tag pills
+ * .hstrip__tag             — one pill (base look)
+ * .hstrip__tag--ok/pri/prim/violet/warn — flat translucent pill colour modifiers
+ * .hstrip__tag--hot        — warm gold gradient pill with dark text (eye-catching highlight)
+ *
+ * .hstrip__cell            — one metric cell (right-border divider, no per-cell background)
+ * .hstrip__cell--horizontal — modifier for cell with icon (icon on left, content stacked on right)
+ * .hstrip__icon            — icon container (translucent bg, flex)
+ * .hstrip__cell-content    — wrapper for label/value/footer in horizontal layout
+ * .hstrip__label           — small uppercase label row (flex, gap for pulse dot)
+ * .hstrip__pulse           — animated amber dot (animation: hstrip-pulse)
+ * .hstrip__value           — large mono value
+ * .hstrip__value--ok       — mint green tint
+ * .hstrip__value--alert    — amber tint
+ * .hstrip__sub             — small muted sub-label
+ */
+
+.hstrip {
+    /* Status/brand tints for text on the dark gradients, derived from the brand tokens */
+    --hstrip-ok:     color-mix(in srgb, var(--ok, #2e9a6a) 40%, #fff);
+    --hstrip-warn:   color-mix(in srgb, var(--warn, #b8860b) 40%, #fff);
+    --hstrip-err:    color-mix(in srgb, var(--err, #c0392b) 40%, #fff);
+    --hstrip-info:   color-mix(in srgb, var(--info, #1576d3) 40%, #fff);
+    --hstrip-brand:  color-mix(in srgb, var(--brand-400, #6f7afc) 55%, #fff);
+    --hstrip-accent: color-mix(in srgb, var(--warn, #b8860b) 75%, #fff);
+
+    border-radius:  10px;
+    padding:        14px 18px;
+    display:        flex;
+    flex-direction: column;
+    gap:            10px;
+    box-shadow:            0 4px 14px -2px rgba(15,27,45,.06), 0 2px 4px rgba(15,27,45,.04);
+    position:              relative;
+    overflow:              hidden;
+    color:                 #fff;
+}
+
+/* Decorative radial light on the right edge */
+.hstrip::after {
+    content:        '';
+    position:       absolute;
+    top: 0; right: 0; bottom: 0;
+    width:          40%;
+    background:     radial-gradient(circle at 100% 50%, rgba(255,255,255,.18), transparent 60%);
+    pointer-events: none;
+}
+
+/* ── Gradient variants ──────────────────────────────────────────────────── */
+.hstrip--default { background: linear-gradient(135deg, #5b6878 0%, #3a4452 100%); }
+.hstrip--info    { background: linear-gradient(135deg, #1576d3 0%, #0a5fb8 60%, #0a4a93 100%); }
+.hstrip--success { background: linear-gradient(135deg, #2e9a6a 0%, #1d7a52 100%); }
+.hstrip--warning { background: linear-gradient(135deg, #b8860b 0%, #8a6300 100%); }
+.hstrip--danger  { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); }
+.hstrip--violet  { background: linear-gradient(135deg, #5a4ec4 0%, #7e6ee8 100%); }
+/* The dark strip follows the brand: --hstrip-dark-from/-to are derived in brand-aura-common.css. */
+.hstrip--dark    { background: linear-gradient(135deg, var(--hstrip-dark-from, #0f1b2d) 0%, var(--hstrip-dark-to, #1a3554) 100%); }
+.hstrip--dark::after {
+    background: radial-gradient(circle at 80% 50%, color-mix(in srgb, var(--brand-400, #6f7afc) 22%, transparent), transparent 60%);
+}
+
+/* Header row (thumbnail + name/meta) */
+.hstrip__row {
+    display:     flex;
+    align-items: center;
+    gap:         12px;
+    position:    relative;
+    z-index:     1;
+}
+
+.hstrip__thumb {
+    width:           54px;
+    height:          54px;
+    border-radius:   12px;
+    background:      rgba(255,255,255,.16);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    flex-shrink:     0;
+    box-shadow:      0 4px 10px rgba(0,0,0,.25);
+    position:        relative;
+    /* Icon sizing — controls Vaadin Icon and SVG elements inside */
+    --vaadin-icon-size: 32px;
+    color: inherit;
+}
+
+.hstrip__thumb-ribbon {
+    position:       absolute;
+    top:            -4px;
+    right:          -4px;
+    background:     var(--hstrip-accent);
+    color:          #fff;
+    font-size:      8px;
+    font-weight:    700;
+    padding:        2px 5px;
+    border-radius:  3px;
+    letter-spacing: .04em;
+    box-shadow:     0 1px 2px rgba(0,0,0,.2);
+}
+
+.hstrip__body {
+    flex:      1;
+    min-width: 0;
+}
+
+.hstrip__name {
+    font-size:      17px;
+    font-weight:    600;
+    letter-spacing: -0.01em;
+    line-height:    1.15;
+    display:        flex;
+    align-items:    center;
+    gap:            5px;
+}
+
+.hstrip__name-star {
+    color:     var(--hstrip-accent);
+    font-size: 13px;
+}
+
+.hstrip__meta {
+    font-size:   11px;
+    color:       rgba(255,255,255,.7);
+    margin-top:  2px;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.3;
+}
+
+/* Tags row */
+.hstrip__tags {
+    display:   flex;
+    gap:       5px;
+    flex-wrap: wrap;
+    position:  relative;
+    z-index:   1;
+}
+
+.hstrip__tag {
+    font-size:      10px;
+    font-weight:    600;
+    padding:        3px 7px;
+    border-radius:  4px;
+    display:        inline-flex;
+    align-items:    center;
+    gap:            3px;
+    letter-spacing: .02em;
+}
+
+.hstrip__tag--ok     { background: color-mix(in srgb, var(--ok, #2e9a6a) 28%, transparent);          color: var(--hstrip-ok); }
+.hstrip__tag--pri    { background: color-mix(in srgb, var(--warn, #b8860b) 28%, transparent);        color: var(--hstrip-warn); }
+.hstrip__tag--prim   { background: color-mix(in srgb, var(--brand-500, #1576d3) 35%, transparent);   color: var(--hstrip-brand); }
+.hstrip__tag--violet { background: color-mix(in srgb, var(--brand-400, #6f7afc) 28%, transparent);   color: var(--hstrip-brand); }
+.hstrip__tag--warn   { background: color-mix(in srgb, var(--warn, #b8860b) 28%, transparent);        color: var(--hstrip-warn); }
+.hstrip__tag--hot    { background: linear-gradient(135deg, var(--hstrip-warn), var(--hstrip-accent)); color: var(--brand-900, #1a1a1a); }
+
+/* Metrics grid */
+.hstrip__metrics {
+    display:      grid;
+    grid-template-columns: var(--hstrip-grid-template-columns,
+        repeat(var(--hstrip-metric-columns, 1), minmax(0, 1fr)));
+    gap:          14px;
+    align-items:  center;
+    position:     relative;
+    z-index:      1;
+}
+
+/* Cell — divider is a right border, no per-cell background/blur */
+.hstrip__cell {
+    position:      relative;
+    z-index:       1;
+    border-right:  1px solid rgba(255,255,255,.15);
+    padding-right: 14px;
+}
+
+.hstrip__cell:last-child {
+    border-right:  0;
+    padding-right: 0;
+}
+
+/* Horizontal layout modifier (when icon is present) */
+.hstrip__cell--horizontal {
+    display:        flex;
+    align-items:    center;
+    gap:            10px;
+    border-right:   1px solid rgba(255,255,255,.08);
+    padding-right:  14px;
+}
+
+.hstrip__cell--horizontal:last-child {
+    border-right:  0;
+    padding-right: 0;
+}
+
+/* Icon container (translucent bg, 28x28) */
+.hstrip__icon {
+    width:           28px;
+    height:          28px;
+    border-radius:   6px;
+    background:      rgba(255,255,255,.1);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    flex-shrink:     0;
+    color:           rgba(255,255,255,.85);
+    --vaadin-icon-size: 14px;
+}
+
+/* Content wrapper for horizontal layout */
+.hstrip__cell-content {
+    flex:      1;
+    min-width: 0;
+}
+
+.hstrip__cell--horizontal .hstrip__label {
+    margin-bottom: 1px;
+}
+
+.hstrip__cell--horizontal .hstrip__value {
+    margin-top: 2px;
+}
+
+
+/* Label row */
+.hstrip__label {
+    font-size:      10.5px;
+    color:          rgba(255,255,255,.75);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-weight:    600;
+    display:        flex;
+    align-items:    center;
+    gap:            6px;
+}
+
+/* Animated pulse dot */
+.hstrip__pulse {
+    width:         6px;
+    height:        6px;
+    border-radius: 50%;
+    background:    var(--hstrip-warn);
+    display:       inline-block;
+    flex-shrink:   0;
+    position:      relative;
+}
+
+/* Ping ring: a double-size circle in the dot colour that scales out and fades */
+.hstrip__pulse::after {
+    content:        "";
+    position:       absolute;
+    inset:          -50%;
+    border-radius:  inherit;
+    background:     inherit;
+    opacity:        .75;
+    pointer-events: none;
+    animation:      hstrip-ping 1s cubic-bezier(0, 0, .2, 1) infinite;
+}
+
+@keyframes hstrip-ping {
+    0%        { transform: scale(1); opacity: .75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hstrip__pulse::after { animation: none; opacity: 0; }
+}
+
+/* Value */
+.hstrip__value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size:   18px;
+    font-weight: 600;
+    margin-top:  3px;
+    line-height: 1.1;
+}
+
+/* Inline small text within value (for icon layout) */
+.hstrip__value-small {
+    font-size:      10.5px;
+    font-weight:    400;
+    color:          rgba(255,255,255,.6);
+    margin-left:    3px;
+}
+
+/* ValueVariant modifiers */
+.hstrip__value--ok          { color: var(--hstrip-ok); }
+.hstrip__value--alert       { color: var(--hstrip-warn); }
+.hstrip__value--success     { color: var(--hstrip-ok); }
+.hstrip__value--warning     { color: var(--hstrip-warn); }
+.hstrip__value--destructive { color: var(--hstrip-err); }
+.hstrip__value--info        { color: var(--hstrip-info); }
+
+/* Sub-label */
+.hstrip__sub {
+    font-size:  11px;
+    color:      rgba(255,255,255,.75);
+    margin-top: 2px;
+}
+
+/* ============================================================================
+ * Responsive mode  (.hstrip--responsive)
+ *
+ * Without this class the metrics grid renders all cells in one fixed row
+ * (grid-template-columns is set inline by Java). With this class, cells
+ * wrap automatically via auto-fit / minmax.
+ *
+ * Breakpoints:
+ *   > 768px  : auto-fit -> typically all cells on one row (same as default)
+ *   481-768px: auto-fit collapses to 3 or 2 per row (minmax kicks in)
+ *   <= 480px : forced 2-column grid
+ *   <= 320px : forced 1-column (very small phones)
+ * ========================================================================= */
+
+/* Headline summaries are a narrow-screen composition; desktop keeps the metric row. */
+.hstrip.hstrip--summary .hstrip__metrics {
+    align-items: start;
+}
+
+@media (max-width: 600px) {
+    .hstrip.hstrip--summary .hstrip__metrics {
+        grid-template-columns: repeat(var(--hstrip-metric-columns), minmax(0, 1fr)) !important;
+    }
+    .hstrip.hstrip--summary .hstrip__cell {
+        border: 0;
+        padding-right: 0;
+    }
+    .hstrip.hstrip--summary .hstrip__cell:first-child {
+        grid-column: 1 / -1;
+        padding-bottom: 1rem;
+    }
+    .hstrip.hstrip--summary .hstrip__cell:first-child .hstrip__value {
+        font-size: 2rem;
+    }
+}
+
+.hstrip--responsive .hstrip__metrics {
+    /* override the inline grid-template-columns set by Java */
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    align-items:           start; /* top-align cells when row heights differ */
+}
+
+/* Wrapping breaks the single-row assumption behind the right-border divider trick */
+.hstrip--responsive .hstrip__cell {
+    border-right:  none;
+    padding-right: 0;
+}
+
+/* Tablet (481-768 px): tighten padding + gap */
+@media (max-width: 768px) {
+    .hstrip--responsive {
+        padding: 12px 14px;
+        gap:     8px;
+    }
+}
+
+/* Mobile (<= 480 px): force 2-column grid, slightly smaller value text */
+@media (max-width: 480px) {
+    .hstrip--responsive .hstrip__metrics {
+        grid-template-columns: 1fr 1fr !important;
+    }
+
+    .hstrip--responsive .hstrip__value {
+        font-size: 16px;
+    }
+}
+
+/* ============================================================================
+ * Narrow screens (<= 600 px): every strip wraps its cells into an even
+ * 2-column grid; a lone last cell spans the full row.
+ * ========================================================================= */
+@media (max-width: 600px) {
+    .hstrip .hstrip__metrics {
+        grid-template-columns: 1fr 1fr !important;
+        align-items:           start;
+        row-gap:               14px;
+    }
+
+    .hstrip .hstrip__cell,
+    .hstrip .hstrip__cell--horizontal {
+        border-right:  none;
+        padding-right: 0;
+        min-width:     0;
+    }
+
+    .hstrip .hstrip__metrics > .hstrip__cell:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .hstrip .hstrip__value {
+        font-size:     16px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Very small phones (<= 320 px): single column */
+@media (max-width: 320px) {
+    .hstrip--responsive .hstrip__metrics {
+        grid-template-columns: 1fr !important;
+    }
+}

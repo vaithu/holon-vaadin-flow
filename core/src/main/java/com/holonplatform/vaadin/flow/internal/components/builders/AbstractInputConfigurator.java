@@ -15,9 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.function.Function;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -28,6 +26,9 @@ import com.holonplatform.vaadin.flow.components.builders.InputConfigurator;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.components.support.InputAdaptersContainer;
 import com.vaadin.flow.component.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Base {@link InputConfigurator} class.
@@ -42,8 +43,8 @@ import com.vaadin.flow.component.Component;
 public abstract class AbstractInputConfigurator<T, E extends ValueChangeEvent<T>, C extends Component, B extends InputConfigurator<T, E, B> & DeferrableLocalizationConfigurator<B>>
 		extends AbstractLocalizableComponentConfigurator<C, B> implements InputConfigurator<T, E, B> {
 
-	private final List<ValueChangeListener<T, E>> valueChangeListeners = new LinkedList<>();
-	private final List<ReadonlyChangeListener> readonlyChangeListeners = new LinkedList<>();
+	private final List<ValueChangeListener<T, E>> valueChangeListeners = new ArrayList<>();
+	private final List<ReadonlyChangeListener> readonlyChangeListeners = new ArrayList<>();
 
 	private final InputAdaptersContainer<T> adapters;
 
@@ -54,6 +55,7 @@ public abstract class AbstractInputConfigurator<T, E extends ValueChangeEvent<T>
 	 */
 	public AbstractInputConfigurator(C component, InputAdaptersContainer<T> adapters) {
 		super(component);
+
 		this.adapters = (adapters != null) ? adapters : InputAdaptersContainer.create();
 	}
 
@@ -72,14 +74,14 @@ public abstract class AbstractInputConfigurator<T, E extends ValueChangeEvent<T>
 	}
 
 	@Override
-	public <A> B withAdapter(Class<A> type, Function<Input<T>, A> adapter) {
+	public <A> B withAdapter(Class<A> type, SerializableFunction<Input<T>, A> adapter) {
 		adapters.setAdapter(type, adapter);
 		return getConfigurator();
 	}
 
 	/**
 	 * Init the value change listeners.
-	 * @param valueChangeListeners the listeners to add
+	 * @param valueChangeListeners the listeners to content
 	 */
 	protected void initValueChangeListeners(Iterable<ValueChangeListener<T, E>> valueChangeListeners) {
 		if (valueChangeListeners != null) {
@@ -89,7 +91,7 @@ public abstract class AbstractInputConfigurator<T, E extends ValueChangeEvent<T>
 
 	/**
 	 * Init the read-only change listeners.
-	 * @param readonlyChangeListeners the listeners to add
+	 * @param readonlyChangeListeners the listeners to content
 	 */
 	protected void initReadonlyChangeListeners(Iterable<ReadonlyChangeListener> readonlyChangeListeners) {
 		if (readonlyChangeListeners != null) {

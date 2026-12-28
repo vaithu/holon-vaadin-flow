@@ -15,17 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
@@ -36,12 +25,8 @@ import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.query.QueryConfigurationProvider;
 import com.holonplatform.core.query.QueryFilter;
 import com.holonplatform.core.query.QuerySort;
-import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionListener;
-import com.holonplatform.vaadin.flow.components.SingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidatableInput;
-import com.holonplatform.vaadin.flow.components.ValidatableSingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeListener;
 import com.holonplatform.vaadin.flow.components.builders.FilterableSingleSelectConfigurator.FilterableSingleSelectInputBuilder;
@@ -57,28 +42,23 @@ import com.holonplatform.vaadin.flow.internal.components.support.DeferrableItemL
 import com.holonplatform.vaadin.flow.internal.components.support.ExceptionSwallowingSupplier;
 import com.holonplatform.vaadin.flow.internal.converters.ItemConverterConverter;
 import com.holonplatform.vaadin.flow.internal.utils.CollectionUtils;
-import com.vaadin.flow.component.AttachEvent;
-import com.vaadin.flow.component.BlurNotifier;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.BlurNotifier.BlurEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.DetachEvent;
-import com.vaadin.flow.component.FocusNotifier;
 import com.vaadin.flow.component.FocusNotifier.FocusEvent;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.ComboBoxBase.CustomValueSetEvent;
-import com.vaadin.flow.data.provider.DataProvider;
-import com.vaadin.flow.data.provider.ListDataProvider;
-import com.vaadin.flow.data.provider.QuerySortOrder;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.shared.HasTooltip;
+import com.vaadin.flow.data.provider.*;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.data.renderer.TextRenderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.function.SerializableFunction;
+
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Default {@link FilterableSingleSelectInputBuilder} implementation.
@@ -95,10 +75,11 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 	protected final DefaultHasEnabledConfigurator enabledConfigurator;
 	protected final DefaultHasLabelConfigurator<ComboBox<ITEM>> labelConfigurator;
 	protected final DefaultHasPlaceholderConfigurator<ComboBox<ITEM>> placeholderConfigurator;
+	protected final DefaultHasHelperTextConfigurator<ComboBox<ITEM>> helperTextConfigurator;
 
-	protected final List<SelectionListener<T>> selectionListeners = new LinkedList<>();
+	protected final List<SelectionListener<T>> selectionListeners = new ArrayList<>();
 
-	protected final List<CustomValueSetListener<T>> customValueSetListeners = new LinkedList<>();
+	protected final List<CustomValueSetListener<T>> customValueSetListeners = new ArrayList<>();
 
 	private final Class<? extends T> type;
 	private final Class<ITEM> itemType;
@@ -137,6 +118,8 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		placeholderConfigurator = new DefaultHasPlaceholderConfigurator<>(getComponent(), placeholder -> {
 			getComponent().setPlaceholder(placeholder);
 		}, this);
+		helperTextConfigurator = new DefaultHasHelperTextConfigurator<>(getComponent(), getComponent()::setHelperText,
+				this);
 	}
 
 	protected Class<? extends T> getType() {
@@ -162,7 +145,12 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		return Optional.of(getComponent());
 	}
 
-	/*
+    @Override
+    protected Optional<HasTooltip> hasTooltip() {
+		return Optional.of(getComponent());
+    }
+
+    /*
 	 * (non-Javadoc)
 	 * 
 	 * @see com.holonplatform.vaadin.flow.internal.components.builders.
@@ -188,7 +176,7 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			component.setItems(DataProvider.ofCollection(Collections.emptySet()));
 		}
 
-		// configure captions
+		// create captions
 		if (!customItemCaptionGenerator && !itemCaptions.isEmpty()) {
 			component.setItemLabelGenerator(
 					new DeferrableItemLabelGenerator<>(itemCaptions, component, isDeferredLocalizationEnabled()));
@@ -219,10 +207,88 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		return select;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
-	public FilterableSingleSelectInputBuilder<T, ITEM> allowedCharPattern(String pattern) {
-		getComponent().setAllowedCharPattern(pattern);
+	public FilterableSingleSelectInputBuilder<T, ITEM> items(BackEndDataProvider<T, ITEM> dataProvider) {
+		getComponent().setItems((BackEndDataProvider<ITEM, String>) dataProvider);
 		return getConfigurator();
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback) {
+		getComponent().setItems((CallbackDataProvider.FetchCallback<ITEM, String>) fetchCallback);
+		return getConfigurator();
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback, CallbackDataProvider.CountCallback<T, ITEM> countCallback) {
+		getComponent().setItems((CallbackDataProvider.FetchCallback<ITEM, String>) fetchCallback, (CallbackDataProvider.CountCallback<ITEM, String>) countCallback);
+		return getConfigurator();
+	}
+
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(Grid.SpringData.FetchCallback<?, T> fetchCallback) {
+		final com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback springFetchCallback = (pageable,
+				filter) -> ((Grid.SpringData.FetchCallback) fetchCallback).fetch(pageable);
+		invokeSetItemsPageable(springFetchCallback);
+		return getConfigurator();
+	}
+
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(Grid.SpringData.FetchCallback<?, T> fetchCallback,
+			Grid.SpringData.CountCallback<?> countCallback) {
+		final com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback springFetchCallback = (pageable,
+				filter) -> ((Grid.SpringData.FetchCallback) fetchCallback).fetch(pageable);
+		final com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.CountCallback springCountCallback = (pageable,
+				filter) -> ((Grid.SpringData.CountCallback) countCallback).count(pageable);
+		invokeSetItemsPageable(springFetchCallback, springCountCallback);
+		return getConfigurator();
+	}
+
+	private void invokeSetItemsPageable(
+			com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback<?, ITEM> fetchCallback) {
+		try {
+			final java.lang.reflect.Method method = getComponent().getClass().getMethod("setItemsPageable",
+					com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback.class);
+			method.invoke(getComponent(), fetchCallback);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Spring Data pageable support is not available", e);
+		}
+	}
+
+	private void invokeSetItemsPageable(
+			com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback<?, ITEM> fetchCallback,
+			com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.CountCallback<?> countCallback) {
+		try {
+			final java.lang.reflect.Method method = getComponent().getClass().getMethod("setItemsPageable",
+					com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.FetchCallback.class,
+					com.vaadin.flow.component.combobox.ComboBoxBase.SpringData.CountCallback.class);
+			method.invoke(getComponent(), fetchCallback, countCallback);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Spring Data pageable support is not available", e);
+		}
+	}
+
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimate(int itemCountEstimate) {
+		getComponent().getLazyDataView().setItemCountEstimate(itemCountEstimate);
+		return this;
+	}
+
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimateIncrease(int itemCountEstimateIncrease) {
+		getComponent().getLazyDataView().setItemCountEstimateIncrease(itemCountEstimateIncrease);
+		return this;
+	}
+
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> itemCountUnknown() {
+		getComponent().getLazyDataView().setItemCountUnknown();
+		return this;
 	}
 
 
@@ -550,6 +616,24 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		return getConfigurator();
 	}
 
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public FilterableSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+		helperTextConfigurator.helperComponent(component);
+		return getConfigurator();
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * 
@@ -583,11 +667,11 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 	 * com.holonplatform.vaadin.flow.components.builders.HasPatternConfigurator#
 	 * allowedCharPattern(String)
 	 */
-	/*@Override
+	@Override
 	public FilterableSingleSelectInputBuilder<T, ITEM> allowedCharPattern(String pattern) {
 		getComponent().setAllowedCharPattern(pattern);
 		return getConfigurator();
-	}*/
+	}
 
 	/*
 	 * (non-Javadoc)
@@ -1095,6 +1179,24 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			return this;
 		}
 
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1355,7 +1457,7 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 
 		@Override
 		public <A> ValidatableFilterableSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -1372,6 +1474,56 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			return validatableInputConfigurator.configure(ValidatableSingleSelect.from(builder.build()));
 		}
 
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> items(BackEndDataProvider<T, ITEM> dataProvider) {
+			builder.items(dataProvider);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback) {
+			builder.items(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback, CallbackDataProvider.CountCallback<T, ITEM> countCallback) {
+			builder.items(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback) {
+			builder.itemsPageable(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback,
+				Grid.SpringData.CountCallback<?> countCallback) {
+			builder.itemsPageable(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimate(int itemCountEstimate) {
+			builder.itemCountEstimate(itemCountEstimate);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimateIncrease(int itemCountEstimateIncrease) {
+			builder.itemCountEstimateIncrease(itemCountEstimateIncrease);
+			return this;
+		}
+
+		@Override
+		public ValidatableFilterableSingleSelectInputBuilder<T, ITEM> itemCountUnknown() {
+			builder.itemCountUnknown();
+			return this;
+		}
 	}
 
 	static class DefaultDatastoreFilterableSingleSelectInputBuilder<T, ITEM>
@@ -1824,6 +1976,24 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			return this;
 		}
 
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1927,7 +2097,7 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 
 		@Override
 		public <A> DatastoreFilterableSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -1998,6 +2168,58 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			return builder.build();
 		}
 
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(BackEndDataProvider<T, ITEM> dataProvider) {
+			builder.items(dataProvider);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, 
+				ITEM> fetchCallback) {
+			builder.items(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, 
+				ITEM> fetchCallback, CallbackDataProvider.CountCallback<T, ITEM> countCallback) {
+			builder.items(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback) {
+			builder.itemsPageable(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback,
+				Grid.SpringData.CountCallback<?> countCallback) {
+			builder.itemsPageable(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimate(int itemCountEstimate) {
+			builder.itemCountEstimate(itemCountEstimate);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimateIncrease(int itemCountEstimateIncrease) {
+			builder.itemCountEstimateIncrease(itemCountEstimateIncrease);
+			return this;
+		}
+
+		@Override
+		public DatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountUnknown() {
+			builder.itemCountUnknown();
+			return this;
+		}
 	}
 
 	static class DefaultValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM>
@@ -2085,7 +2307,7 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> withCustomValueSetListener(
 				CustomValueSetListener<T> customValueSetListener) {
 			builder.withCustomValueSetListener(customValueSetListener);
-			return null;
+			return this;
 		}
 
 		/*
@@ -2437,6 +2659,24 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 			return this;
 		}
 
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -2599,7 +2839,7 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 
 		@Override
 		public <A> ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -2688,6 +2928,56 @@ public class DefaultFilterableSingleSelectInputBuilder<T, ITEM> extends
 		}
 
 
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(BackEndDataProvider<T, ITEM> dataProvider) {
+			builder.items(dataProvider);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback) {
+			builder.items(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> items(CallbackDataProvider.FetchCallback<T, ITEM> fetchCallback, CallbackDataProvider.CountCallback<T, ITEM> countCallback) {
+			builder.items(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback) {
+			builder.itemsPageable(fetchCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemsPageable(
+				Grid.SpringData.FetchCallback<?, T> fetchCallback,
+				Grid.SpringData.CountCallback<?> countCallback) {
+			builder.itemsPageable(fetchCallback, countCallback);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimate(int itemCountEstimate) {
+			builder.itemCountEstimate(itemCountEstimate);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountEstimateIncrease(int itemCountEstimateIncrease) {
+			builder.itemCountEstimateIncrease(itemCountEstimateIncrease);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreFilterableSingleSelectInputBuilder<T, ITEM> itemCountUnknown() {
+			builder.itemCountUnknown();
+			return this;
+		}
 	}
 
 }

@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
+import java.io.Serial;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -45,6 +46,7 @@ import com.holonplatform.vaadin.flow.internal.components.support.ViewComponentPr
 public class DefaultPropertyViewGroup extends AbstractPropertySetGroup<ViewComponent<?>, PropertyViewGroup>
 		implements PropertyViewGroup {
 
+	@Serial
 	private static final long serialVersionUID = -2110591918893531742L;
 
 	/**
@@ -114,7 +116,7 @@ public class DefaultPropertyViewGroup extends AbstractPropertySetGroup<ViewCompo
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.PropertyViewGroup#getValue()
+	 * @see com.holonplatform.vaadin.flow.components.PropertyViewGroup#getFormValue()
 	 */
 	@Override
 	public PropertyBox getValue() {
@@ -123,7 +125,7 @@ public class DefaultPropertyViewGroup extends AbstractPropertySetGroup<ViewCompo
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.components.PropertyViewGroup#setValue(com.holonplatform.core.property.PropertyBox)
+	 * @see com.holonplatform.vaadin.components.PropertyViewGroup#setFormValue(com.holonplatform.core.property.PropertyBox)
 	 */
 	@Override
 	public void setValue(PropertyBox value) {
@@ -211,7 +213,7 @@ public class DefaultPropertyViewGroup extends AbstractPropertySetGroup<ViewCompo
 			final ViewComponent<T> component = render(propertyConfiguration)
 					.orElseThrow(() -> new NoSuitableRendererAvailableException(
 							"No renderer available to render the property [" + property + "] as a ViewComponent"));
-			// configure
+			// create
 			getPostProcessors().forEach(postProcessor -> postProcessor.accept(property, component));
 			// register
 			components.set(property, component);

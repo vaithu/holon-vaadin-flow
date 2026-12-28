@@ -1,0 +1,38 @@
+vaadin-dialog[theme~="exception-dialog"] {
+  --vaadin-dialog-min-width: min(92vw, 36rem);
+  --vaadin-dialog-max-width: min(92vw, 36rem);
+}
+
+.exception-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vaadin-gap-m);
+  min-width: 0;
+}
+
+.exception-dialog__message,
+.exception-dialog__stacktrace {
+  width: 100%;
+}
+
+.exception-dialog__stacktrace {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  padding: var(--vaadin-padding-m);
+  background: var(--vaadin-background-container);
+  border-radius: var(--vaadin-radius-m);
+  font-family: var(--vaadin-font-family-monospace, monospace);
+  white-space: pre;
+}
+
+.exception-dialog__details-btn {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 639px) {
+  .exception-dialog__stacktrace {
+    max-height: calc(var(--native-field-height, 36px) * 8);
+    font-size: var(--native-caption-size);
+  }
+}

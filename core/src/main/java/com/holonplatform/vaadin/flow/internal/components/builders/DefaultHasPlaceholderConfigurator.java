@@ -22,7 +22,9 @@ import com.holonplatform.core.internal.Logger;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.HasDeferrableLocalization;
 import com.holonplatform.vaadin.flow.components.builders.HasPlaceholderConfigurator;
+import com.holonplatform.vaadin.flow.components.builders.SignalBindings;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasElement;
 
 /**
@@ -31,7 +33,7 @@ import com.vaadin.flow.component.HasElement;
  * @since 5.2.0
  */
 public class DefaultHasPlaceholderConfigurator<C extends HasElement> extends AbstractLocalizationSupportConfigurator<C>
-		implements HasPlaceholderConfigurator<DefaultHasPlaceholderConfigurator<C>> {
+		implements HasPlaceholderConfigurator<DefaultHasPlaceholderConfigurator<C>>, SignalBindings.Owner {
 
 	private static final Logger LOGGER = VaadinLogger.create();
 
@@ -39,7 +41,7 @@ public class DefaultHasPlaceholderConfigurator<C extends HasElement> extends Abs
 
 	/**
 	 * Constructor.
-	 * @param component The component to configure (not null)
+	 * @param component The component to create (not null)
 	 * @param setPlaceholderOperation Actual operation to set the placeholder (not null)
 	 */
 	public DefaultHasPlaceholderConfigurator(C component, Consumer<String> setPlaceholderOperation) {
@@ -48,14 +50,14 @@ public class DefaultHasPlaceholderConfigurator<C extends HasElement> extends Abs
 
 	/**
 	 * Constructor.
-	 * @param component The component to configure (not null)
+	 * @param component The component to create (not null)
 	 * @param setPlaceholderOperation Actual operation to set the placeholder (not null)
 	 * @param deferrableLocalization Optional {@link HasDeferrableLocalization} reference
 	 */
 	public DefaultHasPlaceholderConfigurator(C component, Consumer<String> setPlaceholderOperation,
 			HasDeferrableLocalization deferrableLocalization) {
 		super(text -> setPlaceholderOperation.accept(text), deferrableLocalization);
-		ObjectUtils.argumentNotNull(component, "The component to configure must be not null");
+		ObjectUtils.argumentNotNull(component, "The component to create must be not null");
 		this.component = component;
 	}
 
@@ -71,6 +73,11 @@ public class DefaultHasPlaceholderConfigurator<C extends HasElement> extends Abs
 			LOGGER.debug(() -> "Component [" + component + "] placeholder localization was deferred");
 		}
 		return this;
+	}
+
+	@Override
+	public Component getSignalBindingOwner() {
+		return (component instanceof Component) ? (Component) component : null;
 	}
 
 }

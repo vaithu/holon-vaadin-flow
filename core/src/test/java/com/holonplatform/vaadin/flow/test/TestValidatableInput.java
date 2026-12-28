@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,27 +15,19 @@
  */
 package com.holonplatform.vaadin.flow.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
-import com.holonplatform.vaadin.flow.components.Components;
-import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.Validatable;
-import com.holonplatform.vaadin.flow.components.ValidatableInput;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.Status;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.ValidationStatusEvent;
+import com.holonplatform.vaadin.flow.components.builders.LabelBuilder;
 import com.vaadin.flow.component.HasValidation;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.TextField;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TestValidatableInput {
 
@@ -89,9 +81,8 @@ public class TestValidatableInput {
 		Assertions.assertThrows(ValidationException.class, () -> input3.validate());
 
 		final ValidatableInput<String> input4 = ValidatableInput.builder(Input.string().build())
-				.withValidator(Validatable
-						.adapt(com.vaadin.flow.data.binder.Validator.from(v -> v == null || v.length() <= 1, "Max 1")))
 				.build();
+		input4.addValidator(Validator.create(v -> v == null || v.length() <= 1, "Max 1"));
 		assertTrue(input4.isValid());
 		Assertions.assertDoesNotThrow(() -> input4.validate());
 
@@ -250,7 +241,7 @@ public class TestValidatableInput {
 	@Test
 	public void testLabelValidationStatusHandler() {
 
-		final Div label = Components.label().build();
+		final Div label = LabelBuilder.div().build();
 
 		ValidatableInput<String> input = Input.string().validatable().withValidator(Validator.max(2))
 				.validationStatusHandler(ValidationStatusHandler.label(label)).build();
@@ -265,7 +256,7 @@ public class TestValidatableInput {
 		input.clear();
 		assertFalse(label.isVisible());
 
-		final Div label2 = Components.label().build();
+		final Div label2 = LabelBuilder.div().build();
 
 		input = Input.string().validatable().withValidator(Validator.max(2))
 				.validationStatusHandler(ValidationStatusHandler.label(label2, false)).build();

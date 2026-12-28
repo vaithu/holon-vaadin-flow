@@ -1,0 +1,48 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+# Relative to this file (/etc/prometheus in the container).
+rule_files:
+  - rules/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Metrics received over OTLP (k6 -o opentelemetry, instrumented apps) re-exposed by the collector.
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # Control plane (Actuator on its internal management port).
+  - job_name: control-plane
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["control-plane:8091"]
+
+  # --- profile "sample": the sample application under test ---
+  # Spring Boot Actuator / Micrometer: JVM, HTTP, Hikari, Vaadin session and business metrics.
+  - job_name: crm-app
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["crm-app:8082"]
+
+  # Application database, read through the dedicated monitoring role (pg_monitor + pg_stat_statements).
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  # --- profile "host-metrics": load generator / host health (Linux Docker hosts) ---
+  - job_name: cadvisor
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: node
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+# k6 pushes its metrics via remote write (prometheus runs with --web.enable-remote-write-receiver).

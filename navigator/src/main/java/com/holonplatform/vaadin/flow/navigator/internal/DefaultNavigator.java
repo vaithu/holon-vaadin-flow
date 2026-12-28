@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.navigator.internal;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
@@ -31,8 +32,10 @@ import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Location;
+import com.vaadin.flow.router.NavigationTrigger;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.RouteConfiguration;
+import com.vaadin.flow.router.RouteParameters;
 
 /**
  * Default {@link Navigator} implementation.
@@ -41,6 +44,7 @@ import com.vaadin.flow.router.RouteConfiguration;
  */
 public class DefaultNavigator implements Navigator {
 
+	@Serial
 	private static final long serialVersionUID = -5365345141554389835L;
 
 	/**
@@ -121,6 +125,24 @@ public class DefaultNavigator implements Navigator {
 
 	/*
 	 * (non-Javadoc)
+	 * @see com.holonplatform.vaadin.flow.navigator.Navigator#navigateReplacingHistory(java.lang.String, java.util.Map)
+	 */
+	@Override
+	public void navigateReplacingHistory(String path, Map<String, Object> queryParameters) {
+		final UI ui = getUI();
+		final Map<String, List<String>> serialized = NavigationParameterUtils.serializeQueryParameters(queryParameters);
+		final Location location = new Location((path != null) ? path : "",
+				(serialized != null) ? new QueryParameters(NavigationParameterUtils.encodeParameters(serialized))
+						: QueryParameters.empty());
+		// the PROGRAMMATIC trigger does not push a new browser history entry
+		ui.getInternals().getRouter().navigate(ui, location, NavigationTrigger.PROGRAMMATIC);
+		// the navigation could be rerouted or postponed: use the actual active location
+		final Location active = ui.getInternals().getActiveViewLocation();
+		ui.getPage().getHistory().replaceState(null, (active != null) ? active : location);
+	}
+
+	/*
+	 * (non-Javadoc)
 	 * @see com.holonplatform.vaadin.flow.navigator.ViewNavigator#navigateToDefault()
 	 */
 	@Override
@@ -159,11 +181,20 @@ public class DefaultNavigator implements Navigator {
 	 */
 	@Override
 	public String getUrl(Class<? extends Component> navigationTarget) {
+		return getUrl(navigationTarget, (RouteParameters) null);
+	}
+
+	/*
+	 * (non-Javadoc)
+	 * @see com.holonplatform.vaadin.flow.navigator.Navigator#getUrl(java.lang.Class,
+	 * com.vaadin.flow.router.RouteParameters)
+	 */
+	@Override
+	public String getUrl(Class<? extends Component> navigationTarget, RouteParameters routeParameters) {
 		ObjectUtils.argumentNotNull(navigationTarget, "The navigation target class must be not null");
-		return RouteConfiguration.forRegistry(getUI()
-				.getInternals().getRouter().getRegistry()).getUrlBase(navigationTarget)
-				.orElseThrow(() -> new IllegalArgumentException(
-						"No route registered for target [" + navigationTarget.getName() + "]"));
+		return RouteURLResolver.resolve(
+				RouteConfiguration.forRegistry(getUI().getInternals().getRouter().getRegistry()), navigationTarget,
+				routeParameters);
 	}
 
 	/*
@@ -175,7 +206,8 @@ public class DefaultNavigator implements Navigator {
 			List<T> parameters) {
 		ObjectUtils.argumentNotNull(navigationTarget, "The navigation target class must be not null");
 		ObjectUtils.argumentNotNull(parameters, "URL parameters must be not null");
-		return RouteConfiguration.forSessionScope().getUrl(navigationTarget,parameters);
+		return RouteConfiguration.forRegistry(getUI().getInternals().getRouter().getRegistry())
+				.getUrl(navigationTarget, parameters);
 	}
 
 	/*
@@ -193,6 +225,15 @@ public class DefaultNavigator implements Navigator {
 			}
 			navigationChangeListener.onNavigationChange(new DefaultNavigationChangeEvent(e.getLocation(), target));
 		}));
+	}
+
+	/*
+	 * (non-Javadoc)
+	 * @see com.holonplatform.vaadin.flow.navigator.Navigator#isAccessible(java.lang.String)
+	 */
+	@Override
+	public boolean isAccessible(String path) {
+		return NavigationAccess.isAccessible(getUI(), path);
 	}
 
 	/**
@@ -218,9 +259,12 @@ public class DefaultNavigator implements Navigator {
 	public static class DefaultNavigationBuilder extends AbstractNavigationURLBuilder<NavigationBuilder>
 			implements NavigationBuilder {
 
+		@Serial
 		private static final long serialVersionUID = -3835424377998263190L;
 
 		private final Navigator navigator;
+
+		private boolean replaceHistory;
 
 		/**
 		 * Constructor.
@@ -230,6 +274,19 @@ public class DefaultNavigator implements Navigator {
 		public DefaultNavigationBuilder(Navigator navigator, String path) {
 			super(path);
 			ObjectUtils.argumentNotNull(navigator, "Navigator must be not null");
+			this.navigator = navigator;
+		}
+
+		/**
+		 * Constructor for a navigation target class, which supports route template parameters.
+		 * @param navigator The {@link Navigator} instance (not null)
+		 * @param navigationTarget The navigation target class (not null)
+		 * @since 12.0.1
+		 */
+		public DefaultNavigationBuilder(Navigator navigator, Class<? extends Component> navigationTarget) {
+			super(routeParameters -> navigator.getUrl(navigationTarget, routeParameters));
+			ObjectUtils.argumentNotNull(navigator, "Navigator must be not null");
+			ObjectUtils.argumentNotNull(navigationTarget, "The navigation target class must be not null");
 			this.navigator = navigator;
 		}
 
@@ -253,11 +310,25 @@ public class DefaultNavigator implements Navigator {
 
 		/*
 		 * (non-Javadoc)
+		 * @see com.holonplatform.vaadin.flow.navigator.Navigator.NavigationBuilder#replaceHistory(boolean)
+		 */
+		@Override
+		public NavigationBuilder replaceHistory(boolean replaceHistory) {
+			this.replaceHistory = replaceHistory;
+			return this;
+		}
+
+		/*
+		 * (non-Javadoc)
 		 * @see com.holonplatform.vaadin.flow.navigator.ViewNavigator.NavigationBuilder#navigate()
 		 */
 		@Override
 		public void navigate() {
-			navigator.navigateTo(getPath(), getQueryParameters());
+			if (replaceHistory) {
+				navigator.navigateReplacingHistory(getPath(), getQueryParameters());
+			} else {
+				navigator.navigateTo(getPath(), getQueryParameters());
+			}
 		}
 
 	}
@@ -278,6 +349,7 @@ public class DefaultNavigator implements Navigator {
 	 */
 	private static class ViewLocation implements Serializable {
 
+		@Serial
 		private static final long serialVersionUID = 7865173610251184055L;
 
 		private final String path;

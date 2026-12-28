@@ -19,14 +19,11 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertySet;
 import com.holonplatform.vaadin.flow.components.builders.FormLayoutBuilder;
-import com.holonplatform.vaadin.flow.components.builders.HorizontalLayoutBuilder;
+import com.holonplatform.vaadin.flow.components.builders.LayoutBuilder;
 import com.holonplatform.vaadin.flow.components.builders.PropertyViewFormBuilder;
-import com.holonplatform.vaadin.flow.components.builders.VerticalLayoutBuilder;
 import com.holonplatform.vaadin.flow.internal.components.DefaultPropertyViewForm;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 /**
  * A {@link PropertyViewGroup} which provides an UI component to display the group elements, which can be composed using
@@ -104,7 +101,7 @@ public interface PropertyViewForm extends PropertyViewGroup, ValueComponent<Prop
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyViewForm} using given property set and a {@link VerticalLayout} as
+	 * Get a builder to create a {@link PropertyViewForm} using given property set and a vertical {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -116,13 +113,13 @@ public interface PropertyViewForm extends PropertyViewGroup, ValueComponent<Prop
 	 * @return A {@link PropertyViewForm} builder
 	 */
 	@SuppressWarnings("rawtypes")
-	static <P extends Property> PropertyViewFormBuilder<VerticalLayout> verticalLayout(Iterable<P> properties) {
-		return builder(VerticalLayoutBuilder.create().build(), properties)
+	static <P extends Property> PropertyViewFormBuilder<Layout> verticalLayout(Iterable<P> properties) {
+		return builder(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyViewForm} using given property set and a {@link VerticalLayout} as
+	 * Get a builder to create a {@link PropertyViewForm} using given property set and a vertical {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -132,13 +129,13 @@ public interface PropertyViewForm extends PropertyViewGroup, ValueComponent<Prop
 	 * @param properties The property set (not null)
 	 * @return A {@link PropertyViewForm} builder
 	 */
-	static PropertyViewFormBuilder<VerticalLayout> verticalLayout(Property<?>... properties) {
-		return builder(VerticalLayoutBuilder.create().build(), properties)
+	static PropertyViewFormBuilder<Layout> verticalLayout(Property<?>... properties) {
+		return builder(LayoutBuilder.create().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).padding().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyViewForm} using given property set and a {@link HorizontalLayout} as
+	 * Get a builder to create a {@link PropertyViewForm} using given property set and a horizontal {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -150,13 +147,13 @@ public interface PropertyViewForm extends PropertyViewGroup, ValueComponent<Prop
 	 * @return A {@link PropertyViewForm} builder
 	 */
 	@SuppressWarnings("rawtypes")
-	static <P extends Property> PropertyViewFormBuilder<HorizontalLayout> horizontalLayout(Iterable<P> properties) {
-		return builder(HorizontalLayoutBuilder.create().build(), properties)
+	static <P extends Property> PropertyViewFormBuilder<Layout> horizontalLayout(Iterable<P> properties) {
+		return builder(LayoutBuilder.create().horizontal().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 
 	/**
-	 * Get a builder to create a {@link PropertyViewForm} using given property set and a {@link HorizontalLayout} as
+	 * Get a builder to create a {@link PropertyViewForm} using given property set and a horizontal {@link Layout} as
 	 * content layout.
 	 * <p>
 	 * A default composer is configured using {@link Composable#componentContainerComposer()}. Use
@@ -166,8 +163,8 @@ public interface PropertyViewForm extends PropertyViewGroup, ValueComponent<Prop
 	 * @param properties The property set (not null)
 	 * @return A {@link PropertyViewForm} builder
 	 */
-	static PropertyViewFormBuilder<HorizontalLayout> horizontalLayout(Property<?>... properties) {
-		return builder(HorizontalLayoutBuilder.create().build(), properties)
+	static PropertyViewFormBuilder<Layout> horizontalLayout(Property<?>... properties) {
+		return builder(LayoutBuilder.create().horizontal().build(), properties)
 				.composer(Composable.componentContainerComposer());
 	}
 

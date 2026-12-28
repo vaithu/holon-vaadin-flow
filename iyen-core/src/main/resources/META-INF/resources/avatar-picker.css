@@ -1,0 +1,110 @@
+/*
+ * avatar-picker.css
+ *
+ * Avatar picker row: circular avatar + name/subtitle info block + actions
+ * (reset to initials, upload custom logo/photo).
+ *
+ * BEM root: .avp
+ *
+ * Structure:
+ *   .avp               — row root (flex)
+ *   .avp__avatar       — the vaadin-avatar element (sized larger than default)
+ *   .avp__info         — text block (flex column, grows to fill space)
+ *   .avp__name         — primary name (bold)
+ *   .avp__sub          — subtitle caption (muted)
+ *   .avp__actions      — action buttons row (Initials / Upload logo)
+ *
+ * Token dependencies (the theme, with fallbacks):
+ *   --app-space-s, --app-space-m
+ *   --app-border-radius-m
+ *   --app-contrast-5pct
+ *   --app-font-size-m, --app-font-size-s
+ *   --app-secondary-text-color
+ */
+
+.avp {
+    display:       flex;
+    flex-wrap:     wrap;
+    align-items:   center;
+    gap:           var(--app-space-m, 1rem);
+    padding:       var(--app-space-m, 1rem);
+    background:    var(--app-contrast-5pct, rgba(0, 0, 0, 0.05));
+    border-radius: var(--app-border-radius-m, 0.25rem);
+}
+
+.avp__feedback {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+}
+
+.avp__feedback--error {
+    color: var(--err-text);
+}
+
+.avp__avatar {
+    flex-shrink: 0;
+    width:       64px;
+    height:      64px;
+    font-size:   1.25rem;
+}
+
+.avp__info {
+    flex:           1;
+    min-width:      0;
+    display:        flex;
+    flex-direction: column;
+    gap:            2px;
+}
+
+.avp__name {
+    font-weight: 600;
+    font-size:   var(--app-font-size-m, 1rem);
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+}
+
+.avp__sub {
+    font-size: var(--app-font-size-s, 0.875rem);
+    color:     var(--app-secondary-text-color, #6b7280);
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+}
+
+.avp__actions {
+    display:     flex;
+    align-items: center;
+    gap:         var(--app-space-s, 0.5rem);
+    flex-shrink: 0;
+}
+
+/* The Upload component's own dropzone is disabled (setDropAllowed(false)), leaving just
+   its upload button; strip the leftover spacing so it sits flush in the actions row. */
+.avp__actions vaadin-upload {
+    display: contents;
+}
+
+/* Mobile (≤639px): avatar + info + 2 action buttons all on one `flex` row (no wrap)
+   leaves too little width for .avp__info once the fixed-size avatar and the
+   flex-shrink:0 action buttons are accounted for — the name/subtitle get squeezed
+   down to an unreadable ellipsis sliver ("A…"). Wrap the row so the actions drop to
+   their own full-width line below the avatar + info line, matching the same
+   wrap-to-own-row pattern used by material-header's mobile trailing slot. */
+@media (max-width: 639px) {
+    .avp {
+        flex-wrap: wrap;
+    }
+
+    .avp__info {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    .avp__actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+}

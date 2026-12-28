@@ -66,7 +66,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	/**
 	 * Add a {@link QueryConfigurationProvider}.
 	 * @param queryConfigurationProvider The {@link QueryConfigurationProvider} to
-	 *                                   add (not null)
+	 *                                   content (not null)
 	 */
 	void addQueryConfigurationProvider(QueryConfigurationProvider queryConfigurationProvider);
 
@@ -246,7 +246,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * which uses {@link PropertyBox} items type and {@link QueryFilter} type data
 	 * provider filters.
 	 * @param datastore   The {@link Datastore} to use (not null)
@@ -261,7 +261,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * which uses {@link PropertyBox} items type and {@link QueryFilter} type data
 	 * provider filters.
 	 * @param datastore  The {@link Datastore} to use (not null)
@@ -276,7 +276,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * which uses {@link PropertyBox} items type.
 	 * @param <F>             Query filter type
 	 * @param datastore       The {@link Datastore} to use (not null)
@@ -294,7 +294,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * which uses {@link PropertyBox} items type.
 	 * @param <F>             Query filter type
 	 * @param datastore       The {@link Datastore} to use (not null)
@@ -312,7 +312,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * using given <code>beanType</code> as item type and {@link QueryFilter} type
 	 * data provider filters.
 	 * <p>
@@ -332,7 +332,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}
 	 * using given <code>beanType</code> as item type.
 	 * <p>
 	 * The provided <code>beanType</code> class must be compliant with the JavaBeans
@@ -356,7 +356,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	}
 
 	/**
-	 * Get a builder to create and configure a new {@link DatastoreDataProvider}.
+	 * Get a builder to create and create a new {@link DatastoreDataProvider}.
 	 * @param <T>             Data type
 	 * @param <F>             Query filter type
 	 * @param datastore       The {@link Datastore} to use (not null)
@@ -408,20 +408,20 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	 * @param <T> Data type
 	 * @param <F> Query filter type
 	 */
-	public interface Builder<T, F> {
+	interface Builder<T, F> {
 
 		/**
 		 * Add a {@link QueryConfigurationProvider} to provide additional query
 		 * configuration parameters, such as {@link QueryFilter} and {@link QuerySort}.
 		 * @param queryConfigurationProvider the {@link QueryConfigurationProvider} to
-		 *                                   add (not null)
+		 *                                   content (not null)
 		 * @return this
 		 */
 		Builder<T, F> withQueryConfigurationProvider(QueryConfigurationProvider queryConfigurationProvider);
 
 		/**
 		 * Add a fixed {@link QueryFilter} to the data provider queries.
-		 * @param queryFilter The filter to add (not null)
+		 * @param queryFilter The filter to content (not null)
 		 * @return this
 		 */
 		default Builder<T, F> withQueryFilter(QueryFilter queryFilter) {
@@ -433,7 +433,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 		 * <p>
 		 * The provided sort will be appended to any other dynamic sort of the queries.
 		 * </p>
-		 * @param querySort The sort to add (not null)
+		 * @param querySort The sort to content (not null)
 		 * @return this
 		 */
 		default Builder<T, F> withQuerySort(QuerySort querySort) {
@@ -446,7 +446,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 		 * The provided sort will be used when no other sort is available for the
 		 * queries.
 		 * </p>
-		 * @param defaultQuerySort The default sort to add
+		 * @param defaultQuerySort The default sort to content
 		 * @return this
 		 */
 		Builder<T, F> withDefaultQuerySort(QuerySort defaultQuerySort);
@@ -494,7 +494,7 @@ public interface DatastoreDataProvider<T, F> extends DataProvider<T, F> {
 	 * 
 	 * @param <F> Query filter type
 	 */
-	public interface PropertyBoxItemBuilder<F> extends Builder<PropertyBox, F> {
+	interface PropertyBoxItemBuilder<F> extends Builder<PropertyBox, F> {
 
 		/**
 		 * Use given <code>identifierProperty</code> value as items identifier.

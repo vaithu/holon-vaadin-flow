@@ -1,0 +1,63 @@
+/*
+ * notification.css
+ *
+ * Styles for NotificationBuilder close controls.
+ * Content is in light DOM; Aura button visuals are styled on the host.
+ */
+
+/* -----------------------------------------------------------------------
+ * Custom theme variants — not provided by Aura
+ * ----------------------------------------------------------------------- */
+
+vaadin-notification-card[theme~="primary"]::part(overlay) {
+    --vaadin-notification-background: color-mix(in srgb, var(--aura-accent-color) 55%, var(--aura-background-color));
+}
+
+vaadin-notification-card[theme~="contrast"]::part(overlay) {
+    --vaadin-notification-background: oklch(0.98 0 0);
+    color: oklch(0.2 0 0);
+    border: 1px solid oklch(0.2 0 0);
+}
+
+/* -----------------------------------------------------------------------
+ * Message row — text left, close button at the trailing edge
+ * ----------------------------------------------------------------------- */
+
+vaadin-notification-card:has(> .notification__close-btn)::part(content) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* -----------------------------------------------------------------------
+ * Close button — ghost, pushed to trailing edge
+ * ----------------------------------------------------------------------- */
+
+vaadin-button.notification__close-btn {
+    --vaadin-button-height: 2rem;
+    --vaadin-button-padding: 0;
+    --vaadin-button-background: transparent;
+    --vaadin-button-border-color: transparent;
+    --vaadin-button-border-width: 0;
+    --vaadin-button-shadow: none;
+    --vaadin-button-text-color: currentColor;
+    width: 2rem;
+    min-width: 2rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    flex-shrink: 0;
+}
+
+vaadin-button.notification__close-btn vaadin-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+vaadin-button.notification__close-btn:not([disabled]):hover {
+    --vaadin-button-background: color-mix(in srgb, currentColor 8%, transparent);
+    background: var(--vaadin-button-background);
+}

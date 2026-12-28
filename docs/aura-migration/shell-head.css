@@ -1,0 +1,120 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   vaadin-shell-theme.css
+
+   Aura is the only theme. Components (button, grid, fields, menu bar, app
+   layout, side nav, ...) are styled by Aura and are NOT restyled here.
+   Customise the look with Aura's own properties (--aura-accent-color-*,
+   --aura-background-color-*, --aura-base-*, --aura-font-family, ...) in
+   aura-custom.css.
+
+   This file only defines the token vocabulary used by application CSS
+   (--surface-*, --text-*, --brand-*, --ok/--warn/--err/--info, --radius-*,
+   --space-*, --font-size-*, --app-*) as aliases of Aura/Vaadin properties,
+   so every colour, size and radius follows the active Aura configuration
+   and the light/dark colour scheme.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* The app-layout content part switches colour-scheme (--aura-content-color-scheme), so the
+   aliases are declared there too; otherwise they resolve once at :root and stay dark. */
+:root,
+vaadin-app-layout::part(content) {
+  /* Surfaces */
+  --surface-0: var(--vaadin-background-color);
+  --surface-1: var(--vaadin-background-container);
+  --surface-2: var(--vaadin-background-container);
+  --surface-3: var(--vaadin-background-container-strong);
+
+  /* Text */
+  --text-primary:   var(--vaadin-text-color);
+  --text-strong:    var(--vaadin-text-color);
+  --text:           var(--vaadin-text-color);
+  --text-secondary: var(--vaadin-text-color-secondary);
+  --text-tertiary:  var(--vaadin-text-color-secondary);
+  --text-muted:     var(--vaadin-text-color-secondary);
+  --text-mute:      var(--vaadin-text-color-secondary);
+  --text-dim:       var(--vaadin-text-color-disabled);
+  --text-disabled:  var(--vaadin-text-color-disabled);
+  --text-inverse:   var(--aura-accent-contrast-color);
+
+  /* Accent ("brand") */
+  --brand:     var(--aura-accent-color);
+  --brand-400: var(--aura-accent-color);
+  --brand-500: var(--aura-accent-color);
+  --brand-600: var(--aura-accent-color);
+  --brand-700: var(--aura-accent-text-color);
+  --brand-50:  var(--aura-accent-surface);
+  --brand-100: color-mix(in srgb, var(--aura-accent-color) 18%, transparent);
+
+  /* Borders and neutral tints */
+  --zinc-100: color-mix(in srgb, var(--vaadin-text-color) 6%, transparent);
+  --zinc-200: var(--vaadin-border-color-secondary);
+  --zinc-300: var(--vaadin-border-color);
+  --zinc-500: var(--vaadin-border-color);
+  --border-subtle:  1px solid var(--vaadin-border-color-secondary);
+  --border-default: 1px solid var(--vaadin-border-color-secondary);
+  --comp-border-color: var(--vaadin-border-color);
+
+  /* Status colours: Aura palette, adapting to light/dark */
+  --ok:         var(--aura-green);
+  --ok-fill:    var(--aura-green);
+  --ok-text:    var(--aura-green-text);
+  --ok-dark:    var(--aura-green-text);
+  --ok-light:   color-mix(in srgb, var(--aura-green) 14%, var(--vaadin-background-color));
+  --ok-border:  color-mix(in srgb, var(--aura-green) 35%, var(--vaadin-background-color));
+  --warn:       var(--aura-orange);
+  --warn-text:  var(--aura-orange-text);
+  --warn-dark:  var(--aura-orange-text);
+  --warn-light: color-mix(in srgb, var(--aura-orange) 14%, var(--vaadin-background-color));
+  --warn-soft:  color-mix(in srgb, var(--aura-orange) 8%, var(--vaadin-background-color));
+  --warn-border: color-mix(in srgb, var(--aura-orange) 35%, var(--vaadin-background-color));
+  --err:        var(--aura-red);
+  --err-text:   var(--aura-red-text);
+  --err-dark:   var(--aura-red-text);
+  --err-light:  color-mix(in srgb, var(--aura-red) 14%, var(--vaadin-background-color));
+  --err-border: color-mix(in srgb, var(--aura-red) 35%, var(--vaadin-background-color));
+  --info:       var(--aura-blue);
+  --info-text:  var(--aura-blue-text);
+  --info-dark:  var(--aura-blue-text);
+  --info-light: color-mix(in srgb, var(--aura-blue) 14%, var(--vaadin-background-color));
+  --info-border: color-mix(in srgb, var(--aura-blue) 35%, var(--vaadin-background-color));
+
+  /* Shape */
+  --radius-xs:   calc(var(--vaadin-radius-s) * 0.75);
+  --radius-sm:   var(--vaadin-radius-s);
+  --radius-s:    var(--vaadin-radius-s);
+  --radius-md:   var(--vaadin-radius-m);
+  --radius-lg:   var(--vaadin-radius-l);
+  --radius-xl:   calc(var(--vaadin-radius-l) * 1.5);
+  --radius-full: 9999px;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --comp-shadow: var(--shadow-xs);
+
+  /* Spacing */
+  --space-1: var(--vaadin-gap-xs);
+  --space-2: var(--vaadin-gap-s);
+  --space-3: calc((var(--vaadin-gap-s) + var(--vaadin-gap-m)) / 2);
+  --space-4: var(--vaadin-gap-m);
+  --space-5: calc((var(--vaadin-gap-m) + var(--vaadin-gap-l)) / 2);
+  --space-6: var(--vaadin-gap-l);
+  --space-xs: var(--space-1);
+  --space-s:  var(--space-2);
+  --space-m:  var(--space-4);
+  --space-l:  var(--space-6);
+  --space-xl: var(--vaadin-gap-xl);
+
+  /* Typography */
+  --font-body: var(--aura-font-family);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-size-xs:   var(--aura-font-size-xs);
+  --font-size-sm:   var(--aura-font-size-xs);
+  --font-size-base: var(--aura-font-size-s);
+  --font-size-md:   var(--aura-font-size-s);
+  --font-size-lg:   var(--aura-font-size-m);
+
+  /* Layout helpers */
+  --toolbar-h: calc(var(--aura-base-size) * 4.5px);
+  --master-w: 290px;
+  --shell-topbar-height: var(--toolbar-h);
+  --shell-content-padding: var(--vaadin-padding-l) var(--vaadin-padding-xl);
+}
+

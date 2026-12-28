@@ -1,0 +1,1150 @@
+/*
+ * vaadin-shell-theme.css
+ * ──────────────────────────────────────────────────────────────────────────
+ *  ⚙  INTERNAL FILE — DO NOT EDIT FOR BRANDING
+ *
+ *  Framework defaults, token bridge, and Vaadin component wiring.
+ *  Brand presets override framework defaults after this file is loaded.
+ *
+ *  Sections:
+ *    1. App token bridge   — wires design tokens → --app-* (primary, radius, etc.)
+ *    2. App layout    — vaadin-app-layout (navbar / content only — see note)
+ *    4. Button        — variants / header actions / hover states
+ *    5. Grid          — row colours, header, selection tint
+ *    6. Form inputs   — background, border, focus ring
+ *    7. Typography    — heading resets, .type-* utility classes, .surface-card
+ *
+ *  NOTE — side nav / drawer ownership:
+ *    vaadin-app-layout::part(drawer) and every vaadin-side-nav* rule are
+ *    owned EXCLUSIVELY by menu.css (iyen-core). That file implements the
+ *    collapsed icon-rail mode, badges and footer,
+ *    which this file does not. Do NOT add drawer/side-nav rules here —
+ *    it previously duplicated a stripped-down, conflicting copy of them.
+ *
+ *  Load order (copy the annotations from the brand file header):
+ *    @StyleSheet(Aura.STYLESHEET)
+ *    @StyleSheet("context://vaadin-shell-theme.css")      ← this file
+ *    @StyleSheet("context://my-brand.css")                ← edit this
+ *    @StyleSheet("context://app-shell.css")               ← do not edit
+ */
+
+/* ── Global base resets ──────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Global text size: the Appearance menu sets --text-scale; every rem size follows */
+  font-size: calc(100% * var(--text-scale, 1));
+}
+
+html, body {
+  margin:  0;
+  padding: 0;
+  /*
+   * "Full height" / content-scrolling mode for vaadin-app-layout (see rule
+   * below). Per Vaadin's own docs, when the App Layout has an undefined or
+   * auto height (the default), the <body> element is the page's scrolling
+   * container: the navbar floats as position:fixed over the content and
+   * mobile browsers collapse/expand their own toolbar as the body scrolls
+   * underneath it. That is what made the page feel like it was "jumping
+   * around" on mobile — the whole viewport chrome resizing mid-scroll,
+   * compounded by any sticky in-page header (e.g. EntityCreationForm's
+   * MaterialHeader) competing with the app bar for the same top offset.
+   *
+   * Giving html/body/vaadin-app-layout 100% height switches AppLayout to
+   * "Full height" mode: the navbar becomes genuinely fixed and only the
+   * [content] part scrolls, so mobile browsers no longer collapse their
+   * toolbar during scroll — the standard fix for this exact symptom.
+   */
+  height: 100%;
+}
+
+body {
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* Kill iOS/Android rubber-band bounce on the body itself — the content
+     scroller (vaadin-app-layout's [content] part, below) still scrolls
+     normally; this just stops the *page* from visibly overshooting past
+     its own edges, which reads as "native app" rather than "web page". */
+  overscroll-behavior-y: none;
+}
+
+vaadin-app-layout {
+  --aura-app-layout-inset: 0px;
+  --aura-app-layout-radius: 0px;
+  --aura-app-layout-border-width: 0px;
+  height: 100%;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+.section-heading {
+  display: block;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft, var(--zinc-100));
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.d-body {
+  padding: var(--app-space-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-m);
+}
+
+.card-h {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-help {
+  font-size: 0.6875rem;
+  color: var(--text-mute);
+  font-weight: 400;
+  padding: 10px 16px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   0. FRAMEWORK DEFAULTS
+   Values every brand inherits unless it overrides them. A brand file only
+   needs to supply its palette (--brand-*, surfaces, text), font and the
+   --aura-* inputs; everything below is shared.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --app-size-full: 100%;
+  --app-grid-selection-column-width: 56px;
+  --app-space-none: 0;
+  --control-border-color: color-mix(in srgb, var(--text-primary) 52%, var(--surface-0));
+
+  /* Status colours; --*-text variants meet AA on white. */
+  --ok-light:   light-dark(#ecfdf3, color-mix(in srgb, #32d583 16%, var(--surface-0)));  --ok:   light-dark(#12b76a, #32d583);  --ok-dark:   light-dark(#027a48, #6ce9a6);
+  --err-light:  light-dark(#fef3f2, color-mix(in srgb, #f97066 16%, var(--surface-0)));  --err:  light-dark(#f04438, #f97066);  --err-dark:  light-dark(#b42318, #fda29b);
+  --warn-light: light-dark(#fffaeb, color-mix(in srgb, #fdb022 16%, var(--surface-0)));  --warn: light-dark(#f79009, #fdb022);  --warn-dark: light-dark(#b54708, #fedf89);
+  --info-light: light-dark(#f0f9ff, color-mix(in srgb, #36bffa 16%, var(--surface-0)));  --info: light-dark(#0ba5ec, #36bffa);  --info-dark: light-dark(#0086c9, #7cd4fd);
+  --ok-text: var(--ok-dark);  --warn-text: var(--warn-dark);  --err-text: var(--err-dark);  --info-text: light-dark(#026aa2, var(--info-dark));
+
+  --border-subtle:    1px solid var(--zinc-100);
+  --border-default:   1px solid var(--zinc-200);
+  --border-strong:    1px solid var(--zinc-300);
+  --border-focus:     2px solid var(--brand-500);
+  --border-separator: 1px solid var(--zinc-200);
+  --border-error:     1px solid var(--err);
+
+  --radius:      0.75rem;
+  --radius-xs:   0.125rem;
+  --radius-sm:   0.25rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   var(--radius);
+  --radius-xl:   1rem;
+  --radius-2xl:  1.25rem;
+  --radius-full: 9999px;
+
+  --sp-1:  4px;   --sp-2:  8px;   --sp-3:  12px;  --sp-4:  16px;
+  --sp-5:  20px;  --sp-6:  24px;  --sp-8:  32px;  --sp-10: 40px;
+  --space-1: 0.25rem;  --space-2: 0.5rem;   --space-3: 0.75rem;
+  --space-4: 1rem;     --space-5: 1.25rem;  --space-6: 1.5rem;
+
+  --font-mono:      'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, 'Courier New', monospace;
+  --font-size-xs:   0.6875rem;
+  --font-size-sm:   0.75rem;
+  --font-size-base: 0.8125rem;
+  --font-size-md:   0.875rem;
+  --font-size-lg:   1rem;
+
+  --shadow-xs:    0 1px 2px 0 rgba(16, 24, 40, .04);
+  --shadow-sm:    0 1px 3px 0 rgba(16, 24, 40, .08), 0 1px 2px -1px rgba(16, 24, 40, .06);
+  --shadow-md:    0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .06);
+  --shadow-lg:    0 12px 16px -4px rgba(16, 24, 40, .08), 0 4px 6px -2px rgba(16, 24, 40, .05);
+  --shadow-xl:    0 20px 24px -4px rgba(16, 24, 40, .08), 0 8px 8px -4px rgba(16, 24, 40, .03);
+  --shadow-focus: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--brand-500);
+  --shadow-shell: var(--shadow-md);
+  --shadow-card:  var(--shadow-xs);
+  --ease-out:        cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out:     cubic-bezier(.4, 0, .2, 1);
+  --dur-fast:        100ms;
+  --dur-base:        150ms;
+  --dur-slow:        250ms;
+  --transition-fast: 120ms ease;
+  --transition-base: var(--dur-base) var(--ease-out);
+
+  --field-h-sm:  32px;  --field-h-md:  38px;  --field-h-lg:  44px;
+  --btn-h-sm:    32px;  --btn-h-md:    38px;  --btn-h-lg:    44px;
+  --toolbar-h:   60px;
+  --master-w:    280px;
+  --master-panel-width:      var(--master-w);
+  --toolbar-height:          var(--toolbar-h);
+  --sidenav-collapsed-width: 3.5rem;
+
+  --comp-bg:           var(--surface-0);
+  --comp-border-color: var(--zinc-500);
+  --comp-border-hover: var(--brand-500);
+  --comp-border-focus: var(--brand-500);
+  --comp-border-error: var(--err);
+  --comp-shadow:       0 1px 2px 0 rgba(16, 24, 40, .05);
+  --comp-shadow-inset: inset 0 1px 2px rgba(16, 24, 40, .04);
+  --comp-radius:       var(--radius-md);
+  --comp-focus-ring:   0 0 0 2px var(--surface-0), 0 0 0 4px var(--focus-color);
+
+  --type-sz-display:  2.25rem;    --type-wt-display: 700;
+  --type-lh-display:  1.1;        --type-ls-display: -0.02em;
+  --type-sz-h1:  1.5rem;          --type-wt-h1:  600;
+  --type-lh-h1:  1.2;             --type-ls-h1:  -0.015em;
+  --type-sz-h2:  1.25rem;         --type-wt-h2:  600;
+  --type-lh-h2:  1.25;            --type-ls-h2:  -0.01em;
+  --type-sz-h3:  1.125rem;        --type-wt-h3:  600;
+  --type-lh-h3:  1.3;             --type-ls-h3:  -0.005em;
+  --type-sz-h4:  1rem;            --type-wt-h4:  600;
+  --type-lh-h4:  1.4;             --type-ls-h4:  0;
+  --type-sz-body-lg:  1rem;       --type-wt-body:    400;  --type-lh-body-lg: 1.6;
+  --type-sz-body:     0.875rem;                            --type-lh-body:    1.6;
+  --type-sz-body-sm:  0.8125rem;                           --type-lh-body-sm: 1.55;
+  --type-sz-caption:  0.75rem;                             --type-lh-caption: 1.5;
+  --type-sz-overline: 0.6875rem;  --type-wt-overline: 600; --type-ls-overline: 0.08em;
+  --type-sz-mono:     0.8125rem;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   1. THEME BRIDGE  (Aura)
+   Maps the brand tokens → Aura accent and Vaadin base-style properties.
+   Tokens are defined in brand-aura-lime.css.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  /* Accent, surfaces and text come from Aura itself (--aura-*, --vaadin-background-color,
+     --vaadin-text-color*); the brand palette is derived from them, never the reverse. */
+
+  /* Form fields */
+  --vaadin-input-field-required-indicator: "*";
+  --vaadin-input-field-required-indicator-color: var(--err, #dc2626);
+
+  /* Radius */
+  --vaadin-radius-m:              var(--radius-md);
+  --vaadin-radius-l:              var(--radius-lg);
+
+  --vaadin-radius-m:              var(--radius-md);
+  --vaadin-radius-l:              var(--radius-lg);
+
+  /* Single spacing scale: the brand's --space-1..6 (4px steps). The named sizes are
+     aliases of it, so views and Vaadin-facing code never carry a second scale. */
+  --radius-s: var(--radius-sm, 0.375rem);
+  --space-xs: var(--space-1, 0.25rem);
+  --space-s:  var(--space-2, 0.5rem);
+  --space-m:  var(--space-4, 1rem);
+  --space-l:  var(--space-6, 1.5rem);
+  --space-xl: calc(var(--space-6, 1.5rem) + var(--space-2, 0.5rem));
+
+  /* Soft status borders, derived so they adapt to the brand and to dark mode. */
+  --ok-border:   color-mix(in srgb, var(--ok, #2e9a6a) 35%, var(--surface-0, #fff));
+  --warn-border: color-mix(in srgb, var(--warn, #b8860b) 35%, var(--surface-0, #fff));
+  --err-border:  color-mix(in srgb, var(--err, #c0392b) 35%, var(--surface-0, #fff));
+  --info-border: color-mix(in srgb, var(--info, #1576d3) 35%, var(--surface-0, #fff));
+
+  /* Shell layout helpers — --shell-nav-width is consumed by menu.css,
+     which owns the drawer/side-nav rules; --shell-topbar-height and
+     --shell-content-padding are used in section 2 below. */
+  --shell-topbar-height:     var(--toolbar-h, 52px);
+  --shell-nav-width:          225px;
+  --shell-content-padding:   1.75rem 2rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   1b. APP TOKENS  (--app-*)
+   The only place where app and component CSS meets the theme.
+   Every stylesheet reads --app-*; brand files and media queries override
+   the --app-* token itself for a subtree.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  /* Colour */
+  --app-base-color:            var(--surface-0);
+  --app-body-text-color:       var(--text-primary);
+  --app-header-text-color:     var(--text-primary);
+  --app-secondary-text-color:  var(--text-secondary);
+  --app-tertiary-text-color:   var(--text-tertiary);
+  --app-disabled-text-color:   var(--text-tertiary);
+  --app-primary-color:         var(--brand-500);
+  --app-primary-color-10pct:   color-mix(in srgb, var(--brand-500) 10%, transparent);
+  --app-primary-color-50pct:   color-mix(in srgb, var(--brand-500) 50%, transparent);
+  --app-primary-text-color:    var(--brand-700);
+  --app-primary-contrast-color: var(--surface-0);
+  --app-error-color:           var(--err, #dc2626);
+  --app-error-color-10pct:     color-mix(in srgb, var(--app-error-color) 10%, transparent);
+  --app-error-color-50pct:     color-mix(in srgb, var(--app-error-color) 50%, transparent);
+  --app-error-text-color:      var(--err-text, var(--app-error-color));
+  --app-error-contrast-color:  var(--surface-0);
+  --app-success-color:         var(--ok, #2e9a6a);
+  --app-success-color-10pct:   color-mix(in srgb, var(--app-success-color) 10%, transparent);
+  --app-success-color-50pct:   color-mix(in srgb, var(--app-success-color) 50%, transparent);
+  --app-success-text-color:    var(--ok-text, var(--app-success-color));
+  --app-success-contrast-color: var(--surface-0);
+  --app-warning-color-10pct:   color-mix(in srgb, var(--warn, #b8860b) 10%, transparent);
+  --app-warning-text-color:    var(--warn-text, var(--warn, #b8860b));
+  --app-contrast-5pct:         color-mix(in srgb, var(--text-primary) 5%, transparent);
+  --app-contrast-10pct:        color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --app-contrast-20pct:        color-mix(in srgb, var(--text-primary) 20%, transparent);
+  --app-contrast-30pct:        color-mix(in srgb, var(--text-primary) 30%, transparent);
+  --app-contrast-50pct:        color-mix(in srgb, var(--text-primary) 50%, transparent);
+
+  /* Typography */
+  --app-font-family:           var(--font-body);
+  --app-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --app-font-size:             1rem;
+  --app-font-size-xxs:         0.6875rem;
+  --app-font-size-xs:          0.75rem;
+  --app-font-size-s:           0.875rem;
+  --app-font-size-m:           1rem;
+  --app-font-size-l:           1.125rem;
+  --app-font-size-xl:          1.375rem;
+  --app-font-size-xxl:         1.75rem;
+  --app-font-size-xxxl:        2.5rem;
+  --app-line-height-xs:        1.25;
+  --app-line-height-s:         1.375;
+  --app-line-height-m:         1.625;
+
+  /* Shape */
+  --app-border-radius-s:       var(--vaadin-radius-s, 0.25rem);
+  --app-border-radius-m:       var(--radius-md);
+  --app-border-radius-l:       var(--radius-lg);
+  --app-box-shadow-xs:         0 1px 4px -1px rgb(0 0 0 / 0.2);
+  --app-box-shadow-s:          0 2px 4px -1px rgb(0 0 0 / 0.2), 0 3px 12px -1px rgb(0 0 0 / 0.3);
+  --app-box-shadow-m:          0 2px 6px -1px rgb(0 0 0 / 0.2), 0 8px 24px -4px rgb(0 0 0 / 0.3);
+  --app-box-shadow-l:          0 3px 18px -2px rgb(0 0 0 / 0.2), 0 12px 48px -6px rgb(0 0 0 / 0.3);
+  --app-box-shadow-xl:         0 4px 24px -3px rgb(0 0 0 / 0.2), 0 18px 64px -8px rgb(0 0 0 / 0.3);
+
+  /* Size */
+  --app-size-xs:               1.625rem;
+  --app-size-s:                1.875rem;
+  --app-size-m:                2.25rem;
+  --app-size-l:                2.75rem;
+  --app-size-xl:               3.5rem;
+  --app-icon-size-small:       15px;
+  --app-icon-size-medium:      20px;
+  --app-icon-size-xl:          2.5em;
+  --app-icon-size-menu:        1.25rem;
+  --app-icon-size-header:      1.125rem;
+  --app-space-hairline:        1px;
+  --app-font-weight-black:     900;
+  --app-icon-size-inline:      25px;
+  --app-dialog-responsive-width: min(95vw, 900px);
+  --app-dialog-responsive-max-height: min(90dvh, 600px);
+  --app-wrapper-max-width:     64rem;
+  --app-master-tree-column-width: 13.125rem;
+  --app-item-listing-index-column-width: 3.125rem;
+  --app-item-listing-settings-column-width: auto;
+  --app-line-item-control-column-width: 3rem;
+  --app-line-item-editor-dialog-width: 56.25rem;
+  --app-icon-size-s:           1.25rem;
+  --app-icon-size-l:           2.25rem;
+
+  /* Spacing */
+  --app-space-xs:              0.25rem;
+  --app-space-s:               0.5rem;
+  --app-space-m:               1rem;
+  --app-space-l:               1.5rem;
+  --app-space-xl:              2.5rem;
+  --app-space-r-m:             var(--app-space-m);
+  --app-space-r-l:             var(--app-space-l);
+  --app-space-r-x:             var(--app-space-xl);
+  --app-space-wide-xs:         calc(var(--app-space-xs) / 2) var(--app-space-xs);
+  --app-space-wide-s:          calc(var(--app-space-s) / 2) var(--app-space-s);
+  --app-space-wide-m:          calc(var(--app-space-m) / 2) var(--app-space-m);
+  --app-space-wide-l:          calc(var(--app-space-l) / 2) var(--app-space-l);
+  --app-space-wide-xl:         calc(var(--app-space-xl) / 2) var(--app-space-xl);
+  --app-space-wide-r-m:        var(--app-space-wide-m);
+  --app-space-wide-r-l:        var(--app-space-wide-l);
+}
+
+/* Topbar */
+vaadin-app-layout::part(navbar) {
+  box-sizing: var(--shell-navbar-box-sizing, content-box);
+  background:    var(--surface-0);
+  border-bottom: 1px solid var(--zinc-200);
+  min-height:    var(--shell-topbar-height);
+  padding-inline: var(--shell-navbar-padding, 0) var(--shell-navbar-padding, var(--app-space-xs));
+  box-shadow:    none;
+  /* Override focus / link colour scoped to the topbar */
+  --app-primary-text-color: var(--brand-700);
+}
+
+/* Sidebar / drawer — owned by menu.css, deliberately not styled here. */
+
+/* Main content area */
+vaadin-app-layout::part(content) {
+  background: var(--surface-1);
+}
+
+html .material-header.material-header--sticky {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Side navigation (vaadin-side-nav + vaadin-side-nav-item) is styled
+   exclusively in menu.css — see the NOTE in the file header above. */
+
+
+/* ══════════════════════════════════════════════════════════════
+   4. BUTTON  (vaadin-button)
+   ──────────────────────────────────────────────────────────────
+   Four visual variants mapped to Vaadin theme attributes:
+     Primary   → theme="primary"   — filled brand color
+     Secondary → theme="contrast"  — gray fill, no ring
+     Outline   → (default)         — white + ring + elevation
+     Ghost     → theme="tertiary"  — transparent, no border
+
+   Aura renders borders via --vaadin-button-shadow (box-shadow),
+   not a real CSS border. We set both the Aura shadow property
+   AND a host-level box-shadow as a reliable light-DOM fallback.
+   All properties below confirmed supported by Aura (+ the theme where noted):
+     --vaadin-button-background    Aura
+     --vaadin-button-border-color  Aura
+     --vaadin-button-border-width  Aura
+     --vaadin-button-border-radius Aura
+     --vaadin-button-font-weight   Aura  ← official typography API
+     --vaadin-button-height        Aura
+     --vaadin-button-shadow        Aura
+     --vaadin-button-text-color    Aura
+   ══════════════════════════════════════════════════════════════ */
+html {
+  /* Vaadin's busy bar and connection indicator read this; follow the active accent. */
+  --lumo-primary-color: var(--aura-accent-color);
+  --vaadin-button-background:    var(--surface-0);
+  --vaadin-button-border-color:  var(--control-border-color);
+  --vaadin-button-border-width:  1px;
+  --vaadin-button-border-radius: var(--radius-md);
+  --vaadin-button-font-weight:   400;
+  --vaadin-button-text-color:    var(--text-secondary);
+  --vaadin-button-height:        var(--btn-h-md, 36px);
+  /* Outline (default): micro-lift drop shadow + 1px ring */
+  --vaadin-button-shadow:
+    0 1px 3px 0   rgb(0 0 0 / 0.10),
+    0 1px 2px -1px rgb(0 0 0 / 0.06),
+    0 0 0 1px var(--control-border-color);
+}
+
+/* ── OUTLINE (default) ── white + elevation shadow + border ring */
+vaadin-button:not([theme~="primary"]):not([theme~="error"]):not([theme~="success"]):not([theme~="warning"]):not([theme~="tertiary"]):not([theme~="contrast"]) {
+  box-shadow: var(--button-outline-shadow,
+    0 1px 3px 0   rgb(0 0 0 / 0.10),
+    0 1px 2px -1px rgb(0 0 0 / 0.06),
+    0 0 0 1px var(--control-border-color));
+  --vaadin-button-shadow: var(--button-outline-shadow,
+    0 1px 3px 0 rgb(0 0 0 / 0.10),
+    0 1px 2px -1px rgb(0 0 0 / 0.06),
+    0 0 0 1px var(--control-border-color));
+}
+
+vaadin-button:not([theme~="primary"]):not([theme~="error"]):not([theme~="success"]):not([theme~="warning"]):not([theme~="tertiary"]):not([theme~="contrast"]):not([disabled]):hover {
+  /* shadcn pattern: hover = background tint only; border/shadow stay the same as rest.
+     Brand colour is NOT used here — it belongs exclusively on the primary button fill. */
+  --vaadin-button-background: var(--zinc-100);
+  --vaadin-button-text-color: var(--text-primary);
+}
+
+/* ── SECONDARY (contrast) ── gray fill, no outline ring */
+vaadin-button[theme~="contrast"] {
+  --vaadin-button-background:   var(--zinc-100, #f4f4f5);
+  --vaadin-button-border-color: var(--control-border-color);
+  --vaadin-button-border-width: 1px;
+  --vaadin-button-text-color:   var(--text-primary);
+  --vaadin-button-shadow:
+    0 1px 2px 0   rgb(0 0 0 / 0.08),
+    0 0 0 1px     rgb(0 0 0 / 0.05);
+  box-shadow:
+    0 1px 2px 0   rgb(0 0 0 / 0.08),
+    0 0 0 1px     rgb(0 0 0 / 0.05);
+}
+
+vaadin-button[theme~="contrast"]:not([disabled]):hover {
+  --vaadin-button-background:   var(--zinc-200, #e4e4e7);
+  --vaadin-button-shadow:
+    0 2px 5px 0   rgb(0 0 0 / 0.10),
+    0 0 0 1px     rgb(0 0 0 / 0.07);
+  box-shadow:
+    0 2px 5px 0   rgb(0 0 0 / 0.10),
+    0 0 0 1px     rgb(0 0 0 / 0.07);
+}
+
+/* ── PRIMARY ── filled brand color */
+vaadin-tabs:not([theme~="filled"]) > vaadin-tab[selected] {
+  --vaadin-tab-text-color: var(--brand-text);
+}
+
+vaadin-button[theme~="primary"] {
+  --vaadin-button-background:   var(--btn-primary-bg, var(--brand-600));
+  --vaadin-button-border-color: var(--btn-primary-bg, var(--brand-600));
+  --vaadin-button-text-color:   var(--on-brand, #ffffff);
+  --vaadin-button-font-weight:  500;
+  box-shadow: var(--button-primary-shadow,
+    0 1px 3px 0   color-mix(in srgb, var(--btn-primary-bg, var(--brand-600)) 40%, transparent),
+    0 1px 2px -1px rgb(0 0 0 / 0.10));
+  --vaadin-button-shadow: var(--button-primary-shadow,
+    0 1px 3px 0 color-mix(in srgb, var(--btn-primary-bg, var(--brand-600)) 40%, transparent),
+    0 1px 2px -1px rgb(0 0 0 / 0.10));
+}
+
+vaadin-button[theme~="primary"]:not([disabled]):hover {
+  --vaadin-button-background:   var(--btn-primary-bg-hover, var(--brand-700));
+  --vaadin-button-border-color: var(--btn-primary-bg-hover, var(--brand-700));
+  --vaadin-button-shadow:
+    0 4px 8px 0   color-mix(in srgb, var(--btn-primary-bg-hover, var(--brand-700)) 45%, transparent),
+    0 2px 4px -1px rgb(0 0 0 / 0.12);
+  box-shadow:
+    0 4px 8px 0   color-mix(in srgb, var(--btn-primary-bg-hover, var(--brand-700)) 45%, transparent),
+    0 2px 4px -1px rgb(0 0 0 / 0.12);
+}
+
+/* ── ERROR (outlined — red text + red ring) ── */
+vaadin-button[theme~="error"]:not([theme~="primary"]) {
+  --vaadin-button-background:   var(--surface-0);
+  --vaadin-button-text-color:   var(--err-text, var(--err, #dc2626));
+  --vaadin-button-border-color: var(--err, #dc2626);
+  --vaadin-button-shadow:
+    0 1px 3px 0   rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--err, #dc2626);
+}
+
+vaadin-button[theme~="error"]:not([theme~="primary"]):not([disabled]):hover {
+  --vaadin-button-background: var(--err-light, #fef2f2);
+}
+
+/* ── ERROR PRIMARY (filled red) ── */
+vaadin-button[theme~="error"][theme~="primary"] {
+  --vaadin-button-background:   var(--err-fill, #b91c1c);
+  --vaadin-button-border-color: var(--err-fill, #b91c1c);
+  --vaadin-button-text-color:   #ffffff;
+  --vaadin-button-font-weight:  500;
+  --vaadin-button-shadow:
+    0 1px 3px 0   rgb(220 38 38 / 0.40),
+    0 1px 2px -1px rgb(0 0 0 / 0.10);
+  box-shadow:
+    0 1px 3px 0   rgb(220 38 38 / 0.40),
+    0 1px 2px -1px rgb(0 0 0 / 0.10);
+}
+
+vaadin-button[theme~="error"][theme~="primary"]:not([disabled]):hover {
+  --vaadin-button-background:   var(--err-fill-hover, #991b1b);
+  --vaadin-button-border-color: var(--err-fill-hover, #991b1b);
+  --vaadin-button-shadow:
+    0 3px 7px 0   rgb(220 38 38 / 0.45),
+    0 1px 3px -1px rgb(0 0 0 / 0.12);
+  box-shadow:
+    0 3px 7px 0   rgb(220 38 38 / 0.45),
+    0 1px 3px -1px rgb(0 0 0 / 0.12);
+}
+
+/* ── SUCCESS (outlined — green text + green ring) ── */
+vaadin-button[theme~="success"]:not([theme~="primary"]) {
+  --vaadin-button-background:   var(--surface-0);
+  --vaadin-button-text-color:   var(--ok-text, var(--ok-fill, #166534));
+  --vaadin-button-border-color: var(--ok, #16a34a);
+  --vaadin-button-shadow:
+    0 1px 3px 0   rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--ok, #16a34a);
+  box-shadow:
+    0 1px 3px 0   rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--ok, #16a34a);
+}
+
+vaadin-button[theme~="success"]:not([theme~="primary"]):not([disabled]):hover {
+  --vaadin-button-background: var(--ok-light, #f0fdf4);
+}
+
+/* ── SUCCESS PRIMARY (filled green) ── fill uses --ok-dark: white on --ok is only ~3.5:1 */
+vaadin-button[theme~="success"][theme~="primary"] {
+  --vaadin-button-background:   var(--ok-fill, #166534);
+  --vaadin-button-border-color: var(--ok-fill, #166534);
+  --vaadin-button-text-color:   #ffffff;
+  --vaadin-button-font-weight:  500;
+  --vaadin-button-shadow:
+    0 1px 3px 0   color-mix(in srgb, var(--ok-fill, #166534) 40%, transparent),
+    0 1px 2px -1px rgb(0 0 0 / 0.10);
+  box-shadow:
+    0 1px 3px 0   color-mix(in srgb, var(--ok-fill, #166534) 40%, transparent),
+    0 1px 2px -1px rgb(0 0 0 / 0.10);
+}
+
+vaadin-button[theme~="success"][theme~="primary"]:not([disabled]):hover {
+  --vaadin-button-background:   color-mix(in srgb, var(--ok-fill, #166534) 85%, black);
+  --vaadin-button-border-color: color-mix(in srgb, var(--ok-fill, #166534) 85%, black);
+  --vaadin-button-shadow:
+    0 3px 7px 0   color-mix(in srgb, var(--ok-fill, #166534) 45%, transparent),
+    0 1px 3px -1px rgb(0 0 0 / 0.12);
+  box-shadow:
+    0 3px 7px 0   color-mix(in srgb, var(--ok-fill, #166534) 45%, transparent),
+    0 1px 3px -1px rgb(0 0 0 / 0.12);
+}
+
+/* ── GHOST (tertiary) ── transparent, no border */
+vaadin-button[theme~="tertiary"] {
+  --vaadin-button-background:   transparent;
+  --vaadin-button-border-color: transparent;
+  --vaadin-button-border-width: 0;
+  --vaadin-button-shadow:       none;
+  box-shadow: none;
+}
+
+vaadin-button[theme~="tertiary"]:not([disabled]):hover {
+  --vaadin-button-background: color-mix(in srgb, var(--text-primary, #0f172a) 6%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4b. UNIVERSAL BUTTON FOCUS RINGS
+   ──────────────────────────────────────────────────────────────
+   Vaadin 25 sets [focus-ring] on the HOST element during keyboard
+   (Tab) navigation — identical to :focus-visible semantics.
+   [focused] also fires on mouse/pointer focus and must NOT be
+   used for visible focus indicators (WCAG 2.4.11).
+
+   Targeting the HOST element (not ::part(button)) with !important
+   wins over any shadow-DOM internal theme styles, ensuring the
+   ring is ALWAYS visible regardless of [theme] variant or CSS class.
+
+   Double-ring pattern (shadcn / Tailwind standard):
+     2 px surface-0 — white gap between button edge and outer ring
+     4 px brand-500 — coloured keyboard-focus indicator
+   ══════════════════════════════════════════════════════════════ */
+
+/* Universal — covers ALL vaadin-button variants and classes */
+vaadin-button[focus-ring] {
+  box-shadow:
+    0 0 0 2px var(--surface-0, #ffffff),
+    0 0 0 4px var(--focus-color, var(--brand-500)) !important;
+  outline: none !important;
+}
+
+/* vaadin-menu-bar-button is a separate custom element */
+vaadin-menu-bar-button[focus-ring] {
+  box-shadow:
+    0 0 0 2px var(--surface-0, #ffffff),
+    0 0 0 4px var(--focus-color, var(--brand-500)) !important;
+  outline: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   5. GRID  (vaadin-grid)
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --vaadin-grid-background:                    var(--surface-0);
+  --vaadin-grid-cell-background-color:         var(--surface-0);
+  --vaadin-grid-row-hover-background-color:    var(--surface-2);
+  --vaadin-grid-row-selected-background-color: var(--brand-50);
+  --vaadin-grid-cell-padding:                  10px 14px;
+  --vaadin-grid-header-font-size:              var(--grid-header-font-size, 0.656rem);
+  --vaadin-grid-header-font-weight:            var(--grid-header-font-weight, 600);
+  --vaadin-grid-header-text-color:             var(--grid-header-color, var(--text-tertiary));
+}
+
+/* Fixed-width checkbox columns must not inherit data-cell horizontal padding. */
+html vaadin-grid > vaadin-grid-cell-content:has(> vaadin-checkbox:not([has-label]):only-child) {
+  padding-inline: 0.5rem;
+  display: flex;
+  justify-content: center;
+  text-overflow: clip;
+}
+
+/* ── Outer frame — the mockups' table card ──
+   Opt out with Vaadin's standard theme variant (theme="no-border") or .grid--bare, e.g.
+   for grids already inside a card, dialog or form, where the frame would double the border. */
+vaadin-grid:not([theme~="no-border"]):not(.grid--bare) {
+  --vaadin-grid-border-width: 1px;
+  --vaadin-grid-border-color: var(--zinc-200);
+  --vaadin-grid-border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Header — compact uppercase labels (cell padding comes from --vaadin-grid-cell-padding) ── */
+vaadin-grid::part(header-cell) {
+  background     : var(--grid-header-background, var(--surface-2, #f8fafc));
+  letter-spacing : var(--grid-header-letter-spacing, 0.04em);
+  text-transform : var(--grid-header-text-transform, uppercase);
+  border-bottom  : 1px solid var(--zinc-100, #eef1f6);
+  padding-block  : 0;
+  min-height     : var(--grid-header-row-height, 0);
+}
+
+/* ── Body cells — hairline row separators; NO transition (prevents selection flicker) ── */
+vaadin-grid::part(body-cell) {
+  border-top    : 0;          /* the base theme adds a top line to every row after the first: a doubled separator */
+  border-bottom : 1px solid var(--zinc-100, #f4f4f5);
+  font-size     : var(--grid-body-font-size, 0.78rem);
+  min-height    : var(--grid-body-row-height, 0);
+  color         : var(--grid-body-color, inherit);
+}
+
+/* ── Footer ── */
+vaadin-grid::part(footer-cell) {
+  background  : var(--surface-1, #f8fafc);
+  font-weight : 500;
+  border-top  : 1px solid var(--zinc-200, #e4e4e7);
+}
+
+
+@media (max-width: 767px) {
+  :root {
+    --shell-content-padding: 1rem;
+  }
+
+  /* Drawer width and side-nav padding on mobile are handled by menu.css. */
+
+  html {
+    --vaadin-button-height: 2.75rem; /* WCAG 2.5.8 minimum touch target on mobile.
+    NOTE: buttons.css overrides this back to 2rem for vaadin-button.btn--small
+    so that the ButtonSize.SMALL variant stays compact even on mobile. */
+  }
+}
+
+@media (max-width: 640px) {
+  .d-body {
+    padding: unset;
+    gap: var(--app-space-s);
+  }
+
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   6. FORM INPUTS  (vaadin-text-field, vaadin-combo-box, etc.)
+   ──────────────────────────────────────────────────────────────
+   Strategy: "shadow-as-border" pattern.
+     box-shadow: <micro-lift>, 0 0 0 1px <border-color>
+   This gives inputs physical depth on any surface (including white)
+   without touching layout geometry.  The CSS custom properties set
+   the baseline; the ::part() rules are the reliable fallback because
+   Aura does not honour --vaadin-input-field-border-width on all
+   component variants.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  /* Field surface */
+  --vaadin-input-field-background:    var(--comp-bg, var(--surface-0));
+  --vaadin-input-field-border-color:  var(--comp-border-color, var(--zinc-200));
+  --vaadin-input-field-border-width:  1px;
+  --vaadin-input-field-border-radius: var(--comp-radius, var(--radius-md));
+
+  /* Content colours */
+  --vaadin-input-field-value-color:       var(--text-primary);
+  --vaadin-input-field-placeholder-color: var(--text-tertiary);
+  --vaadin-input-field-label-color:       var(--text-secondary);
+
+  /* Focus ring */
+  --vaadin-focus-ring-color:  var(--focus-color, var(--brand-500));
+  --vaadin-focus-ring-width:  2px;
+
+  /* Hover border — neutral darkening, NOT brand.
+     Brand colour belongs on focus only; hover is a subtle interactive affordance. */
+  --comp-border-hover: var(--zinc-400, #a1a1aa);
+
+  /* Disabled state
+     --vaadin-input-field-disabled-text-color  → Aura ONLY
+     --vaadin-input-field-disabled-value-color → the theme ONLY  (different property name!)
+     Set both for cross-theme compatibility.                             */
+  --vaadin-input-field-disabled-background:   var(--surface-2);
+  --vaadin-input-field-disabled-text-color:   var(--text-disabled);   /* Aura */
+  --vaadin-input-field-disabled-value-color:  var(--text-disabled);   /* the theme */
+}
+
+/* Read-only fields — the theme draws a dashed edge on top of the grey fill; the fill
+   alone already says "not editable", and dashes read as a rendering glitch. */
+vaadin-text-field[readonly]::part(input-field)::after,
+vaadin-number-field[readonly]::part(input-field)::after,
+vaadin-integer-field[readonly]::part(input-field)::after,
+vaadin-big-decimal-field[readonly]::part(input-field)::after,
+vaadin-password-field[readonly]::part(input-field)::after,
+vaadin-email-field[readonly]::part(input-field)::after,
+vaadin-date-picker[readonly]::part(input-field)::after,
+vaadin-time-picker[readonly]::part(input-field)::after,
+vaadin-date-time-picker-date-picker[readonly]::part(input-field)::after,
+vaadin-date-time-picker-time-picker[readonly]::part(input-field)::after,
+vaadin-combo-box[readonly]::part(input-field)::after,
+vaadin-select[readonly]::part(input-field)::after {
+  border-style: solid;
+  border-color: transparent;
+}
+
+/* Label — static neutral colour, never changes on focus or invalid state.
+   Aura's shadow DOM tints the focused label to --aura-accent-color-light (amber).
+   External ::part() rules always override shadow-internal styles by CSS spec.
+   shadcn/ui pattern: label is always --text-secondary regardless of field state. */
+vaadin-text-field::part(label),
+vaadin-combo-box::part(label),
+vaadin-select::part(label),
+vaadin-date-picker::part(label),
+vaadin-date-time-picker-date-picker::part(label),
+vaadin-date-time-picker-time-picker::part(label),
+vaadin-time-picker::part(label),
+vaadin-number-field::part(label),
+vaadin-integer-field::part(label),
+vaadin-big-decimal-field::part(label),
+vaadin-password-field::part(label),
+vaadin-email-field::part(label),
+vaadin-search-field::part(label),
+vaadin-text-area::part(label) {
+  color: var(--vaadin-input-field-label-color, var(--text-secondary));
+  transition: none;
+}
+
+/* Invalid label — red only (not amber) */
+vaadin-text-field[invalid]::part(label),
+vaadin-combo-box[invalid]::part(label),
+vaadin-select[invalid]::part(label),
+vaadin-date-picker[invalid]::part(label),
+vaadin-date-time-picker-date-picker[invalid]::part(label),
+vaadin-date-time-picker-time-picker[invalid]::part(label),
+vaadin-time-picker[invalid]::part(label),
+vaadin-number-field[invalid]::part(label),
+vaadin-integer-field[invalid]::part(label),
+vaadin-big-decimal-field[invalid]::part(label),
+vaadin-password-field[invalid]::part(label),
+vaadin-email-field[invalid]::part(label),
+vaadin-search-field[invalid]::part(label),
+vaadin-text-area[invalid]::part(label) {
+  color: var(--comp-border-error, var(--err, #dc2626));
+}
+
+/* Direct ::part() shadow — visible on any surface including pure white.
+   "shadow-as-border": the second layer (0 0 0 1px) acts as the outline
+   so it never shifts surrounding layout.                              */
+vaadin-text-field::part(input-field),
+vaadin-combo-box::part(input-field),
+vaadin-select::part(input-field),
+vaadin-date-picker::part(input-field),
+vaadin-date-time-picker-date-picker::part(input-field),
+vaadin-date-time-picker-time-picker::part(input-field),
+vaadin-time-picker::part(input-field),
+vaadin-number-field::part(input-field),
+vaadin-integer-field::part(input-field),
+vaadin-big-decimal-field::part(input-field),
+vaadin-password-field::part(input-field),
+vaadin-email-field::part(input-field),
+vaadin-search-field::part(input-field) {
+  box-shadow:
+    var(--comp-shadow, 0 1px 3px 0 rgb(0 0 0 / .08)),
+    0 0 0 1px var(--comp-border-color, var(--zinc-200));
+  transition: box-shadow var(--transition-fast, 120ms ease);
+}
+
+vaadin-text-area::part(textarea) {
+  box-shadow:
+    var(--comp-shadow, 0 1px 3px 0 rgb(0 0 0 / .08)),
+    0 0 0 1px var(--comp-border-color, var(--zinc-200));
+  transition: box-shadow var(--transition-fast, 120ms ease);
+}
+
+/* Hover — neutral border darkening.
+   Signals "this field is interactive" without using brand colour.
+   Brand colour (--brand-500) is reserved for the focus ring below. */
+vaadin-text-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-combo-box:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-select:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-date-picker:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-date-time-picker-date-picker:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-date-time-picker-time-picker:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-time-picker:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-number-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-integer-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-big-decimal-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-password-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-email-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-search-field:not([disabled]):not([invalid]):hover::part(input-field),
+vaadin-text-area:not([disabled]):not([invalid]):hover::part(textarea) {
+  box-shadow:
+    var(--comp-shadow, 0 1px 3px 0 rgb(0 0 0 / .08)),
+    0 0 0 1px var(--comp-border-hover, var(--zinc-400, #a1a1aa));
+}
+
+/* Focus — full accent ring with offset halo.
+   Every field type is listed (the rest/hover rules above already were); a field
+   without a visible focus indicator fails WCAG 2.4.7. */
+vaadin-text-field:not([disabled])[focused]::part(input-field),
+vaadin-combo-box:not([disabled])[focused]::part(input-field),
+vaadin-select:not([disabled])[focused]::part(input-field),
+vaadin-select:not([disabled])[opened]::part(input-field),
+vaadin-date-picker:not([disabled])[focused]::part(input-field),
+vaadin-date-time-picker-date-picker:not([disabled])[focused]::part(input-field),
+vaadin-date-time-picker-time-picker:not([disabled])[focused]::part(input-field),
+vaadin-time-picker:not([disabled])[focused]::part(input-field),
+vaadin-number-field:not([disabled])[focused]::part(input-field),
+vaadin-integer-field:not([disabled])[focused]::part(input-field),
+vaadin-big-decimal-field:not([disabled])[focused]::part(input-field),
+vaadin-password-field:not([disabled])[focused]::part(input-field),
+vaadin-email-field:not([disabled])[focused]::part(input-field),
+vaadin-search-field:not([disabled])[focused]::part(input-field),
+vaadin-text-area:not([disabled])[focused]::part(textarea) {
+  box-shadow: var(--comp-focus-ring,
+    0 0 0 2px var(--surface-0),
+    0 0 0 4px var(--brand-500));
+}
+
+/* Invalid state */
+vaadin-text-field[invalid]::part(input-field),
+vaadin-combo-box[invalid]::part(input-field),
+vaadin-select[invalid]::part(input-field),
+vaadin-date-picker[invalid]::part(input-field),
+vaadin-date-time-picker-date-picker[invalid]::part(input-field),
+vaadin-date-time-picker-time-picker[invalid]::part(input-field),
+vaadin-time-picker[invalid]::part(input-field),
+vaadin-number-field[invalid]::part(input-field),
+vaadin-integer-field[invalid]::part(input-field),
+vaadin-big-decimal-field[invalid]::part(input-field),
+vaadin-password-field[invalid]::part(input-field),
+vaadin-email-field[invalid]::part(input-field),
+vaadin-search-field[invalid]::part(input-field),
+vaadin-text-area[invalid]::part(textarea) {
+  box-shadow:
+    var(--comp-shadow, 0 1px 3px 0 rgb(0 0 0 / .08)),
+    0 0 0 1px var(--comp-border-error, var(--err));
+}
+
+/* Invalid AND focused — keep the error colour in the ring, otherwise the brand
+   focus ring above hides the error while the user is typing. */
+vaadin-text-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-combo-box[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-select[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-select[invalid]:not([disabled])[opened]::part(input-field),
+vaadin-date-picker[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-date-time-picker-date-picker[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-date-time-picker-time-picker[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-time-picker[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-number-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-integer-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-big-decimal-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-password-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-email-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-search-field[invalid]:not([disabled])[focused]::part(input-field),
+vaadin-text-area[invalid]:not([disabled])[focused]::part(textarea) {
+  box-shadow:
+    0 0 0 2px var(--surface-0),
+    0 0 0 4px var(--comp-border-error, var(--err));
+}
+
+/* Checkbox, radio and switch: Vaadin sets [focus-ring] for keyboard focus only. */
+vaadin-checkbox[focus-ring]::part(checkbox),
+vaadin-radio-button[focus-ring]::part(radio) {
+  outline: 2px solid var(--focus-color, var(--brand-500));
+  outline-offset: 2px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   7. TYPOGRAPHY  +  SURFACE UTILITIES
+   ──────────────────────────────────────────────────────────────
+   How to extend:
+     • Add a new --type-sz-* / --type-wt-* token to §8e of
+       brand-aura-lime.css.
+     • Add a matching .type-* class below.
+     • Assign it in Java with  component.addClassName("type-h2")
+       — never inline CSS.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Heading resets — strip browser UA margin/padding, apply scale */
+h1, .type-h1 {
+  font-size:      var(--type-sz-h1,   1.5rem);
+  font-weight:    var(--type-wt-h1,   600);
+  line-height:    var(--type-lh-h1,   1.2);
+  letter-spacing: var(--type-ls-h1,   -0.02em);
+  color:          var(--text-primary);
+  margin: 0;
+}
+h2, .type-h2 {
+  font-size:      var(--type-sz-h2,   1.25rem);
+  font-weight:    var(--type-wt-h2,   600);
+  line-height:    var(--type-lh-h2,   1.25);
+  letter-spacing: var(--type-ls-h2,   -0.015em);
+  color:          var(--text-primary);
+  margin: 0;
+}
+h3, .type-h3 {
+  font-size:      var(--type-sz-h3,   1.125rem);
+  font-weight:    var(--type-wt-h3,   600);
+  line-height:    var(--type-lh-h3,   1.3);
+  letter-spacing: var(--type-ls-h3,   -0.01em);
+  color:          var(--text-primary);
+  margin: 0;
+}
+h4, .type-h4 {
+  font-size:      var(--type-sz-h4,   1rem);
+  font-weight:    var(--type-wt-h4,   600);
+  line-height:    var(--type-lh-h4,   1.4);
+  letter-spacing: var(--type-ls-h4,   0);
+  color:          var(--text-primary);
+  margin: 0;
+}
+
+/* Display — page hero text */
+.type-display {
+  font-size:      var(--type-sz-display, 2rem);
+  font-weight:    var(--type-wt-display, 700);
+  line-height:    var(--type-lh-display, 1.15);
+  letter-spacing: var(--type-ls-display, -0.025em);
+  color:          var(--text-primary);
+}
+
+/* Body variants */
+.type-body-lg  { font-size: var(--type-sz-body-lg, 1rem);      font-weight: var(--type-wt-body, 400); line-height: var(--type-lh-body-lg, 1.6); color: var(--text-primary); }
+.type-body     { font-size: var(--type-sz-body,    0.875rem);   font-weight: var(--type-wt-body, 400); line-height: var(--type-lh-body,    1.5); color: var(--text-primary); }
+.type-body-sm  { font-size: var(--type-sz-body-sm, 0.8125rem);  font-weight: var(--type-wt-body, 400); line-height: var(--type-lh-body-sm, 1.5); color: var(--text-secondary); }
+.type-caption  { font-size: var(--type-sz-caption, 0.75rem);    font-weight: var(--type-wt-body, 400); line-height: var(--type-lh-caption, 1.4); color: var(--text-tertiary); }
+.type-overline { font-size: var(--type-sz-overline,0.6875rem);  font-weight: var(--type-wt-overline, 600); line-height: 1; letter-spacing: var(--type-ls-overline, 0.1em); text-transform: uppercase; color: var(--text-tertiary); }
+.type-mono     { font-family: var(--font-mono); font-size: var(--type-sz-mono, 0.8125rem); }
+
+/* ── Surface utilities ───────────────────────────────────────────── */
+
+/* Card — white panel on surface-1 page background.
+   Produces the three-tier depth model:
+     Page (surface-1) → Card (surface-0 + shadow) → Inputs (surface-0 + ring) */
+.surface-card {
+  background:    var(--surface-0);
+  border:        1px solid var(--zinc-200);
+  border-radius: var(--radius-lg);
+  box-shadow:    var(--shadow-xs);
+  padding:       var(--space-4) var(--space-5);
+}
+
+/* Inset panel — slightly tinted, used inside cards for sub-sections */
+.surface-panel {
+  background:    var(--surface-2);
+  border:        1px solid var(--zinc-100);
+  border-radius: var(--radius-md);
+  padding:       var(--space-3) var(--space-4);
+}
+
+/* Section divider — semantic horizontal rule replacement */
+.surface-divider {
+  border: none;
+  border-top: var(--border-subtle);
+  margin: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   8. MENU BAR  (vaadin-menu-bar)
+   ──────────────────────────────────────────────────────────────
+   Menu bar buttons must be visibly interactive at rest — a ghost
+   button on a light page background is indistinguishable from text.
+   Pattern: clean outlined pill (white bg, neutral ring, no elevation).
+     • Rest     → surface-0 white + zinc-200 ring  — clearly a button
+     • Hover    → zinc-100 tint, text → primary    — background only
+     • Expanded → brand-50 tint + brand ring        — "open" signal
+   ══════════════════════════════════════════════════════════════ */
+
+vaadin-menu-bar {
+  background: transparent;
+}
+
+/* ── Rest: outlined white pill — clearly interactive ── */
+vaadin-menu-bar-button {
+  --vaadin-button-background:   var(--surface-0);
+  --vaadin-button-border-color: var(--control-border-color);
+  --vaadin-button-border-width: 1px;
+  --vaadin-button-shadow:       0 0 0 1px var(--control-border-color);
+  --vaadin-button-text-color:   var(--text-secondary);
+  --vaadin-button-font-weight:  500;
+  box-shadow: 0 0 0 1px var(--control-border-color);
+}
+
+/* ── Hover: neutral tint only — border/ring unchanged ── */
+vaadin-menu-bar-button:not([disabled]):hover {
+  --vaadin-button-background: var(--zinc-100);
+  --vaadin-button-text-color: var(--text-primary);
+}
+
+/* ── Expanded (dropdown open): brand accent ── */
+vaadin-menu-bar-button[expanded] {
+  --vaadin-button-background:  color-mix(in srgb, var(--brand-500) 10%, var(--surface-0, #ffffff));
+  --vaadin-button-text-color:  var(--brand-700);
+  --vaadin-button-font-weight: 600;
+  --vaadin-button-shadow:      0 0 0 1px var(--brand-400);
+  box-shadow:                  0 0 0 1px var(--brand-400);
+}
+
+/* ============================================================
+   Global keyboard-focus baseline (WCAG 2.4.7 / 2.4.11)
+   :where() keeps specificity at 0 so any component's own focus
+   style still wins; this only fills the gaps where none exists.
+   ============================================================ */
+:where(a, button, summary, [tabindex], [role="button"], [role="tab"], [role="menuitem"],
+       [role="option"], [role="switch"], [role="checkbox"], [role="radio"]):focus-visible {
+  outline: 2px solid var(--focus-color, var(--brand-500));
+  outline-offset: 2px;
+}
+
+:where(vaadin-tab, vaadin-grid-sorter, vaadin-details-summary, vaadin-menu-bar-button,
+       vaadin-context-menu-item, vaadin-combo-box-item)[focus-ring] {
+  outline: 2px solid var(--focus-color, var(--brand-500));
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, [tabindex]):focus-visible { outline: 2px solid Highlight; }
+}
+
+/* Component tokens are declared at :root and resolve through light-dark() tokens, so one declaration serves both schemes. */
+
+/* Accent (violet) status palette: a 5th, non-semantic hue for chips/pills. --violet-text is AA on --violet-light in both schemes. */
+:root {
+  --violet-light: light-dark(#ede9fe, #2e1f5e);
+  --violet:       light-dark(#7c3aed, #a78bfa);
+  --violet-text:  light-dark(#5b21b6, #c4b5fd);
+  --violet-border: color-mix(in srgb, var(--violet) 35%, var(--surface-0));
+}
+
+/* Fills that must carry white text; --err-dark / --ok-dark are light tints in dark mode, so filled buttons use their own tokens. */
+:root {
+  --err-fill:       #b42318;
+  --err-fill-hover: #912018;
+  --ok-fill:        #047857;
+}
+
+/* Keyboard-focus colour: needs 3:1 against the surface (WCAG 1.4.11). */
+:root { --focus-color: var(--text-primary); }
+/* iOS Safari: size the shell to the visible viewport so the bottom bars are not hidden behind the browser toolbar. */
+vaadin-app-layout { height: 100%; }
+@supports (height: 100dvh) {
+  vaadin-app-layout { height: 100dvh; }
+}
+
+/* Invalid or focused fields keep a single border: drop Aura's extra focus outline and invalid ring. */
+:is(vaadin-text-field, vaadin-combo-box, vaadin-select, vaadin-date-picker, vaadin-number-field, vaadin-big-decimal-field, vaadin-text-area, vaadin-email-field, vaadin-password-field)::part(input-field) {
+  outline: none;
+  box-shadow: none !important;
+}
+
+html :is(vaadin-text-field, vaadin-combo-box, vaadin-select, vaadin-date-picker, vaadin-time-picker, vaadin-date-time-picker-date-picker, vaadin-date-time-picker-time-picker, vaadin-number-field, vaadin-integer-field, vaadin-big-decimal-field, vaadin-text-area, vaadin-email-field, vaadin-password-field, vaadin-search-field):not([disabled]):not([readonly]):not([invalid]):is([focused], [opened])::part(input-field) {
+  border-color: var(--vaadin-focus-ring-color);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--vaadin-focus-ring-color) !important;
+}
+
+:is(vaadin-text-field, vaadin-combo-box, vaadin-select, vaadin-date-picker, vaadin-number-field, vaadin-big-decimal-field, vaadin-text-area, vaadin-email-field, vaadin-password-field)[invalid] {
+  --vaadin-input-field-border-color: var(--vaadin-input-field-error-color, var(--err));
+}
+
+/* Drawer toggle inside the drawer follows the sidebar tokens: transparent, sidebar-coloured icon. */
+vaadin-app-layout > [slot='drawer'] vaadin-drawer-toggle,
+vaadin-app-layout > [slot='drawer'] .drawer-toggle {
+  --vaadin-button-background: transparent;
+  --vaadin-button-border-color: transparent;
+  --vaadin-button-text-color: var(--sidebar-fg, currentColor);
+  --vaadin-icon-color: var(--sidebar-fg, currentColor);
+  color: var(--sidebar-fg, currentColor);
+  box-shadow: none;
+}

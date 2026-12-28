@@ -15,15 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Function;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -36,17 +28,19 @@ import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.components.support.InputAdaptersContainer;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractLocalDateInputBuilder.DefaultCalendarLocalizationBuilder;
-import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.BlurNotifier.BlurEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.FocusNotifier.FocusEvent;
-import com.vaadin.flow.component.Key;
+import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValueContext;
 import com.vaadin.flow.data.converter.LocalDateToDateConverter;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * Base {@link DateInputConfigurator}.
@@ -57,8 +51,8 @@ import com.vaadin.flow.dom.Element;
  */
 public abstract class AbstractDateInputBuilder<C extends DateInputConfigurator<C>> implements DateInputConfigurator<C> {
 
-	private final List<ValueChangeListener<Date, ValueChangeEvent<Date>>> valueChangeListeners = new LinkedList<>();
-	private final List<ReadonlyChangeListener> readonlyChangeListeners = new LinkedList<>();
+	private final List<ValueChangeListener<Date, ValueChangeEvent<Date>>> valueChangeListeners = new ArrayList<>();
+	private final List<ReadonlyChangeListener> readonlyChangeListeners = new ArrayList<>();
 
 	private final InputAdaptersContainer<Date> adapters;
 
@@ -75,11 +69,12 @@ public abstract class AbstractDateInputBuilder<C extends DateInputConfigurator<C
 			List<ValueChangeListener<Date, ValueChangeEvent<Date>>> valueChangeListeners,
 			List<ReadonlyChangeListener> readonlyChangeListeners, InputAdaptersContainer<Date> adapters) {
 		super();
+
 		this.localDateInputBuilder = localDateInputBuilder;
 		this.timeZone = timeZone;
 		this.adapters = adapters;
-		valueChangeListeners.forEach(l -> this.valueChangeListeners.add(l));
-		readonlyChangeListeners.forEach(l -> this.readonlyChangeListeners.add(l));
+        this.valueChangeListeners.addAll(valueChangeListeners);
+        this.readonlyChangeListeners.addAll(readonlyChangeListeners);
 	}
 
 	/**
@@ -112,7 +107,8 @@ public abstract class AbstractDateInputBuilder<C extends DateInputConfigurator<C
 		if (date != null) {
 			final LocalDateToDateConverter converter = (timeZone != null) ? new LocalDateToDateConverter(timeZone)
 					: new LocalDateToDateConverter();
-			return converter.convertToPresentation(date, new ValueContext());
+            return converter.convertToPresentation(date,
+                    new ValueContext((Binder<?>) null, (Component) null, (HasValue<?, ?>) null));
 		}
 		return null;
 	}
@@ -540,6 +536,54 @@ public abstract class AbstractDateInputBuilder<C extends DateInputConfigurator<C
 		return getConfigurator();
 	}
 
+	@Override
+	public C tooltip(Localizable tooltip) {
+		localDateInputBuilder.tooltip(tooltip);
+		return getConfigurator();
+	}
+
+	@Override
+	public C tooltipText(String text) {
+		localDateInputBuilder.tooltipText(text);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(Localizable helperText) {
+		localDateInputBuilder.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(String helperText) {
+		localDateInputBuilder.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperComponent(Component component) {
+		localDateInputBuilder.helperComponent(component);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(String ariaLabel) {
+		localDateInputBuilder.ariaLabel(ariaLabel);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabelledBy(String ariaLabelledBy) {
+		localDateInputBuilder.ariaLabelledBy(ariaLabelledBy);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(Localizable ariaLabel) {
+		localDateInputBuilder.ariaLabel(ariaLabel);
+		return getConfigurator();
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * @see com.holonplatform.vaadin.flow.components.builders.BaseDateInputBuilder#localization()
@@ -559,7 +603,7 @@ public abstract class AbstractDateInputBuilder<C extends DateInputConfigurator<C
 	}
 
 	@Override
-	public <A> C withAdapter(Class<A> type, Function<Input<Date>, A> adapter) {
+	public <A> C withAdapter(Class<A> type, SerializableFunction<Input<Date>, A> adapter) {
 		adapters.setAdapter(type, adapter);
 		return getConfigurator();
 	}

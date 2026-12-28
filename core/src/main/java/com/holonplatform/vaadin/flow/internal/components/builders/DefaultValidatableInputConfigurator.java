@@ -15,10 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -27,6 +23,10 @@ import com.holonplatform.vaadin.flow.components.ValidatableInput;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
 import com.holonplatform.vaadin.flow.components.builders.ValidatableInputConfigurator;
 import com.holonplatform.vaadin.flow.internal.components.RequiredInputValidator;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Default {@link ValidatableInputConfigurator} implementation.
@@ -44,7 +44,7 @@ public class DefaultValidatableInputConfigurator<T>
 
 	private Localizable requiredMessage;
 
-	private final List<Validator<T>> validators = new LinkedList<>();
+	private final List<Validator<T>> validators = new ArrayList<>();
 
 	private ValidationStatusHandler<ValidatableInput<T>> validationStatusHandler;
 
@@ -148,11 +148,11 @@ public class DefaultValidatableInputConfigurator<T>
 	/**
 	 * Configure the validatable input.
 	 * @param <V> Input type
-	 * @param input The input to configure
+	 * @param input The input to create
 	 * @return The configured input
 	 */
 	public <V extends ValidatableInput<T>> V configure(V input) {
-		// configure
+		// create
 		validators.forEach(v -> input.addValidator(v));
 		if (validationStatusHandler != null) {
 			input.setValidationStatusHandler(validationStatusHandler);
@@ -163,7 +163,7 @@ public class DefaultValidatableInputConfigurator<T>
 		// check required
 		if (required) {
 			input.setRequired(true);
-			// add required validator
+			// content required validator
 			input.addValidator(getRequiredValidator().orElse(new RequiredInputValidator<>(input,
 					getRequiredMessage().orElse(RequiredInputValidator.DEFAULT_REQUIRED_ERROR))));
 		}

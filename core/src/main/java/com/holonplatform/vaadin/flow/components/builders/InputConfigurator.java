@@ -15,15 +15,17 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.function.Function;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeListener;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
+import com.vaadin.flow.signals.Signal;
+
 
 /**
- * Interface to configure an {@link Input}.
+ * Interface to create an {@link Input}.
  * 
  * @param <T> Value type
  * @param <E> Value change event type
@@ -45,6 +47,18 @@ public interface InputConfigurator<T, E extends ValueChangeEvent<T>, C extends I
 	C readOnly(boolean readOnly);
 
 	/**
+	 * Bind the input read-only state to given {@link Signal}.
+	 * @param readOnlySignal Read-only signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindReadOnly(Signal<? extends Boolean> readOnlySignal) {
+		SignalBindings.bind(this, readOnlySignal, value -> readOnly(value != null && value));
+		return (C) this;
+	}
+
+	/**
 	 * Set the input component as read-only. The user can not change the value of the input.
 	 * @return this
 	 */
@@ -54,14 +68,14 @@ public interface InputConfigurator<T, E extends ValueChangeEvent<T>, C extends I
 
 	/**
 	 * Add a {@link ReadonlyChangeListener} to be notified when the input read-only state changes.
-	 * @param listener The {@link ReadonlyChangeListener} to add (not null)
+	 * @param listener The {@link ReadonlyChangeListener} to content (not null)
 	 * @return this
 	 */
 	C withReadonlyChangeListener(ReadonlyChangeListener listener);
 
 	/**
 	 * Add a {@link ValueChangeListener} to be notified when the input value changes.
-	 * @param listener The {@link ValueChangeListener} to add (not null)
+	 * @param listener The {@link ValueChangeListener} to content (not null)
 	 * @return this
 	 */
 	C withValueChangeListener(ValueChangeListener<T, E> listener);
@@ -74,7 +88,7 @@ public interface InputConfigurator<T, E extends ValueChangeEvent<T>, C extends I
 	 * @param adapter The function to use to provide the object instance of given type
 	 * @return this
 	 */
-	<A> C withAdapter(Class<A> type, Function<Input<T>, A> adapter);
+	<A> C withAdapter(Class<A> type, SerializableFunction<Input<T>, A> adapter);
 
 	/**
 	 * Set the input as <em>required</em> or not. When the input is required the user must fill in a value.
@@ -90,6 +104,19 @@ public interface InputConfigurator<T, E extends ValueChangeEvent<T>, C extends I
 	 * @return this
 	 */
 	C required(boolean required);
+
+	/**
+	 * Bind the input required state to given {@link Signal}.
+	 * @param requiredSignal Required-state signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindRequired(Signal<? extends Boolean> requiredSignal) {
+		SignalBindings.bind(this, requiredSignal, value -> required(value != null && value));
+		return (C) this;
+	}
+
 
 	/**
 	 * Set the input as <em>required</em>, i.e. the user must fill in a value.
@@ -110,7 +137,7 @@ public interface InputConfigurator<T, E extends ValueChangeEvent<T>, C extends I
 	 * 
 	 * @param <T> Value type
 	 */
-	public interface BaseInputConfigurator<T>
+	interface BaseInputConfigurator<T>
 			extends InputConfigurator<T, ValueChangeEvent<T>, BaseInputConfigurator<T>> {
 
 	}

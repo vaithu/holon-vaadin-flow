@@ -1,0 +1,98 @@
+/*
+ * action-menu-lit-renderer.css
+ *
+ * Styles for the row action dropdown produced by LitRendererBuilder.actionMenu().
+ *
+ * ── HTML structure produced ───────────────────────────────────────────────
+ *
+ *   <div class="holon-action-menu">
+ *     <button class="holon-action-menu__trigger" aria-label="More actions" popovertarget="holon-am-1-3"
+ *             style="--holon-action-menu-anchor: --holon-am-1-3">
+ *       <vaadin-icon src="assets/lucide/ellipsis-vertical.svg"></vaadin-icon>
+ *     </button>
+ *     <div class="holon-action-menu__panel" popover id="holon-am-1-3"
+ *          style="--holon-action-menu-anchor: --holon-am-1-3">
+ *       <vaadin-button theme="tertiary">...</vaadin-button>
+ *       <vaadin-button theme="tertiary error">...</vaadin-button>
+ *     </div>
+ *   </div>
+ *
+ * Used with: LitRendererBuilder.actionMenu()
+ *
+ * The panel is a popover: the browser draws it in the top layer, so no ancestor (a grid cell, a card, a scroller) can
+ * clip it, and it is placed beside the trigger with CSS anchor positioning, so no script runs. Opening one menu closes
+ * another; a click outside or Escape closes it. In a browser without anchor positioning the panel is centred in the
+ * window, which still works.
+ */
+
+.holon-action-menu {
+    position: relative;
+    display: inline-block;
+}
+
+/* Trigger button (⋮) */
+.holon-action-menu > .holon-action-menu__trigger {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-secondary-text-color, #6b7280);
+    anchor-name: var(--holon-action-menu-anchor);
+}
+
+.holon-action-menu > .holon-action-menu__trigger:hover {
+    background: var(--app-contrast-10pct, rgba(0, 0, 0, .06));
+}
+
+/* Dropdown panel: a popover, shown as a column of buttons while it is open */
+.holon-action-menu__panel {
+    min-width: 160px;
+    margin: 0;
+    padding: 4px;
+    overflow: visible;
+    background: var(--app-base-color, #fff);
+    border: 1px solid var(--app-contrast-10pct, #e5e5e5);
+    border-radius: var(--app-border-radius-m, 6px);
+    box-shadow: var(--app-box-shadow-m, 0 4px 12px rgba(0, 0, 0, .15));
+    position-anchor: var(--holon-action-menu-anchor);
+}
+
+.holon-action-menu__panel:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Below the trigger with the right edges aligned; above it when there is no room below. */
+@supports (position-area: bottom span-left) {
+    .holon-action-menu__panel {
+        inset: auto;
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block;
+        margin-block: 4px;
+    }
+}
+
+.holon-action-menu__panel vaadin-button {
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0;
+}
+
+/* Highlight the entry under the pointer or reached by keyboard. The tertiary theme draws no hover fill of its own in
+   a popover, so set it here; currentColor keeps the tint right for a destructive (error) entry. */
+.holon-action-menu__panel vaadin-button:hover,
+.holon-action-menu__panel vaadin-button:focus-visible {
+    --vaadin-button-background: color-mix(in srgb, currentColor 10%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.holon-action-menu__panel vaadin-button:active {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+}

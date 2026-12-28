@@ -15,26 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.navigator.internal;
 
-import java.security.AccessController;
-import java.security.PrivilegedAction;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
-import java.time.OffsetTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.ServiceLoader;
-import java.util.stream.Collectors;
-
 import com.holonplatform.core.internal.Logger;
 import com.holonplatform.core.internal.utils.ConversionUtils;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -43,6 +23,11 @@ import com.holonplatform.vaadin.flow.internal.VaadinLogger;
 import com.holonplatform.vaadin.flow.navigator.NavigationParameterMapper;
 import com.holonplatform.vaadin.flow.navigator.NavigationParameterTypeMapper;
 import com.holonplatform.vaadin.flow.navigator.exceptions.InvalidNavigationParameterException;
+
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Default {@link NavigationParameterMapper} implementation.
@@ -63,6 +48,7 @@ public enum DefaultNavigationParameterMapper implements NavigationParameterMappe
 	private static final DateTimeFormatter LOCAL_TIME_FORMATTER = DateTimeFormatter.ISO_LOCAL_TIME;
 	private static final DateTimeFormatter OFFSET_DATETIME_FORMATTER = DateTimeFormatter.ISO_DATE_TIME;
 	private static final DateTimeFormatter OFFSET_TIME_FORMATTER = DateTimeFormatter.ISO_TIME;
+	private static final DateTimeFormatter ZONED_DATETIME_FORMATTER = DateTimeFormatter.ISO_ZONED_DATE_TIME;
 
 	private static final ZoneId DEFAULT_ZONE_ID = ZoneId.systemDefault();
 
@@ -75,13 +61,7 @@ public enum DefaultNavigationParameterMapper implements NavigationParameterMappe
 		LOGGER.debug(() -> "Load NavigationParameterTypeMappers using ServiceLoader with service name: "
 				+ NavigationParameterTypeMapper.class.getName());
 		@SuppressWarnings("rawtypes")
-		Iterable<NavigationParameterTypeMapper> mappers = AccessController
-				.doPrivileged(new PrivilegedAction<Iterable<NavigationParameterTypeMapper>>() {
-					@Override
-					public Iterable<NavigationParameterTypeMapper> run() {
-						return ServiceLoader.load(NavigationParameterTypeMapper.class);
-					}
-				});
+		Iterable<NavigationParameterTypeMapper> mappers = ServiceLoader.load(NavigationParameterTypeMapper.class);
 		mappers.forEach(mapper -> {
 			final Class<?> type = mapper.getParameterType();
 			if (type == null) {
@@ -124,6 +104,24 @@ public enum DefaultNavigationParameterMapper implements NavigationParameterMappe
 					.map(v -> deserializeParameterValue(type, v)).collect(Collectors.toList());
 		}
 		return Collections.emptyList();
+	}
+
+	/**
+	 * Checks whether the given parameter value type is supported, either by the default serialization strategy or by a
+	 * registered {@link NavigationParameterTypeMapper}.
+	 * @param type The parameter value type
+	 * @return <code>true</code> if the type is supported
+	 * @since 12.0.1
+	 */
+	public static boolean isSupportedType(Class<?> type) {
+		if (type == null) {
+			return false;
+		}
+		return getTypeMapper(type).isPresent() || TypeUtils.isString(type) || TypeUtils.isNumber(type)
+				|| TypeUtils.isBoolean(type) || TypeUtils.isEnum(type) || TypeUtils.isDate(type)
+				|| TypeUtils.isLocalTemporal(type) || OffsetDateTime.class.isAssignableFrom(type)
+				|| OffsetTime.class.isAssignableFrom(type) || ZonedDateTime.class.isAssignableFrom(type)
+				|| Instant.class.isAssignableFrom(type) || UUID.class.isAssignableFrom(type);
 	}
 
 	/**
@@ -184,6 +182,12 @@ public enum DefaultNavigationParameterMapper implements NavigationParameterMappe
 		if (OffsetTime.class.isAssignableFrom(value.getClass())) {
 			return OFFSET_TIME_FORMATTER.format((OffsetTime) value);
 		}
+		if (ZonedDateTime.class.isAssignableFrom(value.getClass())) {
+			return ZONED_DATETIME_FORMATTER.format((ZonedDateTime) value);
+		}
+		if (Instant.class.isAssignableFrom(value.getClass())) {
+			return DateTimeFormatter.ISO_INSTANT.format((Instant) value);
+		}
 		if (Date.class.isAssignableFrom(value.getClass())) {
 			return LOCAL_DATETIME_FORMATTER
 					.format(Instant.ofEpochMilli(((Date) value).getTime()).atZone(DEFAULT_ZONE_ID).toLocalDateTime());
@@ -242,6 +246,15 @@ public enum DefaultNavigationParameterMapper implements NavigationParameterMappe
 			}
 			if (OffsetTime.class.isAssignableFrom(type)) {
 				return (T) OffsetTime.parse(value, OFFSET_TIME_FORMATTER);
+			}
+			if (ZonedDateTime.class.isAssignableFrom(type)) {
+				return (T) ZonedDateTime.parse(value, ZONED_DATETIME_FORMATTER);
+			}
+			if (Instant.class.isAssignableFrom(type)) {
+				return (T) Instant.parse(value);
+			}
+			if (UUID.class.isAssignableFrom(type)) {
+				return (T) UUID.fromString(value);
 			}
 			if (Date.class.isAssignableFrom(type)) {
 				if (value.contains("T")) {

@@ -16,10 +16,11 @@
 package com.holonplatform.vaadin.flow.components.builders;
 
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.textfield.HasPrefixAndSuffix;
+
 
 /**
- * Configurator for {@link HasPrefixAndSuffix} type components.
+ * Configurator for {@link com.vaadin.flow.component.shared.HasPrefix} and
+ * {@link com.vaadin.flow.component.shared.HasSuffix} type components.
  * 
  * @param <C> Concrete configurator type
  * 

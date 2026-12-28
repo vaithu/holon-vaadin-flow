@@ -29,7 +29,7 @@ public interface HasElementConfigurator<C extends HasElementConfigurator<C>> {
 
 	/**
 	 * Adds a theme name to this component.
-	 * @param themeName the theme name to add, not <code>null</code>
+	 * @param themeName the theme name to content, not <code>null</code>
 	 * @return this
 	 */
 	C withThemeName(String themeName);
@@ -40,13 +40,13 @@ public interface HasElementConfigurator<C extends HasElementConfigurator<C>> {
 	 * Event listeners are triggered in the order they are registered.
 	 * </p>
 	 * @param eventType the type of event to listen to, not <code>null</code>
-	 * @param listener the listener to add, not <code>null</code>
+	 * @param listener the listener to content, not <code>null</code>
 	 * @return this
 	 */
 	C withEventListener(String eventType, DomEventListener listener);
 
 	/**
-	 * Adds an event listener for the given event type and configure a filter.
+	 * Adds an event listener for the given event type and create a filter.
 	 * <p>
 	 * A filter is JavaScript expression that is used for filtering events to this listener. When an event is fired in
 	 * the browser, the expression is evaluated and an event is sent to the server only if the expression value is
@@ -58,7 +58,7 @@ public interface HasElementConfigurator<C extends HasElementConfigurator<C>> {
 	 * Event listeners are triggered in the order they are registered.
 	 * </p>
 	 * @param eventType the type of event to listen to, not <code>null</code>
-	 * @param listener the listener to add, not <code>null</code>
+	 * @param listener the listener to content, not <code>null</code>
 	 * @param filter the JavaScript filter expression
 	 * @return this
 	 */

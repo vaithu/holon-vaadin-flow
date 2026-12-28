@@ -15,13 +15,14 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.function.Consumer;
-
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.components.HasLabel;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultHasLabelConfigurator;
 import com.vaadin.flow.component.HasElement;
+import com.vaadin.flow.signals.Signal;
+
+import java.util.function.Consumer;
 
 /**
  * Configurator for {@link HasLabel} type components.
@@ -35,7 +36,7 @@ public interface HasLabelConfigurator<C extends HasLabelConfigurator<C>> {
 	/**
 	 * Sets the label text using a {@link Localizable} message.
 	 * <p>
-	 * The text value is interpred as <em>plain text</em> and the HTML markup is not supported.
+	 * The text value is interpret as <em>plain text</em> and the HTML markup is not supported.
 	 * </p>
 	 * <p>
 	 * A <code>null</code> value is interpreted as an empty text.
@@ -45,6 +46,18 @@ public interface HasLabelConfigurator<C extends HasLabelConfigurator<C>> {
 	 * @see LocalizationProvider
 	 */
 	C label(Localizable label);
+
+	/**
+	 * Bind the component label to given {@link Signal}.
+	 * @param labelSignal Label signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindLabel(Signal<? extends Localizable> labelSignal) {
+		SignalBindings.bind(this, labelSignal, this::label);
+		return (C) this;
+	}
 
 	/**
 	 * Sets the label text, replacing any previous content.
@@ -80,7 +93,7 @@ public interface HasLabelConfigurator<C extends HasLabelConfigurator<C>> {
 	/**
 	 * Base {@link HasLabelConfigurator}.
 	 */
-	public interface BaseHasLabelConfigurator extends HasLabelConfigurator<BaseHasLabelConfigurator> {
+	interface BaseHasLabelConfigurator extends HasLabelConfigurator<BaseHasLabelConfigurator> {
 
 	}
 
@@ -88,7 +101,7 @@ public interface HasLabelConfigurator<C extends HasLabelConfigurator<C>> {
 	 * Create a new {@link BaseHasLabelConfigurator}.
 	 * @param <C> Component type
 	 * @param setLabelOperation Operation to use to set the component label (not null)
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @return A new {@link BaseHasLabelConfigurator}
 	 */
 	static <C extends HasElement> BaseHasLabelConfigurator create(C component, Consumer<String> setLabelOperation) {
@@ -99,7 +112,7 @@ public interface HasLabelConfigurator<C extends HasLabelConfigurator<C>> {
 	 * Create a new {@link BaseHasLabelConfigurator}.
 	 * @param <C> Component type
 	 * @param setLabelOperation Operation to use to set the component label (not null)
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @param deferrableLocalization Optional {@link HasDeferrableLocalization} reference
 	 * @return A new {@link BaseHasLabelConfigurator}
 	 */

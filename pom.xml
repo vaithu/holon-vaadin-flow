@@ -2,14 +2,14 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>com.holon-platform</groupId>
+		<groupId>com.iyensoft</groupId>
 		<artifactId>parent</artifactId>
-		<version>1.1.6</version>
+		<version>2.1.0</version>
 	</parent>
 
 	<groupId>com.holon-platform.vaadin</groupId>
 	<artifactId>holon-vaadin-flow-root</artifactId>
-	<version>5.5.4-SNAPSHOT</version>
+	<version>12.0.1-SNAPSHOT</version>
 
 	<packaging>pom</packaging>
 
@@ -41,47 +41,304 @@
 	</developers>
 
 	<issueManagement>
-		<url>https://github.com/holon-platform/holon-vaadin-flow/issues</url>
+		<url>https://github.com/vaithu/holon-vaadin-flow/issues</url>
 		<system>GitHub Issues</system>
 	</issueManagement>
 
 	<scm>
-		<connection>scm:git:https://github.com/holon-platform/holon-vaadin-flow.git</connection>
-		<url>https://github.com/holon-platform/holon-vaadin-flow</url>
-		<developerConnection>scm:git:https://github.com/holon-platform/holon-vaadin-flow.git</developerConnection>
+		<connection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</connection>
+		<url>https://github.com/vaithu/holon-vaadin-flow</url>
+		<developerConnection>scm:git:https://github.com/vaithu/holon-vaadin-flow.git</developerConnection>
 		<tag>HEAD</tag>
 	</scm>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
+		<java.version>25</java.version>
+		<maven.compiler.release>25</maven.compiler.release>
+		<maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+
 		<!-- Holon core -->
-		<holon.core.version>5.5.1-SNAPSHOT</holon.core.version>
+		<holon.core.version>12.0.0</holon.core.version>
 
 		<!-- Vaadin -->
-		<vaadin.version>24.2.1</vaadin.version>
-		<vaadin.spring.version>24.2.1</vaadin.spring.version>
-		<vaadin.flow.version>24.2.1</vaadin.flow.version>
+		<vaadin.version>25.3.7</vaadin.version>
+		<spring-boot.version>4.1.1</spring-boot.version>
+		<!-- Flowable 8.0.0 targets Spring Boot 4 / Java 25 (verified against its published POMs) -->
+		<flowable.version>8.0.0</flowable.version>
+		<!-- Required only so the HotswapAgent dev loop's MyBatisPlus plugin, which patches MyBatis'
+		     XMLConfigBuilder to reference com.baomidou.mybatisplus.core.MybatisConfiguration
+		     unconditionally, finds that class on the classpath. See iyen-bpmn-flowable/pom.xml. -->
+		<mybatis-plus.version>3.5.9</mybatis-plus.version>
+		<!-- junit: the ONLY deliberate override of a Spring-Boot-managed version. Spring Framework 7's
+		     SpringExtension requires the JUnit 6.1 API (ExtensionContext.Store#computeIfAbsent), while
+		     Spring Boot 4.1.1 manages JUnit 6.0.3, which fails at runtime with NoSuchMethodError.
+		     6.1.3 is also the version shipped by Vaadin 25.3.x and pinned by the com.iyensoft:parent
+		     pom, which manages junit-jupiter-api/engine at the same version. -->
+		<junit.jupiter.version>6.1.3</junit.jupiter.version>
 
-		<!-- Servlet API -->
-		<servlet.version>6.0.0</servlet.version>
+		<holon.jdbc.datastore.version>12.0.0</holon.jdbc.datastore.version>
+		<holon.jpa.datastore.version>12.0.0</holon.jpa.datastore.version>
 
-		<!-- Test JDBC Datastore -->
-		<holon.jdbc.datastore.version>5.5.1-SNAPSHOT</holon.jdbc.datastore.version>
-		<!-- Mockito (test) -->
-		<mockito.version>5.7.0</mockito.version>
+		<!-- line-awesome (latest; built against Vaadin 24.2.0 but used as pure CSS/font static assets  no Java API coupling) -->
+		<line-awesome.version>2.1.0</line-awesome.version>
+
+		<jetbrains.annotations.version>26.0.2</jetbrains.annotations.version>
+		<!-- guava: not managed by the Spring Boot or Vaadin BOMs; aligned with the version Vaadin
+		     25.3.x builds against. Everything else that Spring Boot manages (Mockito, AssertJ,
+		     Lombok, Logback, SnakeYAML, commons-lang3, H2, HikariCP, jakarta.servlet-api) is left to
+		     the spring-boot-dependencies BOM import below — do not pin it here. -->
+		<guava.version>33.7.1-jre</guava.version>
+
+        <!-- Code quality plugin versions -->
+        <spotbugs-maven-plugin.version>4.10.3.0</spotbugs-maven-plugin.version>
+        <findsecbugs.version>1.13.0</findsecbugs.version>
+        <maven-pmd-plugin.version>3.26.0</maven-pmd-plugin.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 
 	</properties>
 
+	<dependencyManagement>
+		<dependencies>
+			<!-- JUnit — imported before spring-boot-dependencies so every JUnit artifact (jupiter and
+			     platform) resolves to 6.1.3; mixing versions fails with IllegalAccessError. -->
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit.jupiter.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- Spring Boot dependency versions — also manages Mockito,
+			     AssertJ, Lombok, Logback, SnakeYAML, commons-lang3, H2, HikariCP and
+			     jakarta.servlet-api. None of those are pinned in this project. -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- Vaadin dependency versions -->
+			<dependency>
+				<groupId>com.vaadin</groupId>
+				<artifactId>vaadin-bom</artifactId>
+				<version>${vaadin.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- Holon modules -->
+			<dependency>
+				<groupId>com.holon-platform.core</groupId>
+				<artifactId>holon-core</artifactId>
+				<version>${holon.core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.core</groupId>
+				<artifactId>holon-auth</artifactId>
+				<version>${holon.core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.core</groupId>
+				<artifactId>holon-spring</artifactId>
+				<version>${holon.core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.core</groupId>
+				<artifactId>holon-spring-boot</artifactId>
+				<version>${holon.core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.core</groupId>
+				<artifactId>holon-starter</artifactId>
+				<version>${holon.core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.jdbc</groupId>
+				<artifactId>holon-datastore-jdbc</artifactId>
+				<version>${holon.jdbc.datastore.version}</version>
+			</dependency>
+
+			<!-- This project modules -->
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.vaadin</groupId>
+				<artifactId>iyen-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.vaadin</groupId>
+				<artifactId>iyen-bpmn</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.iyensoft.vaadin</groupId>
+				<artifactId>iyen-bpmn-flowable</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-navigator</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-chat</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-ai-assistant</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-spring</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-spring-boot</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-chartjs</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-quill</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-vaadin-flow-calendar</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.holon-platform.vaadin</groupId>
+				<artifactId>holon-starter-vaadin-flow</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<!-- Explicit versions not provided by the Spring Boot or Vaadin BOMs -->
+			<dependency>
+				<groupId>org.jetbrains</groupId>
+				<artifactId>annotations</artifactId>
+				<version>${jetbrains.annotations.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.google.guava</groupId>
+				<artifactId>guava</artifactId>
+				<version>${guava.version}</version>
+			</dependency>
+
+			<!-- P6Spy — SQL logging proxy, raw library (Spring Boot 4 compatible) -->
+			<dependency>
+				<groupId>p6spy</groupId>
+				<artifactId>p6spy</artifactId>
+				<version>3.9.1</version>
+			</dependency>
+
+			<!-- P6Spy DataSource decorator auto-configuration. holon-core declares this as an
+			     optional dependency, so applications that want SQL logging must opt in. -->
+			<dependency>
+				<groupId>com.github.gavlyukovskiy</groupId>
+				<artifactId>p6spy-spring-boot-starter</artifactId>
+				<version>2.0.1</version>
+			</dependency>
+
+			<!-- Line Awesome icon font  static CSS/font assets only, no Java API coupling -->
+			<dependency>
+				<groupId>org.parttio</groupId>
+				<artifactId>line-awesome</artifactId>
+				<version>${line-awesome.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>${maven-compiler-plugin.version}</version>
+					<configuration>
+						<release>${maven.compiler.release}</release>
+						<parameters>true</parameters>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<version>${spring-boot.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>com.vaadin</groupId>
+					<artifactId>vaadin-maven-plugin</artifactId>
+					<version>${vaadin.version}</version>
+				</plugin>
+                <!-- ===== SpotBugs + FindSecBugs ===== -->
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>${spotbugs-maven-plugin.version}</version>
+                    <configuration>
+                        <effort>Max</effort>
+                        <threshold>Low</threshold>
+                        <failOnError>true</failOnError>
+                        <plugins>
+                            <plugin>
+                                <groupId>com.h3xstream.findsecbugs</groupId>
+                                <artifactId>findsecbugs-plugin</artifactId>
+                                <version>${findsecbugs.version}</version>
+                            </plugin>
+                        </plugins>
+                    </configuration>
+                </plugin>
+			</plugins>
+		</pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-release-plugin</artifactId>
+				<version>3.1.1</version>
+				<configuration>
+					<autoVersionSubmodules>true</autoVersionSubmodules>
+					<tagNameFormat>v@{project.version}</tagNameFormat>
+					<releaseProfiles>release</releaseProfiles>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
 	<modules>
 		<module>core</module>
+		<module>iyen-core</module>
+		<module>iyen-bpmn</module>
+		<module>iyen-bpmn-flowable</module>
+		<module>chartjs</module>
+		<module>quill</module>
+		<module>calendar</module>
 		<module>navigator</module>
 		<module>spring</module>
 		<module>spring-boot</module>
 		<module>starter</module>
-		<module>starter-undertow</module>
+		<module>chat</module>
+		<module>ai-assistant</module>
 		<module>bom</module>
 		<module>documentation</module>
+		<module>demo</module>
 	</modules>
 
 	<dependencies>
@@ -96,52 +353,14 @@
 			<artifactId>junit-jupiter-engine</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 	</dependencies>
 
-	<build>
-		<plugins>
-			<!-- Aggregate javadocs -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-javadoc-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>aggregate-javadocs</id>
-						<phase>package</phase>
-						<inherited>false</inherited>
-						<goals>
-							<goal>aggregate-no-fork</goal>
-						</goals>
-						<configuration>
-							<show>public</show>
-							<excludePackageNames>*.internal.*;*.examples.*</excludePackageNames>
-							<quiet>true</quiet>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<!--&lt;!&ndash; Assembly apidocs &ndash;&gt;
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>apidocs-assembly</id>
-						<phase>package</phase>
-						<inherited>false</inherited>
-						<configuration>
-							<appendAssemblyId>true</appendAssemblyId>
-							<descriptorRefs>
-								<descriptorRef>apidocs</descriptorRef>
-							</descriptorRefs>
-						</configuration>
-						<goals>
-							<goal>single</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>-->
-		</plugins>
-	</build>
+	<profiles>
+		<profile>
+			<id>release</id>
+		</profile>
+	</profiles>
+
 
 </project>

@@ -1,0 +1,341 @@
+.material-header {
+    --material-header-container: var(--app-base-color, #ffffff);
+    --material-header-on-container: var(--app-header-text-color, #1d1b20);
+    --material-header-on-container-variant: var(--app-secondary-text-color, #49454f);
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    column-gap: 1rem;
+    width: 100%;
+    min-height: 4rem;
+    padding: 14px 16px 10px;
+    box-sizing: border-box;
+    color: var(--material-header-on-container);
+    background: var(--material-header-container);
+    border-block-end: 1px solid var(--app-contrast-10pct, #e4e4e7);
+    /* Inside a flex column (e.g. the entity list) the header must keep the height its
+       own rows need; shrinking it lets the subtitle and trailing button spill out. */
+    flex-shrink: 0;
+}
+
+.material-header__breadcrumb {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding-block-end: 0.25rem;
+}
+
+.material-header__breadcrumb-content {
+    display: block;
+    overflow: hidden;
+    color: var(--material-header-on-container-variant);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.material-header--medium { min-height: 6rem; }
+.material-header--large { min-height: 8rem; }
+
+.material-header__leading,
+.material-header__trailing {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.material-header__media {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.material-header__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.material-header__headline-slot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--app-space-m);
+}
+
+.material-header__headline-slot,
+.material-header__body {
+    min-width: 0;
+}
+
+.material-header__body {
+    display: grid;
+    gap: 0.25rem;
+}
+
+/* Spacing the removed empty details/tags grid items used to add. */
+.material-header__body--gap-1 { padding-bottom: 0.25rem; }
+.material-header__body--gap-2 { padding-bottom: 0.5rem; }
+
+.material-header__headline {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.material-header__headline {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 2rem;
+}
+
+.material-header--medium .material-header__headline { font-size: 2rem; line-height: 2.5rem; }
+.material-header--large .material-header__headline { font-size: 2.5rem; line-height: 3rem; }
+
+.material-header__subtitle {
+    color: var(--material-header-on-container-variant);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.material-header__details,
+.material-header__tags {
+    min-width: 0;
+}
+
+.material-header__details,
+.material-header__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+
+.material-header__details,
+.material-header__tags {
+    color: var(--material-header-on-container-variant);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+.material-header__trailing {
+    align-self: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.material-header--sticky {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header, 20);
+    isolation: isolate;
+    background-color: var(--surface-0, var(--app-base-color, #ffffff));
+}
+
+@media (max-width: 639px) {
+    /* Switch the 3-column grid to a wrapping flex row so the leading badge and
+       the content (headline + subtitle) sit side-by-side on the same line —
+       exactly like desktop — instead of each slot stacking on its own
+       full-width row. Only the breadcrumb and the trailing slot (e.g. the
+       "STEP N OF M" counter) are forced onto their own full-width line via
+       flex-basis: 100%, which triggers a wrap regardless of remaining space. */
+    .material-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: 0.375rem;
+        column-gap: 0.75rem;
+        padding-inline: 0.75rem;
+        /* Anchor for the overflow trigger pinned to the top-right corner below. */
+        position: relative;
+    }
+    .material-header--medium, .material-header--large { min-height: auto; }
+    .material-header__breadcrumb {
+        flex: 1 1 100%;
+    }
+    .material-header__leading {
+        flex: 0 0 auto;
+    }
+    .material-header__content {
+        flex: 1 1 0%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        /* Reserve room on the right so the title/badge never slides under the
+           absolutely-positioned overflow trigger below. */
+        padding-inline-end: 2.75rem;
+    }
+    .material-header__trailing {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+    /* When the trailing slot holds the collapsed-actions overflow trigger (the
+       common mobile case — see AbstractEntityCreationFormConfigurator#buildOverflowMenu),
+       take it out of flex flow entirely and pin it like a real app-bar action icon
+       instead of letting it stretch into its own ugly full-width row. */
+    .material-header__trailing:has(.hdr-overflow-menu),
+    .material-header__trailing:has(.material-header__overflow):not(:has(> :is(vaadin-button, button):not(.material-header__overflow))) {
+        position: absolute;
+        top: 10px;
+        right: 8px;
+        flex-basis: auto;
+        justify-content: initial;
+        align-self: initial;
+        width: auto;
+    }
+}
+
+/* ── Header overflow trigger ────────────────────────────────────────────────
+ * Single-button vaadin-menu-bar built by
+ * AbstractEntityCreationFormConfigurator#buildOverflowMenu to collapse header
+ * actions behind a vertical-ellipsis icon on narrow screens. It carries the
+ * "hdr-overflow" theme name, which Vaadin propagates onto its internal
+ * vaadin-menu-bar-button — giving a stable, collision-free styling hook so it
+ * reads as a proper Material-style circular icon button instead of a bare,
+ * unstyled menu bar.
+ */
+vaadin-menu-bar-button[theme~="hdr-overflow"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    color: var(--material-header-on-container-variant, var(--app-secondary-text-color));
+    background: transparent;
+    outline: none;
+    transition: background-color 0.15s ease;
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"]:hover {
+    background: var(--app-contrast-5pct, rgba(0, 0, 0, 0.06));
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"][expanded],
+vaadin-menu-bar-button[theme~="hdr-overflow"]:active {
+    background: var(--app-contrast-10pct, rgba(0, 0, 0, 0.1));
+}
+
+/* Focus ring — [focus-ring] is the host attribute Vaadin sets during keyboard
+   navigation (its keyboard-only equivalent of :focus-visible). !important is
+   required to beat the internal shadow-DOM theme's own default box-shadow,
+   which is what rendered as the odd halo/circle around this round button. */
+vaadin-menu-bar-button[theme~="hdr-overflow"][focus-ring] {
+    outline: none !important;
+    background: var(--app-contrast-10pct, rgba(0, 0, 0, 0.1));
+    box-shadow:
+        0 0 0 2px var(--app-base-color, #ffffff),
+        0 0 0 4px var(--app-primary-color, #1676f3) !important;
+}
+
+vaadin-menu-bar-button[theme~="hdr-overflow"] > vaadin-menu-bar-item > vaadin-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* Vaadin's own built-in overflow fallback button (shown only if the single
+   ellipsis item somehow doesn't fit) should stay visually consistent too. */
+vaadin-menu-bar-button[theme~="hdr-overflow"][slot="overflow"] {
+    border-radius: 50%;
+}
+
+.material-header__details > *,
+.material-header__tags > * {
+    max-width: 100%;
+}
+
+/* ── Mockup typography (customer-list mockup): mono breadcrumb, 22px semibold title ── */
+.material-header {
+    padding: 18px 28px 14px;
+    border-block-end: 1px solid var(--zinc-200, #e4e9f0);
+    --material-header-on-container: var(--text-primary, #0f1b2d);
+    --material-header-on-container-variant: var(--text-secondary, #5b6878);
+}
+
+.material-header__breadcrumb { padding-block-end: 6px; }
+
+.material-header__breadcrumb-content,
+.material-header__breadcrumb-content vaadin-breadcrumbs-item {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--text-tertiary, #8a96a6);
+}
+
+.material-header__breadcrumb-content vaadin-breadcrumbs-item[current] {
+    color: var(--brand-text);
+    font-weight: 600;
+}
+
+.material-header__headline-slot > :is(h1, h2, h3, h4, .material-header__headline) {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.material-header__subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary, #5b6878);
+}
+
+/* ── Material 3 compact app bar: overflow icon button + headline ─────────────
+ * 24dp icon in a 48dp circular target, on-surface-variant colour, 4dp edge inset;
+ * headline-small (24sp / 32sp, regular weight). */
+.material-header__overflow {
+    width: 3rem;
+    height: 3rem;
+    min-width: 3rem;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--material-header-on-container-variant);
+    background: transparent;
+    --vaadin-icon-size: 1.5rem;
+}
+
+.material-header__overflow vaadin-icon,
+.material-header__overflow::part(prefix) {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.material-header__overflow-icon {
+    width: var(--app-icon-size-header, 1.125rem);
+    height: var(--app-icon-size-header, 1.125rem);
+    margin-inline-end: var(--app-space-s, 0.5rem);
+}
+
+.material-header__overflow:hover {
+    background: color-mix(in srgb, var(--material-header-on-container-variant) 8%, transparent);
+}
+
+.material-header__overflow:active,
+.material-header__overflow[focus-ring] {
+    background: color-mix(in srgb, var(--material-header-on-container-variant) 12%, transparent);
+}
+
+@media (max-width: 639px) {
+    .material-header__trailing:has(.material-header__overflow):not(:has(> :is(vaadin-button, button):not(.material-header__overflow))) {
+        top: 4px;
+        right: 4px;
+    }
+    .material-header__content {
+        padding-inline-end: 3.25rem;
+    }
+    .material-header__headline-slot > :is(h1, h2, h3, h4, .material-header__headline) {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.75rem;
+    }
+    .material-header__subtitle {
+        font-family: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.125rem;
+    }
+}

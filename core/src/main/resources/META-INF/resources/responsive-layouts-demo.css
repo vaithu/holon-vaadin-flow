@@ -1,0 +1,33 @@
+/* Styles for ResponsiveLayoutsDemoView / ResponsiveLayoutsPreviewView — rl-* classes only. */
+
+.rl-preview { padding: var(--space-m); box-sizing: border-box; }
+
+.rl-frame-label { font-size: var(--font-size-xs); color: var(--text-secondary); }
+.rl-frame { border: var(--border-default); border-radius: var(--radius-md); background: var(--surface-0); }
+
+.rl-panel, .rl-product, .rl-tile {
+  background: var(--surface-1);
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-m);
+  box-sizing: border-box;
+}
+.rl-panel h4 { margin: 0 0 var(--space-s); color: var(--text-primary); }
+.rl-panel p { margin: 0; color: var(--text-secondary); }
+.rl-product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  min-height: 120px;
+  color: var(--text-secondary);
+}
+.rl-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  font-weight: 600;
+  color: var(--text-primary);
+}

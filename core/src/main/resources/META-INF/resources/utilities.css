@@ -1,0 +1,922 @@
+/*
+ * utilities.css
+ *
+ * Application-owned CSS utility classes replacing the theme utilities.
+ * These classes are used by Font.java, Color.java and the internal
+ * Background enum so that NO Java file ever references utility tokens.
+ *
+ * All values are expressed with plain CSS — no the theme custom properties.
+ *
+ * Sections:
+ *   1. Font size
+ *   2. Font weight
+ *   3. Line height
+ *   4. Background color
+ *   5. Text color
+ *   6. Border color (for outlined buttons)
+ */
+
+/* =====================================================================
+ * 1. Font size
+ * ===================================================================== */
+
+.font-size-xxsmall  { font-size: 0.625rem; }
+.font-size-xsmall   { font-size: 0.75rem;  }
+.font-size-small    { font-size: 0.875rem; }
+.font-size-medium   { font-size: 1rem;     }
+.font-size-large    { font-size: 1.125rem; }
+.font-size-xlarge   { font-size: 1.25rem;  }
+.font-size-xxlarge  { font-size: 1.5rem;   }
+.font-size-xxxlarge { font-size: 1.875rem; }
+
+/* =====================================================================
+ * 2. Font weight
+ * ===================================================================== */
+
+.font-weight-thin       { font-weight: 100; }
+.font-weight-extralight { font-weight: 200; }
+.font-weight-light      { font-weight: 300; }
+.font-weight-normal     { font-weight: 400; }
+.font-weight-medium     { font-weight: 500; }
+.font-weight-semibold   { font-weight: 600; }
+.font-weight-bold       { font-weight: 700; }
+.font-weight-extrabold  { font-weight: 800; }
+.font-weight-black      { font-weight: 900; }
+
+/* =====================================================================
+ * 3. Line height
+ * ===================================================================== */
+
+.line-height-none   { line-height: 1;    }
+.line-height-xsmall { line-height: 1.1;  }
+.line-height-small  { line-height: 1.25; }
+.line-height-medium { line-height: 1.5;  }
+
+/* =====================================================================
+ * 4. Background color
+ *    Uses semantic tokens with hard-coded fallbacks.
+ * ===================================================================== */
+
+.color-bg-base        { background-color: var(--surface-0, #ffffff); }
+.color-bg-transparent { background-color: transparent; }
+.color-bg-contrast    { background-color: var(--text-primary, #09090b); }
+.color-bg-contrast-90 { background-color: rgb(9 9 11 / 0.90); }
+.color-bg-contrast-80 { background-color: rgb(9 9 11 / 0.80); }
+.color-bg-contrast-70 { background-color: rgb(9 9 11 / 0.70); }
+.color-bg-contrast-60 { background-color: rgb(9 9 11 / 0.60); }
+.color-bg-contrast-50 { background-color: rgb(9 9 11 / 0.50); }
+.color-bg-contrast-40 { background-color: rgb(9 9 11 / 0.40); }
+.color-bg-contrast-30 { background-color: rgb(9 9 11 / 0.30); }
+.color-bg-contrast-20 { background-color: rgb(9 9 11 / 0.20); }
+.color-bg-contrast-10 { background-color: rgb(9 9 11 / 0.10); }
+.color-bg-contrast-5  { background-color: rgb(9 9 11 / 0.05); }
+
+.color-bg-primary    { background-color: var(--btn-primary-bg, var(--brand-500, #2563eb)); }
+.color-bg-primary-50 { background-color: rgb(37 99 235 / 0.50); }
+.color-bg-primary-10 { background-color: rgb(37 99 235 / 0.10); }
+
+.color-bg-error    { background-color: var(--err-fill, var(--err, #b42318)); }
+.color-bg-error-50 { background-color: rgb(220 38 38 / 0.50); }
+.color-bg-error-10 { background-color: rgb(220 38 38 / 0.10); }
+
+.color-bg-success    { background-color: var(--ok-fill, var(--ok, #047857)); }
+.color-bg-success-50 { background-color: rgb(22 163 74 / 0.50); }
+.color-bg-success-10 { background-color: rgb(22 163 74 / 0.10); }
+
+/* =====================================================================
+ * 5. Text color
+ * ===================================================================== */
+
+.color-text-header           { color: var(--text-primary, #09090b); }
+.color-text-body             { color: var(--text-primary, #09090b); }
+.color-text-secondary        { color: var(--text-secondary, #71717a); }
+.color-text-tertiary         { color: var(--text-tertiary, #52525b); }
+.color-text-disabled         { color: var(--text-disabled, #d4d4d8); }
+.color-text-primary          { color: var(--brand-text); }
+.color-text-primary-contrast { color: var(--on-brand, #ffffff); }
+.color-text-error            { color: var(--err-text, #b42318); }
+.color-text-error-contrast   { color: var(--on-error, #ffffff); }
+.color-text-success          { color: var(--ok-text, #166534); }
+.color-text-success-contrast { color: var(--on-success, #ffffff); }
+
+/* =====================================================================
+ * 6. Border color (for outlined buttons)
+ * ===================================================================== */
+
+.list-item {
+    padding: var(--app-space-wide-r-l);
+}
+
+.ui-list-item.list-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--app-space-m);
+    padding: var(--app-space-wide-r-l);
+}
+
+.ui-list-item__content {
+    display: flex;
+    flex-direction: column;
+}
+
+.ui-list-item__content--reverse { flex-direction: column-reverse; }
+
+.border-color-contrast   { border-color: var(--zinc-200, #e4e4e7); }
+.border-color-primary-50 { border-color: rgb(37 99 235 / 0.50); }
+.border-color-error-50   { border-color: rgb(220 38 38 / 0.50); }
+.border-color-warning    { border-color: var(--warn, #d97706); }
+.border-color-success-50 { border-color: rgb(22 163 74 / 0.50); }
+
+/* =====================================================================
+ * 7. Flex utilities
+ * ===================================================================== */
+
+.flex-grow-1 { flex-grow: 1; }
+
+/* =====================================================================
+ * 8. Icon size
+ * ===================================================================== */
+
+.icon-size-small {
+    width: 1.25rem;    /* equivalent to --app-icon-size-s */
+    height: 1.25rem;
+}
+
+/* =====================================================================
+ * 9. Padding helpers  (replaces utility class / MEDIUM)
+ * ===================================================================== */
+
+.padding-none   { padding: 0 !important; }
+.padding-small  { padding: 0.5rem; }
+.padding-medium { padding: 1rem; }
+
+/* =====================================================================
+ * 10. Layout helpers for DivConfigurator
+ * ===================================================================== */
+
+/* Grid display */
+.div--grid   { display: grid; }
+
+/* Responsive grid layout: flex-col on mobile, grid on ≥ 768 px */
+.div--flex-col { display: flex; flex-direction: column; }  /* structural placeholder */
+
+@media (min-width: 768px) {
+    .div--flex-col.div--grid-md {
+        display: grid;
+        grid-auto-flow: row;
+    }
+}
+
+/* Column gap */
+.div--col-gap-m { column-gap: 1rem; }
+
+/* Responsive div layout: vertical → horizontal */
+.div--responsive {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .div--responsive {
+        flex-direction: row;
+        align-items: baseline;
+    }
+}
+
+/* =====================================================================
+ * 11. Card-grid layout  (replaces utility class + FLOW_ROW + AlignItems.START)
+ * ===================================================================== */
+
+.card-grid {
+    display: grid;
+    grid-auto-flow: row;
+    align-items: start;
+}
+
+.card-grid--gap { gap: 1rem; }
+
+/* =====================================================================
+ * 12. Bulk action bar
+ * ===================================================================== */
+
+.bulk-action-bar--padded { padding: 1rem; }
+
+/* =====================================================================
+ * 13. FormHeader BEM classes
+ * ===================================================================== */
+
+.form-header__right-side {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;        /* wrap onto next line on very small screens */
+    overflow: hidden;
+    gap: 1rem;
+    align-items: baseline;
+}
+
+.form-header--bordered {
+    border-block-end: 1px solid var(--zinc-200, #e4e4e7);
+}
+
+/* =====================================================================
+ * 14. Margin utilities  (replaces utility class*)
+ * ===================================================================== */
+
+.margin-h-auto      { margin-inline: auto; }
+.margin-bottom-none { margin-bottom: 0; }
+.margin-top-medium  { margin-top: 1rem; }
+
+/* =====================================================================
+ * 15. Max-width utility
+ * ===================================================================== */
+
+.max-width-screen-sm { max-width: 640px; }
+
+/* =====================================================================
+ * 16. Border utilities
+ * ===================================================================== */
+
+.border-bottom          { border-block-end: 1px solid var(--zinc-200, #e4e4e7); }
+.border-all             { border: 1px solid var(--zinc-200, #e4e4e7); }
+.border-color-contrast-10 { border-color: rgb(9 9 11 / 0.10); }
+
+/* =====================================================================
+ * 17. Day-span (calendar / date separator)
+ * ===================================================================== */
+
+.day-span {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+    font-size: 0.875rem;
+    border-block-end: 1px solid rgb(9 9 11 / 0.10);
+}
+
+/* =====================================================================
+ * 19. Filter header field label
+ * ===================================================================== */
+
+.filter-header__label {
+    padding-top: 0.75rem;
+    font-size: 0.75rem;
+}
+
+.filter-header__field {
+    max-width: 100%;
+    font-size: 0.875rem;
+}
+
+/* =====================================================================
+ * 20. Padding inline (horizontal) helpers
+ * ===================================================================== */
+
+.padding-h-small     { padding-inline: 0.5rem; }
+.padding-end-small   { padding-inline-end: 0.5rem; }
+.padding-start-small { padding-inline-start: 0.5rem; }
+.padding-xsmall      { padding: 0.25rem; }
+.padding-large       { padding: 1.5rem; }
+.padding-top-large   { padding-top: 1.5rem; }
+.padding-y-medium    { padding-block: 1rem; }
+
+/* =====================================================================
+ * 21. Margin utilities (extended)
+ * ===================================================================== */
+
+.margin-none  { margin: 0; }
+.margin-small { margin: 0.5rem; }
+
+.ui-default-anchor {
+    text-decoration: underline;
+    margin-block: var(--app-space-m);
+}
+
+.ui-combobox-item { display: flex; }
+.ui-combobox-item__avatar {
+    height: var(--app-size-m);
+    margin-inline-end: var(--app-space-s);
+}
+.ui-combobox-item__secondary {
+    font-size: var(--app-font-size-s);
+    color: var(--app-secondary-text-color);
+}
+
+.ui-customer-name-renderer { align-items: center; }
+
+.holon-input-editor-layout {
+    gap: var(--app-space-none);
+}
+
+.holon-title-layout { justify-content: space-between; }
+
+.ui-widget-layout {
+    padding: var(--app-space-none);
+    gap: var(--app-space-none);
+}
+
+.ui-header-column {
+    padding: var(--app-space-none);
+    gap: var(--app-space-none);
+}
+
+.ui-header-layout {
+    gap: var(--app-space-none);
+    justify-content: space-between;
+}
+
+.ui-icon-menu-item {
+    padding: var(--app-space-none);
+    gap: var(--app-space-m);
+    align-items: center;
+}
+
+.ui-width-full { width: var(--app-size-full, 100%); }
+.ui-height-full { height: var(--app-size-full, 100%); }
+.ui-size-full { width: var(--app-size-full, 100%); height: var(--app-size-full, 100%); }
+.ui-wrapper {
+    width: var(--app-size-full, 100%);
+    max-width: var(--app-wrapper-max-width, 64rem);
+}
+.ui-dynamic-width { width: var(--ui-width); }
+.ui-dynamic-height { height: var(--ui-height); }
+.ui-dynamic-max-width { max-width: var(--ui-max-width); }
+.ui-dynamic-line-height { line-height: var(--ui-line-height); }
+.ui-align-right { margin-left: auto; }
+.ui-flex-basis { flex-basis: var(--ui-flex-basis); }
+.ui-badge-offset { margin-inline-start: var(--app-space-xs); }
+.ui-creation-failure-title {
+    font-family: var(--app-font-family);
+    font-weight: var(--app-font-weight-black);
+}
+.ui-icon-size-xl { width: var(--app-icon-size-xl); height: var(--app-icon-size-xl); }
+.ui-icon-size-medium { width: var(--app-icon-size-medium); height: var(--app-icon-size-medium); }
+.ui-icon-size-small { width: var(--app-icon-size-small); height: var(--app-icon-size-small); }
+.ui-icon-max-width { max-width: var(--app-icon-size-inline); }
+.ui-grid--compact-spacing {
+    --app-space-xs: var(--app-space-hairline);
+    --app-space-m: var(--app-space-hairline);
+}
+
+/* =====================================================================
+ * 22. Display hidden
+ * ===================================================================== */
+
+.hidden { display: none; }
+
+/* =====================================================================
+ * 23. Border radius
+ * ===================================================================== */
+
+.border-radius-small { border-radius: 0.25em; }
+.border-radius-large { border-radius: 1em; }
+
+/* =====================================================================
+ * 24. Box shadow
+ * ===================================================================== */
+
+.box-shadow-small {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06),
+                0 1px 3px 0 rgb(0 0 0 / 0.08);
+}
+
+/* =====================================================================
+ * 25. Divider icon variant (replaces getStyle().set("height","40px"))
+ * ===================================================================== */
+
+.divider--icon { height: 2.5rem; }
+
+/* =====================================================================
+ * 26. Icon size — large
+ * ===================================================================== */
+
+.icon-size-large {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* =====================================================================
+ * 27. List utilities
+ * ===================================================================== */
+
+.list-style-none { list-style: none; }
+
+/* =====================================================================
+ * 28. Margin — block (vertical) none
+ * ===================================================================== */
+
+.margin-y-none { margin-block: 0; }
+
+/* =====================================================================
+ * 29. Grid variants (replaces GridVariant.COMPACT / trimPadding)
+ * ===================================================================== */
+
+/* Compact grid rows — replaces GridVariant.COMPACT */
+vaadin-grid.grid--compact::part(row) {
+    min-height: 2rem;
+}
+
+/* Trim grid cell padding — replaces getStyle().set("--app-space-xs/m") */
+.grid--trim-padding {
+    --app-space-xs: 1px;
+    --app-space-m:  1px;
+    --app-space-xs: 1px;
+    --app-space-m:  1px;
+}
+
+/* =====================================================================
+ * 30. Small text field (replaces TextFieldVariant.SMALL)
+ * ===================================================================== */
+
+vaadin-text-field.text-field--small::part(input-field) {
+    min-height: 2rem;
+    padding-block: 0.125rem;
+    font-size: 0.875rem;
+}
+
+/* =====================================================================
+ * 31. FailureDialog header (replaces getStyle().set("font-family"/"font-weight"))
+ * ===================================================================== */
+
+.failure-dialog__header {
+    font-family: system-ui, sans-serif;
+    font-weight: 900;
+}
+
+/* =====================================================================
+ * 32. Grid wrap-cell-content (replaces GridVariant.WRAP_CELL_CONTENT)
+ * ===================================================================== */
+
+/* Allows cell text to wrap onto multiple lines */
+vaadin-grid.grid--wrap-cell-content::part(cell) {
+    white-space: normal;
+    overflow: visible;
+    min-height: auto;
+}
+
+/* =====================================================================
+ * 33. Accessibility — screen-reader only
+ * ===================================================================== */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* =====================================================================
+ * 34. Text truncation
+ * ===================================================================== */
+
+.truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =====================================================================
+ * 35. Flex spacer (pushes siblings to opposite ends)
+ * ===================================================================== */
+
+.spacer {
+    flex: 1;
+}
+
+/* =====================================================================
+ * 36. Icon badge — circular tinted container for a vaadin-icon
+ *
+ *  Usage:
+ *    Div badge = new Div(myIcon);
+ *    badge.addClassNames("icon-badge", "icon-badge--success");
+ *
+ *  Variants: icon-badge--default | --destructive | --warning | --success | --info
+ *
+ *  Size modifiers: icon-badge--sm (2rem) | icon-badge--lg (3.5rem)
+ * ===================================================================== */
+
+.icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* DEFAULT — 44px circle; font-size drives em-based pill dimensions */
+    font-size: 0.875rem;   /* 14px — sets the em baseline for this size */
+    width:  2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: var(--surface-3, #f1f5f9); /* zinc-100 — neutral default */
+    color:            var(--text-secondary, #64748b); /* zinc-500 */
+}
+
+/* The icon inside always inherits the wrapper's color */
+.icon-badge vaadin-icon,
+.icon-badge svg {
+    width:  1.25rem;
+    height: 1.25rem;
+    color: inherit;
+    flex-shrink: 0;
+}
+
+/* Text slot — font-size is inherited from the wrapper (scales with size modifier) */
+.icon-badge__text {
+    font-size: 1em;        /* inherits the wrapper's font-size — scales uniformly */
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.icon-badge__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Variants */
+.icon-badge--default {
+    background-color: var(--surface-3, #f1f5f9);
+    color:            var(--text-secondary, #64748b);
+}
+
+.icon-badge--destructive {
+    background-color: var(--err-light, #fef2f2);
+    color:            var(--err-text);
+}
+
+.icon-badge--warning {
+    background-color: var(--warn-light, #fffbeb);
+    color:            var(--warn-text);
+}
+
+.icon-badge--success {
+    background-color: var(--ok-light, #f0fdf4);
+    color:            var(--ok, #16a34a);
+}
+
+.icon-badge--info {
+    background-color: var(--violet-light, #f5f3ff);
+    color:            var(--violet, #7c3aed);
+}
+
+/* -----------------------------------------------------------------------
+   Size modifiers — set font-size on the wrapper so that pill padding,
+   gap, min-width, and text all scale together via em units.
+   ----------------------------------------------------------------------- */
+
+.icon-badge--xs {
+    font-size: 0.625rem;   /* 10px */
+    width:  1.75rem;
+    height: 1.75rem;
+}
+.icon-badge--xs vaadin-icon,
+.icon-badge--xs svg {
+    width:  0.875rem;
+    height: 0.875rem;
+}
+
+.icon-badge--sm {
+    font-size: 0.75rem;    /* 12px */
+    width:  2rem;
+    height: 2rem;
+}
+.icon-badge--sm vaadin-icon,
+.icon-badge--sm svg {
+    width:  1rem;
+    height: 1rem;
+}
+
+.icon-badge--lg {
+    font-size: 1rem;       /* 16px */
+    width:  3.5rem;
+    height: 3.5rem;
+}
+.icon-badge--lg vaadin-icon,
+.icon-badge--lg svg {
+    width:  1.75rem;
+    height: 1.75rem;
+}
+
+.icon-badge--xl {
+    font-size: 1.125rem;   /* 18px */
+    width:  4.5rem;
+    height: 4.5rem;
+}
+.icon-badge--xl vaadin-icon,
+.icon-badge--xl svg {
+    width:  2rem;
+    height: 2rem;
+}
+
+/* -----------------------------------------------------------------------
+   Pill mode — turns the circular badge into an icon + label chip.
+   All spacing uses em so it scales with each size modifier automatically.
+   ----------------------------------------------------------------------- */
+
+.icon-badge--has-text {
+    width: auto;
+    min-width: 3.14em;     /* ~44px at DEFAULT 14px; scales per size */
+    height: auto;
+    padding: 0.286em 0.571em;   /* ~4px 8px at 14px; scales per size */
+    gap: 0.357em;               /* ~5px at 14px; scales per size */
+    border-radius: 9999px;
+}
+
+/* Ensure circular size overrides don't bleed into pill height */
+.icon-badge--xs.icon-badge--has-text,
+.icon-badge--sm.icon-badge--has-text,
+.icon-badge--lg.icon-badge--has-text,
+.icon-badge--xl.icon-badge--has-text {
+    width: auto;
+    height: auto;
+}
+
+.icon-badge--has-text .icon-badge__icon {
+    flex-shrink: 0;
+}
+
+/* Per-size pill overrides — em is relative to each size's font-size, so
+   these scale uniformly: icon, text, padding, and gap all move together. */
+
+.icon-badge--xs.icon-badge--has-text {
+    min-width: 2.8em;        /* ≈ 1.75rem at XS 0.625rem */
+    padding: 0.2em 0.6em;
+    gap: 0.4em;
+}
+
+.icon-badge--sm.icon-badge--has-text {
+    min-width: 2.67em;       /* ≈ 2rem at SM 0.75rem */
+    padding: 0.25em 0.667em;
+    gap: 0.5em;
+}
+
+.icon-badge--lg.icon-badge--has-text {
+    min-width: 3.5em;        /* ≈ 3.5rem at LG 1rem */
+    padding: 0.286em 1em;
+    gap: 0.625em;
+}
+
+.icon-badge--xl.icon-badge--has-text {
+    min-width: 4em;          /* ≈ 4.5rem at XL 1.125rem */
+    padding: 0.286em 1em;
+    gap: 0.667em;
+}
+
+
+/* =====================================================================
+ * 36b. Avatar badge variants — IconBadge-style tinted background for vaadin-avatar
+ *
+ *  Applied when the developer calls: AvatarBuilder.create(...).variant(Alert.Variant.SUCCESS)
+ *  Uses --vaadin-avatar-background and --vaadin-avatar-text-color (Aura properties).
+ *  Backgrounds use Tailwind 100-level tints for clear visibility (same hue as icon-badge).
+ *
+ *  CSS class applied to <vaadin-avatar>:
+ *    avatar--badge              (base marker)
+ *    avatar--badge-default      (neutral slate)
+ *    avatar--badge-destructive  (red)
+ *    avatar--badge-warning      (amber / orange)
+ *    avatar--badge-success      (green)
+ *    avatar--badge-info         (violet)
+ * ===================================================================== */
+
+vaadin-avatar.avatar--badge-default {
+    --vaadin-avatar-background:  var(--surface-3);
+    --vaadin-avatar-text-color:  var(--text-secondary);
+}
+
+vaadin-avatar.avatar--badge-destructive {
+    --vaadin-avatar-background:  var(--err-light);
+    --vaadin-avatar-text-color:  var(--err-dark);
+}
+
+vaadin-avatar.avatar--badge-warning {
+    --vaadin-avatar-background:  var(--warn-light);
+    --vaadin-avatar-text-color:  var(--warn-dark);
+}
+
+vaadin-avatar.avatar--badge-success {
+    --vaadin-avatar-background:  var(--ok-light);
+    --vaadin-avatar-text-color:  var(--ok-dark);
+}
+
+vaadin-avatar.avatar--badge-info {
+    --vaadin-avatar-background:  var(--violet-light);
+    --vaadin-avatar-text-color:  var(--violet-text);
+}
+
+
+/* =====================================================================
+ * 36c. Avatar profile XL variant — Aura-compatible profile presentation
+ * ===================================================================== */
+
+vaadin-avatar.avatar--profile-xl {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    background-color: #bfcad8;
+    color: var(--text-primary, #1f2937);
+    box-shadow: var(--shadow-xs);
+    border: 0;
+}
+
+vaadin-avatar.avatar--profile-xl::part(abbr) {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (min-width: 640px) {
+    vaadin-avatar.avatar--profile-xl {
+        inline-size: 4rem;
+        block-size: 4rem;
+    }
+
+    vaadin-avatar.avatar--profile-xl::part(abbr) {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+}
+
+@media (min-width: 1024px) {
+    vaadin-avatar.avatar--profile-xl {
+        inline-size: 6rem;
+        block-size: 6rem;
+    }
+
+    vaadin-avatar.avatar--profile-xl::part(abbr) {
+        font-size: 2.75rem;
+        font-weight: 700;
+    }
+}
+
+/* =====================================================================
+ * 37. Generic layout utilities  (sourced from reindeerplus)
+ * ===================================================================== */
+
+/** .contents  — makes the element's box disappear so its children
+    participate in the parent's layout directly (useful for grid/flex).  */
+.contents { display: contents; }
+
+/** .flex-1  — shorthand for flex: 1 1 0% (grow and shrink freely).    */
+.flex-1 { flex: 1 1 0%; }
+
+/** .order-first  — places the element before all siblings in the flow. */
+.order-first { order: -9999; }
+
+/* =====================================================================
+ * 38. Typography utilities  (sourced from reindeerplus)
+ * ===================================================================== */
+
+/** .font-mono  — switch element to a monospace stack.                  */
+.font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                 "Liberation Mono", "Courier New", monospace;
+}
+
+/** .no-underline:hover  — remove underline decoration on hover.        */
+.no-underline:hover { text-decoration-line: none; }
+
+/* =====================================================================
+ * 39. Accessibility — "not-sr-only" (companion to .sr-only above)
+ * =====================================================================
+ * Reverts the sr-only clip trick so a previously hidden element becomes
+ * visible again.  Useful when toggling visibility via className.
+ * ===================================================================== */
+
+.not-sr-only {
+    clip       : auto;
+    height     : auto;
+    margin     : 0;
+    overflow   : visible;
+    padding    : 0;
+    position   : static;
+    white-space: normal;
+    width      : auto;
+}
+
+/* =====================================================================
+ * 40. Border utilities  (sourced from reindeerplus)
+ * ===================================================================== */
+
+/** .border-2  — 2px border-width (use with border-color classes).      */
+.border-2 { border-width: 2px; }
+
+/* =====================================================================
+ * 41. Responsive prefix utilities  (sourced from reindeerplus)
+ *
+ *  Breakpoints match the project's ResponsiveDSL / layout.css:
+ *    sm  ≥ 640px   md  ≥ 768px   lg  ≥ 1024px   xl  ≥ 1280px   2xl ≥ 1536px
+ *
+ *  Class names use CSS escaping: .sm\:flex means class="sm:flex" in Java.
+ *  Usage in Java:  component.addClassName("sm:flex")
+ * ===================================================================== */
+
+/* -- Display: flex (responsive) --
+ * Owned by layout.css (.sm\:flex / .md\:flex / .lg\:flex / .xl\:flex /
+ * .\32xl\:flex already exist there, alongside .sm\:hidden/.block/.grid).
+ * Not redeclared here — both files are loaded together by
+ * CoreUIUtils.require("utilities.css", "layout.css"). */
+
+/* -- Overflow hidden (responsive) -- */
+@media (min-width: 640px)  { .sm\:overflow-hidden  { overflow: hidden; } }
+@media (min-width: 768px)  { .md\:overflow-hidden  { overflow: hidden; } }
+@media (min-width: 1024px) { .lg\:overflow-hidden  { overflow: hidden; } }
+@media (min-width: 1280px) { .xl\:overflow-hidden  { overflow: hidden; } }
+@media (min-width: 1536px) { .\32xl\:overflow-hidden { overflow: hidden; } }
+
+/* -- Width auto (responsive) -- */
+@media (min-width: 640px)  { .sm\:w-auto  { width: auto; } }
+@media (min-width: 768px)  { .md\:w-auto  { width: auto; } }
+@media (min-width: 1024px) { .lg\:w-auto  { width: auto; } }
+@media (min-width: 1280px) { .xl\:w-auto  { width: auto; } }
+@media (min-width: 1536px) { .\32xl\:w-auto { width: auto; } }
+
+/* -- Flex grow 0 (responsive) -- */
+@media (min-width: 640px)  { .sm\:flex-grow-0  { flex-grow: 0; } }
+@media (min-width: 768px)  { .md\:flex-grow-0  { flex-grow: 0; } }
+@media (min-width: 1024px) { .lg\:flex-grow-0  { flex-grow: 0; } }
+@media (min-width: 1280px) { .xl\:flex-grow-0  { flex-grow: 0; } }
+@media (min-width: 1536px) { .\32xl\:flex-grow-0 { flex-grow: 0; } }
+
+/* -- White-space nowrap (responsive) -- */
+@media (min-width: 640px)  { .sm\:whitespace-nowrap  { white-space: nowrap; } }
+@media (min-width: 768px)  { .md\:whitespace-nowrap  { white-space: nowrap; } }
+@media (min-width: 1024px) { .lg\:whitespace-nowrap  { white-space: nowrap; } }
+@media (min-width: 1280px) { .xl\:whitespace-nowrap  { white-space: nowrap; } }
+@media (min-width: 1536px) { .\32xl\:whitespace-nowrap { white-space: nowrap; } }
+
+/* -- Text overflow ellipsis (responsive) -- */
+@media (min-width: 640px)  { .sm\:overflow-ellipsis  { text-overflow: ellipsis; } }
+@media (min-width: 768px)  { .md\:overflow-ellipsis  { text-overflow: ellipsis; } }
+@media (min-width: 1024px) { .lg\:overflow-ellipsis  { text-overflow: ellipsis; } }
+@media (min-width: 1280px) { .xl\:overflow-ellipsis  { text-overflow: ellipsis; } }
+@media (min-width: 1536px) { .\32xl\:overflow-ellipsis { text-overflow: ellipsis; } }
+
+/* -- Divide X/Y (responsive border between siblings) -- */
+@media (min-width: 640px) {
+  .sm\:divide-x > * + * { border-inline-start: var(--border-default); }
+  .sm\:divide-y > * + * { border-block-start:  var(--border-default); }
+}
+@media (min-width: 768px) {
+  .md\:divide-x > * + * { border-inline-start: var(--border-default); }
+  .md\:divide-y > * + * { border-block-start:  var(--border-default); }
+}
+@media (min-width: 1024px) {
+  .lg\:divide-x > * + * { border-inline-start: var(--border-default); }
+  .lg\:divide-y > * + * { border-block-start:  var(--border-default); }
+}
+@media (min-width: 1280px) {
+  .xl\:divide-x > * + * { border-inline-start: var(--border-default); }
+  .xl\:divide-y > * + * { border-block-start:  var(--border-default); }
+}
+@media (min-width: 1536px) {
+  .\32xl\:divide-x > * + * { border-inline-start: var(--border-default); }
+  .\32xl\:divide-y > * + * { border-block-start:  var(--border-default); }
+}
+
+/* -- not-sr-only (responsive) -- */
+@media (min-width: 640px)  { .sm\:not-sr-only  { clip: auto; height: auto; margin: 0; overflow: visible; padding: 0; position: static; white-space: normal; width: auto; } }
+@media (min-width: 768px)  { .md\:not-sr-only  { clip: auto; height: auto; margin: 0; overflow: visible; padding: 0; position: static; white-space: normal; width: auto; } }
+@media (min-width: 1024px) { .lg\:not-sr-only  { clip: auto; height: auto; margin: 0; overflow: visible; padding: 0; position: static; white-space: normal; width: auto; } }
+@media (min-width: 1280px) { .xl\:not-sr-only  { clip: auto; height: auto; margin: 0; overflow: visible; padding: 0; position: static; white-space: normal; width: auto; } }
+@media (min-width: 1536px) { .\32xl\:not-sr-only { clip: auto; height: auto; margin: 0; overflow: visible; padding: 0; position: static; white-space: normal; width: auto; } }
+
+/* ── LazyTabs ──────────────────────────────────────────────────────────────── */
+
+/*
+ * Generic content container used by lazy tabs.
+ * Keeps the selected tab content visually separated and stacked cleanly.
+ */
+.tab-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 1rem;
+}
+
+/**
+ * Content area rendered below the tab bar.
+ * Provides a small visual separation from the Tabs component above.
+ */
+.lazy-tabs-content {
+    margin-top: 5px;
+}
+
+
+
+/* ── Badge base ───────────────────────────────────────────────────────────
+ * Shared base for badge spans in the mobile-grid Lit renderer and the
+ * expense-row Lit renderer. Colour variants stay with the renderer that owns
+ * them (e.g. `.b-*` in expense-row-lit-renderer.css).
+ */
+.badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+}

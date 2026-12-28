@@ -15,11 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
+import java.io.Serial;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.i18n.Localizable;
@@ -28,20 +24,23 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.property.PropertyRenderer;
 import com.holonplatform.core.property.PropertyRendererRegistry;
-import com.holonplatform.vaadin.flow.components.Composable;
-import com.holonplatform.vaadin.flow.components.GroupValidationStatusHandler;
-import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.PropertyInputForm;
-import com.holonplatform.vaadin.flow.components.PropertyInputGroup;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.builders.PropertyInputFormBuilder;
 import com.holonplatform.vaadin.flow.components.events.GroupValueChangeEvent;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.HasComponents;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.shared.HasTooltip;
+
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Default {@link PropertyInputForm} implementation.
@@ -53,7 +52,23 @@ import com.vaadin.flow.component.HasStyle;
 public class DefaultPropertyInputForm<C extends Component>
 		extends AbstractComposablePropertyForm<C, Input<?>, PropertyInputGroup> implements PropertyInputForm {
 
+	@Serial
 	private static final long serialVersionUID = -4202049108110710744L;
+
+	private boolean enterMovesFocusToNext;
+
+	private boolean validateOnEnterFocusMove;
+
+	private boolean autoRequiredIndicators;
+
+	private Set<String> explicitRequiredPropertyNames = Set.of();
+
+	private static final String[] AUTO_REQUIRED_ANNOTATIONS = {
+			"jakarta.validation.constraints.NotNull",
+			"jakarta.validation.constraints.NotBlank",
+			"jakarta.validation.constraints.NotEmpty" };
+
+	private transient List<BoundComponentGroup.Binding<Property<?>, Input<?>>> inputBindings = List.of();
 
 	/**
 	 * Constructor.
@@ -61,6 +76,131 @@ public class DefaultPropertyInputForm<C extends Component>
 	 */
 	public DefaultPropertyInputForm(C content) {
 		super(content);
+	}
+
+	protected void setEnterMovesFocusToNext(boolean enterMovesFocusToNext) {
+		this.enterMovesFocusToNext = enterMovesFocusToNext;
+	}
+
+	protected boolean isEnterMovesFocusToNext() {
+		return enterMovesFocusToNext;
+	}
+
+	protected void setValidateOnEnterFocusMove(boolean validateOnEnterFocusMove) {
+		this.validateOnEnterFocusMove = validateOnEnterFocusMove;
+	}
+
+	protected boolean isValidateOnEnterFocusMove() {
+		return validateOnEnterFocusMove;
+	}
+
+	private void setupEnterFocusNavigation() {
+		this.inputBindings = getBindings().toList();
+		if (!enterMovesFocusToNext) {
+			return;
+		}
+		inputBindings.forEach(binding -> configureEnterFocusNavigation(binding.getElement()));
+	}
+
+	private void configureEnterFocusNavigation(Input<?> input) {
+		if (input == null || input.getComponent() instanceof TextArea) {
+			return;
+		}
+		input.getComponent().getElement().addEventListener("keydown", event -> focusNextInput(input))
+				.setFilter("event.key === 'Enter' && !event.shiftKey && !event.isComposing");
+	}
+
+	private void focusNextInput(Input<?> sourceInput) {
+		if (sourceInput == null || inputBindings.isEmpty()) {
+			return;
+		}
+		if (isValidateOnEnterFocusMove()) {
+			// Validate only the currently focused field, not the entire form group
+			final boolean invalid = inputBindings.stream()
+					.filter(b -> b.getElement() == sourceInput)
+					.findFirst()
+					.map(binding -> {
+						try {
+							getComponentGroup().validateInput(binding.getProperty());
+							return false;
+						} catch (ValidationException e) {
+							return true;
+						}
+					})
+					.orElse(false);
+			if (invalid) return;
+		}
+		int index = -1;
+		for (int i = 0; i < inputBindings.size(); i++) {
+			if (inputBindings.get(i).getElement() == sourceInput) {
+				index = i;
+				break;
+			}
+		}
+		if (index < 0) {
+			return;
+		}
+		boolean moved = false;
+		for (int i = index + 1; i < inputBindings.size(); i++) {
+			final Input<?> candidate = inputBindings.get(i).getElement();
+			if (isFocusable(candidate)) {
+				candidate.focus();
+				moved = true;
+				break;
+			}
+		}
+		if (!moved) {
+			focusNextDocumentElement(sourceInput);
+		}
+	}
+
+	private void focusNextDocumentElement(Input<?> sourceInput) {
+		// Align Enter with browser Tab behavior when the form has no next focusable input,
+		// including focusable custom-element hosts such as Vaadin components.
+		sourceInput.getComponent().getElement().executeJs("""
+				const current = this;
+				const isFocusable = (el) => {
+				  if (!(el instanceof HTMLElement || el instanceof SVGElement)) {
+				    return false;
+				  }
+				  if (el === document.body || el === document.documentElement) {
+				    return false;
+				  }
+				  if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') {
+				    return false;
+				  }
+				  if (el.getAttribute('tabindex') === '-1' || el.tabIndex < 0) {
+				    return false;
+				  }
+				  if (el.hidden || el.getAttribute('aria-hidden') === 'true' || ('inert' in el && el.inert)) {
+				    return false;
+				  }
+				  const style = window.getComputedStyle(el);
+				  if (style.display === 'none' || style.visibility === 'hidden') {
+				    return false;
+				  }
+				  return el.offsetParent !== null || style.position === 'fixed' || el === current;
+				};
+				const focusables = Array.from(document.querySelectorAll('*')).filter(isFocusable);
+				const currentIndex = focusables.indexOf(current);
+				if (currentIndex >= 0 && currentIndex + 1 < focusables.length) {
+				  focusables[currentIndex + 1].focus();
+				}
+				""");
+	}
+
+	private static boolean isFocusable(Input<?> input) {
+		if (input == null || input.isReadOnly()) {
+			return false;
+		}
+		final Component component = input.getComponent();
+		if (!component.isVisible()) {
+			return false;
+		}
+		if (component instanceof HasEnabled hasEnabled && !hasEnabled.isEnabled()) {
+			return false;
+		}
+		return true;
 	}
 
 	/*
@@ -84,7 +224,7 @@ public class DefaultPropertyInputForm<C extends Component>
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.PropertyInputGroup#getValue(boolean)
+	 * @see com.holonplatform.vaadin.flow.components.PropertyInputGroup#getFormValue(boolean)
 	 */
 	@Override
 	public PropertyBox getValue(boolean validate) {
@@ -103,7 +243,7 @@ public class DefaultPropertyInputForm<C extends Component>
 	/*
 	 * (non-Javadoc)
 	 * @see
-	 * com.holonplatform.vaadin.flow.components.PropertyInputGroup#setValue(com.holonplatform.core.property.PropertyBox,
+	 * com.holonplatform.vaadin.flow.components.PropertyInputGroup#setFormValue(com.holonplatform.core.property.PropertyBox,
 	 * boolean)
 	 */
 	@Override
@@ -138,6 +278,11 @@ public class DefaultPropertyInputForm<C extends Component>
 		getComponentGroup().validate();
 	}
 
+	@Override
+	public void validateInput(Property<?> property) throws ValidationException {
+		getComponentGroup().validateInput(property);
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * @see
@@ -146,6 +291,51 @@ public class DefaultPropertyInputForm<C extends Component>
 	@Override
 	public <T> Optional<Input<T>> getInput(Property<T> property) {
 		return getComponentGroup().getInput(property);
+	}
+
+	@Override
+	public void setAutoRequiredIndicators(boolean autoRequiredIndicators) {
+		this.autoRequiredIndicators = autoRequiredIndicators;
+		refreshRequiredIndicators();
+	}
+
+	@Override
+	public boolean isAutoRequiredIndicators() {
+		return autoRequiredIndicators;
+	}
+
+	private void setExplicitRequiredPropertyNames(Set<String> explicitRequiredPropertyNames) {
+		this.explicitRequiredPropertyNames = (explicitRequiredPropertyNames != null) ? explicitRequiredPropertyNames
+				: Set.of();
+	}
+
+	private void refreshRequiredIndicators() {
+		getBindings().forEach(binding -> {
+			Property<?> property = binding.getProperty();
+			Input<?> input = binding.getElement();
+			boolean required = explicitRequiredPropertyNames.contains(property.getName())
+					|| (autoRequiredIndicators && isAutoRequiredProperty(property));
+			input.setRequired(required);
+		});
+	}
+
+	private boolean isAutoRequiredProperty(Property<?> property) {
+		for (String annotationClassName : AUTO_REQUIRED_ANNOTATIONS) {
+			if (hasAnnotation(property, annotationClassName)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean hasAnnotation(Property<?> property, String annotationClassName) {
+		try {
+			Class<?> annotationType = Class.forName(annotationClassName);
+			return Boolean.TRUE.equals(property.getClass().getMethod("hasAnnotation", Class.class)
+					.invoke(property, annotationType));
+		} catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
+			return false;
+		}
 	}
 
 	// Builder
@@ -179,6 +369,11 @@ public class DefaultPropertyInputForm<C extends Component>
 
 		@Override
 		protected Optional<HasStyle> hasStyle() {
+			return Optional.empty();
+		}
+
+		@Override
+		protected Optional<HasTooltip> hasTooltip() {
 			return Optional.empty();
 		}
 
@@ -447,6 +642,18 @@ public class DefaultPropertyInputForm<C extends Component>
 		}
 
 		@Override
+		public PropertyInputFormBuilder<C> enterMovesFocusToNext(boolean enterMovesFocusToNext) {
+			instance.setEnterMovesFocusToNext(enterMovesFocusToNext);
+			return this;
+		}
+
+		@Override
+		public PropertyInputFormBuilder<C> validateOnEnterFocusMove(boolean validateOnEnterFocusMove) {
+			instance.setValidateOnEnterFocusMove(validateOnEnterFocusMove);
+			return this;
+		}
+
+		@Override
 		public PropertyInputFormBuilder<C> propertyCaption(Property<?> property, Localizable caption) {
 			ObjectUtils.argumentNotNull(property, "Property must be not null");
 			ObjectUtils.argumentNotNull(caption, "Caption must be not null");
@@ -483,9 +690,13 @@ public class DefaultPropertyInputForm<C extends Component>
 		 */
 		@Override
 		public PropertyInputForm build() {
-			instance.setComponentGroup(inputGroupBuilder.withPostProcessor((property, component) -> {
-				instance.configurePropertyComponent(property, component);
-			}).build());
+			instance.setComponentGroup(inputGroupBuilder.withPostProcessor(instance::configurePropertyComponent).build());
+			instance.setExplicitRequiredPropertyNames(instance.getBindings()
+					.filter(binding -> binding.getElement().isRequired())
+					.map(binding -> binding.getProperty().getName())
+					.collect(Collectors.toCollection(LinkedHashSet::new)));
+			instance.refreshRequiredIndicators();
+			instance.setupEnterFocusNavigation();
 			return instance;
 		}
 

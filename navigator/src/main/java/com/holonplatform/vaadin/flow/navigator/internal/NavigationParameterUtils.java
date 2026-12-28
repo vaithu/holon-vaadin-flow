@@ -15,14 +15,15 @@
  */
 package com.holonplatform.vaadin.flow.navigator.internal;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 
 import com.holonplatform.vaadin.flow.navigator.NavigationParameterMapper;
 import com.holonplatform.vaadin.flow.navigator.exceptions.InvalidNavigationParameterException;
+import com.vaadin.flow.router.RouteParameters;
 
 /**
  * Navigation parameters serialization utility class.
@@ -39,6 +41,7 @@ import com.holonplatform.vaadin.flow.navigator.exceptions.InvalidNavigationParam
  */
 public final class NavigationParameterUtils implements Serializable {
 
+	@Serial
 	private static final long serialVersionUID = -4902803574414314795L;
 
 	private static final Pattern QUERY_PARAMETER_SEPARATOR_PATTERN = Pattern.compile("&");
@@ -160,6 +163,65 @@ public final class NavigationParameterUtils implements Serializable {
 	}
 
 	/**
+	 * Serialize given route template parameters.
+	 * <p>
+	 * {@link java.util.Collection} values are serialized as multiple path segments, to be used with wildcard
+	 * (<code>:name*</code>) template parameters. <code>null</code> or empty values are skipped.
+	 * </p>
+	 * @param parameters The route parameter names and values
+	 * @return The serialized route parameters
+	 */
+	public static RouteParameters serializeRouteParameters(Map<String, Object> parameters) {
+		if (parameters != null && !parameters.isEmpty()) {
+			final NavigationParameterMapper mapper = NavigationParameterMapper.get();
+			final Map<String, String> serialized = new LinkedHashMap<>(parameters.size());
+			for (Entry<String, Object> e : parameters.entrySet()) {
+				final List<String> values = mapper.serialize(e.getValue());
+				if (!values.isEmpty()) {
+					serialized.put(e.getKey(), values.stream().map(NavigationParameterUtils::encodePathSegment)
+							.collect(Collectors.joining("/")));
+				}
+			}
+			if (!serialized.isEmpty()) {
+				return new RouteParameters(serialized);
+			}
+		}
+		return RouteParameters.empty();
+	}
+
+	/**
+	 * URL-encode given value to be used as a single URL path segment.
+	 * @param value The value to encode
+	 * @return The encoded value, <code>null</code> if given value was <code>null</code>
+	 */
+	public static String encodePathSegment(String value) {
+		if (value == null) {
+			return null;
+		}
+		return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+	}
+
+	/**
+	 * Decode given URL path segment value.
+	 * <p>
+	 * Unlike query parameters decoding, the <code>+</code> character is preserved. If the value is not a valid
+	 * URL-encoded value, it is returned as is.
+	 * </p>
+	 * @param value The value to decode
+	 * @return The decoded value, <code>null</code> if given value was <code>null</code>
+	 */
+	public static String decodePathSegment(String value) {
+		if (value == null || value.indexOf('%') < 0) {
+			return value;
+		}
+		try {
+			return URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8);
+		} catch (IllegalArgumentException e) {
+			return value;
+		}
+	}
+
+	/**
 	 * Serialize given path parameters.
 	 * @param <T> Parameter value type
 	 * @param parameters The path parameters values
@@ -181,18 +243,9 @@ public final class NavigationParameterUtils implements Serializable {
 	public static Map<String, List<String>> getQueryParameters(String queryPart) {
 		if (queryPart != null) {
 			return QUERY_PARAMETER_SEPARATOR_PATTERN.splitAsStream(queryPart.trim())
-					.map(s -> Arrays.copyOf(s.split("="), 2)).filter(pair -> {
-						if (pair.length < 2) {
-							return false;
-						}
-						if (pair[0] == null || pair[0].trim().equals("")) {
-							return false;
-						}
-						if (pair[1] == null || pair[1].trim().equals("")) {
-							return false;
-						}
-						return true;
-					}).collect(Collectors.groupingBy(s -> s[0], Collectors.mapping(s -> s[1], Collectors.toList())));
+					.map(s -> s.split("=", 2))
+					.filter(pair -> pair.length == 2 && !pair[0].trim().equals("") && !pair[1].trim().equals(""))
+					.collect(Collectors.groupingBy(s -> s[0], Collectors.mapping(s -> s[1], Collectors.toList())));
 		}
 		return Collections.emptyMap();
 	}

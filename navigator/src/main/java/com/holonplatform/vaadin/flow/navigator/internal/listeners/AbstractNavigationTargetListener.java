@@ -16,17 +16,12 @@
 package com.holonplatform.vaadin.flow.navigator.internal.listeners;
 
 import java.lang.reflect.Method;
-import java.util.Optional;
-
-import jakarta.servlet.ServletContext;
 
 import com.holonplatform.core.internal.Logger;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
 import com.holonplatform.vaadin.flow.navigator.exceptions.NavigationTargetConfigurationException;
+import com.holonplatform.vaadin.flow.navigator.internal.NavigationAccess;
 import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfigurationRegistry;
-import com.vaadin.flow.server.VaadinService;
-import com.vaadin.flow.server.VaadinServlet;
-import com.vaadin.flow.server.VaadinServletService;
 
 /**
  * Base class for navigation event listeners.
@@ -46,23 +41,7 @@ public abstract class AbstractNavigationTargetListener {
 	 * @return The {@link NavigationTargetConfigurationRegistry} to use
 	 */
 	protected NavigationTargetConfigurationRegistry getNavigationTargetConfigurationRegistry() {
-		return getServletContext().map(sc -> NavigationTargetConfigurationRegistry.servletContext(sc))
-				.orElseGet(() -> NavigationTargetConfigurationRegistry.classLoader());
-	}
-
-	/**
-	 * Try to obtain the current servlet context.
-	 * @return Optional servlet context
-	 */
-	private static Optional<ServletContext> getServletContext() {
-		VaadinService service = VaadinService.getCurrent();
-		if (service != null && service instanceof VaadinServletService) {
-			VaadinServlet servlet = ((VaadinServletService) service).getServlet();
-			if (servlet != null) {
-				return Optional.ofNullable(servlet.getServletContext());
-			}
-		}
-		return Optional.empty();
+		return NavigationAccess.getConfigurationRegistry();
 	}
 
 	/**

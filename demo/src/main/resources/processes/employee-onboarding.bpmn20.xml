@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Employee onboarding.
+
+  Deployed automatically at startup (Flowable scans classpath:/processes/).
+
+  Three departments prepare for a new hire IN PARALLEL. The process waits at the join until all
+  three are finished, then sends the welcome pack. Nobody has to coordinate the departments: the
+  parallel gateways do it.
+
+  Variables the process expects when started:
+    hireId       business id of the hire (also the process business key)
+    submittedBy  user id of whoever registered the hire
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             id="Definitions_EmployeeOnboarding"
+             targetNamespace="http://iyensoft.com/bpmn/onboarding">
+
+  <process id="employeeOnboarding" name="Employee onboarding" isExecutable="true">
+    <documentation>IT, HR and Facilities prepare in parallel; the welcome pack goes out when all are done.</documentation>
+
+    <startEvent id="StartEvent_HireRegistered" name="Hire registered" flowable:initiator="starter"/>
+
+    <serviceTask id="Activity_Register" name="Open onboarding file"
+                 flowable:expression="${onboardingActions.setStatus(execution, 'IN_PREPARATION')}"/>
+
+    <parallelGateway id="Gateway_Split" name="Start all preparations"/>
+
+    <userTask id="Activity_IT" name="Laptop and accounts" flowable:candidateGroups="IT"/>
+    <userTask id="Activity_HR" name="Contract and payroll" flowable:candidateGroups="HR"/>
+    <userTask id="Activity_Facilities" name="Desk and badge" flowable:candidateGroups="FACILITIES"/>
+
+    <parallelGateway id="Gateway_Join" name="All ready?"/>
+
+    <serviceTask id="Activity_Welcome" name="Send welcome pack"
+                 flowable:expression="${onboardingActions.welcome(execution)}"/>
+
+    <endEvent id="EndEvent_Ready" name="Ready for day one"/>
+
+    <sequenceFlow id="Flow_1" sourceRef="StartEvent_HireRegistered" targetRef="Activity_Register"/>
+    <sequenceFlow id="Flow_2" sourceRef="Activity_Register" targetRef="Gateway_Split"/>
+    <sequenceFlow id="Flow_IT" sourceRef="Gateway_Split" targetRef="Activity_IT"/>
+    <sequenceFlow id="Flow_HR" sourceRef="Gateway_Split" targetRef="Activity_HR"/>
+    <sequenceFlow id="Flow_Facilities" sourceRef="Gateway_Split" targetRef="Activity_Facilities"/>
+    <sequenceFlow id="Flow_ITDone" sourceRef="Activity_IT" targetRef="Gateway_Join"/>
+    <sequenceFlow id="Flow_HRDone" sourceRef="Activity_HR" targetRef="Gateway_Join"/>
+    <sequenceFlow id="Flow_FacilitiesDone" sourceRef="Activity_Facilities" targetRef="Gateway_Join"/>
+    <sequenceFlow id="Flow_3" sourceRef="Gateway_Join" targetRef="Activity_Welcome"/>
+    <sequenceFlow id="Flow_4" sourceRef="Activity_Welcome" targetRef="EndEvent_Ready"/>
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_EmployeeOnboarding">
+    <bpmndi:BPMNPlane id="BPMNPlane_EmployeeOnboarding" bpmnElement="employeeOnboarding">
+
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_HireRegistered">
+        <dc:Bounds x="152" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="133" y="225" width="75" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Register" bpmnElement="Activity_Register">
+        <dc:Bounds x="240" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Split" bpmnElement="Gateway_Split">
+        <dc:Bounds x="390" y="175" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="372" y="140" width="86" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IT" bpmnElement="Activity_IT">
+        <dc:Bounds x="500" y="40" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_HR" bpmnElement="Activity_HR">
+        <dc:Bounds x="500" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Facilities" bpmnElement="Activity_Facilities">
+        <dc:Bounds x="500" y="280" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Join" bpmnElement="Gateway_Join">
+        <dc:Bounds x="650" y="175" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="651" y="232" width="48" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Welcome" bpmnElement="Activity_Welcome">
+        <dc:Bounds x="750" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_Ready">
+        <dc:Bounds x="902" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="880" y="225" width="80" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="200"/><di:waypoint x="240" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2">
+        <di:waypoint x="340" y="200"/><di:waypoint x="390" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_IT" bpmnElement="Flow_IT">
+        <di:waypoint x="415" y="175"/><di:waypoint x="415" y="80"/><di:waypoint x="500" y="80"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_HR" bpmnElement="Flow_HR">
+        <di:waypoint x="440" y="200"/><di:waypoint x="500" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Facilities" bpmnElement="Flow_Facilities">
+        <di:waypoint x="415" y="225"/><di:waypoint x="415" y="320"/><di:waypoint x="500" y="320"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ITDone" bpmnElement="Flow_ITDone">
+        <di:waypoint x="600" y="80"/><di:waypoint x="675" y="80"/><di:waypoint x="675" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_HRDone" bpmnElement="Flow_HRDone">
+        <di:waypoint x="600" y="200"/><di:waypoint x="650" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FacilitiesDone" bpmnElement="Flow_FacilitiesDone">
+        <di:waypoint x="600" y="320"/><di:waypoint x="675" y="320"/><di:waypoint x="675" y="225"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="Flow_3">
+        <di:waypoint x="700" y="200"/><di:waypoint x="750" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="Flow_4">
+        <di:waypoint x="850" y="200"/><di:waypoint x="902" y="200"/>
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

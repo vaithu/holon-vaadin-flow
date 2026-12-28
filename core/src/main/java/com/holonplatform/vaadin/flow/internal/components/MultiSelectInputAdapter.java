@@ -15,38 +15,29 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
+import com.vaadin.flow.function.SerializableFunction;
 
+import java.io.Serial;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.internal.utils.ConversionUtils;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasLabel;
 import com.holonplatform.vaadin.flow.components.HasPlaceholder;
-import com.holonplatform.vaadin.flow.components.HasTitle;
-import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.MultiSelect;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.events.InvalidChangeEventNotifier;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.components.support.InputAdaptersContainer;
 import com.holonplatform.vaadin.flow.data.ItemConverter;
 import com.holonplatform.vaadin.flow.internal.components.events.DefaultSelectionEvent;
 import com.holonplatform.vaadin.flow.internal.components.events.DefaultValueChangeEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.HasValidation;
-import com.vaadin.flow.component.HasValue;
+import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.data.value.HasValueChangeMode;
+
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Adapter to use a {@link HasValue} {@link Component} as a {@link MultiSelect}.
@@ -59,9 +50,10 @@ import com.vaadin.flow.data.value.HasValueChangeMode;
  */
 public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements MultiSelect<T> {
 
+	@Serial
 	private static final long serialVersionUID = -238233555416654435L;
 
-	private final List<SelectionListener<T>> selectionListeners = new LinkedList<>();
+	private final List<SelectionListener<T>> selectionListeners = new ArrayList<>();
 
 	private final Input<Set<ITEM>> input;
 
@@ -115,7 +107,8 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 		if (values == null) {
 			return Collections.emptySet();
 		}
-		return values.stream().map(v -> itemConverter.getItem(v).orElse(null)).filter(i -> i != null)
+		return values.stream()
+				.flatMap(v -> itemConverter.getItem(v).stream())
 				.collect(Collectors.toSet());
 	}
 
@@ -154,7 +147,7 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 	public void select(Iterable<T> items) {
 		final Set<T> toSelect = ConversionUtils.iterableAsSet(items);
 		final Set<T> values = new HashSet<>(getValue());
-		toSelect.forEach(v -> values.add(v));
+        values.addAll(toSelect);
 		setValue(values);
 	}
 
@@ -259,7 +252,7 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setValue(java.lang.Object)
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setFormValue(java.lang.Object)
 	 */
 	@Override
 	public void setValue(Set<T> value) {
@@ -268,7 +261,7 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getValue()
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getFormValue()
 	 */
 	@Override
 	public Set<T> getValue() {
@@ -357,6 +350,14 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 	public Optional<HasPlaceholder> hasPlaceholder() {
 		return input.hasPlaceholder();
 	}
+	/*
+	 * (non-Javadoc)
+	 * @see com.holonplatform.vaadin.flow.components.MayHaveTooltip#hasTooltip()
+	 */
+	@Override
+	public Optional<HasTooltip> hasTooltip() {
+		return input.hasTooltip();
+	}
 
 	/*
 	 * (non-Javadoc)
@@ -429,8 +430,9 @@ public class MultiSelectInputAdapter<T, ITEM, C extends Component> implements Mu
 	 * @param type Adapter type (not null)
 	 * @param adapter Adapter function
 	 */
-	public <A> void setAdapter(Class<A> type, Function<Input<Set<T>>, A> adapter) {
+	public <A> void setAdapter(Class<A> type, SerializableFunction<Input<Set<T>>, A> adapter) {
 		adapters.setAdapter(type, adapter);
 	}
+
 
 }

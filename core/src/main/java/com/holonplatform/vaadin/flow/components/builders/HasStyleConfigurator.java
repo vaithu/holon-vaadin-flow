@@ -47,13 +47,13 @@ public interface HasStyleConfigurator<C extends HasStyleConfigurator<C>> {
 	/**
 	 * Base {@link HasStyleConfigurator}.
 	 */
-	public interface BaseHasStyleConfigurator extends HasStyleConfigurator<BaseHasStyleConfigurator> {
+	interface BaseHasStyleConfigurator extends HasStyleConfigurator<BaseHasStyleConfigurator> {
 
 	}
 
 	/**
 	 * Create a new {@link BaseHasStyleConfigurator}.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @return A new {@link BaseHasStyleConfigurator}
 	 */
 	static BaseHasStyleConfigurator create(HasStyle component) {

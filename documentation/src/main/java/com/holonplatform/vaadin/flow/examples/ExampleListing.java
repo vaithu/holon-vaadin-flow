@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,35 +15,33 @@
  */
 package com.holonplatform.vaadin.flow.examples;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
-import com.holonplatform.core.property.NumericProperty;
-import com.holonplatform.core.property.PropertyBox;
-import com.holonplatform.core.property.PropertyRendererRegistry;
-import com.holonplatform.core.property.PropertySet;
-import com.holonplatform.core.property.PropertyValuePresenterRegistry;
-import com.holonplatform.core.property.StringProperty;
+import com.holonplatform.core.property.*;
 import com.holonplatform.vaadin.flow.components.BeanListing;
-import com.holonplatform.vaadin.flow.components.Components;
+import com.holonplatform.vaadin.flow.components.CssClasses;
+
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.Input.InputPropertyRenderer;
 import com.holonplatform.vaadin.flow.components.PropertyListing;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionMode;
 import com.holonplatform.vaadin.flow.components.builders.ItemListingConfigurator.ColumnAlignment;
 import com.holonplatform.vaadin.flow.data.DatastoreDataProvider;
+import com.iyensoft.vaadin.flow.components.Components;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.converter.StringToLongConverter;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.renderer.TextRenderer;
+import com.vaadin.flow.data.selection.SelectionListener;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @SuppressWarnings("unused")
 public class ExampleListing {
@@ -64,7 +62,8 @@ public class ExampleListing {
 
 		listing = Components.listing.properties(ID, NAME).build(); // <2>
 
-		new VerticalLayout().add(listing.getComponent()); // <3>
+		Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(listing.getComponent()).build(); // <3>
 		// end::listing1[]
 	}
 
@@ -109,7 +108,8 @@ public class ExampleListing {
 
 		listing = Components.listing.items(MyBean.class).build(); // <2>
 
-		new VerticalLayout().add(listing.getComponent()); // <3>
+		Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL)
+				.add(listing.getComponent()).build(); // <3>
 		// end::listing2[]
 	}
 
@@ -154,7 +154,7 @@ public class ExampleListing {
 	}
 
 	public void listing7() {
-		PropertyBox itemToRefresh = null;
+		PropertyBox itemToRefresh = PropertyBox.builder(SUBJECT).build();
 		// tag::listing7[]
 		PropertyListing listing = PropertyListing.builder(SUBJECT).dataSource(getDataProvider()).build(); // <1>
 
@@ -201,12 +201,12 @@ public class ExampleListing {
 				.resizable(true) // <3>
 				.frozenColumns(1) // <4>
 				.allRowsVisible(true) // <5>
-				.multiSort(true) // <7>
-				.autoWidth(ID) // <8>
-				.columnsAutoWidth() // <9>
-				.withColumnResizeListener(evt -> { // <10>
+				.multiSort(true) // <6>
+				.autoWidth(ID) // <7>
+				.columnsAutoWidth() // <8>
+				.withColumnResizeListener(evt -> { // <9>
 					// ...
-				}).withColumnReorderListener(evt -> { // <11>
+				}).withColumnReorderListener(evt -> { // <10>
 					// ...
 				}).build();
 		// end::listing11[]
@@ -386,7 +386,7 @@ public class ExampleListing {
 	}
 
 	public void listing22() {
-		PropertyBox myItem = null;
+		PropertyBox myItem = PropertyBox.builder(SUBJECT).build();
 		// tag::listing22[]
 		PropertyListing listing = PropertyListing.builder(SUBJECT) //
 				.selectionMode(SelectionMode.SINGLE) // <1>
@@ -398,7 +398,7 @@ public class ExampleListing {
 				}).build();
 
 		listing.setSelectionMode(SelectionMode.MULTI); // <7>
-		listing.addSelectionListener(event -> { // <8>
+		listing.addSelectionListener((SelectionListener<Grid<PropertyBox>, PropertyBox>) event -> { // <8>
 		});
 
 		listing.select(myItem); // <9>
@@ -409,7 +409,7 @@ public class ExampleListing {
 
 	@SuppressWarnings("null")
 	public void listing23() {
-		PropertyListing listing = null;
+		PropertyListing listing = PropertyListing.builder(SUBJECT).build();
 		// tag::listing23[]
 		PropertyListing.builder(SUBJECT) //
 				.editable() // <1>

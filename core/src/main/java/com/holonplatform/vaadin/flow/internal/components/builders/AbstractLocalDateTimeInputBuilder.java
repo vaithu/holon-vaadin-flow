@@ -15,15 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.Input;
@@ -36,19 +27,16 @@ import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.components.support.InputAdaptersContainer;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
-import com.vaadin.flow.component.BlurNotifier;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.BlurNotifier.BlurEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.FocusNotifier;
 import com.vaadin.flow.component.FocusNotifier.FocusEvent;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
-import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.datepicker.DatePicker.DatePickerI18n;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
+import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.shared.Registration;
+
+import java.time.LocalDateTime;
+import java.util.*;
 
 /**
  * Base {@link LocalDateTimeInputConfigurator} implementation using a
@@ -70,6 +58,8 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 	private CalendarLocalization localization;
 
 	private LocalDateTime initialValue;
+	private final DefaultHasTooltipConfigurator<DateTimePicker> tooltipConfigurator;
+	private final DefaultHasHelperTextConfigurator<DateTimePicker> helperTextConfigurator;
 
 	public AbstractLocalDateTimeInputBuilder() {
 		this(new DateTimePicker(), null, null, null, Collections.emptyList(), Collections.emptyList(),
@@ -93,6 +83,13 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 		placeholderConfigurator = new DefaultHasPlaceholderConfigurator<>(getComponent(), placeholder -> {
 			getComponent().setDatePlaceholder(placeholder);
 		}, this);
+		tooltipConfigurator = new DefaultHasTooltipConfigurator<>(getComponent(), tooltip -> {
+			getComponent().setTooltipText(tooltip);
+		}, this);
+		helperTextConfigurator = new DefaultHasHelperTextConfigurator<>(getComponent(), getComponent()::setHelperText,
+				this);
+
+
 	}
 
 	protected Registration getContextLocaleOnAttachRegistration() {
@@ -122,7 +119,12 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 		return Optional.of(getComponent());
 	}
 
-	/**
+    @Override
+    protected Optional<HasTooltip> hasTooltip() {
+		return Optional.of(getComponent());
+    }
+
+    /**
 	 * Build the component as an {@link Input}.
 	 * @return The {@link Input} instance
 	 */
@@ -164,51 +166,6 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 	 */
 	protected ValidatableInput<LocalDateTime> buildAsValidatableInput() {
 		return ValidatableInput.from(buildAsInput());
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.LocalDateTimeInputBuilder#
-	 * spacing(boolean)
-	 */
-	@Deprecated
-	@Override
-	public C spacing(boolean spacing) {
-		// Not supported in Vaadin DateTimePicker
-		// getComponent().setSpacing(spacing);
-		return getConfigurator();
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.HasTimeInputConfigurator#
-	 * timeInputWidth(java.lang.String)
-	 */
-	@Deprecated
-	@Override
-	public C timeInputWidth(String timeInputWidth) {
-		// Not supported in Vaadin DateTimePicker
-		// getComponent().setTimeInputWidth(timeInputWidth);
-		return getConfigurator();
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.HasTimeInputConfigurator#
-	 * timeStep(java.time.Duration)
-	 */
-	@Deprecated
-	@Override
-	public C timeStep(Duration step) {
-		// Not supported in Vaadin DateTimePicker
-		// getComponent().setStep(step);
-		return getConfigurator();
 	}
 
 	@Override
@@ -346,6 +303,71 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 
 	/*
 	 * (non-Javadoc)
+	 * @see com.holonplatform.vaadin.flow.components.builders.HasTooltipConfigurator#title(com.holonplatform.core.i18n.
+	 * Localizable)
+	 */
+	@Override
+	public C tooltip(Localizable tooltip) {
+		tooltipConfigurator.tooltip(tooltip);
+		return getConfigurator();
+	}
+
+	@Override
+	public C tooltipText(String text) {
+		tooltipConfigurator.tooltipText(text);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(Localizable helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(String helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperComponent(Component component) {
+		helperTextConfigurator.helperComponent(component);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(String ariaLabel) {
+		getComponent().setAriaLabel(ariaLabel);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabelledBy(String ariaLabelledBy) {
+		getComponent().getElement().setAttribute("aria-labelledby", ariaLabelledBy);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(Localizable ariaLabel) {
+		final String defaultAriaLabel = (ariaLabel != null && ariaLabel.getMessage() != null) ? ariaLabel.getMessage()
+				: "";
+		if (ariaLabel == null) {
+			return ariaLabel(defaultAriaLabel);
+		}
+		if (isDeferredLocalizationEnabled()) {
+			ariaLabel(defaultAriaLabel);
+			return withAttachListener(event -> {
+				if (event.isInitialAttach()) {
+					LocalizationProvider.localize(ariaLabel).ifPresent(this::ariaLabel);
+				}
+			});
+		}
+		return ariaLabel(LocalizationProvider.localize(ariaLabel).orElse(defaultAriaLabel));
+	}
+
+	/*
+	 * (non-Javadoc)
 	 * 
 	 * @see
 	 * com.holonplatform.vaadin.flow.components.builders.DateInputBuilder#locale(
@@ -448,23 +470,20 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 		DatePickerI18n dpi = new DatePickerI18n();
 		if (!localization.getMonthNames().isEmpty()) {
 			dpi.setMonthNames(localization.getMonthNames().stream()
-					.map(m -> LocalizationProvider.localize(m).orElse("")).collect(Collectors.toList()));
+					.map(m -> LocalizationProvider.localize(m).orElse("")).toList());
 		}
 		if (!localization.getWeekdays().isEmpty()) {
 			dpi.setWeekdays(localization.getWeekdays().stream().map(m -> LocalizationProvider.localize(m).orElse(""))
-					.collect(Collectors.toList()));
+					.toList());
 		}
 		if (!localization.getWeekdaysShort().isEmpty()) {
 			dpi.setWeekdaysShort(localization.getWeekdaysShort().stream()
-					.map(m -> LocalizationProvider.localize(m).orElse("")).collect(Collectors.toList()));
+					.map(m -> LocalizationProvider.localize(m).orElse("")).toList());
 		}
 		if (localization.getFirstDayOfWeek() != null) {
 			dpi.setFirstDayOfWeek(localization.getFirstDayOfWeek().intValue());
 		}
-		/*localization.getWeek().ifPresent(m -> dpi.setWeek(LocalizationProvider.localize(m).orElse("")));
-		localization.getCalendar().ifPresent(m -> dpi.setCalendar(LocalizationProvider.localize(m).orElse("")));
-		localization.getClear().ifPresent(m -> dpi.setClear(LocalizationProvider.localize(m).orElse("")));*/
-		localization.getToday().ifPresent(m -> dpi.setToday(LocalizationProvider.localize(m).orElse("")));
+        localization.getToday().ifPresent(m -> dpi.setToday(LocalizationProvider.localize(m).orElse("")));
 		localization.getCancel().ifPresent(m -> dpi.setCancel(LocalizationProvider.localize(m).orElse("")));
 		return dpi;
 	}
@@ -753,3 +772,8 @@ public abstract class AbstractLocalDateTimeInputBuilder<C extends LocalDateTimeI
 	}
 
 }
+
+
+
+
+

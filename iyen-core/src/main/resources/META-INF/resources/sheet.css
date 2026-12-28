@@ -1,0 +1,651 @@
+/*
+ * sheet.css
+ *
+ * Mobile-first slide-in panel component.
+ *
+ * BEM namespace: .sheet
+ *
+ * Structure:
+ *   .sheet                        — root host element (position: fixed, full viewport)
+ *   .sheet--bottom                — slides from bottom (default mobile pattern)
+ *   .sheet--left                  — slides from left (navigation drawer)
+ *   .sheet--right                 — slides from right (detail / filter panel)
+ *   .sheet--open                  — trigger: activates backdrop + slides panel in
+ *   .sheet--fullscreen-mobile     — covers full viewport on compact screens (&lt; 600 px)
+ *   .sheet--docked                — (STANDARD, LEFT/RIGHT, ≥ 600 px) sits in the layout; content reflows
+ *   .sheet--divided               — hairline under the header / above the footer
+ *
+ *   .sheet__backdrop              — semi-transparent dimming overlay behind the panel
+ *   .sheet__panel                 — the actual sliding surface (opaque white/base)
+ *   .sheet__handle                — drag indicator (BOTTOM only)
+ *   .sheet__header                — back btn | title+description | close btn
+ *   .sheet__btn-back              — back navigation Button (Vaadin Button + LineAwesome icon)
+ *   .sheet__btn-close             — close Button (Vaadin Button + LineAwesome icon)
+ *   .sheet__title                 — heading text (inside SheetTitle component)
+ *   .sheet__description           — supporting description (inside SheetDescription component)
+ *   .sheet__content               — user-provided body content
+ *
+ * z-index layers:
+ *   9998 — .sheet (host, contains both backdrop and panel)
+ *   9999 — .sheet__backdrop
+ *  10000 — .sheet__panel
+ */
+
+/* -----------------------------------------------------------------------
+ * No-transition modifier
+ *
+ * Applied by SheetStack to child sheets (depth > 0) on close.
+ * Both "remove sheet--open" and "content sheet--no-transition" arrive at the
+ * client in the same server-response batch, so the browser never starts
+ * the slide-out transition — the panel disappears instantly, revealing
+ * the parent sheet underneath without any animation.
+ *
+ * The open animation is unaffected because the class is only added onClose.
+ * ----------------------------------------------------------------------- */
+.sheet--no-transition .sheet__panel {
+    transition: none !important;
+}
+
+/* -----------------------------------------------------------------------
+ * Root host
+ *
+ * Covers the entire viewport but has no visual presence of its own.
+ * pointer-events: none prevents interaction through the host when closed.
+ *
+ * visibility notes
+ * ----------------
+ * `visibility` is an inherited property, so setting it on .sheet also hides
+ * .sheet__backdrop and .sheet__panel even though both are position:fixed
+ * (fixed-position children still inherit `visibility` from their DOM parent).
+ *
+ * When .sheet--open is removed the host stays *visible* for 310 ms so the
+ * CSS slide-out transitions can play, then becomes `visibility:hidden`
+ * (the element stays attached; call Sheet#detach() to remove it from the DOM).
+ *
+ * When .sheet--open is added the host becomes visible again with no delay
+ * so the slide-in animation starts immediately.
+ * ----------------------------------------------------------------------- */
+
+.sheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet-backdrop, 9998);
+    pointer-events: none;   /* closed: no interaction */
+    isolation: isolate;     /* new stacking context — panels stack correctly */
+    /* M3 standard easing (emphasized-decelerate-ish) + duration tokens, overridable per-instance */
+    --sheet-transition-duration: 300ms;
+    --sheet-transition-easing: cubic-bezier(0.2, 0, 0, 1);
+
+    /* M3 colour roles mapped onto the brand layer (brand-*.css, which carries the dark values).
+       All values are solid so page content never shows through the panel. */
+    --sheet-surface: var(--surface-0);
+    --sheet-surface-container-low: var(--surface-2);
+    --sheet-on-surface: var(--text-primary);
+    --sheet-on-surface-variant: var(--text-secondary);
+    --sheet-outline-variant: var(--zinc-200);
+    /* shadcn: hairline border carries the separation, M3: the shadow adds elevation. */
+    --sheet-elev1: 0 0 0 1px var(--zinc-200), var(--shadow-card);
+    /* Side sheet width (M3: 256–400dp; the CRM design uses 440px for form sheets). */
+    --sheet-width: min(50vw, 27.5rem);
+    /* Body padding. Set to 0 on a sheet whose content already pads itself. */
+    --sheet-content-padding: 0 24px 16px;
+    /* Shape and type tokens: M3 defaults here, the platform's --native-* values on phones (below). */
+    --sheet-radius-top: 28px;
+    --sheet-radius-side: 16px;
+    --sheet-title-size: 22px;
+    --sheet-text-size: 14px;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+    .sheet {
+        --sheet-radius-top: calc(var(--native-radius-button) * 2);
+        --sheet-radius-side: calc(var(--native-radius-button) * 1.2);
+        --sheet-title-size: var(--native-size-xxl);
+        --sheet-text-size: var(--native-secondary-size);
+    }
+}
+
+/* Mixed scheme: the root is dark (shell) but content is light. The sheet lives outside the
+   app layout, so it must resolve light-dark() brand tokens as content does. */
+html[data-color-scheme="mixed"] .sheet {
+    color-scheme: light;
+    /* Aura resolves its light-dark() text tokens per listed element and a sheet is not one, so
+       fields and pickers inside it would inherit the root's dark values (white text on white). */
+    --vaadin-text-color: light-dark(var(--aura-neutral-light), var(--aura-neutral-dark));
+    --vaadin-text-color-secondary: color-mix(in oklch, var(--vaadin-text-color) 65%, transparent);
+    --vaadin-text-color-disabled: color-mix(in oklch, var(--vaadin-text-color) 33%, transparent);
+}
+
+/* Closed state — hide after the slide-out animation (max 300 ms) completes. */
+.sheet:not(.sheet--open) {
+    visibility: hidden;
+    transition: visibility 0s 310ms;
+}
+
+/* Open state — show instantly and allow pointer events. */
+.sheet--open {
+    pointer-events: auto;   /* open: intercept all pointer events */
+    visibility: visible;
+    transition: visibility 0s; /* no delay on open — panel slides in immediately */
+}
+
+/* -----------------------------------------------------------------------
+ * Backdrop — semi-transparent dimming overlay
+ * ----------------------------------------------------------------------- */
+
+.sheet__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet, 9999);
+    background: color-mix(in srgb, var(--aura-background-color-dark) 48%, transparent);  /* scrim: dark in every scheme */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sheet-transition-duration, 300ms) linear;
+}
+
+.sheet--open > .sheet__backdrop {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Developer opt-out: sheet slides in without dimming the background */
+.sheet--no-backdrop > .sheet__backdrop {
+    display: none;
+}
+
+/* -----------------------------------------------------------------------
+ * Mode.STANDARD (M3 "standard side sheet") — no scrim, background stays
+ * interactive. The host stays pointer-events:none even while open so clicks
+ * pass through to the page; only the panel itself re-enables pointer-events.
+ * ----------------------------------------------------------------------- */
+.sheet--standard.sheet--open {
+    pointer-events: none;
+}
+
+.sheet--standard.sheet--open > .sheet__panel {
+    pointer-events: auto;
+}
+
+.sheet--standard > .sheet__panel {
+    /* M3: standard sheets use the plain surface colour and no elevation. */
+    background: var(--sheet-surface);
+    box-shadow: none;
+}
+
+/* -----------------------------------------------------------------------
+ * Docked (Sheet#setDocked) — Mode.STANDARD, LEFT/RIGHT only
+ *
+ * The sheet takes space in its parent's flex row instead of floating above
+ * the page, so the sibling content shrinks to make room (true M3
+ * "coexists with content"). The host layout must place the Sheet next to the
+ * main content, e.g.:
+ *     HorizontalLayout row = new HorizontalLayout(mainContent, sheet);
+ * and give the row a definite height. Closed = collapsed to zero width.
+ *
+ * Only applies from 600px up. On compact screens a docked sheet falls back to
+ * the normal floating standard sheet (there is no room to sit beside content).
+ * ----------------------------------------------------------------------- */
+@media (min-width: 600px) {
+    .sheet--standard.sheet--docked.sheet--left,
+    .sheet--standard.sheet--docked.sheet--right {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        flex: 0 0 auto;
+        align-self: stretch;
+        display: flex;
+        overflow: hidden;
+        pointer-events: auto;
+        max-width: 0;
+        transition: max-width var(--sheet-transition-duration, 300ms) var(--sheet-transition-easing, cubic-bezier(0.2, 0, 0, 1)),
+                    visibility 0s 310ms;
+    }
+
+    .sheet--standard.sheet--docked.sheet--open {
+        max-width: 100vw;
+        transition: max-width var(--sheet-transition-duration, 300ms) var(--sheet-transition-easing, cubic-bezier(0.2, 0, 0, 1)),
+                    visibility 0s;
+    }
+
+    .sheet--standard.sheet--docked > .sheet__panel {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        transform: none;
+        flex: 0 0 auto;
+        height: 100%;
+        width: var(--sheet-resized-width, var(--sheet-width));
+        pointer-events: auto;
+    }
+
+    .sheet--standard.sheet--docked > .sheet__backdrop {
+        display: none;
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Resize handle (LEFT/RIGHT only) — draggable inner edge
+ * ----------------------------------------------------------------------- */
+.sheet__resize-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 1;
+    background: transparent;
+    transition: background-color 120ms ease;
+}
+
+.sheet--left .sheet__resize-handle {
+    right: 0;
+}
+
+.sheet--right .sheet__resize-handle {
+    left: 0;
+}
+
+.sheet__resize-handle:hover,
+.sheet__resize-handle:active {
+    background: var(--aura-accent-color);
+    opacity: 0.4;
+}
+
+/* -----------------------------------------------------------------------
+ * Panel — shared defaults
+ * ----------------------------------------------------------------------- */
+
+.sheet__panel {
+    position: fixed;
+    z-index: var(--z-sheet-top, 10000);
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet-surface-container-low);   /* opaque: content must not show through */
+    color: var(--sheet-on-surface-variant);
+    box-shadow: var(--sheet-elev1);
+    transition: transform var(--sheet-transition-duration, 300ms) var(--sheet-transition-easing, cubic-bezier(0.2, 0, 0, 1));
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* -----------------------------------------------------------------------
+ * BOTTOM sheet (primary mobile pattern)
+ * ----------------------------------------------------------------------- */
+
+.sheet--bottom > .sheet__panel {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 92vh;   /* fallback: browsers without dvh */
+    max-height: 92dvh;  /* dynamic viewport: tracks the mobile URL bar */
+    border-radius: var(--sheet-radius-top) var(--sheet-radius-top) 0 0;
+    transform: translateY(100%);
+}
+
+.sheet--bottom.sheet--open > .sheet__panel {
+    transform: translateY(0);
+}
+
+/* -----------------------------------------------------------------------
+ * TOP sheet (shadcn side="top") — slides down from the top edge
+ * ----------------------------------------------------------------------- */
+
+.sheet--top > .sheet__panel {
+    top: 0;
+    left: 0;
+    right: 0;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 0 0 var(--sheet-radius-top) var(--sheet-radius-top);
+    transform: translateY(-100%);
+    padding-bottom: 0;
+}
+
+.sheet--top.sheet--open > .sheet__panel {
+    transform: translateY(0);
+}
+
+/* -----------------------------------------------------------------------
+ * LEFT sheet (navigation drawer)
+ * ----------------------------------------------------------------------- */
+
+.sheet--left > .sheet__panel {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sheet-resized-width, min(85vw, 22rem));
+    border-radius: 0 var(--sheet-radius-side) var(--sheet-radius-side) 0;
+    transform: translateX(-100%);
+    /* Left sheet occupies full height — safe area on left edge */
+    padding-left: env(safe-area-inset-left, 0);
+}
+
+.sheet--left.sheet--open > .sheet__panel {
+    transform: translateX(0);
+}
+
+/* -----------------------------------------------------------------------
+ * RIGHT sheet (detail / filter panel)
+ * ----------------------------------------------------------------------- */
+
+.sheet--right > .sheet__panel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--sheet-resized-width, min(85vw, 22rem));
+    border-radius: var(--sheet-radius-side) 0 0 var(--sheet-radius-side);
+    transform: translateX(100%);
+    /* Safe area on right edge */
+    padding-right: env(safe-area-inset-right, 0);
+}
+
+.sheet--right.sheet--open > .sheet__panel {
+    transform: translateX(0);
+}
+
+/* -----------------------------------------------------------------------
+ * Handle (BOTTOM sheet drag indicator)
+ *
+ * A swipe-down on the handle dismisses the sheet (see Sheet#closeFromSwipe).
+ * Not mounted on LEFT / RIGHT sheets.
+ * ----------------------------------------------------------------------- */
+
+.sheet__handle {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 32px;   /* M3 drag handle zone: 48dp touch height around a 32x4 bar */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    cursor: grab;
+}
+
+.sheet__handle::after {
+    content: "";
+    width: 32px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sheet-on-surface-variant);
+    opacity: 0.4;
+}
+
+/* -----------------------------------------------------------------------
+ * Header
+ *
+ * Scoped under .sheet so these rules out-rank the page-header styling in
+ * material-header.css (which stays untouched for every other screen).
+ * M3 side-sheet header: 64dp, 24dp leading inset, 22/28 regular title.
+ * ----------------------------------------------------------------------- */
+
+.sheet .material-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 8px 12px 8px 24px;
+    background: transparent;
+    border: 0;
+    color: var(--sheet-on-surface);
+    flex-shrink: 0;
+}
+
+.sheet .material-header__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.sheet .material-header__trailing {
+    margin-inline-start: auto;
+    gap: 0;
+}
+
+.sheet--bottom .material-header {
+    padding: 0 8px;
+}
+
+/* Optional hairlines (Sheet#setDivided) */
+.sheet--divided .material-header {
+    border-block-end: 1px solid var(--sheet-outline-variant);
+}
+
+/* -----------------------------------------------------------------------
+ * Back / Close Vaadin Buttons
+ *
+ * Both are ghost icon buttons (TERTIARY_INLINE + ICON theme).
+ * Override size so they match the compact sheet header.
+ * ----------------------------------------------------------------------- */
+
+.sheet__btn-back,
+.sheet__btn-close {
+    flex-shrink: 0;
+    /* M3 icon button: 40dp circular target with state layers */
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--sheet-on-surface-variant);
+}
+
+.sheet__btn-back:hover,
+.sheet__btn-close:hover {
+    background: color-mix(in srgb, var(--sheet-on-surface-variant) 8%, transparent);
+}
+
+.sheet__btn-back:active,
+.sheet__btn-close:active,
+.sheet__btn-back[focus-ring],
+.sheet__btn-close[focus-ring] {
+    background: color-mix(in srgb, var(--sheet-on-surface-variant) 12%, transparent);
+}
+
+/* 24dp icons inside the buttons */
+.sheet__btn-back svg,
+.sheet__btn-close svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* -----------------------------------------------------------------------
+ * Title / Description (rendered by SheetTitle / SheetDescription)
+ * ----------------------------------------------------------------------- */
+
+/* M3 title-large: 22/28, regular weight. Kept at single-class specificity so
+   master-detail-v2.css (.mdl-rich-header .sheet__title) can still relax nowrap. */
+.sheet__title {
+    margin: 0;
+    padding: 0;
+    font-size: var(--sheet-title-size);
+    font-weight: 400;
+    line-height: 1.27;
+    letter-spacing: 0;
+    color: var(--sheet-on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sheet__description {
+    margin: 0;
+    font-size: var(--sheet-text-size);
+    line-height: 1.43;
+    color: var(--sheet-on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* -----------------------------------------------------------------------
+ * Content
+ * ----------------------------------------------------------------------- */
+
+.sheet__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--sheet-content-padding);
+    font-size: var(--sheet-text-size);
+    line-height: 1.43;
+    overflow-y: auto;
+    /* Momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.sheet--bottom .sheet__content {
+    padding: 0 8px 8px;
+}
+
+/* -----------------------------------------------------------------------
+ * Footer (action row) — M3: actions right-aligned, 16dp above / 24dp inset
+ * ----------------------------------------------------------------------- */
+
+.sheet__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px 24px;
+    flex-shrink: 0;
+}
+
+/* A sheet footer holds only actions; the footer's brand|navigation|actions grid would squeeze them into its first track. */
+.sheet__footer .iyen-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.sheet--divided .sheet__footer {
+    border-block-start: 1px solid var(--sheet-outline-variant);
+}
+
+/* -----------------------------------------------------------------------
+ * Fullscreen on mobile (.sheet--fullscreen-mobile)
+ * ----------------------------------------------------------------------- */
+
+@media (max-width: 599px) {
+
+    /* BOTTOM — stretch to full viewport height, drop rounded corners */
+    .sheet--bottom.sheet--fullscreen-mobile > .sheet__panel {
+        top: 0;
+        max-height: 100vh;   /* fallback: browsers without dvh */
+        max-height: 100dvh;  /* dynamic viewport: tracks the mobile URL bar */
+        border-radius: 0;
+    }
+
+    /* Hide the drag handle — it implies a partial-height sheet */
+    .sheet--bottom.sheet--fullscreen-mobile .sheet__handle {
+        display: none;
+    }
+
+    /* LEFT / RIGHT — full-width panel, drop rounded corners */
+    .sheet--left.sheet--fullscreen-mobile > .sheet__panel,
+    .sheet--right.sheet--fullscreen-mobile > .sheet__panel {
+        width: 100vw;
+        max-width: 100vw;
+        border-radius: 0;
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Responsive overrides — desktop
+ *
+ * On wider screens, LEFT/RIGHT sheets can be wider and the bottom sheet
+ * gets a max-width to prevent it stretching across a full 4K monitor.
+ *
+ * Breakpoint (600px) matches the M3 "compact" window size class upper bound
+ * (Compact < 600dp, Medium 600–840dp, Expanded ≥ 840dp).
+ * ----------------------------------------------------------------------- */
+
+@media (min-width: 600px) {
+    .sheet--bottom > .sheet__panel {
+        max-width: 48rem;
+        margin: 0 auto;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(100%);
+        border-radius: 1rem 1rem 0 0;
+    }
+
+    .sheet--bottom.sheet--open > .sheet__panel {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* Programmatic width is the baseline; dragging overrides it until reset. */
+    .sheet--left > .sheet__panel,
+    .sheet--right > .sheet__panel {
+        width: var(--sheet-resized-width, var(--sheet-width));
+        max-width: 100vw;
+    }
+
+    /* -----------------------------------------------------------------------
+     * below-header modifier (desktop only)
+     *
+     * When .sheet--below-header is set, the panel and backdrop start below
+     * the application header rather than covering the full viewport height.
+     * Set --vaadin-app-layout-navbar-offset-top in your app CSS to match your
+     * AppBar height (Vaadin AppLayout does this automatically; custom AppBars
+     * must set it manually, e.g. :root { --vaadin-app-layout-navbar-offset-top: 64px }).
+     *
+     * Only affects LEFT / RIGHT sheets — BOTTOM sheet is anchored to the
+     * bottom edge and is unaffected.
+     * ----------------------------------------------------------------------- */
+
+    .sheet--below-header.sheet--left > .sheet__panel,
+    .sheet--below-header.sheet--right > .sheet__panel {
+        top: var(--vaadin-app-layout-navbar-offset-top, 0px);
+    }
+
+    .sheet--below-header > .sheet__backdrop {
+        top: var(--vaadin-app-layout-navbar-offset-top, 0px);
+    }
+}
+
+
+/* -----------------------------------------------------------------------
+ * A form in a sheet is flat
+ *
+ * The sheet content already carries the gutter and the sheet title already says what the form is. The form
+ * therefore adds no second surface: no padding of its own, no card, no radius, and, when it has a single step,
+ * no step header. The fields sit one gutter from the edge of the sheet, as the fields of any other sheet do.
+ * ----------------------------------------------------------------------- */
+
+.sheet .ecf .d-body {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+    gap: 16px;
+}
+
+.sheet .ecf .d-body > .fsc {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+}
+
+/* One step: the sheet title already names it. */
+.sheet .ecf .d-body > .fsc:only-child > .material-header {
+    display: none;
+}
+
+/* Several steps: a plain caption, not a card header. */
+.sheet .ecf .d-body > .fsc > .material-header {
+    padding-inline: 0;
+    background: transparent;
+}
+
+.sheet .ecf .d-body > .fsc .panel-content {
+    padding: 0;
+}
+
+.sheet .ecf .d-body > .fsc .entity-form-panel {
+    padding-inline: 0;
+}
+
+.sheet .ecf .d-body > .fsc + .fsc {
+    border-top: none;
+}

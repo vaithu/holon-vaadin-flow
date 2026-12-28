@@ -15,13 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.datastore.DataTarget;
@@ -32,12 +26,8 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.query.QueryConfigurationProvider;
 import com.holonplatform.core.query.QuerySort;
-import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionListener;
-import com.holonplatform.vaadin.flow.components.SingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidatableInput;
-import com.holonplatform.vaadin.flow.components.ValidatableSingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeListener;
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.PropertyOptionsSingleSelectInputBuilder;
@@ -50,12 +40,21 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.DetachEvent;
+import com.vaadin.flow.component.radiobutton.RadioGroupVariant;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.provider.QuerySortOrder;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Default {@link PropertyOptionsSingleSelectInputBuilder} implementation.
@@ -105,7 +104,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 			if (item != null) {
 				return selectionProperty.present(item.getValue(selectionProperty));
 			}
-			return String.valueOf(item);
+			return "";
 		});
 		if (itemConverter instanceof PropertyItemConverter) {
 			this.propertyItemConverter = (PropertyItemConverter<T>) itemConverter;
@@ -137,6 +136,12 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 	public PropertyOptionsSingleSelectInputBuilder<T> renderer(
 			ComponentRenderer<? extends Component, PropertyBox> renderer) {
 		builder.renderer(renderer);
+		return this;
+	}
+
+	@Override
+	public PropertyOptionsSingleSelectInputBuilder<T> withThemeVariants(RadioGroupVariant... variants) {
+		builder.withThemeVariants(variants);
 		return this;
 	}
 
@@ -273,7 +278,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 	}
 
 	@Override
-	public <A> PropertyOptionsSingleSelectInputBuilder<T> withAdapter(Class<A> type, Function<Input<T>, A> adapter) {
+	public <A> PropertyOptionsSingleSelectInputBuilder<T> withAdapter(Class<A> type, SerializableFunction<Input<T>, A> adapter) {
 		builder.withAdapter(type, adapter);
 		return this;
 	}
@@ -471,7 +476,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 	 */
 	@Override
 	public DatastorePropertyOptionsSingleSelectInputBuilder<T> dataSource(Datastore datastore, DataTarget<?> target) {
-		return dataSource(datastore, target, Collections.singletonList(selectionProperty));
+		return dataSource(datastore, target, List.of(selectionProperty));
 	}
 
 	/*
@@ -550,6 +555,24 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 		return this;
 	}
 
+	@Override
+	public PropertyOptionsSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyOptionsSingleSelectInputBuilder<T> helperText(String helperText) {
+		builder.helperText(helperText);
+		return this;
+	}
+
+	@Override
+	public PropertyOptionsSingleSelectInputBuilder<T> helperComponent(Component component) {
+		builder.helperComponent(component);
+		return this;
+	}
+
 	// ------- extended builders
 
 	static class DefaultValidatablePropertyOptionsSingleSelectInputBuilder<T>
@@ -591,6 +614,12 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 		public ValidatablePropertyOptionsSingleSelectInputBuilder<T> renderer(
 				ComponentRenderer<? extends Component, PropertyBox> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsSingleSelectInputBuilder<T> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -880,6 +909,24 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 			return this;
 		}
 
+		@Override
+		public ValidatablePropertyOptionsSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatablePropertyOptionsSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1053,7 +1100,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 
 		@Override
 		public <A> ValidatablePropertyOptionsSingleSelectInputBuilder<T> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -1104,6 +1151,12 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 		public DatastorePropertyOptionsSingleSelectInputBuilder<T> renderer(
 				ComponentRenderer<? extends Component, PropertyBox> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyOptionsSingleSelectInputBuilder<T> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -1248,7 +1301,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 
 		@Override
 		public <A> DatastorePropertyOptionsSingleSelectInputBuilder<T> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -1448,6 +1501,24 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 			return this;
 		}
 
+		@Override
+		public DatastorePropertyOptionsSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyOptionsSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastorePropertyOptionsSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1547,6 +1618,12 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 		public ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> renderer(
 				ComponentRenderer<? extends Component, PropertyBox> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -1837,6 +1914,24 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 			return this;
 		}
 
+		@Override
+		public ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * 
@@ -1999,7 +2094,7 @@ public class DefaultPropertyOptionsSingleSelectInputBuilder<T> extends AbstractP
 
 		@Override
 		public <A> ValidatableDatastorePropertyOptionsSingleSelectInputBuilder<T> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}

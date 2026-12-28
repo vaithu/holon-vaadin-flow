@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,15 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.data;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Stream;
-
+import java.io.Serial;
 import com.holonplatform.core.ParameterSet;
 import com.holonplatform.core.Path;
 import com.holonplatform.core.datastore.DataTarget;
@@ -43,6 +35,10 @@ import com.vaadin.flow.data.provider.AbstractBackEndDataProvider;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.provider.QuerySortOrder;
 
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
 /**
  * Defaut {@link DatastoreDataProvider} implementation.
  *
@@ -54,6 +50,7 @@ import com.vaadin.flow.data.provider.QuerySortOrder;
 public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvider<T, F>
 		implements DatastoreDataProvider<T, F> {
 
+	@Serial
 	private static final long serialVersionUID = -2782826188714473332L;
 
 	/**
@@ -94,7 +91,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 	/**
 	 * Query configuration providers
 	 */
-	private List<QueryConfigurationProvider> queryConfigurationProviders = new LinkedList<>();
+	private List<QueryConfigurationProvider> queryConfigurationProviders = new ArrayList<>();
 
 	/**
 	 * Default query sort
@@ -136,7 +133,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#getItemIdentifier()
 	 */
@@ -147,7 +144,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#setItemIdentifier(
 	 * java.util.function.Function)
@@ -159,7 +156,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#getFilterConverter()
 	 */
@@ -170,7 +167,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#setFilterConverter(
 	 * java.util.function.Function)
@@ -183,7 +180,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.holonplatform.vaadin.flow.data.DatastoreDataProvider#
 	 * getQueryConfigurationProviders()
 	 */
@@ -194,7 +191,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.holonplatform.vaadin.flow.data.DatastoreDataProvider#
 	 * addQueryConfigurationProvider(com.holonplatform.core.
 	 * query.QueryConfigurationProvider)
@@ -207,7 +204,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#getDefaultSort()
 	 */
@@ -218,7 +215,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.flow.data.DatastoreDataProvider#setDefaultSort(com.
 	 * holonplatform.core.query.QuerySort)
@@ -230,7 +227,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.holonplatform.vaadin.flow.data.DatastoreDataProvider#
 	 * getQuerySortOrderConverter()
 	 */
@@ -241,7 +238,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.holonplatform.vaadin.flow.data.DatastoreDataProvider#
 	 * setQuerySortOrderConverter(java.util.function.Function)
 	 */
@@ -263,7 +260,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.vaadin.flow.data.provider.DataProvider#isInMemory()
 	 */
 	@Override
@@ -273,7 +270,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.vaadin.flow.data.provider.DataProvider#getId(java.lang.Object)
 	 */
 	@Override
@@ -286,7 +283,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	@Override
 	public Optional<QueryFilter> getQueryFilter() {
-		final List<QueryFilter> filters = new LinkedList<>();
+		final List<QueryFilter> filters = new ArrayList<>();
 		queryConfigurationProviders.forEach(p -> {
 			QueryFilter qf = p.getQueryFilter();
 			if (qf != null) {
@@ -298,26 +295,36 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.vaadin.flow.data.provider.AbstractBackEndDataProvider#fetchFromBackEnd(
 	 * com.vaadin.flow.data.provider.Query)
 	 */
 	@Override
 	protected Stream<T> fetchFromBackEnd(Query<T, F> query) {
+		final boolean paged = query.getLimit() < Integer.MAX_VALUE;
+
+		// For a paged request beyond the first page the additional items are never part of the
+		// result: only their count is needed, in order to shift the back end query offset.
+		// Avoid invoking the additional items provider, which would hit the Datastore on every
+		// scrolled page and then discard the result.
+		if (paged && query.getOffset() > 0) {
+			final int additionalCount = _countAdditional();
+			if (additionalCount <= 0) {
+				return _fetch(query);
+			}
+			return _fetch(modifyQuery(query, 0, -Math.min(additionalCount, query.getLimit())));
+		}
+
 		final List<T> additional = _fetchAdditional();
 		if (!additional.isEmpty()) {
 			int additionalSize = additional.size();
-			if (query.getLimit() < Integer.MAX_VALUE && additionalSize > query.getLimit()) {
+			if (paged && additionalSize > query.getLimit()) {
 				additionalSize = query.getLimit();
 			}
 			// check page
-			if (query.getLimit() < Integer.MAX_VALUE) {
-				if (query.getOffset() == 0) {
-					return Stream.concat(additional.stream(), _fetch(modifyQuery(query, -additionalSize, 0)));
-				} else {
-					return _fetch(modifyQuery(query, 0, -additionalSize));
-				}
+			if (paged) {
+				return Stream.concat(additional.stream(), _fetch(modifyQuery(query, -additionalSize, 0)));
 			}
 			return Stream.concat(additional.stream(), _fetch(query));
 		}
@@ -333,6 +340,15 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 				.orElse(Collections.emptyList());
 	}
 
+	/**
+	 * Get the additional items count, without fetching the items themselves.
+	 * @return The additional items count, <code>0</code> if no additional items provider is configured
+	 */
+	private int _countAdditional() {
+		return getAdditionalItemsProvider().map(p -> p.getAdditionalItemsCount(datastore, target, propertySet))
+				.orElse(0);
+	}
+
 	private static <QT, QF> Query<QT, QF> modifyQuery(Query<QT, QF> query, int limit, int offset) {
 		return new Query<>(query.getOffset() + offset, query.getLimit() + limit, query.getSortOrders(),
 				query.getInMemorySorting(), query.getFilter().orElse(null));
@@ -340,14 +356,14 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.vaadin.flow.data.provider.AbstractBackEndDataProvider#sizeInBackEnd(com.
 	 * vaadin.flow.data.provider.Query)
 	 */
 	@Override
 	protected int sizeInBackEnd(Query<T, F> query) {
-		return Long.valueOf(_query(query, false).count()).intValue() + _sizeAdditional(query);
+		return (int) _query(query, false).count() + _sizeAdditional(query);
 
 	}
 
@@ -362,7 +378,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 	}
 
 	/**
-	 * Build a {@link Query} using the Datastore and configure it with the query
+	 * Build a {@link Query} using the Datastore and create it with the query
 	 * filters and sorts.
 	 * @param query     The data provider query
 	 * @param withSorts Whether to apply the query sorts, if any
@@ -374,7 +390,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 		com.holonplatform.core.query.Query q = datastore.query(target);
 
 		// filters
-		final List<QueryFilter> filters = new LinkedList<>();
+		final List<QueryFilter> filters = new ArrayList<>();
 
 		// data provider filter
 		if (query != null) {
@@ -397,7 +413,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 		// sorts
 		if (withSorts) {
-			final List<QuerySort> sorts = new LinkedList<>();
+			final List<QuerySort> sorts = new ArrayList<>();
 
 			// data provider sorts
 			if (query != null) {
@@ -411,7 +427,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 			// default sort
 			if (sorts.isEmpty()) {
-				getDefaultSort().ifPresent(ds -> sorts.add(ds));
+				getDefaultSort().ifPresent(sorts::add);
 			}
 
 			// provided sorts
@@ -436,11 +452,9 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 		});
 
 		// paging
-		if (query != null) {
-			if (query.getLimit() < Integer.MAX_VALUE) {
-				q.limit(query.getLimit());
-				q.offset(query.getOffset());
-			}
+		if (query != null && query.getLimit() < Integer.MAX_VALUE) {
+			q.limit(query.getLimit());
+			q.offset(query.getOffset());
 		}
 
 		return q;
@@ -587,7 +601,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 		/*
 		 * (non-Javadoc)
-		 * 
+		 *
 		 * @see
 		 * com.holonplatform.vaadin.flow.internal.data.DefaultDatastoreDataProvider.
 		 * AbstractBuilder#getBuilder()
@@ -626,7 +640,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 		/*
 		 * (non-Javadoc)
-		 * 
+		 *
 		 * @see com.holonplatform.vaadin.flow.data.DatastoreDataProvider.
 		 * PropertyBoxItemBuilder#itemIdentifier(com.
 		 * holonplatform.core.property.Property)
@@ -647,7 +661,7 @@ public class DefaultDatastoreDataProvider<T, F> extends AbstractBackEndDataProvi
 
 		/*
 		 * (non-Javadoc)
-		 * 
+		 *
 		 * @see
 		 * com.holonplatform.vaadin.flow.internal.data.DefaultDatastoreDataProvider.
 		 * AbstractBuilder#getBuilder()

@@ -1,0 +1,88 @@
+/*
+ * toolbar.css
+ *
+ * Mobile-first styles for toolbar containers and their buttons.
+ *
+ * BEM namespace: .toolbar
+ *
+ * Structure:
+ *   .toolbar                    — flex container for actions (already in master-details.css)
+ *   .toolbar--filled            — modifier: subtle background + border (menubar toolbar)
+ *   .toolbar__btn--constrained  — modifier: caps button max-width on large screens
+ *
+ * Mobile  (< 640 px) — vertical stack, full-width buttons.
+ * Desktop (≥ 640 px) — horizontal row, auto-width buttons.
+ */
+
+/* -----------------------------------------------------------------------
+ * Filled toolbar variant (MenuBar-based actions toolbar)
+ * Replaces utility class + utility class
+ * ----------------------------------------------------------------------- */
+
+.toolbar--filled {
+    border: var(--border-default, 1px solid var(--zinc-200, #e4e4e7));
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    box-sizing: border-box;
+}
+
+/* -----------------------------------------------------------------------
+ * Constrained button — capped max-width on desktop
+ * Replaces utility class (640 px).
+ * ----------------------------------------------------------------------- */
+
+.toolbar__btn--constrained {
+    width: 100%;                 /* full-width on mobile */
+}
+
+@media (min-width: 640px) {
+    .toolbar__btn--constrained {
+        width: auto;
+        max-width: 640px;        /* equivalent to SCREEN_SMALL */
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * View root layout — padding applied by AbstractIyenViewConfigurator.
+ * Replaces utility class
+ * Mobile: compact 0.5rem; Desktop (≥ 640 px): comfortable 1rem.
+ * ----------------------------------------------------------------------- */
+
+.iven-view-root {
+    padding: 0.5rem;
+    box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+    .iven-view-root {
+        padding: 1rem;
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Touch targets (WCAG 2.5.8) for buttons directly inside .toolbar.
+ * Mobile: full-width buttons for easy tapping.
+ * Desktop (≥ 768 px): auto-width.
+ * ----------------------------------------------------------------------- */
+
+.toolbar > vaadin-button,
+.toolbar > button {
+    width: 100%;     /* full-width on mobile */
+}
+
+@media (min-width: 768px) {
+    .toolbar > vaadin-button,
+    .toolbar > button {
+        width: auto;
+    }
+}
+
+/* NOTE: an unused "App toolbar — top application header bar" block
+   (.app-toolbar, .toolbar-logo, .toolbar-title, .toolbar-sep,
+   .toolbar-subtitle, .toolbar-btn, .toolbar-avatar) used to live here.
+   It was dead code (no Java reference anywhere) that also collided with
+   app-shell.css's .app-toolbar — a *different*, actually-used class with
+   the same name but different CSS (list/grid toolbar, not an app bar).
+   Removed to avoid the collision; app-shell.css is now the sole owner
+   of .app-toolbar / .app-toolbar__spacer. */
+

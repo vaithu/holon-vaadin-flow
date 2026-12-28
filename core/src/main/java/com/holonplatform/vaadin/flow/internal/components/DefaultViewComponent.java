@@ -15,15 +15,17 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.Optional;
-import java.util.function.Function;
-
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import java.io.Serial;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.presentation.StringValuePresenter;
 import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.vaadin.flow.component.PropertyDescriptor;
 import com.vaadin.flow.component.PropertyDescriptors;
 import com.vaadin.flow.component.html.Div;
+
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Default {@link ViewComponent} implementation.
@@ -34,6 +36,7 @@ import com.vaadin.flow.component.html.Div;
  */
 public class DefaultViewComponent<T> extends AbstractViewComponent<Div, T> {
 
+	@Serial
 	private static final long serialVersionUID = 7748055782623326295L;
 
 	private static final PropertyDescriptor<String, String> innerHtmlDescriptor = PropertyDescriptors
@@ -60,7 +63,7 @@ public class DefaultViewComponent<T> extends AbstractViewComponent<Div, T> {
 		ObjectUtils.argumentNotNull(stringValueConverter, "String value converter must be non null");
 		this.stringValueConverter = stringValueConverter;
 
-		getContent().addClassName("h-viewcomponent");
+		getContent().addClassName(CssClasses.CLASS_H_VIEWCOMPONENT);
 	}
 
 	/**
@@ -93,7 +96,7 @@ public class DefaultViewComponent<T> extends AbstractViewComponent<Div, T> {
 	 */
 	protected void setText(String text) {
 		getInternalContent().ifPresent(content -> {
-			if (!isHtml() || text == null || text.trim().equals("")) {
+			if (!isHtml() || text == null || text.isBlank()) {
 				content.setText(text);
 			} else {
 				innerHtmlDescriptor.set(content, text);

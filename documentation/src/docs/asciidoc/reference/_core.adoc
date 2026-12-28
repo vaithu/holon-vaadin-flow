@@ -381,6 +381,21 @@ The `Components` API structure:
 |Builders for grid type components to list data. See <<Listing>>.
 |===
 
+==== Component UX/UI standard
+
+New reusable UI components in this module should follow a small, consistent set of UX rules:
+
+* Prefer semantic components with a single clear role, such as header, footer, panel, dialog, or listing.
+* Prefer slot-based composition for structure: header, content, actions, meta, footer, and similar regions.
+* Keep the Java API declarative and small: create, configure, and compose, but do not hide layout logic in complex builders.
+* Keep all visual styling in external CSS files, and use class names or theme hooks instead of inline style logic.
+* Provide accessible defaults: proper landmarks, meaningful labels, predictable tab order, and keyboard-friendly interactions.
+* Make responsive behavior explicit and conservative: stack on small screens, expand progressively on larger screens, and avoid layout surprises.
+* Use background, border, and emphasis as semantic states, not as ad-hoc styling knobs.
+* Prefer a thin builder/configurator pair for reusable components, with the component itself remaining the source of truth.
+
+When a new component does not clearly improve UX or reduce complexity, it should not be added as a separate standard component.
+
 ==== Component builders structure
 
 Each component builder API is composed by a set of specific builders, each related to a specific feature of the component. The feature builders are independent from the specific UI component to build, thus providing a common API which makes component configuration simple and intuitive.
@@ -463,34 +478,27 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.
 
 ===== Layouts
 
-The Vaadin Flow base layouts can be created and configured using the following builders:
+Vaadin Flow layouts can be created and configured using the unified layout builder:
 
-* *Vertical layout: * `Components.vl()`.
-* *Horizontal layout: * `Components.hl()`.
+* *Vertical layout: * `Components.layout().vertical()`.
+* *Horizontal layout: * `Components.layout().horizontal()`.
 * *Form layout: * `Components.formLayout()`.
 
 [source, java]
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.java[tag=layouts,indent=0]
 ----
-<1> Get a `VerticalLayout` builder
-<2> Enable spacing
-<3> Enable margins
-<4> Set the default component alignment
-<5> Set the justify content mode
-<6> Set width and height to 100%
-<7> Add a CSS style class name 
-<8> Add a Button component
-<9> Add two label components
-<10> Add a component and set its alignment 
-<11> Get a `HorizontalLayout` builder 
-<12> Add a component
-<13> Add another component
-<14> Set the flex grow ratio for the first component
-<15> Get a `FormLayout` builder 
-<16> Add a component
-<17> Add a FormItem slot with a component and its label
-<18> Set the responsive steps
+<1> Get a `LayoutBuilder`
+<2> Set the direction to vertical
+<3> Set spacing
+<4> Add a component
+<5> Get a `LayoutBuilder`
+<6> Set the direction to horizontal
+<7> Add a component
+<8> Get a `FormLayout` builder
+<9> Add a component
+<10> Add a FormItem slot with a component and its label
+<11> Set the responsive steps
 
 ===== Context menu
 
@@ -517,7 +525,7 @@ Besides the builders, the `Components` API provides a set of _configurator_ meth
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleComponents.java[tag=configurators,indent=0]
 ----
 <1> Configure the `Button`, setting a localizable text
-<2> Configure the `VerticalLayout`, disabling spacing and adding a component
+<2> Configure a vertical `Layout` and add a component
 
 [[Dialogs]]
 === Dialogs
@@ -843,12 +851,11 @@ include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleListing.jav
 <3> Set whether the columns can by resized by the user
 <4> Set the number of _frozen_ columns, i.e. the fixed columns, not involved in horizontal scrolling
 <5> Set whether the listing's height is defined by the number of its rows
-<6> Set whether the vertical scrolling is enabled
-<7> Set whether multiple column sorting is enabled on the client-side
-<8> Set the column auto-width mode for the `ID` property
-<9> Set the auto-width mode for all the listing columns
-<10> Add a listener for listing columns resize events
-<11> Add a listener for listing columns reordering events
+<6> Set whether multiple column sorting is enabled on the client-side
+<7> Set the column auto-width mode for the `ID` property
+<8> Set the auto-width mode for all the listing columns
+<9> Add a listener for listing columns resize events
+<10> Add a listener for listing columns reordering events
 
 [[ItemClickListener]]
 ==== Listen to listing row clicks
@@ -1513,7 +1520,7 @@ A default `Composer` for a `com.vaadin.flow.component.HasComponents` type UI ele
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleViewComponent.java[tag=vc10,indent=0]
 ----
-<1> Create a `PropertyViewForm` using the `SUBJECT` property set, a `VerticalLayout` as group UI element
+<1> Create a `PropertyViewForm` using the `SUBJECT` property set, a vertical `Layout` as group UI element
 <2> The default component container composer is used
 <3> The `getComponent()` method can be used to add the `PropertyViewForm` to a layout
 <4> Set a form value
@@ -1524,8 +1531,8 @@ A set of convenience builder methods are available for the base Vaadin layouts:
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleViewComponent.java[tag=vc11,indent=0]
 ----
-<1> Create a `PropertyViewForm` using the `SUBJECT` property set and a `VerticalLayout` as group UI element
-<2> Create a `PropertyViewForm` using the `SUBJECT` property set and a `HorizontalLayout` as group UI element
+<1> Create a `PropertyViewForm` using the `SUBJECT` property set and a vertical `Layout` as group UI element
+<2> Create a `PropertyViewForm` using the `SUBJECT` property set and a horizontal `Layout` as group UI element
 <3> Create a `PropertyViewForm` using the `SUBJECT` property set and a `FormLayout` as group UI element
 
 A custom `Composer` can be used to control and customize the group element composition strategy:
@@ -2109,7 +2116,7 @@ A default `Composer` for a `com.vaadin.flow.component.HasComponents` type UI ele
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleInput.java[tag=input30,indent=0]
 ----
-<1> Create a `PropertyInputForm` using the `SUBJECT` property set, a `VerticalLayout` as group UI element
+<1> Create a `PropertyInputForm` using the `SUBJECT` property set, a vertical `Layout` as group UI element
 <2> The default component container composer is used
 <3> The `getComponent()` method can be used to add the `PropertyInputForm` to a layout
 <4> Set a form value
@@ -2120,8 +2127,8 @@ A set of convenience builder methods are available for the base Vaadin layouts:
 ----
 include::{examplesdir}/com/holonplatform/vaadin/flow/examples/ExampleInput.java[tag=input31,indent=0]
 ----
-<1> Create a `PropertyInputForm` using the `SUBJECT` property set and a `VerticalLayout` as group UI element
-<2> Create a `PropertyInputForm` using the `SUBJECT` property set and a `HorizontalLayout` as group UI element
+<1> Create a `PropertyInputForm` using the `SUBJECT` property set and a vertical `Layout` as group UI element
+<2> Create a `PropertyInputForm` using the `SUBJECT` property set and a horizontal `Layout` as group UI element
 <3> Create a `PropertyInputForm` using the `SUBJECT` property set and a `FormLayout` as group UI element
 
 A custom `Composer` can be used to control and customize the group element composition strategy:

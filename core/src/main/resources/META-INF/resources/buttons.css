@@ -1,0 +1,114 @@
+/*
+ * buttons.css
+ *
+ * Opt-in utility classes added by ButtonConfigurator / ButtonSize (btn--*).
+ *
+ * Split of responsibilities:
+ *   vaadin-shell-theme.css  -> look of every vaadin-button, driven by the [theme] attribute
+ *                              (primary, error, contrast, tertiary ...) through Aura's
+ *                              --vaadin-button-* tokens.
+ *   buttons.css (this file) -> layout, size and shape modifiers, plus common close-button feedback.
+ *
+ * vaadin-button (V25) has no ::part(button); everything is set on the host with the
+ * --vaadin-button-* tokens, which Aura reads.
+ */
+
+/* Layout ---------------------------------------------------------------- */
+
+.btn--push-end {
+    margin-inline-end: auto;
+}
+
+.btn--push-start {
+    margin-inline-start: auto;
+}
+
+/* Shape ----------------------------------------------------------------- */
+
+.btn--rounded {
+    --vaadin-button-border-radius: var(--radius-md, 0.5rem);
+}
+
+/* Outlined (border() adds btn--outlined-border + btn--tertiary + a border-color-* class) */
+vaadin-button.btn--outlined-border {
+    --vaadin-button-border-width: 1px;
+}
+
+/* Tertiary without the theme attribute: flat, transparent */
+vaadin-button.btn--tertiary {
+    --vaadin-button-background: transparent;
+    --vaadin-button-shadow: none;
+}
+
+vaadin-button.btn--tertiary-inline {
+    --vaadin-button-padding: 0;
+    --vaadin-button-background: transparent;
+    --vaadin-button-border-color: transparent;
+    --vaadin-button-shadow: none;
+}
+
+vaadin-button.btn--tertiary-inline:not([disabled]):hover {
+    text-decoration: underline;
+}
+
+/* Icon ------------------------------------------------------------------ */
+
+vaadin-button.btn--icon {
+    --vaadin-button-padding: 0;
+    min-width: 2.75rem;
+}
+
+/* Double class beats the tertiary theme rules in vaadin-shell-theme.css */
+vaadin-button.btn--icon.btn--icon-rounded {
+    --vaadin-button-border-radius: var(--radius-md, 0.5rem);
+    --vaadin-button-border-color: var(--control-border-color, var(--comp-border-color, var(--zinc-200, #e4e4e7)));
+    --vaadin-button-border-width: 1px;
+    --vaadin-button-shadow: var(--button-outline-shadow, none);
+    border: 1px solid var(--vaadin-button-border-color);
+    box-shadow: var(--vaadin-button-shadow);
+}
+
+vaadin-button.btn--icon.btn--icon-rounded:not([disabled]):hover {
+    --vaadin-button-border-color: var(--comp-border-hover, var(--zinc-300, #d4d4d8));
+}
+
+/* Close actions use the same destructive hover feedback wherever the shared factory is used. */
+html vaadin-button.btn--close:not([disabled]):hover {
+    --vaadin-button-background: var(--err-light);
+    --vaadin-button-text-color: var(--err-text);
+    --vaadin-button-border-color: var(--err-light);
+    background: var(--err-light);
+    color: var(--err-text);
+}
+
+html vaadin-button.btn--close:not([disabled]):hover vaadin-icon {
+    color: var(--err-text);
+}
+
+/* Sizes ----------------------------------------------------------------- */
+
+vaadin-button.btn--large {
+    --vaadin-button-height: 3.25rem;
+    --vaadin-button-font-size: 1rem;
+    --vaadin-button-padding: 0 1.5rem;
+}
+
+vaadin-button.btn--small {
+    --vaadin-button-height: 2rem;
+    --vaadin-button-font-size: 0.8125rem;
+    --vaadin-button-padding: 0 0.75rem;
+}
+
+/* Link: text-only action (ButtonConfigurator.link()) --------------------- */
+
+vaadin-button.btn--link {
+    --vaadin-button-height: auto;
+    --vaadin-button-padding: 0 var(--app-space-xs, 4px);
+    --vaadin-button-background: transparent;
+    --vaadin-button-border-color: transparent;
+    --vaadin-button-shadow: none;
+    --vaadin-button-text-color: var(--aura-accent-text-color, var(--primary));
+    --vaadin-button-font-size: 11.5px;
+    --vaadin-button-font-weight: 500;
+    min-width: 0;
+}

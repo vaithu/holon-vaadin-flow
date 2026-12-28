@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Invoice approval.
+
+  Deployed automatically at startup (Flowable scans classpath:/processes/). It can equally be
+  opened in the BpmnDesigner, edited, and redeployed through BpmnDeployer as a new version.
+
+  Variables the process expects when started:
+    invoiceId    business id of the invoice (also the process business key)
+    amount       invoice total, a number; drives the "Amount over 10,000?" gateway
+    submittedBy  user id of whoever submitted it, used by the notification step
+
+  Variables the approval tasks set when completed:
+    managerApproved   boolean
+    financeApproved   boolean
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             id="Definitions_InvoiceApproval"
+             targetNamespace="http://iyensoft.com/bpmn/invoice">
+
+  <process id="invoiceApproval" name="Invoice approval" isExecutable="true">
+    <documentation>Manager approves every invoice; invoices over 10,000 also need the finance director.</documentation>
+
+    <startEvent id="StartEvent_Submitted" name="Invoice submitted" flowable:initiator="starter"/>
+
+    <serviceTask id="Activity_MarkPending" name="Mark as pending approval"
+                 flowable:expression="${invoiceActions.setStatus(execution, 'PENDING_APPROVAL')}"/>
+
+    <userTask id="Activity_ManagerApproval" name="Manager approval"
+              flowable:candidateGroups="MANAGER"/>
+
+    <exclusiveGateway id="Gateway_ManagerDecision" name="Manager approved?" default="Flow_ManagerApproved"/>
+
+    <exclusiveGateway id="Gateway_Amount" name="Amount over 10,000?" default="Flow_SmallAmount"/>
+
+    <userTask id="Activity_FinanceApproval" name="Finance director approval"
+              flowable:candidateGroups="FINANCE_DIRECTOR"/>
+
+    <exclusiveGateway id="Gateway_FinanceDecision" name="Finance approved?" default="Flow_FinanceApproved"/>
+
+    <serviceTask id="Activity_MarkApproved" name="Mark as approved"
+                 flowable:expression="${invoiceActions.setStatus(execution, 'APPROVED')}"/>
+
+    <serviceTask id="Activity_MarkRejected" name="Mark as rejected"
+                 flowable:expression="${invoiceActions.setStatus(execution, 'REJECTED')}"/>
+
+    <serviceTask id="Activity_Notify" name="Notify creator"
+                 flowable:expression="${invoiceActions.notifyCreator(execution)}"/>
+
+    <endEvent id="EndEvent_Done" name="Done"/>
+
+    <sequenceFlow id="Flow_1" sourceRef="StartEvent_Submitted" targetRef="Activity_MarkPending"/>
+    <sequenceFlow id="Flow_2" sourceRef="Activity_MarkPending" targetRef="Activity_ManagerApproval"/>
+    <sequenceFlow id="Flow_3" sourceRef="Activity_ManagerApproval" targetRef="Gateway_ManagerDecision"/>
+
+    <sequenceFlow id="Flow_ManagerRejected" name="No" sourceRef="Gateway_ManagerDecision" targetRef="Activity_MarkRejected">
+      <conditionExpression xsi:type="tFormalExpression">${!managerApproved}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_ManagerApproved" name="Yes" sourceRef="Gateway_ManagerDecision" targetRef="Gateway_Amount"/>
+
+    <sequenceFlow id="Flow_NeedsFinance" name="Yes" sourceRef="Gateway_Amount" targetRef="Activity_FinanceApproval">
+      <conditionExpression xsi:type="tFormalExpression">${amount &gt; 10000}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_SmallAmount" name="No" sourceRef="Gateway_Amount" targetRef="Activity_MarkApproved"/>
+
+    <sequenceFlow id="Flow_4" sourceRef="Activity_FinanceApproval" targetRef="Gateway_FinanceDecision"/>
+    <sequenceFlow id="Flow_FinanceRejected" name="No" sourceRef="Gateway_FinanceDecision" targetRef="Activity_MarkRejected">
+      <conditionExpression xsi:type="tFormalExpression">${!financeApproved}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_FinanceApproved" name="Yes" sourceRef="Gateway_FinanceDecision" targetRef="Activity_MarkApproved"/>
+
+    <sequenceFlow id="Flow_5" sourceRef="Activity_MarkApproved" targetRef="Activity_Notify"/>
+    <sequenceFlow id="Flow_6" sourceRef="Activity_MarkRejected" targetRef="Activity_Notify"/>
+    <sequenceFlow id="Flow_7" sourceRef="Activity_Notify" targetRef="EndEvent_Done"/>
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_InvoiceApproval">
+    <bpmndi:BPMNPlane id="BPMNPlane_InvoiceApproval" bpmnElement="invoiceApproval">
+
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_Submitted">
+        <dc:Bounds x="152" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="130" y="225" width="80" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_MarkPending" bpmnElement="Activity_MarkPending">
+        <dc:Bounds x="240" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Manager" bpmnElement="Activity_ManagerApproval">
+        <dc:Bounds x="390" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GwManager" bpmnElement="Gateway_ManagerDecision" isMarkerVisible="true">
+        <dc:Bounds x="545" y="175" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="526" y="140" width="88" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GwAmount" bpmnElement="Gateway_Amount" isMarkerVisible="true">
+        <dc:Bounds x="670" y="175" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="651" y="140" width="88" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Finance" bpmnElement="Activity_FinanceApproval">
+        <dc:Bounds x="770" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GwFinance" bpmnElement="Gateway_FinanceDecision" isMarkerVisible="true">
+        <dc:Bounds x="925" y="175" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="906" y="140" width="88" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_MarkApproved" bpmnElement="Activity_MarkApproved">
+        <dc:Bounds x="1040" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Notify" bpmnElement="Activity_Notify">
+        <dc:Bounds x="1190" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_Done">
+        <dc:Bounds x="1340" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1346" y="225" width="24" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_MarkRejected" bpmnElement="Activity_MarkRejected">
+        <dc:Bounds x="520" y="380" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="200"/><di:waypoint x="240" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2">
+        <di:waypoint x="340" y="200"/><di:waypoint x="390" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="Flow_3">
+        <di:waypoint x="490" y="200"/><di:waypoint x="545" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ManagerRejected" bpmnElement="Flow_ManagerRejected">
+        <di:waypoint x="570" y="225"/><di:waypoint x="570" y="380"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="578" y="290" width="16" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ManagerApproved" bpmnElement="Flow_ManagerApproved">
+        <di:waypoint x="595" y="200"/><di:waypoint x="670" y="200"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="624" y="182" width="20" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_NeedsFinance" bpmnElement="Flow_NeedsFinance">
+        <di:waypoint x="720" y="200"/><di:waypoint x="770" y="200"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="736" y="182" width="20" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SmallAmount" bpmnElement="Flow_SmallAmount">
+        <di:waypoint x="695" y="225"/><di:waypoint x="695" y="330"/>
+        <di:waypoint x="1090" y="330"/><di:waypoint x="1090" y="240"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="703" y="260" width="16" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="Flow_4">
+        <di:waypoint x="870" y="200"/><di:waypoint x="925" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FinanceRejected" bpmnElement="Flow_FinanceRejected">
+        <di:waypoint x="950" y="225"/><di:waypoint x="950" y="500"/>
+        <di:waypoint x="570" y="500"/><di:waypoint x="570" y="460"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="958" y="360" width="16" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FinanceApproved" bpmnElement="Flow_FinanceApproved">
+        <di:waypoint x="975" y="200"/><di:waypoint x="1040" y="200"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="999" y="182" width="20" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5" bpmnElement="Flow_5">
+        <di:waypoint x="1140" y="200"/><di:waypoint x="1190" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_6" bpmnElement="Flow_6">
+        <di:waypoint x="620" y="420"/><di:waypoint x="1240" y="420"/><di:waypoint x="1240" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_7" bpmnElement="Flow_7">
+        <di:waypoint x="1290" y="200"/><di:waypoint x="1340" y="200"/>
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

@@ -19,6 +19,7 @@ import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultHasTextConfigurator;
 import com.vaadin.flow.component.HasText;
+import com.vaadin.flow.signals.Signal;
 
 /**
  * Configurator for {@link HasText} type components.
@@ -42,6 +43,18 @@ public interface HasTextConfigurator<C extends HasTextConfigurator<C>> {
 	 * @see LocalizationProvider
 	 */
 	C text(Localizable text);
+
+	/**
+	 * Bind the component text content to given {@link Signal}.
+	 * @param textSignal Text signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindText(Signal<? extends Localizable> textSignal) {
+		SignalBindings.bind(this, textSignal, this::text);
+		return (C) this;
+	}
 
 	/**
 	 * Sets the text content, replacing any previous content.
@@ -77,13 +90,13 @@ public interface HasTextConfigurator<C extends HasTextConfigurator<C>> {
 	/**
 	 * Base {@link HasTextConfigurator}.
 	 */
-	public interface BaseHasTextConfigurator extends HasTextConfigurator<BaseHasTextConfigurator> {
+	interface BaseHasTextConfigurator extends HasTextConfigurator<BaseHasTextConfigurator> {
 
 	}
 
 	/**
 	 * Create a new {@link BaseHasTextConfigurator}.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @return A new {@link BaseHasTextConfigurator}
 	 */
 	static BaseHasTextConfigurator create(HasText component) {
@@ -92,7 +105,7 @@ public interface HasTextConfigurator<C extends HasTextConfigurator<C>> {
 
 	/**
 	 * Create a new {@link BaseHasTextConfigurator}.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @param deferrableLocalization Deferrable localization provider
 	 * @return A new {@link BaseHasTextConfigurator}
 	 */

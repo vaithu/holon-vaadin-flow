@@ -16,9 +16,11 @@
 package com.holonplatform.vaadin.flow.examples;
 
 import com.holonplatform.vaadin.flow.navigator.NavigationLink;
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.vaadin.flow.navigator.annotations.QueryParameter;
+import com.iyensoft.vaadin.flow.components.Components;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Route;
@@ -42,7 +44,7 @@ public class ExampleNavigation16 {
 	// end::target[]
 
 	public void navigator1() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::navigator1[]
 		NavigationLink link = NavigationLink.builder("some/path") // <1>
 				.withQueryParameter("myparam", 123) // <2>

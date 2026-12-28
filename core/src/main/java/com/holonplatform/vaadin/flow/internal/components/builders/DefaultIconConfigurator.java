@@ -15,13 +15,15 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator.IconConfigurator;
-import com.vaadin.flow.component.icon.Icon;
+import com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport;
+import com.vaadin.flow.component.Component;
 
 /**
- * Default {@link IconConfigurator} implementation using an {@link Icon}.
+ * Default {@link IconConfigurator} implementation using an icon component.
  * 
  * @param <C> Parent configurator type
  *
@@ -31,7 +33,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 
 	private final C parent;
 
-	private final Icon icon;
+	private final Component icon;
 
 	private final DefaultHasStyleConfigurator styleConfigurator;
 
@@ -40,7 +42,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 * @param parent Parent configurator (not null)
 	 * @param icon Icon instance (not null)
 	 */
-	public DefaultIconConfigurator(C parent, Icon icon) {
+	public DefaultIconConfigurator(C parent, Component icon) {
 		super();
 		ObjectUtils.argumentNotNull(parent, "Parent must be not null");
 		ObjectUtils.argumentNotNull(icon, "Icon must be not null");
@@ -56,7 +58,9 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> size(String size) {
-		icon.setSize(size);
+		StyleSheetSupport.require(icon, "icon-configurator.css");
+		icon.addClassName(CssClasses.CLASS_CONFIGURED_ICON);
+		icon.getElement().getStyle().set("--configured-icon-size", size);
 		return this;
 	}
 
@@ -67,7 +71,9 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 	 */
 	@Override
 	public IconConfigurator<C> color(String color) {
-		icon.setColor(color);
+		StyleSheetSupport.require(icon, "icon-configurator.css");
+		icon.addClassName(CssClasses.CLASS_CONFIGURED_ICON);
+		icon.getElement().getStyle().set("--configured-icon-color", color);
 		return this;
 	}
 
@@ -93,7 +99,7 @@ public class DefaultIconConfigurator<C extends HasIconConfigurator<C>> implement
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator.IconConfigurator#add()
+	 * @see com.holonplatform.vaadin.flow.components.builders.HasIconConfigurator.IconConfigurator#content()
 	 */
 	@Override
 	public C add() {

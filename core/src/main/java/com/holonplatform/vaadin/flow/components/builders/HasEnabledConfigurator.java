@@ -17,6 +17,7 @@ package com.holonplatform.vaadin.flow.components.builders;
 
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultHasEnabledConfigurator;
 import com.vaadin.flow.component.HasEnabled;
+import com.vaadin.flow.signals.Signal;
 
 /**
  * Configurator for {@link HasEnabled} type components.
@@ -36,6 +37,18 @@ public interface HasEnabledConfigurator<C extends HasEnabledConfigurator<C>> {
 	C enabled(boolean enabled);
 
 	/**
+	 * Bind the component enabled state to given {@link Signal}.
+	 * @param enabledSignal Enabled state signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindEnabled(Signal<Boolean> enabledSignal) {
+		SignalBindings.bind(this, enabledSignal, value -> enabled(value != null && value));
+		return (C) this;
+	}
+
+	/**
 	 * Set the component as not enabled.
 	 * @return this
 	 * @see #enabled(boolean)
@@ -47,13 +60,13 @@ public interface HasEnabledConfigurator<C extends HasEnabledConfigurator<C>> {
 	/**
 	 * Base {@link HasEnabledConfigurator}.
 	 */
-	public interface BaseHasEnabledConfigurator extends HasEnabledConfigurator<BaseHasEnabledConfigurator> {
+	interface BaseHasEnabledConfigurator extends HasEnabledConfigurator<BaseHasEnabledConfigurator> {
 
 	}
 
 	/**
 	 * Create a new {@link BaseHasEnabledConfigurator}.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @return A new {@link BaseHasEnabledConfigurator}
 	 */
 	static BaseHasEnabledConfigurator create(HasEnabled component) {

@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2017 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,23 +15,24 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.function.Consumer;
-
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultComponentConfigurator;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.dom.Element;
+import com.vaadin.flow.signals.Signal;
+
+import java.util.function.Consumer;
 
 /**
- * Interface to configure a {@link Component}.
- * 
+ * Interface to create a {@link Component}.
+ *
  * @param <C> Concrete configurator type
- * 
+ *
  * @since 5.2.0
  */
-public interface ComponentConfigurator<C extends ComponentConfigurator<C>> extends HasElementConfigurator<C> {
+public interface ComponentConfigurator<C extends ComponentConfigurator<C>> extends HasElementConfigurator<C>, ConditionalConfigurable<C>, ViewModeConfigurable<C> {
 
 	/**
 	 * Sets the id of the root element of this component. The id is used with various APIs to identify the element, and
@@ -56,6 +57,18 @@ public interface ComponentConfigurator<C extends ComponentConfigurator<C>> exten
 	C visible(boolean visible);
 
 	/**
+	 * Bind the component visibility to given {@link Signal}.
+	 * @param visibleSignal Visibility signal (not null)
+	 * @return this
+	 * @since 5.5.8
+	 */
+	@SuppressWarnings("unchecked")
+	default C bindVisible(Signal<Boolean> visibleSignal) {
+		SignalBindings.bind(this, visibleSignal, value -> visible(value != null && value));
+		return (C) this;
+	}
+
+	/**
 	 * Set the component as not visible.
 	 * <p>
 	 * When a component is set as invisible, all the updates of the component from the server to the client are blocked
@@ -73,7 +86,7 @@ public interface ComponentConfigurator<C extends ComponentConfigurator<C>> exten
 
 	/**
 	 * Configure the component {@link Element}.
-	 * @param element The consumer to use to configure the component {@link Element} (not null)
+	 * @param element The consumer to use to create the component {@link Element} (not null)
 	 * @return this
 	 * @since 5.2.3
 	 */
@@ -82,7 +95,7 @@ public interface ComponentConfigurator<C extends ComponentConfigurator<C>> exten
 	/**
 	 * Add an {@link AttachEvent} {@link ComponentEventListener} to the component, called after the component is
 	 * attached to the application.
-	 * @param listener Listener to add
+	 * @param listener Listener to content
 	 * @return this
 	 */
 	C withAttachListener(ComponentEventListener<AttachEvent> listener);
@@ -90,7 +103,7 @@ public interface ComponentConfigurator<C extends ComponentConfigurator<C>> exten
 	/**
 	 * Add an {@link DetachEvent} {@link ComponentEventListener} to the component, called before the component is
 	 * detached from the application.
-	 * @param listener Listener to add
+	 * @param listener Listener to content
 	 * @return this
 	 */
 	C withDetachListener(ComponentEventListener<DetachEvent> listener);
@@ -98,14 +111,14 @@ public interface ComponentConfigurator<C extends ComponentConfigurator<C>> exten
 	/**
 	 * Base component configurator.
 	 */
-	public interface BaseComponentConfigurator extends ComponentConfigurator<BaseComponentConfigurator> {
+	interface BaseComponentConfigurator extends ComponentConfigurator<BaseComponentConfigurator> {
 
 	}
 
 	/**
 	 * Create a new {@link BaseComponentConfigurator} on given <code>component</code>.
-	 * @param component Component to configure (not null)
-	 * @return A new {@link BaseComponentConfigurator} to configure given component
+	 * @param component Component to create (not null)
+	 * @return A new {@link BaseComponentConfigurator} to create given component
 	 */
 	static BaseComponentConfigurator create(Component component) {
 		return new DefaultComponentConfigurator(component);

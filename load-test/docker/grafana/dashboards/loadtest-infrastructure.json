@@ -1,0 +1,56 @@
+{
+  "uid": "loadtest-infrastructure",
+  "title": "Load test infrastructure",
+  "description": "Load generator health, per-service container resources and database statement time. Container panels need the host-metrics profile.",
+  "schemaVersion": 39,
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "10s",
+  "panels": [
+    { "type": "row", "title": "Load generator health (results are invalid while the generator is saturated)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "k6 CPU vs limit", "gridPos": { "x": 0, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1 } },
+      "targets": [
+        { "expr": "sum(service:container_cpu_usage:cores{service=\"k6\"}) / sum(service:container_cpu_limit:cores{service=\"k6\"})", "legendFormat": "k6 CPU / limit" }
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Dropped iterations", "gridPos": { "x": 8, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "expr": "sum(increase(k6_dropped_iterations_total[1m]))", "legendFormat": "dropped / min" } ]
+    },
+    {
+      "type": "timeseries", "title": "Host CPU", "gridPos": { "x": 16, "y": 1, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1 } },
+      "targets": [ { "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))", "legendFormat": "{{instance}}" } ]
+    },
+    { "type": "row", "title": "Containers by compose service", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "CPU (cores)", "gridPos": { "x": 0, "y": 10, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "expr": "service:container_cpu_usage:cores", "legendFormat": "{{service}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Memory working set", "gridPos": { "x": 12, "y": 10, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [ { "expr": "service:container_memory_working_set:bytes", "legendFormat": "{{service}}" } ]
+    },
+    { "type": "row", "title": "Application database (pg_stat_statements via read-only monitoring role)", "gridPos": { "x": 0, "y": 18, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Top 10 statements by execution time", "gridPos": { "x": 0, "y": 19, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [ { "expr": "topk(10, sum by (queryid) (rate(pg_stat_statements_seconds_total[1m])))", "legendFormat": "queryid {{queryid}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Statement calls / s", "gridPos": { "x": 12, "y": 19, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" }, "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [ { "expr": "topk(10, sum by (queryid) (rate(pg_stat_statements_calls_total[1m])))", "legendFormat": "queryid {{queryid}}" } ]
+    },
+    { "type": "row", "title": "Platform", "gridPos": { "x": 0, "y": 27, "w": 24, "h": 1 } },
+    {
+      "type": "stat", "title": "Scrape targets up", "gridPos": { "x": 0, "y": 28, "w": 24, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "expr": "up", "legendFormat": "{{job}}" } ]
+    }
+  ]
+}

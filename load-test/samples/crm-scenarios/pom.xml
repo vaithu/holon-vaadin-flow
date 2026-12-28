@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.iyensoft.loadtest</groupId>
+		<artifactId>loadtest-platform-parent</artifactId>
+		<version>0.1.0-SNAPSHOT</version>
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>sample-crm-scenarios</artifactId>
+	<name>Load Testing Platform :: Sample CRM Scenarios</name>
+	<description>Playwright journeys of the sample CRM app as BrowserScenario classes: used by the JUnit tests that
+		record HAR files and uploaded as a jar for browser load</description>
+
+	<dependencies>
+		<!-- Provided: the browser worker supplies Playwright and playwright-support, so the uploaded jar holds only
+		     the scenario classes. -->
+		<dependency>
+			<groupId>com.iyensoft.loadtest</groupId>
+			<artifactId>playwright-support</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.microsoft.playwright</groupId>
+			<artifactId>playwright</artifactId>
+			<scope>provided</scope>
+		</dependency>
+	</dependencies>
+</project>

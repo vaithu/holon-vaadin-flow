@@ -1,0 +1,171 @@
+/*
+ * view-modes.css
+ * ──────────────────────────────────────────────────────────────────────────
+ * The CSS half of the framework's ViewMode contract.
+ *
+ * WindowSizeTracker.enable(appLayout) — called for you by MobileNative.install(...) —
+ * keeps the <vaadin-app-layout> element tagged with the current view mode:
+ *
+ *     class="vm-mobile-portrait"   data-view-prefix="sm"
+ *     class="vm-mobile-landscape"  data-view-prefix="sm"
+ *     class="vm-tablet"            data-view-prefix="md"
+ *     class="vm-desktop"           data-view-prefix="lg"
+ *
+ * That list is exhaustive. ViewMode also defines LARGE_DESKTOP ("vm-large-desktop", xl)
+ * and ULTRA_WIDE ("vm-ultra-wide", 2xl), but UIUtils.getViewMode never returns them — it
+ * caps at DESKTOP for every width >= 1024 — so the shell never applies those two classes
+ * and a rule written against them can never match. Use the `xl:` / `2xl:` utility classes
+ * instead: those are backed by real media queries in layout.css and utilities.css.
+ *
+ * Routed views are light-DOM children of that element, so any view stylesheet can
+ * respond with a descendant selector and no Java at all:
+ *
+ *     .vm-mobile-portrait .customer-toolbar { flex-direction: column; }
+ *     [data-view-prefix="lg"] .customer-toolbar { flex-direction: row; }
+ *
+ * WHEN TO USE THIS RATHER THAN A PLAIN MEDIA QUERY
+ * ────────────────────────────────────────────────
+ * Default to a media query. `@media (max-width: 767px)` is evaluated by the browser with
+ * no server involvement, applies before the first response, and cannot drift out of sync.
+ * The vm-* classes cost a round-trip and can only ever be as correct as the last resize
+ * the server heard about.
+ *
+ * Reach for vm-* for EXACTLY TWO things — if your rule is not one of these, it is a
+ * media query:
+ *
+ *   1. ORIENTATION, as the browser reports it via the Screen Orientation API rather than
+ *      guessed from the width/height ratio: vm-mobile-portrait vs vm-mobile-landscape.
+ *      A media query cannot ask this question. (`@media (orientation: landscape)` is
+ *      width > height, which a soft keyboard or a short desktop window will lie about.)
+ *
+ *   2. AGREEMENT WITH A JAVA DECISION — when the CSS must match what ViewModeContext
+ *      told the server, because Java already built one branch and not the other.
+ *
+ * Everything else — "narrow screens get one column", "hide this below 768" — is width,
+ * and width belongs in a media query.
+ *
+ * THE BREAKPOINTS, IN ONE PLACE
+ * ─────────────────────────────
+ * These are the same numbers as UIUtils.VIEWMODE_TABLET_MIN_WIDTH / _DESKTOP_MIN_WIDTH
+ * and the same ones utilities.css and layout.css compile their prefixed classes against.
+ * If you change one, change all three or CSS and Java start disagreeing about "tablet":
+ *
+ *     < 768      mobile      sm      (posture from the orientation API)
+ *     768–1023   tablet      md
+ *     1024–1279  desktop     lg
+ *     1280–1535  large       xl
+ *     >= 1536    ultra-wide  2xl
+ *
+ * Note that both mobile postures sit in the same width band and share the `sm` prefix,
+ * so rotating a phone never moves it across a CSS breakpoint — only the vm-* class
+ * changes. That is what keeps rule 1 above free of width concerns.
+ *
+ * IMPORTANT — OVERLAYS ARE NOT COVERED
+ * ────────────────────────────────────
+ * Dialog, Notification, ContextMenu and friends are teleported to <body>, outside the
+ * app layout, so the shell's vm-* class does NOT reach them. Either tag the overlay
+ * itself with WindowSizeTracker.enable(dialog), or use a media query there.
+ */
+
+
+/* ══════════════════════════════════════════════════════════════
+   1. VISIBILITY HELPERS
+
+   Put `only-mobile` / `only-desktop` on two sibling branches and let CSS pick one.
+   Cheapest possible "different UI per device": both branches exist in the DOM, the
+   server is never asked, and switching costs nothing on resize.
+
+   Use this when both branches are CHEAP. If one branch is expensive to build (a Grid
+   with a lazy data provider, a chart, a form with 40 inputs), do NOT use this — you
+   would pay to build both. Use ResponsiveDiv.modeSwitch() instead, which builds one.
+
+   These rules only ever HIDE. Nothing here sets `display` to a positive value, so a
+   component's own display (`flex`, `grid`, whatever the web component defines) is
+   never clobbered.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Hidden once the shell reports a non-mobile viewport. */
+:where(.vm-tablet, .vm-desktop, .vm-large-desktop, .vm-ultra-wide) .only-mobile {
+  display: none !important;
+}
+
+/* Hidden once the shell reports a mobile viewport (either posture). */
+:where(.vm-mobile, .vm-mobile-portrait, .vm-mobile-landscape) .only-desktop {
+  display: none !important;
+}
+
+/* Tablet counts as desktop-class above. Opt a node out of tablet explicitly. */
+:where(.vm-tablet) .not-tablet {
+  display: none !important;
+}
+
+/* Posture-specific, for the rare layout that genuinely differs when a phone turns. */
+:where(.vm-mobile-landscape) .only-portrait {
+  display: none !important;
+}
+:where(.vm-mobile-portrait) .only-landscape {
+  display: none !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   2. PRE-HYDRATION FALLBACK
+
+   The vm-* class only exists after the browser has reported its viewport, which costs
+   one round-trip. Without this block, BOTH branches would be visible for that first
+   paint — a visible flash of the wrong layout.
+
+   Scoped to `:not([data-view-prefix])`, so it governs the first paint and then stops
+   applying the instant the real mode arrives. That ordering matters: a media query left
+   active would fight the vm-* rules, because width is all it can see and the shell also
+   knows the orientation.
+
+   The 768px line is the mobile/tablet boundary from the header — keep it in step.
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  vaadin-app-layout:not([data-view-prefix]) .only-desktop {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  vaadin-app-layout:not([data-view-prefix]) .only-mobile {
+    display: none !important;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   3. WHAT IS DELIBERATELY NOT HERE
+
+   There is no vm-*-scoped redefinition of the prefixed utility classes (`sm:hidden`,
+   `md:flex-row`, ...). Those live in layout.css and utilities.css, declared against media
+   queries, and that is where they belong: the browser applies them with no round-trip.
+
+   An earlier revision of this file did add such overrides. They were removed because the
+   `sm` row was not merely redundant but CONTRADICTORY, and silently so:
+
+       layout.css      @media (min-width: 640px) { .sm\:hidden { display: none } }
+       (removed here)  :where(.vm-mobile-portrait, ...) .sm\:hidden { display: none }
+
+   ViewMode.MOBILE carries the prefix "sm", but a MOBILE viewport is one NARROWER than
+   768px, whereas the CSS `sm:` breakpoint means 640px and WIDER. The two rules therefore
+   fired over nearly opposite bands — at 400px only the vm-* rule hid the element, at
+   900px only the media query did. One class, two meanings, chosen by window width and by
+   whether the element happened to sit inside the app layout. (Overlays are teleported to
+   <body>, so a Dialog would miss the vm-* ancestor and flip behaviour again.)
+
+   The other rows earned nothing: `md` and `lg` merely restated their media queries, and
+   `xl`/`2xl` were dead, since UIUtils.getViewMode never returns LARGE_DESKTOP or
+   ULTRA_WIDE.
+
+   The rule that generalises: keep prefixed utilities media-query-driven, and let vm-*
+   answer only what a media query cannot — orientation, handled in section 1 by
+   `only-portrait` / `only-landscape`.
+   ══════════════════════════════════════════════════════════════ */
+
+
+
+
+
+

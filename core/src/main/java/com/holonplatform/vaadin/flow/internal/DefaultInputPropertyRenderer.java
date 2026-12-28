@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2017 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,30 +15,32 @@
  */
 package com.holonplatform.vaadin.flow.internal;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Date;
-import java.util.Optional;
-
-import jakarta.annotation.Priority;
-
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.internal.utils.TypeUtils;
 import com.holonplatform.core.presentation.StringValuePresenter;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyRenderer;
 import com.holonplatform.core.temporal.TemporalType;
-import com.holonplatform.vaadin.flow.components.Components;
 import com.holonplatform.vaadin.flow.components.Input;
 import com.holonplatform.vaadin.flow.components.builders.LocalTimeInputBuilder;
 import com.holonplatform.vaadin.flow.internal.components.EnumItemCaptionGenerator;
 import com.holonplatform.vaadin.flow.internal.converters.DateToLocalTimeConverter;
+import com.holonplatform.vaadin.flow.internal.converters.InstantToLocalDateTimeConverter;
+import jakarta.annotation.Priority;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.Optional;
+
 
 /**
  * Default {@link PropertyRenderer} to create {@link Input} type
  * {@link Property} representations.
- * 
+ *
  * @param <T> Property type
  *
  * @since 5.2.0
@@ -49,7 +51,7 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see com.holonplatform.core.property.PropertyRenderer#getRenderType()
 	 */
 	@Override
@@ -59,7 +61,7 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see
 	 * com.holonplatform.vaadin.property.PropertyRenderer#render(com.holonplatform.
 	 * core.property.Property)
@@ -93,8 +95,12 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 			return renderLocalTime(property);
 		}
 		if (LocalDateTime.class.isAssignableFrom(propertyType)) {
-			// LocalDate
+			// LocalDateTime
 			return renderLocalDateTime(property);
+		}
+		if (Instant.class.isAssignableFrom(propertyType)) {
+			// Instant - UTC based, displayed in user's timezone
+			return renderInstant(property);
 		}
 		if (TypeUtils.isDate(propertyType)) {
 			// Date
@@ -142,8 +148,13 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 			return Optional.of(Input.localTime().build()).map(input -> (Input<V>) input);
 		}
 		if (LocalDateTime.class.isAssignableFrom(type)) {
-			// LocalDate
+			// LocalDateTime
 			return Optional.of(Input.localDateTime().build()).map(input -> (Input<V>) input);
+		}
+		if (Instant.class.isAssignableFrom(type)) {
+			// Instant - use system default timezone for conversion
+			return Optional.of(Input.from(Input.localDateTime().build(),
+					new InstantToLocalDateTimeConverter())).map(input -> (Input<V>) input);
 		}
 		if (TypeUtils.isDate(type)) {
 			// Date
@@ -152,7 +163,7 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 		if (TypeUtils.isNumber(type)) {
 			// Number
 			final Class<? extends Number> numberType = (Class<? extends Number>) type;
-			return Optional.of(Input.number(numberType)).map(input -> (Input<V>) input);
+			return Optional.of(Input.number(numberType).build()).map(input -> (Input<V>) input);
 		}
 
 		return Optional.empty();
@@ -204,7 +215,6 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 	 */
 	protected Input<LocalTime> renderLocalTime(Property<? extends T> property) {
 		final LocalTimeInputBuilder builder = Input.localTime().label(property).readOnly(property.isReadOnly());
-		property.getConfiguration().getParameter(Components.TIME_INPUT_STEP).ifPresent(builder::step);
 		return builder.build();
 	}
 
@@ -215,6 +225,29 @@ public class DefaultInputPropertyRenderer<T> implements PropertyRenderer<Input, 
 	 */
 	protected Input<LocalDateTime> renderLocalDateTime(Property<? extends T> property) {
 		return Input.localDateTime().label(property).readOnly(property.isReadOnly()).build();
+	}
+
+	/**
+	 * Render the property as a {@link Instant} type {@link Input}.
+	 * <p>
+	 * For SaaS applications, Instant is the preferred type for storing and transmitting
+	 * timestamps across timezones (UTC-based). The UI component will display the value
+	 * in the user's configured timezone using the converter.
+	 * </p>
+	 * @param property Property to render
+	 * @return The {@link Input} instance with Instant to LocalDateTime conversion
+	 */
+	@SuppressWarnings("unchecked")
+	protected Input<Instant> renderInstant(Property<? extends T> property) {
+		// Get user's timezone from property configuration, if available
+		// Otherwise use system default
+		ZoneId zoneId = property.getConfiguration()
+				.getParameter("com.holonplatform.vaadin.flow.timezone", ZoneId.class)
+				.orElse(ZoneId.systemDefault());
+
+		return (Input<Instant>) Input.from(
+				Input.localDateTime().label(property).readOnly(property.isReadOnly()).build(),
+				new InstantToLocalDateTimeConverter(zoneId));
 	}
 
 	/**

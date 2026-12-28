@@ -1,12 +1,12 @@
 /*
  * Copyright 2000-2017 Holon TDCN.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,48 +15,25 @@
  */
 package com.holonplatform.vaadin.flow.components;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Date;
-import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.function.Function;
-
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.operation.TriConsumer;
-import com.holonplatform.core.property.Property;
-import com.holonplatform.core.property.PropertyBox;
-import com.holonplatform.core.property.PropertyRenderer;
-import com.holonplatform.core.property.PropertyRendererRegistry;
+import com.holonplatform.core.property.*;
 import com.holonplatform.core.property.PropertyRendererRegistry.NoSuitableRendererAvailableException;
-import com.holonplatform.core.property.PropertyValueConverter;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
-import com.holonplatform.vaadin.flow.components.builders.BooleanInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.DateInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.DateTimeInputBuilder;
+import com.holonplatform.vaadin.flow.components.builders.*;
 import com.holonplatform.vaadin.flow.components.builders.FilterableSingleSelectConfigurator.FilterableSingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.FilterableSingleSelectConfigurator.PropertyFilterableSingleSelectInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.HasValueInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.InputConverterBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ListMultiSelectConfigurator.ListMultiSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ListMultiSelectConfigurator.PropertyListMultiSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ListSingleSelectConfigurator.ListSingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.ListSingleSelectConfigurator.PropertyListSingleSelectInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.LocalDateInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.LocalDateTimeInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.LocalTimeInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.NumberInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.OptionsMultiSelectConfigurator.OptionsMultiSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.OptionsMultiSelectConfigurator.PropertyOptionsMultiSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.OptionsSingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.PropertyOptionsSingleSelectInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.PasswordInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.SingleSelectConfigurator.PropertySingleSelectInputBuilder;
 import com.holonplatform.vaadin.flow.components.builders.SingleSelectConfigurator.SingleSelectInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.StringAreaInputBuilder;
-import com.holonplatform.vaadin.flow.components.builders.StringInputBuilder;
 import com.holonplatform.vaadin.flow.components.events.InvalidChangeEventNotifier;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.data.ItemConverter;
@@ -74,7 +51,18 @@ import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.listbox.MultiSelectListBox;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.data.converter.Converter;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.Date;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * Input component representation, i.e. a UI component that has a user-editable
@@ -87,9 +75,9 @@ import com.vaadin.flow.data.converter.Converter;
  * The actual UI {@link Component} which represents the input component can be
  * obtained through {@link #getComponent()}.
  * </p>
- * 
+ *
  * @param <T> Value type
- * 
+ *
  * @since 5.2.0
  */
 public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComponent<T> {
@@ -110,11 +98,11 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 
 	/**
 	 * Adds a read-only change listener, called when the read-only state changes.
-	 * @param listener the read-only change listener to add (not null)
+	 * @param listener the read-only change listener to content (not null)
 	 * @return a registration for the listener, which provides the <em>remove</em>
 	 *         operation
 	 */
-	public Registration addReadonlyChangeListener(ReadonlyChangeListener listener);
+	Registration addReadonlyChangeListener(ReadonlyChangeListener listener);
 
 	/**
 	 * Gets whether the field is <em>required</em>, i.e. a <em>required
@@ -122,7 +110,7 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	 * @return <code>true</code> if the field as required, <code>false</code>
 	 *         otherwise
 	 */
-	public boolean isRequired();
+	boolean isRequired();
 
 	/**
 	 * Sets whether the <em>required indicator</em> symbol is visible.
@@ -155,6 +143,17 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	 *         otherwise.
 	 */
 	default Optional<HasPlaceholder> hasPlaceholder() {
+		return Optional.empty();
+	}
+
+	/**
+	 * Checks whether this component supports a tooltip, which text can be
+	 * handled using the {@link HasTooltip} interface.
+	 * @return If this component supports a tooltip, return the
+	 *         {@link HasTooltip} reference. An empty Optional is returned
+	 *         otherwise.
+	 */
+	default Optional<HasTooltip> hasTooltip() {
 		return Optional.empty();
 	}
 
@@ -294,7 +293,7 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	}
 
 	/**
-	 * Get a builder to configure and create a new {@link Input} from another
+	 * Get a builder to create and create a new {@link Input} from another
 	 * {@link Input} with a different value type, using given {@link Converter} to
 	 * perform value conversions.
 	 * @param <T>       Presentation value type
@@ -417,6 +416,14 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	}
 
 	/**
+	 * Gets a builder to create {@link Boolean} type {@link Input}s rendered as a Vaadin Switch.
+	 * @return A {@link SwitchInputBuilder}
+	 */
+	static SwitchInputBuilder switch_() {
+		return SwitchInputBuilder.create();
+	}
+
+	/**
 	 * Gets a builder to create a numeric type {@link Input}.
 	 * @param <T>         Number type
 	 * @param numberClass Number class (not null)
@@ -424,6 +431,16 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	 */
 	static <T extends Number> NumberInputBuilder<T> number(Class<T> numberClass) {
 		return NumberInputBuilder.create(numberClass);
+	}
+
+	/**
+	 * Gets a builder to create a NumberField-backed numeric type {@link Input}.
+	 * @param <T>         Number type
+	 * @param numberClass Number class (not null)
+	 * @return A new {@link NumberFieldInputBuilder}
+	 */
+	static <T extends Number> NumberFieldInputBuilder<T> numberField(Class<T> numberClass) {
+		return NumberFieldInputBuilder.create(numberClass);
 	}
 
 	// ------- filterable single select
@@ -908,15 +925,15 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	/**
 	 * A convenience interface with a fixed {@link Input} rendering type to use a
 	 * {@link Input} {@link PropertyRenderer} as a functional interface.
-	 * 
+	 *
 	 * @param <T> Property type
 	 */
 	@FunctionalInterface
-	public interface InputPropertyRenderer<T> extends PropertyRenderer<Input<T>, T> {
+	interface InputPropertyRenderer<T> extends PropertyRenderer<Input<T>, T> {
 
 		/*
 		 * (non-Javadoc)
-		 * 
+		 *
 		 * @see com.holonplatform.core.property.PropertyRenderer#getRenderType()
 		 */
 		@SuppressWarnings("unchecked")
@@ -939,16 +956,49 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 
 	/**
 	 * Input field/component property handler.
-	 * 
+	 *
 	 * @param <P> Property value type
 	 * @param <T> Input value type
 	 * @param <V> {@link HasValue} type
 	 * @param <C> {@link Component} type
-	 * 
+	 *
 	 * @see HasValueInputBuilder
 	 */
-	public interface PropertyHandler<P, T, V extends HasValue<?, T>, C extends Component>
-			extends BiFunction<V, C, P>, TriConsumer<V, C, P> {
+	interface PropertyHandler<P, T, V extends HasValue<?, T>, C extends Component>
+			extends BiFunction<V, C, P>, TriConsumer<V, C, P>, Serializable {
+
+		/**
+		 * A serializable property value getter function.
+		 * <p>
+		 * Declaring the getter through this type (rather than a plain {@link BiFunction}) makes any
+		 * lambda bound to it serializable, which is required because {@link PropertyHandler}s are
+		 * retained by the {@link Input} instance and therefore live in the {@code VaadinSession}.
+		 * </p>
+		 *
+		 * @param <P> Property value type
+		 * @param <T> Input value type
+		 * @param <V> {@link HasValue} type
+		 * @param <C> {@link Component} type
+		 */
+		@FunctionalInterface
+		interface PropertyGetter<P, T, V extends HasValue<?, T>, C extends Component>
+				extends BiFunction<V, C, P>, Serializable {
+		}
+
+		/**
+		 * A serializable property value setter operation.
+		 *
+		 * @param <P> Property value type
+		 * @param <T> Input value type
+		 * @param <V> {@link HasValue} type
+		 * @param <C> {@link Component} type
+		 *
+		 * @see PropertyGetter
+		 */
+		@FunctionalInterface
+		interface PropertySetter<P, T, V extends HasValue<?, T>, C extends Component>
+				extends TriConsumer<V, C, P>, Serializable {
+		}
 
 		/**
 		 * Create a new {@link PropertyHandler} using given <code>getter</code> to get
@@ -957,12 +1007,12 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 		 * @param <T>    Input value type
 		 * @param <V>    {@link HasValue} type
 		 * @param <C>    {@link Component} type
-		 * @param getter A {@link BiFunction} to get the property value (not null)
-		 * @param setter A {@link TriConsumer} to set the property value (not null)
+		 * @param getter A {@link PropertyGetter} to get the property value (not null)
+		 * @param setter A {@link PropertySetter} to set the property value (not null)
 		 * @return A new {@link PropertyHandler}
 		 */
 		static <P, T, V extends HasValue<?, T>, C extends Component> PropertyHandler<P, T, V, C> create(
-				BiFunction<V, C, P> getter, TriConsumer<V, C, P> setter) {
+				PropertyGetter<P, T, V, C> getter, PropertySetter<P, T, V, C> setter) {
 			return new CallbackPropertyHandler<>(getter, setter);
 		}
 
@@ -971,15 +1021,16 @@ public interface Input<T> extends ValueHolder<T, ValueChangeEvent<T>>, ValueComp
 	/**
 	 * Exception used to notify Input values conversion errors.
 	 */
-	public static class InputValueConversionException extends RuntimeException {
+	class InputValueConversionException extends RuntimeException {
 
+		@Serial
 		private static final long serialVersionUID = 905052787299053218L;
 
 		public InputValueConversionException(String message) {
 			super(message);
 		}
 
-		public InputValueConversionException(String message, Throwable cause) {
+		InputValueConversionException(String message, Throwable cause) {
 			super(message, cause);
 		}
 

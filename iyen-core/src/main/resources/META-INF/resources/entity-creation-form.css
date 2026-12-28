@@ -1,0 +1,145 @@
+/* ============================================================
+   Entity Creation Form — entity-creation-form.css
+   BEM root: .ecf
+   Generic multi-step entity creation layout.
+   Removes the side-column (no LivePreviewCard, ChecklistPanel).
+   ============================================================ */
+
+/* ── Page root ─────────────────────────────────────────── */
+.ecf {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--app-contrast-5pct, #f5f5f5);
+}
+
+/* ── Title row (inside Header heading slot) ────────────── */
+.ecf__head-title {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-s);
+  font-size: var(--app-font-size-l);
+  font-weight: 600;
+  color: var(--app-header-text-color, var(--app-body-text-color));
+}
+
+.ecf__head-sub {
+  font-size: var(--app-font-size-s);
+  color: var(--app-secondary-text-color);
+}
+
+.ecf__draft-badge {
+  cursor: default;
+}
+
+/* ── Header actions — handled by Header component ─────── */
+
+/* ── Main column ───────────────────────────────────────────
+   Sits directly inside .ecf — there is deliberately no extra
+   "body" wrapper element: it would only have carried the
+   padding below, at the cost of one more DOM level to lay out.
+   NOTE: EntityCreationForm creates this element with the shared
+   "d-body" class (see EntityCreationForm#mainCol), not "ecf__main" —
+   scoped under ".ecf" here so the extra bottom padding never leaks
+   onto ".d-body" usages elsewhere in the app. */
+.ecf .d-body {
+  width: 100%;
+  padding: var(--app-space-m) var(--app-space-m) 88px; /* reserve space for the fixed desktop sticky action bar */
+}
+
+/* Mobile: StickyActionBar switches to position: static (a normal in-flow block,
+   see sticky-action-bar.css) instead of floating over the content, so no extra
+   bottom clearance is needed here — reserving it anyway would just leave a
+   blank gap between the last field and the bar. */
+@media (max-width: 639px) {
+  .ecf .d-body {
+    padding-bottom: 0;
+  }
+}
+
+/* ── Sectioned presentation ──────────────────────────────────
+   The steps keep their state, badge and counter but render as sub-headers of ONE
+   surface instead of separate cards. Always on with .ecf--sectioned; on phones it is
+   the default unless the form opted out with .ecf--cards (setSectioned(false)). */
+.ecf--sectioned .d-body {
+  background: var(--surface-0);
+  /*border: 1px solid var(--app-contrast-10pct);*/
+  /*border-radius: var(--app-border-radius-l);*/
+  overflow: hidden;
+  gap: 0;
+}
+
+.ecf--sectioned .d-body > .fsc {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  opacity: 1;
+}
+
+.ecf--sectioned .d-body > .fsc + .fsc {
+  border-top: 1px solid var(--app-contrast-10pct);
+}
+
+.ecf--sectioned .d-body > .fsc > .panel-header {
+  border-bottom: none;
+  background: var(--surface-2, var(--bg, transparent));
+}
+
+@media (max-width: 639px) {
+  .ecf:not(.ecf--cards) .d-body {
+    background: var(--surface-0);
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    opacity: 1;
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc + .fsc {
+    border-top: 1px solid var(--app-contrast-10pct);
+  }
+
+  .ecf:not(.ecf--cards) .d-body > .fsc > .panel-header {
+    border-bottom: none;
+    background: var(--surface-2, var(--bg, transparent));
+  }
+}
+
+/* Back navigation is a phone control (native-look.css shows it); desktop uses the breadcrumb. */
+.ecf__back {
+  display: none;
+}
+
+/* ── Draft badge variants (data-badge-variant attribute) ── */
+/*
+ * The badge chip next to the title communicates save state.
+ * We use a data attribute so the Java enum name maps directly
+ * (WARNING → warning, ERROR → error, SUCCESS → success).
+ *
+ * The chip is rendered inside MaterialHeader's headline slot
+ * (.material-header__headline-slot), next to the .material-header__headline
+ * title element — not inside a .ecf__head-title wrapper, which was removed
+ * when the header was migrated to MaterialHeader.
+ */
+
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="warning"] {
+  background:   var(--warn-light);
+  color:        var(--warn-text);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+}
+
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="error"] {
+  background:   var(--err-light);
+  color:        var(--err-text);
+  border-color: color-mix(in srgb, var(--err) 30%, transparent);
+}
+
+.ecf .material-header__headline-slot .chip-btn[data-badge-variant="success"] {
+  background:   var(--ok-light);
+  color:        var(--ok-text);
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+}

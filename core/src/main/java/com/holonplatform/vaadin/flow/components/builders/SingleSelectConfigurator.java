@@ -15,9 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.Optional;
-import java.util.function.Function;
-
 import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
 import com.holonplatform.core.i18n.Localizable;
@@ -37,6 +34,9 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 
+import java.util.Optional;
+import java.util.function.Function;
+
 /**
  * {@link SingleSelect} input builder using a {@link Select} as input component.
  *
@@ -49,7 +49,7 @@ import com.vaadin.flow.data.renderer.ComponentRenderer;
 public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigurator<T, ITEM, B>>
 		extends SingleSelectableInputConfigurator<T, ITEM, B>, HasSizeConfigurator<B>, HasLabelConfigurator<B>,
 		HasPlaceholderConfigurator<B>, HasAutofocusConfigurator<B>, FocusableConfigurator<Component, B>,
-		HasItemEnableConfigurator<ITEM, B> {
+		HasItemEnableConfigurator<ITEM, B>, HasHelperTextConfigurator<B> {
 
 	/**
 	 * Sets the {@link ComponentRenderer} responsible to render the individual items in the list of possible choices.
@@ -127,7 +127,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 
 	/**
 	 * Adds the given component into the <code>prefix</code> slot.
-	 * @param component The component to add (not null)
+	 * @param component The component to content (not null)
 	 * @return this
 	 * @since 5.2.13
 	 */
@@ -135,7 +135,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 
 	/**
 	 * Adds the given component into the select drop-down area.
-	 * @param component The component to add (not null)
+	 * @param component The component to content (not null)
 	 * @return this
 	 * @since 5.2.13
 	 */
@@ -143,7 +143,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 
 	/**
 	 * Adds the given component into the select drop-down area as the first child.
-	 * @param component The component to add (not null)
+	 * @param component The component to content (not null)
 	 * @return this
 	 * @since 5.2.13
 	 */
@@ -151,8 +151,8 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 
 	/**
 	 * Adds the given component into the select drop-down area after the given item.
-	 * @param afterItem The item to add component after (not null)
-	 * @param component The component to add (not null)
+	 * @param afterItem The item to content component after (not null)
+	 * @param component The component to content (not null)
 	 * @return this
 	 * @since 5.2.13
 	 */
@@ -160,8 +160,8 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 
 	/**
 	 * Adds the given component into the select drop-down area before the given item.
-	 * @param beforeItem The item to add component before (not null)
-	 * @param component The component to add (not null)
+	 * @param beforeItem The item to content component before (not null)
+	 * @param component The component to content (not null)
 	 * @return this
 	 * @since 5.2.13
 	 */
@@ -177,7 +177,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <D> Datastore data source configurator type
 	 * @param <C> Concrete configurator type
 	 */
-	public interface SingleSelectInputConfigurator<T, ITEM, D extends DatastoreDataProviderConfigurator<ITEM, D>, C extends SingleSelectInputConfigurator<T, ITEM, D, C>>
+	interface SingleSelectInputConfigurator<T, ITEM, D extends DatastoreDataProviderConfigurator<ITEM, D>, C extends SingleSelectInputConfigurator<T, ITEM, D, C>>
 			extends SingleSelectConfigurator<T, ITEM, C>, HasBeanDatastoreDataProviderConfigurator<ITEM, D, C> {
 
 	}
@@ -189,7 +189,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <ITEM> Item type
 	 * @param <C> Concrete configurator type
 	 */
-	public interface DatastoreSingleSelectInputConfigurator<T, ITEM, C extends DatastoreSingleSelectInputConfigurator<T, ITEM, C>>
+	interface DatastoreSingleSelectInputConfigurator<T, ITEM, C extends DatastoreSingleSelectInputConfigurator<T, ITEM, C>>
 			extends SingleSelectConfigurator<T, ITEM, C>, DatastoreDataProviderConfigurator<ITEM, C> {
 
 	}
@@ -201,7 +201,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <D> Datastore data source configurator type
 	 * @param <C> Concrete configurator type
 	 */
-	public interface PropertySingleSelectInputConfigurator<T, D extends DatastoreDataProviderConfigurator<PropertyBox, D>, C extends PropertySingleSelectInputConfigurator<T, D, C>>
+	interface PropertySingleSelectInputConfigurator<T, D extends DatastoreDataProviderConfigurator<PropertyBox, D>, C extends PropertySingleSelectInputConfigurator<T, D, C>>
 			extends SingleSelectConfigurator<T, PropertyBox, C>, HasPropertyBoxDatastoreDataProviderConfigurator<D, C>,
 			PropertySelectInputConfigurator<T, T, C> {
 
@@ -213,7 +213,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 		 * </p>
 		 * @param datastore The {@link Datastore} to use (not null)
 		 * @param target The {@link DataTarget} to use as query target (not null)
-		 * @return An extended builder which allow further data provider configuration, for example to add fixed
+		 * @return An extended builder which allow further data provider configuration, for example to content fixed
 		 *         {@link QueryFilter} and {@link QuerySort}.
 		 * @see DatastoreDataProviderConfigurator
 		 */
@@ -228,7 +228,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <T> Value type
 	 * @param <C> Concrete configurator type
 	 */
-	public interface DatastorePropertySingleSelectInputConfigurator<T, C extends DatastorePropertySingleSelectInputConfigurator<T, C>>
+	interface DatastorePropertySingleSelectInputConfigurator<T, C extends DatastorePropertySingleSelectInputConfigurator<T, C>>
 			extends SingleSelectConfigurator<T, PropertyBox, C>, DatastoreDataProviderSelectConfigurator<PropertyBox, C>,
 			PropertySelectInputConfigurator<T, T, C> {
 
@@ -242,7 +242,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <T> Value type
 	 * @param <ITEM> Item type
 	 */
-	public interface ValidatableSingleSelectInputBuilder<T, ITEM> extends
+	interface ValidatableSingleSelectInputBuilder<T, ITEM> extends
 			SingleSelectInputConfigurator<T, ITEM, ValidatableDatastoreSingleSelectInputBuilder<T, ITEM>, ValidatableSingleSelectInputBuilder<T, ITEM>>,
 			BaseValidatableInputBuilder<T, ValidatableSingleSelect<T>, ValidatableSingleSelectInputBuilder<T, ITEM>> {
 
@@ -254,7 +254,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <T> Value type
 	 * @param <ITEM> Item type
 	 */
-	public interface ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> extends
+	interface ValidatableDatastoreSingleSelectInputBuilder<T, ITEM> extends
 			DatastoreSingleSelectInputConfigurator<T, ITEM, ValidatableDatastoreSingleSelectInputBuilder<T, ITEM>>,
 			BaseValidatableInputBuilder<T, ValidatableSingleSelect<T>, ValidatableDatastoreSingleSelectInputBuilder<T, ITEM>> {
 
@@ -266,7 +266,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <T> Value type
 	 * @param <ITEM> Item type
 	 */
-	public interface SingleSelectInputBuilder<T, ITEM> extends
+	interface SingleSelectInputBuilder<T, ITEM> extends
 			SingleSelectInputConfigurator<T, ITEM, DatastoreSingleSelectInputBuilder<T, ITEM>, SingleSelectInputBuilder<T, ITEM>>,
 			InputBuilder<T, ValueChangeEvent<T>, SingleSelect<T>, ValidatableSingleSelect<T>, SingleSelectInputBuilder<T, ITEM>, ValidatableSingleSelectInputBuilder<T, ITEM>> {
 
@@ -278,7 +278,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 * @param <T> Value type
 	 * @param <ITEM> Item type
 	 */
-	public interface DatastoreSingleSelectInputBuilder<T, ITEM>
+	interface DatastoreSingleSelectInputBuilder<T, ITEM>
 			extends DatastoreSingleSelectInputConfigurator<T, ITEM, DatastoreSingleSelectInputBuilder<T, ITEM>>,
 			InputBuilder<T, ValueChangeEvent<T>, SingleSelect<T>, ValidatableSingleSelect<T>, DatastoreSingleSelectInputBuilder<T, ITEM>, ValidatableDatastoreSingleSelectInputBuilder<T, ITEM>> {
 
@@ -291,7 +291,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 *
 	 * @param <T> Value type
 	 */
-	public interface ValidatablePropertySingleSelectInputBuilder<T> extends
+	interface ValidatablePropertySingleSelectInputBuilder<T> extends
 			PropertySingleSelectInputConfigurator<T, ValidatableDatastorePropertySingleSelectInputBuilder<T>, ValidatablePropertySingleSelectInputBuilder<T>>,
 			BaseValidatableInputBuilder<T, ValidatableSingleSelect<T>, ValidatablePropertySingleSelectInputBuilder<T>> {
 	}
@@ -302,7 +302,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 *
 	 * @param <T> Value type
 	 */
-	public interface ValidatableDatastorePropertySingleSelectInputBuilder<T> extends
+	interface ValidatableDatastorePropertySingleSelectInputBuilder<T> extends
 			DatastorePropertySingleSelectInputConfigurator<T, ValidatableDatastorePropertySingleSelectInputBuilder<T>>,
 			BaseValidatableInputBuilder<T, ValidatableSingleSelect<T>, ValidatableDatastorePropertySingleSelectInputBuilder<T>> {
 
@@ -313,7 +313,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 *
 	 * @param <T> Value type
 	 */
-	public interface PropertySingleSelectInputBuilder<T> extends
+	interface PropertySingleSelectInputBuilder<T> extends
 			PropertySingleSelectInputConfigurator<T, DatastorePropertySingleSelectInputBuilder<T>, PropertySingleSelectInputBuilder<T>>,
 			InputBuilder<T, ValueChangeEvent<T>, SingleSelect<T>, ValidatableSingleSelect<T>, PropertySingleSelectInputBuilder<T>, ValidatablePropertySingleSelectInputBuilder<T>> {
 	}
@@ -324,7 +324,7 @@ public interface SingleSelectConfigurator<T, ITEM, B extends SingleSelectConfigu
 	 *
 	 * @param <T> Value type
 	 */
-	public interface DatastorePropertySingleSelectInputBuilder<T>
+	interface DatastorePropertySingleSelectInputBuilder<T>
 			extends DatastorePropertySingleSelectInputConfigurator<T, DatastorePropertySingleSelectInputBuilder<T>>,
 			InputBuilder<T, ValueChangeEvent<T>, SingleSelect<T>, ValidatableSingleSelect<T>, DatastorePropertySingleSelectInputBuilder<T>, ValidatableDatastorePropertySingleSelectInputBuilder<T>> {
 

@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,52 +15,37 @@
  */
 package com.holonplatform.vaadin.flow.examples;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Date;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.datastore.DataTarget;
 import com.holonplatform.core.datastore.Datastore;
-import com.holonplatform.core.property.BooleanProperty;
-import com.holonplatform.core.property.NumericProperty;
-import com.holonplatform.core.property.Property;
-import com.holonplatform.core.property.PropertyBox;
-import com.holonplatform.core.property.PropertyRendererRegistry;
-import com.holonplatform.core.property.PropertySet;
-import com.holonplatform.core.property.PropertyValueConverter;
-import com.holonplatform.core.property.StringProperty;
+import com.holonplatform.core.property.*;
 import com.holonplatform.core.query.QueryConfigurationProvider;
-import com.holonplatform.vaadin.flow.components.Components;
-import com.holonplatform.vaadin.flow.components.Composable;
-import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.core.query.QueryFilter;
+import com.holonplatform.core.query.QuerySort;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Input.InputPropertyRenderer;
-import com.holonplatform.vaadin.flow.components.MultiSelect;
-import com.holonplatform.vaadin.flow.components.PropertyInputForm;
-import com.holonplatform.vaadin.flow.components.PropertyInputGroup;
-import com.holonplatform.vaadin.flow.components.SingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidatableInput;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.Status;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.data.ItemConverter;
+import com.iyensoft.vaadin.flow.components.Components;
+import com.holonplatform.vaadin.flow.components.Layout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.Autocapitalize;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.converter.StringToIntegerConverter;
 import com.vaadin.flow.data.provider.DataProvider;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @SuppressWarnings("unused")
 public class ExampleInput {
@@ -110,7 +95,7 @@ public class ExampleInput {
 	}
 
 	public void input3() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::input3[]
 		Input<String> input = Input.string().build(); // <1>
 
@@ -191,6 +176,7 @@ public class ExampleInput {
 		@Override
 		public void focus() {
 		}
+
 
 	}
 
@@ -345,8 +331,9 @@ public class ExampleInput {
 	}
 
 	public void input17() {
-		final QueryConfigurationProvider myQueryConfigurationProvider = null;
 		// tag::input17[]
+		final QueryConfigurationProvider myQueryConfigurationProvider = QueryConfigurationProvider.create(
+				(QueryFilter) null, (QuerySort) null);
 		SingleSelect<Long> singleSelect = Input.singleSelect(ID) // <1>
 				.dataSource(getDatastore(), TARGET, SUBJECT) // <2>
 				.withQueryFilter(NAME.isNotNull()) // <3>
@@ -530,9 +517,10 @@ public class ExampleInput {
 	}
 
 	public void input30() {
-		VerticalLayout myLayout = new VerticalLayout();
+		Layout myLayout = Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build();
 		// tag::input30[]
-		PropertyInputForm form = PropertyInputForm.builder(new VerticalLayout(), SUBJECT) // <1>
+		PropertyInputForm form = PropertyInputForm.builder(
+				Components.layout().vertical().styleName(CssClasses.CLASS_UI_WIDTH_FULL).build(), SUBJECT) // <1>
 				.composer(Composable.componentContainerComposer()) // <2>
 				.build();
 

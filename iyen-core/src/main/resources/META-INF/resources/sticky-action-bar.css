@@ -1,0 +1,317 @@
+/*
+ * sticky-action-bar.css
+ *
+ * Fixed bottom action bar with an optional status indicator, optional progress,
+ * and action buttons.
+ *
+ * BEM root: .sab
+ *
+ * Structure:
+ *   .sab                  — bar root (position: fixed, bottom: 0)
+ *   .sab__left            — left side: status block + optional progress
+ *   .sab__status          — flex row: dot + text
+ *   .sab__dot             — pulsing/static coloured circle
+ *   .sab__status-text     — status message text
+ *   .sab__progress        — progress label + track (hidden until setProgress called)
+ *   .sab__progress-label  — "Profile 62%" label
+ *   .sab__progress-track  — grey progress bar background
+ *   .sab__progress-fill   — coloured fill (width uses the --sab-progress-width runtime token)
+ *   .sab__actions         — right-aligned button row
+ *
+ * Dot variant modifiers:
+ *   .sab__dot--success    — green  + pulse (operation succeeded / data saved)
+ *   .sab__dot--pending    — amber  + pulse (operation in-flight)
+ *   .sab__dot--warning    — orange, no pulse (unsaved / unsubmitted changes)
+ *   .sab__dot--error      — red,   no pulse (error occurred)
+ *
+ * CSS custom properties:
+ *   --sab-left            — explicit left offset override (default: auto from AppLayout drawer)
+ *   --sab-bottom          — explicit bottom offset override (default: auto from AppLayout bottom navbar)
+ *
+ * The bar automatically respects the Vaadin AppLayout drawer width by reading
+ * --vaadin-app-layout-drawer-offset-left, so it never overlaps the SideNav.
+ * Only set --sab-left when using a custom (non-AppLayout) fixed sidebar.
+ *
+ * Responsive sticky behaviour:
+ *   - Desktop (≥640px): position: fixed, pinned to the viewport bottom
+ *     (floats above page content regardless of scroll).
+ *   - Mobile (≤639px): position: static — renders as a normal in-flow block
+ *     at the bottom of its parent container (the last child added), so it
+ *     never overlaps previously-added Divs/content above it.
+ *
+ * Token dependencies (defined in brand-*.css):
+ *   --surface-0, --border-color
+ *   --text-primary, --text-secondary, --text-tertiary
+ *   --brand-500, --ok, --warn, --err
+ *   --sp-2, --sp-3, --sp-4, --sp-5
+ *   --font-size-sm
+ *   --shadow-sm, --radius-sm, --radius-full
+ *   --transition-fast
+ */
+
+/* ── Bar root ───────────────────────────────────────────────────────────── */
+
+.sab {
+    position:        fixed;
+    /*
+     * Auto-respect the AppLayout drawer (SideNav) width.
+     */
+    left:            var(--vaadin-app-layout-drawer-offset-left, 0);
+    /*
+     * Auto-respect a bottom navbar (e.g. AppLayout touchOptimized / mobile tab bar).
+     * --vaadin-app-layout-navbar-offset-bottom is set by AppLayout when navbar is
+     * at the bottom.
+     */
+    bottom:          var(--vaadin-app-layout-navbar-offset-bottom, 0);
+    right:           0;
+    z-index:         var(--z-sticky, 50);
+
+    /* Mobile-first: stack left-block above actions */
+    display:         flex;
+    flex-direction:  column;
+    align-items:     stretch;
+    gap:             var(--sp-3, 12px);
+    padding:         var(--sp-3, 12px) var(--sp-3, 12px);
+    /* Notch / home-indicator safe areas (needs viewport-fit=cover; 0 otherwise) */
+    padding-bottom:  calc(var(--sp-3, 12px) + var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding-left:    max(var(--sp-3, 12px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
+    padding-right:   max(var(--sp-3, 12px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
+
+    background:      color-mix(in srgb, var(--surface-0, #ffffff) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top:      1px solid var(--zinc-200, #e4e9f0);
+    box-shadow:      var(--shadow-xs, 0 -2px 12px rgba(15, 27, 45, 0.06));
+}
+
+/* Mobile (≤639px): non-sticky — regular in-flow block, last child in the
+ * page/view layout. Takes the bar out of `position: fixed` so it can no
+ * longer float above (and overlap) preceding content; it simply renders at
+ * the bottom of whatever container it was added to, like any other Div. */
+@media (max-width: 639px) {
+    .sab {
+        position:   static;
+        left:       auto;
+        right:      auto;
+        bottom:     auto;
+        width:      auto;
+        box-shadow: none;
+    }
+}
+
+/* Desktop (≥640px): side-by-side row, fixed to the viewport bottom */
+@media (min-width: 640px) {
+    .sab {
+        flex-direction:  row;
+        align-items:     center;
+        justify-content: space-between;
+        gap:             var(--sp-4, 16px);
+        padding:         var(--sp-3, 12px) var(--sp-5, 32px);
+        padding-bottom:  calc(var(--sp-3, 12px) + var(--hv-safe-bottom, env(safe-area-inset-bottom, 0px)));
+        padding-left:    max(var(--sp-5, 32px), var(--hv-safe-left, env(safe-area-inset-left, 0px)));
+        padding-right:   max(var(--sp-5, 32px), var(--hv-safe-right, env(safe-area-inset-right, 0px)));
+    }
+}
+
+/* Tablet: the status block and the actions don't both fit on one line, so let them wrap */
+@media (min-width: 640px) and (max-width: 1100px) {
+    .sab {
+        flex-wrap: wrap;
+    }
+
+    .sab__left {
+        flex:      1 1 auto;
+        flex-wrap: wrap;
+    }
+
+    .sab__status,
+    .sab__progress {
+        white-space: normal;
+    }
+}
+
+/* A bottom tab bar already owns the home-indicator inset: do not add it twice */
+vaadin-app-layout.nav-bottom .sab {
+    padding-bottom: var(--sp-3, 12px);
+}
+
+/* ── Left block ─────────────────────────────────────────────────────────── */
+
+.sab__left {
+    display:     flex;
+    align-items: center;
+    flex-wrap:   wrap;
+    gap:         var(--sp-3, 12px);
+    min-width:   0;
+}
+
+@media (min-width: 640px) {
+    .sab__left {
+        gap:      var(--sp-4, 16px);
+        flex-wrap: nowrap;
+    }
+}
+
+/* ── Status ─────────────────────────────────────────────────────────────── */
+
+.sab__status {
+    display:     flex;
+    align-items: center;
+    gap:         var(--sp-2, 8px);
+    font-size:   var(--font-size-sm, 0.75rem);
+    color:       var(--text-secondary, #5b6878);
+    white-space: normal;
+}
+
+@media (min-width: 640px) {
+    .sab__status {
+        white-space: nowrap;
+    }
+}
+
+/* ── Status dot ─────────────────────────────────────────────────────────── */
+
+.sab__dot {
+    flex-shrink:   0;
+    width:         7px;
+    height:        7px;
+    border-radius: var(--radius-full, 9999px);
+    background:    var(--text-tertiary, #8a96a6); /* default — no variant set yet */
+    position:      relative;
+}
+
+/* Ping ring: a double-size circle in the accent colour that scales out and fades */
+.sab__dot--success::after,
+.sab__dot--pending::after {
+    content:        "";
+    position:       absolute;
+    inset:          -50%;
+    border-radius:  inherit;
+    background:     var(--sab-ping, currentColor);
+    opacity:        0.75;
+    pointer-events: none;
+    animation:      sab-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* SUCCESS — green, pinging */
+.sab__dot--success {
+    --sab-ping: var(--ok, #2e9a6a);
+    background: var(--ok, #2e9a6a);
+}
+
+/* PENDING — amber, pinging */
+.sab__dot--pending {
+    --sab-ping: var(--warn, #b8860b);
+    background: var(--warn, #b8860b);
+}
+
+/* WARNING — orange, static */
+.sab__dot--warning {
+    background: var(--warn-dark, #ea580c);
+}
+
+/* ERROR — red, static */
+.sab__dot--error {
+    background: var(--err, #c0392b);
+}
+
+@keyframes sab-ping {
+    0%        { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sab__dot--success::after,
+    .sab__dot--pending::after { animation: none; opacity: 0; }
+}
+
+/* ── Status text ────────────────────────────────────────────────────────── */
+
+.sab__status-text {
+    color: var(--text-secondary, #5b6878);
+}
+
+/* ── Progress ───────────────────────────────────────────────────────────── */
+
+.sab__progress {
+    display:     flex;
+    align-items: center;
+    gap:         var(--sp-2, 8px);
+    font-size:   var(--font-size-sm, 0.75rem);
+    color:       var(--text-tertiary, #8a96a6);
+    white-space: normal;
+}
+
+@media (min-width: 640px) {
+    .sab__progress {
+        white-space: nowrap;
+    }
+}
+
+.sab__progress-label {
+    color: var(--text-secondary, #5b6878);
+}
+
+.sab__progress-track {
+    width:         60px;
+    height:        4px;
+    background:    var(--surface-3, #eef1f6);
+    border-radius: var(--radius-full, 9999px);
+    overflow:      hidden;
+    flex-shrink:   0;
+}
+
+.sab__progress-fill {
+    width: var(--sab-progress-width, 0%);
+    height:        100%;
+    background:    linear-gradient(90deg, var(--brand-500, #1576d3), var(--brand-400, #4a9be5));
+    border-radius: var(--radius-full, 9999px);
+    transition:    width 0.3s ease;
+}
+
+/* ── Actions ────────────────────────────────────────────────────────────── */
+
+/* Mobile: full-width, wrap so all buttons stay reachable */
+.sab__actions {
+    display:         flex;
+    align-items:     center;
+    justify-content: flex-start;
+    gap:             var(--sp-2, 8px);
+    flex-wrap:       wrap;
+    width:           100%;
+}
+
+/* Mobile: buttons grow to fill rows equally (same pattern as header actions).
+ * 2 buttons → 50% each; 1 lone button → 100% (full-width). */
+@media (max-width: 639px) {
+    .sab__actions > * {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+/* Desktop (≥640px): shrink to content, no wrap, right-aligned */
+@media (min-width: 640px) {
+    .sab__actions {
+        flex-wrap:       nowrap;
+        flex-shrink:     0;
+        width:           auto;
+        justify-content: flex-end;
+    }
+
+    .sab__actions > * {
+        flex: 0 0 auto;
+    }
+}
+
+/* ── Error state — bar turns red when validation fails ──────────────────── */
+
+.sab--error {
+    background:    color-mix(in srgb, var(--err, #c0392b) 8%, #fff);
+    border-top:    2px solid var(--err, #c0392b);
+}
+
+.sab--error .sab__status-text {
+    color: var(--err-text);
+    font-weight: 500;
+}

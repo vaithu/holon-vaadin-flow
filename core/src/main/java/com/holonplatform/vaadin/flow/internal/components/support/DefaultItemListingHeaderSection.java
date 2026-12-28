@@ -17,7 +17,6 @@ package com.holonplatform.vaadin.flow.internal.components.support;
 
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.ItemListing.ItemListingSection;
@@ -52,8 +51,9 @@ public class DefaultItemListingHeaderSection<P> implements EditableItemListingSe
 	 */
 	@Override
 	public List<EditableItemListingRow<P>> getRows() {
-		return grid.getHeaderRows().stream().map(row -> new DefaultItemListingHeaderRow<>(row, propertyColumnProvider))
-				.collect(Collectors.toList());
+		return grid.getHeaderRows().stream()
+				.<EditableItemListingRow<P>>map(row -> new DefaultItemListingHeaderRow<>(row, propertyColumnProvider))
+				.toList();
 	}
 
 	/*

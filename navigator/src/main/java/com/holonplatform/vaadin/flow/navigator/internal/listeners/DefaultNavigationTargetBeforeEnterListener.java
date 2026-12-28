@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,12 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.navigator.internal.listeners;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Optional;
-import java.util.Set;
-
+import java.io.Serial;
 import com.holonplatform.auth.AuthContext;
 import com.holonplatform.auth.Authentication;
 import com.holonplatform.auth.annotations.Authenticate;
@@ -33,33 +28,43 @@ import com.holonplatform.vaadin.flow.navigator.exceptions.InvalidNavigationParam
 import com.holonplatform.vaadin.flow.navigator.exceptions.UnauthorizedNavigationException;
 import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration;
 import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration.QueryParameterDefinition;
+import com.holonplatform.vaadin.flow.navigator.internal.config.NavigationTargetConfiguration.RouteParameterDefinition;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterListener;
 import com.vaadin.flow.router.ListenerPriority;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.server.VaadinRequest;
 import com.vaadin.flow.server.VaadinService;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Optional;
+import java.util.Set;
+
 /**
  * A {@link BeforeEnterListener} to check navigation target authentication and authorization.
- * 
+ *
  * @since 5.2.0
  */
 @ListenerPriority(Integer.MAX_VALUE)
 public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigationTargetListener
 		implements BeforeEnterListener {
 
+	@Serial
 	private static final long serialVersionUID = 4407342989579425922L;
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.vaadin.flow.router.internal.BeforeEnterHandler#beforeEnter(com.vaadin.flow.router.BeforeEnterEvent)
+	 * @see com.vaadin.flow.router.internal.BeforeEnterHandler#beforeEnter(com.vaadin.flow.router.
+	 * BeforeEnterEvent)
 	 */
 	@Override
 	public void beforeEnter(BeforeEnterEvent event) {
 		final Class<?> navigationTarget = event.getNavigationTarget();
 		if (navigationTarget != null) {
 			final NavigationTargetConfiguration configuration = getNavigationTargetConfigurationRegistry()
-					.getConfiguration(navigationTarget);
+					.getConfiguration(navigationTarget, VaadinService.getCurrent().getContext());
 			// check authentication
 			if (checkAuthentication(event, configuration)) {
 				// check parameters
@@ -75,7 +80,7 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 	 * @return <code>true</code> if the navigation should proceed, <code>false</code> otherwise
 	 */
 	private static boolean checkNavigationParameters(BeforeEnterEvent event,
-			NavigationTargetConfiguration configuration) {
+													 NavigationTargetConfiguration configuration) {
 		// query parameters
 		final Map<String, List<String>> queryParameters = event.getLocation().getQueryParameters().getParameters();
 		for (Entry<String, QueryParameterDefinition> entry : configuration.getQueryParameters().entrySet()) {
@@ -92,6 +97,16 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 				}
 			}
 		}
+		// route template parameters
+		final RouteParameters routeParameters = event.getRouteParameters();
+		for (RouteParameterDefinition definition : configuration.getRouteParameters().values()) {
+			if (definition.isRequired() && !definition.getDefaultValue().isPresent()
+					&& (routeParameters == null || !routeParameters.get(definition.getName()).isPresent())) {
+				final String message = "Missing required route parameter: " + definition.getName();
+				event.rerouteToError(new InvalidNavigationParameterException(message), message);
+				return false;
+			}
+		}
 		return true;
 	}
 
@@ -102,6 +117,13 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 	 * @return <code>true</code> if the navigation should proceed, <code>false</code> otherwise
 	 */
 	private static boolean checkAuthentication(BeforeEnterEvent event, NavigationTargetConfiguration configuration) {
+		// check access always denied
+		if (configuration.isAccessDenied()) {
+			event.rerouteToError(ForbiddenNavigationException.class,
+					LocalizationProvider.localize(ForbiddenNavigationException.DEFAULT_MESSAGE,
+							ForbiddenNavigationException.DEFAULT_MESSAGE_CODE));
+			return false;
+		}
 		// check authentication required
 		if (configuration.isAuthenticationRequired()) {
 			// get AuthContext
@@ -131,7 +153,7 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 			}
 			// check authorization
 			final Set<String> roles = configuration.getAuthorization();
-			if (!roles.isEmpty() && !authContext.isPermittedAny(roles.toArray(new String[roles.size()]))) {
+			if (!roles.isEmpty() && !authContext.isPermittedAny(roles.toArray(new String[0]))) {
 				// redirect to error
 				event.rerouteToError(ForbiddenNavigationException.class,
 						LocalizationProvider.localize(ForbiddenNavigationException.DEFAULT_MESSAGE,
@@ -143,15 +165,15 @@ public class DefaultNavigationTargetBeforeEnterListener extends AbstractNavigati
 	}
 
 	/**
-	 * Get the current {@link Authentication} from given {@link AuthContext}, if available. The {@link Authenticate}
-	 * annotation, if available, is used to obtain the authentication schemes allowed and perform authentication using
-	 * the current request, if available.
+	 * Get the current {@link Authentication} from given {@link AuthContext}, if available. The
+	 * {@link Authenticate} annotation, if available, is used to obtain the authentication schemes
+	 * allowed and perform authentication using the current request, if available.
 	 * @param configuration Navigation target configuration
 	 * @param authContext AuthContext
 	 * @return The current {@link Authentication}, or <code>null</code> if none
 	 */
 	private static Authentication getAuthentication(NavigationTargetConfiguration configuration,
-			AuthContext authContext) {
+													AuthContext authContext) {
 		// check authentication
 		Optional<Authentication> authentication = authContext.getAuthentication();
 		if (authentication.isPresent()) {

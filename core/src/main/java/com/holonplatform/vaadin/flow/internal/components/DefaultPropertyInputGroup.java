@@ -15,49 +15,29 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
+import java.io.Serial;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.Validator.ValidationException;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.Logger;
 import com.holonplatform.core.internal.utils.ObjectUtils;
-import com.holonplatform.core.property.Property;
-import com.holonplatform.core.property.PropertyBox;
-import com.holonplatform.core.property.PropertyRenderer;
-import com.holonplatform.core.property.PropertyRendererRegistry;
+import com.holonplatform.core.property.*;
 import com.holonplatform.core.property.PropertyRendererRegistry.NoSuitableRendererAvailableException;
-import com.holonplatform.core.property.PropertySet;
-import com.holonplatform.core.property.VirtualProperty;
-import com.holonplatform.vaadin.flow.components.GroupValidationStatusHandler;
-import com.holonplatform.vaadin.flow.components.Input;
-import com.holonplatform.vaadin.flow.components.PropertyInputGroup;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.Status;
 import com.holonplatform.vaadin.flow.components.ValidationStatusHandler.ValidationStatusEvent;
-import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.holonplatform.vaadin.flow.components.builders.PropertyInputGroupBuilder;
 import com.holonplatform.vaadin.flow.components.builders.PropertyInputGroupConfigurator;
 import com.holonplatform.vaadin.flow.components.events.GroupValueChangeEvent;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
 import com.holonplatform.vaadin.flow.internal.components.events.DefaultGroupValidationStatusEvent;
 import com.holonplatform.vaadin.flow.internal.components.events.DefaultGroupValueChangeEvent;
-import com.holonplatform.vaadin.flow.internal.components.support.DefaultUserInputValidator;
-import com.holonplatform.vaadin.flow.internal.components.support.InputPropertyConfiguration;
-import com.holonplatform.vaadin.flow.internal.components.support.InputPropertyConfigurationRegistry;
-import com.holonplatform.vaadin.flow.internal.components.support.InputPropertyRegistry;
-import com.holonplatform.vaadin.flow.internal.components.support.InputValidationStatus;
-import com.holonplatform.vaadin.flow.internal.components.support.ValidationStatus;
+import com.holonplatform.vaadin.flow.internal.components.support.*;
+
+import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * Default {@link PropertyInputGroup} implementation.
@@ -67,6 +47,7 @@ import com.holonplatform.vaadin.flow.internal.components.support.ValidationStatu
 public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>, PropertyInputGroup>
 		implements PropertyInputGroup, GroupValidationStatusHandler<PropertyInputGroup, Property<?>, Input<?>> {
 
+	@Serial
 	private static final long serialVersionUID = -5441417959315472240L;
 
 	protected final static Logger LOGGER = VaadinLogger.create();
@@ -84,7 +65,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	/**
 	 * Validators
 	 */
-	private final List<Validator<PropertyBox>> validators = new LinkedList<>();
+	private final List<Validator<PropertyBox>> validators = new ArrayList<>();
 
 	/**
 	 * Group validation status handler
@@ -157,7 +138,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	@Override
 	public Stream<Input<?>> getElements() {
-		return components.stream().map(b -> b.getElement());
+		return components.stream().map(Binding::getElement);
 	}
 
 	/*
@@ -203,7 +184,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.internal.components.AbstractPropertySetGroup#getValue()
+	 * @see com.holonplatform.vaadin.flow.internal.components.AbstractPropertySetGroup#getFormValue()
 	 */
 	@Override
 	public PropertyBox getValue() {
@@ -212,7 +193,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.components.PropertyInputGroup#getValue(boolean)
+	 * @see com.holonplatform.vaadin.components.PropertyInputGroup#getFormValue(boolean)
 	 */
 	@Override
 	public PropertyBox getValue(boolean validate) {
@@ -276,7 +257,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	/*
 	 * (non-Javadoc)
 	 * @see
-	 * com.holonplatform.vaadin.flow.components.PropertyInputGroup#setValue(com.holonplatform.core.property.PropertyBox)
+	 * com.holonplatform.vaadin.flow.components.PropertyInputGroup#setFormValue(com.holonplatform.core.property.PropertyBox)
 	 */
 	@Override
 	public void setValue(PropertyBox propertyBox) {
@@ -285,7 +266,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.components.PropertyInputGroup#setValue(com.holonplatform.core.property.PropertyBox,
+	 * @see com.holonplatform.vaadin.components.PropertyInputGroup#setFormValue(com.holonplatform.core.property.PropertyBox,
 	 * boolean)
 	 */
 	@Override
@@ -325,7 +306,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	protected <T> T getDefaultValue(Property<T> property) {
 		if (!property.isReadOnly()) {
 			return configuration.get(property).getDefaultValueProvider()
-					.map(defaultValueProvider -> defaultValueProvider.get()).orElse(null);
+					.map(Supplier::get).orElse(null);
 		}
 		return null;
 	}
@@ -370,7 +351,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	@Override
 	public boolean isEmpty() {
-		return !getCurrentValueIfPresent().isPresent();
+		return getCurrentValueIfPresent().isEmpty();
 	}
 
 	/**
@@ -395,9 +376,10 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	@Override
 	public void setEnabled(boolean enabled) {
-		components.stream().map(b -> b.getElement()).forEach(i -> {
-			if (i.hasEnabled().isPresent()) {
-				i.hasEnabled().get().setEnabled(enabled);
+		components.stream().map(Binding::getElement).forEach(i -> {
+			final var hasEnabled = i.hasEnabled();
+			if (hasEnabled.isPresent()) {
+				hasEnabled.get().setEnabled(enabled);
 			} else {
 				i.getComponent().getElement().setEnabled(enabled);
 			}
@@ -412,12 +394,12 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	public void setReadOnly(boolean readOnly) {
 		components.stream()
 				.filter(b -> !b.getProperty().isReadOnly() && !configuration.get(b.getProperty()).isReadOnly())
-				.map(b -> b.getElement()).forEach(c -> c.setReadOnly(readOnly));
+				.map(Binding::getElement).forEach(c -> c.setReadOnly(readOnly));
 	}
 
 	/**
 	 * Add an overall validator
-	 * @param validator the {@link Validator} to add (not null)
+	 * @param validator the {@link Validator} to content (not null)
 	 */
 	protected void addValidator(Validator<PropertyBox> validator) {
 		ObjectUtils.argumentNotNull(validator, "Validator must be not null");
@@ -559,7 +541,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		components.clear();
 		// render and bind components
 		getPropertySet().stream().filter(property -> !configuration.get(property).isHidden())
-				.forEach(property -> renderAndBind(property));
+				.forEach(this::renderAndBind);
 	}
 
 	/**
@@ -572,12 +554,12 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		final InputPropertyConfiguration<T> propertyConfiguration = configuration.get(property);
 		// render
 		final Input<T> component = render(propertyConfiguration)
-				// configure input
+				// create input
 				.map(input -> configureInput(propertyConfiguration, input))
 				// exception when Input not available
 				.orElseThrow(() -> new NoSuitableRendererAvailableException(
 						"No renderer available to render the property [" + property + "] as an Input"));
-		// configure
+		// create
 		getPostProcessors().forEach(postProcessor -> postProcessor.accept(property, component));
 		// register
 		components.set(property, component);
@@ -611,7 +593,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 * Configure the {@link Input} component using given configuration.
 	 * @param <T> Property type
 	 * @param configuration Property configuration (not null)
-	 * @param input The {@link Input} component to configure
+	 * @param input The {@link Input} component to create
 	 * @return The configured {@link Input}
 	 */
 	protected <T> Input<T> configureInput(final InputPropertyConfiguration<T> configuration, final Input<T> input) {
@@ -634,14 +616,18 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 			}
 			// Validate on value change
 			if (isValidateOnValueChange()) {
-				input.addValueChangeListener(e -> validateOnValueChange(configuration.getProperty(), e.getValue()));
+				input.addValueChangeListener(e -> {
+					if (e.isUserOriginated()) {
+						validateOnValueChange(configuration.getProperty(), e.getValue());
+					}
+				});
 			}
 			// Refresh on value change
 			if (isEnableRefreshOnValueChange()) {
 				input.addValueChangeListener(e -> refreshVirtualProperties());
 			}
 			// default validation status handler
-			if (!configuration.getValidationStatusHandler().isPresent()) {
+			if (configuration.getValidationStatusHandler().isEmpty()) {
 				configuration.setValidationStatusHandler(ValidationStatusHandler.getDefault());
 			}
 			// check invalid user originated events
@@ -667,10 +653,10 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 				components.bindings()
 						.map(b -> GroupElementValidationStatusEvent.<PropertyInputGroup, Property<?>, Input<?>>valid(
 								getComponentGroup(), b.getProperty(), b.getElement()))
-						.collect(Collectors.toList())));
+						.toList()));
 		// check validation exceptions
 		if (!validation.getValidationExceptions().isEmpty()) {
-			throw (validation.getValidationExceptions().size() == 1) ? validation.getValidationExceptions().get(0)
+			throw (validation.getValidationExceptions().size() == 1) ? validation.getValidationExceptions().getFirst()
 					: new ValidationException(validation.getValidationExceptions());
 		}
 	}
@@ -681,7 +667,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 * @return The group validation status
 	 */
 	protected ValidationStatus getGroupValidation(PropertyBox value) {
-		final LinkedList<ValidationException> failures = new LinkedList<>();
+		final List<ValidationException> failures = new ArrayList<>();
 		// invoke group validators
 		for (Validator<PropertyBox> validator : getValidators()) {
 			try {
@@ -706,9 +692,9 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 * @throws ValidationException If validation fails
 	 */
 	protected void validateInputs() throws ValidationException {
-		final List<ValidationException> failures = new LinkedList<>();
-		final List<GroupElementValidationStatusEvent<PropertyInputGroup, Property<?>, Input<?>>> inputsValidationStatus = new LinkedList<>();
-		for (Entry<Property<?>, InputValidationStatus> e : getInputsValidation().entrySet()) {
+		final List<ValidationException> failures = new ArrayList<>();
+		final List<GroupElementValidationStatusEvent<PropertyInputGroup, Property<?>, Input<?>>> inputsValidationStatus = new ArrayList<>();
+		for (Map.Entry<Property<?>, InputValidationStatus> e : getInputsValidation().entrySet()) {
 			if (e.getValue().isInvalid()) {
 				failures.addAll(e.getValue().getValidationExceptions());
 			}
@@ -719,7 +705,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 				Collections.emptyList(), inputsValidationStatus));
 		// check validation exceptions
 		if (!failures.isEmpty()) {
-			throw (failures.size() == 1) ? failures.get(0) : new ValidationException(failures);
+			throw (failures.size() == 1) ? failures.getFirst() : new ValidationException(failures);
 		}
 	}
 
@@ -729,15 +715,16 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	protected Map<Property<?>, InputValidationStatus> getInputsValidation() {
 		final Map<Property<?>, InputValidationStatus> validations = new LinkedHashMap<>(components.size());
-		for (Binding<Property<Object>, Input<Object>> b : components.bindings().collect(Collectors.toList())) {
+		final var it = components.bindings().iterator();
+		while (it.hasNext()) {
+			final Binding<Property<Object>, Input<Object>> b = it.next();
 			// exclude read-only
 			if (!b.getElement().isReadOnly()) {
 				// validate property
 				final Optional<InputValidationStatus> validation = validateProperty(b.getProperty(),
 						b.getElement().getValue());
 				validation.ifPresent(v -> validations.put(b.getProperty(), v));
-				if (isStopValidationAtFirstFailure() && validation.map(v -> v.isInvalid()).orElse(false)) {
-					// break if stop validation at first failure
+				if (isStopValidationAtFirstFailure() && validation.map(InputValidationStatus::isInvalid).orElse(false)) {
 					break;
 				}
 			}
@@ -754,7 +741,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	protected <T> Optional<InputValidationStatus> validateProperty(Property<T> property, T value) {
 		return getInput(property).map(input -> {
-			final LinkedList<ValidationException> failures = new LinkedList<>();
+			final List<ValidationException> failures = new ArrayList<>();
 			// required
 			if (input.isRequired()) {
 				RequiredInputValidator<T> requiredValidator = configuration.get(property).getRequiredMessage()
@@ -809,7 +796,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 								.map(b -> GroupElementValidationStatusEvent
 										.<PropertyInputGroup, Property<?>, Input<?>>unresolved(getComponentGroup(),
 												b.getProperty(), b.getElement()))
-								.collect(Collectors.toList())));
+								.toList()));
 	}
 
 	/**
@@ -830,16 +817,14 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 	 */
 	protected GroupElementValidationStatusEvent<PropertyInputGroup, Property<?>, Input<?>> asValidationStatusEvent(
 			Property<?> property, InputValidationStatus validation) {
-		switch (validation.getStatus()) {
-		case INVALID:
-			return GroupElementValidationStatusEvent.invalid(getComponentGroup(), property, validation.getInput(),
-					validation.getErrors());
-		case VALID:
-			return GroupElementValidationStatusEvent.valid(getComponentGroup(), property, validation.getInput());
-		case UNRESOLVED:
-		default:
-			return GroupElementValidationStatusEvent.unresolved(getComponentGroup(), property, validation.getInput());
-		}
+		return switch (validation.getStatus()) {
+			case INVALID -> GroupElementValidationStatusEvent.invalid(getComponentGroup(), property,
+					validation.getInput(), validation.getErrors());
+			case VALID -> GroupElementValidationStatusEvent.valid(getComponentGroup(), property,
+					validation.getInput());
+			default -> GroupElementValidationStatusEvent.unresolved(getComponentGroup(), property,
+					validation.getInput());
+		};
 	}
 
 	/**
@@ -853,6 +838,26 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 			notifyValidationStatusChange(new DefaultGroupValidationStatusEvent<>(getComponentGroup(), Status.UNRESOLVED,
 					Collections.emptyList(), Collections.singletonList(asValidationStatusEvent(property, validation))));
 		});
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public void validateInput(Property<?> property) throws ValidationException {
+		final Property<Object> p = (Property<Object>) property;
+		final Input<Object> input = (Input<Object>) getInput(p).orElse(null);
+		if (input == null || input.isReadOnly()) {
+			return;
+		}
+		final Optional<InputValidationStatus> status = validateProperty(p, input.getValue());
+		if (status.isPresent()) {
+			notifyValidationStatusChange(new DefaultGroupValidationStatusEvent<>(getComponentGroup(),
+					Status.UNRESOLVED, Collections.emptyList(),
+					Collections.singletonList(asValidationStatusEvent(p, status.get()))));
+			if (status.get().isInvalid()) {
+				final List<ValidationException> exceptions = status.get().getValidationExceptions();
+				throw exceptions.size() == 1 ? exceptions.getFirst() : new ValidationException(exceptions);
+			}
+		}
 	}
 
 	/**
@@ -1049,20 +1054,6 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		/*
 		 * (non-Javadoc)
 		 * @see
-		 * com.holonplatform.vaadin.flow.components.builders.InputGroupConfigurator#groupValidationStatusHandler(com.
-		 * holonplatform.vaadin.flow.components.GroupValidationStatusHandler)
-		 */
-		@Override
-		public B groupValidationStatusHandler(
-				GroupValidationStatusHandler<PropertyInputGroup, Property<?>, Input<?>> groupValidationStatusHandler) {
-			ObjectUtils.argumentNotNull(groupValidationStatusHandler, "GroupValidationStatusHandler must be not null");
-			instance.setGroupValidationStatusHandler(groupValidationStatusHandler);
-			return builder();
-		}
-
-		/*
-		 * (non-Javadoc)
-		 * @see
 		 * com.holonplatform.vaadin.components.PropertyInputGroup.Builder#validationStatusHandler(com.holonplatform.core
 		 * .property.Property, com.holonplatform.vaadin.components.ValidationStatusHandler)
 		 */
@@ -1126,7 +1117,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		@Override
 		public B stopGroupValidationAtFirstFailure(boolean stopOverallValidationAtFirstFailure) {
 			instance.setStopOverallValidationAtFirstFailure(stopOverallValidationAtFirstFailure);
-			return builder();
+		 return builder();
 		}
 
 		/*
@@ -1141,6 +1132,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 			instance.addPostProcessor(postProcessor);
 			return builder();
 		}
+
 
 		/*
 		 * (non-Javadoc)
@@ -1179,7 +1171,7 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		@Override
 		public B usePropertyRendererRegistry(PropertyRendererRegistry propertyRendererRegistry) {
 			instance.setPropertyRendererRegistry(propertyRendererRegistry);
-			return builder();
+		 return builder();
 		}
 
 		/*
@@ -1191,6 +1183,13 @@ public class DefaultPropertyInputGroup extends AbstractPropertySetGroup<Input<?>
 		@Override
 		public B enableRefreshOnValueChange(boolean enableRefreshOnValueChange) {
 			instance.setEnableRefreshOnValueChange(enableRefreshOnValueChange);
+			return builder();
+		}
+
+		@Override
+		public B groupValidationStatusHandler(
+				GroupValidationStatusHandler<PropertyInputGroup, Property<?>, Input<?>> groupValidationStatusHandler) {
+			instance.setGroupValidationStatusHandler(groupValidationStatusHandler);
 			return builder();
 		}
 

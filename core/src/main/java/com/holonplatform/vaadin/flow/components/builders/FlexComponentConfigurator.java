@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,9 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.vaadin.flow.component.Component;
@@ -26,11 +24,15 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.function.Consumer;
+
 /**
  * Configurator for {@link FlexComponent} type components.
- * 
+ *
  * @param <C> Concrete configurator type
- * 
+ *
  * @since 5.2.0
  */
 public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C>>
@@ -115,7 +117,7 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 	 * Setting to flex grow property value 0 disables the expansion of the element container. Negative values are not
 	 * allowed.
 	 * </p>
-	 * @param component The component to add
+	 * @param component The component to content
 	 * @param flexGrow the proportion of the available space the element container should take up
 	 * @return this
 	 */
@@ -140,12 +142,12 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 	 * Setting to flex grow property value 0 disables the expansion of the element container. Negative values are not
 	 * allowed.
 	 * </p>
-	 * @param component The {@link HasComponent} to add
+	 * @param component The {@link HasComponent} to content
 	 * @param flexGrow the proportion of the available space the element container should take up
 	 * @return this
 	 */
 	default C addAndExpand(HasComponent component, double flexGrow) {
-		ObjectUtils.argumentNotNull(component, "Component to add must be not null");
+		ObjectUtils.argumentNotNull(component, "Component to content must be not null");
 		return addAndExpand(component.getComponent(), flexGrow);
 	}
 
@@ -175,13 +177,13 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 	 * @return this
 	 */
 	default C expand(HasComponent... componentsToExpand) {
-		return expand(Arrays.asList(componentsToExpand).stream().filter(c -> c != null).map(c -> c.getComponent())
-				.collect(Collectors.toList()).toArray(new Component[0]));
+		return expand(Arrays.stream(componentsToExpand).filter(Objects::nonNull).map(HasComponent::getComponent)
+				.toArray(Component[]::new));
 	}
 
 	/**
 	 * Adds a component to the layout using given <code>alignment</code>.
-	 * @param component The component to add
+	 * @param component The component to content
 	 * @param alignment the Alignment to use for the component
 	 * @return this
 	 */
@@ -192,7 +194,7 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 
 	/**
 	 * Adds a component to the layout using given <code>alignment</code>.
-	 * @param component The component to add (not null)
+	 * @param component The component to content (not null)
 	 * @param alignment the Alignment to use for the component
 	 * @return this
 	 */
@@ -200,5 +202,31 @@ public interface FlexComponentConfigurator<C extends FlexComponentConfigurator<C
 		ObjectUtils.argumentNotNull(component, "HasComponent must be not null");
 		return addAndAlign(component.getComponent(), alignment);
 	}
+
+
+	default C card() {
+		return styleName(CssClasses.CLASS_CARD_2);
+	}
+
+	default C redBorder() {
+		return borderColor(CssClasses.CLASS_BORDER_COLOR_ERROR_50);
+	}
+
+	default C borderColor(String color) {
+		com.holonplatform.vaadin.flow.components.utils.StyleSheetSupport.require("utilities.css");
+		return styleNames(CssClasses.CLASS_BORDER_ALL, color);
+	}
+
+	/**
+	 * Apply an inline configuration block to this layout configurator.
+	 * This is an escape hatch for one-off tweaks that are not covered by the fluent API.
+	 * The consumer receives {@code this} configurator and can call any of its methods.
+	 * <p>Renamed from {@code withPostProcessor} (which clashed with
+	 * {@link ComponentBuilder#withBuildPostProcessor(Consumer)}).</p>
+	 * @param configurator Consumer to apply (not null)
+	 * @return this
+	 * @since 10.0.3
+	 */
+	C configure(Consumer<FlexComponentConfigurator<C>> configurator);
 
 }

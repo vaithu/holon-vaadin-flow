@@ -15,26 +15,19 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Stream;
-
+import java.io.Serial;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
-import com.holonplatform.vaadin.flow.components.BoundComponentGroup;
-import com.holonplatform.vaadin.flow.components.Composable;
-import com.holonplatform.vaadin.flow.components.HasComponent;
-import com.holonplatform.vaadin.flow.components.ValueComponent;
-import com.holonplatform.vaadin.flow.components.ValueHolder;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.events.GroupValueChangeEvent;
 import com.holonplatform.vaadin.flow.i18n.LocalizationProvider;
 import com.vaadin.flow.component.Component;
+
+import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Base {@link Composable} property form component.
@@ -49,6 +42,7 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 		extends AbstractComposable<C, E, G> implements BoundComponentGroup<Property<?>, E>,
 		ValueHolder<PropertyBox, GroupValueChangeEvent<PropertyBox, Property<?>, E, G>>, ValueComponent<PropertyBox> {
 
+	@Serial
 	private static final long serialVersionUID = -2331872101418117289L;
 
 	/**
@@ -139,7 +133,7 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setValue(java.lang.Object)
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setFormValue(java.lang.Object)
 	 */
 	@Override
 	public void setValue(PropertyBox value) {
@@ -148,7 +142,7 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getValue()
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getFormValue()
 	 */
 	@Override
 	public PropertyBox getValue() {
@@ -226,7 +220,7 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 	/**
 	 * Configure given component using given property.
 	 * @param property Property to which the component refers
-	 * @param component Component to configure
+	 * @param component Component to create
 	 */
 	protected void configurePropertyComponent(Property<?> property, E component) {
 		if (component != null) {
@@ -234,11 +228,12 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 				if (hiddenPropertyCaptions.contains(property)) {
 					hasLabel.setLabel(null);
 				} else {
-					if (propertyCaptions.containsKey(property)) {
-						LocalizationProvider.localize(propertyCaptions.get(property))
+					final Localizable caption = propertyCaptions.get(property);
+					if (caption != null) {
+						LocalizationProvider.localize(caption)
 								.ifPresent(message -> hasLabel.setLabel(message));
 					} else {
-						if (hasLabel.getLabel() == null || hasLabel.getLabel().trim().equals("")) {
+						if (hasLabel.getLabel() == null || hasLabel.getLabel().isBlank()) {
 							// default behaviour
 							hasLabel.setLabel(
 									LocalizationProvider.localize(property).orElseGet(() -> property.getName()));
@@ -246,6 +241,9 @@ public abstract class AbstractComposablePropertyForm<C extends Component, E exte
 					}
 				}
 			});
+			if (component instanceof Input<?> input && input.isRequired()) {
+				input.setRequired(true);
+			}
 		}
 	}
 

@@ -15,16 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.internal;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.http.Cookie;
 import com.holonplatform.http.HttpMethod;
@@ -32,6 +22,10 @@ import com.holonplatform.http.HttpRequest;
 import com.holonplatform.http.internal.AbstractHttpRequest;
 import com.holonplatform.vaadin.flow.VaadinHttpRequest;
 import com.vaadin.flow.server.VaadinRequest;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.*;
 
 /**
  * {@link HttpRequest} using Vaadin {@link VaadinRequest}.
@@ -132,7 +126,7 @@ public class DefaultVaadinHttpRequest extends AbstractHttpRequest implements Vaa
 			for (jakarta.servlet.http.Cookie cookie : cookies) {
 				if (name.equals(cookie.getName())) {
 					return Optional.of(Cookie.builder().name(cookie.getName()).value(cookie.getValue())
-							.version(cookie.getVersion()).path(cookie.getPath()).domain(cookie.getDomain()).build());
+							.path(cookie.getPath()).domain(cookie.getDomain()).build());
 				}
 			}
 		}
@@ -160,7 +154,7 @@ public class DefaultVaadinHttpRequest extends AbstractHttpRequest implements Vaa
 			while (names.hasMoreElements()) {
 				String name = names.nextElement();
 				String value = request.getHeader(name);
-				if (value == null || value.trim().equals("")) {
+				if (value == null || value.isBlank()) {
 					headers.put(name, Collections.emptyList());
 				} else {
 					if (value.indexOf(',') > -1) {
@@ -182,23 +176,20 @@ public class DefaultVaadinHttpRequest extends AbstractHttpRequest implements Vaa
 	 *         a String with all values separated by a comma is returned
 	 */
 	private static Optional<String> getQueryParameterValue(Map<String, String[]> queryParameters, String name) {
-		if (name != null) {
-			if (queryParameters != null && queryParameters.containsKey(name)) {
-				String[] values = queryParameters.get(name);
-				if (values != null && values.length > 0) {
-					if (values.length == 1) {
-						return Optional.ofNullable(values[0]);
-					} else {
-						StringBuilder sb = new StringBuilder();
-						for (String value : values) {
-							if (sb.length() > 0) {
-								sb.append(',');
-							}
-							sb.append(value);
-						}
-						return Optional.of(sb.toString());
-					}
+		if (name != null && queryParameters != null && queryParameters.containsKey(name)) {
+			String[] values = queryParameters.get(name);
+			if (values != null && values.length > 0) {
+				if (values.length == 1) {
+					return Optional.ofNullable(values[0]);
 				}
+				StringBuilder sb = new StringBuilder();
+				for (String value : values) {
+					if (sb.length() > 0) {
+						sb.append(',');
+					}
+					sb.append(value);
+				}
+				return Optional.of(sb.toString());
 			}
 		}
 		return Optional.empty();
@@ -212,12 +203,10 @@ public class DefaultVaadinHttpRequest extends AbstractHttpRequest implements Vaa
 	 */
 	private static Optional<List<String>> getQueryParameterMultiValue(Map<String, String[]> queryParameters,
 			String name) {
-		if (name != null) {
-			if (queryParameters != null && queryParameters.containsKey(name)) {
-				String[] values = queryParameters.get(name);
-				if (values != null && values.length > 0) {
-					return Optional.ofNullable(Arrays.asList(values));
-				}
+		if (name != null && queryParameters != null && queryParameters.containsKey(name)) {
+			String[] values = queryParameters.get(name);
+			if (values != null && values.length > 0) {
+				return Optional.of(Arrays.asList(values));
 			}
 		}
 		return Optional.empty();

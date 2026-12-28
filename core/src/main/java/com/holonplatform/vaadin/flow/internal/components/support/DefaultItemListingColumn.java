@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,14 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.support;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Supplier;
-
+import java.io.Serial;
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -36,11 +29,16 @@ import com.holonplatform.vaadin.flow.components.events.GroupValueChangeEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.SortOrderProvider;
 import com.vaadin.flow.data.renderer.Renderer;
+import com.vaadin.flow.function.SerializableFunction;
 import com.vaadin.flow.function.ValueProvider;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Default {@link ItemListingColumn} implementation.
- * 
+ *
  * @param <T> Item type
  * @param <P> Item property type
  * @param <V> Property value type
@@ -49,12 +47,14 @@ import com.vaadin.flow.function.ValueProvider;
  */
 public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T, V> {
 
+	@Serial
 	private static final long serialVersionUID = 8922982578042556430L;
 
 	private final P property;
-	private final String columnKey;
+//	private final String columnKey;
+	private String columnKey;
 
-	private boolean readOnly = false;
+	private boolean readOnly;
 	private boolean visible = true;
 	private boolean resizable = false;
 	private boolean frozen = false;
@@ -80,7 +80,16 @@ public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T
 	private boolean required;
 	private Localizable requiredMessage;
 	private Supplier<V> defaultValueProvider;
-	private List<ValueChangeListener<V, GroupValueChangeEvent<V, P, Input<?>, EditorComponentGroup<P, T>>>> valueChangeListeners = new LinkedList<>();
+
+	private String headerPartName;
+	private String footerPartName;
+
+	private SerializableFunction<T, String> partNameGenerator;
+	@SuppressWarnings("unused") // set via setTooltipGenerator but read not yet implemented
+	private SerializableFunction<T, String> tooltipGenerator;
+
+	private List<ValueChangeListener<V, GroupValueChangeEvent<V, P, Input<?>, EditorComponentGroup<P, T>>>> valueChangeListeners = new ArrayList<>();
+	private boolean frozenAtEnd;
 
 	/**
 	 * Constructor.
@@ -178,6 +187,16 @@ public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T
 		return frozen;
 	}
 
+	/**
+	 * Gets the column frozenAtEnd state.
+	 *
+	 * @return whether this column is frozenAtEnd
+	 */
+	@Override
+	public boolean isFrozenAtEnd() {
+		return frozenAtEnd;
+	}
+
 	/*
 	 * (non-Javadoc)
 	 * @see com.holonplatform.vaadin.flow.internal.components.support.ItemListingColumn#setFrozen(boolean)
@@ -185,6 +204,11 @@ public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T
 	@Override
 	public void setFrozen(boolean frozen) {
 		this.frozen = frozen;
+	}
+
+	@Override
+	public void setFrozenAtEnd(boolean frozenAtEnd) {
+		this.frozenAtEnd = frozenAtEnd;
 	}
 
 	/*
@@ -534,7 +558,7 @@ public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T
 	public void addValidator(Validator<V> validator) {
 		ObjectUtils.argumentNotNull(validator, "Validator must be not null");
 		if (validators == null) {
-			validators = new LinkedList<>();
+			validators = new ArrayList<>();
 		}
 		validators.add(validator);
 	}
@@ -646,4 +670,56 @@ public class DefaultItemListingColumn<P, T, V> implements ItemListingColumn<P, T
 		this.valueChangeListeners.add(valueChangeListener);
 	}
 
+	@Override
+	public Optional<String> getFooterPartName() {
+		return Optional.ofNullable(footerPartName);
+	}
+
+	@Override
+	public void setFooterPartName(String footerPartName) {
+		this.footerPartName = footerPartName;
+	}
+
+	@Override
+	public Optional<String> getHeaderPartName() {
+		return Optional.ofNullable(headerPartName);
+	}
+
+	@Override
+	public void setHeaderPartName(String headerPartName) {
+		this.headerPartName = headerPartName;
+	}
+
+	@Override
+	public void setClassNameGenerator(SerializableFunction<T, String> classNameGenerator) {
+		this.styleNameGenerator = classNameGenerator;
+	}
+
+	@Override
+	public void setHeader(Component headerComponent) {
+		this.headerComponent = headerComponent;
+	}
+
+	@Override
+	public void setHeader(String labelText) {
+		this.headerText = Localizable.of(labelText);
+	}
+
+	@Override
+	public void setKey(String key) {
+		this.columnKey = key;
+	}
+
+	@Override
+	public void setTooltipGenerator(SerializableFunction<T, String> tooltipGenerator) {
+		this.tooltipGenerator = tooltipGenerator;
+	}
+	@Override
+	public SerializableFunction<T, String> getPartNameGenerator() {
+		return partNameGenerator;
+	}
+	@Override
+	public void setPartNameGenerator(SerializableFunction<T, String> partNameGenerator) {
+		this.partNameGenerator = partNameGenerator;
+	}
 }

@@ -1,0 +1,30 @@
+{
+  "key": "stress-15000",
+  "name": "Stress: steps of 2,500 users to 15,000",
+  "kind": "stress",
+  "definition": {
+    "executor": "ramping-vus",
+    "startVUs": 0,
+    "stages": [
+      { "duration": "5m", "target": 2500 },
+      { "duration": "10m", "target": 2500 },
+      { "duration": "5m", "target": 5000 },
+      { "duration": "10m", "target": 5000 },
+      { "duration": "5m", "target": 7500 },
+      { "duration": "10m", "target": 7500 },
+      { "duration": "5m", "target": 10000 },
+      { "duration": "10m", "target": 10000 },
+      { "duration": "5m", "target": 12500 },
+      { "duration": "10m", "target": 12500 },
+      { "duration": "5m", "target": 15000 },
+      { "duration": "10m", "target": 15000 },
+      { "duration": "5m", "target": 0 }
+    ],
+    "gracefulRampDown": "60s",
+    "thinkTime": { "actionMs": 1000, "pageMs": 3000 },
+    "thresholds": {
+      "http_req_failed": ["rate<0.01"],
+      "checks": ["rate>0.99"]
+    }
+  }
+}

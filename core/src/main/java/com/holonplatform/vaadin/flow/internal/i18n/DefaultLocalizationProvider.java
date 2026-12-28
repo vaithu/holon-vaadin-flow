@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,10 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.i18n;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-
+import java.io.Serial;
 import com.holonplatform.core.Context;
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.i18n.LocalizationContext;
@@ -28,6 +25,10 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.i18n.I18NProvider;
 import com.vaadin.flow.server.VaadinService;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
 /**
  * Default {@link LocalizationProvider} implementation.
  *
@@ -35,6 +36,7 @@ import com.vaadin.flow.server.VaadinService;
  */
 public class DefaultLocalizationProvider implements LocalizationProvider {
 
+	@Serial
 	private static final long serialVersionUID = -2638646173588685927L;
 
 	private final I18NProvider i18nProvider;
@@ -113,19 +115,33 @@ public class DefaultLocalizationProvider implements LocalizationProvider {
 	public Optional<String> getMessage(Locale locale, Localizable localizable) {
 		ObjectUtils.argumentNotNull(locale, "Locale must be not null");
 		ObjectUtils.argumentNotNull(localizable, "Localizable must be not null");
+		// cache repeated accessor calls
+		final String messageCode = localizable.getMessageCode();
+		final Object[] messageArgs = localizable.getMessageArguments();
 		// check message code
-		if (localizable.getMessageCode() == null) {
+		if (messageCode == null) {
 			return Optional.ofNullable(localizable.getMessage());
 		}
-		// check I18nProvider
-		if (getI18nProvider().isPresent()) {
-			return Optional.ofNullable(getI18nProvider()
-					.map(p -> p.getTranslation(localizable.getMessageCode(), locale, localizable.getMessageArguments()))
-					.orElseGet(() -> localizable.getMessage()));
+		// check I18nProvider  cache to avoid double Optional allocation
+		final Optional<I18NProvider> provider = getI18nProvider();
+		if (provider.isPresent()) {
+			return resolveTranslation(provider.get(), messageCode, locale, messageArgs, localizable.getMessage());
 		}
 		// check LocalizationContext
-		return Optional.ofNullable(getLocalizationContext().flatMap(l -> l.asMessageResolver().getMessage(locale,
-				localizable.getMessageCode(), localizable.getMessageArguments())).orElse(localizable.getMessage()));
+		return Optional.ofNullable(getLocalizationContext()
+				.flatMap(l -> l.asMessageResolver().getMessage(locale, messageCode, messageArgs))
+				.orElse(localizable.getMessage()));
+	}
+
+	private static Optional<String> resolveTranslation(I18NProvider provider, String messageCode, Locale locale, Object[] messageArgs, String defaultMessage) {
+		String translation = provider.getTranslation(messageCode, locale, messageArgs);
+		if (translation != null && !translation.equals(messageCode) && !translation.startsWith("!")) {
+			return Optional.of(translation);
+		}
+		if (defaultMessage != null) {
+			return Optional.of(defaultMessage);
+		}
+		return Optional.ofNullable(translation);
 	}
 
 	/**
@@ -135,7 +151,7 @@ public class DefaultLocalizationProvider implements LocalizationProvider {
 	private static Optional<I18NProvider> getCurrentI18nProvider() {
 		final VaadinService service = VaadinService.getCurrent();
 		if (service != null) {
-			return Optional.ofNullable(VaadinService.getCurrent().getInstantiator().getI18NProvider());
+			return Optional.ofNullable(service.getInstantiator().getI18NProvider());
 		}
 		return Optional.empty();
 	}
@@ -194,22 +210,22 @@ public class DefaultLocalizationProvider implements LocalizationProvider {
 	public static Optional<String> getLocalization(Locale locale, Localizable localizable) {
 		ObjectUtils.argumentNotNull(locale, "Locale must be not null");
 		ObjectUtils.argumentNotNull(localizable, "Localizable must be not null");
+		// cache repeated accessor calls
+		final String messageCode = localizable.getMessageCode();
+		final Object[] messageArgs = localizable.getMessageArguments();
 		// check message code
-		if (localizable.getMessageCode() == null) {
+		if (messageCode == null) {
 			return Optional.ofNullable(localizable.getMessage());
 		}
-		// check I18nProvider
-		if (getCurrentI18nProvider().isPresent()) {
-			return Optional.ofNullable(getCurrentI18nProvider()
-					.map(p -> p.getTranslation(localizable.getMessageCode(), locale, localizable.getMessageArguments()))
-					.orElseGet(() -> localizable.getMessage()));
+		// check I18nProvider  cache to avoid double ThreadLocal lookup + Optional allocation
+		final Optional<I18NProvider> provider = getCurrentI18nProvider();
+		if (provider.isPresent()) {
+			return resolveTranslation(provider.get(), messageCode, locale, messageArgs, localizable.getMessage());
 		}
 		// check LocalizationContext
-		return Optional
-				.ofNullable(LocalizationContext
-						.getCurrent().flatMap(l -> l.asMessageResolver().getMessage(locale,
-								localizable.getMessageCode(), localizable.getMessageArguments()))
-						.orElse(localizable.getMessage()));
+		return Optional.ofNullable(LocalizationContext.getCurrent()
+				.flatMap(l -> l.asMessageResolver().getMessage(locale, messageCode, messageArgs))
+				.orElse(localizable.getMessage()));
 	}
 
 	/**
@@ -231,17 +247,31 @@ public class DefaultLocalizationProvider implements LocalizationProvider {
 	 */
 	public static Optional<String> localize(Localizable localizable) {
 		ObjectUtils.argumentNotNull(localizable, "Localizable must be not null");
+		// cache repeated accessor calls
+		final String messageCode = localizable.getMessageCode();
 		// check message code
-		if (localizable.getMessageCode() == null) {
+		if (messageCode == null) {
 			return Optional.ofNullable(localizable.getMessage());
 		}
-		// check I18nProvider
+		// check I18nProvider  cache to avoid double ThreadLocal lookup + Optional allocation
 		final Locale currentLocale = getCurrentLocale().orElse(null);
-		if (currentLocale != null && getCurrentI18nProvider().isPresent()) {
-			return Optional.ofNullable(getCurrentI18nProvider()
-					.map(p -> p.getTranslation(localizable.getMessageCode(), currentLocale,
-							localizable.getMessageArguments()))
-					.orElseGet(() -> LocalizationContext.translate(localizable, true)));
+		if (currentLocale != null) {
+			final Optional<I18NProvider> provider = getCurrentI18nProvider();
+			if (provider.isPresent()) {
+				final String translation = provider.get().getTranslation(messageCode, currentLocale,
+						localizable.getMessageArguments());
+				// A provider may signal "not found" either by returning null or by echoing the
+				// message code back (a common convention). Treat both as unresolved so the
+				// default message can be used, consistently with getMessage(...) above.
+				if (translation != null && !translation.equals(messageCode) && !translation.startsWith("!")) {
+					return Optional.of(translation);
+				}
+				final String defaultMessage = localizable.getMessage();
+				if (defaultMessage != null) {
+					return Optional.of(defaultMessage);
+				}
+				return Optional.ofNullable(LocalizationContext.translate(localizable, true));
+			}
 		}
 		// check LocalizationContext
 		return Optional.ofNullable(LocalizationContext.translate(localizable, true));

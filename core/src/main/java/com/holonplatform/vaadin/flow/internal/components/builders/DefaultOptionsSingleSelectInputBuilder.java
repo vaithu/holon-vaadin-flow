@@ -15,18 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.core.Validator;
 import com.holonplatform.core.datastore.DataTarget;
@@ -37,12 +26,8 @@ import com.holonplatform.core.property.Property;
 import com.holonplatform.core.property.PropertyBox;
 import com.holonplatform.core.query.QueryConfigurationProvider;
 import com.holonplatform.core.query.QuerySort;
-import com.holonplatform.vaadin.flow.components.Input;
+import com.holonplatform.vaadin.flow.components.*;
 import com.holonplatform.vaadin.flow.components.Selectable.SelectionListener;
-import com.holonplatform.vaadin.flow.components.SingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidatableInput;
-import com.holonplatform.vaadin.flow.components.ValidatableSingleSelect;
-import com.holonplatform.vaadin.flow.components.ValidationStatusHandler;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeEvent;
 import com.holonplatform.vaadin.flow.components.ValueHolder.ValueChangeListener;
 import com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.OptionsSingleSelectInputBuilder;
@@ -55,14 +40,10 @@ import com.holonplatform.vaadin.flow.internal.components.support.DeferrableItemL
 import com.holonplatform.vaadin.flow.internal.components.support.ExceptionSwallowingSupplier;
 import com.holonplatform.vaadin.flow.internal.converters.ItemConverterConverter;
 import com.holonplatform.vaadin.flow.internal.utils.CollectionUtils;
-import com.vaadin.flow.component.AttachEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.DetachEvent;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.radiobutton.RadioGroupVariant;
+import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.provider.QuerySortOrder;
@@ -70,6 +51,11 @@ import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.renderer.TextRenderer;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Default {@link OptionsSingleSelectInputBuilder} implementation.
@@ -84,8 +70,9 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		implements OptionsSingleSelectInputBuilder<T, ITEM> {
 
 	protected final DefaultHasLabelConfigurator<RadioButtonGroup<ITEM>> labelConfigurator;
+		protected final DefaultHasHelperTextConfigurator<RadioButtonGroup<ITEM>> helperTextConfigurator;
 
-	protected final List<SelectionListener<T>> selectionListeners = new LinkedList<>();
+	protected final List<SelectionListener<T>> selectionListeners = new ArrayList<>();
 
 	private final Class<? extends T> type;
 	private final Class<ITEM> itemType;
@@ -117,6 +104,8 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		labelConfigurator = new DefaultHasLabelConfigurator<>(getComponent(), label -> {
 			getComponent().setLabel(label);
 		}, this);
+		helperTextConfigurator = new DefaultHasHelperTextConfigurator<>(getComponent(), getComponent()::setHelperText,
+				this);
 	}
 
 	protected Class<? extends T> getType() {
@@ -142,7 +131,12 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		return Optional.of(getComponent());
 	}
 
-	/*
+    @Override
+    protected Optional<HasTooltip> hasTooltip() {
+		return Optional.of(getComponent());
+    }
+
+    /*
 	 * (non-Javadoc)
 	 * @see com.holonplatform.vaadin.flow.internal.components.builders.AbstractComponentConfigurator#getConfigurator()
 	 */
@@ -165,7 +159,7 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 			component.setDataProvider(DataProvider.ofCollection(Collections.emptySet()));
 		}
 
-		// configure captions
+		// create captions
 		if (!customItemCaptionGenerator && !itemCaptions.isEmpty()) {
 			component.setRenderer(new TextRenderer<>(
 					new DeferrableItemLabelGenerator<>(itemCaptions, component, isDeferredLocalizationEnabled())));
@@ -213,6 +207,13 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 	public com.holonplatform.vaadin.flow.components.builders.OptionsSingleSelectConfigurator.OptionsSingleSelectInputBuilder<T, ITEM> renderer(
 			ComponentRenderer<? extends Component, ITEM> renderer) {
 		getComponent().setRenderer(renderer);
+		return getConfigurator();
+	}
+
+	@Override
+	public OptionsSingleSelectInputBuilder<T, ITEM> withThemeVariants(RadioGroupVariant... variants) {
+		ObjectUtils.argumentNotNull(variants, "Variants must be not null");
+		getComponent().addThemeVariants(variants);
 		return getConfigurator();
 	}
 
@@ -393,6 +394,24 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		return getConfigurator();
 	}
 
+	@Override
+	public OptionsSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public OptionsSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+		helperTextConfigurator.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public OptionsSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+		helperTextConfigurator.helperComponent(component);
+		return getConfigurator();
+	}
+
 	// ------- extended builders
 
 	static class DefaultValidatableOptionsSingleSelectInputBuilder<T, ITEM>
@@ -417,6 +436,12 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> renderer(
 				ComponentRenderer<? extends Component, ITEM> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -658,12 +683,6 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 			return builder.isDeferredLocalizationEnabled();
 		}
 
-		@Override
-		public <A> ValidatableOptionsSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
-			builder.withAdapter(type, adapter);
-			return this;
-		}
 
 		/*
 		 * (non-Javadoc)
@@ -674,6 +693,24 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		@Override
 		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> label(Localizable label) {
 			builder.label(label);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableOptionsSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
 			return this;
 		}
 
@@ -828,6 +865,13 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 			return required(true);
 		}
 
+		@Override
+		public <A> ValidatableOptionsSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
+				SerializableFunction<Input<T>, A> adapter) {
+			builder.withAdapter(type, adapter);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * @see com.holonplatform.vaadin.flow.components.builders.BaseValidatableInputBuilder#build()
@@ -862,6 +906,12 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		public DatastoreOptionsSingleSelectInputBuilder<T, ITEM> renderer(
 				ComponentRenderer<? extends Component, ITEM> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public DatastoreOptionsSingleSelectInputBuilder<T, ITEM> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -1144,8 +1194,26 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		}
 
 		@Override
+		public DatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public DatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
+		@Override
 		public <A> DatastoreOptionsSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}
@@ -1234,6 +1302,12 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 		public ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> renderer(
 				ComponentRenderer<? extends Component, ITEM> renderer) {
 			builder.renderer(renderer);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> withThemeVariants(RadioGroupVariant... variants) {
+			builder.withThemeVariants(variants);
 			return this;
 		}
 
@@ -1490,6 +1564,24 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 			return this;
 		}
 
+		@Override
+		public ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperText(Localizable helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperText(String helperText) {
+			builder.helperText(helperText);
+			return this;
+		}
+
+		@Override
+		public ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> helperComponent(Component component) {
+			builder.helperComponent(component);
+			return this;
+		}
+
 		/*
 		 * (non-Javadoc)
 		 * @see com.holonplatform.vaadin.flow.components.builders.DatastoreDataProviderConfigurator#
@@ -1543,7 +1635,7 @@ public class DefaultOptionsSingleSelectInputBuilder<T, ITEM> extends
 
 		@Override
 		public <A> ValidatableDatastoreOptionsSingleSelectInputBuilder<T, ITEM> withAdapter(Class<A> type,
-				Function<Input<T>, A> adapter) {
+				SerializableFunction<Input<T>, A> adapter) {
 			builder.withAdapter(type, adapter);
 			return this;
 		}

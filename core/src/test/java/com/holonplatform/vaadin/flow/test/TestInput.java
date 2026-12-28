@@ -15,6 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.test;
 
+import com.holonplatform.vaadin.flow.components.CssClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -304,9 +305,9 @@ public class TestInput {
 		final Input<String> input = Input.from(field);
 		assertTrue(input.hasStyle().isPresent());
 
-		input.hasStyle().ifPresent(s -> s.addClassName("test-input"));
-		assertTrue(input.hasStyle().map(s -> s.getClassNames().contains("test-input")).orElse(false));
-		assertTrue(field.getClassNames().contains("test-input"));
+		input.hasStyle().ifPresent(s -> s.addClassName(CssClasses.CLASS_TEST_INPUT));
+		assertTrue(input.hasStyle().map(s -> s.getClassNames().contains(CssClasses.CLASS_TEST_INPUT)).orElse(false));
+		assertTrue(field.getClassNames().contains(CssClasses.CLASS_TEST_INPUT));
 
 	}
 

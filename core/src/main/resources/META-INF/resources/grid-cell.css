@@ -1,0 +1,297 @@
+/* ====================================================
+   Generic Grid Cell Builder (gcb)
+   ====================================================
+   Root class: .gcb
+   BEM-style child classes: .gcb-media, .gcb-body,
+   .gcb-row, .gcb-start, .gcb-end
+   Component base classes: .gcb-text, .gcb-span,
+   .gcb-pill, .gcb-img, .gcb-avatar, .gcb-icon
+   ==================================================== */
+
+/* ── Root: vertical stack ─────────────────────────── */
+
+.gcb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-xs);
+    padding: var(--app-space-xs) var(--app-space-s);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* ── With media: root becomes a flex-row ────────────── */
+
+.gcb.gcb-has-media {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+/* ── Media slot: pinned left, spans full cell height ── */
+
+.gcb-media {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding-top: var(--app-space-xs);
+}
+
+/* ── Body column: rows stacked vertically ────────────── */
+
+.gcb-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-xs);
+    min-width: 0;
+}
+
+/* ── Row: horizontal, start + end ────────────────────── */
+
+.gcb-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--app-space-xs);
+    min-width: 0;
+}
+
+/* Start slot: grows to fill available space */
+.gcb-start {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--app-space-xs);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* End slot: shrinks to content, right-aligned */
+.gcb-end {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--app-space-xs);
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* Omit empty slots from layout */
+.gcb-start:empty,
+.gcb-end:empty {
+    display: none;
+}
+
+/* ====================================================
+   Component – Text (truncating)
+   ==================================================== */
+
+.gcb-text {
+    font-size: var(--app-font-size-m);
+    color: var(--app-body-text-color);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: var(--app-line-height-m);
+}
+
+/* ====================================================
+   Component – Span (wrapping)
+   ==================================================== */
+
+.gcb-span {
+    font-size: var(--app-font-size-s);
+    color: var(--app-secondary-text-color);
+    line-height: var(--app-line-height-s);
+}
+
+/* ====================================================
+   Component – Pill / Badge
+   ==================================================== */
+
+.gcb-pill {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* ====================================================
+   Component – Image
+   ==================================================== */
+
+.gcb-img {
+    object-fit: cover;
+    border-radius: var(--app-border-radius-s);
+    flex-shrink: 0;
+}
+
+/* ====================================================
+   Component – Avatar
+   ==================================================== */
+
+.gcb-avatar {
+    flex-shrink: 0;
+}
+
+/* ====================================================
+   Component – Icon
+   ==================================================== */
+
+.gcb-icon {
+    flex-shrink: 0;
+    color: var(--app-secondary-text-color);
+}
+
+/* ====================================================
+   Media element sizing
+   ==================================================== */
+
+.gcb-media .gcb-avatar {
+    --vaadin-avatar-size: var(--app-size-l);
+}
+
+.gcb-media .gcb-img {
+    width: var(--app-size-l);
+    height: var(--app-size-l);
+    border-radius: var(--app-border-radius-m);
+}
+
+.gcb-media .gcb-icon {
+    width: var(--app-size-m);
+    height: var(--app-size-m);
+    padding: var(--app-space-s);
+    border-radius: var(--app-border-radius-m);
+    background: var(--app-contrast-5pct);
+    box-sizing: content-box;
+}
+
+/* ====================================================
+   Spacing between media and body
+   ==================================================== */
+
+.gcb-has-media .gcb-media {
+    margin-inline-end: var(--app-space-s);
+}
+
+/* ====================================================
+   Clickable row
+   ==================================================== */
+
+.gcb.gcb-clickable {
+    cursor: pointer;
+    border-radius: var(--app-border-radius-s);
+    transition: background 80ms ease;
+}
+
+.gcb.gcb-clickable:hover {
+    background: var(--app-contrast-5pct);
+}
+
+/* ====================================================
+   Typography utility modifiers
+   ==================================================== */
+
+/* Size */
+.gcb-text-xs { font-size: var(--app-font-size-xs); }
+.gcb-text-s  { font-size: var(--app-font-size-s);  }
+.gcb-text-m  { font-size: var(--app-font-size-m);  }
+.gcb-text-l  { font-size: var(--app-font-size-l);  }
+.gcb-text-xl { font-size: var(--app-font-size-xl); }
+
+/* Weight */
+.gcb-bold     { font-weight: 700; }
+.gcb-semibold { font-weight: 600; }
+.gcb-medium   { font-weight: 500; }
+.gcb-normal   { font-weight: 400; }
+
+/* Mono */
+.gcb-mono {
+    font-family: var(--app-font-family-monospace, monospace);
+    letter-spacing: 0.02em;
+}
+
+/* ====================================================
+   Color utility modifiers
+   ==================================================== */
+
+.gcb-primary   { color: var(--app-primary-text-color);   }
+.gcb-secondary { color: var(--app-secondary-text-color); }
+.gcb-tertiary  { color: var(--app-tertiary-text-color);  }
+.gcb-header    { color: var(--app-header-text-color);    }
+.gcb-success   { color: var(--app-success-text-color);   }
+.gcb-error     { color: var(--app-error-text-color);     }
+.gcb-warning   { color: var(--app-warning-text-color, #e65100); }
+
+/* ====================================================
+   Row alignment modifiers
+   ==================================================== */
+
+.gcb-row.gcb-align-start   { align-items: flex-start; }
+.gcb-row.gcb-align-end     { align-items: flex-end;   }
+.gcb-row.gcb-align-center  { align-items: center;     }
+
+/* ====================================================
+   Icon size modifiers
+   ==================================================== */
+
+.gcb-icon-sm {
+    width: var(--app-icon-size-s, 1.25rem);
+    height: var(--app-icon-size-s, 1.25rem);
+}
+
+.gcb-icon-lg {
+    width: var(--app-icon-size-l, 2rem);
+    height: var(--app-icon-size-l, 2rem);
+}
+
+/* ====================================================
+   Avatar size modifiers
+   ==================================================== */
+
+.gcb-avatar-sm {
+    --vaadin-avatar-size: var(--app-size-s);
+}
+
+.gcb-avatar-lg {
+    --vaadin-avatar-size: var(--app-size-l);
+}
+
+/* ====================================================
+   Image shape / size modifiers
+   ==================================================== */
+
+.gcb-img-circle  { border-radius: 50%; }
+.gcb-img-rounded { border-radius: var(--app-border-radius-m); }
+
+.gcb-img-sm {
+    width: var(--app-size-s);
+    height: var(--app-size-s);
+}
+
+.gcb-img-lg {
+    width: var(--app-size-l);
+    height: var(--app-size-l);
+}
+
+.gcb-img-contain { object-fit: contain; }
+.gcb-img-cover   { object-fit: cover;   }
+
+/* ====================================================
+   Warning pill (amber — no native Vaadin badge theme)
+   ==================================================== */
+
+.gcb-pill-warning {
+    background-color: var(--app-warning-color-10pct, rgba(230, 81, 0, 0.1));
+    color:            var(--app-warning-text-color, #e65100);
+}
+
+/* ====================================================
+   Cell padding reset — gcb takes over full cell space
+   ==================================================== */
+
+vaadin-grid-cell-content:has(> .gcb) {
+    padding: 0;
+}
+
+

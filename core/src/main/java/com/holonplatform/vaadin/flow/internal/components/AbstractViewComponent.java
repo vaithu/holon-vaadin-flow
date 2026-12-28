@@ -15,24 +15,21 @@
  */
 package com.holonplatform.vaadin.flow.internal.components;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-
+import com.holonplatform.vaadin.flow.components.CssClasses;
+import java.io.Serial;
 import com.holonplatform.core.Registration;
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasLabel;
 import com.holonplatform.vaadin.flow.components.HasTitle;
 import com.holonplatform.vaadin.flow.components.ViewComponent;
 import com.holonplatform.vaadin.flow.internal.components.events.DefaultValueChangeEvent;
-import com.vaadin.flow.component.ClickNotifier;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.Composite;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Label;
+import com.vaadin.flow.component.html.NativeLabel;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Base {@link ViewComponent} implementation.
@@ -43,17 +40,18 @@ import com.vaadin.flow.component.html.Label;
  * @since 5.2.2
  */
 public abstract class AbstractViewComponent<C extends Component, T> extends Composite<Div>
-		implements ViewComponent<T>, HasSize, HasStyle, HasEnabled, ClickNotifier<Component> {
+		implements ViewComponent<T>, HasSize, HasEnabled, ClickNotifier<Component> {
 
+	@Serial
 	private static final long serialVersionUID = -1079320883460226029L;
 
-	private final Label label;
+	private final NativeLabel label;
 
 	private C content;
 
 	private T value;
 
-	private final List<ValueChangeListener<T, ValueChangeEvent<T>>> valueChangeListeners = new LinkedList<>();
+	private final List<ValueChangeListener<T, ValueChangeEvent<T>>> valueChangeListeners = new ArrayList<>();
 
 	/**
 	 * Constructor.
@@ -62,10 +60,10 @@ public abstract class AbstractViewComponent<C extends Component, T> extends Comp
 	public AbstractViewComponent(C content) {
 		super();
 		this.content = content;
-		this.label = new Label();
-		this.label.addClassName("caption");
+		this.label = new NativeLabel();
+		this.label.addClassName(CssClasses.CLASS_CAPTION);
 
-		getContent().addClassName("h-viewcomponent");
+		getContent().addClassName(CssClasses.CLASS_H_VIEWCOMPONENT);
 		getContent().add(label);
 
 		if (content != null) {
@@ -81,10 +79,10 @@ public abstract class AbstractViewComponent<C extends Component, T> extends Comp
 	protected abstract Optional<C> updateValue(T value);
 
 	/**
-	 * Get the component {@link Label} element.
+	 * Get the component {@link NativeLabel} element.
 	 * @return the label element
 	 */
-	protected Label getLabel() {
+	protected NativeLabel getLabel() {
 		return label;
 	}
 
@@ -146,7 +144,7 @@ public abstract class AbstractViewComponent<C extends Component, T> extends Comp
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setValue(java.lang.Object)
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#setFormValue(java.lang.Object)
 	 */
 	@Override
 	public void setValue(T value) {
@@ -155,7 +153,7 @@ public abstract class AbstractViewComponent<C extends Component, T> extends Comp
 
 	/*
 	 * (non-Javadoc)
-	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getValue()
+	 * @see com.holonplatform.vaadin.flow.components.ValueHolder#getFormValue()
 	 */
 	@Override
 	public T getValue() {

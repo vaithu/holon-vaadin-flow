@@ -1,0 +1,399 @@
+.material-app-bar {
+  --material-app-bar-container: var(--app-base-color, #ffffff);
+  --material-app-bar-on-container: var(--app-header-text-color, #1d1b20);
+  --material-app-bar-on-container-variant: var(--app-secondary-text-color, #49454f);
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  column-gap: 1rem;
+  box-sizing: border-box;
+  min-height: var(--shell-appbar-height, 4rem);
+  color: var(--material-app-bar-on-container);
+  background: var(--material-app-bar-container);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+  width: 100%;
+}
+
+.material-app-bar--search,
+.material-app-bar--search-active {
+  min-height: var(--shell-appbar-height, 4rem);
+}
+
+.material-app-bar--search .material-app-bar__content {
+  align-items: center;
+}
+
+/* The search field is placed in the headline slot and so gets the headline class,
+   but it is an input, not a title: keep it on the body scale, not 1.5rem. */
+vaadin-text-field.material-app-bar__headline {
+  font-size: var(--app-font-size-m);
+  line-height: inherit;
+  font-weight: 400;
+}
+
+/* The centred 1fr/auto/1fr grid sizes the middle column to its content, so a
+   percentage width on the field collapses. Give the field the free space instead. */
+.material-app-bar--search.material-app-bar--centered,
+.material-app-bar--search-active.material-app-bar--centered {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.material-app-bar--search .material-app-bar__content,
+.material-app-bar--search-active .material-app-bar__content {
+  /* room for the field's focus ring, which overflow:hidden would clip */
+  padding: 0.25rem;
+}
+
+.material-app-bar--search vaadin-text-field.material-app-bar__headline,
+.material-app-bar--search-active vaadin-text-field.material-app-bar__headline {
+  width: 100%;
+  max-width: var(--shell-search-width, 40rem);
+  margin-inline: var(--shell-search-margin, auto);
+  /* the headline rule clips overflow for titles; on an input it shaves the side borders */
+  overflow: visible;
+}
+
+.material-app-bar--search vaadin-text-field.material-app-bar__headline::part(input-field),
+.material-app-bar--search-active vaadin-text-field.material-app-bar__headline::part(input-field) {
+  min-height: var(--shell-search-height, 2.5rem);
+  padding-inline: 0.875rem;
+}
+
+/* Phones: a centred 1fr/auto/1fr grid leaves the side columns too narrow for the
+   action icons, so the search field overlaps them. Let the field take the free space. */
+@media (max-width: 639px) {
+  .material-app-bar--search.material-app-bar--centered {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+
+  .material-app-bar--search vaadin-text-field.material-app-bar__headline {
+    width: 100%;
+    min-width: 7rem;
+  }
+
+  /* The decorative logo is the first thing to give up space to a usable search field. */
+  .material-app-bar--search .material-app-bar__leading > vaadin-icon {
+    display: none;
+  }
+
+  .material-app-bar--search .material-app-bar__trailing {
+    gap: 0;
+  }
+}
+
+.material-app-bar--medium-flexible {
+  min-height: 7rem;
+  align-items: end;
+  padding-block: 1rem;
+}
+
+.material-app-bar--large-flexible {
+  min-height: 9.5rem;
+  align-items: end;
+  padding-block: 1rem;
+}
+
+.material-app-bar__leading,
+.material-app-bar__trailing {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.material-app-bar__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@container style(--shell-action-appearance: outlined) {
+  .material-app-bar__trailing > vaadin-button {
+    --vaadin-button-text-color: var(--shell-action-color);
+    --vaadin-icon-color: var(--shell-action-color);
+    width: var(--shell-action-size);
+    min-width: var(--shell-action-size);
+    height: var(--shell-action-size);
+    border: var(--shell-action-border);
+    border-radius: var(--shell-action-radius);
+    color: var(--shell-action-color);
+  }
+}
+
+/* -----------------------------------------------------------------------
+ * Bottom row — spans the full width below leading/content/trailing.
+ * Hidden automatically when empty (no children).
+ * ----------------------------------------------------------------------- */
+.material-app-bar__bottom {
+  grid-column: 1 / -1;
+  display: none;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* the menu reads as part of the bar: no divider, no gap above it */
+  margin-top: -0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.material-app-bar__bottom::-webkit-scrollbar { display: none; }
+
+.material-app-bar__bottom:not(:empty) {
+  display: flex;
+}
+
+@media (max-width: 639px) {
+  /* On mobile the drawer already provides navigation; a bottom nav strip
+     there would duplicate it and waste vertical space. */
+  .material-app-bar__bottom,
+  .material-app-bar__bottom:not(:empty) {
+    display: none !important;
+  }
+}
+
+.material-app-bar__headline,
+.material-app-bar__subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.material-app-bar__headline {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 400;
+}
+
+.material-app-bar__subtitle {
+  color: var(--material-app-bar-on-container-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.material-app-bar--medium-flexible .material-app-bar__headline,
+.material-app-bar--large-flexible .material-app-bar__headline {
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+
+.material-app-bar--centered .material-app-bar__content {
+  align-items: var(--shell-search-align, center);
+  text-align: var(--shell-search-align, center);
+}
+
+.material-app-bar--centered {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+}
+
+.material-app-bar--centered .material-app-bar__trailing {
+  justify-content: end;
+}
+
+.material-app-bar--scrolled {
+  --material-app-bar-container: var(--app-contrast-5pct, #f7f2fa);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.material-app-bar--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* ==========================================================================
+ * Color variants — recolor the container + on-container tokens only.
+ * Everything else (headline size, slot layout, grid columns) is untouched,
+ * so any Variant (small/centered/medium/large/search) can combine with
+ * any Color.
+ *
+ * Descendant vaadin-button / vaadin-icon inherit the on-container tokens so
+ * leading/trailing tertiary icon buttons remain legible without per-button
+ * overrides in consumer code.
+ * ========================================================================== */
+
+.material-app-bar--color-indigo,
+.material-app-bar--color-teal,
+.material-app-bar--color-emerald,
+.material-app-bar--color-orange,
+.material-app-bar--color-rose,
+.material-app-bar--color-purple,
+.material-app-bar--color-slate,
+.material-app-bar--color-amber,
+.material-app-bar--color-gradient {
+  color: var(--material-app-bar-on-container);
+}
+
+.material-app-bar--color-indigo vaadin-button[theme~="tertiary"],
+.material-app-bar--color-teal vaadin-button[theme~="tertiary"],
+.material-app-bar--color-emerald vaadin-button[theme~="tertiary"],
+.material-app-bar--color-orange vaadin-button[theme~="tertiary"],
+.material-app-bar--color-rose vaadin-button[theme~="tertiary"],
+.material-app-bar--color-purple vaadin-button[theme~="tertiary"],
+.material-app-bar--color-slate vaadin-button[theme~="tertiary"],
+.material-app-bar--color-amber vaadin-button[theme~="tertiary"],
+.material-app-bar--color-gradient vaadin-button[theme~="tertiary"] {
+  --vaadin-button-text-color: var(--material-app-bar-on-container);
+  color: var(--material-app-bar-on-container);
+}
+
+
+.material-app-bar--color-indigo vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-teal vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-emerald vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-orange vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-rose vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-purple vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-slate vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-amber vaadin-button[theme~="tertiary"]:hover,
+.material-app-bar--color-gradient vaadin-button[theme~="tertiary"]:hover {
+  --vaadin-button-background: rgb(255 255 255 / 0.16);
+}
+
+.material-app-bar--color-indigo .material-app-bar__subtitle,
+.material-app-bar--color-teal .material-app-bar__subtitle,
+.material-app-bar--color-emerald .material-app-bar__subtitle,
+.material-app-bar--color-orange .material-app-bar__subtitle,
+.material-app-bar--color-rose .material-app-bar__subtitle,
+.material-app-bar--color-purple .material-app-bar__subtitle,
+.material-app-bar--color-slate .material-app-bar__subtitle,
+.material-app-bar--color-amber .material-app-bar__subtitle,
+.material-app-bar--color-gradient .material-app-bar__subtitle {
+  color: var(--material-app-bar-on-container-variant);
+}
+
+/* --------------------------------------------------------------------------
+ * Avatar on a colored bar.
+ *
+ * <vaadin-avatar> is painted by the theme with low-contrast neutrals
+ * (--app-contrast-10pct fill, --app-secondary-text-color initials) that are
+ * designed for a white surface. On a saturated container those neutrals are
+ * nearly the same luminance as the bar, so the avatar dissolves into a faint
+ * translucent disc. Unlike the tertiary buttons above it has no
+ * --vaadin-button-text-color equivalent, so it needs its own rule: a
+ * translucent white chip plus the on-container foreground for the initials.
+ *
+ * Deliberately excludes --color-neutral, whose container is still light and
+ * whose on-container is dark — a white-on-white chip there would be invisible.
+ * -------------------------------------------------------------------------- */
+:is(.material-app-bar--color-indigo,
+    .material-app-bar--color-teal,
+    .material-app-bar--color-emerald,
+    .material-app-bar--color-orange,
+    .material-app-bar--color-rose,
+    .material-app-bar--color-purple,
+    .material-app-bar--color-slate,
+    .material-app-bar--color-amber,
+    .material-app-bar--color-gradient) vaadin-avatar {
+  background-color: rgb(255 255 255 / 0.22);
+  color: var(--material-app-bar-on-container);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+/* The initials/icon live in a shadow part and do not pick up the host `color`
+   on their own; `fill` covers the fallback user icon, `color` the initials. */
+:is(.material-app-bar--color-indigo,
+    .material-app-bar--color-teal,
+    .material-app-bar--color-emerald,
+    .material-app-bar--color-orange,
+    .material-app-bar--color-rose,
+    .material-app-bar--color-purple,
+    .material-app-bar--color-slate,
+    .material-app-bar--color-amber,
+    .material-app-bar--color-gradient) vaadin-avatar::part(abbr) {
+  color: var(--material-app-bar-on-container);
+  fill: var(--material-app-bar-on-container);
+}
+
+.material-app-bar--color-indigo {
+  --material-app-bar-container: #3f51b5;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-teal {
+  --material-app-bar-container: #00695c;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-emerald {
+  --material-app-bar-container: #087f5b;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-orange {
+  --material-app-bar-container: #e65100;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-rose {
+  --material-app-bar-container: #ad1457;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-purple {
+  --material-app-bar-container: #512da8;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-slate {
+  --material-app-bar-container: #263238;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-amber {
+  --material-app-bar-container: #b45309;
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+}
+
+.material-app-bar--color-gradient {
+  --material-app-bar-on-container: #ffffff;
+  --material-app-bar-on-container-variant: rgb(255 255 255 / 0.78);
+  background: linear-gradient(100deg, #4527a0, #1565c0);
+}
+
+/* A color variant already implies its own elevated tone; don't let the
+   .material-app-bar--scrolled surface swap override the brand color. */
+.material-app-bar--color-indigo.material-app-bar--scrolled,
+.material-app-bar--color-teal.material-app-bar--scrolled,
+.material-app-bar--color-emerald.material-app-bar--scrolled,
+.material-app-bar--color-orange.material-app-bar--scrolled,
+.material-app-bar--color-rose.material-app-bar--scrolled,
+.material-app-bar--color-purple.material-app-bar--scrolled,
+.material-app-bar--color-slate.material-app-bar--scrolled,
+.material-app-bar--color-amber.material-app-bar--scrolled,
+.material-app-bar--color-gradient.material-app-bar--scrolled {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+}
+
+@media (max-width: 639px) {
+  .material-app-bar {
+    column-gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .material-app-bar--medium-flexible,
+  .material-app-bar--large-flexible {
+    min-height: 6rem;
+  }
+}
+
+/* Dark mode, neutral bar: keep neutral surfaces legible.
+   pins --brand-700 to a dark indigo, which made tertiary icon buttons unreadable. */
+.material-app-bar:not([class*="--color-"]) vaadin-button[theme~="tertiary"] {
+  --vaadin-button-text-color: light-dark(var(--brand-700), var(--text-secondary, #d0d5dd));
+  color: light-dark(var(--brand-700), var(--text-secondary, #d0d5dd));
+}
+
+.material-app-bar:not([class*="--color-"]) vaadin-button[theme~="tertiary"]:hover {
+  --vaadin-button-text-color: light-dark(var(--brand-700), var(--text-primary, #f2f4f7));
+}

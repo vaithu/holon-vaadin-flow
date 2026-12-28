@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,9 +15,9 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.support;
 
-import java.util.function.Function;
-
 import com.vaadin.flow.component.HasValue;
+
+import com.vaadin.flow.function.SerializableFunction;
 
 /**
  * An is empty supplier for {@link String} type Inputs with empty and blank value support.
@@ -26,7 +26,7 @@ import com.vaadin.flow.component.HasValue;
  *
  * @since 5.2.0
  */
-public class StringInputIsEmptySupplier<V extends HasValue<?, String>> implements Function<V, Boolean> {
+public class StringInputIsEmptySupplier<V extends HasValue<?, String>> implements SerializableFunction<V, Boolean> {
 
 	private final boolean emptyValuesAsNull;
 	private final boolean blankValuesAsNull;
@@ -43,10 +43,10 @@ public class StringInputIsEmptySupplier<V extends HasValue<?, String>> implement
 		if (value == null) {
 			return true;
 		}
-		if (value.trim().length() == 0 && blankValuesAsNull) {
+		if (value.isBlank() && blankValuesAsNull) {
 			return true;
 		}
-		if (value.length() == 0 && emptyValuesAsNull) {
+		if (value.isEmpty() && emptyValuesAsNull) {
 			return true;
 		}
 		return t.isEmpty();

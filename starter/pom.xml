@@ -4,29 +4,15 @@
 	<parent>
 		<groupId>com.holon-platform.vaadin</groupId>
 		<artifactId>holon-vaadin-flow-root</artifactId>
-		<version>5.5.4-SNAPSHOT</version>
+		<version>12.0.1-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>holon-starter-vaadin-flow</artifactId>
-	<packaging>jar</packaging>
 
 	<name>${project.groupId}:${project.artifactId}</name>
 	<description>Holon Vaadin Flow Spring Boot starter using Tomcat</description>
 
 	<url>https://holon-platform.com</url>
-
-	<dependencyManagement>
-		<dependencies>
-			<!-- Holon platform -->
-			<dependency>
-				<groupId>com.holon-platform.core</groupId>
-				<artifactId>holon-bom-platform</artifactId>
-				<version>${holon.core.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 
 	<dependencies>
 
@@ -34,7 +20,6 @@
 		<dependency>
 			<groupId>com.holon-platform.core</groupId>
 			<artifactId>holon-starter</artifactId>
-			<version>${holon.core.version}</version>
 		</dependency>
 
 		<!-- Spring Boot starter web -->
@@ -47,9 +32,34 @@
 		<dependency>
 			<groupId>com.holon-platform.vaadin</groupId>
 			<artifactId>holon-vaadin-flow-spring-boot</artifactId>
-			<version>${project.version}</version>
 		</dependency>
+
+		<!-- Screen builders (Components.entityList/entityDetail/entityForm) -->
+		<dependency>
+			<groupId>com.iyensoft.vaadin</groupId>
+			<artifactId>iyen-core</artifactId>
+		</dependency>
+
+		<!-- Spring Boot Actuator + Prometheus (Week 2: Production Observability) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
+			<!-- Spring DevTools for live reload of CSS and templates -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-devtools</artifactId>
+				<scope>runtime</scope>
+				<optional>true</optional>
+			</dependency>
+
 
 	</dependencies>
 
 </project>
+

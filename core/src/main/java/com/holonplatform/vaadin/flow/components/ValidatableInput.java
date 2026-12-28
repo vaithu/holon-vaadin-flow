@@ -64,14 +64,14 @@ public interface ValidatableInput<T> extends Input<T>, Validatable {
 	default Optional<T> getValueIfValid() {
 		try {
 			return Optional.ofNullable(getValue());
-		} catch (@SuppressWarnings("unused") ValidationException e) {
+		} catch ( ValidationException e) {
 			return Optional.empty();
 		}
 	}
 
 	/**
 	 * Adds a {@link Validator} to validate the input value.
-	 * @param validator The validator to add (not null)
+	 * @param validator The validator to content (not null)
 	 * @return The validator registration reference
 	 */
 	Registration addValidator(Validator<T> validator);

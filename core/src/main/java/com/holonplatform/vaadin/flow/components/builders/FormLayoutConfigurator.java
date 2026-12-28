@@ -15,10 +15,6 @@
  */
 package com.holonplatform.vaadin.flow.components.builders;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Consumer;
-
 import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.HasComponent;
 import com.holonplatform.vaadin.flow.internal.components.builders.DefaultFormLayoutConfigurator;
@@ -26,6 +22,10 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.FormItem;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Configurator for {@link FormLayout} type components.
@@ -56,19 +56,19 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label component to set
-	 * @param formItem Optional {@link Consumer} to configure the created {@link FormItem} instance
+	 * @param formItem Optional {@link Consumer} to create the created {@link FormItem} instance
 	 * @return this
 	 */
 	C withFormItem(Component field, Component label, Consumer<FormItem> formItem);
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap (not null)
 	 * @param label the label component to set
-	 * @param formItem Optional {@link Consumer} to configure the created {@link FormItem} instance
+	 * @param formItem Optional {@link Consumer} to create the created {@link FormItem} instance
 	 * @return this
 	 */
 	default C withFormItem(HasComponent field, Component label, Consumer<FormItem> formItem) {
@@ -77,7 +77,7 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label component to set
 	 * @return this
@@ -88,7 +88,7 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label component to set
 	 * @return this
@@ -99,19 +99,19 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label text to set
-	 * @param formItem Optional {@link Consumer} to configure the created {@link FormItem} instance
+	 * @param formItem Optional {@link Consumer} to create the created {@link FormItem} instance
 	 * @return this
 	 */
 	C withFormItem(Component field, String label, Consumer<FormItem> formItem);
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label text to set
-	 * @param formItem Optional {@link Consumer} to configure the created {@link FormItem} instance
+	 * @param formItem Optional {@link Consumer} to create the created {@link FormItem} instance
 	 * @return this
 	 */
 	default C withFormItem(HasComponent field, String label, Consumer<FormItem> formItem) {
@@ -120,7 +120,7 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label text to set
 	 * @return this
@@ -131,7 +131,7 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	}
 
 	/**
-	 * Create and add a new {@link FormItem} to this layout that wraps the given field with a label.
+	 * Create and content a new {@link FormItem} to this layout that wraps the given field with a label.
 	 * @param field the field component to wrap
 	 * @param label the label text to set
 	 * @return this
@@ -141,9 +141,16 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 		return withFormItem(field.getComponent(), label);
 	}
 
+	C add(
+		int colSpan,Component... components);
+
+	C colSpan(int colSpan, Component... components);
+
+	C autoUpdateResponsiveStepColumnSizeEnabled(boolean autoUpdate);
+
 	/**
 	 * Get a new {@link FormLayoutConfigurator} for given component.
-	 * @param component The component to configure (not null)
+	 * @param component The component to create (not null)
 	 * @return A new {@link FormLayoutConfigurator}
 	 */
 	static BaseFormLayoutConfigurator configure(FormLayout component) {
@@ -153,7 +160,7 @@ public interface FormLayoutConfigurator<C extends FormLayoutConfigurator<C>> ext
 	/**
 	 * Base configurator.
 	 */
-	public interface BaseFormLayoutConfigurator extends FormLayoutConfigurator<BaseFormLayoutConfigurator> {
+	interface BaseFormLayoutConfigurator extends FormLayoutConfigurator<BaseFormLayoutConfigurator> {
 
 	}
 

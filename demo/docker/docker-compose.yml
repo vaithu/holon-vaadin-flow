@@ -1,0 +1,83 @@
+# Production topology: Postgres + 4 app instances + HAProxy (sticky sessions; Vaadin UIs are stateful).
+#   1. mvn -Pproduction -DskipTests package         (repository root)
+#   2. copy docker/.env.example docker/.env, set DB_PASSWORD
+#   3. docker compose -f docker/docker-compose.yml --env-file docker/.env up -d --build
+# To add an instance: copy an app block and add a `server` line in haproxy.cfg.
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  image: crm-demo:${APP_VERSION:-latest}
+  restart: unless-stopped
+  stop_grace_period: 30s
+  depends_on:
+    db:
+      condition: service_healthy
+  environment:
+    SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-demo}
+    SPRING_DATASOURCE_USERNAME: ${DB_USER:-demo}
+    SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
+    SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+    SPRING_DATASOURCE_HIKARI_AUTO_COMMIT: "false"
+    SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${DB_POOL_SIZE:-25}
+    SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    SPRING_SQL_INIT_MODE: never
+    # Abandoned tabs: a UI is dropped after 3 missed heartbeats (~6 min) instead of the default ~15 min.
+    VAADIN_HEARTBEATINTERVAL: "120"
+    SERVER_SERVLET_SESSION_TIMEOUT: 30m
+    # Idle users no longer keep a session alive through heartbeats alone, so their memory is freed after the timeout.
+    VAADIN_CLOSEIDLESESSIONS: "true"
+    # Exposes tomcat.sessions.* metrics at /actuator/prometheus
+    SERVER_TOMCAT_MBEANREGISTRY_ENABLED: "true"
+    DEMO_SEED_CUSTOMERS: "0"
+    DECORATOR_DATASOURCE_P6SPY_ENABLE_LOGGING: "false"
+    SERVER_FORWARD_HEADERS_STRATEGY: framework
+  deploy:
+    resources:
+      limits: { cpus: "${APP_CPUS:-3}", memory: "${APP_MEMORY:-4g}" }
+  networks: [backend]
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-demo}
+      POSTGRES_USER: ${DB_USER:-demo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=1GB"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-demo} -d ${DB_NAME:-demo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { cpus: "3", memory: 3g }
+    networks: [backend]
+
+  app1:
+    <<: *app
+  app2:
+    <<: *app
+  app3:
+    <<: *app
+  app4:
+    <<: *app
+
+  lb:
+    image: haproxy:3.0
+    restart: unless-stopped
+    volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    ports: ["${HTTP_PORT:-8090}:8080"]
+    depends_on: [app1, app2, app3, app4]
+    networks: [backend]
+
+volumes:
+  pgdata:
+
+networks:
+  backend:

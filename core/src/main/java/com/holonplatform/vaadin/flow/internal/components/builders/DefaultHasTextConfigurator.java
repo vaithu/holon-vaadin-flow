@@ -21,7 +21,9 @@ import com.holonplatform.core.internal.utils.ObjectUtils;
 import com.holonplatform.vaadin.flow.components.builders.HasDeferrableLocalization;
 import com.holonplatform.vaadin.flow.components.builders.HasTextConfigurator;
 import com.holonplatform.vaadin.flow.components.builders.HasTextConfigurator.BaseHasTextConfigurator;
+import com.holonplatform.vaadin.flow.components.builders.SignalBindings;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasText;
 
 /**
@@ -30,7 +32,7 @@ import com.vaadin.flow.component.HasText;
  * @since 5.2.0
  */
 public class DefaultHasTextConfigurator extends AbstractLocalizationSupportConfigurator<HasText>
-		implements BaseHasTextConfigurator {
+		implements BaseHasTextConfigurator, SignalBindings.Owner {
 
 	private static final Logger LOGGER = VaadinLogger.create();
 
@@ -38,7 +40,7 @@ public class DefaultHasTextConfigurator extends AbstractLocalizationSupportConfi
 
 	/**
 	 * Constructor.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 */
 	public DefaultHasTextConfigurator(HasText component) {
 		this(component, null);
@@ -46,12 +48,12 @@ public class DefaultHasTextConfigurator extends AbstractLocalizationSupportConfi
 
 	/**
 	 * Constructor.
-	 * @param component Component to configure (not null)
+	 * @param component Component to create (not null)
 	 * @param deferrableLocalization Optional {@link HasDeferrableLocalization} reference
 	 */
 	public DefaultHasTextConfigurator(HasText component, HasDeferrableLocalization deferrableLocalization) {
 		super(text -> component.setText(text), deferrableLocalization);
-		ObjectUtils.argumentNotNull(component, "The component to configure must be not null");
+		ObjectUtils.argumentNotNull(component, "The component to create must be not null");
 		this.component = component;
 	}
 
@@ -66,6 +68,11 @@ public class DefaultHasTextConfigurator extends AbstractLocalizationSupportConfi
 			LOGGER.debug(() -> "Component [" + component + "] text localization was deferred");
 		}
 		return this;
+	}
+
+	@Override
+	public Component getSignalBindingOwner() {
+		return (component instanceof Component) ? (Component) component : null;
 	}
 
 }

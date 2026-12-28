@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: loadtest
+    folder: Load testing
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      # Mounted read-only from docker/grafana/dashboards (kept outside the grafana-data volume).
+      path: /etc/grafana/dashboards

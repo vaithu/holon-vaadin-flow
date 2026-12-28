@@ -15,16 +15,7 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Function;
+import com.vaadin.flow.function.SerializableFunction;
 
 import com.holonplatform.core.i18n.Localizable;
 import com.holonplatform.core.internal.utils.ObjectUtils;
@@ -37,17 +28,19 @@ import com.holonplatform.vaadin.flow.components.builders.ShortcutConfigurator;
 import com.holonplatform.vaadin.flow.components.events.ReadonlyChangeListener;
 import com.holonplatform.vaadin.flow.components.support.InputAdaptersContainer;
 import com.holonplatform.vaadin.flow.internal.components.builders.AbstractLocalDateTimeInputBuilder.DefaultCalendarLocalizationBuilder;
-import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.BlurNotifier.BlurEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.FocusNotifier.FocusEvent;
-import com.vaadin.flow.component.Key;
+import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValueContext;
 import com.vaadin.flow.data.converter.LocalDateTimeToDateConverter;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * Base {@link DateTimeInputConfigurator}.
@@ -59,8 +52,8 @@ import com.vaadin.flow.dom.Element;
 public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfigurator<C>>
 		implements DateTimeInputConfigurator<C> {
 
-	private final List<ValueChangeListener<Date, ValueChangeEvent<Date>>> valueChangeListeners = new LinkedList<>();
-	private final List<ReadonlyChangeListener> readonlyChangeListeners = new LinkedList<>();
+	private final List<ValueChangeListener<Date, ValueChangeEvent<Date>>> valueChangeListeners = new ArrayList<>();
+	private final List<ReadonlyChangeListener> readonlyChangeListeners = new ArrayList<>();
 
 	private final InputAdaptersContainer<Date> adapters;
 
@@ -80,8 +73,8 @@ public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfig
 		this.localDateTimeInputBuilder = localDateTimeInputBuilder;
 		this.timeZone = timeZone;
 		this.adapters = adapters;
-		valueChangeListeners.forEach(l -> this.valueChangeListeners.add(l));
-		readonlyChangeListeners.forEach(l -> this.readonlyChangeListeners.add(l));
+        this.valueChangeListeners.addAll(valueChangeListeners);
+        this.readonlyChangeListeners.addAll(readonlyChangeListeners);
 	}
 
 	/**
@@ -115,7 +108,8 @@ public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfig
 			final LocalDateTimeToDateConverter converter = (timeZone != null)
 					? new LocalDateTimeToDateConverter(timeZone)
 					: new LocalDateTimeToDateConverter(ZoneId.systemDefault());
-			return converter.convertToPresentation(date, new ValueContext());
+            return converter.convertToPresentation(date,
+                    new ValueContext((Binder<?>) null, (Component) null, (HasValue<?, ?>) null));
 		}
 		return null;
 	}
@@ -173,34 +167,6 @@ public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfig
 	@Override
 	public C timeZone(ZoneId zone) {
 		this.timeZone = zone;
-		return getConfigurator();
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.HasTimeInputConfigurator#
-	 * spacing(boolean)
-	 */
-	@Deprecated
-	@Override
-	public C spacing(boolean spacing) {
-		localDateTimeInputBuilder.spacing(spacing);
-		return getConfigurator();
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.HasTimeInputConfigurator#
-	 * timeInputWidth(java.lang.String)
-	 */
-	@Deprecated
-	@Override
-	public C timeInputWidth(String timeInputWidth) {
-		localDateTimeInputBuilder.timeInputWidth(timeInputWidth);
 		return getConfigurator();
 	}
 
@@ -634,17 +600,51 @@ public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfig
 		return getConfigurator();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * com.holonplatform.vaadin.flow.components.builders.HasTimeInputConfigurator#
-	 * timeStep(java.time.Duration)
-	 */
-	@Deprecated
 	@Override
-	public C timeStep(Duration step) {
-		localDateTimeInputBuilder.timeStep(step);
+	public C tooltip(Localizable tooltip) {
+		localDateTimeInputBuilder.tooltip(tooltip);
+		return getConfigurator();
+	}
+
+	@Override
+	public C tooltipText(String text) {
+		localDateTimeInputBuilder.tooltipText(text);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(Localizable helperText) {
+		localDateTimeInputBuilder.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperText(String helperText) {
+		localDateTimeInputBuilder.helperText(helperText);
+		return getConfigurator();
+	}
+
+	@Override
+	public C helperComponent(Component component) {
+		localDateTimeInputBuilder.helperComponent(component);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(String ariaLabel) {
+		localDateTimeInputBuilder.ariaLabel(ariaLabel);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabelledBy(String ariaLabelledBy) {
+		localDateTimeInputBuilder.ariaLabelledBy(ariaLabelledBy);
+		return getConfigurator();
+	}
+
+	@Override
+	public C ariaLabel(Localizable ariaLabel) {
+		localDateTimeInputBuilder.ariaLabel(ariaLabel);
 		return getConfigurator();
 	}
 
@@ -661,7 +661,7 @@ public abstract class AbstractDateTimeInputBuilder<C extends DateTimeInputConfig
 	}
 
 	@Override
-	public <A> C withAdapter(Class<A> type, Function<Input<Date>, A> adapter) {
+	public <A> C withAdapter(Class<A> type, SerializableFunction<Input<Date>, A> adapter) {
 		adapters.setAdapter(type, adapter);
 		return getConfigurator();
 	}

@@ -1,0 +1,21 @@
+{
+  "key": "load-10000",
+  "name": "Load: 10,000 concurrent users (20 min ramp, 30 min hold)",
+  "kind": "load",
+  "definition": {
+    "executor": "ramping-vus",
+    "startVUs": 0,
+    "stages": [
+      { "duration": "20m", "target": 10000 },
+      { "duration": "30m", "target": 10000 },
+      { "duration": "5m", "target": 0 }
+    ],
+    "gracefulRampDown": "60s",
+    "thinkTime": { "actionMs": 1000, "pageMs": 3000 },
+    "thresholds": {
+      "http_req_failed": ["rate<0.01"],
+      "checks": ["rate>0.99"],
+      "vaadin_uidl_duration": ["p(95)<1000"]
+    }
+  }
+}

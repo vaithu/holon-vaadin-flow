@@ -2,12 +2,20 @@
 .classpath
 .project
 .settings/
- 
+
 # Intellij
 .idea/
 *.iml
 *.iws
- 
+*.png
+*.err
+*.html
+.vscode
+.copilot
+.claude
+bin/
+
+
 # Mac
 .DS_Store
 
@@ -23,12 +31,56 @@ dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
 
+# Scratch / CI artefacts
+*.log
+*.exit
+*.ok
+*-report.txt
+dep-list-*.txt
+*-versions.txt
+*.txt
+copilot-*
+*.ps1
+
+# Build output text files (captured stdout/stderr)
+core-err.txt
+core-out.txt
+core-test-output.txt
+demo-compile-result.txt
+demo-out.txt
+
+# AI assistant workspace
+.junie/
+
+# Stray build output: javac emitted .class files into a CSS resource path
+/META-INF/resources/
+
+# Playwright output
+test-results/
+playwright-report/
+!demo/e2e/card-affordance.spec.ts-snapshots/*.png
+!demo/e2e/component-family-interactions.spec.ts-snapshots/*.png
+!demo/e2e/customers-composition.spec.ts-snapshots/*.png
+!demo/e2e/access-control-editor.spec.ts-snapshots/*.png
+!demo/e2e/jewellery-screens.spec.ts-snapshots/*.png
+!demo/e2e/media-presentation-themes.spec.ts-snapshots/*.png
+!demo/e2e/native-look-widths.spec.ts-snapshots/*.png
+
 # Avoid ignoring Maven wrapper jar file (.jar files are usually ignored)
 !/.mvn/wrapper/maven-wrapper.jar
 
-# Vaadin 
+# Vaadin
 node_modules/
+frontend/
+!iyen-core/src/main/resources/META-INF/frontend/
+iyen-core/src/main/resources/META-INF/frontend/*
+!iyen-core/src/main/resources/META-INF/frontend/workflow-diagram.js
+!iyen-core/src/main/resources/META-INF/frontend/app-side-nav.js
 package.json
 webpack.config.js
 webpack.generated.js
 package-lock.json
+
+
+**/src/main/frontend/
+**/src/main/bundles/

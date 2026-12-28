@@ -1,12 +1,12 @@
 /*
  * Copyright 2016-2018 Axioma srl.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
  * the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
@@ -15,34 +15,29 @@
  */
 package com.holonplatform.vaadin.flow.internal.components.builders;
 
-import java.util.Optional;
-import java.util.function.Consumer;
-
 import com.holonplatform.core.internal.Logger;
 import com.holonplatform.core.internal.utils.ObjectUtils;
-import com.holonplatform.vaadin.flow.components.builders.ComponentConfigurator;
-import com.holonplatform.vaadin.flow.components.builders.HasEnabledConfigurator;
-import com.holonplatform.vaadin.flow.components.builders.HasSizeConfigurator;
-import com.holonplatform.vaadin.flow.components.builders.HasStyleConfigurator;
+import com.holonplatform.vaadin.flow.components.builders.*;
 import com.holonplatform.vaadin.flow.internal.VaadinLogger;
-import com.vaadin.flow.component.AttachEvent;
-import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentEventListener;
-import com.vaadin.flow.component.DetachEvent;
-import com.vaadin.flow.component.HasEnabled;
-import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.shared.HasTooltip;
 import com.vaadin.flow.dom.DomEventListener;
 import com.vaadin.flow.dom.Element;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+
 /**
  * Base {@link ComponentConfigurator}.
- * 
+ *
  * @param <C> Concrete component type
  * @param <B> Concrete configurator type
  */
 public abstract class AbstractComponentConfigurator<C extends Component, B extends ComponentConfigurator<B>>
-		implements ComponentConfigurator<B> {
+		implements ComponentConfigurator<B>, SignalBindings.Owner {
 
 	protected static final Logger LOGGER = VaadinLogger.create();
 
@@ -55,6 +50,11 @@ public abstract class AbstractComponentConfigurator<C extends Component, B exten
 	private HasEnabledConfigurator<?> enabledConfigurator;
 
 	/**
+	 * Registered post-processors, applied in order just before {@code build()} returns.
+	 */
+	private final List<Consumer<C>> postProcessors = new ArrayList<>();
+
+	/**
 	 * Constructor.
 	 * @param component The component instance (not null)
 	 */
@@ -63,6 +63,7 @@ public abstract class AbstractComponentConfigurator<C extends Component, B exten
 		ObjectUtils.argumentNotNull(component, "Component must be not null");
 		this.component = component;
 		this.componentConfigurator = ComponentConfigurator.create(component);
+//		this.tooltipConfigurator = new DefaultHasTooltipConfigurator<>(component,s -> this.componentConfigurator.)
 	}
 
 	/**
@@ -82,6 +83,12 @@ public abstract class AbstractComponentConfigurator<C extends Component, B exten
 	 * @return Optional component as {@link HasEnabled}, if supported
 	 */
 	protected abstract Optional<HasEnabled> hasEnabled();
+
+	/**
+	 * If the component supports {@link HasTooltip}, return the component as {@link HasTooltip}.
+	 * @return Optional component as {@link HasTooltip}, if supported
+	 */
+	protected abstract Optional<HasTooltip> hasTooltip();
 
 	/**
 	 * Get the actual configurator.
@@ -128,12 +135,58 @@ public abstract class AbstractComponentConfigurator<C extends Component, B exten
 		return Optional.ofNullable(this.enabledConfigurator);
 	}
 
+	/*protected Optional<HasTooltipConfigurator<?>> getTooltipConfigurator() {
+		if (this.tooltipConfigurator == null) {
+			hasTooltip().ifPresent(h -> {
+				this.tooltipConfigurator = new DefaultHasTooltipConfigurator<>();
+			});
+		}
+		return Optional.ofNullable(this.tooltipConfigurator);
+	}*/
+
 	/**
 	 * Get the component instance.
 	 * @return the component instance
 	 */
 	protected C getComponent() {
 		return component;
+	}
+
+	/**
+	 * Register a post-processor to be applied on the built component just before {@code build()} returns.
+	 * Satisfies the {@link com.holonplatform.vaadin.flow.components.builders.ComponentBuilder#withBuildPostProcessor}
+	 * contract for all concrete builder subclasses.
+	 *
+	 * @param postProcessor Consumer to apply to the built component (not null)
+	 * @return this configurator
+	 */
+	public B withBuildPostProcessor(Consumer<C> postProcessor) {
+		Objects.requireNonNull(postProcessor, "Post-processor must not be null");
+		this.postProcessors.add(postProcessor);
+		return getConfigurator();
+	}
+
+	/**
+	 * Protected helper — adds a post-processor to the list without requiring subclasses to
+	 * access the private {@code postProcessors} field directly.
+	 */
+	protected final void addPostProcessor(Consumer<C> postProcessor) {
+		Objects.requireNonNull(postProcessor, "Post-processor must not be null");
+		this.postProcessors.add(postProcessor);
+	}
+
+	/**
+	 * Apply all registered post-processors to the component.
+	 * Concrete builder implementations must call this method at the end of their {@code build()} method,
+	 * before returning the component.
+	 */
+	protected void applyPostProcessors() {
+		postProcessors.forEach(pp -> pp.accept(getComponent()));
+	}
+
+	@Override
+	public Component getSignalBindingOwner() {
+		return getComponent();
 	}
 
 	/**
@@ -228,6 +281,7 @@ public abstract class AbstractComponentConfigurator<C extends Component, B exten
 	@Override
 	public B withThemeName(String themName) {
 		getComponentConfigurator().withThemeName(themName);
+
 		return getConfigurator();
 	}
 

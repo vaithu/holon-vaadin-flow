@@ -1,0 +1,404 @@
+/*
+ * kanban-board.css
+ *
+ * Mobile-first styles for KanbanBoard.
+ *
+ * RESPONSIVE BEHAVIOUR
+ * ────────────────────
+ *   Mobile  (< 640 px) — columns stack vertically by default. native-look.css
+ *                         presents them as horizontally swipeable lanes on phones.
+ *                         Touch targets are 44 px.
+ *   Desktop (≥ 640 px) — columns laid out horizontally with horizontal scroll
+ *                         and scroll-snap for a native swipe-between-columns feel.
+ *                         Each column has a fixed min-width of 18 rem.
+ *
+ * BEM namespace: .kanban-board
+ *
+ * Structure:
+ *   .kanban-board                      — root host
+ *   .kanban-board-columns              — flex container for all columns
+ *   .kanban-board-column               — single column
+ *   .kanban-board-column-header        — column header row (heading + options)
+ *   .kanban-board-column-heading       — title + count container
+ *   .kanban-board-column-title         — column title text
+ *   .kanban-board-column-count         — item count badge
+ *   .kanban-board-column-options       — options (...) button
+ *   .kanban-board-column-cards         — scrollable cards list
+ *   .kanban-board-column-content-card      — content card button (full-width on mobile)
+ *   .kanban-board-card                 — individual card
+ *   .kanban-board-card-actions         — card action buttons row
+ *   .kanban-board-card-action-open     — open card button
+ *   .kanban-board-card-action-edit     — edit card button
+ *   .kanban-board-card-action-delete   — delete card button
+ *   .kanban-board-card-comments        — card comments container
+ *   .kanban-board-card-comment         — individual comment row
+ *   .kanban-board-drop-target          — drag-over highlight (toggled by JS)
+ */
+
+/* -----------------------------------------------------------------------
+ * Board host
+ * ----------------------------------------------------------------------- */
+
+.kanban-board {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* -----------------------------------------------------------------------
+ * Columns container
+ *
+ * Mobile: vertical stack (each column takes full width).
+ * Desktop: horizontal row with overflow scroll + snap.
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-columns {
+    display: flex;
+    flex-direction: column;   /* mobile: stack vertically */
+    gap: 1rem;
+    align-items: stretch;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .kanban-board-columns {
+        flex-direction: row;
+        align-items: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* momentum scrolling on iOS */
+        scroll-snap-type: x mandatory;
+        padding-bottom: 0.5rem;            /* room for scrollbar */
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Single column
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;            /* full-width on mobile */
+    min-width: 0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: var(--surface-2, #f8fafc);    /* default neutral lane — overridden by semantic variants */
+}
+
+@media (min-width: 640px) {
+    .kanban-board-column {
+        flex: 1 1 18rem;
+        min-width: 14rem;
+        width: auto;
+        scroll-snap-align: start;
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Column header (heading row + options button)
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* -----------------------------------------------------------------------
+ * Column heading (title + count)
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* -----------------------------------------------------------------------
+ * Column title
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* -----------------------------------------------------------------------
+ * Column item count badge
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    /* Default tinted badge — neutral slate */
+    background: var(--zinc-200, #e2e8f0);
+    color:      var(--text-primary, #334155);
+}
+
+/* -----------------------------------------------------------------------
+ * Column semantic variants
+ *
+ * Apply by passing a className to KanbanColumn.of(id, label, className):
+ *   KanbanColumn.of(Status.TODO,        "To Do",       "kanban-col-default")
+ *   KanbanColumn.of(Status.IN_PROGRESS, "In Progress", "kanban-col-info")
+ *   KanbanColumn.of(Status.REVIEW,      "In Review",   "kanban-col-warning")
+ *   KanbanColumn.of(Status.DONE,        "Done",        "kanban-col-success")
+ *   KanbanColumn.of(Status.BLOCKED,     "Blocked",     "kanban-col-error")
+ *
+ * Each variant:
+ *   1. Gives the column lane a lightly tinted background.
+ *   2. Tints the count badge and the column title to match.
+ * ----------------------------------------------------------------------- */
+
+/* Lanes share one calm neutral surface; the status shows only as a slim accent
+ * bar on top and a softly tinted title/count, so the board reads as refined, not loud. */
+.kanban-board-column {
+    --kb-accent: var(--text-secondary, #94a3b8);
+    background: var(--surface-2, #f6f7f9);
+    border: 1px solid color-mix(in srgb, var(--kb-accent) 14%, transparent);
+    border-top: 3px solid var(--kb-accent);
+}
+.kanban-board-column .kanban-board-column-count {
+    background: color-mix(in srgb, var(--kb-accent) 16%, transparent);
+    color: var(--kb-accent);
+}
+.kanban-board-column .kanban-board-column-title { color: var(--text-primary, #334155); }
+
+.kanban-board-column.kanban-col-default { --kb-accent: var(--text-secondary, #64748b); }
+.kanban-board-column.kanban-col-info    { --kb-accent: var(--violet-text, #5b35b1); }
+.kanban-board-column.kanban-col-warning { --kb-accent: var(--warn-text, #b54708); }
+.kanban-board-column.kanban-col-success { --kb-accent: var(--ok-text, #027a48); }
+.kanban-board-column.kanban-col-error   { --kb-accent: var(--err-text, #b42318); }
+
+/* -----------------------------------------------------------------------
+ * Dark-mode column lane overrides
+ * ----------------------------------------------------------------------- */
+
+/* -----------------------------------------------------------------------
+ * Card status badge — inline tinted chip for use inside KanbanCardRenderer
+ *
+ * Usage (Java):
+ *   Span badge = new Span("In Review");
+ *   badge.addClassNames("kanban-status-badge", "kanban-status-badge--warning");
+ *   card.content(badge);
+ *
+ * Or via the KanbanStatusBadge helper:
+ *   KanbanStatusBadge.warning("In Review")
+ * ----------------------------------------------------------------------- */
+
+.kanban-status-badge {
+    display:       inline-flex;
+    align-items:   center;
+    padding:       0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size:     0.75rem;
+    font-weight:   500;
+    line-height:   1.4;
+    white-space:   nowrap;
+}
+
+.kanban-status-badge--default    { background: var(--zinc-200, #e2e8f0); color: var(--text-primary, #334155); }
+.kanban-status-badge--info       { background: var(--violet-light, #ede9fe); color: var(--violet-text, #4c1d95); }
+.kanban-status-badge--warning    { background: var(--warn-light, #fef3c7); color: var(--warn-text, #92400e); }
+.kanban-status-badge--success    { background: var(--ok-light, #d1fae5); color: var(--ok-text, #065f46); }
+.kanban-status-badge--error      { background: var(--err-light, #fee2e2); color: var(--err-text, #991b1b); }
+
+/* -----------------------------------------------------------------------
+ * Column options button (touch target: 44 px)
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-options {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.kanban-board-column-options > vaadin-button,
+.kanban-board-column-options > button {
+    min-height: 2.75rem; /* WCAG 2.5.8: 44 px */
+    min-width: 2.75rem;
+}
+
+/* -----------------------------------------------------------------------
+ * Cards list — scrollable
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 2rem;       /* always shows a drop zone */
+    flex: 1 1 auto;
+}
+
+/* -----------------------------------------------------------------------
+ * Add-card button — full-width on mobile, auto on desktop
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-column-add-card {
+    display: inline-flex;
+    margin-top: 0.25rem;
+    width: 100%;            /* full-width on mobile */
+}
+
+.kanban-board-column-add-card > vaadin-button,
+.kanban-board-column-add-card > button {
+    min-height: 2.75rem; /* WCAG 2.5.8: 44 px */
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .kanban-board-column-add-card {
+        width: auto;
+    }
+
+    .kanban-board-column-add-card > vaadin-button,
+    .kanban-board-column-add-card > button {
+        width: auto;
+    }
+}
+
+/* -----------------------------------------------------------------------
+ * Individual card
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-card {
+    display: block;
+    background: var(--surface-0, #ffffff);    /* white card floats above the tinted column lane */
+    border: 1px solid var(--zinc-200, #e8eaee);
+    border-radius: 0.625rem;
+    padding: 0.875rem;
+    box-sizing: border-box;
+    cursor: grab;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+
+.kanban-board-card:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10);
+    border-color: color-mix(in srgb, var(--brand-500, #2563eb) 35%, transparent);
+    transform: translateY(-1px);
+}
+
+.kanban-board-card:active {
+    cursor: grabbing;
+}
+
+/* Keyboard focus ring — for when cards are navigable via Tab/arrow keys */
+.kanban-board-card:focus-visible {
+    outline        : 2px solid var(--focus-color, var(--text-primary));
+    outline-offset : 2px;
+}
+
+/* -----------------------------------------------------------------------
+ * Card action buttons row (touch targets: 44 px)
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.kanban-board-card-actions > vaadin-button,
+.kanban-board-card-actions > button {
+    min-height: 2.75rem; /* WCAG 2.5.8: 44 px */
+}
+
+/* -----------------------------------------------------------------------
+ * Individual action buttons
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-card-action-open,
+.kanban-board-card-action-edit,
+.kanban-board-card-action-delete {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--text-secondary, #64748b);
+    border: 1px solid var(--zinc-200, #e2e8f0);
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.kanban-board-card-action-open:hover,
+.kanban-board-card-action-edit:hover {
+    background: color-mix(in srgb, var(--brand-500, #2563eb) 10%, transparent);
+    color: var(--brand-text);
+    border-color: color-mix(in srgb, var(--brand-500, #2563eb) 30%, transparent);
+}
+
+.kanban-board-card-action-delete:hover {
+    background: color-mix(in srgb, var(--err-text, #d0524f) 10%, transparent);
+    color: var(--err-text, #d0524f);
+    border-color: color-mix(in srgb, var(--err-text, #d0524f) 30%, transparent);
+}
+
+/* Add-card + options: quiet ghost buttons */
+.kanban-board-column-add-card > vaadin-button,
+.kanban-board-column-add-card > button {
+    border-radius: 0.5rem;
+    border: 1px dashed color-mix(in srgb, var(--text-secondary, #64748b) 40%, transparent);
+    background: transparent;
+    color: var(--text-secondary, #64748b);
+    transition: background 140ms ease, color 140ms ease;
+}
+
+.kanban-board-column-add-card > vaadin-button:hover,
+.kanban-board-column-add-card > button:hover {
+    background: color-mix(in srgb, var(--brand-500, #2563eb) 8%, transparent);
+    color: var(--brand-text);
+}
+
+.kanban-board-column-options > vaadin-button,
+.kanban-board-column-options > button {
+    border-radius: 0.5rem;
+    color: var(--text-secondary, #64748b);
+}
+
+/* -----------------------------------------------------------------------
+ * Card comments
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-card-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--zinc-200, #e4e4e7);
+}
+
+.kanban-board-card-comment {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+/* -----------------------------------------------------------------------
+ * Drag-and-drop drop target indicator
+ * Toggled via JS: host.classList.content('kanban-board-drop-target')
+ * ----------------------------------------------------------------------- */
+
+.kanban-board-drop-target {
+    outline: 2px dashed var(--focus-color, var(--text-primary));
+    outline-offset: -2px;
+    border-radius: 0.375rem;
+}
